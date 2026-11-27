@@ -12,12 +12,6 @@ layout_mode = 2
 text = "Select a physical stop on the Route points tab."
 autowrap_mode = 3
 
-[node name="ServePassengers" type="CheckBox" parent="."]
-unique_name_in_owner = true
-layout_mode = 2
-tooltip_text = "Passengers get off here when they have arrived or should change, and get on when this route brings them closer to their destination. Runs before the actions below."
-text = "Board and alight passengers automatically"
-
 [node name="Policy" type="Label" parent="." unique_id=1784747581]
 layout_mode = 2
 theme_type_variation = &"MutedLabel"
@@ -30,7 +24,11 @@ custom_minimum_size = Vector2(0, 75)
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="ActionKind" type="OptionButton" parent="." unique_id=1844032441]
+[node name="KindRow" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ActionKind" type="OptionButton" parent="KindRow" unique_id=1844032441]
 unique_name_in_owner = true
 layout_mode = 2
 selected = 0
@@ -39,6 +37,13 @@ popup/item_0/text = "Load"
 popup/item_0/id = 0
 popup/item_1/text = "Unload"
 popup/item_1/id = 1
+
+[node name="ServePassengers" type="CheckBox" parent="KindRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Passengers get off here when they have arrived or should change, and get on when this route brings them closer to their destination. Runs before the actions."
+text = "Passengers board and alight automatically"
 
 [node name="Selectors" type="HBoxContainer" parent="." unique_id=1804529406]
 layout_mode = 2

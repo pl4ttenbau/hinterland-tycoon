@@ -65,6 +65,25 @@ func clear() -> void:
 		self._mark_changed()
 #endregion
 
+## Register a road vehicle's frozen route plan (RoadTransitRouteBuilder makes the route; a plan with
+## fewer than two passenger stops registers nothing). `position_of` resolves non-stop points for leg
+## lengths. Returns the registered route, or null.
+func register_road_plan(vehicle: Node, plan: RoadRoutePlan, stops: Dictionary, position_of: Callable) -> TransitRoute:
+	var route: TransitRoute = RoadTransitRouteBuilder.build(plan, stops, position_of)
+	self.register_route(vehicle, route)
+	return self.route_of(vehicle)
+
+## Serve passengers where a vehicle stands on its plan: plan point `point_index`, at `stop`. Looks up
+## the vehicle's registered route and the visit at that point; a vehicle without a route (fewer than
+## two passenger stops) or a point that is no visit is served by nobody, which is no error.
+func serve_plan_point(vehicle: Node, point_index: int, stop: AbstractStation) -> PassengerServiceResult:
+	var route: TransitRoute = self.route_of(vehicle)
+	var visit: int = route.visit_of_point(point_index) if route != null else -1
+	if visit < 0:
+		return PassengerServiceResult.new()
+	return self.serve_stop(vehicle, stop, route, visit)
+#endregion
+
 #region Network queries
 ## The network of all running routes, rebuilt first if routes changed or an owner was freed.
 ## Building is cheap (no costs are solved until someone asks for a target), so callers may call

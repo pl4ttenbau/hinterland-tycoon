@@ -13,9 +13,6 @@ var _servicing_visit: bool = false
 ## Keeping the approach until completion also lets manual interruption replan.
 var _turn_approach: RoadUTurnPlanner.Approach
 var _turn_started: bool = false
-## The running plan as passengers see it (its stops that serve passengers automatically), registered
-## with PassengerTransitManager while the plan runs. Null when the plan has fewer than two such stops.
-var _transit_route: TransitRoute
 
 #region Execution lifecycle
 ## Keep the endpoint detour visible instead of reporting the pending stop as the
@@ -216,28 +213,21 @@ func _tick_uturn(vehicle: RoadVehicle3D) -> bool:
 ## Tell PassengerTransitManager about the frozen plan, so waiting passengers can count on it. Only
 ## stops serving passengers automatically are visits; other points just add distance.
 func _register_transit(vehicle: RoadVehicle3D) -> void:
-	_transit_route = RoadTransitRouteBuilder.build(_plan, _stops(), _point_position)
 	if is_instance_valid(Managers.passenger_transit):
-		Managers.passenger_transit.register_route(vehicle, _transit_route)
+		Managers.passenger_transit.register_road_plan(vehicle, _plan, _stops(), _point_position)
 
 ## The plan stopped (finished, failed, or stopped by the player): passengers stop counting on it.
 ## Those still on board get off at the next stop this vehicle serves, or stay until unloaded by hand.
 func _unregister_transit(vehicle: RoadVehicle3D) -> void:
 	if is_instance_valid(Managers.passenger_transit):
 		Managers.passenger_transit.unregister_route(vehicle)
-	_transit_route = null
 
 ## Board and alight passengers at the current stop. Returns an error message or "".
 func _serve_passengers(vehicle: RoadVehicle3D, point: RoadRoutePoint) -> String:
 	if not is_instance_valid(Managers.passenger_transit):
 		return "Passenger transit is unavailable."
-	# A plan with a single passenger stop has no transit route: there is nowhere to ride to.
-	var visit: int = _transit_route.visit_of_point(current_point) if _transit_route != null else -1
-	if visit < 0:
-		return ""
 	var stop: AbstractStation = _stops().get(point.target_num)
-	var result: PassengerServiceResult = Managers.passenger_transit.serve_stop(vehicle, stop, _transit_route, visit)
-	return result.error
+	return Managers.passenger_transit.serve_plan_point(vehicle, current_point, stop).error
 
 ## World position of a non-stop plan point, for the route's leg lengths (Vector3.INF if gone).
 func _point_position(point: RoadRoutePoint) -> Vector3:
