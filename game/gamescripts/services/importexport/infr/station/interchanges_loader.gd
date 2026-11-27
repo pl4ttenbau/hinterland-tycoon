@@ -1,7 +1,6 @@
 @icon("res://assets/icons/icon_station_white.png")
 class_name InterchangesLoader extends Node
 
-const CATALOG_PATH_FORMAT := "res://world/%s/jsondata/interchanges.json"
 
 signal interchanges_loaded(interchanges: Array[InterchangeData])
 signal stops_linked()
@@ -14,7 +13,7 @@ var stop_definitions: Array[Dictionary] = []
 var is_loaded: bool = false
 
 func load_interchanges(map_key: String, catalog_path: String = "") -> Error:
-	var path: String = catalog_path if not catalog_path.is_empty() else CATALOG_PATH_FORMAT % map_key
+	var path: String = catalog_path if not catalog_path.is_empty() else MapPaths.json(map_key, "interchanges")
 	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null:
 		push_error("Cannot open interchange catalog: %s" % path)

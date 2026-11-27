@@ -1,7 +1,6 @@
 @icon("res://assets/icons/icon_rail_track_white.png")
 class_name RailsLoader extends AbstractInfrLineLoader
 
-const MAP_RAILS_FILEPATH_FORMAT := "res://world/%s/jsondata/tracks.json"
 const BUFFER_PATH = "res://assets/meshes/infr/rail/rail_buffer_750mm/rail_buffer_750mm.tscn"
 
 @export var track_storage: RailTrackStore = RailTrackStore.new()
@@ -57,7 +56,7 @@ func _invalidate_network_graph() -> void:
 #region Initialization
 func load_rail_tracks() -> void:
 	Loggie.info("Loading rail track from json..")
-	var rail_file_path := MAP_RAILS_FILEPATH_FORMAT % GlobalState.selected_map_name
+	var rail_file_path := MapPaths.json(GlobalState.selected_map_name, "tracks")
 	var rails_arr_str: String = FileAccess.get_file_as_string(rail_file_path)
 	for json_track in JSON.parse_string(rails_arr_str):
 		var rail_track: RailTrackData = RailMapper.rail_track_from_dict(json_track)

@@ -95,7 +95,9 @@ func write_fixture(folder: String, filename: String, data: Variant) -> bool:
 
 func test_mixed_loading() -> bool:
 	var key: String = "__interchange_test_%d" % OS.get_process_id()
-	var folder: String = "res://world/%s/jsondata" % key
+	# A throwaway map under tmp/, so a crash here never leaves a fake map in world/.
+	MapPaths.use_test_root()
+	var folder: String = MapPaths.json_dir(key)
 	DirAccess.make_dir_recursive_absolute(folder)
 	self.check(write_fixture(folder, "interchanges.json", self.definitions()), "Fixture catalog saved")
 	self.check(write_fixture(folder, "tracks.json", [{"num": 4, "type": "750_MM", "points": [
@@ -165,7 +167,8 @@ func test_mixed_loading() -> bool:
 	for filename: String in ["interchanges.json", "tracks.json", "roads.json", "vehicles_depots.json"]:
 		DirAccess.remove_absolute(folder.path_join(filename))
 	DirAccess.remove_absolute(folder)
-	DirAccess.remove_absolute("res://world/" + key)
+	DirAccess.remove_absolute(MapPaths.map_dir(key))
+	MapPaths.use_default_root()
 	GlobalState.station_objs.clear()
 	return true
 

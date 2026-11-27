@@ -13,10 +13,25 @@ func check(condition: bool, message: String) -> void:
 ## Loaded by editor_helpers_test.gd once autoloads exist; returns the exit code.
 func run(scene_tree: SceneTree) -> int:
 	root = scene_tree.root
-	for test: Callable in [test_infr_domains, test_cache_lookup, test_owning_map, test_line_storage]:
+	for test: Callable in [test_infr_domains, test_map_paths, test_cache_lookup, test_owning_map, test_line_storage]:
 		check(test.call() == true, "%s completed without runtime errors" % test.get_method())
 	print("Editor helper tests: %d failures" % failures)
 	return 1 if failures > 0 else 0
+
+## Every loader builds its paths from MapPaths, so tests can move all of them to tmp/ at once.
+func test_map_paths() -> bool:
+	check(MapPaths.json("mpsb", "tracks") == "res://world/mpsb/jsondata/tracks.json", "Map JSON paths keep the authored layout")
+	check(MapData.build_scene_file_path("mpsb") == "res://world/mpsb/mapscenes/world_mpsb.tscn", "Map scenes resolve through the same root")
+	MapPaths.use_test_root()
+	var moved: String = MapPaths.json("x", "roads")
+	MapPaths.use_default_root()
+	check(moved == "res://tmp/test_worlds/x/jsondata/roads.json" and MapPaths.root == MapPaths.DEFAULT_ROOT,
+		"The test root moves every map path into tmp/ and switches back")
+	var world := WorldMapScene.new()
+	world.map_key = "mpsb"
+	check(InfrJsonStore.path_for(world, EnumInfrDomain.ROAD) == MapPaths.json("mpsb", "roads"), "The editor JSON store uses MapPaths")
+	world.free()
+	return true
 
 func test_infr_domains() -> bool:
 	var rail: StringName = EnumInfrDomain.RAIL

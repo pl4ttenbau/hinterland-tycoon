@@ -1,7 +1,6 @@
 @icon("res://assets/icons/icon_road_white.png")
 class_name RoadsLoader extends AbstractInfrLineLoader
 
-const JSON_PATH_FORMAT = "res://world/%s/jsondata/roads.json"
 
 @export var storage: RoadStore = RoadStore.new()
 @export var markers: RoadMarkerStore = RoadMarkerStore.new()
@@ -15,7 +14,7 @@ var network_revision: int = 0
 
 #region Road Loading
 func load_roads() -> void:
-	var full_json_path := JSON_PATH_FORMAT % GlobalState.selected_map_name
+	var full_json_path := MapPaths.json(GlobalState.selected_map_name, "roads")
 	var roads_arr_str: String = FileAccess.get_file_as_string(full_json_path)
 	for json_road in JSON.parse_string(roads_arr_str):
 		self.storage.add(RoadMapper.road_from_data_json(json_road))

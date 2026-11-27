@@ -1,7 +1,6 @@
 @tool
 class_name InfrJsonStore extends RefCounted
 
-const INFR_JSON_PATH_TEMPLATE = "res://world/%s/jsondata/%s.json"
 const JSON_LINE_WIDTH: int = 120
 
 # JSON is the saved source of truth. Only unsaved cached lines are merged into it;
@@ -10,7 +9,7 @@ const JSON_LINE_WIDTH: int = 120
 static func path_for(world: Node, domain: StringName) -> String:
 	if world.map_key.is_empty() or world.map_key.get_file() != world.map_key or world.map_key in [".", ".."]:
 		return ""
-	return INFR_JSON_PATH_TEMPLATE % [world.map_key, EnumInfrDomain.json_stem(domain)]
+	return MapPaths.json(world.map_key, EnumInfrDomain.json_stem(domain))
 
 static func failure(message: String) -> EditorActionResult:
 	return EditorActionResult.failure(message)

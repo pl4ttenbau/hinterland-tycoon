@@ -7,7 +7,7 @@ const JOIN_RADIUS_METRES: float = 50.0
 func prepare(world: WorldMapScene, line: EditorInfrLine3D, index: int, adding_stop: bool) -> Dictionary:
 	if InfrJsonStore.path_for(world, line.infr_domain).is_empty():
 		return {"error": "The world needs a valid map key."}
-	var path: String = InterchangesLoader.CATALOG_PATH_FORMAT % world.map_key
+	var path: String = MapPaths.json(world.map_key, "interchanges")
 	var exists: bool = FileAccess.file_exists(path)
 	var original: String = FileAccess.get_file_as_string(path) if exists else ""
 	var records: Variant = JSON.parse_string(original) if exists else []

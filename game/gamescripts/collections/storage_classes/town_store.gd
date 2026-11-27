@@ -1,8 +1,6 @@
 @icon("res://assets/icons/icon_town_white.png")
 class_name TownStore extends Resource
 
-var SAVE_PATH_FORMAT = "res://world/%s/reslists/towns.dat"
-
 @export var _list: Array[TownData] = []
 @export var _by_id: Dictionary = {}
 @export var _by_name: Dictionary = {}

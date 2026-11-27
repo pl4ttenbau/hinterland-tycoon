@@ -1,7 +1,6 @@
 @icon("res://assets/icons/icon_depot_white.png")
 class_name DepotLoader extends Node
 
-const MAP_DEPOTS_FILEPATH_FORMAT := "res://world/%s/jsondata/vehicles_depots.json"
 
 @export var rail_depots: Array[RailDepotData] = []
 @export var rail_containers: Array[RailDepot3D] = []
@@ -11,7 +10,7 @@ const MAP_DEPOTS_FILEPATH_FORMAT := "res://world/%s/jsondata/vehicles_depots.jso
 #region Loading
 func load_rail_depots():
 	Loggie.info("Loading rail depots..")
-	var full_json_path := MAP_DEPOTS_FILEPATH_FORMAT % GlobalState.selected_map_name
+	var full_json_path := MapPaths.json(GlobalState.selected_map_name, "vehicles_depots")
 	var json_str: String = FileAccess.get_file_as_string(full_json_path)
 	var depot_json_dict: Dictionary = JSON.parse_string(json_str)
 	if !depot_json_dict.has("railDepots"):
@@ -25,7 +24,7 @@ func load_rail_depots():
 
 func load_road_depots():
 	Loggie.info("Loading road depots..")
-	var full_json_path := MAP_DEPOTS_FILEPATH_FORMAT % GlobalState.selected_map_name
+	var full_json_path := MapPaths.json(GlobalState.selected_map_name, "vehicles_depots")
 	var json_str: String = FileAccess.get_file_as_string(full_json_path)
 	var depot_json_dict: Dictionary = JSON.parse_string(json_str)
 	if !depot_json_dict.has("roadDepots"):

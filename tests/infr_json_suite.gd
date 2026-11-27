@@ -322,7 +322,9 @@ func test_formatting(_tree: SceneTree) -> bool:
 func test_load(tree: SceneTree) -> bool:
 	var world := WorldMapScene.new()
 	world.map_key = "__infr_json_test_%d" % OS.get_process_id()
-	var directory: String = "res://world/%s/jsondata" % world.map_key
+	# A throwaway map under tmp/, so a crash here never leaves a fake map in world/.
+	MapPaths.use_test_root()
+	var directory: String = MapPaths.json_dir(world.map_key)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(directory))
 	var rail_path: String = directory.path_join("tracks.json")
 	var road_path: String = directory.path_join("roads.json")
@@ -403,13 +405,15 @@ func test_load(tree: SceneTree) -> bool:
 		DirAccess.remove_absolute(directory.path_join(name))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(directory))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(directory.get_base_dir()))
+	MapPaths.use_default_root()
 	return true
 
 func test_standalone_editorobjects(tree: SceneTree) -> bool:
 	var source := WorldEditorObjects.new()
 	source.name = "EditorObjects"
 	source.map_key = "__editorobjects_json_%d" % OS.get_process_id()
-	var directory: String = "res://world/%s/jsondata" % source.map_key
+	MapPaths.use_test_root()
+	var directory: String = MapPaths.json_dir(source.map_key)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(directory))
 	var path: String = directory.path_join("roads.json")
 	write_text(path, JSON.stringify([{"num": 15, "points": [{"pos": [1, 2, 3]}, {"pos": [4, 5, 6]}]}]))
@@ -450,6 +454,7 @@ func test_standalone_editorobjects(tree: SceneTree) -> bool:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(directory))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(directory.get_base_dir()))
+	MapPaths.use_default_root()
 	return true
 
 func test_cache_upgrade(tree: SceneTree) -> bool:

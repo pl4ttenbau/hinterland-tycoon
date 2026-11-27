@@ -153,7 +153,9 @@ func test_shelter_orientation() -> bool:
 
 func test_editor_labels() -> bool:
 	var key: String = "__stop_labels_test_%d" % OS.get_process_id()
-	var folder: String = "res://world/%s/jsondata" % key
+	# A throwaway map under tmp/, so a crash here never leaves a fake map in world/.
+	MapPaths.use_test_root()
+	var folder: String = MapPaths.json_dir(key)
 	DirAccess.make_dir_recursive_absolute(folder)
 	var fixtures: Dictionary = {
 		"interchanges.json": [{"num": 7, "name": "Shared interchange", "townNum": 3, "stops": [
@@ -208,5 +210,6 @@ func test_editor_labels() -> bool:
 	for filename: String in fixtures:
 		DirAccess.remove_absolute(folder.path_join(filename))
 	DirAccess.remove_absolute(folder)
-	DirAccess.remove_absolute("res://world/" + key)
+	DirAccess.remove_absolute(MapPaths.map_dir(key))
+	MapPaths.use_default_root()
 	return true

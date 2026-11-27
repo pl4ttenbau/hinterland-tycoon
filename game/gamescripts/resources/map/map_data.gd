@@ -1,8 +1,6 @@
 class_name MapData extends Resource
 
-const WORLDS_FOLDER = "res://world/"
-
-## name of folder in "res://world
+## Name of the map's folder under MapPaths.root (world/<key>).
 @export var key: String
 
 @export var name: String
@@ -40,7 +38,7 @@ static func of_dict(_dict: Dictionary) -> MapData:
 
 #region Load From File
 static func parse(map_key: String) -> MapData:
-	var map_info_file_path := WORLDS_FOLDER + "/" + map_key + "/jsondata/mapinfo.json"
+	var map_info_file_path := build_map_data_json_file_path(map_key)
 	var map_dict: Dictionary = get_map_info_dict(map_info_file_path)
 	if !map_dict || map_dict.has("error"):
 		return null
@@ -55,14 +53,14 @@ static func get_map_info_dict(file_path: String) -> Dictionary:
 
 #region Map File Paths
 static func build_scene_file_path(map_key: String) -> String:
-	return WORLDS_FOLDER + map_key + "/mapscenes/" + "world_" + map_key + ".tscn"
+	return MapPaths.mapscene(map_key, "world_%s.tscn" % map_key)
 
 func get_scene_file_path() -> String:
 	return MapData.build_scene_file_path(self.key)
 
 func get_preview_image_path() -> String:
-	return WORLDS_FOLDER + self.key + "/preview.png"
+	return MapPaths.map_dir(self.key).path_join("preview.png")
 
 static func build_map_data_json_file_path(map_key: String) -> String:
-	return WORLDS_FOLDER + map_key + "/jsondata/mapinfo.json"
+	return MapPaths.json(map_key, "mapinfo")
 #endregion 
