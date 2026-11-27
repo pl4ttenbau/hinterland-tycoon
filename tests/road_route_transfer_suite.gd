@@ -110,8 +110,8 @@ func _action(kind: RouteAction.Kind, goods: Array[StringName], goals: Array[int]
 	action.passenger_interchange_targets = goals
 	return action
 
-func _execute(body: RoadVehicle3D, stop: AbstractStation, action: RouteAction) -> RoadRouteTransferResult:
-	return RoadRouteTransferService.execute(body, _point(stop.num), action, stops)
+func _execute(body: RoadVehicle3D, stop: AbstractStation, action: RouteAction) -> RouteTransferResult:
+	return RouteTransferService.execute(body, _point(stop.num), action, stops)
 
 # Ordered, stable cargo rows share the truck's capacity and conserve each resource.
 func test_cargo() -> bool:
@@ -122,7 +122,7 @@ func test_cargo() -> bool:
 	stock.change_stack(&"lumber", -1, capacity + 1)
 	stock.change_stack(&"tools", -1, 3)
 	var load := _action(RouteAction.Kind.LOAD, [&"lumber", &"tools"])
-	var result: RoadRouteTransferResult = _execute(body, stop, load)
+	var result: RouteTransferResult = _execute(body, stop, load)
 	check(result.error.is_empty() and result.moved == capacity, "Load moves up to the IFA's shared capacity")
 	check(body.get_inventory().get_amount("lumber") == capacity and stock.get_amount("lumber") == 1, "Cargo load conserves lumber")
 	check(stock.get_amount("tools") == 3, "Later selected resources cannot overfill the vehicle")
@@ -156,7 +156,7 @@ func test_passengers() -> bool:
 	stock.change_stack(&"passenger", 11, 3)
 	stock.change_stack(&"passenger", 12, 2)
 	stock.change_stack(&"passenger", -1, 1)
-	var result: RoadRouteTransferResult = _execute(body, origin, _action(RouteAction.Kind.LOAD, [&"passenger"], [11]))
+	var result: RouteTransferResult = _execute(body, origin, _action(RouteAction.Kind.LOAD, [&"passenger"], [11]))
 	check(result.error.is_empty() and result.moved == 3, "Load selects only the requested interchange")
 	check(stock.stack_amount(&"passenger", 12) == 2 and stock.stack_amount(&"passenger") == 1, "Other and unassigned passenger batches are untouched")
 	result = _execute(body, origin, _action(RouteAction.Kind.LOAD, [&"passenger"], [12]))
@@ -204,7 +204,7 @@ func test_invalid_actions() -> bool:
 	body.position = Vector3.ZERO
 	check(not _execute(body, stop, _action(RouteAction.Kind.LOAD, [&"passenger"], [11])).error.is_empty(), "Vehicle cargo category is validated")
 	check(not _execute(body, stop, _action(RouteAction.Kind.LOAD, [&"missing"])).error.is_empty(), "Unknown goods are rejected")
-	check(not RoadRouteTransferService.execute(body, _point(999), load, stops).error.is_empty(), "Deleted stops are rejected")
+	check(not RouteTransferService.execute(body, _point(999), load, stops).error.is_empty(), "Deleted stops are rejected")
 	check(stock.get_amount("lumber") == 4 and body.get_inventory().amount_used == 0, "Rejected actions leave both inventories unchanged")
 	body.free()
 	return true
@@ -309,7 +309,7 @@ func test_auto_passengers() -> bool:
 	_stop(44, 3, 44)
 	var plan := RoutePlan.new()
 	plan.points = [_auto_point(41), _auto_point(42), _auto_point(43)]
-	var route: TransitRoute = RoadTransitRouteBuilder.build(plan, stops, Callable())
+	var route: TransitRoute = RouteTransitBuilder.build(plan, stops, Callable())
 	check(route != null and str(route.stops) == "[41, 42, 43]", "The bus plan becomes a route through three interchanges")
 	if route == null:
 		return false

@@ -26,6 +26,15 @@ static func from_node(owner: Node, title: String = "", access: Node3D = null) ->
 	endpoint.label = title if not title.is_empty() else (component.display_name if not component.display_name.is_empty() else str(owner.name))
 	return endpoint
 
+## A vehicle's inventory, reached at the vehicle body: a road vehicle itself, a train (tram) at its
+## leading vehicle. The Train3D root stays at the world origin while its vehicles move, so measuring
+## reach from the root would put every train "too far" from any stop.
+static func of_vehicle(vehicle: Node) -> InventoryEndpoint:
+	var access: Node3D = null
+	if vehicle is Train3D and is_instance_valid(vehicle.locomotive):
+		access = vehicle.locomotive
+	return InventoryEndpoint.from_node(vehicle, "", access)
+
 func component() -> InventoryContainer:
 	return _component.get_ref() as InventoryContainer if _component != null else null
 

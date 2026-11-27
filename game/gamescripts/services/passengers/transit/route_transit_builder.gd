@@ -1,4 +1,6 @@
-## Turns a bus route plan (RoutePlan) into the TransitRoute passengers plan with.
+## Turns a vehicle's route plan (RoutePlan) into the TransitRoute passengers plan with. Used for bus
+## plans (mode ROAD) and tram plans (mode TRAM): both visit road stops, so only the mode differs, which
+## TransitCostModel prices. Was RoadTransitRouteBuilder until tram routes step 5 (2026-11-27).
 ##
 ## Visits are the plan's STOP points that serve passengers automatically (RoutePoint
 ## .serve_passengers) and belong to an interchange; passengers know interchanges, not physical stops.
@@ -9,21 +11,22 @@
 ## the same factor for every leg, and the cost only has to rank ways against each other. Measuring each
 ## leg with the road pathfinder is a possible refinement; it needs the vehicle's road network and makes
 ## starting a route slower.
-class_name RoadTransitRouteBuilder extends RefCounted
+class_name RouteTransitBuilder extends RefCounted
 
 ## The route for `plan`, or null when it has fewer than two passenger visits (useless to passengers).
 ## `stops` maps stop numbers to stops (InterchangesLoader.stops_by_num). `position_of` resolves
 ## a non-stop point to a world position (Vector3.INF when it cannot), so this class needs no road data.
-static func build(plan: RoutePlan, stops: Dictionary, position_of: Callable) -> TransitRoute:
+## `mode` is the vehicles' infrastructure domain (EnumInfrDomain.ROAD for buses, TRAM for trams).
+static func build(plan: RoutePlan, stops: Dictionary, position_of: Callable, mode: StringName = EnumInfrDomain.ROAD) -> TransitRoute:
 	if plan == null:
 		return null
-	var route := TransitRoute.of(EnumInfrDomain.ROAD, plan.repeat_route)
+	var route := TransitRoute.of(mode, plan.repeat_route)
 	var first: Vector3 = Vector3.INF
 	var previous: Vector3 = Vector3.INF
 	var metres: float = 0.0
 	for index: int in plan.points.size():
 		var point: RoutePoint = plan.points[index]
-		var position: Vector3 = RoadTransitRouteBuilder._position(point, stops, position_of)
+		var position: Vector3 = RouteTransitBuilder._position(point, stops, position_of)
 		if position == Vector3.INF:
 			continue # Unresolvable point: it adds no distance, the next leg is measured past it.
 		if previous != Vector3.INF:
@@ -31,7 +34,7 @@ static func build(plan: RoutePlan, stops: Dictionary, position_of: Callable) -> 
 		else:
 			first = position
 		previous = position
-		var interchange: int = RoadTransitRouteBuilder.passenger_interchange(point, stops)
+		var interchange: int = RouteTransitBuilder.passenger_interchange(point, stops)
 		if interchange >= 0:
 			route.add_visit(interchange, metres, index)
 			metres = 0.0
@@ -45,7 +48,7 @@ static func build(plan: RoutePlan, stops: Dictionary, position_of: Callable) -> 
 static func passenger_interchange(point: RoutePoint, stops: Dictionary) -> int:
 	if point == null or not point.serve_passengers:
 		return -1
-	return RoadTransitRouteBuilder.stop_interchange(point, stops)
+	return RouteTransitBuilder.stop_interchange(point, stops)
 
 ## The interchange of a STOP point's stop, whether or not it serves passengers; -1 for other points
 ## and for stops without an interchange.

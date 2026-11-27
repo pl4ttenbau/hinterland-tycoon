@@ -1,8 +1,8 @@
 ## One running route as passengers see it: the interchanges it serves in visiting order, how far it
 ## rides between them and with which mode. Nothing about roads, tracks or the vehicle itself.
 ##
-## Built from a vehicle's own route plan by an adapter (RoadTransitRouteBuilder for bus routes; rail
-## and tram routes get their own adapters when they exist), registered with PassengerTransitManager
+## Translated once from a vehicle's own route plan (RouteTransitBuilder for bus and tram routes;
+## railway timetables get their own translator when they exist), registered with PassengerTransitManager
 ## while the vehicle drives the plan, and thrown away when it stops.
 ##
 ## Visits, not interchanges: a route may serve the same interchange twice (out and back on one road),

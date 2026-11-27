@@ -14,7 +14,7 @@
 ##
 ## The rules live in plain classes so they can be tested without a running world:
 ## TransitCostModel (the numbers), TransitRoute (one route), TransitNetwork (all routes and best
-## costs), PassengerBoardingPolicy (get on / get off), RoadTransitRouteBuilder (bus plan -> route).
+## costs), PassengerBoardingPolicy (get on / get off), RouteTransitBuilder (bus or tram plan -> route).
 class_name PassengerTransitManager extends Node
 
 ## The set of running routes changed; costs and reachability may differ from now on.
@@ -65,11 +65,12 @@ func clear() -> void:
 		self._mark_changed()
 #endregion
 
-## Register a road vehicle's frozen route plan (RoadTransitRouteBuilder makes the route; a plan with
-## fewer than two passenger stops registers nothing). `position_of` resolves non-stop points for leg
-## lengths. Returns the registered route, or null.
-func register_road_plan(vehicle: Node, plan: RoutePlan, stops: Dictionary, position_of: Callable) -> TransitRoute:
-	var route: TransitRoute = RoadTransitRouteBuilder.build(plan, stops, position_of)
+## Register a vehicle's frozen route plan (RouteTransitBuilder makes the route; a plan with fewer
+## than two passenger stops registers nothing). `position_of` resolves non-stop points for leg
+## lengths; `mode` is the vehicle's domain (ROAD for buses, TRAM for trams). Returns the registered
+## route, or null.
+func register_plan(vehicle: Node, plan: RoutePlan, stops: Dictionary, position_of: Callable, mode: StringName = EnumInfrDomain.ROAD) -> TransitRoute:
+	var route: TransitRoute = RouteTransitBuilder.build(plan, stops, position_of, mode)
 	self.register_route(vehicle, route)
 	return self.route_of(vehicle)
 
@@ -144,7 +145,7 @@ func serve_stop(vehicle: Node, stop: AbstractStation, route: TransitRoute, visit
 	if stop == null or stop.interchange == null or stop.interchange.num != route.stops[visit]:
 		result.error = "The stop does not belong to the route's interchange."
 		return result
-	var vehicle_end: InventoryEndpoint = InventoryEndpoint.from_node(vehicle)
+	var vehicle_end: InventoryEndpoint = InventoryEndpoint.of_vehicle(vehicle)
 	var stop_end: InventoryEndpoint = InventoryEndpoint.from_node(stop.get_inventory_view())
 	result.error = InventoryTransferService.validate_access(vehicle_end, stop_end)
 	if not result.error.is_empty():

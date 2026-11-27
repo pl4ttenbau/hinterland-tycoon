@@ -17,9 +17,31 @@ class_name RailRoutePath extends RefCounted
 var vertices: Array[int] = []
 ## Metres from the start point to the target point along the path.
 var length: float = 0.0
-## The switches to set, as [RailJunctionData, track number of the movable arm to set], in the order
-## the path reaches them.
-var switch_settings: Array[Array] = []
+## The switches to set, in the order the path reaches them.
+var switch_settings: Array[SwitchSetting] = []
+
+## One switch the path enters on its static arm and the movable arm it must be set to.
+class SwitchSetting extends RefCounted:
+	var junction: RailJunctionData
+	## Track number of the movable arm the path continues on.
+	var movable_track_num: int
+	## The track the path arrives on (the switch's static arm) and the direction it travels there,
+	## so a vehicle can wait on it, short of the switch, while the switch cannot be set.
+	var approach_track: RailTrackData
+	var approach_direction: Enums.PathDirection
+	## Metres along the path from its start point to the switch.
+	var metres_from_start: float
+
+	## Whether the switch already leads to the planned arm.
+	func is_set() -> bool:
+		return junction.setting.current != null and junction.setting.current.connected == movable_track_num
+
+	## Where a vehicle's centre waits for the switch: `clearance` metres short of it on the approach.
+	func waiting_point(clearance: float) -> TrackStopPoint:
+		var length: float = approach_track.curve.get_baked_length()
+		var increasing: bool = approach_direction == Enums.PathDirection.TRACK_NODES_INCREASE
+		var offset: float = clampf(length - clearance if increasing else clearance, 0.0, length)
+		return TrackStopPoint.of(approach_track, offset, approach_direction)
 
 ## The shortest path from `from` to `to`, or null when the target cannot be reached driving forwards.
 ## A target behind the start on the same track (or the start's track itself, but the other way) needs
@@ -51,27 +73,40 @@ static func find(graph: RailNetworkGraph, from: TrackStopPoint, to: TrackStopPoi
 	path.vertices.append(from.vertex_id())
 	path.vertices.append_array(best)
 	path.length = best_length
-	path.switch_settings = RailRoutePath._switches_on(graph, path.vertices)
+	path.switch_settings = RailRoutePath._switches_on(graph, path.vertices, from.remaining_on_track())
 	return path
 
 ## The switches along `vertices` that must be set: those the path enters on their static arm.
-static func _switches_on(graph: RailNetworkGraph, vertices: Array[int]) -> Array[Array]:
-	var settings: Array[Array] = []
+## `first_leg` is the metres from the start point to the end of the first track.
+static func _switches_on(graph: RailNetworkGraph, vertices: Array[int], first_leg: float) -> Array[SwitchSetting]:
+	var settings: Array[SwitchSetting] = []
+	var metres: float = first_leg
 	for index: int in range(vertices.size() - 1):
 		var track: RailTrackData = graph.get_track(RailNetworkGraph.vertex_track_num(vertices[index]))
 		var travel: Enums.PathDirection = RailNetworkGraph.vertex_direction(vertices[index])
+		if index > 0:
+			metres += track.curve.get_baked_length()
 		var exit: RailNodeData = track.get_end_node() if travel == Enums.PathDirection.TRACK_NODES_INCREASE else track.get_rail_node(0)
 		var junction: RailJunctionData = exit.junction()
 		if junction == null or not junction.is_changable() or junction.get_root_track_num() != track.num:
 			continue
-		settings.append([junction, RailNetworkGraph.vertex_track_num(vertices[index + 1])])
+		var setting := SwitchSetting.new()
+		setting.junction = junction
+		setting.movable_track_num = RailNetworkGraph.vertex_track_num(vertices[index + 1])
+		setting.approach_track = track
+		setting.approach_direction = travel
+		setting.metres_from_start = metres
+		settings.append(setting)
 	return settings
 
-## Set every switch on the path so a vehicle following it takes the planned way.
+## Set every switch on the path so a vehicle following it takes the planned way. Switches already
+## set are left alone: setting a switch tells every train whose route crosses it to rebuild that
+## route, and a train standing on the switch derails (ActiveRailVehiclePath._on_fork_changed()).
+## Automatic driving sets switches one by one instead, as it reaches them (TramPlanExecutor).
 func apply_switches() -> void:
-	for setting: Array in self.switch_settings:
-		var junction: RailJunctionData = setting[0]
-		junction.set_connected_track(setting[1])
+	for setting: SwitchSetting in self.switch_settings:
+		if not setting.is_set():
+			setting.junction.set_connected_track(setting.movable_track_num)
 
 ## The directed tracks of the path as [RailTrackData, Enums.PathDirection] pairs, for display and tests.
 func steps(graph: RailNetworkGraph) -> Array[Array]:

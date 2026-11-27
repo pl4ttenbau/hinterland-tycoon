@@ -36,7 +36,7 @@ func validate(network: RoadPathfinder, roads: RoadStore, stops: Dictionary, depo
 			first = node
 		if previous != null and network.find_path(previous, node).is_empty():
 			return "No road path from point %d to point %d." % [index, index + 1]
-		var error: String = _validate_actions(point, stops, goods, capacity)
+		var error: String = validate_point_service(point, stops, goods, capacity)
 		if not error.is_empty():
 			return "Point %d: %s" % [index + 1, error]
 		previous = node
@@ -45,7 +45,8 @@ func validate(network: RoadPathfinder, roads: RoadStore, stops: Dictionary, depo
 	return ""
 
 ## Only physical stops have inventories today. Nodes/depots remain navigation points.
-func _validate_actions(point: RoutePoint, stops: Dictionary, goods: Dictionary, capacity: GoodsCapacity) -> String:
+## Public so executors that check paths their own way (TramPlanExecutor) validate service the same.
+func validate_point_service(point: RoutePoint, stops: Dictionary, goods: Dictionary, capacity: GoodsCapacity) -> String:
 	if not point.actions.is_empty() and point.kind != RoutePoint.Kind.STOP:
 		return "Load/unload actions require a stop."
 	if point.serve_passengers:

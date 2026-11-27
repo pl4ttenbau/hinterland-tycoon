@@ -1,6 +1,6 @@
 ## Passengers on automatic routes, without a running world: one route (TransitRoute), the network
 ## of all routes and its best costs (TransitNetwork), get-on / get-off rules (PassengerBoardingPolicy),
-## the bus plan adapter (RoadTransitRouteBuilder) and route registration (PassengerTransitManager).
+## the bus plan adapter (RouteTransitBuilder) and route registration (PassengerTransitManager).
 ## Serving real stops with real vehicles is tested in road_route_transfer_suite.gd.
 ##
 ## Costs below follow TransitCostModel: bus 1.0, tram 0.9, rail 0.8 per metre, 250 per boarding,
@@ -139,7 +139,7 @@ func test_builder() -> bool:
 	plan.repeat_route = true
 	var depot_at := func(point: RoutePoint) -> Vector3:
 		return Vector3(0, 0, -120) if point.kind == RoutePoint.Kind.DEPOT else Vector3.INF
-	var route: TransitRoute = RoadTransitRouteBuilder.build(plan, stops, depot_at)
+	var route: TransitRoute = RouteTransitBuilder.build(plan, stops, depot_at)
 	check(route != null and str(route.stops) == "[100, 120]" and route.circular and route.mode == EnumInfrDomain.ROAD,
 		"Visits are the passenger stops with an interchange, in plan order")
 	if route == null:
@@ -150,7 +150,7 @@ func test_builder() -> bool:
 	check(near(route.ride_metres(0, 1), 100.0) and near(route.ride_metres(1, 0), back),
 		"Legs measure straight lines through every point, back to the start on a repeating plan")
 	plan.points = [stop_point(10, true), stop_point(13, false)]
-	check(RoadTransitRouteBuilder.build(plan, stops, depot_at) == null, "A plan with one passenger stop gives no route")
+	check(RouteTransitBuilder.build(plan, stops, depot_at) == null, "A plan with one passenger stop gives no route")
 	return true
 
 ## Stops hold their interchange weakly (the interchange catalog owns it); the test keeps them alive.

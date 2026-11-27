@@ -1,20 +1,16 @@
-## Drive visits and execute their ordered stop actions once after coming to rest.
-class_name RoadPlanExecutor extends RefCounted
+## Drives a bus (RoadVehicle3D) along its RoutePlan over the road network. The visit order, servicing
+## and passenger registration are shared with trams (AbstractRoutePlanExecutor); this class finds road
+## paths, hands them to the vehicle's driver and turns round at road ends.
+class_name RoadPlanExecutor extends AbstractRoutePlanExecutor
 
-## Lifecycle state is separate from the vehicle's manual/automatic input source.
-var running: bool = false
-var current_point: int = 0
-var status: String = "Not started"
-var _plan: RoutePlan
 var _network := RoadPathfinder.new()
 var _network_revision: int = -1
-var _servicing_visit: bool = false
 ## Temporary navigation substep, never a visit: current_point stays unchanged.
 ## Keeping the approach until completion also lets manual interruption replan.
 var _turn_approach: RoadUTurnPlanner.Approach
 var _turn_started: bool = false
 
-#region Execution lifecycle
+#region Status and queries
 ## Keep the endpoint detour visible instead of reporting the pending stop as the
 ## immediate driving target. The movement controller need not inspect plan state.
 func driving_status() -> String:
@@ -22,124 +18,56 @@ func driving_status() -> String:
 
 func references_road_nodes(road_num: int) -> bool:
 	return running and _plan != null and _plan.references_road_nodes(road_num)
-
-
-## Freeze a validated plan so editing cannot change a segment that is already being driven.
-func start(vehicle: RoadVehicle3D) -> bool:
-	if not is_instance_valid(Managers.roads):
-		status = "Road network is unavailable."
-		return false
-	_rebuild_network(vehicle)
-	var stops: Dictionary = _stops()
-	status = vehicle.route_plan.validate(_network, Managers.roads.storage, stops, GlobalState.road_depots, GameTypes.resource_types, vehicle.vehicle_obj.veh_type.capacity, Managers.roads.markers)
-	if not status.is_empty():
-		return false
-	_plan = vehicle.route_plan.duplicate(true)
-	vehicle.clear_route()
-	_turn_approach = null
-	_turn_started = false
-	current_point = 0
-	_servicing_visit = false
-	running = true
-	_register_transit(vehicle)
-	return _begin_visit(vehicle)
-
-func stop(vehicle: RoadVehicle3D, message: String = "Stopped") -> void:
-	if running:
-		_unregister_transit(vehicle)
-	running = false
-	_servicing_visit = false
-	_turn_approach = null
-	_turn_started = false
-	status = message
-	vehicle.clear_route()
-
-## Called only while the automatic driver owns control. Manual takeover preserves progress.
-func tick(vehicle: RoadVehicle3D) -> void:
-	if not running or vehicle.player_driving:
-		return
-	if _tick_uturn(vehicle):
-		return
-	if _servicing_visit:
-		if vehicle.current_velocity().length() <= RoadRouteTransferService.MAX_SERVICE_SPEED:
-			if _finish_visit(vehicle):
-				_begin_visit(vehicle)
-	elif not vehicle.route.is_valid():
-		stop(vehicle, "Driving path is no longer available.")
-	elif vehicle.has_arrived():
-		if _has_service(_plan.points[current_point]):
-			_hold_for_actions(vehicle)
-		elif _finish_visit(vehicle):
-			_begin_visit(vehicle)
-
 #endregion
 
-#region Visit advancement
-## Automatic passenger service runs first, then the actions in authored order. A failure stops
-## the plan at this visit; what was already moved stays moved and is never retried automatically.
-func _finish_visit(vehicle: RoadVehicle3D) -> bool:
-	var point: RoutePoint = _plan.points[current_point]
-	if point.serve_passengers:
-		var error: String = _serve_passengers(vehicle, point)
-		if not error.is_empty():
-			stop(vehicle, "Point %d, passengers: %s" % [current_point + 1, error])
-			return false
-	for index: int in range(point.actions.size()):
-		var result: RoadRouteTransferResult = RoadRouteTransferService.execute(vehicle, point, point.actions[index], _stops())
-		if not result.error.is_empty():
-			stop(vehicle, "Point %d, action %d: %s" % [current_point + 1, index + 1, result.error])
-			return false
-	current_point += 1
-	if current_point >= _plan.points.size():
-		if _plan.repeat_route:
-			# Keep the validated execution snapshot. The first visit is resolved
-			# from our actual pose, including a road-end U-turn when needed.
-			current_point = 0
-			return true
-		stop(vehicle, "Plan complete")
-		return false
-	return true
+#region Driving hooks
+func _plan_of(vehicle: Node) -> RoutePlan:
+	return (vehicle as RoadVehicle3D).route_plan
 
-## Whether the vehicle has to stop and work at this point: explicit actions or passenger service.
-func _has_service(point: RoutePoint) -> bool:
-	return not point.actions.is_empty() or point.serve_passengers
+## The plan must have road paths between all its points, from the network the vehicle may use.
+func _validate_start(vehicle: Node, plan: RoutePlan) -> String:
+	if not is_instance_valid(Managers.roads):
+		return "Road network is unavailable."
+	var bus: RoadVehicle3D = vehicle
+	_rebuild_network(bus)
+	return plan.validate(_network, Managers.roads.storage, _stops(), GlobalState.road_depots, GameTypes.resource_types, bus.vehicle_obj.veh_type.capacity, Managers.roads.markers)
 
-func _begin_visit(vehicle: RoadVehicle3D) -> bool:
-	_servicing_visit = false
-	# Skip at most one lap of nearby, actionless visits per tick. A repeating
-	# plan with coincident points must yield instead of locking the game here.
-	for _visit: int in range(_plan.points.size()):
-		if not running:
-			return false
-		var point: RoutePoint = _plan.points[current_point]
-		var node: RoadNode = point.resolve(Managers.roads.storage, _stops(), GlobalState.road_depots, Managers.roads.markers)
-		if node == null:
-			stop(vehicle, "Route point no longer exists.")
-			return false
-		# A starting depot is usually ten metres behind its parked vehicle.
-		var radius: float = 12.5 if point.kind == RoutePoint.Kind.DEPOT else 3.0
-		if _at_visit(vehicle, node, radius):
-			if _has_service(point):
-				_hold_for_actions(vehicle)
-				return true
-			if not _finish_visit(vehicle):
-				return status == "Plan complete"
-			continue
-		return _assign_visit_path(vehicle, point, node)
+func _reset_driving(vehicle: Node) -> void:
+	_turn_approach = null
+	_turn_started = false
+	(vehicle as RoadVehicle3D).clear_route()
 
-	# All visits were already within reach. Park and resume on the next tick,
-	# using the ordinary stationary-service phase to advance the pending visit.
-	_hold_for_actions(vehicle)
-	return true
+func _reach_point(vehicle: Node, point: RoutePoint) -> Reach:
+	var bus: RoadVehicle3D = vehicle
+	var node: RoadNode = point.resolve(Managers.roads.storage, _stops(), GlobalState.road_depots, Managers.roads.markers)
+	if node == null:
+		stop(bus, "Route point no longer exists.")
+		return Reach.FAILED
+	# A starting depot is usually ten metres behind its parked vehicle.
+	var radius: float = 12.5 if point.kind == RoutePoint.Kind.DEPOT else 3.0
+	if _at_visit(bus, node, radius):
+		return Reach.AT_POINT
+	return Reach.DRIVING if _assign_visit_path(bus, point, node) else Reach.FAILED
 
-## Starting a plan near its first stop must still wait for automatic control and
-## a stationary vehicle. Clearing the driving curve applies the parking brake.
-func _hold_for_actions(vehicle: RoadVehicle3D) -> void:
-	_servicing_visit = true
-	# Park rather than clear: a fixed-path vehicle stays held through servicing.
-	vehicle.park()
-	status = "Servicing point %d of %d" % [current_point + 1, _plan.points.size()]
+func _tick_navigation(vehicle: Node) -> bool:
+	return _tick_uturn(vehicle as RoadVehicle3D)
 
+func _is_drive_valid(vehicle: Node) -> bool:
+	return (vehicle as RoadVehicle3D).route.is_valid()
+
+func _has_arrived(vehicle: Node) -> bool:
+	return (vehicle as RoadVehicle3D).has_arrived()
+
+## Park rather than clear: a fixed-path vehicle stays held through servicing.
+## Clearing the driving curve would apply the parking brake too, but drop the hold.
+func _park(vehicle: Node) -> void:
+	(vehicle as RoadVehicle3D).park()
+
+func _transit_mode() -> StringName:
+	return EnumInfrDomain.ROAD
+#endregion
+
+#region Road driving
 ## A single-side marker is served only when facing its permitted approach direction.
 func _at_visit(vehicle: RoadVehicle3D, node: RoadNode, radius: float) -> bool:
 	if vehicle.global_position.distance_to(node.position) > radius:
@@ -161,7 +89,7 @@ func _assign_visit_path(vehicle: RoadVehicle3D, point: RoutePoint, node: RoadNod
 	if segments.is_empty() or not vehicle.assign_path_segments(segments, trim):
 		stop(vehicle, "No drivable path from the current position. Move back onto a connected road.")
 		return false
-	status = "Driving to point %d of %d" % [current_point + 1, _plan.points.size()]
+	status = _driving_status()
 	return true
 
 ## A reversal first drives to the road end with the normal driver (wheel physics,
@@ -210,25 +138,6 @@ func _tick_uturn(vehicle: RoadVehicle3D) -> bool:
 #endregion
 
 #region Passengers
-## Tell PassengerTransitManager about the frozen plan, so waiting passengers can count on it. Only
-## stops serving passengers automatically are visits; other points just add distance.
-func _register_transit(vehicle: RoadVehicle3D) -> void:
-	if is_instance_valid(Managers.passenger_transit):
-		Managers.passenger_transit.register_road_plan(vehicle, _plan, _stops(), _point_position)
-
-## The plan stopped (finished, failed, or stopped by the player): passengers stop counting on it.
-## Those still on board get off at the next stop this vehicle serves, or stay until unloaded by hand.
-func _unregister_transit(vehicle: RoadVehicle3D) -> void:
-	if is_instance_valid(Managers.passenger_transit):
-		Managers.passenger_transit.unregister_route(vehicle)
-
-## Board and alight passengers at the current stop. Returns an error message or "".
-func _serve_passengers(vehicle: RoadVehicle3D, point: RoutePoint) -> String:
-	if not is_instance_valid(Managers.passenger_transit):
-		return "Passenger transit is unavailable."
-	var stop: AbstractStation = _stops().get(point.target_num)
-	return Managers.passenger_transit.serve_plan_point(vehicle, current_point, stop).error
-
 ## World position of a non-stop plan point, for the route's leg lengths (Vector3.INF if gone).
 func _point_position(point: RoutePoint) -> Vector3:
 	if not is_instance_valid(Managers.roads):
@@ -304,8 +213,5 @@ func _make_segments(start: Path3D, offset: float, nodes: Array[RoadNode]) -> Arr
 
 func _offset(node: RoadNode) -> float:
 	return node.offset()
-
-func _stops() -> Dictionary:
-	return Managers.interchanges.stops_by_num if is_instance_valid(Managers.interchanges) else {}
 
 #endregion

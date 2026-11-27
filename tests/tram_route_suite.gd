@@ -2,7 +2,8 @@ extends RefCounted
 ## Building blocks of automatic tram driving (tram routes 1-3):
 ## - where trams stand at a road stop (TramTrackNetwork.stop_points(), TrackStopPoint);
 ## - the way from one place to another and the switches to set (RailRoutePath over the network graph);
-## - stopping at a chosen place (TrainMovement stop target), with a real tram on the rail movement.
+## - stopping at a chosen place (TrainMovement stop target), with a real tram on the rail movement;
+## - driving a whole route plan (TramPlanExecutor, tram routes step 4): validation, switches, stops.
 
 const KEY: String = "koenigsberg_tram"
 
@@ -10,6 +11,7 @@ var failures: int = 0
 var tree: SceneTree
 ## Tracks hold their road weakly; the test keeps the roads alive like the road store does in the game.
 var _roads: Array[RoadData] = []
+var _previous_interchanges: InterchangesLoader = Managers.interchanges
 
 func check(condition: bool, message: String) -> void:
 	if not condition:
@@ -22,9 +24,12 @@ func run(scene_tree: SceneTree) -> int:
 		push_error("Game catalogs failed to load")
 		return 1
 	var previous: TramTracksLoader = Managers.tram_tracks
-	for test: Callable in [test_stop_points, test_route_path, test_stop_target]:
+	for test: Callable in [test_stop_points, test_route_path, test_stop_target, test_plan_validation, test_plan_executor]:
 		check(test.call() == true, "%s completed without runtime errors" % test.get_method())
 	Managers.tram_tracks = previous
+	if is_instance_valid(Managers.interchanges) and Managers.interchanges != _previous_interchanges:
+		Managers.interchanges.free()
+	Managers.interchanges = _previous_interchanges
 	print("Tram route tests: %d failures" % failures)
 	return 1 if failures > 0 else 0
 
@@ -105,8 +110,9 @@ func test_route_path() -> bool:
 	var expected: float = start.remaining_on_track() + turn_in.curve.get_baked_length() + targets[0].into_track()
 	check(absf(path.length - expected) < 0.01, "The length runs from the start point to the stop: %.2f against %.2f" % [path.length, expected])
 	var facing: RailJunctionData = network.right_track(11).end_junction()
-	check(path.switch_settings.size() == 1 and path.switch_settings[0][0] == facing and path.switch_settings[0][1] == turn_in.num,
-		"Only the facing switch where a's track arrives must be set, to the turn in")
+	check(path.switch_settings.size() == 1 and path.switch_settings[0].junction == facing and path.switch_settings[0].movable_track_num == turn_in.num
+		and absf(path.switch_settings[0].metres_from_start - start.remaining_on_track()) < 0.01,
+		"Only the facing switch where a's track arrives must be set, to the turn in, at the end of a's track")
 	check(facing.setting.current.connected != turn_in.num, "Planning a path changes no switch")
 	path.apply_switches()
 	check(facing.setting.current.connected == turn_in.num, "Applying the path sets the switch")
@@ -167,3 +173,107 @@ func run_until_stopped(movement: TrainMovement) -> bool:
 		if movement.derailed or not movement.is_started:
 			return false
 	return false
+
+#region Route plans (TramPlanExecutor)
+## The T of test_route_path, under other numbers, with a stop up the side road (served going up it,
+## away from the T) and one on the main road beyond the T (both directions). The stops are installed
+## as the game's (the executor reads them from Managers.interchanges).
+func t_network_with_stops() -> TramTracksLoader:
+	var loader: TramTracksLoader = loader_of([
+		[196, 21, [Vector3.ZERO, Vector3(50, 0, 0)]],
+		[197, 22, [Vector3(50, 0, 0), Vector3(100, 0, 0)]],
+		[198, 23, [Vector3(50, 0, 50), Vector3(50, 0, 0)]],
+	])
+	var catalog := InterchangesLoader.new()
+	catalog.stops_by_num[30] = road_stop(30, 198, 0, 20.0, Enums.RoadStopDirection.ROAD_NODES_DECREASE)
+	catalog.stops_by_num[31] = road_stop(31, 197, 0, 25.0, Enums.RoadStopDirection.BOTH_DIRECTIONS)
+	if is_instance_valid(Managers.interchanges) and Managers.interchanges != _previous_interchanges:
+		Managers.interchanges.free()
+	Managers.interchanges = catalog
+	return loader
+
+func stop_point(num: int, kind: RoutePoint.Kind = RoutePoint.Kind.STOP) -> RoutePoint:
+	var point := RoutePoint.new()
+	point.kind = kind
+	point.target_num = num
+	return point
+
+## A tram plan needs stops on tram track, joined by tram paths; depots and markers are road things.
+func test_plan_validation() -> bool:
+	var loader: TramTracksLoader = t_network_with_stops()
+	var stops: Dictionary = Managers.interchanges.stops_by_num
+	var plan := RoutePlan.new()
+	plan.points = [stop_point(30)]
+	check(TramPlanExecutor.validate_plan(plan, loader.network, stops, null).contains("at least two"), "One point is not a route")
+	plan.points = [stop_point(30), stop_point(31)]
+	check(TramPlanExecutor.validate_plan(plan, loader.network, stops, null) == "", "Two stops on the network make a valid plan")
+	plan.repeat_route = true
+	check(TramPlanExecutor.validate_plan(plan, loader.network, stops, null) == "", "And it may repeat: the way back runs through the U-turns")
+	plan.points = [stop_point(30), stop_point(31, RoutePoint.Kind.DEPOT)]
+	check(TramPlanExecutor.validate_plan(plan, loader.network, stops, null).contains("only visit stops"), "A depot point is refused")
+	var off_track := road_stop(32, 12345, 0, 0.0, Enums.RoadStopDirection.BOTH_DIRECTIONS)
+	stops[32] = off_track
+	plan.points = [stop_point(30), stop_point(32)]
+	check(TramPlanExecutor.validate_plan(plan, loader.network, stops, null).contains("not on tram track"), "A stop on a road without tram track is refused")
+	loader.free()
+	return true
+
+## A tram drives a plan by itself: from the start of the main road up the side road (the facing switch
+## at the T is set on the way), stands at the side-road stop, then turns at the side road's end, comes
+## back down, turns onto the main road beyond the T and stands at the second stop.
+func test_plan_executor() -> bool:
+	var loader: TramTracksLoader = t_network_with_stops()
+	var network: TramTrackNetwork = loader.network
+	var stops: Dictionary = Managers.interchanges.stops_by_num
+	var tram: Train3D = Train3D.of(KEY, VehicleStartPos.of_track(network.right_track(21), 0, Enums.PathDirection.TRACK_NODES_INCREASE))
+	tree.root.add_child(tram)
+	tram.route_plan.points = [stop_point(30), stop_point(31)]
+	var executor: TramPlanExecutor = tram.plan_execution
+	check(executor.start(tram), "The plan starts: %s" % executor.status)
+	var facing: RailJunctionData = network.right_track(21).end_junction()
+	var side_place: TrackStopPoint = network.stop_points(stops[30])[0]
+	var turn_in: int = -1
+	for setting: RailRoutePath.SwitchSetting in RailRoutePath.find(network.graph(), tram.movement.front_point(), side_place).switch_settings:
+		turn_in = setting.movable_track_num
+	check(facing.setting.current.connected != turn_in, "At departure the facing switch still leads straight on: it is set only when the tram comes near")
+
+	check(drive_plan(tram, func() -> bool: return executor.current_point == 1), "The tram reaches the side-road stop: %s" % executor.status)
+	check(facing.setting.current.connected == turn_in, "On the way it set the facing switch at the T to the turn in")
+	var at: Vector3 = tram.locomotive.global_position
+	var expected: Vector3 = side_place.world_position()
+	check(Vector2(at.x, at.z).distance_to(Vector2(expected.x, expected.z)) < 1.0, "It stood at the stop, on the side road's left-hand track: %s, expected %s" % [at, expected])
+
+	check(drive_plan(tram, func() -> bool: return executor.status == "Plan complete"), "It reaches the main-road stop and completes the plan: %s" % executor.status)
+	at = tram.locomotive.global_position
+	var ends: Array[Vector3] = []
+	for place: TrackStopPoint in network.stop_points(stops[31]):
+		ends.append(place.world_position())
+	check(ends.any(func(end: Vector3) -> bool: return Vector2(at.x, at.z).distance_to(Vector2(end.x, end.z)) < 1.0),
+		"It stands at one of the main-road stop's places: %s" % at)
+	check(not executor.running and is_zero_approx(tram.movement.speed.target), "A completed plan leaves the tram without traction")
+
+	# Manual takeover pauses the plan; leaving the tram resumes it.
+	tram.route_plan.points = [stop_point(30), stop_point(31)]
+	check(executor.start(tram), "The plan starts again")
+	tram.player_driving = true
+	tram.movement.speed.target = 0.0
+	for step: int in 60:
+		executor.tick(tram)
+	check(executor.running and executor.current_point == 0 and is_zero_approx(tram.movement.speed.target), "While the player drives, the executor leaves the controls alone")
+	executor.stop(tram)
+	tram.free()
+	loader.free()
+	return true
+
+## Step the tram and its executor until `done` holds (true), the plan stops, or ten minutes pass.
+func drive_plan(tram: Train3D, done: Callable) -> bool:
+	for step: int in 60 * 600:
+		tram.movement.update_speed(1.0 / 60.0)
+		tram.movement.move_forwards(1.0 / 60.0)
+		tram.plan_execution.tick(tram)
+		if done.call():
+			return true
+		if not tram.plan_execution.running:
+			return done.call()
+	return false
+#endregion

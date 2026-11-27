@@ -59,12 +59,12 @@ backwards from the target) and cached until the routes change.
 
 | Class | Kind | Job |
 | --- | --- | --- |
-| `PassengerTransitManager` | Node, `Managers.passenger_transit` | The central entry point: route registration (`register_route()`, `register_road_plan()`), best costs, reachability, `next_hops()`, serving stops (`serve_stop()`, `serve_plan_point()`). |
+| `PassengerTransitManager` | Node, `Managers.passenger_transit` | The central entry point: route registration (`register_route()`, `register_plan()`), best costs, reachability, `next_hops()`, serving stops (`serve_stop()`, `serve_plan_point()`). |
 | `TransitCostModel` | constants | Mode factors, boarding cost, slack. The tuning knobs. |
 | `TransitRoute` | data | One running route: interchanges in visiting order, leg lengths, mode, circular or not. |
 | `TransitNetwork` | data | All running routes; best costs per target. |
 | `PassengerBoardingPolicy` | pure rules | Get on / get off. |
-| `RoadTransitRouteBuilder` | adapter | Bus plan (`RoutePlan`) to `TransitRoute`. |
+| `RouteTransitBuilder` | adapter | Bus plan (`RoutePlan`) to `TransitRoute`. |
 | `PassengerServiceResult` | data | What happened at a stop: completed, changing, boarded, error. |
 
 Files: `game/gamescripts/services/passengers/passenger_transit_manager.gd` and
@@ -75,8 +75,8 @@ no world) and `tests/road_route_transfer_suite.gd` (`test_auto_passengers`,
 ## Flow of a bus route
 
 1. `RoadPlanExecutor.start()` freezes the plan and hands it to
-   `PassengerTransitManager.register_road_plan()`, which builds its `TransitRoute` with
-   `RoadTransitRouteBuilder` and registers it.
+   `PassengerTransitManager.register_plan()`, which builds its `TransitRoute` with
+   `RouteTransitBuilder` and registers it.
 2. At a stop with automatic service the vehicle parks, and `_finish_visit()` calls
    `PassengerTransitManager.serve_plan_point()`. The manager finds the vehicle's route and the visit
    at that plan point, then `serve_stop()` lets passengers off first, then on, all through

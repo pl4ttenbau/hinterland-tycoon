@@ -77,7 +77,7 @@ func _board(vehicle: Node3D, camera: Camera3D) -> bool:
 	_vehicle = vehicle
 	_vehicle_camera = camera
 	vehicle.tree_exiting.connect(_on_vehicle_exiting)
-	if vehicle is RoadVehicle3D:
+	if vehicle is RoadVehicle3D or vehicle is Train3D:
 		vehicle.set_player_driving(true)
 	_activate_camera(camera)
 	UiState.set_gameplay_mouse_mode(Input.MOUSE_MODE_CONFINED)
@@ -122,7 +122,7 @@ func _on_vehicle_exiting() -> void:
 
 func _release_vehicle() -> void:
 	_vehicle.tree_exiting.disconnect(_on_vehicle_exiting)
-	if _vehicle is RoadVehicle3D:
+	if _vehicle is RoadVehicle3D or _vehicle is Train3D:
 		_vehicle.set_player_driving(false)
 	_vehicle = null
 	_vehicle_camera = null

@@ -22,6 +22,15 @@ static var _last_train_num: int = 0
 
 @export var current_station: StationCatchmentArea
 
+## Automatic route for trams (tram routes step 4): the editable plan, and the executor driving a frozen
+## copy of it. A railway train has both too, but TramPlanExecutor refuses to start off tram track;
+## railway routes come later.
+@export var route_plan: RoutePlan = RoutePlan.new()
+var plan_execution: TramPlanExecutor = TramPlanExecutor.new()
+## The player sits in the train and drives it by hand (PlayerControl). Automatic route driving pauses
+## meanwhile and resumes from wherever the player leaves the train.
+var player_driving: bool = false
+
 static func _next_train_num() -> int:
 	Train3D._last_train_num += 1
 	return Train3D._last_train_num
@@ -40,6 +49,13 @@ static func of(_veh_type_key: String, _start_pos: VehicleStartPos) -> Train3D:
 	return inst
 
 #endregion
+
+func set_player_driving(enabled: bool) -> void:
+	self.player_driving = enabled
+
+## Movement runs first (its physics priority is one lower), so the executor sees this tick's position.
+func _physics_process(_delta: float) -> void:
+	self.plan_execution.tick(self)
 
 #region Vehicle Spawning
 func spawn_locomotive(veh_data: VehicleData, start_pos: VehicleStartPos):

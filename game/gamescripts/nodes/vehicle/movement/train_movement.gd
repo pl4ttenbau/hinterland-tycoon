@@ -185,6 +185,19 @@ func get_stop_authority() -> float:
 			return distance - front
 	return INF
 
+## Where the leading vehicle's centre is now, as a place on its track with the direction of travel:
+## the start of a route to the next stop (RailRoutePath.find()). Null without a path.
+func front_point() -> TrackStopPoint:
+	var path: ActiveRailVehiclePath = self.get_active_path()
+	if path == null or path.segments.is_empty():
+		return null
+	var front: float = self.get_front_distance()
+	var segment_i: int = path.get_segment_index(front)
+	var seg_start: float = 0.0 if segment_i == 0 else path.segment_end_distances[segment_i - 1]
+	var segment: VehiclePathSegment = path.segments[segment_i]
+	var offset: float = RailSignalBlocks.path_to_track_offset(segment, seg_start, path.segment_end_distances[segment_i], front)
+	return TrackStopPoint.of(segment.as_rail_track(), offset, segment.movement_dir)
+
 ## Whether the train stands at its stop target: within STOP_REACHED_METRES of it and at rest.
 func is_at_stop_target() -> bool:
 	return self.stop_target != null and absf(self.get_stop_authority()) <= STOP_REACHED_METRES \
