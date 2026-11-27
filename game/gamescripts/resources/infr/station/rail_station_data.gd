@@ -30,6 +30,6 @@ func get_inventory_view() -> InventoryEntity3D:
 	return Managers.stations.get_station_3d_with_num(self.num) if is_instance_valid(Managers.stations) else null
 
 static func get_by_num(station_num: int) -> RailStationData:
-	var found = Managers.stations.stations_by_num.get(station_num)
+	var found = Managers.stations.find(station_num)
 	if ! found: Loggie.error("Cannot find RailStation with num %d" % station_num)
 	return found

@@ -1,69 +1,33 @@
 @icon("res://assets/icons/icon_station_white.png")
-class_name StationsHolder extends Node
+## Rail stops (platforms) and their RailStation3D parents. Loading the records is shared with road
+## stops in AbstractStopLoader; this class adds the rail views.
+class_name StationsHolder extends AbstractStopLoader
 
 const STATION_3D_SCENE_PATH = "res://scenes/subscenes/infr/station/rail_station_3d.tscn"
 
 @export var stations_objs: Array[RailStationData] = []
-@export var stations_by_num: Dictionary = {}
-var is_loaded: bool = false
+
+#region Loading (see AbstractStopLoader)
+func domain() -> StringName:
+	return EnumInfrDomain.RAIL
+
+func _line_store() -> AbstractInfrLineStore:
+	return Managers.rails.track_storage if is_instance_valid(Managers.rails) else null
+
+func _stop_list() -> Array:
+	return self.stations_objs
+
+func _on_stops_loaded() -> void:
+	GlobalState.station_objs = self.stations_objs
+#endregion
 
 #region RailStationData & RailStation3D
-## here the station parents, RailStationData & RailStation3D are created
-func load_stations(catalog: InterchangesLoader = null) -> Error:
-	if self.is_loaded:
-		return OK
-	if catalog == null:
-		catalog = Managers.interchanges
-	if catalog == null or not catalog.is_loaded or Managers.rails == null:
-		return ERR_UNCONFIGURED
-	# Validate all anchors before any stop is registered, so a bad record leaves no partial network.
-	var error: Error = _validate_rail_anchors(catalog.stop_definitions)
-	if error != OK:
-		return error
-	for definition: Dictionary in catalog.stop_definitions:
-		if definition["domain"] == EnumInfrDomain.RAIL:
-			error = _load_rail_stop(definition, catalog)
-			if error != OK:
-				return error
-	GlobalState.station_objs = self.stations_objs
-	self.is_loaded = true
-	return OK
-
-func _validate_rail_anchors(definitions: Array[Dictionary]) -> Error:
-	for definition: Dictionary in definitions:
-		if definition["domain"] != EnumInfrDomain.RAIL:
-			continue
-		var track: RailTrackData = Managers.rails.track_storage._by_id.get(int(definition["trackNum"]))
-		var place: LineAnchor = LineAnchor.from_dict(definition)
-		if track == null or place == null or not place.is_valid_on(track):
-			return ERR_INVALID_DATA
-	return OK
-
-func _load_rail_stop(definition: Dictionary, catalog: InterchangesLoader) -> Error:
-	var station: RailStationData = StopMapper.rail_stop_from_dict(definition)
-	if station == null:
-		return ERR_INVALID_DATA
-	var error: Error = catalog.register_stop(station, int(definition["interchangeNum"]))
-	if error != OK:
-		return error
-	_register_rail_stop(station)
-	return OK
-
-## Index the stop and resolve its world position from its track and anchor. The anchor is normalized
-## here, once the track exists: records may name any node, the invariant wants the nearest one.
-func _register_rail_stop(station: RailStationData) -> void:
-	var track: RailTrackData = Managers.rails.track_storage._by_id[station.track_num]
-	station.anchor = station.anchor.normalized(track)
-	station.position = station.anchor.position_on(track)
-	stations_objs.append(station)
-	stations_by_num[station.num] = station
-
 func create_3d_stations() -> void:
 	for station_obj: RailStationData in stations_objs:
 		create_station_3d(station_obj)
 
 func add_runtime_stop(station: RailStationData, building: RailPlatform3D) -> void:
-	_register_rail_stop(station)
+	register_stop(station)
 	create_station_3d(station)
 	spawn_platform(station, building)
 
@@ -83,12 +47,10 @@ func get_station_3d_with_num(_station_num: int) -> RailStation3D:
 	Loggie.warn("Cannot find RailStation3D object for station num %d" % _station_num)
 	return null
 
-## The rail stops on one track, e.g. to keep the track from being erased or edited under them.
+## The rail stops on one track, typed; see AbstractStopLoader.stops_on_line().
 func stops_on_track(track_num: int) -> Array[RailStationData]:
 	var found: Array[RailStationData] = []
-	for station: RailStationData in self.stations_objs:
-		if station.track_num == track_num:
-			found.append(station)
+	found.assign(self.stops_on_line(track_num))
 	return found
 #endregion
 
@@ -128,4 +90,4 @@ func _exit_tree() -> void:
 	for station: RailStationData in self.stations_objs:
 		station.platform_view = null
 	self.stations_objs.clear()
-	self.stations_by_num.clear()
+	self.by_num.clear()

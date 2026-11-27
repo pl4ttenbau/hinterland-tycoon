@@ -171,7 +171,7 @@ func load_map_data(map_key: String) -> Error:
 	error = self.interchanges.validate_anchors(self.rails.track_storage, self.roads.storage)
 	if error != OK:
 		return error
-	error = self.stations.load_stations(self.interchanges)
+	error = self.stations.load_stops(self.interchanges)
 	if error != OK:
 		return error
 	error = self.road_stops.load_stops(self.interchanges)

@@ -23,7 +23,7 @@ func _add_stop_row(connection: AbstractStation, opened_here: bool) -> void:
 		line_id = "Track #%d" % connection.track_num
 		var track: RailTrackData
 		if is_instance_valid(Managers.rails):
-			track = Managers.rails.track_storage._by_id.get(connection.track_num)
+			track = Managers.rails.track_storage.find(connection.track_num)
 		parts.append("Cargo rail" if connection.station_type == "STATION_GOODS" else "Passenger rail")
 		if connection.hide_building:
 			parts.append("Hidden platform")
@@ -35,7 +35,7 @@ func _add_stop_row(connection: AbstractStation, opened_here: bool) -> void:
 		line_id = "Road #%d" % connection.road_num
 		var road: RoadData
 		if is_instance_valid(Managers.roads):
-			road = Managers.roads.storage._by_id.get(connection.road_num)
+			road = Managers.roads.storage.find(connection.road_num)
 		parts.append("Road stop")
 		match connection.direction:
 			Enums.RoadStopDirection.ROAD_NODES_INCREASE: parts.append("Toward road end")

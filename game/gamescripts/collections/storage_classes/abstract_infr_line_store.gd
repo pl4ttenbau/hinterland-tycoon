@@ -51,6 +51,12 @@ func remove(line: AbstractInfrLine) -> void:
 		view.queue_free()
 
 #region Lookup
+## The line with this number, or null; never logs. For callers that handle a missing line themselves
+## (instead of reaching into _by_id).
+func find(num: int) -> AbstractInfrLine:
+	return self._by_id.get(num)
+
+## Like find(), but logs an error when the line is missing.
 func get_by_num(num: int) -> AbstractInfrLine:
 	var found: AbstractInfrLine = self._by_id.get(num)
 	if found == null:

@@ -49,7 +49,7 @@ func get_parent_station_3d() -> RailStation3D:
 ## the platform side). Both give the same direction on straight track; on a curve, the tangent used now
 ## follows the track at the platform rather than the chord to the previous node.
 func adjust_rotation_from_track():
-	var track: RailTrackData = Managers.rails.track_storage._by_id.get(self.stop.track_num)
+	var track: RailTrackData = Managers.rails.track_storage.find(self.stop.track_num)
 	if track == null or not self.stop.anchor.is_valid_on(track):
 		return
 	basis = placement_basis(track.ensure_curve(), self.stop.anchor.curve_offset(track), self.stop.platform_side)

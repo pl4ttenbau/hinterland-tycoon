@@ -115,7 +115,7 @@ func test_mixed_loading() -> bool:
 	self.check(coordinator.load_map_data(key) == OK, "Explicit map data pipeline loads mixed stops")
 	self.check(self.phases == ["parents", "stops"], "Parents and stops publish in dependency order")
 	var interchange: InterchangeData = coordinator.interchanges.by_num[7]
-	var rail: RailStationData = coordinator.stations.stations_by_num[12]
+	var rail: RailStationData = coordinator.stations.find(12)
 	var road: RoadStationData = coordinator.road_stops.by_num[13]
 	self.check(interchange.stops.size() == 2 and rail.interchange_num == 7 and road.interchange_num == 7, "Nested membership is bidirectional")
 	interchange.interchange_name = "Renamed interchange"

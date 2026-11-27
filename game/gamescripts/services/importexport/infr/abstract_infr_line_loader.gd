@@ -52,7 +52,7 @@ func erase_node(line: AbstractInfrLine, index: int) -> Error:
 
 
 func _has_line(line: AbstractInfrLine) -> bool:
-	return line != null and _store()._by_id.get(line.num) == line
+	return line != null and _store().find(line.num) == line
 
 
 ## Removes the nodes strictly between left_end and right_start.

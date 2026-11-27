@@ -35,7 +35,7 @@ func _setup_network() -> void:
 	_add_road(10, [[0, 0, 0], [30, 0, 0], [60, 0, 0]])
 	_add_road(20, [[30, 0, 0], [30, 0, -30], [30, 0, -60]])
 	_add_road(30, [[30, 5, 0], [30, 5, -30]])
-	RoadCross.of(roads._by_id[10].nodes[1], [20, 30])
+	RoadCross.of(roads.find(10).nodes[1], [20, 30])
 	var stop := RoadStationData.new(201, "Destination")
 	stop_interchanges.append(InterchangeData.new())
 	stop.interchange = stop_interchanges.back()
@@ -63,17 +63,17 @@ func _add_road(id: int, positions: Array) -> void:
 
 ## Route from intermediate nodes, reverse along roads and cross only authored junctions.
 func test_pathfinding() -> bool:
-	var path: Array[RoadNode] = network.find_path(roads._by_id[10].nodes[2], roads._by_id[20].nodes[1])
+	var path: Array[RoadNode] = network.find_path(roads.find(10).nodes[2], roads.find(20).nodes[1])
 	check(path.size() == 4, "Intermediate-node junction produces a connected four-node path")
 	check(is_equal_approx(network.path_length(path), 60.0), "Graph measures road distance")
-	check(network.find_path(roads._by_id[20].nodes[1], roads._by_id[10].nodes[2]).size() == 4, "Road travel supports both directions")
-	check(network.find_path(roads._by_id[10].nodes[1], roads._by_id[30].nodes[0]).is_empty(), "Height-separated crossing cannot join despite its road reference")
+	check(network.find_path(roads.find(20).nodes[1], roads.find(10).nodes[2]).size() == 4, "Road travel supports both directions")
+	check(network.find_path(roads.find(10).nodes[1], roads.find(30).nodes[0]).is_empty(), "Height-separated crossing cannot join despite its road reference")
 
 	# Rebuilding must clear old topology rather than leaving stale paths.
-	RoadCross.of(roads._by_id[10].nodes[1], [])
+	RoadCross.of(roads.find(10).nodes[1], [])
 	network.build(roads.get_all())
-	check(network.find_path(roads._by_id[10].nodes[0], roads._by_id[20].nodes[2]).is_empty(), "Missing authored connection is unreachable")
-	RoadCross.of(roads._by_id[10].nodes[1], [20])
+	check(network.find_path(roads.find(10).nodes[0], roads.find(20).nodes[2]).is_empty(), "Missing authored connection is unreachable")
+	RoadCross.of(roads.find(10).nodes[1], [20])
 	network.build(roads.get_all())
 	return true
 
@@ -84,7 +84,7 @@ func _node_point(road: int, index: int) -> RoadRoutePoint:
 	return point
 
 func test_stop_directions() -> bool:
-	var road: RoadData = roads._by_id[20]
+	var road: RoadData = roads.find(20)
 	var pathfinder := RoadPathfinder.new()
 	pathfinder.build([road])
 	var stop := RoadStationData.new()
@@ -114,15 +114,15 @@ func test_stop_directions() -> bool:
 func test_curved_cost() -> bool:
 	# Add a long bowed alternative between the same source/destination anchors.
 	_add_road(40, [[0, 0, 0], [30, 0, -60]])
-	var alternative: RoadData = roads._by_id[40]
+	var alternative: RoadData = roads.find(40)
 	alternative.curve.set_point_out(0, Vector3(-200, 0, 0))
 	alternative.curve.set_point_in(1, Vector3(200, 0, 0))
-	RoadCross.of(roads._by_id[10].nodes[0], [40])
+	RoadCross.of(roads.find(10).nodes[0], [40])
 	RoadCross.of(alternative.nodes[1], [20])
 	network.build(roads.get_all())
 
 	# Compare physical travel distance, rather than endpoint chord distance.
-	var path: Array[RoadNode] = network.find_path(roads._by_id[10].nodes[0], roads._by_id[20].nodes[2])
+	var path: Array[RoadNode] = network.find_path(roads.find(10).nodes[0], roads.find(20).nodes[2])
 	check(is_equal_approx(network.path_length(path), 90.0), "Shortest path uses curve arc distances")
 	return true
 
@@ -139,7 +139,7 @@ func test_route_data() -> bool:
 	depot.kind = RoadRoutePoint.Kind.DEPOT
 	depot.target_num = 301
 	plan.points.append(depot)
-	check(depot.resolve(roads, stops, depots) == roads._by_id[10].nodes[2], "END depot resolves to its road endpoint")
+	check(depot.resolve(roads, stops, depots) == roads.find(10).nodes[2], "END depot resolves to its road endpoint")
 	var action := RoadRouteAction.new()
 	action.goods.append(&"passenger")
 	stop.actions.append(action)

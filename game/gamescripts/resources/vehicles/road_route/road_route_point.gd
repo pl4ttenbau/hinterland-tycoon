@@ -26,13 +26,13 @@ func resolve(roads: RoadStore, stops: Dictionary, depots: Array[RoadDepotData], 
 		if depot == null or depot.road_pos not in ["START", "END"]:
 			return null
 		road_id = depot.road_num
-		var depot_road: RoadData = roads._by_id.get(road_id)
+		var depot_road: RoadData = roads.find(road_id)
 		if depot_road == null:
 			return null
 		index = 0 if depot.road_pos == "START" else depot_road.nodes.size() - 1
 	elif kind != Kind.NODE:
 		return null
-	var road: RoadData = roads._by_id.get(road_id)
+	var road: RoadData = roads.find(road_id)
 	return road.nodes[index] if road != null and index >= 0 and index < road.nodes.size() else null
 
 func _find_depot(depots: Array[RoadDepotData]) -> RoadDepotData:

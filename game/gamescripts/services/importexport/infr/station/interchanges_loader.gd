@@ -102,16 +102,13 @@ func _create_interchange(record: Dictionary) -> void:
 		self.stop_definitions.append(definition)
 
 ## Infrastructure must be loaded before this pass. Fail before either stop loader
-## can register a partial rail/road network.
+## can register a partial rail/road network. Uses the stop loaders' own anchor check.
 func validate_anchors(rails: RailTrackStore, roads: RoadStore) -> Error:
 	if not self.is_loaded:
 		return ERR_UNCONFIGURED
 	for definition: Dictionary in self.stop_definitions:
-		var domain: StringName = EnumInfrDomain.from_key(definition["domain"])
-		var number_key: String = EnumInfrDomain.num_key(domain)
-		var lookup: Dictionary = rails._by_id if domain == EnumInfrDomain.RAIL else roads._by_id
-		var infrastructure: AbstractInfrLine = lookup.get(int(definition[number_key]))
-		if infrastructure == null or int(definition["nodeIndex"]) >= infrastructure.nodes.size():
+		var lines: AbstractInfrLineStore = rails if definition["domain"] == EnumInfrDomain.RAIL else roads
+		if not AbstractStopLoader.anchor_fits(definition, lines):
 			return _invalid("Stop %d references missing infrastructure or node" % int(definition["num"]))
 	return OK
 

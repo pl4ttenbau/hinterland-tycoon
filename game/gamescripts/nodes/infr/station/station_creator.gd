@@ -172,9 +172,9 @@ func nearby_interchanges(position: Vector3) -> Array[InterchangeData]:
 
 func _infrastructure(placement: Dictionary) -> AbstractInfrLine:
 	if placement.get("domain") == EnumInfrDomain.ROAD and is_instance_valid(Managers.roads):
-		return Managers.roads.storage._by_id.get(placement.get("infrastructure_num"))
+		return Managers.roads.storage.find(placement.get("infrastructure_num"))
 	if placement.get("domain") == EnumInfrDomain.RAIL and is_instance_valid(Managers.rails):
-		return Managers.rails.track_storage._by_id.get(placement.get("infrastructure_num"))
+		return Managers.rails.track_storage.find(placement.get("infrastructure_num"))
 	return null
 
 func placement_error(placement: Dictionary) -> String:

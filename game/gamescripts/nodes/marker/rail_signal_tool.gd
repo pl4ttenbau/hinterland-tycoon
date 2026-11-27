@@ -63,7 +63,7 @@ func placement_at(position: Vector3, forward: Vector3) -> Dictionary:
 ## Store a signal at the captured location and show its labels.
 func place(placement: Dictionary, title: String, facing: RailSignalData.Facing) -> RailSignalData:
 	## The track may have been erased while the dialog was open.
-	var track: RailTrackData = rails.track_storage._by_id.get(placement.track_num)
+	var track: RailTrackData = rails.track_storage.find(placement.track_num)
 	if track == null or track.curve == null or placement.offset < 0.0 or placement.offset > track.curve.get_baked_length():
 		return null
 	var rail_signal := RailSignalData.new()
@@ -105,7 +105,7 @@ func nearest_signal(position: Vector3, max_distance: float = MAX_REMOVAL_DISTANC
 	var best: RailSignalData = null
 	var best_distance: float = max_distance
 	for rail_signal: RailSignalData in rails.signals.signals:
-		var track: RailTrackData = rails.track_storage._by_id.get(rail_signal.track_num)
+		var track: RailTrackData = rails.track_storage.find(rail_signal.track_num)
 		if track == null or track.curve == null:
 			continue
 		var distance: float = _to_world(track, track.curve.sample_baked(rail_signal.offset)).distance_to(position)

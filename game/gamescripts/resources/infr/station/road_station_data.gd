@@ -23,7 +23,7 @@ func get_inventory_view() -> InventoryEntity3D:
 ## Where vehicles route to. A two-way stop exactly on its node can use the node itself (routing has no
 ## direction to enforce there); every other stop gets a temporary RoadRouteAnchor at its curve distance.
 func route_anchor(roads: RoadStore) -> RoadNode:
-	var road: RoadData = roads._by_id.get(road_num)
+	var road: RoadData = roads.find(road_num)
 	if road == null or not self.anchor.is_valid_on(road):
 		return null
 	if direction == Enums.RoadStopDirection.BOTH_DIRECTIONS and self.anchor.offset == 0.0:

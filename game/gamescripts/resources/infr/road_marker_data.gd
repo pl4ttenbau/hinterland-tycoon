@@ -9,7 +9,7 @@ class_name RoadMarkerData extends Resource
 @export var side: Enums.RoadSide = Enums.RoadSide.RIGHT
 
 func route_anchor(roads: RoadStore) -> RoadRouteAnchor:
-	var road: RoadData = roads._by_id.get(road_num)
+	var road: RoadData = roads.find(road_num)
 	if road == null or road.curve == null or offset < 0 or offset > road.curve.get_baked_length():
 		return null
 	var result: RoadRouteAnchor = RoadRouteAnchor.at(road, offset)

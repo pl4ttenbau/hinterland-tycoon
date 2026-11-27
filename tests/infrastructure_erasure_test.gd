@@ -87,7 +87,7 @@ func _test_roads(roads: RoadsLoader, eraser: EraserManager) -> bool:
 	_check(roads.erase_cross(tail, 1) == OK and end.cross == null and branch.nodes[0].cross == null, "Removing a cross clears both sides and leaves its geometry")
 	_cross(branch.nodes.front(), [tail.num])
 	_check(roads.erase_node(tail, 1) == OK, "Removing the endpoint of a two-node road removes the road")
-	_check(not roads.storage._by_id.has(tail.num) and not tail_view.is_inside_tree(), "Removed road leaves the store and scene immediately")
+	_check(roads.storage.find(tail.num) == null and not tail_view.is_inside_tree(), "Removed road leaves the store and scene immediately")
 	_check(branch.nodes[0].cross == null, "Deleting a road removes a one-way reference on a neighbor")
 	_check(roads.erase_segment(road, -1) == ERR_INVALID_PARAMETER, "Invalid segment is rejected")
 	# A node erase keeps the two outside spans and drops the node itself.
