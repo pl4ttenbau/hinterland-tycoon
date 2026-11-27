@@ -39,8 +39,24 @@ var interchange_num: int:
 
 @export var connections: StationConnections = StationConnections.new(self)
 
+## The line (track or road, see domain()) the stop stands on, and where on it (node + offset, see
+## LineAnchor). Since 2026-11-23 the stop itself holds its place; lines no longer know about stops.
+## Subclasses offer a domain-named alias (RailStationData.track_num, RoadStationData.road_num).
+@export var line_num: int = -1
+@export var anchor: LineAnchor = LineAnchor.new()
+
+## World position of the stop, resolved from line_num + anchor when the stop is registered.
+## Views follow it through the `positioned` signal.
+@export var position: Vector3:
+	set(value):
+		position = value
+		self.positioned.emit(value)
+
 func _init():
 	super(EnumEntityType.STATION)
+
+## Which kind of line line_num refers to: EnumInfrDomain.RAIL or ROAD.
+@abstract func domain() -> StringName
 
 ## Include the city when a station name such as HBF is ambiguous on its own.
 func get_display_name() -> String:
@@ -55,10 +71,11 @@ func get_display_name() -> String:
 func get_interchange_inventory() -> GoodsInventory:
 	return interchange.inventory if interchange != null else null
 
-## Resolve the physical access point used for positioning and transfer reach.
+## Resolve the physical access point used for positioning and transfer reach, or null when the
+## stop has no view (yet). Each domain asks its own loader.
 func get_inventory_view() -> InventoryEntity3D:
-	if self is RailStationData and is_instance_valid(Managers.stations):
-		return Managers.stations.get_station_3d_with_num(self.num)
-	if self is RoadStationData and is_instance_valid(Managers.road_stops):
-		return Managers.road_stops.containers_by_num.get(self.num)
 	return null
+
+## Whether this stop stands on `line` (same domain and number).
+func is_on_line(line_domain: StringName, num: int) -> bool:
+	return self.domain() == line_domain and self.line_num == num

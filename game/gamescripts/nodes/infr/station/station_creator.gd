@@ -132,7 +132,7 @@ func placement_on(infrastructure: AbstractInfrLine, position: Vector3, view_forw
 	var road := infrastructure as RoadData
 	var offset: float = infrastructure.curve.get_closest_offset(position)
 	var center: Vector3 = infrastructure.curve.sample_baked(offset)
-	var nodes: Array = infrastructure.get("nodes")
+	var nodes: Array = infrastructure.get_nodes()
 	var nearest_index: int = 0
 	var nearest_distance: float = INF
 	for index: int in nodes.size():
@@ -162,7 +162,7 @@ func nearby_interchanges(position: Vector3) -> Array[InterchangeData]:
 	for interchange: InterchangeData in Managers.interchanges.interchanges:
 		var nearest: float = INF
 		for stop: AbstractStation in interchange.stops:
-			nearest = minf(nearest, position.distance_squared_to(stop.get("position")))
+			nearest = minf(nearest, position.distance_squared_to(stop.position))
 		if nearest <= JOIN_RADIUS * JOIN_RADIUS:
 			result.append(interchange)
 			distances[interchange.num] = nearest
@@ -184,7 +184,7 @@ func placement_error(placement: Dictionary) -> String:
 	var offset: float = placement.get("offset", -1.0)
 	if not is_finite(offset) or offset < 0.0 or offset > infrastructure.curve.get_baked_length():
 		return "The road or track has changed. Close this dialog and place again."
-	var nodes: Array = infrastructure.get("nodes")
+	var nodes: Array = infrastructure.get_nodes()
 	var node_index: int = placement.get("node_index", -1)
 	if node_index < 0 or node_index >= nodes.size():
 		return "The road or track has changed. Close this dialog and place again."
@@ -192,9 +192,7 @@ func placement_error(placement: Dictionary) -> String:
 	if not position.is_equal_approx(placement.position):
 		return "The road or track has changed. Close this dialog and place again."
 	for stop: AbstractStation in Managers.interchanges.stops_by_num.values():
-		var same_infrastructure: bool = (stop is RoadStationData and infrastructure is RoadData and stop.road_num == infrastructure.num) \
-			or (stop is RailStationData and infrastructure is RailTrackData and stop.track_num == infrastructure.num)
-		if same_infrastructure and position.distance_squared_to(stop.get("position")) < MIN_STOP_DISTANCE * MIN_STOP_DISTANCE:
+		if stop.is_on_line(placement.domain, infrastructure.num) and position.distance_squared_to(stop.position) < MIN_STOP_DISTANCE * MIN_STOP_DISTANCE:
 			return "A stop already exists at this location."
 	return ""
 
@@ -225,7 +223,7 @@ func create_stop(placement: Dictionary, interchange_num: int, title: String, tow
 			return {"error": "The selected station is no longer within 50 m."}
 		if placement.domain == EnumInfrDomain.RAIL:
 			for stop: AbstractStation in interchange.stops:
-				if stop is RailStationData and stop.track_num == placement.infrastructure_num:
+				if stop.is_on_line(EnumInfrDomain.RAIL, placement.infrastructure_num):
 					return {"error": "This station already has a platform on this track."}
 	else:
 		if not nearby.is_empty():

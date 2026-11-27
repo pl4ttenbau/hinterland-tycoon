@@ -16,11 +16,11 @@ const DEFAULT_INVENTORY_CAPACITY: float = 60.0
 func reachable_stops(position: Vector3, radius: float = 200.0) -> Array[AbstractStation]:
 	var result: Array[AbstractStation] = []
 	for stop: AbstractStation in stops:
-		if position.distance_squared_to(stop.get("position")) <= radius * radius:
+		if position.distance_squared_to(stop.position) <= radius * radius:
 			result.append(stop)
 	result.sort_custom(func(a: AbstractStation, b: AbstractStation) -> bool:
-		var da: float = position.distance_squared_to(a.get("position"))
-		var db: float = position.distance_squared_to(b.get("position"))
+		var da: float = position.distance_squared_to(a.position)
+		var db: float = position.distance_squared_to(b.position)
 		return a.num < b.num if is_equal_approx(da, db) else da < db)
 	return result
 

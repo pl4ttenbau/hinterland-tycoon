@@ -160,7 +160,7 @@ func find_access(position: Vector3, radius: float = 200.0) -> Dictionary:
 		var reachable: Array[AbstractStation] = interchange.reachable_stops(position, radius)
 		if reachable.is_empty():
 			continue
-		var distance: float = position.distance_squared_to(reachable[0].get("position"))
+		var distance: float = position.distance_squared_to(reachable[0].position)
 		if best.is_empty() or distance < best_distance or (is_equal_approx(distance, best_distance) and interchange.num < best.interchange.num):
 			best = {"interchange": interchange, "stops": reachable}
 			best_distance = distance
