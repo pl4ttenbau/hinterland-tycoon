@@ -21,6 +21,7 @@ func run(scene_tree: SceneTree) -> int:
 	var old_roads: RoadsLoader = Managers.roads
 	var old_vehicles: VehiclePlacer = Managers.vehicles
 	var old_catalog: InterchangesLoader = Managers.interchanges
+	var old_transit: PassengerTransitManager = Managers.passenger_transit
 	_setup()
 	# Tests may switch the global driving mode; each one starts from the game default.
 	var default_follow: bool = RoadVehicle3D.follow_road_path
@@ -34,11 +35,12 @@ func run(scene_tree: SceneTree) -> int:
 	Managers.roads = old_roads
 	Managers.vehicles = old_vehicles
 	Managers.interchanges = old_catalog
+	Managers.passenger_transit = old_transit
 	print("%s: %d passed, %d failures" % [suite_name(), passed, failures])
 	return 0 if failures == 0 else 1
 
 func test_names() -> Array[StringName]:
-	return [&"test_cargo", &"test_passengers", &"test_invalid_actions", &"test_ordered_execution", &"test_coincident_repeat", &"test_physical_passenger_route"]
+	return [&"test_cargo", &"test_passengers", &"test_invalid_actions", &"test_ordered_execution", &"test_coincident_repeat", &"test_physical_passenger_route", &"test_auto_passengers", &"test_physical_auto_passengers"]
 
 func suite_name() -> String:
 	return "Road route transfer tests"
@@ -50,7 +52,8 @@ func _setup() -> void:
 	Managers.roads = RoadsLoader.new()
 	Managers.vehicles = VehiclePlacer.new()
 	Managers.interchanges = InterchangesLoader.new()
-	for service: Node in [Managers.road_stops, Managers.roads, Managers.vehicles, Managers.interchanges]:
+	Managers.passenger_transit = PassengerTransitManager.new()
+	for service: Node in [Managers.road_stops, Managers.roads, Managers.vehicles, Managers.interchanges, Managers.passenger_transit]:
 		host.add_child(service)
 	road = RoadMapper.road_from_data_json({"num": 100, "type": "rural_road", "autosmooth": false, "points": [
 		{"pos": [0, 0, 0]}, {"pos": [0, 0, -30]}, {"pos": [0, 0, -60]}, {"pos": [0, 0, -100]}]})
@@ -295,3 +298,99 @@ func test_physical_passenger_route() -> bool:
 	check(body.global_position.z < -95, "Transfers finish at the actual destination rather than before arrival")
 	body.free()
 	return true
+
+# Automatic passenger service (PassengerTransitManager.serve_stop): a bus route through interchanges
+# 41 -> 42 -> 43 and a feeder from 42 to 44. Passengers board for any stop the routes reach, get off
+# at their target or to change, and those for unreachable places keep waiting.
+func test_auto_passengers() -> bool:
+	var first: RoadStationData = _stop(41, 0, 41)
+	var middle: RoadStationData = _stop(42, 1, 42)
+	var last: RoadStationData = _stop(43, 2, 43)
+	_stop(44, 3, 44)
+	var plan := RoadRoutePlan.new()
+	plan.points = [_auto_point(41), _auto_point(42), _auto_point(43)]
+	var route: TransitRoute = RoadTransitRouteBuilder.build(plan, stops, Callable())
+	check(route != null and str(route.stops) == "[41, 42, 43]", "The bus plan becomes a route through three interchanges")
+	if route == null:
+		return false
+	var body: RoadVehicle3D = _vehicle("daimler_1911_bus")
+	var feeder := Node.new()
+	host.add_child(feeder)
+	var transit: PassengerTransitManager = Managers.passenger_transit
+	transit.register_route(body, route)
+	var feeder_route := TransitRoute.of(EnumInfrDomain.ROAD, false)
+	feeder_route.add_visit(42, 0.0)
+	feeder_route.add_visit(44, 50.0)
+	transit.register_route(feeder, feeder_route)
+
+	var waiting: GoodsInventory = first.get_inventory_view().get_inventory()
+	waiting.change_stack(&"passenger", 42, 2)
+	waiting.change_stack(&"passenger", 43, 3)
+	waiting.change_stack(&"passenger", 44, 1)
+	waiting.change_stack(&"passenger", 99, 5)
+	var result: PassengerServiceResult = transit.serve_stop(body, first, route, 0)
+	check(result.error.is_empty() and result.boarded == 6 and result.completed == 0, "Everyone the routes can carry boards: %s" % result)
+	check(waiting.stack_amount(&"passenger", 99) == 5, "Passengers for a place no route reaches keep waiting")
+
+	body.global_position = middle.position - Vector3(4, 0, 0)
+	result = transit.serve_stop(body, middle, route, 1)
+	check(result.error.is_empty() and result.completed == 2 and result.changing == 1 and result.boarded == 0,
+		"At 42 two arrive and one gets off to change to the feeder: %s" % result)
+	check(middle.get_inventory_view().get_inventory().stack_amount(&"passenger", 44) == 1,
+		"The changing passenger waits at 42 and keeps the destination 44")
+	check(body.get_inventory().stack_amount(&"passenger", 43) == 3, "Passengers for 43 stay on")
+
+	body.global_position = last.position - Vector3(4, 0, 0)
+	result = transit.serve_stop(body, last, route, 2)
+	check(result.error.is_empty() and result.completed == 3 and body.get_inventory().storage.total_passengers == 0,
+		"The rest arrive at 43 and the bus is empty: %s" % result)
+	check(not transit.serve_stop(body, first, route, 2).error.is_empty(), "A stop of another interchange cannot be served as this visit")
+
+	transit.unregister_route(body)
+	transit.unregister_route(feeder)
+	feeder.free()
+	body.free()
+	return true
+
+# The whole path through the executor: a car drives a plan whose two stops serve passengers
+# automatically, registers its route while driving and unregisters it when the plan is complete.
+func test_physical_auto_passengers() -> bool:
+	var origin: RoadStationData = _stop(50, 1, 50)
+	var destination: RoadStationData = _stop(51, 3, 51)
+	var stock: GoodsInventory = origin.get_inventory_view().get_inventory()
+	stock.change_stack(&"passenger", 51, 4)
+	stock.change_stack(&"passenger", 77, 2)
+	var depot := RoadDepotData.new()
+	depot.road_num = road.num
+	depot.road_pos = "START"
+	var body: RoadVehicle3D = Managers.vehicles.spawn_road_vehicle_at_depot("trabant_601_green", depot)
+	check(body != null, "Passenger car spawns for the automatic passenger route")
+	if body == null:
+		return false
+	body.route_plan.points = [_auto_point(50), _auto_point(51)]
+	check(body.plan_execution.start(body), "A plan with automatic passenger stops starts")
+	check(Managers.passenger_transit.route_of(body) != null and Managers.passenger_transit.is_reachable(50, 51),
+		"While driving, the plan counts as a passenger route")
+	# Stop waiting once the plan is done: the suite shares one time limit with the other driving test.
+	for frame: int in range(2700):
+		await tree.physics_frame
+		if not body.plan_execution.running:
+			break
+	check(body.plan_execution.status == "Plan complete", "The car reaches both stops: %s" % body.plan_execution.status)
+	check(stock.stack_amount(&"passenger", 51) == 0 and body.get_inventory().storage.total_passengers == 0,
+		"All four passengers rode to 51 and finished their trip")
+	check(stock.stack_amount(&"passenger", 77) == 2, "Passengers for elsewhere stayed at the stop")
+	check(destination.get_inventory_view().get_inventory().storage.total_passengers == 0, "Arrivals leave no one waiting at 51")
+	check(Managers.passenger_transit.route_of(body) == null, "A finished plan no longer counts as a passenger route")
+
+	var no_interchange: RoadStationData = _stop(52, 2)
+	body.route_plan.points = [_auto_point(51), _auto_point(no_interchange.num)]
+	check(not body.plan_execution.start(body) and body.plan_execution.status.contains("interchange"),
+		"Automatic passenger service is refused at a stop without an interchange")
+	body.free()
+	return true
+
+func _auto_point(id: int) -> RoadRoutePoint:
+	var point: RoadRoutePoint = _point(id)
+	point.serve_passengers = true
+	return point

@@ -1,0 +1,104 @@
+# Passenger transit
+
+Vehicles on automatic routes can pick up passengers for **any stop they bring them closer to**, not
+only for destinations picked one by one. Passengers can change between routes at interchanges.
+Manual vehicles are not part of this: they keep loading by explicit destination, because the game
+cannot know where the player will drive next.
+
+Only bus routes (road route plans) exist today. Rail and tram routes plug in the same way once they
+exist (see [Adding a route type](#adding-a-route-type)).
+
+## Using it
+
+In the road route dialog, select a stop on *Route points*, then tick **Board and alight passengers
+automatically** on *Load and unload*. The stop must belong to an interchange, and the vehicle must
+carry passengers. At such a stop the vehicle first lets passengers off, then on, then runs the
+explicit actions of that stop, if any.
+
+A route only counts for passengers **while a vehicle drives it**. When the plan stops (finished,
+failed, stopped by the player, or the vehicle is sold), the route drops out. Passengers still on
+board get off at the next stop the vehicle serves, or stay until unloaded by hand.
+
+## How passengers decide
+
+Passengers are stock rows: *good + destination interchange + amount* (`InventoryStack`). Nothing else
+is stored about them, in particular no planned path. At every stop they decide again from the routes
+running now, which keeps them right when routes change.
+
+**Cost.** Every way is measured in *metres of bus ride* (`TransitCostModel`):
+
+| Part | Cost |
+| --- | --- |
+| Riding a bus | 1.0 per metre |
+| Riding a tram | 0.9 per metre |
+| Riding a train | 0.8 per metre |
+| Every boarding | 250 |
+
+So rail beats tram beats bus when they are roughly as long, but a bus still beats a big train detour.
+Every change costs another boarding, so a direct ride beats a chain of changes of the same length.
+
+**Best cost.** `TransitNetwork` knows, for every interchange and target, the cheapest way over all
+running routes, changes included. It is solved per target the first time anyone asks (Dijkstra
+backwards from the target) and cached until the routes change.
+
+**Getting on** (`PassengerBoardingPolicy.boards`), at interchange S, for target T:
+
+1. The ride must make **strict progress**: some later stop S′ on this route has a lower best cost to T
+   than S. This alone rules out riding in circles.
+2. Boarding + ride to the best S′ + best cost from S′ must be within **15 % slack** of the best cost
+   from S. So passengers take any nearly-best ride instead of waiting for the one perfect vehicle.
+
+**Getting off** (`PassengerBoardingPolicy.alights`):
+
+- at the target;
+- when the route makes no more progress towards the target (they wait for another route);
+- when changing here is clearly better than staying on, by more than the same 15 %. Because both
+  rules use the same slack, a group that gets off never boards the same vehicle again straight away.
+
+## Classes
+
+| Class | Kind | Job |
+| --- | --- | --- |
+| `PassengerTransitManager` | Node, `Managers.passenger_transit` | The central entry point: route registration, best costs, reachability, `next_hops()`, `serve_stop()`. |
+| `TransitCostModel` | constants | Mode factors, boarding cost, slack. The tuning knobs. |
+| `TransitRoute` | data | One running route: interchanges in visiting order, leg lengths, mode, circular or not. |
+| `TransitNetwork` | data | All running routes; best costs per target. |
+| `PassengerBoardingPolicy` | pure rules | Get on / get off. |
+| `RoadTransitRouteBuilder` | adapter | Bus plan (`RoadRoutePlan`) to `TransitRoute`. |
+| `PassengerServiceResult` | data | What happened at a stop: completed, changing, boarded, error. |
+
+Files: `game/gamescripts/services/passengers/passenger_transit_manager.gd` and
+`game/gamescripts/services/passengers/transit/`. Tests: `tests/passenger_transit_suite.gd` (rules,
+no world) and `tests/road_route_transfer_suite.gd` (`test_auto_passengers`,
+`test_physical_auto_passengers`: real stops and vehicles).
+
+## Flow of a bus route
+
+1. `RoadPlanExecutor.start()` freezes the plan, builds its `TransitRoute` with
+   `RoadTransitRouteBuilder` and registers it with the manager.
+2. At a stop with automatic service the vehicle parks, and `_finish_visit()` calls
+   `PassengerTransitManager.serve_stop()`: off first, then on, all through
+   `InventoryTransferService` (same reach check, payment and capacity rules as manual transfers).
+3. `RoadPlanExecutor.stop()` unregisters the route. A freed vehicle drops out on its own the next
+   time anyone asks the manager for the network.
+
+Leg lengths are straight lines between consecutive plan points, not road paths: cheap, and good
+enough to rank ways against each other.
+
+## Adding a route type
+
+Write an adapter that turns the new plan type into a `TransitRoute` (with the right `mode`, e.g.
+`EnumInfrDomain.RAIL`), register it with `Managers.passenger_transit` when the plan starts and
+unregister it when it stops, and call `serve_stop()` at stops that serve passengers. Nothing in the
+network or the rules needs to change.
+
+## Open points
+
+- **Room for changing passengers.** Passengers who get off to change wait in the interchange's
+  shared stock (60 by default). If it is full, they stay on the vehicle and get off at a later stop.
+- **Passengers nobody can carry.** Spawning does not yet ask whether a target is reachable on running
+  routes, so such passengers wait until a route appears (or forever).
+- **How often a route runs** is not part of the cost yet; an hourly train and a bus every ten minutes
+  look the same.
+- **Manual takeover.** While the player drives a vehicle by hand, its plan keeps running in the
+  background and its route keeps counting.

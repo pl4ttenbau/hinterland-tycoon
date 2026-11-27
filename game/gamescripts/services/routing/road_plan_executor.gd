@@ -13,6 +13,9 @@ var _servicing_visit: bool = false
 ## Keeping the approach until completion also lets manual interruption replan.
 var _turn_approach: RoadUTurnPlanner.Approach
 var _turn_started: bool = false
+## The running plan as passengers see it (its stops that serve passengers automatically), registered
+## with PassengerTransitManager while the plan runs. Null when the plan has fewer than two such stops.
+var _transit_route: TransitRoute
 
 #region Execution lifecycle
 ## Keep the endpoint detour visible instead of reporting the pending stop as the
@@ -41,9 +44,12 @@ func start(vehicle: RoadVehicle3D) -> bool:
 	current_point = 0
 	_servicing_visit = false
 	running = true
+	_register_transit(vehicle)
 	return _begin_visit(vehicle)
 
 func stop(vehicle: RoadVehicle3D, message: String = "Stopped") -> void:
+	if running:
+		_unregister_transit(vehicle)
 	running = false
 	_servicing_visit = false
 	_turn_approach = null
@@ -64,7 +70,7 @@ func tick(vehicle: RoadVehicle3D) -> void:
 	elif not vehicle.route.is_valid():
 		stop(vehicle, "Driving path is no longer available.")
 	elif vehicle.has_arrived():
-		if not _plan.points[current_point].actions.is_empty():
+		if _has_service(_plan.points[current_point]):
 			_hold_for_actions(vehicle)
 		elif _finish_visit(vehicle):
 			_begin_visit(vehicle)
@@ -72,10 +78,15 @@ func tick(vehicle: RoadVehicle3D) -> void:
 #endregion
 
 #region Visit advancement
-## Actions run in authored order. A failed action holds the vehicle at this visit;
-## prior successful actions stay applied and are never retried automatically.
+## Automatic passenger service runs first, then the actions in authored order. A failure stops
+## the plan at this visit; what was already moved stays moved and is never retried automatically.
 func _finish_visit(vehicle: RoadVehicle3D) -> bool:
 	var point: RoadRoutePoint = _plan.points[current_point]
+	if point.serve_passengers:
+		var error: String = _serve_passengers(vehicle, point)
+		if not error.is_empty():
+			stop(vehicle, "Point %d, passengers: %s" % [current_point + 1, error])
+			return false
 	for index: int in range(point.actions.size()):
 		var result: RoadRouteTransferResult = RoadRouteTransferService.execute(vehicle, point, point.actions[index], _stops())
 		if not result.error.is_empty():
@@ -92,6 +103,10 @@ func _finish_visit(vehicle: RoadVehicle3D) -> bool:
 		return false
 	return true
 
+## Whether the vehicle has to stop and work at this point: explicit actions or passenger service.
+func _has_service(point: RoadRoutePoint) -> bool:
+	return not point.actions.is_empty() or point.serve_passengers
+
 func _begin_visit(vehicle: RoadVehicle3D) -> bool:
 	_servicing_visit = false
 	# Skip at most one lap of nearby, actionless visits per tick. A repeating
@@ -107,7 +122,7 @@ func _begin_visit(vehicle: RoadVehicle3D) -> bool:
 		# A starting depot is usually ten metres behind its parked vehicle.
 		var radius: float = 12.5 if point.kind == RoadRoutePoint.Kind.DEPOT else 3.0
 		if _at_visit(vehicle, node, radius):
-			if not point.actions.is_empty():
+			if _has_service(point):
 				_hold_for_actions(vehicle)
 				return true
 			if not _finish_visit(vehicle):
@@ -195,6 +210,41 @@ func _tick_uturn(vehicle: RoadVehicle3D) -> bool:
 	else:
 		stop(vehicle, "Could not create the automatic road-end U-turn.")
 	return true
+#endregion
+
+#region Passengers
+## Tell PassengerTransitManager about the frozen plan, so waiting passengers can count on it. Only
+## stops serving passengers automatically are visits; other points just add distance.
+func _register_transit(vehicle: RoadVehicle3D) -> void:
+	_transit_route = RoadTransitRouteBuilder.build(_plan, _stops(), _point_position)
+	if is_instance_valid(Managers.passenger_transit):
+		Managers.passenger_transit.register_route(vehicle, _transit_route)
+
+## The plan stopped (finished, failed, or stopped by the player): passengers stop counting on it.
+## Those still on board get off at the next stop this vehicle serves, or stay until unloaded by hand.
+func _unregister_transit(vehicle: RoadVehicle3D) -> void:
+	if is_instance_valid(Managers.passenger_transit):
+		Managers.passenger_transit.unregister_route(vehicle)
+	_transit_route = null
+
+## Board and alight passengers at the current stop. Returns an error message or "".
+func _serve_passengers(vehicle: RoadVehicle3D, point: RoadRoutePoint) -> String:
+	if not is_instance_valid(Managers.passenger_transit):
+		return "Passenger transit is unavailable."
+	# A plan with a single passenger stop has no transit route: there is nowhere to ride to.
+	var visit: int = _transit_route.visit_of_point(current_point) if _transit_route != null else -1
+	if visit < 0:
+		return ""
+	var stop: AbstractStation = _stops().get(point.target_num)
+	var result: PassengerServiceResult = Managers.passenger_transit.serve_stop(vehicle, stop, _transit_route, visit)
+	return result.error
+
+## World position of a non-stop plan point, for the route's leg lengths (Vector3.INF if gone).
+func _point_position(point: RoadRoutePoint) -> Vector3:
+	if not is_instance_valid(Managers.roads):
+		return Vector3.INF
+	var node: RoadNode = point.resolve(Managers.roads.storage, _stops(), GlobalState.road_depots, Managers.roads.markers)
+	return node.position if node != null else Vector3.INF
 #endregion
 
 #region Driving-path construction

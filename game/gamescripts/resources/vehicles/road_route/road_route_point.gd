@@ -8,6 +8,11 @@ enum Kind { NODE, STOP, DEPOT, MARKER }
 @export var node_index: int = -1
 @export var target_num: int = -1
 @export var actions: Array[RoadRouteAction] = []
+## Board and alight passengers automatically at this stop: passengers get off when they have
+## arrived or should change here, and get on when the route brings them closer to their target
+## (PassengerTransitManager). Runs before the explicit actions. Only for STOP points whose stop
+## belongs to an interchange, and only for vehicles that carry passengers.
+@export var serve_passengers: bool = false
 
 ## Resolve fresh when validating; deleted or changed anchors must not silently retarget.
 func resolve(roads: RoadStore, stops: Dictionary, depots: Array[RoadDepotData], markers: RoadMarkerStore = null) -> RoadNode:
@@ -43,7 +48,7 @@ func _find_depot(depots: Array[RoadDepotData]) -> RoadDepotData:
 
 func describe() -> String:
 	match kind:
-		Kind.STOP: return "Stop %d" % target_num
+		Kind.STOP: return "Stop %d%s" % [target_num, " (passengers)" if serve_passengers else ""]
 		Kind.DEPOT: return "Depot %d" % target_num
 		Kind.MARKER: return "Marker %d" % target_num
 	return "Road %d / node %d" % [road_num, node_index]

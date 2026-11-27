@@ -22,6 +22,8 @@ func are_world_services_initialized() -> bool:
 @export var stations: StationsHolder
 @export var interchanges: InterchangesLoader
 @export var road_stops: RoadStopsLoader
+## Passengers on automatic routes: running routes, best ways and boarding (PassengerTransitManager).
+@export var passenger_transit: PassengerTransitManager
 
 @export var depots: DepotLoader
 @export var vehicles: VehiclePlacer

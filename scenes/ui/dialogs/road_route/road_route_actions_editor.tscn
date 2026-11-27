@@ -12,6 +12,12 @@ layout_mode = 2
 text = "Select a physical stop on the Route points tab."
 autowrap_mode = 3
 
+[node name="ServePassengers" type="CheckBox" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Passengers get off here when they have arrived or should change, and get on when this route brings them closer to their destination. Runs before the actions below."
+text = "Board and alight passengers automatically"
+
 [node name="Policy" type="Label" parent="." unique_id=1784747581]
 layout_mode = 2
 theme_type_variation = &"MutedLabel"

@@ -20,6 +20,7 @@ var _connections: Array[Dictionary] = []
 @onready var industry_connector: StationIndustriesConnector = $Infr/Stations/StationIndustryConnector
 @onready var residence_connector: StationResidencesConnector = $Infr/Stations/StationResidenceConnector
 @onready var passenger_spawner: StationGoodsSpawner = $Infr/Stations/StationGoodsSpawner
+@onready var passenger_transit: PassengerTransitManager = $Infr/PassengerTransit
 @onready var roads: RoadsLoader = $Infr/Roads
 @onready var road_exit_connector: RoadIndustryExitConnector = $Infr/Roads/RoadIndustryExitConnector
 @onready var tram_tracks: TramTracksLoader = $Infr/TramTracks
@@ -59,6 +60,7 @@ func _collect_services() -> void:
 		&"towns": self.towns, &"town_buildings": self.town_buildings,
 		&"rails": self.rails, &"forks": self.forks, &"stations": self.stations,
 		&"interchanges": self.interchanges, &"road_stops": self.road_stops,
+		&"passenger_transit": self.passenger_transit,
 		&"roads": self.roads, &"tram_tracks": self.tram_tracks, &"vehicles": self.vehicles,
 		&"industries": self.industries, &"eraser": self.eraser, &"construction": self.construction,
 		&"prospecting": self.prospecting, &"depots": self.depots,

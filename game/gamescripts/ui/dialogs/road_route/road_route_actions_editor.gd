@@ -24,6 +24,8 @@ var _point: RoadRoutePoint
 @onready var _goods: ItemList = %Goods
 ## Multi-select: destination interchanges for passengers (item metadata: number).
 @onready var _passenger_targets: ItemList = %PassengerTargets
+## Automatic passenger service at the current point (RoadRoutePoint.serve_passengers).
+@onready var _serve_passengers: CheckBox = %ServePassengers
 
 
 func _ready() -> void:
@@ -31,6 +33,7 @@ func _ready() -> void:
 	%RemoveAction.pressed.connect(_remove_action)
 	%MoveUp.pressed.connect(_move_action.bind(-1))
 	%MoveDown.pressed.connect(_move_action.bind(1))
+	_serve_passengers.toggled.connect(_set_serve_passengers)
 
 
 ## Fills the choices once per dialog: every good in the catalog, and every
@@ -55,7 +58,32 @@ func edit(vehicle: RoadVehicle3D, stops: Dictionary) -> void:
 func show_point(point: RoadRoutePoint, label: String = "") -> void:
 	_point = point
 	%ActionContext.text = "Actions at " + label if _point != null else "Select a physical stop on the Route points tab."
+	_serve_passengers.disabled = _point == null or _point.kind != RoadRoutePoint.Kind.STOP
+	_serve_passengers.set_pressed_no_signal(_point != null and _point.serve_passengers)
 	_refresh_actions()
+
+
+## Switches automatic passenger service at the current stop on or off. Switching on is refused
+## right away (instead of only when the plan starts) when the stop has no interchange or the
+## vehicle carries no passengers; RoadRoutePlan.validate() checks the same again on start.
+func _set_serve_passengers(enabled: bool) -> void:
+	if _point == null:
+		return
+	if enabled:
+		var capacity: GoodsCapacity = _vehicle.vehicle_obj.veh_type.capacity if is_instance_valid(_vehicle) else null
+		var error: String = ""
+		_point.serve_passengers = true
+		if RoadTransitRouteBuilder.passenger_interchange(_point, _stops) < 0:
+			error = "Automatic passenger service needs a stop that belongs to an interchange."
+		elif capacity == null or capacity.goods_cat != BaseGoodsType.ResourceCategory.PASSENGER:
+			error = "This vehicle cannot carry passengers."
+		if not error.is_empty():
+			_point.serve_passengers = false
+			_serve_passengers.set_pressed_no_signal(false)
+			_reject_action(error)
+			return
+	_point.serve_passengers = enabled
+	status_changed.emit("")
 
 
 func _refresh_actions() -> void:
