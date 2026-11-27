@@ -17,6 +17,10 @@ signal fork_obj_set(set_fork_obj: RailJunctionData)
 @export var fork_mesh: MeshInstance3D
 @export var fork_arrow_mesh: MeshInstance3D
 
+## How far down the set branch the arrow aims. Far enough that the branches have visibly split
+## (tram curves start nearly parallel), close enough to stay on the branch's first curve.
+const ARROW_AIM_DISTANCE: float = 12.0
+
 #region Initializations
 func _init() -> void:
 	self.fork_obj_set.connect(Callable(self, "_on_fork_obj_set"))
@@ -42,7 +46,7 @@ func adjust_rotation() -> void:
 func adjust_fork_arrow_rotation():
 	if self.fork_obj.setting.current == null:
 		return
-	var target: Vector3 = self.fork_obj.setting.get_connected_next_node().position
+	var target: Vector3 = self.fork_obj.setting.get_connected_node_at_distance(ARROW_AIM_DISTANCE).position
 	$ForkArrow.look_at(target)
 
 ## The position of the static track's node next to the junction, so the post lines up with that

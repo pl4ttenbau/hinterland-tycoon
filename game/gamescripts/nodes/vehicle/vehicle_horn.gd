@@ -51,11 +51,14 @@ const MAKROFON_LENGTH: float = 2.4
 ## Level matching: in their loud parts the whistle sits around −20 dB RMS and the Makrofon around
 ## −10 dB, so the whistle gets 10 dB more gain and both land near −16 dB. The steam gain is above
 ## 0 dB, but the whistle's peak (−7.7 dBFS) still leaves headroom.
-const STEAM_VOLUME_DB: float = 4.0
-const MAKROFON_VOLUME_DB: float = -6.0
+## All horns then sit HORN_TRIM_DB lower: at full level they drowned everything else (2026-11-27,
+## "a third would be enough"). A third of the amplitude is about −9.5 dB.
+const HORN_TRIM_DB: float = -9.5
+const STEAM_VOLUME_DB: float = 4.0 + HORN_TRIM_DB
+const MAKROFON_VOLUME_DB: float = -6.0 + HORN_TRIM_DB
 ## The synthesized car horn is −6 dB RMS throughout. −14 dB puts it about 4 dB under the rail horns:
 ## a car honks quieter than a locomotive.
-const CAR_VOLUME_DB: float = -14.0
+const CAR_VOLUME_DB: float = -14.0 + HORN_TRIM_DB
 #endregion
 
 ## The car horn: two tones a minor third apart, like the paired low/high diaphragm horns of 1960s–80s
