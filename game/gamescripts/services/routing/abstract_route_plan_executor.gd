@@ -50,6 +50,11 @@ func start(vehicle: Node) -> bool:
 	_register_transit(vehicle)
 	return _begin_visit(vehicle)
 
+## Why `plan` cannot run on `vehicle`, or "" when it can: the same check start() makes, for the route
+## dialog's Save, against the network as it is now.
+func validate(vehicle: Node, plan: RoutePlan) -> String:
+	return "No route plan." if plan == null else _validate_start(vehicle, plan)
+
 ## Stop the plan (finished, failed or stopped by the player). `message` becomes the status.
 func stop(vehicle: Node, message: String = "Stopped") -> void:
 	if running:

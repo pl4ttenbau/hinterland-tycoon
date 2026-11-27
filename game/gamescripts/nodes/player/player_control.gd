@@ -21,6 +21,17 @@ func current_road_vehicle() -> RoadVehicle3D:
 	return _vehicle as RoadVehicle3D
 
 
+## The vehicle the player sits in, if it can drive a route plan: a road vehicle (RoadPlanExecutor)
+## or a tram (TramPlanExecutor). Railway trains have no automatic routes yet. Null otherwise.
+func current_route_vehicle() -> Node3D:
+	if is_instance_valid(current_road_vehicle()):
+		return current_road_vehicle()
+	var train := current_train()
+	if is_instance_valid(train) and train.locomotive is TramVehicle3D:
+		return train
+	return null
+
+
 func is_in_vehicle() -> bool:
 	return is_instance_valid(_vehicle)
 

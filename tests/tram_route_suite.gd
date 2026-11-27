@@ -24,7 +24,7 @@ func run(scene_tree: SceneTree) -> int:
 		push_error("Game catalogs failed to load")
 		return 1
 	var previous: TramTracksLoader = Managers.tram_tracks
-	for test: Callable in [test_stop_points, test_route_path, test_stop_target, test_plan_validation, test_plan_executor]:
+	for test: Callable in [test_stop_points, test_route_path, test_stop_target, test_plan_validation, test_plan_executor, test_route_dialog]:
 		check(test.call() == true, "%s completed without runtime errors" % test.get_method())
 	Managers.tram_tracks = previous
 	if is_instance_valid(Managers.interchanges) and Managers.interchanges != _previous_interchanges:
@@ -261,6 +261,40 @@ func test_plan_executor() -> bool:
 		executor.tick(tram)
 	check(executor.running and executor.current_point == 0 and is_zero_approx(tram.movement.speed.target), "While the player drives, the executor leaves the controls alone")
 	executor.stop(tram)
+	tram.free()
+	loader.free()
+	return true
+
+## The route dialog opened for a tram: titled for trams, stops only, and only stops on tram track.
+## Starting the plan from it hands the plan to the tram's executor.
+func test_route_dialog() -> bool:
+	var loader: TramTracksLoader = t_network_with_stops()
+	var network: TramTrackNetwork = loader.network
+	Managers.interchanges.stops_by_num[32] = road_stop(32, 12345, 0, 0.0, Enums.RoadStopDirection.BOTH_DIRECTIONS)
+	var tram: Train3D = Train3D.of(KEY, VehicleStartPos.of_track(network.right_track(21), 0, Enums.PathDirection.TRACK_NODES_INCREASE))
+	tree.root.add_child(tram)
+	var dialog := RoadRouteDialog.create(tram)
+	tree.root.add_child(dialog)
+	check(dialog.title_text == "Tram route", "The dialog is titled for trams")
+	var points: Node = dialog.get_node("%Route points")
+	var kind: OptionButton = points.get_node("%PointKind")
+	check(kind.item_count == 1 and kind.get_item_id(0) == RoutePoint.Kind.STOP and kind.disabled, "Trams can only add stops")
+	var targets: OptionButton = points.get_node("%Targets")
+	var offered: Array[String] = []
+	for index: int in range(targets.item_count):
+		offered.append(targets.get_item_text(index))
+	check(offered.size() == 2 and offered.all(func(text: String) -> bool: return not text.contains("stop 32")),
+		"Only the two stops on tram track are offered, not the one on a road without track: %s" % [offered])
+	var add: Button = points.get_node("%AddPoint")
+	for index: int in range(2):
+		targets.select(index)
+		add.pressed.emit()
+	check(dialog.plan.points.size() == 2, "Both stops are added to the draft")
+	(dialog.get_node("%StartButton") as Button).pressed.emit()
+	check(tram.plan_execution.running and tram.route_plan.points.size() == 2, "Start hands the plan to the tram's executor: %s" % tram.plan_execution.status)
+	tram.plan_execution.stop(tram)
+	if is_instance_valid(dialog):
+		dialog.free()
 	tram.free()
 	loader.free()
 	return true

@@ -1,5 +1,8 @@
-## Edits a road vehicle's route plan: which places it visits, in order (Route
+## Edits a bus's or a tram's route plan: which places it visits, in order (Route
 ## points tab), and what it loads or unloads at each stop (Load and unload tab).
+## Trams (a Train3D led by a TramVehicle3D) visit stops only, and only stops on tram
+## track are offered; buses also visit road markers and depots. Validation and
+## driving belong to the vehicle's executor (RoadPlanExecutor / TramPlanExecutor).
 ##
 ## The dialog works on a draft, a deep copy of the vehicle's plan. Both editors
 ## change that draft directly; the vehicle's own plan stays untouched until the
@@ -13,7 +16,8 @@ class_name RoadRouteDialog extends ModalGameDialog
 
 const SCENE_PATH = "res://scenes/ui/dialogs/road_route/road_route_dialog.tscn"
 
-var vehicle: RoadVehicle3D
+## The bus (RoadVehicle3D) or tram (Train3D): both have route_plan and plan_execution.
+var vehicle: Node
 ## The draft being edited. Shared with both editors, which mutate it in place.
 var plan: RoutePlan
 
@@ -21,7 +25,7 @@ var plan: RoutePlan
 @onready var _actions_editor: RoadRouteActionsEditor = %"Load and unload"
 
 
-static func create(source_vehicle: RoadVehicle3D) -> RoadRouteDialog:
+static func create(source_vehicle: Node) -> RoadRouteDialog:
 	var scene := load(SCENE_PATH) as PackedScene
 	var dialog := scene.instantiate() as RoadRouteDialog
 	dialog.vehicle = source_vehicle
@@ -46,13 +50,19 @@ func _ready() -> void:
 	%RepeatRoute.set_pressed_no_signal(plan.repeat_route)
 	var markers: RoadMarkerStore = Managers.roads.markers if is_instance_valid(Managers.roads) else null
 	var stops: Dictionary = _all_stops()
+	var depots: Array[RoadDepotData] = GlobalState.road_depots
+	if _is_tram():
+		title_text = "Tram route"
+		markers = null
+		depots = []
+		_points_editor.set_stops_only()
 	# Open with the execution state ("Not started", "Stopped", …) as a reminder
 	# that a saved plan only drives once it is started.
 	show_status("%s. Start the plan, then leave the vehicle for automatic driving." % vehicle.plan_execution.status)
 	_actions_editor.edit(vehicle, stops)
 	# Last: editing the points selects the first one, which already reaches the
 	# actions editor through point_selected.
-	_points_editor.edit(plan, markers, stops, GlobalState.road_depots)
+	_points_editor.edit(plan, markers, _tram_stops(stops) if _is_tram() else stops, depots)
 
 
 func _connect_signals() -> void:
@@ -77,6 +87,25 @@ func _all_stops() -> Dictionary:
 	return Managers.interchanges.stops_by_num if is_instance_valid(Managers.interchanges) else {}
 
 
+func _is_tram() -> bool:
+	return vehicle is Train3D
+
+
+## The stops a tram can stand at: road stops with a place on a running track (see
+## TramTrackNetwork.stop_points()). The actions editor still gets all stops, because passenger
+## destinations may lie anywhere.
+func _tram_stops(stops: Dictionary) -> Dictionary:
+	var result: Dictionary = {}
+	var network: TramTrackNetwork = Managers.tram_tracks.network if is_instance_valid(Managers.tram_tracks) else null
+	if network == null:
+		return result
+	for id: int in stops:
+		var stop := stops[id] as RoadStationData
+		if stop != null and not network.stop_points(stop).is_empty():
+			result[id] = stop
+	return result
+
+
 ## index is -1 when the list has no selection (e.g. after removing the last point).
 func _on_point_selected(index: int) -> void:
 	if index < 0:
@@ -91,17 +120,10 @@ func _save() -> void:
 	if not is_instance_valid(vehicle):
 		show_status("This vehicle is no longer available.", StatusTone.ERROR)
 		return
-	if not is_instance_valid(Managers.roads):
-		show_status("Road network is unavailable.", StatusTone.ERROR)
-		return
-
-	# Validate against the roads as they are now, not as they were when the
-	# dialog opened, and only roads this vehicle type may use.
-	var network := RoadPathfinder.new()
-	var vehicle_type: VehicleTypeData = vehicle.vehicle_obj.veh_type
-	network.build(Managers.roads.storage.get_all(), vehicle_type.usable_infr.subtype)
-	var error: String = plan.validate(network, Managers.roads.storage, _all_stops(), GlobalState.road_depots,
-		GameTypes.resource_types, vehicle_type.capacity, Managers.roads.markers)
+	# Validate against the network as it is now, not as it was when the dialog
+	# opened, with the same check the executor makes on start (for a bus only
+	# the roads its type may use, for a tram the tram network).
+	var error: String = vehicle.plan_execution.validate(vehicle, plan)
 	# An empty error also clears an earlier message.
 	show_status(error, StatusTone.ERROR)
 	if error.is_empty():

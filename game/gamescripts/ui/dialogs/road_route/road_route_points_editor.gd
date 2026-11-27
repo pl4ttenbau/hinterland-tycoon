@@ -37,6 +37,16 @@ func _ready() -> void:
 	%RemovePoint.pressed.connect(_remove_point)
 
 
+## Offer stops only, for vehicles that visit nothing else (trams: TramPlanExecutor refuses road
+## markers and depots). Call before edit().
+func set_stops_only() -> void:
+	for index: int in range(_kind.item_count - 1, -1, -1):
+		if _kind.get_item_id(index) != RoutePoint.Kind.STOP:
+			_kind.remove_item(index)
+	_kind.select(0)
+	_kind.disabled = true
+
+
 ## Starts editing a draft. Selects the first point, which emits point_selected.
 func edit(plan: RoutePlan, markers: RoadMarkerStore, stops: Dictionary,
 		depots: Array[RoadDepotData]) -> void:
@@ -46,7 +56,7 @@ func edit(plan: RoutePlan, markers: RoadMarkerStore, stops: Dictionary,
 	_depots = depots
 	# Maps can have many stops; let the player type to find one.
 	_targets.get_popup().allow_search = true
-	_fill_point_choices(0)
+	_fill_point_choices(_kind.selected)
 	refresh_points()
 
 

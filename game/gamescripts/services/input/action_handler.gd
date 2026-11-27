@@ -16,7 +16,7 @@ func _on_action_triggered(action_name: String) -> bool:
 		"Company":
 			return _open_dialog("res://scenes/ui/dialogs/company_info/company_info_dialog.tscn")
 		"AutoRoute":
-			return _open_road_route_dialog()
+			return _open_route_dialog()
 		"Coupling":
 			return _open_coupling_dialog()
 		"Prospect":
@@ -61,11 +61,12 @@ func _start_build_choice(choice: BuildChoice) -> void:
 		MinePlacement.start(GlobalState.world_container, choice)
 
 
-func _open_road_route_dialog() -> bool:
+## The route plan dialog of the bus or tram the player sits in.
+func _open_route_dialog() -> bool:
 	var player := GlobalState.player
 	if not is_instance_valid(player):
 		return false
-	var vehicle := player.control.current_road_vehicle()
+	var vehicle := player.control.current_route_vehicle()
 	if not is_instance_valid(vehicle):
 		return false
 	get_tree().root.add_child(ROUTE_DIALOG.create(vehicle))

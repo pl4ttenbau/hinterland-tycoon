@@ -10,7 +10,8 @@ class_name RoadRouteActionsEditor extends VBoxContainer
 ## the accent tone.
 signal status_changed(message: String)
 
-var _vehicle: RoadVehicle3D
+## The bus (RoadVehicle3D) or tram (Train3D) whose plan is edited.
+var _vehicle: Node
 var _stops: Dictionary
 ## The route point being edited, a point of the draft plan; null when none is
 ## selected. Only stop points can carry actions.
@@ -46,7 +47,7 @@ func _ready() -> void:
 ## Fills the choices once per dialog: every good in the catalog, and every
 ## interchange reachable through a known stop. The vehicle is needed to check
 ## new actions against its cargo category.
-func edit(vehicle: RoadVehicle3D, stops: Dictionary) -> void:
+func edit(vehicle: Node, stops: Dictionary) -> void:
 	_vehicle = vehicle
 	_stops = stops
 	_goods.clear()
@@ -100,7 +101,7 @@ func _set_serve_passengers(enabled: bool) -> void:
 	if _point == null:
 		return
 	if enabled:
-		var capacity: GoodsCapacity = _vehicle.vehicle_obj.veh_type.capacity if is_instance_valid(_vehicle) else null
+		var capacity: GoodsCapacity = RouteTransferService.capacity_of(_vehicle) if is_instance_valid(_vehicle) else null
 		var error: String = _point.passenger_service_error(_stops, capacity)
 		if not error.is_empty():
 			_serve_passengers.set_pressed_no_signal(false)
@@ -133,7 +134,7 @@ func _add_action() -> void:
 		action.goods.append(_goods.get_item_metadata(item))
 	action.passenger_interchange_targets.assign(_chosen_targets)
 
-	var error: String = action.validate(GameTypes.resource_types, _stops, _vehicle.vehicle_obj.veh_type.capacity)
+	var error: String = action.validate(GameTypes.resource_types, _stops, RouteTransferService.capacity_of(_vehicle))
 	if not error.is_empty():
 		_reject_action(error)
 		return
