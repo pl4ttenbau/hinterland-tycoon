@@ -1,8 +1,8 @@
 extends RefCounted
 ## Tram vehicles: the tram catalog, TramVehicleTypeData kept apart from rail and road types, the
 ## Königsberg tram scene (TramVehicle3D root, one atlas material, clickable collider), and a tram
-## driving round a tram line with the rail movement (Train3D on TramTrackNetwork running tracks), and
-## buying one at a tram depot.
+## driving round a tram line with the rail movement (Train3D on TramTrackNetwork running tracks),
+## buying one at a tram depot, and serving a road stop by hand.
 
 const KEY: String = "koenigsberg_tram"
 
@@ -20,7 +20,7 @@ func run(scene_tree: SceneTree) -> int:
 	if GameTypes.ensure_initialized() != OK:
 		push_error("Game catalogs failed to load")
 		return 1
-	for test: Callable in [test_catalog, test_mapper, test_scene, test_drive, test_depot]:
+	for test: Callable in [test_catalog, test_mapper, test_scene, test_drive, test_depot, test_stop]:
 		check(test.call() == true, "%s completed without runtime errors" % test.get_method())
 	print("Tram vehicle tests: %d failures" % failures)
 	return 1 if failures > 0 else 0
@@ -73,21 +73,32 @@ func test_scene() -> bool:
 	vehicle.free()
 	return true
 
-## A tram on a lone 100 m road along +X: it leaves on the right-hand track, turns at the far end,
-## comes back on the left-hand track and turns again, all through the unchanged rail movement.
-func test_drive() -> bool:
-	var road := RoadData.of(90, "rural_road")
+## Roads are held weakly by their tram tracks; the test keeps them alive like the road store does.
+var _roads: Array[RoadData] = []
+
+## A lone 100 m road along +X with a tram track and its running tracks, made the current tram network
+## (Managers.tram_tracks), the way the movement finds tram tracks. Callers restore the previous one.
+func lone_line(road_num: int, tram_num: int) -> TramTracksLoader:
+	var road := RoadData.of(road_num, "rural_road")
 	for pos: Vector3 in [Vector3.ZERO, Vector3(50, 0, 0), Vector3(100, 0, 0)]:
 		road.add_node(RoadNode.of(road.nodes.size(), pos, road))
 	road.build_curve()
-	var tram_track := TramTrackData.of(1, 90)
+	_roads.append(road)
+	var tram_track := TramTrackData.of(tram_num, road_num)
 	tram_track.follow(road)
-	# The movement finds tram running tracks through Managers.tram_tracks, like rails via Managers.rails.
 	var loader := TramTracksLoader.new()
+	loader.storage.add(tram_track)
 	loader.network = TramTrackNetwork.build([tram_track])
 	loader.is_loaded = true
-	var previous: TramTracksLoader = Managers.tram_tracks
 	Managers.tram_tracks = loader
+	return loader
+
+## A tram on a lone 100 m road along +X: it leaves on the right-hand track, turns at the far end,
+## comes back on the left-hand track and turns again, all through the unchanged rail movement.
+func test_drive() -> bool:
+	var previous: TramTracksLoader = Managers.tram_tracks
+	var loader: TramTracksLoader = lone_line(90, 1)
+	var tram_track: TramTrackData = loader.storage.find(1) as TramTrackData
 	var right: RailTrackData = loader.network.right_track(1)
 	var left: RailTrackData = loader.network.left_track(1)
 	var start := VehicleStartPos.of_track(right, 0, Enums.PathDirection.TRACK_NODES_INCREASE)
@@ -128,18 +139,9 @@ func test_drive() -> bool:
 ## A tram depot at either end of a lone road: trams leave on the track leading away from it, roll out,
 ## and the depot exit must be clear for the next one. Also the depot view and the buy dialog.
 func test_depot() -> bool:
-	var road := RoadData.of(91, "rural_road")
-	for pos: Vector3 in [Vector3.ZERO, Vector3(50, 0, 0), Vector3(100, 0, 0)]:
-		road.add_node(RoadNode.of(road.nodes.size(), pos, road))
-	road.build_curve()
-	var tram_track := TramTrackData.of(2, 91)
-	tram_track.follow(road)
-	var loader := TramTracksLoader.new()
-	loader.storage.add(tram_track)
-	loader.network = TramTrackNetwork.build([tram_track])
-	loader.is_loaded = true
 	var previous_trams: TramTracksLoader = Managers.tram_tracks
-	Managers.tram_tracks = loader
+	var loader: TramTracksLoader = lone_line(91, 2)
+	var tram_track: TramTrackData = loader.storage.find(2) as TramTrackData
 	var depot: TramDepotData = TramDepotData.of_json({"num": 4, "name": "Test tram depot", "tramTrackNum": 2, "trackPos": "START"})
 	check(depot.num == 4 and depot.depot_name == "Test tram depot" and depot.tram_track_num == 2 and depot.is_at_start()
 		and depot.type == EnumEntityType.TRAM_DEPOT, "A tram depot record is read")
@@ -187,6 +189,51 @@ func test_depot() -> bool:
 	action.free()
 	placer.free()
 	Managers.vehicles = previous_vehicles
+	Managers.tram_tracks = previous_trams
+	loader.free()
+	return true
+
+## Trams use the road stops. Service is by hand, like trains: a tram standing at a bus stop is within
+## reach of it, so passengers move through the normal inventory transfer. Reach is measured from the
+## driving camera, as the transfer dialog's InventorySelectionService does for trains.
+func test_stop() -> bool:
+	var previous_trams: TramTracksLoader = Managers.tram_tracks
+	var previous_interchanges: InterchangesLoader = Managers.interchanges
+	var loader: TramTracksLoader = lone_line(92, 3)
+	var interchanges := InterchangesLoader.new()
+	Managers.interchanges = interchanges
+	var market := InterchangeData.new()
+	market.num = 9
+	market.inventory.amount_max = 100
+	interchanges.by_num[9] = market
+	# A bus stop at the middle of the road (its position is on the road centre).
+	var stop := RoadStationData.new(41, "Market")
+	stop.interchange = market
+	stop.hide_building = true
+	stop.position = Vector3(50, 0, 0)
+	var view: BusStop3D = load("res://scenes/subscenes/infr/station/bus_stop_3d.tscn").instantiate()
+	view.station = stop
+	tree.root.add_child(view)
+	var right: RailTrackData = loader.network.right_track(3)
+	# Right-hand running track nodes lie every ~2 m from x = 6, so node 22 is at the stop.
+	var tram: Train3D = Train3D.of(KEY, VehicleStartPos.of_track(right, 22, Enums.PathDirection.TRACK_NODES_INCREASE))
+	tree.root.add_child(tram)
+	check(tram.get_cam() != null, "The tram has a driving camera, so the player can drive it and reach stops from it")
+	var at_tram: InventoryEndpoint = InventoryEndpoint.from_node(tram, "Tram", tram.get_cam())
+	var at_stop: InventoryEndpoint = InventoryEndpoint.from_node(view, "Market")
+	check(InventoryTransferService.validate_access(at_tram, at_stop).is_empty(), "A tram standing at a road stop can reach it")
+	at_stop.inventory().change_stack(&"passenger", 7, 3)
+	check(InventoryTransferService.transfer(at_stop, at_tram, InventoryStack.new(&"passenger", 3, 7), 3).is_empty()
+		and at_tram.inventory().stack_amount(&"passenger", 7) == 3, "Passengers board the tram at the road stop")
+	tram.free()
+	var far: Train3D = Train3D.of(KEY, VehicleStartPos.of_track(right, 0, Enums.PathDirection.TRACK_NODES_INCREASE))
+	tree.root.add_child(far)
+	check(not InventoryTransferService.validate_access(InventoryEndpoint.from_node(far, "Tram", far.get_cam()), at_stop).is_empty(),
+		"A tram far from the stop cannot reach it")
+	far.free()
+	view.free()
+	Managers.interchanges = previous_interchanges
+	interchanges.free()
 	Managers.tram_tracks = previous_trams
 	loader.free()
 	return true

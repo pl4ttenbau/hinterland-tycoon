@@ -19,3 +19,7 @@ script = ExtResource("3_collider")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="VehicleCollider"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 0)
 shape = SubResource("Box_body")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9990792, -0.04290447, 0, 0.04290447, 0.9990792, 0, 2.3, -4.4)
+metadata/cam_name = &"CAM_VEHICLE"
