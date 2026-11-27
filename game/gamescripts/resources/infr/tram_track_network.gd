@@ -46,6 +46,9 @@ const ARC_STEPS: int = 12
 const MIN_TRACK_LENGTH: float = 1.0
 ## All tram track is metre gauge (see TramTrackData).
 const GAUGE_KEY: String = "1000_MM"
+## Height of the rail head above the running track curve. The curve lies on the road surface and the
+## grooved rails sit right on it (the track meshes are 0.065 m high), instead of on ballast.
+const RAIL_HEAD_HEIGHT: float = 0.065
 #endregion
 
 ## Running and U-turn tracks by their own number. These numbers are only unique within this network:
@@ -170,7 +173,9 @@ func _add_running_tracks(tram: TramTrackData, cap_start: bool, cap_end: bool) ->
 func _new_track(track_name: String) -> RailTrackData:
 	var track := RailTrackData.new()
 	track.num = self.tracks.size()
+	track.infr_domain = EnumInfrDomain.TRAM
 	track.infr_type_key = GAUGE_KEY
+	track.rail_head_height_override = RAIL_HEAD_HEIGHT
 	track.line_name = track_name
 	self.tracks[track.num] = track
 	return track

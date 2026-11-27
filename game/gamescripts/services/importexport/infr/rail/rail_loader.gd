@@ -309,7 +309,7 @@ func _track_has_active_train(track: RailTrackData) -> bool:
 		if not is_instance_valid(train) or train.movement == null or not is_instance_valid(train.movement.active_path):
 			continue
 		for segment: VehiclePathSegment in train.movement.active_path.segments:
-			if segment.track_num == track.num:
+			if segment.is_rail() and segment.track_num == track.num:
 				return true
 	return false
 

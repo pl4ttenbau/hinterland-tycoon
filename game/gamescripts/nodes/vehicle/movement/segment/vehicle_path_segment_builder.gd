@@ -5,7 +5,8 @@ static func find_next_segment(current_segment: VehiclePathSegment) -> VehiclePat
 	var next_track_num: int = get_next_track_num_from_node(current_segment.end_node)
 	var next_dir: Enums.PathDirection = get_next_dir_at_fork(next_track_num, current_segment.end_node)
 	if next_track_num >= 0 && next_dir != Enums.PathDirection.STOP:
-		var next_linked_segment: VehiclePathSegment = VehiclePathSegment.of_rail(next_track_num, next_dir)
+		# Junctions only join tracks of one network, so the next track is in the same domain.
+		var next_linked_segment: VehiclePathSegment = VehiclePathSegment.of(current_segment.infr_domain, next_track_num, next_dir)
 		if not InfrType.rail_gauges_compatible(current_segment.as_rail_track().infr_type_key, next_linked_segment.as_rail_track().infr_type_key):
 			return null
 		Loggie.info("Continuing %s on track %d" % [PathCurveUtils.get_dir_enum_name(next_dir), next_track_num])
@@ -18,9 +19,8 @@ static func find_next_segment(current_segment: VehiclePathSegment) -> VehiclePat
 
 static func get_first_segment(movement: TrainMovement) -> VehiclePathSegment:
 	var veh_parking_node: RailNodeData = movement.last_node
-	var first_track_num = veh_parking_node.parent_line.num
 	var motor_direction: Enums.PathDirection = movement.direction
-	return VehiclePathSegment.of_rail(first_track_num, motor_direction)
+	return VehiclePathSegment.of_track(veh_parking_node.parent_line as RailTrackData, motor_direction)
 
 #region Find Next
 ## if given node has a fork with a setting, returns track num that said fork is set to

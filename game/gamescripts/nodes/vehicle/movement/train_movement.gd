@@ -163,6 +163,9 @@ func get_signal_authority() -> float:
 		if seg_end <= front:
 			continue
 		var segment: VehiclePathSegment = path.segments[segment_i]
+		# Rail signals stand on railway track; a tram segment with the same track number isn't theirs.
+		if not segment.is_rail():
+			continue
 		for rail_signal: RailSignalData in store.get_on_track(segment.track_num):
 			if not rail_signal.protects(segment.movement_dir):
 				continue

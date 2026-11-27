@@ -47,7 +47,7 @@ static func nearby(train: Train3D, at_front: bool) -> Connection:
 			continue
 		for other_front: bool in [true, false]:
 			var facing: RailVehicle3D = other.vehicles.front() if other_front else other.vehicles.back()
-			if other.movement.get_vehicle_segment(facing).track_num != segment.track_num:
+			if not other.movement.get_vehicle_segment(facing).same_track(segment):
 				continue
 			var facing_sign: float = _outward_sign(other, facing, other_front)
 			if facing_sign == sign_out:
@@ -222,7 +222,7 @@ static func _plan_placement(controller: TrainMovement, anchor: RailVehicle3D, or
 			return null
 		var vehicle: RailVehicle3D = ordered[index]
 		var segment: VehiclePathSegment = route.segments[route.get_segment_index(distance)]
-		if segment.track_num != vehicle.train3d.movement.get_vehicle_segment(vehicle).track_num:
+		if not segment.same_track(vehicle.train3d.movement.get_vehicle_segment(vehicle)):
 			return null
 		if controller.get_rail_transform(distance).origin.distance_to(vehicle.global_position) > PLACEMENT_TOLERANCE_METRES:
 			return null

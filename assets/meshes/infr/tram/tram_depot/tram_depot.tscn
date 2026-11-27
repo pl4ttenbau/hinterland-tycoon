@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/gamescripts/nodes/infr/depot/tram_depot_3d.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://bexgdye55jr3d" path="res://assets/meshes/infr/road/road_depot/mesh/mesh_road_depot.tscn" id="2_mesh"]
+[ext_resource type="Script" path="res://game/gamescripts/resources/infr/infr_nodes/depot/tram_depot_collider.gd" id="3_collider"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_depot"]
+size = Vector3(10.003113, 2.6350098, 7.0565186)
+
+[node name="TramDepot" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="MeshTramDepot" parent="." instance=ExtResource("2_mesh")]
+
+[node name="TrackEntrance" type="Marker3D" parent="."]
+position = Vector3(0, 0, 3.55)
+
+[node name="TramDepotCollider" type="StaticBody3D" parent="."]
+script = ExtResource("3_collider")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TramDepotCollider"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.023162842, 1.2974854, -0.0869751)
+shape = SubResource("BoxShape3D_depot")

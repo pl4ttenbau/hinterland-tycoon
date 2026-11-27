@@ -173,6 +173,7 @@ func load_map_data(map_key: String) -> Error:
 	error = self.tram_tracks.load_tram_tracks(self.roads.storage, map_key)
 	if error != OK:
 		return error
+	self.depots.load_tram_depots(map_key)
 	# Stage 3: validate references, then attach rail and road stops to their parents.
 	error = self.interchanges.validate_anchors(self.rails.track_storage, self.roads.storage)
 	if error != OK:

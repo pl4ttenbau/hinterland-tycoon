@@ -22,8 +22,17 @@ var _previous: WeakRef = null
 @export var end_node: RailNodeData
 
 static func of_rail(_track_num: int, _dir: Enums.PathDirection) -> VehiclePathSegment:
+	return VehiclePathSegment.of(EnumInfrDomain.RAIL, _track_num, _dir)
+
+## A segment on the track that `track` is: rail or tram running track, by the track's own domain.
+static func of_track(track: RailTrackData, _dir: Enums.PathDirection) -> VehiclePathSegment:
+	return VehiclePathSegment.of(track.infr_domain, track.num, _dir)
+
+## Track numbers are only unique within their domain (tram running tracks start at 0 like rails), so a
+## segment always names both.
+static func of(_domain: StringName, _track_num: int, _dir: Enums.PathDirection) -> VehiclePathSegment:
 	var inst: VehiclePathSegment = VehiclePathSegment.new()
-	inst.infr_domain = EnumInfrDomain.RAIL
+	inst.infr_domain = _domain
 	inst.track_num = _track_num
 	inst.movement_dir = _dir
 	# look for start and end node
@@ -32,8 +41,27 @@ static func of_rail(_track_num: int, _dir: Enums.PathDirection) -> VehiclePathSe
 	
 	return inst
 
+## The track this segment runs on: a railway track, or a tram running track (also RailTrackData).
 func as_rail_track() -> RailTrackData:
-	return RailTrackData.get_by_num(self.track_num)
+	return VehiclePathSegment.find_track(self.infr_domain, self.track_num)
+
+## Look a running track up in its own network. Null when that network isn't loaded.
+static func find_track(domain: StringName, num: int) -> RailTrackData:
+	match domain:
+		EnumInfrDomain.TRAM:
+			var trams: TramTracksLoader = Managers.tram_tracks
+			return trams.network.find(num) if is_instance_valid(trams) and trams.network != null else null
+		_:
+			return RailTrackData.get_by_num(num)
+
+## Whether both segments run on the same track. Compare this way, never by track_num alone: a tram
+## running track and a railway track can have the same number.
+func same_track(other: VehiclePathSegment) -> bool:
+	return other != null and other.track_num == self.track_num and other.infr_domain == self.infr_domain
+
+## Whether this segment runs on railway track, where rail signals, depots and rail tools apply.
+func is_rail() -> bool:
+	return self.infr_domain == EnumInfrDomain.RAIL
 
 func reverse():
 	self.movement_dir = PathCurveUtils.get_reversed_direction(self.movement_dir)

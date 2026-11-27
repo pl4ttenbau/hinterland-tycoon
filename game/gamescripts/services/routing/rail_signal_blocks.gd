@@ -39,6 +39,10 @@ static func _add_path_spans(path: ActiveRailVehiclePath, rear: float, front: flo
 		if from > to:
 			continue
 		var segment: VehiclePathSegment = path.segments[segment_i]
+		# Blocks are keyed by railway track number. Trams occupy tram running tracks, whose numbers
+		# overlap, so they must not mark a railway block as occupied.
+		if not segment.is_rail():
+			continue
 		var a: float = path_to_track_offset(segment, seg_start, seg_end, from)
 		var b: float = path_to_track_offset(segment, seg_start, seg_end, to)
 		if not spans.has(segment.track_num):

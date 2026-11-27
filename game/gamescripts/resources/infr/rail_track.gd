@@ -8,6 +8,16 @@ class_name RailTrackData extends AbstractInfrLine
 ## Travel direction into the junction from the approach track, for runtime builds.
 @export_storage var start_tangent: Vector3
 
+## Which network the track belongs to. RAIL for railway track (Managers.rails). TRAM for the running
+## tracks TramTrackNetwork builds on tram roads: the same rail data, so trams can use the rail movement,
+## but numbered and looked up separately (see VehiclePathSegment.find_track()). Runtime only, never saved.
+var infr_domain: StringName = EnumInfrDomain.RAIL
+
+## Height of the rail head above the curve. Negative: take it from the rail type (ballasted track).
+## Tram running tracks set it, because their curve already lies on the road surface and the rails sit
+## right on top of it.
+var rail_head_height_override: float = -1.0
+
 func _init():
 	super(EnumEntityType.RAIL)
 
@@ -22,6 +32,8 @@ func get_rail_type() -> RailType:
 
 ## Distance from the track curve to the top of the rail, in metres.
 func get_rail_head_height() -> float:
+	if self.rail_head_height_override >= 0.0:
+		return self.rail_head_height_override
 	var definition: RailType = self.get_rail_type()
 	return definition.rail_head_height_metres if definition != null else 0.0
 

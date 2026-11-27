@@ -28,6 +28,8 @@ extends Node
 
 @export var road_depots: Array[RoadDepotData] = []
 
+@export var tram_depots: Array[TramDepotData] = []
+
 @export var trains: Array[Train3D] = []
 
 @export var vehicles: Array[Train3D] = []

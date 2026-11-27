@@ -9,6 +9,10 @@ var road_vehicles: Array[RoadVehicle3D] = []
 ## User-facing reason for a rejected depot spawn, read by the selection dialog.
 var last_road_spawn_error: String = ""
 const ROAD_DEPOT_SPAWN_DISTANCE: float = 10.0
+## User-facing reason for a rejected tram purchase, read by the tram buy dialog.
+var last_tram_spawn_error: String = ""
+## A new tram rolls out of its depot by its own length plus this, like a train (SpawnAction).
+const TRAM_DEPOT_CLEARANCE_METRES: float = 10.0
 
 #region Initialization
 func _check_rails_and_terrain() -> bool:
@@ -117,6 +121,51 @@ func _place_road_vehicle_at_path_start(vehicle: RoadVehicle3D, start_distance: f
 	var forward: Vector3 = curve.sample_baked(offset + 0.1) - curve.sample_baked(offset - 0.1)
 	vehicle.global_transform = Transform3D(Basis.looking_at(forward, Vector3.UP, true), pos + Vector3.UP * 0.8)
 	vehicle.route.progress = offset
+
+## Buy a tram at a tram depot. It is a one-car Train3D on the tram running tracks (TramTrackNetwork),
+## placed on the track leading away from the depot, and rolls out like a train from a rail depot.
+## Returns null without spending when the tram can't be placed or paid for (see last_tram_spawn_error).
+func spawn_tram_at_depot(type_key: String, depot: TramDepotData) -> Train3D:
+	last_tram_spawn_error = ""
+	var network: TramTrackNetwork = Managers.tram_tracks.network if is_instance_valid(Managers.tram_tracks) else null
+	var start_pos: VehicleStartPos = depot.start_position(network) if depot != null else null
+	if start_pos == null:
+		return _reject_tram_spawn("This depot has no tram track to leave on.")
+	var type := GameTypes.get_veh_type(type_key) as TramVehicleTypeData
+	if type == null or not ResourceLoader.exists(type.model_scene_path, "PackedScene"):
+		return _reject_tram_spawn("This tram is unavailable.")
+	var company := CompanyData.current()
+	var price: Variant = type.get_purchase_price()
+	if company != null:
+		if price == null:
+			return _reject_tram_spawn("This tram has no purchase price.")
+		var problem: String = company.spending_error(price)
+		if not problem.is_empty():
+			return _reject_tram_spawn(problem)
+	var depot_point: Vector3 = start_pos.track_obj.get_rail_node(start_pos.node_index).position
+	if _is_tram_spawn_occupied(depot_point, type.length_metres):
+		return _reject_tram_spawn("Move the tram at the depot before buying another.")
+	if company != null and not company.spend(price):
+		return _reject_tram_spawn(company.spending_error(price))
+	var train: Train3D = spawn_train(type_key, start_pos)
+	train.movement.place_vehicles()
+	train.movement.start_rollout(train.length_in_m() + TRAM_DEPOT_CLEARANCE_METRES)
+	return train
+
+## Whether a vehicle of any train stands closer to the depot exit than a tram length (both halves).
+func _is_tram_spawn_occupied(depot_point: Vector3, tram_length: float) -> bool:
+	for train: Train3D in trains:
+		if not is_instance_valid(train):
+			continue
+		for vehicle: RailVehicle3D in train.vehicles:
+			var clearance: float = (tram_length + vehicle.vehicle_obj.veh_type.length_metres) * 0.5 + 0.5
+			if vehicle.global_position.distance_to(depot_point) < clearance:
+				return true
+	return false
+
+func _reject_tram_spawn(message: String) -> Train3D:
+	last_tram_spawn_error = message
+	return null
 
 func spawn_train(veh_type_key: String, start_pos: VehicleStartPos) -> Train3D:
 	var train3d := Train3D.of(veh_type_key, start_pos)

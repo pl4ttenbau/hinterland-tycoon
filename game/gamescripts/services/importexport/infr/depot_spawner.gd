@@ -6,6 +6,8 @@ class_name DepotLoader extends Node
 @export var rail_containers: Array[RailDepot3D] = []
 @export var road_depots: Array[RoadDepotData] = []
 @export var road_containers: Array[RoadDepot3D] = []
+@export var tram_depots: Array[TramDepotData] = []
+@export var tram_containers: Array[TramDepot3D] = []
 
 #region Loading
 func load_rail_depots():
@@ -35,6 +37,19 @@ func load_road_depots():
 			RoadDepotData.of_json(depot_dict)
 		)
 	GlobalState.road_depots = self.road_depots
+
+## Tram depots stand at tram track ends, so they load after the tram tracks (see load_map_data).
+## A map without a depot file, or without "tramDepots", simply has none.
+func load_tram_depots(map_key: String = GlobalState.selected_map_name) -> void:
+	var full_json_path := MapPaths.json(map_key, "vehicles_depots")
+	var depot_json: Variant = JSON.parse_string(FileAccess.get_file_as_string(full_json_path)) \
+		if FileAccess.file_exists(full_json_path) else null
+	if not depot_json is Dictionary or not depot_json.has("tramDepots"):
+		return
+	Loggie.info("Loading tram depots..")
+	for depot_dict: Dictionary in depot_json.tramDepots:
+		self.tram_depots.append(TramDepotData.of_json(depot_dict))
+	GlobalState.tram_depots = self.tram_depots
 #endregion
 
 #region Spawning: Rail Depots
@@ -75,6 +90,30 @@ func spawn_single_road_depot(depot_obj: RoadDepotData) -> RoadDepot3D:
 	return road_depot_3d
 #endregion
 
+#region Spawning: Tram Depots
+func spawn_tram_depots() -> void:
+	for depot_obj: TramDepotData in self.tram_depots:
+		var tram_depot_3d: TramDepot3D = self.spawn_single_tram_depot(depot_obj)
+		if tram_depot_3d != null:
+			self.tram_containers.append(tram_depot_3d)
+
+## The depot stands at its tram track's end. It aligns to the track's own curve (a copy of the road's),
+## so it needs no tram track view.
+func spawn_single_tram_depot(depot_obj: TramDepotData) -> TramDepot3D:
+	var track: TramTrackData = Managers.tram_tracks.storage.find(depot_obj.tram_track_num) as TramTrackData \
+		if is_instance_valid(Managers.tram_tracks) else null
+	if track == null:
+		Loggie.warn("Tram depot %d stands at missing tram track %d" % [depot_obj.num, depot_obj.tram_track_num])
+		return null
+	var tram_depot_3d: TramDepot3D = TramDepot3D.of(depot_obj)
+	self.add_child(tram_depot_3d, true)
+	if not tram_depot_3d.align_to_track(track.ensure_curve()):
+		Loggie.warn("Cannot align tram depot %d to tram track %d" % [depot_obj.num, depot_obj.tram_track_num])
+		tram_depot_3d.free()
+		return null
+	return tram_depot_3d
+#endregion
+
 #region Callbacks
 # RAIL
 func _on_rails_loaded(_rails: Array[RailTrackData]) -> void:
@@ -89,3 +128,5 @@ func _on_roads_loaded(_roads: Array[RoadData]) -> void:
 
 func _on_roads_spawned() -> void:
 	spawn_road_depots()
+	# Tram track lies on roads; its depots spawn with the road depots.
+	spawn_tram_depots()

@@ -17,6 +17,8 @@ func handle_click(entity_collider: Node3D) -> bool:
 		return self._on_rail_depot_clicked(entity_collider)
 	if entity_collider is RoadDepotCollider:
 		return self._on_road_depot_clicked(entity_collider)
+	if entity_collider is TramDepotCollider:
+		return self._on_tram_depot_clicked(entity_collider)
 	if entity_collider is IndustryCollider:
 		return self._on_industry_click(entity_collider)
 	if entity_collider is StationCollider:
@@ -65,6 +67,13 @@ func _on_rail_depot_clicked(depot_collider: RailDepotCollider) -> bool:
 func _on_road_depot_clicked(depot_collider: RoadDepotCollider) -> bool:
 	if depot_collider.depot_obj:
 		SignalBus.request_road_vehicle_spawn.emit(depot_collider.depot_obj)
+		return true
+	return false
+
+## Tram depots open their own buy dialog, like road depots (see SpawnAction).
+func _on_tram_depot_clicked(depot_collider: TramDepotCollider) -> bool:
+	if depot_collider.depot_obj:
+		SignalBus.request_tram_vehicle_spawn.emit(depot_collider.depot_obj)
 		return true
 	return false
 

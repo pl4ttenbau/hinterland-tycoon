@@ -22,6 +22,9 @@ signal request_spawn_action(depot_num: int)
 
 @warning_ignore("unused_signal")
 signal request_road_vehicle_spawn(depot: RoadDepotData)
+
+@warning_ignore("unused_signal")
+signal request_tram_vehicle_spawn(depot: TramDepotData)
 #endregion
 
 #region UI

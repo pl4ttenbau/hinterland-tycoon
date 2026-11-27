@@ -38,5 +38,13 @@
 			"roadNum": 363,
 			"roadPos": "END"
 		}
+	],
+	"tramDepots": [
+		{
+			"num": 1,
+			"name": "Stralsund Tram Depot",
+			"tramTrackNum": 1,
+			"trackPos": "START"
+		}
 	]
 }
