@@ -38,7 +38,7 @@ signal buildings_changed()
 static var last_town_num: int = 0
 
 func _init():
-	super(Enums.EntityTypes.TOWN)
+	super(EnumEntityType.TOWN)
 	# A newly instantiated map starts with its own town data, including wealth.
 	resource_local_to_scene = true
 	# assign town num

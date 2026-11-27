@@ -1,4 +1,7 @@
 ## Shared game and editor enums; the Enums autoload exposes these definitions.
+## Only for values that never leave memory. Anything stored in scenes or JSON, or shared across
+## domains, is a StringName-constant class in enums/ (EnumInfrDomain, EnumEntityType, EnumBuildTool),
+## so removing or reordering a value cannot shift what saved numbers mean.
 class_name GameEnums extends Node
 
 ## UNKNOWN also covers unpowered vehicles; has_motor remains the propulsion flag.
@@ -14,35 +17,6 @@ enum Location {
 	SOUTHERN_GERMANY,
 	POLAND,
 	SOVIET_UNION
-}
-
-enum EntityTypes {
-	PLAYER,
-	VEHICLE,
-	TRAIN,
-	RAIL,
-	RAIL_DEPOT,
-	ROAD,
-	ROAD_DEPOT,
-	NODE_STATION,
-	STATION,
-	TOWN,
-	RESIDENCIAL,
-	INDUSTRY,
-	FORK,
-	GOOD,
-	DECO_STATIC,
-	DECO_SPLINE,
-	INTERCHANGE,
-	MARKER # Append new entity kinds to preserve existing serialized enum values.
-}
-
-enum InfrDomain {
-	RAIL,
-	ROAD,
-	WATER,
-	AIR,
-	STATIONARY
 }
 
 enum EnumStartOrEnd {
@@ -89,6 +63,3 @@ enum UiMode {
 ## IDs for the editor toolbar's enum-keyed Button lookup.
 ## Tool behavior stays in the plugin until tools become individual classes.
 enum EnumEditorTool { NONE, BUILD_TOWN, CREATE_ROAD, CREATE_RAIL, SELECT_OBJECT, CREATE_INTERCHANGE, ADD_STOP }
-
-## Placement tools offered in the build picker. NONE marks a building choice.
-enum BuildToolChoice { NONE, CREATE_STOP, CONNECT_TRACKS, RAIL_SIGNAL, ROAD_MARKER }

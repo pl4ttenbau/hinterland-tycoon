@@ -6,7 +6,7 @@ const RELEASE_PIXELS: float = 22.0
 const SNAP_WORLD_DISTANCE: float = 30.0
 
 var world: WorldMapScene
-var domain: Enums.InfrDomain
+var domain: StringName
 var points: Array[Vector3] = []
 var endpoints: Array[EditorInfrLine3D] = []
 var candidate: EditorInfrLine3D
@@ -18,7 +18,7 @@ var preview: MeshInstance3D
 var marker: MeshInstance3D
 var preview_material: StandardMaterial3D
 
-func begin(map: WorldMapScene, infr_domain: Enums.InfrDomain) -> void:
+func begin(map: WorldMapScene, infr_domain: StringName) -> void:
 	clear()
 	world = map
 	domain = infr_domain
@@ -36,7 +36,7 @@ func _create_drawing_overlay() -> void:
 	overlay.global_transform = Transform3D.IDENTITY
 	preview_material = StandardMaterial3D.new()
 	preview_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	preview_material.albedo_color = InfrDomains.preview_color(domain)
+	preview_material.albedo_color = EnumInfrDomain.preview_color(domain)
 	preview = MeshInstance3D.new()
 	preview.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	overlay.add_child(preview)
@@ -191,7 +191,7 @@ func _next_line_number() -> int:
 	return next_num
 
 func _create_drawn_line(parent: Node3D, number: int) -> EditorInfrLine3D:
-	var line: EditorInfrLine3D = EditorInfrLine3D.of(domain, number, "Drawn " + InfrDomains.singular(domain), true)
+	var line: EditorInfrLine3D = EditorInfrLine3D.of(domain, number, "Drawn " + EnumInfrDomain.singular(domain), true)
 	# Convert the world-space preview to its parent's local coordinates.
 	var inverse: Transform3D = parent.global_transform.affine_inverse()
 	line.position = inverse * points[0]
@@ -205,7 +205,7 @@ func _create_drawn_line(parent: Node3D, number: int) -> EditorInfrLine3D:
 	return line
 
 func _commit_drawn_line(parent: Node3D, line: EditorInfrLine3D, history: Object) -> void:
-	history.create_action("Create " + InfrDomains.singular(domain), UndoRedo.MERGE_DISABLE, world)
+	history.create_action("Create " + EnumInfrDomain.singular(domain), UndoRedo.MERGE_DISABLE, world)
 	history.add_do_method(parent, "add_child", line, true)
 	history.add_do_method(line, "set_owner", world)
 	history.add_undo_method(parent, "remove_child", line)

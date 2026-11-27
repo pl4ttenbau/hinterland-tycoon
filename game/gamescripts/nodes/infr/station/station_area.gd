@@ -1,7 +1,5 @@
 class_name StationCatchmentArea extends Area3D
 
-signal area_connected(_station_area: StationCatchmentArea)
-
 signal train_entered(train3d: Train3D)
 signal train_exited(train3d: Train3D)
 
@@ -18,7 +16,6 @@ signal player_exited()
 func _enter_tree() -> void:
 	self.body_entered.connect(Callable(self, "_on_body_entered"))
 	self.body_exited.connect(Callable(self, "_on_body_exited"))
-	self.area_connected.emit(self)
 
 func _ready() -> void:
 	var rail_stop_3d: RailStop3D = self.get_parent_node_3d() as RailStop3D

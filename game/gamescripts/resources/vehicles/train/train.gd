@@ -19,7 +19,7 @@ var _locomotive: VehicleData
 
 #region Initialization
 func _init():
-	super(Enums.EntityTypes.TRAIN)
+	super(EnumEntityType.TRAIN)
 
 static func of(_locomotive: VehicleData) -> TrainData:
 	var inst = TrainData.new()

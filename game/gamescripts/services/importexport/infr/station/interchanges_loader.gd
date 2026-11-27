@@ -82,7 +82,7 @@ static func _validate_stop_record(stop: Variant, stop_ids: Dictionary, rail_anch
 ## Same track, node and offset (to the centimetre): two platforms in one place. Road stops are not
 ## checked: two of them may share a place, e.g. one per direction.
 static func _validate_rail_place(stop: Dictionary, rail_anchors: Dictionary) -> Error:
-	if stop["domain"] != "RAIL":
+	if stop["domain"] != EnumInfrDomain.RAIL:
 		return OK
 	var place: LineAnchor = LineAnchor.from_dict(stop)
 	var key: String = "%d:%s" % [int(stop["trackNum"]), place]
@@ -108,8 +108,9 @@ func validate_anchors(rails: RailTrackStore, roads: RoadStore) -> Error:
 	if not self.is_loaded:
 		return ERR_UNCONFIGURED
 	for definition: Dictionary in self.stop_definitions:
-		var number_key: String = "trackNum" if definition["domain"] == "RAIL" else "roadNum"
-		var lookup: Dictionary = rails._by_id if definition["domain"] == "RAIL" else roads._by_id
+		var domain: StringName = EnumInfrDomain.from_key(definition["domain"])
+		var number_key: String = EnumInfrDomain.num_key(domain)
+		var lookup: Dictionary = rails._by_id if domain == EnumInfrDomain.RAIL else roads._by_id
 		var infrastructure: AbstractInfrLine = lookup.get(int(definition[number_key]))
 		if infrastructure == null or int(definition["nodeIndex"]) >= infrastructure.nodes.size():
 			return _invalid("Stop %d references missing infrastructure or node" % int(definition["num"]))

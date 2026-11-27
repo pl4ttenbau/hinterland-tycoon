@@ -87,12 +87,6 @@ func get_road_type(key: String) -> RoadType:
 ## Unknown or legacy gauge keys fall back to standard gauge.
 func get_rail_type(key: String) -> RailType:
 	return self.rail_types.get(InfrType.normalize_rail_gauge(key), self.rail_types.get(InfrTypesLoader.DEFAULT_RAIL_TYPE))
-
-func get_infr_type(key: String) -> InfrType:
-	for infr_type: InfrType in self.infr_types:
-		if infr_type.key == key: return infr_type
-	Loggie.error("InfrType \"%s\" could not be found" % key)
-	return null
 #endregion
 
 #region Residential Buildings

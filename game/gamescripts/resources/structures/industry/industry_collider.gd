@@ -6,4 +6,4 @@ func get_industry() -> IndustryData:
 	return outer_industry.entity
 
 func get_click_ref() -> ClickRef:
-	return ClickRef.new(Enums.EntityTypes.INDUSTRY, self.get_industry().num)
+	return ClickRef.new(EnumEntityType.INDUSTRY, self.get_industry().num)

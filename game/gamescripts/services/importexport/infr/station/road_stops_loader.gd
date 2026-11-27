@@ -3,8 +3,6 @@ class_name RoadStopsLoader extends Node
 
 const SCENE_PATH := "res://scenes/subscenes/infr/station/bus_stop_3d.tscn"
 
-signal stops_spawned()
-
 ## Road widths are not yet authored as infrastructure data. This is a visible,
 ## adjustable shelter offset, not a lane width or a movement/pathfinding rule.
 @export var roadside_offset_metres: float = 4.0
@@ -25,7 +23,7 @@ func load_stops(catalog: InterchangesLoader = null) -> Error:
 	if error != OK:
 		return error
 	for definition: Dictionary in catalog.stop_definitions:
-		if definition["domain"] == "ROAD":
+		if definition["domain"] == EnumInfrDomain.ROAD:
 			error = _load_road_stop(definition, catalog)
 			if error != OK:
 				return error
@@ -34,7 +32,7 @@ func load_stops(catalog: InterchangesLoader = null) -> Error:
 
 func _validate_road_anchors(definitions: Array[Dictionary]) -> Error:
 	for definition: Dictionary in definitions:
-		if definition["domain"] != "ROAD":
+		if definition["domain"] != EnumInfrDomain.ROAD:
 			continue
 		var road: RoadData = Managers.roads.storage._by_id.get(int(definition["roadNum"]))
 		var place: LineAnchor = LineAnchor.from_dict(definition)
@@ -68,7 +66,6 @@ func spawn_stops() -> void:
 		var road: RoadData = Managers.roads.storage._by_id[stop.road_num]
 		view.configure_road_layout(road_heading(road, stop.anchor.curve_offset(road)), self.roadside_offset_metres)
 		self.containers_by_num[stop.num] = view
-	self.stops_spawned.emit()
 
 func add_runtime_stop(stop: RoadStationData) -> void:
 	stops.append(stop)

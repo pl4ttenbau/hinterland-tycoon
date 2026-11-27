@@ -16,9 +16,6 @@ signal curve_built(curve3d: Curve3D)
 ## z.B. "A20" oder "ALKB"
 @export var tag: String
 
-## global pos of the first node
-@export var start_pos: Vector3
-
 # infr type
 @export var infr_type_key: String
 
@@ -134,12 +131,4 @@ func is_near(pos: Vector3, distance: float) -> bool:
 
 func _invalidate_bounds() -> void:
 	self._bounds_valid = false
-#endregion
-
-#region Getter-Methods
-func get_start_pos() -> Vector3:
-	return self.first_node().position
-
-func get_end_pos() -> Vector3:
-	return self.last_node().position
 #endregion

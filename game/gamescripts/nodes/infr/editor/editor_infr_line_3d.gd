@@ -6,9 +6,13 @@ var _connection_service: Node
 var _junction_markers: Array[MeshInstance3D] = []
 
 func _validate_property(property: Dictionary) -> void:
-	if property.name in ["start_connections", "end_connections"]:
+	## Show the domain as a dropdown, although it is stored as a StringName.
+	if property.name == "infr_domain":
+		property.hint = PROPERTY_HINT_ENUM
+		property.hint_string = EnumInfrDomain.hint_string()
+	elif property.name in ["start_connections", "end_connections"]:
 		property.usage = PROPERTY_USAGE_EDITOR | PROPERTY_USAGE_READ_ONLY
-	elif property.name == "rail_gauge" and infr_domain != Enums.InfrDomain.RAIL:
+	elif property.name == "rail_gauge" and infr_domain != EnumInfrDomain.RAIL:
 		property.usage &= ~PROPERTY_USAGE_EDITOR
 	## Derived values: shown for information, never saved into scenes. `color` is a getter and `abs_aabb`
 	## is recalculated from the points; saving them only bloated map scenes (285 colours in MPSB alone).
@@ -99,7 +103,9 @@ func _create_junction_marker() -> MeshInstance3D:
 
 @export var num: int = -1
 @export var infr_name: String
-@export var infr_domain: Enums.InfrDomain
+## One of EnumInfrDomain. Defaults to RAIL so rail lines saved before the switch away from the
+## numbered enum (which stored nothing for RAIL, its index 0) keep loading as rails.
+@export var infr_domain: StringName = EnumInfrDomain.RAIL
 ## An empty value keeps the gauge already saved in the map's track record.
 @export_enum("600_MM", "750_MM", "1000_MM", "NORMAL_GAUGE") var rail_gauge: String = "":
 	set(value):
@@ -142,7 +148,7 @@ var save_single = Callable(self, "do_save_single")
 @export_group("")
 
 #region Initialization
-static func of(_domain: Enums.InfrDomain, _num: int, _name: String = "unnamed", _autosmooth: bool = false) -> EditorInfrLine3D:
+static func of(_domain: StringName, _num: int, _name: String = "unnamed", _autosmooth: bool = false) -> EditorInfrLine3D:
 	var inst := EditorInfrLine3D.new()
 	inst.infr_domain = _domain
 	inst.num = _num
@@ -153,10 +159,10 @@ static func of(_domain: Enums.InfrDomain, _num: int, _name: String = "unnamed", 
 	return inst
 	
 static func ofRoad(_num: int, _name: String = "unnamed", _autosmooth: bool = false) -> EditorInfrLine3D:
-	return EditorInfrLine3D.of(Enums.InfrDomain.ROAD, _num, _name, _autosmooth)
+	return EditorInfrLine3D.of(EnumInfrDomain.ROAD, _num, _name, _autosmooth)
 
 static func ofRail(_num: int, _name: String = "unnamed") -> EditorInfrLine3D:
-	return EditorInfrLine3D.of(Enums.InfrDomain.RAIL, _num, _name, true)
+	return EditorInfrLine3D.of(EnumInfrDomain.RAIL, _num, _name, true)
 	
 func _enter_tree():
 	super()
@@ -167,7 +173,7 @@ func _enter_tree():
 
 #region Curve
 func create_curve_from_dict(infr_dict: Dictionary):
-	if infr_domain == Enums.InfrDomain.RAIL:
+	if infr_domain == EnumInfrDomain.RAIL:
 		rail_gauge = infr_dict.get("type", "")
 	self.curve = Curve3D.new()
 	var abs_points: PackedVector3Array = []
@@ -256,13 +262,13 @@ func do_save_single() -> void:
 #endregion
 
 #region Helper-Methods
-## Colour, material and node name per domain come from InfrDomains.
+## Colour, material and node name per domain come from EnumInfrDomain.
 func _get_color() -> Color:
-	return InfrDomains.editor_color(self.infr_domain)
+	return EnumInfrDomain.editor_color(self.infr_domain)
 
-func _get_material(_domain: Enums.InfrDomain) -> ShaderMaterial:
-	return InfrDomains.line_material(_domain)
+func _get_material(_domain: StringName) -> ShaderMaterial:
+	return EnumInfrDomain.line_material(_domain)
 
 func _get_node_name() -> String:
-	return InfrDomains.node_name(self.infr_domain, self.num)
+	return EnumInfrDomain.node_name(self.infr_domain, self.num)
 #endregion

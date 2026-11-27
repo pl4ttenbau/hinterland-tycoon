@@ -8,8 +8,6 @@ func add(fork_obj: RailJunctionArm):
 	self._list.append(fork_obj)
 	self._by_num.set(fork_obj.num, fork_obj)
 	self._by_track_num.set(fork_obj.track.num, fork_obj)
-	# add to global state as well
-	GlobalState.forks.append(fork_obj)
 	
 #region Getting
 func get_all() -> Array[RailJunctionArm]:
@@ -28,7 +26,6 @@ func get_by_track(track_num: int) -> RailJunctionArm:
 
 func remove(fork: RailJunctionArm) -> void:
 	_list.erase(fork)
-	GlobalState.forks.erase(fork)
 
 
 ## A surviving endpoint may now belong to a new fragment.

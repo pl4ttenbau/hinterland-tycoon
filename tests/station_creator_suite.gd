@@ -184,7 +184,7 @@ func test_dialogs() -> bool:
 	dialog.get_node("%OkButton").pressed.emit()
 	await get_tree().process_frame
 	check(services.interchanges.stops_by_num.size() == before + 2 and services.interchanges.interchanges.size() == 2, "Add-stop dialog reuses the existing parent")
-	check(BuildTools.available(Enums.BuildToolChoice.CREATE_STOP), "Loaded session offers Create stop in the Build picker")
+	check(BuildTools.available(EnumBuildTool.CREATE_STOP), "Loaded session offers Create stop in the Build picker")
 	return true
 
 func test_rail_confirmation() -> bool:
@@ -197,8 +197,8 @@ func test_rail_confirmation() -> bool:
 	var handler := ActionHandler.new()
 	add_child(handler)
 	var cash: int = player.company.cash
-	check(BuildTools.title(Enums.BuildToolChoice.CREATE_STOP) == "Build platform", "The Build picker says Build platform on the track")
-	var opened: bool = BuildTools.start(Enums.BuildToolChoice.CREATE_STOP)
+	check(BuildTools.title(EnumBuildTool.CREATE_STOP) == "Build platform", "The Build picker says Build platform on the track")
+	var opened: bool = BuildTools.start(EnumBuildTool.CREATE_STOP)
 	var dialog := UiState.current_diag as StationCreatorDialog
 	check(opened and dialog != null, "Create stop opens the rail confirmation while standing on the track")
 	if dialog == null:
@@ -219,7 +219,7 @@ func test_rail_confirmation() -> bool:
 	await get_tree().process_frame
 	check(not is_instance_valid(preview) and services.interchanges.stops_by_num.size() == before
 		and player.company.cash == cash, "No clears the preview without placing or charging for the stop")
-	BuildTools.start(Enums.BuildToolChoice.CREATE_STOP)
+	BuildTools.start(EnumBuildTool.CREATE_STOP)
 	dialog = UiState.current_diag as StationCreatorDialog
 	if dialog == null:
 		_free_placement_player(player, handler)
@@ -275,7 +275,7 @@ func test_rail_confirmation() -> bool:
 		"The same interchange cannot buy another platform on this track")
 
 	player.walking_body.global_position = Vector3(485, 5.5, 130)
-	BuildTools.start(Enums.BuildToolChoice.CREATE_STOP)
+	BuildTools.start(EnumBuildTool.CREATE_STOP)
 	dialog = UiState.current_diag as StationCreatorDialog
 	if dialog == null:
 		_free_placement_player(player, handler)
@@ -334,12 +334,12 @@ func test_action_dispatch() -> bool:
 	add_child(handler)
 	var before: int = services.interchanges.stops_by_num.size()
 	player.walking_camera.look_at(player.walking_camera.global_position + Vector3.LEFT)
-	check(BuildTools.start(Enums.BuildToolChoice.CREATE_STOP), "Create stop captures a real player's supporting road and opens the dialog")
+	check(BuildTools.start(EnumBuildTool.CREATE_STOP), "Create stop captures a real player's supporting road and opens the dialog")
 	check(UiState.current_diag != null and body.process_mode == Node.PROCESS_MODE_DISABLED, "Creator dialog suspends the walking player")
 	var road_side: OptionButton = UiState.current_diag.get_node("%RoadOptions/%RoadSide")
 	check(road_side.get_item_id(1) == Enums.RoadStopDirection.ROAD_NODES_DECREASE,
 		"The real action maps Right from the walking camera's view")
-	check(not BuildTools.start(Enums.BuildToolChoice.CREATE_STOP), "Starting again cannot open a duplicate dialog")
+	check(not BuildTools.start(EnumBuildTool.CREATE_STOP), "Starting again cannot open a duplicate dialog")
 	var escape := InputEventAction.new()
 	escape.action = "ui_cancel"
 	escape.pressed = true
@@ -360,8 +360,8 @@ func test_action_dispatch() -> bool:
 	vehicle.freeze = true
 	add_child(vehicle)
 	check(player.control.enter_road_vehicle(vehicle), "Fixture boards the road vehicle")
-	check(not BuildTools.available(Enums.BuildToolChoice.CREATE_STOP), "Create stop is hidden inside a road vehicle")
-	check(not BuildTools.start(Enums.BuildToolChoice.CREATE_STOP), "Starting the tool rechecks vehicle occupancy")
+	check(not BuildTools.available(EnumBuildTool.CREATE_STOP), "Create stop is hidden inside a road vehicle")
+	check(not BuildTools.start(EnumBuildTool.CREATE_STOP), "Starting the tool rechecks vehicle occupancy")
 	player.control.exit_vehicle()
 	vehicle.free()
 	GlobalState.player = null

@@ -73,7 +73,3 @@ func get_connected_next_node() -> RailNodeData:
 	if ! node_is_first:
 		next_node_i = conn_fork_node.index -1
 	return conn_fork_node.parent_line.nodes[next_node_i]
-
-## returns whether there's even the possibility of changing for setting: at least 3 connected tracks
-func is_changable() -> bool:
-	return self.parent.is_changable()

@@ -6,4 +6,4 @@ func get_fork() -> RailJunctionData:
 	return outer_rail_fork.entity
 
 func get_click_ref() -> ClickRef:
-	return ClickRef.new(Enums.EntityTypes.FORK, -1)
+	return ClickRef.new(EnumEntityType.FORK, -1)

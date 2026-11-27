@@ -4,7 +4,6 @@ class_name RailJunctionLoader extends Node
 const SCENE_PATH = "res://scenes/subscenes/infr/fork_3d/rail_fork_3d.tscn"
 
 @export var forks_by_pos: Dictionary = {}
-@export var fork_store: RailJunctionArmStore = RailJunctionArmStore.new()
 
 signal forks_spawned()
 

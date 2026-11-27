@@ -2,8 +2,6 @@
 class_name RoadsLoader extends AbstractInfrLineLoader
 
 const JSON_PATH_FORMAT = "res://world/%s/jsondata/roads.json"
-const NODES_GROUP = "Roads"
-const MAX_VISIBLE_DIST := 200
 
 @export var storage: RoadStore = RoadStore.new()
 @export var markers: RoadMarkerStore = RoadMarkerStore.new()
@@ -15,16 +13,12 @@ func _ready() -> void:
 
 var network_revision: int = 0
 
-signal roads_loaded(_roads: Array[RoadData])
-signal roads_spawned(_roads: Array[RoadWay3D])
-
 #region Road Loading
 func load_roads() -> void:
 	var full_json_path := JSON_PATH_FORMAT % GlobalState.selected_map_name
 	var roads_arr_str: String = FileAccess.get_file_as_string(full_json_path)
 	for json_road in JSON.parse_string(roads_arr_str):
 		self.storage.add(RoadMapper.road_from_data_json(json_road))
-	self.roads_loaded.emit(self.storage.get_all())
 	SignalBus.roads_loaded.emit(self.storage.get_all())
 #endregion
 
@@ -33,7 +27,6 @@ func spawn_roads():
 	for road in self.storage.get_all():
 		spawn_road(road)
 	# emit signals
-	self.roads_spawned.emit(self.storage.get_containers())
 	SignalBus.roads_spawned.emit()
 
 func spawn_road(road: RoadData):

@@ -66,7 +66,7 @@ static func placement_basis(curve: Curve3D, offset: float, side: RailStationData
 	return Basis.looking_at(-heading).rotated(Vector3.UP, rotation)
 
 func _to_string() -> String:
-	return "OuterStation-%s@%s" % [self.stop.station_name, self.stop.town_name] if self.stop != null else "OuterStation"
+	return "RailStop3D-%s@%s" % [self.stop.station_name, self.stop.town_name] if self.stop != null else "RailStop3D"
 #endregion
 
 #region Callbacks & Triggers

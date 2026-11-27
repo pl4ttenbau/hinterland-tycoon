@@ -79,7 +79,6 @@ func _erase_gap(line: AbstractInfrLine, left_end: int, right_start: int) -> Erro
 			fragment.num = store.next_num()
 			_copy_line_fields(fragment, line)
 		fragment.get_nodes().assign(split.old_nodes.slice(points.x, points.y + 1))
-		fragment.start_pos = fragment.first_node().position
 		for index: int in fragment.node_count():
 			var node: AbstractInfrNode = fragment.get_node_at(index)
 			node.parent_line = fragment

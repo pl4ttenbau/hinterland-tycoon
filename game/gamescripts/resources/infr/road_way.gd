@@ -12,7 +12,7 @@ const DIRT_PATH_SCENE_PATH = "res://assets/meshes/infr/road/dirt_path/path_dirt_
 
 #region Initialization
 func _init():
-	super(Enums.EntityTypes.ROAD)
+	super(EnumEntityType.ROAD)
 	
 static func of(_num: int, _type: String) -> RoadData:
 	var inst := RoadData.new()
@@ -34,10 +34,6 @@ func get_road_type() -> RoadType:
 	if GameTypes.road_types.is_empty() and GameTypes.ensure_initialized() != OK:
 		return null
 	return GameTypes.get_road_type(self.infr_type_key)
-
-func get_type_scene() -> String:
-	var definition := get_road_type()
-	return definition.scene.resource_path if definition != null else ""
 
 #endregion
 

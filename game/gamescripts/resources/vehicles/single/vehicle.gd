@@ -10,7 +10,7 @@ static var _last_num: int = 0
 
 #region Initialization
 func _init():
-	super(Enums.EntityTypes.VEHICLE)
+	super(EnumEntityType.VEHICLE)
 	self._assign_new_num()
 	
 func _assign_new_num():

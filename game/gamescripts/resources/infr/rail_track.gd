@@ -8,11 +8,8 @@ class_name RailTrackData extends AbstractInfrLine
 ## Travel direction into the junction from the approach track, for runtime builds.
 @export_storage var start_tangent: Vector3
 
-# child objects
-@export var forks: Array[RailJunctionArm] = []
-
 func _init():
-	super(Enums.EntityTypes.RAIL)
+	super(EnumEntityType.RAIL)
 
 static func get_by_num(_rail_num: int) -> RailTrackData:
 	return Managers.rails.track_storage.get_by_num(_rail_num)
@@ -35,9 +32,6 @@ func get_gauge_mm() -> int:
 #region Nodes & Forks
 func get_nodes() -> Array:
 	return self.nodes
-
-func add_fork(rail_fork: RailJunctionArm):
-	self.forks.append(rail_fork)
 #endregion
 
 #region Curve

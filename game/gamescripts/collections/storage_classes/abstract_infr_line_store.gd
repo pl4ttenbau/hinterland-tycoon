@@ -46,14 +46,9 @@ func remove(line: AbstractInfrLine) -> void:
 	self._containers_by_id.erase(line.num)
 	if is_instance_valid(view):
 		self._views().erase(view)
-		self._on_view_removed(view)
 		if view.get_parent() != null:
 			view.get_parent().remove_child(view)
 		view.queue_free()
-
-## For subclasses that also list their views elsewhere.
-func _on_view_removed(_view: InfrLine3D) -> void:
-	pass
 
 #region Lookup
 func get_by_num(num: int) -> AbstractInfrLine:

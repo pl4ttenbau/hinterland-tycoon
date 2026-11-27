@@ -28,7 +28,6 @@ var interchange_num: int:
 	get(): return self.interchange.town_num if self.interchange != null else town_num
 	set(value):
 		town_num = value
-		# self.connect_to_town(value)
 
 @export var station_type: String
 
@@ -41,7 +40,7 @@ var interchange_num: int:
 @export var connections: StationConnections = StationConnections.new(self)
 
 func _init():
-	super(Enums.EntityTypes.STATION)
+	super(EnumEntityType.STATION)
 
 ## Include the city when a station name such as HBF is ambiguous on its own.
 func get_display_name() -> String:
@@ -63,14 +62,3 @@ func get_inventory_view() -> InventoryEntity3D:
 	if self is RoadStationData and is_instance_valid(Managers.road_stops):
 		return Managers.road_stops.containers_by_num.get(self.num)
 	return null
-
-## fetches TownData via given town num & saves reference in connected_town
-func connect_to_town(_town_num):
-	# set town name if not manually done
-	if ! self.town_name:
-		self.town_name = TownData.get_town_by_num(self.town_num).town_name
-	# connect to town
-	var town := TownData.get_town_by_num(_town_num)
-	if town:
-		self.connected_town = town
-		town.connect_new_station(self)

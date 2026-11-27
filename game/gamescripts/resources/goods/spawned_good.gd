@@ -13,7 +13,7 @@ class_name SpawnedGood extends GameEntityData
 @export var target_location: AbstractStructure
 
 func _init(_res_type: StringName, _amount: float, _target: AbstractStructure = null) -> void:
-	super(Enums.EntityTypes.GOOD)
+	super(EnumEntityType.GOOD)
 	self.res_type = BaseGoodsType.get_by_key(_res_type)
 	self._check_goods_type(_res_type)
 	self.target_location = _target

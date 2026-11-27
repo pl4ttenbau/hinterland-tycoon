@@ -7,7 +7,7 @@ class_name ResidenceBuildingData extends AbstractStructure
 	get(): return self.bld_type as ResBldType
 
 func _init(_town_num: int, _bld_type: ResBldType):
-	super(Enums.EntityTypes.RESIDENCIAL)
+	super(EnumEntityType.RESIDENCIAL)
 	self.town_num = _town_num
 	self.bld_type = _bld_type
 	# generate new bld num

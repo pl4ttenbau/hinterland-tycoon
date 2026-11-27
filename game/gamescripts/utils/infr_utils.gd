@@ -82,13 +82,6 @@ static func get_aabb(points: Array[Vector3]) -> AABB:
 		bounds = bounds.expand(point)
 	return bounds
 
-static func infr_domain_str_2_enum(infr_domain_str: String) -> Enums.InfrDomain:
-	if infr_domain_str == "RAIL": return Enums.InfrDomain.RAIL
-	elif infr_domain_str == "ROAD": return Enums.InfrDomain.ROAD
-	elif infr_domain_str == "WATER": return Enums.InfrDomain.WATER
-	elif infr_domain_str == "AIR": return Enums.InfrDomain.AIR
-	else: return Enums.InfrDomain.STATIONARY
-
 
 ## Metadata key holding the authored tile of a PathMesh3D before any fitting.
 const SOURCE_TILE_META := &"source_tile_mesh"

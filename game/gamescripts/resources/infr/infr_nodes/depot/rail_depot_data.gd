@@ -14,11 +14,9 @@ class_name RailDepotData extends GameEntityData
 	get(): return RailTrackData.get_by_num(self.track_num)
 #endregion
 
-static var _last_num: int = 0
-
 #region Constructor
 func _init():
-	super(Enums.EntityTypes.RAIL_DEPOT)
+	super(EnumEntityType.RAIL_DEPOT)
 	
 static func of_json(_dict: Dictionary) -> RailDepotData:
 	var inst = RailDepotData.new()
@@ -54,7 +52,3 @@ func get_display_letter() -> String:
 	var depot_name_str: String = self.depot_name
 	if self.depot_name: return depot_name_str[0].to_upper()
 	return "?"
-
-static func next_depot_num() -> int:
-	RailDepotData._last_num += 1
-	return RailDepotData._last_num

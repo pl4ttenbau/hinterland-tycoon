@@ -64,7 +64,7 @@ func test_editor_data(_tree: SceneTree) -> bool:
 	check(EditorStopLabelPlacement.from_definition(definition, "Stop", Vector3.ZERO) == null, "Placement validation rejects fractional node indices")
 	return true
 
-func line(parent: Node, domain: Enums.InfrDomain, num: int, points: Array[Vector3]) -> EditorInfrLine3D:
+func line(parent: Node, domain: StringName, num: int, points: Array[Vector3]) -> EditorInfrLine3D:
 	var result: EditorInfrLine3D = EditorInfrLine3D.of(domain, num, "ObjectSelectedTool fixture")
 	result.curve = Curve3D.new()
 	for point: Vector3 in points:
@@ -85,7 +85,7 @@ func test_selection(tree: SceneTree) -> bool:
 	var cache := Node3D.new()
 	cache.name = "EditorCache"
 	world.add_child(cache)
-	var road: EditorInfrLine3D = line(source, Enums.InfrDomain.ROAD, 1, [Vector3(-5, 0, 0), Vector3(5, 0, 0)])
+	var road: EditorInfrLine3D = line(source, EnumInfrDomain.ROAD, 1, [Vector3(-5, 0, 0), Vector3(5, 0, 0)])
 	var camera := Camera3D.new()
 	world.add_child(camera)
 	camera.position = Vector3(0, 0, 20)
@@ -100,7 +100,7 @@ func test_selection(tree: SceneTree) -> bool:
 	road.hide()
 	check(selector.pick(world, camera, mouse) == null, "Hidden roads cannot be selected")
 	road.show()
-	var rail: EditorInfrLine3D = line(cache, Enums.InfrDomain.RAIL, 2, [Vector3(-5, 0, 5), Vector3(5, 0, 5)])
+	var rail: EditorInfrLine3D = line(cache, EnumInfrDomain.RAIL, 2, [Vector3(-5, 0, 5), Vector3(5, 0, 5)])
 	hit = selector.pick(world, camera, mouse)
 	check(hit.target == rail, "Overlapping lines prefer the front rail, including cached geometry")
 	check(selector.pick(world, camera, mouse, 10.0) == null, "Terrain in front blocks line selection")
@@ -114,7 +114,7 @@ func test_selection(tree: SceneTree) -> bool:
 	camera.size = 20
 	check(selector.pick(world, camera, camera.unproject_position(Vector3.ZERO)).target == road, "Orthographic cameras support line picking")
 	road.hide()
-	var behind: EditorInfrLine3D = line(source, Enums.InfrDomain.ROAD, 3, [Vector3(-2, 0, 30), Vector3(2, 0, 30)])
+	var behind: EditorInfrLine3D = line(source, EnumInfrDomain.ROAD, 3, [Vector3(-2, 0, 30), Vector3(2, 0, 30)])
 	check(selector.pick(world, camera, camera.unproject_position(Vector3.ZERO)) == null, "Behind-camera geometry cannot create mirrored hits")
 	var clip: PackedVector3Array = InfrLinePicker.clip_segment(Vector3(0, 0, 1), Vector3(0, 0, -2), Transform3D.IDENTITY, 0.1, 100.0)
 	check(clip.size() == 2 and is_equal_approx(clip[0].z, -0.1), "Segments crossing the camera near plane are clipped")
@@ -146,8 +146,8 @@ func test_selection(tree: SceneTree) -> bool:
 func test_node_markers(tree: SceneTree) -> bool:
 	var world := Node3D.new()
 	tree.root.add_child(world)
-	var road: EditorInfrLine3D = line(world, Enums.InfrDomain.ROAD, 1, [Vector3.ZERO, Vector3(5, 0, 0), Vector3(10, 1, 0)])
-	var rail: EditorInfrLine3D = line(world, Enums.InfrDomain.RAIL, 2, [Vector3.ZERO, Vector3(0, 0, 5)])
+	var road: EditorInfrLine3D = line(world, EnumInfrDomain.ROAD, 1, [Vector3.ZERO, Vector3(5, 0, 0), Vector3(10, 1, 0)])
+	var rail: EditorInfrLine3D = line(world, EnumInfrDomain.RAIL, 2, [Vector3.ZERO, Vector3(0, 0, 5)])
 	var markers := InfrLineNodeMarkers.new()
 	tree.root.add_child(markers)
 	markers.show_line(road)
@@ -211,14 +211,14 @@ func test_save_requests(tree: SceneTree) -> bool:
 	tree.root.add_child(bus)
 	var world := WorldMapScene.new()
 	tree.root.add_child(world)
-	var cache: Node3D = EditorCache.ensure_container(world, Enums.InfrDomain.ROAD)
+	var cache: Node3D = EditorCache.ensure_container(world, EnumInfrDomain.ROAD)
 	var requests: Array = []
-	bus.infrastructure_save_requested.connect(func(sender: Node3D, domain: int) -> void: requests.append([sender, domain]))
+	bus.infrastructure_save_requested.connect(func(sender: Node3D, domain: StringName) -> void: requests.append([sender, domain]))
 	cache.do_save_roads_json()
 	cache.do_save_rails_json()
 	check(requests.size() == 2, "Both Inspector buttons emit EditorSignals save requests")
-	check(requests[0][0] == cache and requests[0][1] == Enums.InfrDomain.ROAD, "Road request identifies its cache and domain")
-	check(requests[1][0] == cache and requests[1][1] == Enums.InfrDomain.RAIL, "Rail request identifies its cache and domain")
+	check(requests[0][0] == cache and requests[0][1] == EnumInfrDomain.ROAD, "Road request identifies its cache and domain")
+	check(requests[1][0] == cache and requests[1][1] == EnumInfrDomain.RAIL, "Rail request identifies its cache and domain")
 	check(HinterlandEditorSignals.instance == bus, "EditorCache actions use the active plugin-owned signal bus")
 	## "Save Single" on a cache line asks the plugin to save just that line, from its own map.
 	var line_requests: Array = []

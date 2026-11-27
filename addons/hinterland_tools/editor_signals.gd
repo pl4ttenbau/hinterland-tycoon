@@ -5,7 +5,7 @@ class_name HinterlandEditorSignals extends Node
 static var instance: Node
 
 ## Cache Inspector actions request persistence; the plugin owns the handler.
-signal infrastructure_save_requested(cache: Node3D, domain: int)
+signal infrastructure_save_requested(cache: Node3D, domain: StringName)
 ## A single line's "Save Single" button: write just that line's record, adding or replacing it.
 signal infrastructure_line_save_requested(line: Node3D)
 

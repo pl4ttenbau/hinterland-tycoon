@@ -14,7 +14,7 @@ func is_available() -> bool:
 func action_title(player: BasicFpsPlayer) -> String:
 	if is_instance_valid(player) and player.is_inside_tree():
 		var placement: Dictionary = placement_at(player.global_position, player.get_rid())
-		if placement.get("domain") == "RAIL":
+		if placement.get("domain") == EnumInfrDomain.RAIL:
 			return "Build platform"
 	return "Create stop"
 
@@ -140,7 +140,7 @@ func placement_on(infrastructure: AbstractInfrLine, position: Vector3, view_forw
 		if distance < nearest_distance:
 			nearest_distance = distance
 			nearest_index = index
-	var placement := {"domain": "ROAD" if road != null else "RAIL", "infrastructure_num": infrastructure.num,
+	var placement := {"domain": EnumInfrDomain.ROAD if road != null else EnumInfrDomain.RAIL, "infrastructure_num": infrastructure.num,
 		"offset": offset, "node_index": nearest_index, "origin": position,
 		"position": center}
 	if road != null:
@@ -171,9 +171,9 @@ func nearby_interchanges(position: Vector3) -> Array[InterchangeData]:
 	return result
 
 func _infrastructure(placement: Dictionary) -> AbstractInfrLine:
-	if placement.get("domain") == "ROAD" and is_instance_valid(Managers.roads):
+	if placement.get("domain") == EnumInfrDomain.ROAD and is_instance_valid(Managers.roads):
 		return Managers.roads.storage._by_id.get(placement.get("infrastructure_num"))
-	if placement.get("domain") == "RAIL" and is_instance_valid(Managers.rails):
+	if placement.get("domain") == EnumInfrDomain.RAIL and is_instance_valid(Managers.rails):
 		return Managers.rails.track_storage._by_id.get(placement.get("infrastructure_num"))
 	return null
 
@@ -206,9 +206,9 @@ func create_stop(placement: Dictionary, interchange_num: int, title: String, tow
 	var problem: String = placement_error(placement)
 	if not problem.is_empty():
 		return {"error": problem}
-	if placement.domain == "RAIL" and station_type not in ["STATION_PASS", "STATION_GOODS"]:
+	if placement.domain == EnumInfrDomain.RAIL and station_type not in ["STATION_PASS", "STATION_GOODS"]:
 		return {"error": "Choose a passenger or goods stop."}
-	if placement.domain == "ROAD" and Enums.RoadStopDirection.find_key(direction) == null:
+	if placement.domain == EnumInfrDomain.ROAD and Enums.RoadStopDirection.find_key(direction) == null:
 		return {"error": "Choose the direction of travel."}
 	var catalog: InterchangesLoader = Managers.interchanges
 	var company := CompanyData.current()
@@ -223,7 +223,7 @@ func create_stop(placement: Dictionary, interchange_num: int, title: String, tow
 	if interchange_num >= 0:
 		if interchange == null or interchange not in nearby:
 			return {"error": "The selected station is no longer within 50 m."}
-		if placement.domain == "RAIL":
+		if placement.domain == EnumInfrDomain.RAIL:
 			for stop: AbstractStation in interchange.stops:
 				if stop is RailStationData and stop.track_num == placement.infrastructure_num:
 					return {"error": "This station already has a platform on this track."}
@@ -241,7 +241,7 @@ func create_stop(placement: Dictionary, interchange_num: int, title: String, tow
 
 	var building: RailPlatform3D
 	var platform_side: RailStationData.PlatformSide = RailStationData.PlatformSide.RIGHT
-	if placement.domain == "RAIL":
+	if placement.domain == EnumInfrDomain.RAIL:
 		platform_side = placement.get("platform_side", RailStationData.PlatformSide.RIGHT) as RailStationData.PlatformSide
 		if platform_side not in [RailStationData.PlatformSide.RIGHT, RailStationData.PlatformSide.LEFT]:
 			return {"error": "Choose a platform side."}
@@ -260,7 +260,7 @@ func create_stop(placement: Dictionary, interchange_num: int, title: String, tow
 		interchange = catalog.create_runtime_interchange(title, town)
 
 	var stop: AbstractStation
-	if placement.domain == "ROAD":
+	if placement.domain == EnumInfrDomain.ROAD:
 		var road_stop := RoadStationData.new(catalog.next_stop_num())
 		road_stop.road_num = placement.infrastructure_num
 		# Like rail stops: the clicked curve distance, kept as nearest node + offset.

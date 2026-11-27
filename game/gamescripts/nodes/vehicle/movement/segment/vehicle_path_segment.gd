@@ -1,6 +1,6 @@
 class_name VehiclePathSegment extends Resource
 
-@export var infr_domain: Enums.InfrDomain
+@export var infr_domain: StringName = EnumInfrDomain.RAIL
 @export var track_num: int
 
 @export var movement_dir: Enums.PathDirection
@@ -23,7 +23,7 @@ var _previous: WeakRef = null
 
 static func of_rail(_track_num: int, _dir: Enums.PathDirection) -> VehiclePathSegment:
 	var inst: VehiclePathSegment = VehiclePathSegment.new()
-	inst.infr_domain = Enums.InfrDomain.RAIL
+	inst.infr_domain = EnumInfrDomain.RAIL
 	inst.track_num = _track_num
 	inst.movement_dir = _dir
 	# look for start and end node

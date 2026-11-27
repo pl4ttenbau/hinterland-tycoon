@@ -8,7 +8,7 @@ const SCENE_PATH_TEMPLATE = "res://assets/meshes/deco/%s/%s_spline.tscn"
 @export var points: Array[Vector3] = []
 
 func _init():
-	super(Enums.EntityTypes.DECO_SPLINE)
+	super(EnumEntityType.DECO_SPLINE)
 	
 func get_scene_path() -> String:
 	return SCENE_PATH_TEMPLATE % [self.type_key, self.type_key]

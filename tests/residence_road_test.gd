@@ -25,8 +25,7 @@ func test_connections() -> bool:
 	curve.add_point(Vector3.ZERO)
 	curve.add_point(Vector3(100, 0, 0))
 	var road := RoadData.of(7, "rural_road")
-	road.start_pos = Vector3(10, 4, 20)
-	road.curve = _shifted(curve, road.start_pos)
+	road.curve = _shifted(curve, Vector3(10, 4, 20))
 	var roads: Array[RoadData] = [road]
 	var found = CONNECTOR.find_on_roads(Vector3(40, 4, 25), roads)
 	check(found != null and found.road_num == 7 and is_equal_approx(found.dist_from_zero, 30), "Connection stores distance along road, rather than distance to it")
@@ -34,8 +33,7 @@ func test_connections() -> bool:
 	check(CONNECTOR.find_on_roads(Vector3(40, 4, 70.01), roads) == null, "Beyond 50 metres leaves connection empty")
 	check(CONNECTOR.find_on_roads(Vector3(40, 55, 20), roads) == null, "Height difference counts toward the cutoff")
 	var closer := RoadData.of(8, "rural_road")
-	closer.start_pos = Vector3(10, 4, 24)
-	closer.curve = _shifted(curve, closer.start_pos)
+	closer.curve = _shifted(curve, Vector3(10, 4, 24))
 	roads.append(closer)
 	check(CONNECTOR.find_on_roads(Vector3(40, 4, 25), roads).road_num == 8, "Nearest road wins")
 	var line := EditorInfrLine3D.ofRoad(7)
@@ -48,9 +46,9 @@ func test_connections() -> bool:
 	check(editor_found != null and is_equal_approx(editor_found.dist_from_zero, 60), "Editor rotation and scale preserve world-metre offsets")
 	var projected: Curve3D = CONNECTOR.world_curve(curve, line.global_transform)
 	check(projected.sample_baked(editor_found.dist_from_zero).distance_to(exit_position) < 5.01, "Stored offset reconstructs the projected road point")
-	line.infr_domain = Enums.InfrDomain.RAIL
+	line.infr_domain = EnumInfrDomain.RAIL
 	check(CONNECTOR.find_on_editor_roads(exit_position, lines) == null, "Rail lines are excluded")
-	line.infr_domain = Enums.InfrDomain.ROAD
+	line.infr_domain = EnumInfrDomain.ROAD
 	line.num = -1
 	check(CONNECTOR.find_on_editor_roads(exit_position, lines) == null, "Roads without saved IDs are excluded")
 	line.free()
@@ -58,7 +56,6 @@ func test_connections() -> bool:
 	var bent := Curve3D.new()
 	bent.add_point(Vector3.ZERO, Vector3.ZERO, Vector3(0, 0, 30))
 	bent.add_point(Vector3(30, 0, 30), Vector3(-30, 0, 0))
-	road.start_pos = Vector3.ZERO
 	road.curve = bent
 	var along_bend = CONNECTOR.find_on_roads(Vector3(30, 1, 30), [road])
 	check(along_bend != null and along_bend.dist_from_zero > Vector3(30, 0, 30).length() + 5, "Curved-road offset follows the bend")

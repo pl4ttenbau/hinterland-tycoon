@@ -21,7 +21,7 @@ func load_stations(catalog: InterchangesLoader = null) -> Error:
 	if error != OK:
 		return error
 	for definition: Dictionary in catalog.stop_definitions:
-		if definition["domain"] == "RAIL":
+		if definition["domain"] == EnumInfrDomain.RAIL:
 			error = _load_rail_stop(definition, catalog)
 			if error != OK:
 				return error
@@ -31,7 +31,7 @@ func load_stations(catalog: InterchangesLoader = null) -> Error:
 
 func _validate_rail_anchors(definitions: Array[Dictionary]) -> Error:
 	for definition: Dictionary in definitions:
-		if definition["domain"] != "RAIL":
+		if definition["domain"] != EnumInfrDomain.RAIL:
 			continue
 		var track: RailTrackData = Managers.rails.track_storage._by_id.get(int(definition["trackNum"]))
 		var place: LineAnchor = LineAnchor.from_dict(definition)
@@ -109,14 +109,6 @@ func spawn_platform(station: RailStationData, building: RailPlatform3D = null) -
 	station_3d.add_child(platform, true)
 	platform.adjust_rotation_from_track()
 	return platform
-#endregion
-
-#region Vehicle At Station
-func get_station_around_pos(vec3: Vector3) -> RailStationData:
-	for station: RailStationData in GlobalState.station_objs:
-		if vec3.distance_squared_to(station.position) < 100:
-			return station
-	return null
 #endregion
 
 #region Callbacks

@@ -15,9 +15,6 @@ func _views() -> Array:
 func _kind_name() -> String:
 	return "track"
 
-func _on_view_removed(view: InfrLine3D) -> void:
-	GlobalState.outer_tracks.erase(view)
-
 #region Get Rail Tracks
 func get_all() -> Array[RailTrackData]:
 	return self._list

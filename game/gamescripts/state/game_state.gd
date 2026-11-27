@@ -22,12 +22,9 @@ extends Node
 @export var ind_bld_containers: Array[Industry3D] = []
 
 # == INFR ==
-@export var outer_tracks: Array[RailTrack3D] = []
-
 @export var station_objs: Array[RailStationData] = []
 
 @export var rail_depots: Array[RailDepotData] = []
-@export var forks: Array[RailJunctionArm] = []
 
 @export var road_depots: Array[RoadDepotData] = []
 

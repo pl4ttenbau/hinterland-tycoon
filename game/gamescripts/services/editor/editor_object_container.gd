@@ -17,10 +17,10 @@ var load_rails_json = Callable(self, "do_load_rails_json")
 var load_stop_labels_json = Callable(self, "do_load_stop_labels_json")
 
 func do_load_roads_json() -> void:
-	_load_json(Enums.InfrDomain.ROAD)
+	_load_json(EnumInfrDomain.ROAD)
 
 func do_load_rails_json() -> void:
-	_load_json(Enums.InfrDomain.RAIL)
+	_load_json(EnumInfrDomain.RAIL)
 
 func do_load_stop_labels_json() -> void:
 	if not Engine.is_editor_hint() or EditorInterface.get_edited_scene_root() != self:
@@ -35,7 +35,7 @@ func do_load_stop_labels_json() -> void:
 	EditorInterface.mark_scene_as_unsaved()
 	print("Loaded %d stop labels from JSON. Save this EditorObjects scene with Ctrl+S." % result.count)
 
-func _load_json(domain: Enums.InfrDomain) -> void:
+func _load_json(domain: StringName) -> void:
 	# Load the actual source scene, never the locked instance inside a world.
 	# Keeping this action explicit avoids silently overwriting scene-side edits.
 	if not Engine.is_editor_hint() or EditorInterface.get_edited_scene_root() != self:
@@ -48,7 +48,7 @@ func _load_json(domain: Enums.InfrDomain) -> void:
 		push_warning(result.error)
 		return
 	EditorInterface.mark_scene_as_unsaved()
-	print("Loaded %d %s from JSON. Save this EditorObjects scene with Ctrl+S." % [result.count, InfrDomains.plural(domain)])
+	print("Loaded %d %s from JSON. Save this EditorObjects scene with Ctrl+S." % [result.count, EnumInfrDomain.plural(domain)])
 
 
 #region Initializaion

@@ -17,7 +17,7 @@ static var _last_fork_num: int = 0
 
 #region Initialization
 func _init(_pos: Vector3):
-	super(Enums.EntityTypes.FORK)
+	super(EnumEntityType.FORK)
 	self.pos = _pos
 	self.setting = RailJunctionSetting.new(self)
 	# assign number

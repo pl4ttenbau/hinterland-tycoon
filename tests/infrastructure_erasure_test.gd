@@ -158,7 +158,6 @@ func _test_rails(rails: RailsLoader, forks: RailJunctionLoader, eraser: EraserMa
 
 func _road(roads: RoadsLoader, num: int, positions: Array[Vector3]) -> RoadData:
 	var road := RoadData.of(num, "rural_road")
-	road.start_pos = positions[0]
 	for pos: Vector3 in positions:
 		var node := RoadNode.of(road.nodes.size(), pos, road)
 		road.add_node(node)
@@ -174,7 +173,6 @@ func _rail(rails: RailsLoader, num: int, positions: Array[Vector3], fork_index: 
 	var track := RailTrackData.new()
 	track.num = num
 	track.infr_type_key = "750_MM"
-	track.start_pos = positions[0]
 	for pos: Vector3 in positions:
 		var node := RailNodeData.of(track.nodes.size(), pos, track)
 		track.add_node(node, false)
@@ -182,7 +180,6 @@ func _rail(rails: RailsLoader, num: int, positions: Array[Vector3], fork_index: 
 	leg.railNode = track.nodes[fork_index]
 	leg.railNode.fork = leg
 	leg.static_track = static_track
-	track.add_fork(leg)
 	rails.fork_storage.add(leg)
 	rails.track_storage.add(track)
 	return track

@@ -11,4 +11,4 @@ class_name VehicleCollider extends ClickableCollider
 
 func get_click_ref() -> ClickRef:
 	var num: int = self.vehicle3d.vehicle_obj.num
-	return ClickRef.new(Enums.EntityTypes.VEHICLE, num)
+	return ClickRef.new(EnumEntityType.VEHICLE, num)

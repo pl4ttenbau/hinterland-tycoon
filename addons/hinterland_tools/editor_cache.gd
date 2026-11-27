@@ -14,12 +14,12 @@ var save_roads_json = Callable(self, "do_save_roads_json")
 var save_rails_json = Callable(self, "do_save_rails_json")
 
 func do_save_roads_json() -> void:
-	request_save(Enums.InfrDomain.ROAD)
+	request_save(EnumInfrDomain.ROAD)
 
 func do_save_rails_json() -> void:
-	request_save(Enums.InfrDomain.RAIL)
+	request_save(EnumInfrDomain.RAIL)
 
-func request_save(domain: Enums.InfrDomain) -> void:
+func request_save(domain: StringName) -> void:
 	# No file-writing code in this node. Include the requesting cache so the
 	# receiver can reject requests from an inactive map instead of saving another.
 	var bus: Node = HinterlandEditorSignals.instance
@@ -37,7 +37,7 @@ func _ready() -> void:
 func _prepare_existing() -> void:
 	if not is_inside_tree() or not get_parent() is WorldMapScene:
 		return
-	for domain: Enums.InfrDomain in [Enums.InfrDomain.ROAD, Enums.InfrDomain.RAIL]:
+	for domain: StringName in [EnumInfrDomain.ROAD, EnumInfrDomain.RAIL]:
 		var present: bool = has_meta(_domain_key(domain))
 		for node: Node in find_children("*", "", true, false):
 			if node is EditorInfrLine3D and node.infr_domain == domain:
@@ -45,14 +45,14 @@ func _prepare_existing() -> void:
 		if present:
 			_prepare_domain(get_parent(), self, domain)
 
-static func _domain_key(domain: Enums.InfrDomain) -> String:
-	return "initialized_" + InfrDomains.plural(domain)
+static func _domain_key(domain: StringName) -> String:
+	return "initialized_" + EnumInfrDomain.plural(domain)
 
 ## The cache of a map scene, or null if it has none yet.
 static func find(world: Node) -> Node3D:
 	return world.get_node_or_null(NODE_NAME) as Node3D
 
-static func ensure_container(world: WorldMapScene, domain: Enums.InfrDomain) -> Node3D:
+static func ensure_container(world: WorldMapScene, domain: StringName) -> Node3D:
 	var cache: Node3D = find(world)
 	if cache == null:
 		cache = EditorCache.new()
@@ -62,7 +62,7 @@ static func ensure_container(world: WorldMapScene, domain: Enums.InfrDomain) -> 
 	_prepare_domain(world, cache, domain)
 	return cache
 
-static func _prepare_domain(world: WorldMapScene, cache: Node3D, domain: Enums.InfrDomain) -> void:
+static func _prepare_domain(world: WorldMapScene, cache: Node3D, domain: StringName) -> void:
 	## The map's reference container (EditorRoads/EditorRails), whose lines the cache edits copies of.
 	var reference: Node3D = InfrJsonStore.reference_container_for(world, domain)
 	var key: String = _domain_key(domain)
@@ -78,7 +78,7 @@ static func _prepare_domain(world: WorldMapScene, cache: Node3D, domain: Enums.I
 	cache.set_meta(visibility_key, true)
 	refresh_source_visibility(world, domain)
 
-static func _flatten_cached_lines(world: WorldMapScene, cache: Node3D, domain: Enums.InfrDomain) -> void:
+static func _flatten_cached_lines(world: WorldMapScene, cache: Node3D, domain: StringName) -> void:
 	# Only cache geometry is flattened; source-scene objects stay in place.
 	var cached_lines: Array[Node] = []
 	for node: Node in cache.find_children("*", "", true, false):
@@ -97,7 +97,7 @@ static func _remove_empty_wrappers(cache: Node3D) -> void:
 			node.get_parent().remove_child(node)
 			node.queue_free()
 
-static func refresh_source_visibility(world: Node, domain: Enums.InfrDomain) -> void:
+static func refresh_source_visibility(world: Node, domain: StringName) -> void:
 	var cache: Node = find(world)
 	if cache == null:
 		return

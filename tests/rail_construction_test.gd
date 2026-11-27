@@ -106,7 +106,8 @@ func _test_construction() -> bool:
 		and junction_handle.normalized().is_equal_approx(-junction.handle_out.normalized()),
 		"Preview stays snapped and tangent to the authored approach")
 	check(services.rails.track_storage.get_all().size() == 1 and fork.connected_tracks == [approach.num]
-		and player.company.cash == CompanyData.STARTING_CASH and not GlobalState.outer_tracks.has(preview),
+		and player.company.cash == CompanyData.STARTING_CASH
+		and not services.rails.track_storage.get_containers().has(preview),
 		"Planning leaves the registry, fork, and company balance untouched")
 	check(grass._rail_clearance.get_cell(Vector2i.ZERO) == null and wheat._rail_clearance.get_cell(Vector2i.ZERO) == null,
 		"Planning leaves grass and wheat coverage untouched")
@@ -240,10 +241,7 @@ func _test_construction() -> bool:
 	# The fixture owns its services and resources. Break the node/track and
 	# setting/fork references before freeing the test world.
 	for built: RailTrackData in [track, second]:
-		GlobalState.outer_tracks.erase(services.rails.track_storage.get_container_by_num(built.num))
-		GlobalState.forks.erase(built.nodes[0].fork)
 		built.nodes[0].fork = null
-		built.forks.clear()
 		built.nodes.clear()
 	junction.fork = null
 	approach.nodes.clear()

@@ -25,7 +25,7 @@ func reachable_stops(position: Vector3, radius: float = 200.0) -> Array[Abstract
 	return result
 
 func _init() -> void:
-	super(Enums.EntityTypes.INTERCHANGE)
+	super(EnumEntityType.INTERCHANGE)
 	inventory = GoodsInventory.new()
 	inventory.amount_max = DEFAULT_INVENTORY_CAPACITY
 	inventory.storage.max_storage = DEFAULT_INVENTORY_CAPACITY

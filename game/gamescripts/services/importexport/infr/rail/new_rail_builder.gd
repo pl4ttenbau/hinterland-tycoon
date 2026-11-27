@@ -38,10 +38,9 @@ func _on_terrain_click(pos: Vector3) -> void:
 func _start_preview(end: Vector3) -> void:
 	var approach_track: RailTrackData = _approach.parent_line
 	_draft = RailTrackData.new()
-	_draft.start_pos = _mode.at_fork.pos
 	_draft.infr_type_key = approach_track.infr_type_key
 	_draft.start_tangent = approach_track.get_tangent_into_endpoint(_approach)
-	_draft.add_node(RailNodeData.of(0, _draft.start_pos, _draft), false)
+	_draft.add_node(RailNodeData.of(0, _mode.at_fork.pos, _draft), false)
 	_append_point(end)
 
 	var scene: PackedScene = _draft.get_rail_type().scene
@@ -114,7 +113,6 @@ func _register_track(track: RailTrackData, fork: RailJunctionData) -> void:
 	var connection := RailJunctionArm.new()
 	connection.railNode = track.nodes[0]
 	track.nodes[0].fork = connection
-	track.add_fork(connection)
 
 	rails.fork_storage.add(connection)
 	# The line_added listener attaches the endpoint to the selected fork.

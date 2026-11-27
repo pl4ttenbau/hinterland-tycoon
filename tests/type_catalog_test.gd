@@ -68,7 +68,7 @@ func test_catalog_lifecycle() -> bool:
 		self.check(vehicle is RailVehicleTypeData, "Rail catalog creates rail definitions")
 		self.check(vehicle.motor_type == GameEnums.MotorType[source_catalog[index].get("motor_type", "UNKNOWN")], "Catalog motor types load through the shared enum")
 		self.check(vehicle.mass_tonnes == source_catalog[index].get("mass_tonnes") and vehicle.motor_power_kw == source_catalog[index].get("motor_power_kw"), "Catalog mass and power values are preserved")
-		self.check(vehicle.usable_infr.domain == Enums.InfrDomain.RAIL, "Rail loader supplies the runtime domain")
+		self.check(vehicle.usable_infr.domain == EnumInfrDomain.RAIL, "Rail loader supplies the runtime domain")
 	self.check(GameTypes.get_veh_type("loco_faur").max_speed_kmh == 40, "Current FAUR speed (L45H, 40 km/h) survives migration")
 	self.check(is_equal_approx(GameTypes.get_veh_type("loco_faur").length_metres, 9.5), "Vehicle length survives migration")
 	self.check(GameTypes.get_veh_type("wismar_railbus").capacity.amount == 65, "Current railbus capacity survives migration")
@@ -172,7 +172,7 @@ func test_road_catalogs() -> bool:
 		self.check(definition is RoadVehicleTypeData, "Road catalog creates road definitions")
 		if not definition is RoadVehicleTypeData:
 			continue
-		self.check(definition.usable_infr.domain == Enums.InfrDomain.ROAD, "Road domain is supplied by its catalog")
+		self.check(definition.usable_infr.domain == EnumInfrDomain.ROAD, "Road domain is supplied by its catalog")
 		self.check(definition.max_speed_kmh == entry.get("max_speed_kmh") \
 			and definition.mass_tonnes == entry.get("mass_tonnes") \
 			and definition.motor_power_kw == entry.get("motor_power_kw"), "Known specifications load and unknown specifications remain null")

@@ -47,7 +47,7 @@ func spawn_rail_depots():
 		self.rail_containers.append(rail_depot_3d)
 
 func spawn_single_rail_depot(depot_obj: RailDepotData) -> RailDepot3D:
-	depot_obj.num = RailDepotData.next_depot_num()
+	# Keep the authored num: lookups and click references rely on it.
 	var rail_depot_3d: RailDepot3D = depot_obj.spawn()
 	self.add_child(rail_depot_3d, true)
 	rail_depot_3d.adjust_rotation()

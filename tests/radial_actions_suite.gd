@@ -56,7 +56,7 @@ func run() -> void:
 	check("Company" in _ids(menu) and "Game Menu" in _ids(menu), "Both new menu dialogs are offered on foot")
 	check("Prospect" in _ids(menu), "Prospect is offered on foot")
 	check("Build" in _ids(menu), "Build is offered in the circular menu")
-	check(BuildTools.available(Enums.BuildToolChoice.ROAD_MARKER) and "RoadMarker" not in _ids(menu) and "AutoRoute" not in _ids(menu), "Walking offers the marker in Build, not auto-routing")
+	check(BuildTools.available(EnumBuildTool.ROAD_MARKER) and "RoadMarker" not in _ids(menu) and "AutoRoute" not in _ids(menu), "Walking offers the marker in Build, not auto-routing")
 	check("Enter" not in _ids(menu), "No train entry when train list is empty")
 	for unsupported: String in ["Place"]:
 		check(unsupported not in _ids(menu), "Unimplemented action is not shown: " + unsupported)
@@ -68,7 +68,7 @@ func run() -> void:
 	check("Prospect" in _ids(menu), "Prospect remains in the road-vehicle menu")
 	check("AutoRoute" in _ids(menu) and "Enter" in _ids(menu), "Occupied road vehicle offers routing and exit")
 	check("Coupling" not in _ids(menu), "Road vehicles do not offer train coupling")
-	check(not BuildTools.available(Enums.BuildToolChoice.ROAD_MARKER) and not BuildTools.available(Enums.BuildToolChoice.CONNECT_TRACKS), "Road vehicle hides on-foot placement tools")
+	check(not BuildTools.available(EnumBuildTool.ROAD_MARKER) and not BuildTools.available(EnumBuildTool.CONNECT_TRACKS), "Road vehicle hides on-foot placement tools")
 	var train := Train3D.new()
 	var locomotive := RailVehicle3D.new()
 	locomotive.train3d = train
@@ -87,7 +87,7 @@ func run() -> void:
 	check(not road_vehicle.player_driving and player.control.current_train() == train and GlobalState.active_cam == train_camera, "Switching targets releases the old driver and changes the camera")
 	click_handler.free()
 	collider.free()
-	check("AutoRoute" not in _ids(menu) and not BuildTools.available(Enums.BuildToolChoice.ROAD_MARKER), "Train occupancy does not expose road actions")
+	check("AutoRoute" not in _ids(menu) and not BuildTools.available(EnumBuildTool.ROAD_MARKER), "Train occupancy does not expose road actions")
 	check("Prospect" in _ids(menu), "Prospect remains in the train menu")
 	var control: Control = menu.get_node("%RadialMenu")
 	control.set_items(menu.available_actions())
@@ -132,7 +132,7 @@ func run() -> void:
 		check(not handler._on_action_triggered(removed), "Placement tools are not circle-menu actions: " + removed)
 	check(not handler._on_action_triggered("Unknown"), "Unknown action is rejected")
 	check(not handler._on_action_triggered("AutoRoute"), "Routing rechecks vehicle occupancy at dispatch")
-	check(not BuildTools.start(Enums.BuildToolChoice.ROAD_MARKER), "The marker tool does not start without a session placement tool")
+	check(not BuildTools.start(EnumBuildTool.ROAD_MARKER), "The marker tool does not start without a session placement tool")
 	for action_key: String in ["Game Menu", "Company"]:
 		var previous_mouse_mode := Input.mouse_mode
 		var previous_blocked := UiState.movement_blocked
@@ -431,7 +431,7 @@ func _test_survey_marker(handler: ActionHandler, prospecting: ProspectingManager
 	var signpost := marker.get_node("Signpost") as MeshInstance3D
 	check(signpost != null and signpost.mesh != null and signpost.scene_file_path.ends_with("/prospecting/prospect_marker.tscn"), "Survey sign uses the dedicated prospecting model")
 	var reference: ClickRef = marker.get_click_ref()
-	check(reference.entity_type == Enums.EntityTypes.MARKER and reference.entity_num == marker.marker_num, "Survey sign has a numbered MARKER click reference")
+	check(reference.entity_type == EnumEntityType.MARKER and reference.entity_num == marker.marker_num, "Survey sign has a numbered MARKER click reference")
 	check(handler._on_action_triggered("Prospect"), "Prospect reopens a surveyed spot")
 	var dialog := UiState.current_diag as ProspectDialog
 	check(dialog != null and dialog.readings == expected, "Nearby prospecting shows the saved results immediately")
