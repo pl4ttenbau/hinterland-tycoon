@@ -14,6 +14,8 @@ func _validate_property(property: Dictionary) -> void:
 		property.usage = PROPERTY_USAGE_EDITOR | PROPERTY_USAGE_READ_ONLY
 	elif property.name == "rail_gauge" and infr_domain != EnumInfrDomain.RAIL:
 		property.usage &= ~PROPERTY_USAGE_EDITOR
+	elif property.name in ["Tram Track", "add_tram_track", "remove_tram_track"] and infr_domain != EnumInfrDomain.ROAD:
+		property.usage &= ~PROPERTY_USAGE_EDITOR
 	## Derived values: shown for information, never saved into scenes. `color` is a getter and `abs_aabb`
 	## is recalculated from the points; saving them only bloated map scenes (285 colours in MPSB alone).
 	elif property.name in ["color", "abs_aabb"]:
@@ -141,6 +143,15 @@ var place_on_ground = Callable(self, "do_place_on_ground")
 @export_tool_button("Save Single")
 var save_single = Callable(self, "do_save_single")
 
+@export_group("Tram Track")
+## Lays a tram track on this road, or takes it away, in the map's trams.json (backed up first). The road
+## must be saved in roads.json already. Shown for roads only.
+@export_tool_button("Add Tram Track")
+var add_tram_track = Callable(self, "do_add_tram_track")
+
+@export_tool_button("Remove Tram Track")
+var remove_tram_track = Callable(self, "do_remove_tram_track")
+
 @export_group("Road Connections")
 ## Derived editor information; each entry identifies the other road and its end.
 @export var start_connections: Array[EditorEndpointConnection] = []
@@ -259,6 +270,19 @@ func do_save_single() -> void:
 		push_warning("Enable HinterlandTools to save infrastructure JSON.")
 		return
 	bus.infrastructure_line_save_requested.emit(self)
+
+func do_add_tram_track() -> void:
+	_request_tram_track_change(true)
+
+func do_remove_tram_track() -> void:
+	_request_tram_track_change(false)
+
+func _request_tram_track_change(add: bool) -> void:
+	var bus: Node = HinterlandEditorSignals.instance
+	if not is_instance_valid(bus):
+		push_warning("Enable HinterlandTools to edit tram tracks.")
+		return
+	bus.tram_track_change_requested.emit(self, add)
 #endregion
 
 #region Helper-Methods

@@ -79,6 +79,7 @@ func add_tool_buttons() -> void:
 	tool_buttons[Enums.EnumEditorTool.NONE].pressed.connect(_on_free_tool_pressed)
 	editor_signals.infrastructure_save_requested.connect(_on_cache_save_requested)
 	editor_signals.infrastructure_line_save_requested.connect(_on_line_save_requested)
+	editor_signals.tram_track_change_requested.connect(_on_tram_track_change_requested)
 	tool_buttons[Enums.EnumEditorTool.CREATE_ROAD].toggled.connect(_on_draw_toggled.bind(EnumInfrDomain.ROAD))
 	tool_buttons[Enums.EnumEditorTool.CREATE_RAIL].toggled.connect(_on_draw_toggled.bind(EnumInfrDomain.RAIL))
 	for tool: Enums.EnumEditorTool in tool_buttons:
@@ -253,6 +254,35 @@ func _on_cache_save_requested(cache: Node3D, domain: StringName) -> void:
 ## "Save Single" on one line: write only that line's record into its map's JSON, replacing the saved
 ## record with the same num or adding it. Unlike the full save this also accepts reference lines under
 ## EditorInfr (loaded from JSON), and it leaves the cache as it is: nothing else is flushed or reloaded.
+## Adds or removes the tram track on a saved road in trams.json, then refreshes an open tram preview.
+func _on_tram_track_change_requested(line: Node3D, add: bool) -> void:
+	if not line is EditorInfrLine3D or not is_instance_valid(line) or not line.is_inside_tree():
+		return
+	var road: EditorInfrLine3D = line
+	if road.infr_domain != EnumInfrDomain.ROAD:
+		return
+	var world: Node = WorldUtils.owning_map(road)
+	if world == null or InfrJsonStore.path_for(world, EnumInfrDomain.ROAD).is_empty():
+		_report_file_status("Tram track: the road is not inside a world map or EditorObjects scene with a map key.")
+		return
+	if road.num < 0:
+		_report_file_status("Tram track: save the road first, it has no number yet.")
+		return
+	var result: EditorActionResult = EditorTramTracksStore.add_on_road(world.map_key, road.num) if add \
+		else EditorTramTracksStore.remove_from_road(world.map_key, road.num)
+	if not result.ok:
+		_report_file_status("Tram track: " + result.error)
+		return
+	var message: String = "%s tram track %d on road %d in trams.json." % ["Added" if add else "Removed", result.count, road.num]
+	message += " Backup: " + result.backup if not result.backup.is_empty() else " New JSON file created."
+	_report_file_status(message, false)
+	EditorInterface.get_resource_filesystem().scan()
+	# Keep an already loaded preview in step with the file.
+	if world is WorldEditorObjects and world.has_node(EditorTramTracksStore.CONTAINER_NAME):
+		var preview: EditorActionResult = EditorTramTracksStore.new().load_world(world)
+		if not preview.ok:
+			push_warning(preview.error)
+
 func _on_line_save_requested(line: Node3D) -> void:
 	if not line is EditorInfrLine3D or not is_instance_valid(line) or not line.is_inside_tree():
 		return

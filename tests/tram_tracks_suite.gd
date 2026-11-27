@@ -13,7 +13,7 @@ var tree: SceneTree
 
 func run(scene_tree: SceneTree) -> int:
 	tree = scene_tree
-	for test: Callable in [test_domain, test_mapper, test_follow, test_loader, test_loader_rejects, test_caps, test_view, test_franzburger_line, test_editor_preview]:
+	for test: Callable in [test_domain, test_mapper, test_follow, test_loader, test_loader_rejects, test_caps, test_view, test_franzburger_line, test_editor_preview, test_authoring]:
 		check(test.call() == true, "%s completed without runtime errors" % test.get_method())
 	print("Tram track tests: %d failures" % failures)
 	return 1 if failures > 0 else 0
@@ -199,6 +199,38 @@ func test_editor_preview() -> bool:
 	check(not store.load_world(world).ok and world.get_node_or_null("EditorTrams/TramTrack_9") == group,
 		"A bad trams.json keeps the earlier preview")
 	world.free()
+	remove(folder, key)
+	return true
+
+## The road inspector's Add/Remove Tram Track buttons, through EditorTramTracksStore.
+func test_authoring() -> bool:
+	var key: String = "__tram_authoring_test_%d" % OS.get_process_id()
+	MapPaths.use_test_root()
+	var folder: String = MapPaths.json_dir(key)
+	DirAccess.make_dir_recursive_absolute(folder)
+	var tram_path: String = folder.path_join("trams.json")
+	write(folder.path_join("roads.json"), [
+		{"num": 3, "type": "rural_road", "points": [{"pos": [0, 0, 0]}, {"pos": [40, 0, 0]}]},
+		{"num": 4, "type": "rural_road", "points": [{"pos": [40, 0, 0]}, {"pos": [80, 0, 0]}]}])
+	var first: EditorActionResult = EditorTramTracksStore.add_on_road(key, 3)
+	check(first.ok and first.count == 1 and FileAccess.file_exists(tram_path), "The first tram track creates trams.json")
+	var second: EditorActionResult = EditorTramTracksStore.add_on_road(key, 4, "Line 1")
+	check(second.ok and second.count == 2 and not second.backup.is_empty(), "Later tracks take the next number; the file is backed up")
+	check(FileAccess.get_file_as_string(tram_path) == '[\n\t{"num": 1, "roadNum": 3},\n\t{"num": 2, "roadNum": 4, "name": "Line 1"}\n]\n',
+		"trams.json is written one track per line, with integer numbers")
+	print("Checking refused tram track edits; the following messages are expected.")
+	check(not EditorTramTracksStore.add_on_road(key, 3).ok, "A road gets at most one tram track")
+	check(not EditorTramTracksStore.add_on_road(key, 99).ok, "Only saved roads get tram track")
+	check(not EditorTramTracksStore.remove_from_road(key, 99).ok, "Removing from a road without tram track fails")
+	var removed: EditorActionResult = EditorTramTracksStore.remove_from_road(key, 3)
+	var left: Array = EditorTramTracksStore.read_tracks(key).tracks
+	check(removed.ok and removed.count == 1 and left.size() == 1 and left[0].road_num == 4, "Removing takes away only that road's track")
+	check(EditorTramTracksStore.add_on_road(key, 3).count == 3, "Numbers are not reused within a file's highest number")
+	write(tram_path, {"broken": true})
+	check(not EditorTramTracksStore.add_on_road(key, 3).ok and FileAccess.get_file_as_string(tram_path) == '{"broken":true}',
+		"An invalid trams.json is never overwritten")
+	for name: String in DirAccess.get_files_at(folder):
+		DirAccess.remove_absolute(folder.path_join(name))
 	remove(folder, key)
 	return true
 
