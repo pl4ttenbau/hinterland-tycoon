@@ -8,6 +8,7 @@
 [ext_resource type="Script" uid="uid://fnhu4tgr3y86" path="res://game/gamescripts/ui/etc/building_mode_icon.gd" id="7_fjjva"]
 [ext_resource type="Texture2D" uid="uid://bp3o3csdxx07v" path="res://assets/ui/baustelle.png" id="7_ki5ow"]
 [ext_resource type="PackedScene" uid="uid://cpu7v0c5kunqc" path="res://scenes/ui/radial_menu/radial_action_menu.tscn" id="9_fjjva"]
+[ext_resource type="Script" path="res://game/gamescripts/ui/etc/route_status_label.gd" id="10_route"]
 
 [node name="GameWindow" type="Control" unique_id=357452690]
 layout_mode = 3
@@ -88,6 +89,23 @@ custom_minimum_size = Vector2(54, 54)
 size_flags_horizontal = 4
 expand_mode = 1
 stretch_mode = 5
+
+[node name="RouteStatus" type="Label" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -360.0
+offset_top = 16.0
+offset_right = 360.0
+offset_bottom = 40.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_type_variation = &"AccentLabel"
+horizontal_alignment = 1
+autowrap_mode = 3
+script = ExtResource("10_route")
 
 [node name="OuterRadialMenu" parent="." unique_id=942340805 instance=ExtResource("9_fjjva")]
 layout_mode = 1
