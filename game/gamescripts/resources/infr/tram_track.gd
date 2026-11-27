@@ -48,6 +48,17 @@ func host_road() -> RoadData:
 	return self._host_road.get_ref() as RoadData if self._host_road != null else null
 #endregion
 
+## Height of the host road's surface above its curve, where the rails lie. Used when the road type
+## is unknown (road types say 0.17-0.18 m).
+const DEFAULT_SURFACE_HEIGHT: float = 0.18
+
+## Height of the road surface above the track's curve: the rails lie on the road, not on its centre
+## curve. Both the view (TramTrack3D) and the running tracks (TramTrackNetwork) use it.
+func surface_height() -> float:
+	var road: RoadData = self.host_road()
+	var definition: RoadType = road.get_road_type() if road != null else null
+	return definition.mesh_height_metres if definition != null else DEFAULT_SURFACE_HEIGHT
+
 #region Nodes & Curve
 func get_nodes() -> Array:
 	return self.nodes

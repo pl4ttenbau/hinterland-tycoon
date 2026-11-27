@@ -13,7 +13,7 @@ var tree: SceneTree
 
 func run(scene_tree: SceneTree) -> int:
 	tree = scene_tree
-	for test: Callable in [test_domain, test_mapper, test_follow, test_loader, test_loader_rejects, test_caps, test_view, test_franzburger_line, test_editor_preview, test_authoring]:
+	for test: Callable in [test_domain, test_mapper, test_follow, test_loader, test_loader_rejects, test_caps, test_view, test_network_line_end, test_network_joint, test_network_fork, test_franzburger_line, test_editor_preview, test_authoring]:
 		check(test.call() == true, "%s completed without runtime errors" % test.get_method())
 	print("Tram track tests: %d failures" % failures)
 	return 1 if failures > 0 else 0
@@ -156,6 +156,107 @@ func test_view() -> bool:
 	stub.free()
 	return true
 
+#region Running tracks (TramTrackNetwork)
+## Where a tram goes after driving off one end of `track`: through the junction there, the next track
+## and whether it is entered at its first node (then it drives on in node order). [null, false] at an
+## open end. Reads the junction setting directly, as VehiclePathSegmentBuilder does for rails.
+func next_after(track: RailTrackData, at_last: bool) -> Array:
+	var node: RailNodeData = track.get_end_node() if at_last else track.get_rail_node(0)
+	if node.fork == null or node.fork.junction == null:
+		return [null, false]
+	var junction: RailJunctionData = node.fork.junction
+	var arm: RailJunctionArm = junction.get_node_fork(junction.setting.get_next_track_from_track(track.num))
+	return [arm.track, arm.railNode.is_first()] if arm != null else [null, false]
+
+## Drive from `start` in node order until the route ends or comes back to `start`. Returns the
+## driven tracks, each as [track, drove in node order].
+func drive(start: RailTrackData) -> Array[Array]:
+	var driven: Array[Array] = []
+	var track: RailTrackData = start
+	var forward: bool = true
+	while driven.size() < 100:
+		driven.append([track, forward])
+		var next: Array = next_after(track, forward)
+		if next[0] == null or next[0] == start:
+			break
+		track = next[0]
+		forward = next[1]
+	return driven
+
+## One straight road along +X: both ends are line ends with a U-turn; trams keep right.
+func test_network_line_end() -> bool:
+	var tram: TramTrackData = laid(20, [Vector3.ZERO, Vector3(30, 0, 0), Vector3(60, 0, 0)])
+	var network := TramTrackNetwork.build([tram])
+	var h: float = tram.surface_height()
+	var right: RailTrackData = network.right_track(20)
+	var left: RailTrackData = network.left_track(20)
+	check(network.tracks.size() == 4 and network.junctions.size() == 4, "A lone road gets two running tracks and two U-turns, joined four times")
+	check(network.is_capped(20, false) and network.is_capped(20, true), "Both ends of a lone road are line ends")
+	# Facing +X with +Y up, the right-hand side is +Z.
+	check(right.get_rail_node(0).position.distance_to(Vector3(6, h, 1.2)) < 0.05
+		and left.get_rail_node(0).position.distance_to(Vector3(6, h, -1.2)) < 0.05,
+		"Running tracks lie 1.2 m right and left of the road centre, on the road surface")
+	check(right.get_end_node().position.distance_to(Vector3(54, h, 1.2)) < 0.05, "At a line end the running tracks stop where the endcap begins")
+	check(right.infr_type_key == "1000_MM" and right.curve != null and right.curve.get_baked_length() > 47.0, "Running tracks are finished metre-gauge rail tracks")
+	var driven: Array[Array] = drive(right)
+	check(driven.size() == 4 and driven[2][0] == left and driven[2][1] == false and next_after(driven[3][0], true)[0] == right,
+		"A tram goes round: right track forwards, U-turn, left track backwards, U-turn, back to the start")
+	var uturn: RailTrackData = driven[1][0]
+	var centre := Vector3(60 - TramTrackNetwork.LOOP_CENTRE, h, 0)
+	var on_circle: bool = true
+	for index: int in range(1, uturn.nodes.size() - 1):
+		on_circle = on_circle and absf(uturn.nodes[index].position.distance_to(centre) - 1.2) < 0.01
+	var tip: float = 0.0
+	for pos: Vector3 in uturn.curve.get_baked_points():
+		tip = maxf(tip, pos.x)
+	check(on_circle and absf(tip - 59.5) < 0.05, "The U-turn follows the endcap: a 1.2 m semicircle that reaches 0.5 m before the road end")
+	network.release()
+	check(right.nodes.is_empty() and network.junctions.is_empty(), "Releasing the network breaks its node and junction links")
+	return true
+
+## Two roads meeting end to end continue into each other on the same side, whichever way they're drawn.
+func test_network_joint() -> bool:
+	var a: TramTrackData = laid(21, [Vector3.ZERO, Vector3(30, 0, 0)])
+	var same_way: TramTrackData = laid(22, [Vector3(30, 0, 0.5), Vector3(60, 0, 0)])
+	var network := TramTrackNetwork.build([a, same_way])
+	var meeting: TramMeeting = network.meeting_at(21, true)
+	check(meeting != null and meeting.kind() == TramMeeting.Kind.JOINT and network.meeting_at(22, false) == meeting, "Two road ends form a joint")
+	check(network.tracks.size() == 6 and not network.is_capped(21, true), "A joint gets no U-turn, only the two outer ends do")
+	var next: Array = next_after(network.right_track(21), true)
+	check(next[0] == network.right_track(22) and next[1] == true, "Right track continues into the next road's right track")
+	check(network.right_track(21).get_end_node().position == network.right_track(22).get_rail_node(0).position,
+		"Joined track ends share one point")
+	check(drive(network.right_track(21)).size() == 6, "A tram drives the whole two-road line round")
+	network.release()
+	var other_way: TramTrackData = laid(23, [Vector3(60, 0, 0), Vector3(30, 0, 0)])
+	network = TramTrackNetwork.build([a, other_way])
+	next = next_after(network.right_track(21), true)
+	check(next[0] == network.left_track(23) and next[1] == false,
+		"Into a road drawn the other way, the right track continues into its left track, driven against its node order")
+	network.release()
+	return true
+
+## Three road ends at one place, or a road ending at another's middle, are future forks: left open.
+func test_network_fork() -> bool:
+	var a: TramTrackData = laid(24, [Vector3.ZERO, Vector3(30, 0, 0)])
+	var b: TramTrackData = laid(25, [Vector3(30, 0, 0), Vector3(60, 0, 0)])
+	var c: TramTrackData = laid(26, [Vector3(30, 0, 40), Vector3(30, 0, 0)])
+	var network := TramTrackNetwork.build([a, b, c])
+	check(network.meeting_at(24, true).kind() == TramMeeting.Kind.FORK and network.meeting_at(24, true).ends.size() == 3,
+		"Three road ends form a fork")
+	check(network.tracks.size() == 9 and network.right_track(24).get_end_node().fork == null,
+		"A fork stays open for now; only the three outer ends get U-turns")
+	network.release()
+	var main: TramTrackData = laid(27, [Vector3(100, 0, 0), Vector3(115, 0, 0), Vector3(130, 0, 0)])
+	var side: TramTrackData = laid(28, [Vector3(115, 0, 40), Vector3(115, 0, 1)])
+	network = TramTrackNetwork.build([main, side])
+	var t_meeting: TramMeeting = network.meeting_at(28, true)
+	check(t_meeting.kind() == TramMeeting.Kind.FORK and t_meeting.through.size() == 1 and t_meeting.through[0] == main and network.is_capped(27, false) and network.is_capped(27, true),
+		"A road ending at another road's middle is a fork; the main road still ends in U-turns")
+	network.release()
+	return true
+#endregion
+
 ## The temporary Stralsund test line: a chain of seven roads, so U-turns only at its two outer ends.
 func test_franzburger_line() -> bool:
 	var roads := RoadStore.new()
@@ -168,6 +269,16 @@ func test_franzburger_line() -> bool:
 		for cap: bool in TramTracksLoader.capped_ends(track, loader.storage.get_all()):
 			capped += 1 if cap else 0
 	check(capped == 2, "The test line is one chain with a U-turn at each end")
+	var network: TramTrackNetwork = loader.network
+	check(network.tracks.size() == 16 and network.junctions.size() == 16, "Seven roads: 14 running tracks, 2 U-turns, 6 joints and 2 U-turns joined")
+	var driven: Array[Array] = drive(network.right_track(1))
+	var keeps_right: bool = true
+	for step: Array in driven:
+		var track_name: String = step[0].line_name
+		keeps_right = keeps_right and (not track_name.ends_with("right") or step[1]) and (not track_name.ends_with("left") or not step[1])
+	check(driven.size() == 16 and next_after(driven[-1][0], driven[-1][1])[0] == network.right_track(1),
+		"A tram drives the whole line out and back, every track once, whichever way each road is drawn")
+	check(keeps_right, "Right tracks are driven in node order and left tracks against it: trams keep right")
 	loader.free()
 	return true
 

@@ -4,7 +4,15 @@
 class_name TramTracksLoader extends Node
 
 @export var storage: TramTrackStore = TramTrackStore.new()
+## The running tracks trams drive on, built from the loaded tram tracks (see TramTrackNetwork).
+var network: TramTrackNetwork
 var is_loaded: bool = false
+
+## The network's junctions and nodes reference each other; break the cycles when the loader goes away.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and self.network != null:
+		self.network.release()
+		self.network = null
 
 #region Loading
 ## Every record is checked (format, unique number, existing road) before any track is stored, so a
@@ -16,6 +24,8 @@ func load_tram_tracks(roads: RoadStore, map_key: String = GlobalState.selected_m
 		return ERR_UNCONFIGURED
 	var path: String = MapPaths.json(map_key, EnumInfrDomain.json_stem(EnumInfrDomain.TRAM))
 	if not FileAccess.file_exists(path):
+		# No tram track: an empty network, so callers never need to check for null.
+		self.network = TramTrackNetwork.new()
 		self.is_loaded = true
 		return OK
 	var records: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
@@ -41,40 +51,31 @@ func load_tram_tracks(roads: RoadStore, map_key: String = GlobalState.selected_m
 	for track: TramTrackData in tracks:
 		track.follow(roads.find(track.road_num))
 		self.storage.add(track)
+	self.network = TramTrackNetwork.build(self.storage.get_all())
 	self.is_loaded = true
 	return OK
 #endregion
 
 #region Spawning
-## Track ends closer than this to a node of another tram track continue there (a joint or junction)
-## instead of getting a U-turn endcap. Roads meet at shared nodes, so their tram tracks do too.
-const JOIN_DISTANCE: float = 1.5
-
 ## One view per loaded track; runs once the roads are spawned, so the track sits on a finished road.
+## The network decides which ends are line ends, so the endcaps and the U-turn tracks always agree.
 func spawn_tram_tracks() -> void:
 	for track: TramTrackData in self.storage.get_all():
 		if self.storage.find_container(track.num) != null:
 			continue
-		var caps: Array[bool] = TramTracksLoader.capped_ends(track, self.storage.get_all())
-		var view: TramTrack3D = TramTrack3D.of(track, caps[0], caps[1])
+		var view: TramTrack3D = TramTrack3D.of(track, self.network.is_capped(track.num, false), self.network.is_capped(track.num, true))
 		self.add_child(view)
 		self.storage.add_container(view)
 
-## [start capped, end capped]: an end is capped unless another track has a node within JOIN_DISTANCE.
+## [start capped, end capped]: an end is capped where no other tram track meets it (a line end).
+## For checks without a built network; the loader itself asks its network.
 static func capped_ends(track: TramTrackData, tracks: Array[TramTrackData]) -> Array[bool]:
 	var caps: Array[bool] = []
-	for end: AbstractInfrNode in [track.first_node(), track.last_node()]:
-		var joined: bool = false
-		for other: TramTrackData in tracks:
-			if other == track or not other.is_near(end.position, JOIN_DISTANCE):
-				continue
-			for node: AbstractInfrNode in other.nodes:
-				if node.position.distance_to(end.position) <= JOIN_DISTANCE:
-					joined = true
-					break
-			if joined:
-				break
-		caps.append(not joined)
+	var meetings: Array[TramMeeting] = TramTrackNetwork.find_meetings(tracks)
+	for at_last: bool in [false, true]:
+		for meeting: TramMeeting in meetings:
+			if meeting.has_end(track.num, at_last):
+				caps.append(meeting.kind() == TramMeeting.Kind.LINE_END)
 	return caps
 
 func _on_roads_spawned() -> void:

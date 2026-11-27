@@ -11,10 +11,8 @@ const SCENE_PATH := "res://assets/meshes/infr/tram/path_tram_track_1000mm.tscn"
 const ENDCAP_MESH: Mesh = preload("res://assets/meshes/infr/tram/tracks_1000mm_u/tram_return_endcap_6m.obj")
 const RAILS_MATERIAL: Material = preload("res://assets/meshes/infr/tram/tram_rails_material.tres")
 ## Length of the U-turn piece along the track. Its open ends lie at local z = ENDCAP_LENGTH, the loop
-## closes towards z = 0.
-const ENDCAP_LENGTH: float = 6.0
-## Height of the road surface above its curve when the road type is unknown (road types say 0.17-0.18).
-const DEFAULT_SURFACE_HEIGHT: float = 0.18
+## closes towards z = 0. The running tracks trams drive on use the same length (TramTrackNetwork).
+const ENDCAP_LENGTH: float = TramTrackNetwork.ENDCAP_LENGTH
 ## Spacing of the points of the shortened, lifted curve. Short enough to follow road bends closely.
 const POINT_SPACING: float = 2.0
 
@@ -64,9 +62,7 @@ func _show_curve(shown: Curve3D) -> void:
 ## Height of the host road's surface above its curve, where the rails lie.
 func surface_height() -> float:
 	var track: TramTrackData = self.tram_track
-	var road: RoadData = track.host_road() if track != null else null
-	var definition: RoadType = road.get_road_type() if road != null else null
-	return definition.mesh_height_metres if definition != null else DEFAULT_SURFACE_HEIGHT
+	return track.surface_height() if track != null else TramTrackData.DEFAULT_SURFACE_HEIGHT
 
 ## A copy of `curve` between two distances, as points every POINT_SPACING metres, raised by `height`.
 static func lifted_section(curve: Curve3D, from: float, to: float, height: float) -> Curve3D:
