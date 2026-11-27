@@ -16,6 +16,7 @@ func _run() -> void:
 	if _test_locomotive() != true:
 		check(false, "Harz integration suite aborted")
 	print("Harz Brockenlok: %d checks, %d failures" % [checks, failures])
+	_release_loaders()
 	get_tree().quit(1 if failures else 0)
 
 func _test_locomotive() -> bool:
@@ -96,3 +97,12 @@ func _test_locomotive() -> bool:
 	check(loco.global_transform.is_equal_approx(poses[0]) and train.vehicles[1].global_transform.is_equal_approx(poses[1]), "Reversing preserves model and wagon poses")
 	train.free()
 	return true
+
+## The rail loaders this test installs never enter the tree, so nothing frees them; free them (which
+## also releases their track and junction cycles) before quitting, or the run ends with leaks.
+func _release_loaders() -> void:
+	for loader: Node in [Managers.rails, Managers.forks]:
+		if is_instance_valid(loader) and not loader.is_inside_tree():
+			loader.free()
+	Managers.rails = null
+	Managers.forks = null
