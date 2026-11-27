@@ -1,0 +1,169 @@
+extends RefCounted
+## Building blocks of automatic tram driving (tram routes 1-3):
+## - where trams stand at a road stop (TramTrackNetwork.stop_points(), TrackStopPoint);
+## - the way from one place to another and the switches to set (RailRoutePath over the network graph);
+## - stopping at a chosen place (TrainMovement stop target), with a real tram on the rail movement.
+
+const KEY: String = "koenigsberg_tram"
+
+var failures: int = 0
+var tree: SceneTree
+## Tracks hold their road weakly; the test keeps the roads alive like the road store does in the game.
+var _roads: Array[RoadData] = []
+
+func check(condition: bool, message: String) -> void:
+	if not condition:
+		failures += 1
+		push_error(message)
+
+func run(scene_tree: SceneTree) -> int:
+	tree = scene_tree
+	if GameTypes.ensure_initialized() != OK:
+		push_error("Game catalogs failed to load")
+		return 1
+	var previous: TramTracksLoader = Managers.tram_tracks
+	for test: Callable in [test_stop_points, test_route_path, test_stop_target]:
+		check(test.call() == true, "%s completed without runtime errors" % test.get_method())
+	Managers.tram_tracks = previous
+	print("Tram route tests: %d failures" % failures)
+	return 1 if failures > 0 else 0
+
+## A tram network from roads given as [road num, tram track num, points], installed as the game's
+## (tram route segments find their tracks through Managers.tram_tracks).
+func loader_of(lines: Array) -> TramTracksLoader:
+	var loader := TramTracksLoader.new()
+	var tram_tracks: Array[TramTrackData] = []
+	for line: Array in lines:
+		var road := RoadData.of(line[0], "rural_road")
+		for pos: Vector3 in line[2]:
+			road.add_node(RoadNode.of(road.nodes.size(), pos, road))
+		road.build_curve()
+		_roads.append(road)
+		var tram_track := TramTrackData.of(line[1], line[0])
+		tram_track.follow(road)
+		loader.storage.add(tram_track)
+		tram_tracks.append(tram_track)
+	loader.network = TramTrackNetwork.build(tram_tracks)
+	loader.is_loaded = true
+	Managers.tram_tracks = loader
+	return loader
+
+func road_stop(num: int, road_num: int, node_index: int, offset: float, direction: Enums.RoadStopDirection) -> RoadStationData:
+	var stop := RoadStationData.new(num, "Stop %d" % num)
+	stop.road_num = road_num
+	stop.anchor = LineAnchor.new(node_index, offset)
+	stop.direction = direction
+	return stop
+
+## A road stop maps onto the running track trams use in the direction it serves, level with the stop.
+func test_stop_points() -> bool:
+	var loader: TramTracksLoader = loader_of([[95, 10, [Vector3.ZERO, Vector3(50, 0, 0), Vector3(100, 0, 0)]]])
+	var network: TramTrackNetwork = loader.network
+	var h: float = network.right_track(10).get_rail_node(0).position.y
+	var onward: Array[TrackStopPoint] = network.stop_points(road_stop(1, 95, 1, 0.0, Enums.RoadStopDirection.ROAD_NODES_INCREASE))
+	check(onward.size() == 1 and onward[0].track == network.right_track(10) and onward[0].direction == Enums.PathDirection.TRACK_NODES_INCREASE,
+		"A stop served in the road's node order lies on the right-hand track, driven in node order")
+	check(onward[0].world_position().distance_to(Vector3(50, h, 1.2)) < 0.05 and absf(onward[0].offset - 44.0) < 0.1,
+		"The tram stands level with the stop: 50 m along the road is 44 m along the running track, which starts after the U-turn")
+	var back: Array[TrackStopPoint] = network.stop_points(road_stop(2, 95, 1, 0.0, Enums.RoadStopDirection.ROAD_NODES_DECREASE))
+	check(back.size() == 1 and back[0].track == network.left_track(10) and back[0].direction == Enums.PathDirection.TRACK_NODES_DECREASE
+		and back[0].world_position().distance_to(Vector3(50, h, -1.2)) < 0.05,
+		"A stop served against the node order lies on the left-hand track, driven against it")
+	check(network.stop_points(road_stop(3, 95, 1, 10.0, Enums.RoadStopDirection.BOTH_DIRECTIONS)).size() == 2,
+		"A stop for both directions has a place on both running tracks")
+	check(network.stop_points(road_stop(4, 95, 0, 2.0, Enums.RoadStopDirection.BOTH_DIRECTIONS)).is_empty(),
+		"A stop inside the U-turn clearance has no place on a running track")
+	check(network.stop_points(road_stop(5, 12345, 0, 0.0, Enums.RoadStopDirection.BOTH_DIRECTIONS)).is_empty(),
+		"A stop on a road without tram track has no place either")
+	loader.free()
+	return true
+
+## A T: main road a (0 -> 50 along +X), b (50 -> 100), side road c from (50, 0, 50) down to the main
+## road. From the start of a to a stop up the side road the path turns in at the T, and only the
+## facing switch where a's track arrives needs setting.
+func test_route_path() -> bool:
+	var loader: TramTracksLoader = loader_of([
+		[96, 11, [Vector3.ZERO, Vector3(50, 0, 0)]],
+		[97, 12, [Vector3(50, 0, 0), Vector3(100, 0, 0)]],
+		[98, 13, [Vector3(50, 0, 50), Vector3(50, 0, 0)]],
+	])
+	var network: TramTrackNetwork = loader.network
+	var graph: RailNetworkGraph = network.graph()
+	var start := TrackStopPoint.of(network.right_track(11), 2.0, Enums.PathDirection.TRACK_NODES_INCREASE)
+	# Road c runs towards the T, so trams going up it drive against its node order, on its left track.
+	var targets: Array[TrackStopPoint] = network.stop_points(road_stop(6, 98, 0, 20.0, Enums.RoadStopDirection.ROAD_NODES_DECREASE))
+	check(targets.size() == 1 and targets[0].track == network.left_track(13), "The stop up the side road lies on its left-hand track")
+	var path: RailRoutePath = RailRoutePath.find(graph, start, targets[0])
+	check(path != null and path.vertices.size() == 3, "Three tracks: a's right-hand track, the turn in, the side road's left-hand track")
+	if path == null:
+		loader.free()
+		return true
+	var steps: Array[Array] = path.steps(graph)
+	var turn_in: RailTrackData = steps[1][0]
+	check(steps[0][0] == network.right_track(11) and turn_in.line_name.contains("turn in") and steps[2][0] == network.left_track(13)
+		and steps[2][1] == Enums.PathDirection.TRACK_NODES_DECREASE, "The path turns into the side road and drives up it on the right side")
+	var expected: float = start.remaining_on_track() + turn_in.curve.get_baked_length() + targets[0].into_track()
+	check(absf(path.length - expected) < 0.01, "The length runs from the start point to the stop: %.2f against %.2f" % [path.length, expected])
+	var facing: RailJunctionData = network.right_track(11).end_junction()
+	check(path.switch_settings.size() == 1 and path.switch_settings[0][0] == facing and path.switch_settings[0][1] == turn_in.num,
+		"Only the facing switch where a's track arrives must be set, to the turn in")
+	check(facing.setting.current.connected != turn_in.num, "Planning a path changes no switch")
+	path.apply_switches()
+	check(facing.setting.current.connected == turn_in.num, "Applying the path sets the switch")
+
+	var ahead := RailRoutePath.find(graph, start, TrackStopPoint.of(network.right_track(11), 20.0, Enums.PathDirection.TRACK_NODES_INCREASE))
+	check(ahead != null and ahead.vertices.size() == 1 and absf(ahead.length - 18.0) < 0.01 and ahead.switch_settings.is_empty(),
+		"A place ahead on the same track is just the distance along it")
+	var behind := RailRoutePath.find(graph, start, TrackStopPoint.of(network.right_track(11), 1.0, Enums.PathDirection.TRACK_NODES_INCREASE))
+	var turns: int = 0
+	if behind != null:
+		for step: Array in behind.steps(graph):
+			turns += 1 if step[0].line_name.contains("U-turn") else 0
+	check(behind != null and behind.vertices.front() == behind.vertices.back() and turns >= 1 and behind.length > 50.0,
+		"A place just behind on the same track is reached the long way round, through a U-turn")
+	loader.free()
+	return true
+
+## A tram stops by itself with its centre at a stop target, braking like for a red signal, and drives
+## on once the target is cleared. A target beyond a U-turn is reached through it.
+func test_stop_target() -> bool:
+	var loader: TramTracksLoader = loader_of([[99, 14, [Vector3.ZERO, Vector3(50, 0, 0), Vector3(100, 0, 0)]]])
+	var right: RailTrackData = loader.network.right_track(14)
+	var left: RailTrackData = loader.network.left_track(14)
+	var tram: Train3D = Train3D.of(KEY, VehicleStartPos.of_track(right, 0, Enums.PathDirection.TRACK_NODES_INCREASE))
+	tree.root.add_child(tram)
+	var movement: TrainMovement = tram.movement
+	movement.set_stop_target(TrackStopPoint.of(right, 30.0, Enums.PathDirection.TRACK_NODES_INCREASE))
+	movement.start()
+	movement.speed.target = 1.0
+	check(run_until_stopped(movement), "The tram comes to a stand at its stop target")
+	var at: Vector3 = tram.locomotive.global_position
+	check(absf(at.x - 36.0) < TrainMovement.STOP_REACHED_METRES + 0.1 and absf(at.z - 1.2) < 0.05,
+		"Its centre stands at the target, 30 m along the right-hand track (x = 36): %s" % at)
+
+	movement.clear_stop_target()
+	# Pulling away is slow on purpose: brakes release over 2 s, then the throttle opens over 8 s.
+	for step: int in 60 * 15:
+		movement.update_speed(1.0 / 60.0)
+		movement.move_forwards(1.0 / 60.0)
+	check(tram.locomotive.global_position.x > at.x + 1.0, "With the target cleared it drives on")
+
+	movement.set_stop_target(TrackStopPoint.of(left, 30.0, Enums.PathDirection.TRACK_NODES_DECREASE))
+	check(run_until_stopped(movement), "A target on the left-hand track is reached through the U-turn at the far end")
+	at = tram.locomotive.global_position
+	check(absf(at.x - 36.0) < TrainMovement.STOP_REACHED_METRES + 0.1 and absf(at.z + 1.2) < 0.05,
+		"It stands at the target on the way back, left of the road centre: %s" % at)
+	tram.free()
+	loader.free()
+	return true
+
+## Drive at full speed until the tram stands at its stop target (true), or give up after four minutes.
+func run_until_stopped(movement: TrainMovement) -> bool:
+	for step: int in 60 * 240:
+		movement.update_speed(1.0 / 60.0)
+		movement.move_forwards(1.0 / 60.0)
+		if movement.is_at_stop_target():
+			return true
+		if movement.derailed or not movement.is_started:
+			return false
+	return false

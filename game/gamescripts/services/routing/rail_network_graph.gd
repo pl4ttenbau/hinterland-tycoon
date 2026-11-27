@@ -74,6 +74,10 @@ func _transitions(track: RailTrackData, direction: Enums.PathDirection) -> Array
 	return result
 
 #region Queries
+## The track with this number, as the graph was built from it, or null.
+func get_track(track_num: int) -> RailTrackData:
+	return _tracks.get(track_num)
+
 func has_vertex(id: int) -> bool:
 	return _graph.has_point(id)
 

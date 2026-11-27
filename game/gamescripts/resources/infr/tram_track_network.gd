@@ -49,6 +49,9 @@ const ARC_STEPS: int = 12
 const FORK_CLEARANCE: float = 6.0
 ## Spacing of the nodes of through pieces and turn connectors at a fork.
 const CONNECTOR_SPACING: float = 1.0
+## How far a road stop may lie from the running track, after projecting it sideways, and still count
+## as a stop on it (see stop_points()). Beyond this the stop is in a clearance with no running track.
+const STOP_SNAP_DISTANCE: float = 1.0
 ## Running tracks shorter than this are not built: a road too short for its two endcaps.
 const MIN_TRACK_LENGTH: float = 1.0
 ## All tram track is metre gauge (see TramTrackData).
@@ -74,6 +77,10 @@ var fork_tracks: Array[RailTrackData] = []
 var meetings: Array[TramMeeting] = []
 ## Tram track num -> [right-hand running track, left-hand running track].
 var _sides: Dictionary[int, Array] = {}
+## Road num -> the tram track on it (one per road for now), to find where trams stop at road stops.
+var _by_road: Dictionary[int, TramTrackData] = {}
+## Route finding over the running tracks, built on first use (see graph()).
+var _graph: RailNetworkGraph = null
 
 #region Lookup
 func find(num: int) -> RailTrackData:
@@ -98,6 +105,49 @@ func meeting_at(tram_track_num: int, at_last: bool) -> TramMeeting:
 		if meeting.has_end(tram_track_num, at_last):
 			return meeting
 	return null
+
+## The directed graph of all tracks of this network, for route finding (RailRoutePath). Built on first
+## use; the network never changes after build(), so it is never rebuilt.
+func graph() -> RailNetworkGraph:
+	if self._graph == null:
+		self._graph = RailNetworkGraph.new()
+		self._graph.build(self.get_all())
+	return self._graph
+
+## Where trams stand at a road stop: one TrackStopPoint per direction the stop serves, on the running
+## track trams use in that direction. Trams keep right, so a stop served in the road's node order lies
+## on the right-hand track (driven in node order), one served against it on the left-hand track
+## (driven against it); a stop for both directions gets both.
+##
+## The stop's place on its road is projected sideways onto the running track, so the tram's centre
+## stands level with the stop. Empty when the road carries no tram track, or the stop lies where the
+## road has no running track (within a U-turn or fork clearance, or on a road too short for track).
+func stop_points(stop: RoadStationData) -> Array[TrackStopPoint]:
+	var points: Array[TrackStopPoint] = []
+	var tram: TramTrackData = self._by_road.get(stop.road_num)
+	if tram == null or stop.anchor == null or not self._sides.has(tram.num):
+		return points
+	var curve: Curve3D = tram.ensure_curve()
+	var along: float = stop.anchor.curve_offset(tram)
+	if along < 0.0:
+		return points
+	var centre: Vector3 = curve.sample_baked(along, true) + Vector3.UP * tram.surface_height()
+	var right_side: Vector3 = TramTrackShapes.right_of(curve, along) * TRACK_OFFSET
+	var served: Array[Enums.PathDirection] = []
+	if stop.direction != Enums.RoadStopDirection.ROAD_NODES_DECREASE:
+		served.append(Enums.PathDirection.TRACK_NODES_INCREASE)
+	if stop.direction != Enums.RoadStopDirection.ROAD_NODES_INCREASE:
+		served.append(Enums.PathDirection.TRACK_NODES_DECREASE)
+	for travel: Enums.PathDirection in served:
+		var increasing: bool = travel == Enums.PathDirection.TRACK_NODES_INCREASE
+		var track: RailTrackData = self.right_track(tram.num) if increasing else self.left_track(tram.num)
+		var target: Vector3 = centre + (right_side if increasing else -right_side)
+		var offset: float = track.curve.get_closest_offset(target)
+		# The nearest point lies on the track's end when the stop is beyond it (in a clearance).
+		if track.curve.sample_baked(offset, true).distance_to(target) > STOP_SNAP_DISTANCE:
+			continue
+		points.append(TrackStopPoint.of(track, offset, travel))
+	return points
 
 ## Whether one end of a tram track is a line end, where TramTrack3D shows a U-turn endcap.
 func is_capped(tram_track_num: int, at_last: bool) -> bool:
@@ -127,6 +177,7 @@ static func build(tram_tracks: Array[TramTrackData]) -> TramTrackNetwork:
 	var network := TramTrackNetwork.new()
 	network.meetings = TramTrackNetwork.find_meetings(tram_tracks)
 	for track: TramTrackData in tram_tracks:
+		network._by_road[track.road_num] = track
 		network._add_running_tracks(track, network.end_trim(track.num, false), network.end_trim(track.num, true))
 	var joint_pairs: Array[Array] = []
 	for meeting: TramMeeting in network.meetings:
@@ -386,6 +437,8 @@ func release() -> void:
 	self.junctions.clear()
 	self.facing_switches.clear()
 	self.fork_tracks.clear()
+	self._by_road.clear()
+	self._graph = null
 	self.tracks.clear()
 	self._sides.clear()
 	self.meetings.clear()
