@@ -24,7 +24,7 @@ func run(scene_tree: SceneTree) -> int:
 		push_error("Game catalogs failed to load")
 		return 1
 	var previous: TramTracksLoader = Managers.tram_tracks
-	for test: Callable in [test_stop_points, test_route_path, test_stop_target, test_plan_validation, test_plan_executor, test_route_dialog]:
+	for test: Callable in [test_stop_points, test_route_path, test_stop_target, test_plan_validation, test_plan_executor, test_route_dialog, test_corner_drive]:
 		check(test.call() == true, "%s completed without runtime errors" % test.get_method())
 	Managers.tram_tracks = previous
 	if is_instance_valid(Managers.interchanges) and Managers.interchanges != _previous_interchanges:
@@ -159,6 +159,34 @@ func test_stop_target() -> bool:
 	at = tram.locomotive.global_position
 	check(absf(at.x - 36.0) < TrainMovement.STOP_REACHED_METRES + 0.1 and absf(at.z + 1.2) < 0.05,
 		"It stands at the target on the way back, left of the road centre: %s" % at)
+	tram.free()
+	loader.free()
+	return true
+
+## A real tram drives round a right-angle corner (its corner tracks, see TramTrackNetwork
+## ._connect_corner()) without derailing, stops on the far road, and comes back round the same corner
+## on the other track after the U-turn at the far end.
+func test_corner_drive() -> bool:
+	var loader: TramTracksLoader = loader_of([
+		[190, 24, [Vector3(-60, 0, 0), Vector3.ZERO]],
+		[191, 25, [Vector3.ZERO, Vector3(0, 0, 60)]],
+	])
+	var network: TramTrackNetwork = loader.network
+	check(network.corner_tracks.size() == 2, "The two roads meet at a corner with two corner tracks")
+	var tram: Train3D = Train3D.of(KEY, VehicleStartPos.of_track(network.right_track(24), 0, Enums.PathDirection.TRACK_NODES_INCREASE))
+	tree.root.add_child(tram)
+	var movement: TrainMovement = tram.movement
+	var beyond := TrackStopPoint.of(network.right_track(25), 20.0, Enums.PathDirection.TRACK_NODES_INCREASE)
+	movement.set_stop_target(beyond)
+	movement.start()
+	movement.speed.target = 1.0
+	check(run_until_stopped(movement) and not movement.derailed, "The tram rounds the corner and stops on the far road")
+	var at: Vector3 = tram.locomotive.global_position
+	var expected: Vector3 = beyond.world_position()
+	check(Vector2(at.x, at.z).distance_to(Vector2(expected.x, expected.z)) < 1.0, "It stands at the target: %s, expected %s" % [at, expected])
+	var back := TrackStopPoint.of(network.left_track(24), 20.0, Enums.PathDirection.TRACK_NODES_DECREASE)
+	movement.set_stop_target(back)
+	check(run_until_stopped(movement) and not movement.derailed, "After the U-turn it rounds the corner again on the other track and stops")
 	tram.free()
 	loader.free()
 	return true

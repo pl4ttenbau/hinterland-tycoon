@@ -1,6 +1,6 @@
 @icon("res://assets/icons/nodes_3d/icon_road.svg")
-## View of one of the tram network's own tracks at a fork: a through piece or a turn (see
-## TramTrackNetwork.fork_tracks). The single-track tile (one 1000 mm track, rails only) repeated along
+## View of one of the tram network's own tracks at a fork or corner: a through piece, a turn (see
+## TramTrackNetwork.fork_tracks) or a corner track (TramTrackNetwork.corner_tracks). The single-track tile (one 1000 mm track, rails only) repeated along
 ## the track's curve, which trams drive on exactly, so what is drawn at a fork is what is driven.
 ##
 ## Unlike TramTrack3D this has no tram track data of its own: the network makes these tracks when it is

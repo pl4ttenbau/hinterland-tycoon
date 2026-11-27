@@ -71,10 +71,13 @@ func spawn_tram_tracks() -> void:
 	self.spawn_connectors()
 	self.spawn_switches()
 
-## The single-track rails along every through piece and turn at T forks (TramConnector3D), in the
-## room the road tiles leave free there. Spawned once: a track that already has its view is skipped.
+## The single-track rails along every through piece and turn at T forks and every corner track
+## (TramConnector3D), in the room the road tiles leave free there. Spawned once: a track that already
+## has its view is skipped.
 func spawn_connectors() -> void:
-	for connector: RailTrackData in self.network.fork_tracks:
+	var connectors: Array[RailTrackData] = self.network.fork_tracks.duplicate()
+	connectors.append_array(self.network.corner_tracks)
+	for connector: RailTrackData in connectors:
 		if self.has_node("TramConnector_%d" % connector.num):
 			continue
 		self.add_child(TramConnector3D.of(connector))

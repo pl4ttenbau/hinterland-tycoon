@@ -82,6 +82,14 @@ func t_parts() -> Dictionary:
 func _t_parts_with_side(side_index: int) -> Dictionary:
 	return {"main": [self.ends[(side_index + 1) % 3], self.ends[(side_index + 2) % 3]], "side": self.ends[side_index]}
 
+## How sharply a JOINT turns, in radians: 0 where the two roads continue straight into each other,
+## PI/2 at a right-angle corner. 0 for other kinds. Measured from the roads' directions away from the
+## meeting (TramTrackEnd.away()), which are opposite on a straight joint.
+func bend() -> float:
+	if self.kind() != Kind.JOINT:
+		return 0.0
+	return PI - self.ends[0].away().angle_to(self.ends[1].away())
+
 func kind() -> Kind:
 	if not self.through.is_empty() or self.ends.size() > 2:
 		return Kind.FORK

@@ -13,7 +13,7 @@ var tree: SceneTree
 
 func run(scene_tree: SceneTree) -> int:
 	tree = scene_tree
-	for test: Callable in [test_domain, test_mapper, test_follow, test_loader, test_loader_rejects, test_caps, test_view, test_network_line_end, test_network_joint, test_network_fork, test_switch_views, test_franzburger_line, test_editor_preview, test_authoring]:
+	for test: Callable in [test_domain, test_mapper, test_follow, test_loader, test_loader_rejects, test_caps, test_view, test_network_line_end, test_network_joint, test_corner_clearance, test_network_corner, test_network_fork, test_switch_views, test_franzburger_line, test_editor_preview, test_authoring]:
 		check(test.call() == true, "%s completed without runtime errors" % test.get_method())
 	print("Tram track tests: %d failures" % failures)
 	return 1 if failures > 0 else 0
@@ -250,9 +250,62 @@ func test_network_joint() -> bool:
 	var north: TramTrackData = laid(30, [Vector3(100, 0, 0), Vector3(100, 0, -30)])
 	network = TramTrackNetwork.build([east, north])
 	next = next_after(network.left_track(29), false)
-	check(next[0] == network.right_track(30) and next[1] == true,
-		"Arriving at a corner where both roads start, the left track continues into the other road's right track")
+	var after_corner: Array = next_after(next[0], next[1]) if next[0] != null else [null, false]
+	check(network.corner_tracks.has(next[0]) and after_corner[0] == network.right_track(30) and after_corner[1] == true,
+		"Arriving at a corner where both roads start, the left track continues round the corner into the other road's right track")
 	check(keeps_right(drive(network.right_track(29))), "Round the corner trams keep right both ways")
+	network.release()
+	return true
+
+## Corner clearances: none at a nearly straight joint, radius × tan(bend / 2) at a bend, capped at
+## CORNER_MAX_CLEARANCE and at CORNER_ROAD_SHARE of the shorter road.
+func test_corner_clearance() -> bool:
+	for case: Array in [[2.0, 0.0], [20.0, 8.0 * tan(deg_to_rad(10.0))], [73.0, 8.0 * tan(deg_to_rad(36.5))], [90.0, 8.0], [104.0, 10.0]]:
+		var bend: float = deg_to_rad(case[0])
+		var a: TramTrackData = laid(40, [Vector3(-40, 0, 0), Vector3.ZERO])
+		var b: TramTrackData = laid(41, [Vector3.ZERO, Vector3(cos(bend), 0, sin(bend)) * 40.0])
+		var meeting: TramMeeting = TramTrackNetwork.find_meetings([a, b]).filter(func(m: TramMeeting) -> bool: return m.ends.size() == 2)[0]
+		check(absf(rad_to_deg(meeting.bend()) - case[0]) < 0.5, "A %d° joint bends by %.1f°" % [case[0], rad_to_deg(meeting.bend())])
+		check(absf(TramTrackNetwork.corner_clearance(meeting) - case[1]) < 0.05,
+			"A %d° joint has a clearance of %.2f m: %.2f" % [case[0], case[1], TramTrackNetwork.corner_clearance(meeting)])
+	var long_road: TramTrackData = laid(42, [Vector3(-40, 0, 0), Vector3.ZERO])
+	var short_road: TramTrackData = laid(43, [Vector3.ZERO, Vector3(0, 0, 15)])
+	var short_corner: TramMeeting = TramTrackNetwork.find_meetings([long_road, short_road]).filter(func(m: TramMeeting) -> bool: return m.ends.size() == 2)[0]
+	check(absf(TramTrackNetwork.corner_clearance(short_corner) - 6.0) < 0.05, "A short road caps the clearance at 40 % of its 15 m")
+	return true
+
+## A right-angle corner: both roads' running tracks stop 8 m short of it, and two curved corner tracks
+## join them smoothly, so trams round the corner without a kink and keep right both ways.
+func test_network_corner() -> bool:
+	var a: TramTrackData = laid(44, [Vector3(-50, 0, 0), Vector3.ZERO])
+	var b: TramTrackData = laid(45, [Vector3.ZERO, Vector3(0, 0, 50)])
+	var network := TramTrackNetwork.build([a, b])
+	var meeting: TramMeeting = network.meeting_at(44, true)
+	check(TramTrackNetwork.is_corner(meeting) and absf(network.end_trim(44, true) - 8.0) < 0.05 and absf(network.end_trim(45, false) - 8.0) < 0.05,
+		"A right-angle joint is a corner with 8 m clearance on both roads")
+	check(network.corner_tracks.size() == 2 and network.tracks.size() == 8 and network.junctions.size() == 8,
+		"Two running tracks per road, two U-turns, two corner tracks; each corner track is joined at both ends")
+	var h: float = a.surface_height()
+	check(network.right_track(44).get_end_node().position.distance_to(Vector3(-8, h, 1.2)) < 0.05,
+		"Road a's right track stops 8 m before the corner")
+	var arriving: RailTrackData = network.right_track(44)
+	var next: Array = next_after(arriving, true)
+	var corner: RailTrackData = next[0]
+	check(network.corner_tracks.has(corner) and next[1] == true and next_after(corner, true)[0] == network.right_track(45),
+		"Road a's right track continues round the corner into road b's right track")
+	# Smooth: the corner track leaves along the running track and arrives along the next one.
+	var leave_dir: Vector3 = (corner.get_rail_node(1).position - corner.get_rail_node(0).position).normalized()
+	var arrive_dir: Vector3 = (corner.get_end_node().position - corner.get_rail_node(corner.nodes.size() - 2).position).normalized()
+	check(leave_dir.dot(Vector3.RIGHT) > 0.99 and arrive_dir.dot(Vector3.BACK) > 0.99,
+		"No kink: the corner track leaves along +X and arrives along +Z: %s, %s" % [leave_dir, arrive_dir])
+	# Both start 8 m before the corner, 1.2 m apart, so one turns tighter than the other.
+	var lengths: Array[float] = []
+	for track: RailTrackData in network.corner_tracks:
+		lengths.append(track.curve.get_baked_length())
+	check(absf(lengths[0] - lengths[1]) > 1.0 and lengths.all(func(l: float) -> bool: return l > 9.0 and l < 17.0),
+		"An inner and an outer corner track, quarter turns of about 6.8 and 9.2 m radius: %s" % [lengths])
+	check(keeps_right(drive(network.right_track(44))) and drive(network.right_track(44)).size() == 8,
+		"A tram drives round: right track, corner, b's right track, U-turn, b's left track, corner, a's left track, U-turn")
 	network.release()
 	return true
 
@@ -387,10 +440,16 @@ func test_franzburger_line() -> bool:
 	# is marked forkSide, so the line 115 -> 137 (on to Knieper) is the main road.
 	var parts: Dictionary = network.meeting_at(8, true).t_parts()
 	check(not parts.is_empty() and parts.side.tram.num == 8, "The depot spur, marked forkSide, is the side road of the T")
-	check(network.tracks.size() == 29 and network.junctions.size() == 26,
-		"Ten roads: 20 running tracks, 3 U-turns and the T's 6 tracks; 7 joints, 3 U-turns and 6 switches")
-	var driven: Array[Array] = drive(network.right_track(1))
-	check(driven.size() == 22 and driven[7][0] == network.left_track(7) and driven[8][0] == network.left_track(9) and next_after(driven[-1][0], driven[-1][1])[0] == network.right_track(1),
+	# Corners each add two corner tracks and turn one joint per direction into two.
+	var corners: int = network.corner_tracks.size() / 2
+	check(corners >= 3, "At least the three sharp corners (roads 368/116, 137/355, 355/133) get corner tracks: %d corners" % corners)
+	check(network.tracks.size() == 29 + 2 * corners and network.junctions.size() == 26 + 2 * corners,
+		"Ten roads: 20 running tracks, 3 U-turns, the T's 6 tracks and two per corner; 7 joints, 3 U-turns, 6 switches and two more per corner")
+	var driven: Array[Array] = []
+	for step: Array in drive(network.right_track(1)):
+		if not network.corner_tracks.has(step[0]):
+			driven.append(step) # Count roads, U-turns and fork pieces as before corners existed.
+	check(driven.size() == 22 and driven[7][0] == network.left_track(7) and driven[8][0] == network.left_track(9),
 		"By default a tram drives the whole line past the Knieper stop (road 355) and back, whichever way each road is drawn")
 	check(keeps_right(driven), "Right tracks are driven in node order and left tracks against it: trams keep right")
 	# Set the route into the depot: into the spur at the fork, and back out towards the Altstadt.
@@ -399,7 +458,10 @@ func test_franzburger_line() -> bool:
 	check(route_to(network.left_track(6).start_junction(), network.left_track(8))
 		and route_to(network.right_track(8).end_junction(), network.right_track(6)),
 		"The switches can be set for the depot spur")
-	var to_depot: Array[Array] = drive(network.right_track(1))
+	var to_depot: Array[Array] = []
+	for step: Array in drive(network.right_track(1)):
+		if not network.corner_tracks.has(step[0]):
+			to_depot.append(step)
 	check(to_depot.size() == 18 and next_after(to_depot[-1][0], to_depot[-1][1])[0] == network.right_track(1)
 		and to_depot[7][0] == network.left_track(8) and keeps_right(to_depot), "With the switches set, a tram goes into the depot spur and back")
 	loader.free()

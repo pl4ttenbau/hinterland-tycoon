@@ -14,6 +14,10 @@
 ##   - JOINT: exactly two roads meet end to end, so each running track continues into the next road's
 ##     track on the same side: the track arriving at the meeting joins the one leaving it. That follows
 ##     from right-hand running alone, so roads drawn either way round, at any angle, keep trams right.
+##     Where the roads meet at an angle (a corner, see corner_clearance()), both roads' running tracks
+##     stop short of the meeting and a curved corner track joins each pair, see _connect_corner().
+##     Square-cut tiles meeting at an angle would leave a gap on the outer rail and an overlap on the
+##     inner one; the corner tracks are drawn like the T's turns, so what is drawn is what is driven.
 ##   - FORK: more roads meet, or a road ends at another road's middle. A T (three road ends, see
 ##     TramMeeting.t_parts()) gets through pieces, turn connectors and switches, see _connect_fork().
 ##     Other forks stay open: a tram stops there.
@@ -47,8 +51,20 @@ const ARC_STEPS: int = 12
 ## takes the through pieces of the main road and the curves turning into and out of the side road, so
 ## those curves don't get sharper than a U-turn.
 const FORK_CLEARANCE: float = 6.0
-## Spacing of the nodes of through pieces and turn connectors at a fork.
+## Spacing of the nodes of through pieces and turn connectors at a fork, and of corner tracks.
 const CONNECTOR_SPACING: float = 1.0
+## Corners (see corner_clearance()): joints bending less than this stay plain, their tiles meet
+## square and the small gap on the outer rail is invisible. In degrees.
+const CORNER_MIN_BEND_DEGREES: float = 3.0
+## Radius of the road centreline round a corner. The clearance follows from it (radius × tan(bend/2)),
+## so every corner turns about as tightly; the inner track turns 1.2 m tighter, the outer 1.2 m wider.
+## Tight, like the T's turns (FORK_CLEARANCE), because town roads are short: at 12 m the Knieper stop
+## (24 m along the 31 m road 355, which has corners at both ends) would lie inside the clearance.
+const CORNER_RADIUS: float = 8.0
+## The clearance never exceeds this, nor CORNER_ROAD_SHARE of the shorter road, so very sharp corners
+## and short roads still leave straight running track between their ends.
+const CORNER_MAX_CLEARANCE: float = 10.0
+const CORNER_ROAD_SHARE: float = 0.4
 ## How far a road stop may lie from the running track, after projecting it sideways, and still count
 ## as a stop on it (see stop_points()). Beyond this the stop is in a clearance with no running track.
 const STOP_SNAP_DISTANCE: float = 1.0
@@ -73,6 +89,8 @@ var facing_switches: Array[RailJunctionData] = []
 ## The tracks the network adds at T forks: through pieces and turns. They lie in the room the
 ## road's running tracks leave free there (FORK_CLEARANCE), and TramConnector3D draws them.
 var fork_tracks: Array[RailTrackData] = []
+## The curved tracks round corners (two per corner, one each way), drawn by TramConnector3D too.
+var corner_tracks: Array[RailTrackData] = []
 ## Where tram track ends meet, and how they are connected there.
 var meetings: Array[TramMeeting] = []
 ## Tram track num -> [right-hand running track, left-hand running track].
@@ -155,24 +173,45 @@ func is_capped(tram_track_num: int, at_last: bool) -> bool:
 	return meeting != null and meeting.kind() == TramMeeting.Kind.LINE_END
 
 ## How far before one end of a tram track its running tracks stop: the endcap length at a line end,
-## FORK_CLEARANCE at a T fork, nothing where they join another road's tracks directly.
+## FORK_CLEARANCE at a T fork, the corner clearance at a corner, nothing at a straight joint.
 func end_trim(tram_track_num: int, at_last: bool) -> float:
 	var meeting: TramMeeting = self.meeting_at(tram_track_num, at_last)
 	if meeting == null:
 		return 0.0
-	if meeting.kind() == TramMeeting.Kind.LINE_END:
-		return ENDCAP_LENGTH
+	match meeting.kind():
+		TramMeeting.Kind.LINE_END:
+			return ENDCAP_LENGTH
+		TramMeeting.Kind.JOINT:
+			return TramTrackNetwork.corner_clearance(meeting)
 	return FORK_CLEARANCE if not meeting.t_parts().is_empty() else 0.0
+
+## How far both roads' running tracks stop before a joint that is a corner, or 0 for a straight
+## joint (bend below CORNER_MIN_BEND_DEGREES) and other meetings. Room for a curve of CORNER_RADIUS:
+## radius × tan(bend / 2), which is where a circle of that radius touches both road centrelines.
+## Capped at CORNER_MAX_CLEARANCE and CORNER_ROAD_SHARE of the shorter road. Examples at 8 m:
+## 9° -> 0.6 m, 73° -> 5.9 m, 90° -> 8 m, 104° -> 10 m (capped from 10.2 m).
+static func corner_clearance(meeting: TramMeeting) -> float:
+	var bend: float = meeting.bend()
+	if bend < deg_to_rad(CORNER_MIN_BEND_DEGREES):
+		return 0.0
+	var shorter: float = INF
+	for end: TramTrackEnd in meeting.ends:
+		shorter = minf(shorter, end.tram.ensure_curve().get_baked_length())
+	return minf(CORNER_RADIUS * tan(bend / 2.0), minf(CORNER_MAX_CLEARANCE, shorter * CORNER_ROAD_SHARE))
+
+## Whether a meeting is a corner: a joint whose running tracks stop short (corner_clearance() > 0).
+static func is_corner(meeting: TramMeeting) -> bool:
+	return meeting.kind() == TramMeeting.Kind.JOINT and TramTrackNetwork.corner_clearance(meeting) > 0.0
 #endregion
 
 #region Building
 ## Build the whole network. The order matters:
 ## 1. meetings first: whether an end is a line end or a T decides where its running tracks stop;
 ## 2. running tracks, as nodes only;
-## 3. joints move the meeting node pairs onto one point, so they come before any curve is built;
+## 3. straight joints move the meeting node pairs onto one point, so they come before any curve is
+##    built (corners don't: their corner tracks bridge the gap instead);
 ## 4. curves, then the junctions of the joints;
-## 5. U-turns, which need the finished running track ends;
-## 6. T forks, which also need the finished running track ends.
+## 5. U-turns, T forks and corners, which need the finished running track ends.
 static func build(tram_tracks: Array[TramTrackData]) -> TramTrackNetwork:
 	var network := TramTrackNetwork.new()
 	network.meetings = TramTrackNetwork.find_meetings(tram_tracks)
@@ -181,7 +220,7 @@ static func build(tram_tracks: Array[TramTrackData]) -> TramTrackNetwork:
 		network._add_running_tracks(track, network.end_trim(track.num, false), network.end_trim(track.num, true))
 	var joint_pairs: Array[Array] = []
 	for meeting: TramMeeting in network.meetings:
-		if meeting.kind() == TramMeeting.Kind.JOINT:
+		if meeting.kind() == TramMeeting.Kind.JOINT and not TramTrackNetwork.is_corner(meeting):
 			joint_pairs.append_array(network._pair_joint(meeting))
 	for track: RailTrackData in network.tracks.values():
 		track.build_curve()
@@ -193,6 +232,9 @@ static func build(tram_tracks: Array[TramTrackData]) -> TramTrackNetwork:
 				network._add_uturn(meeting.ends[0])
 			TramMeeting.Kind.FORK:
 				network._connect_fork(meeting)
+			TramMeeting.Kind.JOINT:
+				if TramTrackNetwork.is_corner(meeting):
+					network._connect_corner(meeting)
 	return network
 
 ## Group the ends of all tram tracks into meetings. An end joins the first meeting whose position is
@@ -289,6 +331,29 @@ func _pair_joint(meeting: TramMeeting) -> Array[Array]:
 		pair[0].position = shared
 		pair[1].position = shared
 	return pairs
+
+## A corner: both roads' running tracks stop corner_clearance() before the meeting, and a curved
+## corner track (TramTrackShapes.bridge(), leaving and entering along the running tracks, so no kink)
+## joins the track arriving on one road to the one leaving on the other, both ways. Each corner track
+## is joined at both ends with a plain two-arm junction. Seen from above, a right-hand bend:
+##
+##        b |  ^ |                 The inner corner track (here the one arriving from b) turns
+##          |  | |                 TRACK_OFFSET tighter than the road centreline, the outer one
+##    ======'  | '                 TRACK_OFFSET wider; both start and end level with each other.
+##   a  ======'
+func _connect_corner(meeting: TramMeeting) -> void:
+	var a: TramTrackEnd = meeting.ends[0]
+	var b: TramTrackEnd = meeting.ends[1]
+	if not self._has_tracks(a) or not self._has_tracks(b):
+		return # One road is too short for track: the other one just stops there.
+	var corner_name: String = "Tram corner %d/%d" % [a.tram.num, b.tram.num]
+	for pair: Array in [[a, b], [b, a]]:
+		var from: RailNodeData = self._arriving(pair[0])
+		var to: RailNodeData = self._leaving(pair[1])
+		var corner := self._bridge(from, to, "%s from %d" % [corner_name, pair[0].tram.num])
+		self.corner_tracks.append(corner)
+		self._join(from, corner.get_rail_node(0))
+		self._join(corner.get_end_node(), to)
 
 ## The U-turn at one line end, along the endcap mesh's centreline (TramTrackShapes.uturn()). Its node
 ## order is its driving order: from the track arriving at the line end to the one leaving it.
@@ -437,6 +502,7 @@ func release() -> void:
 	self.junctions.clear()
 	self.facing_switches.clear()
 	self.fork_tracks.clear()
+	self.corner_tracks.clear()
 	self._by_road.clear()
 	self._graph = null
 	self.tracks.clear()
