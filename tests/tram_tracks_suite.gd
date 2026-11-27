@@ -13,7 +13,7 @@ var tree: SceneTree
 
 func run(scene_tree: SceneTree) -> int:
 	tree = scene_tree
-	for test: Callable in [test_domain, test_mapper, test_follow, test_loader, test_loader_rejects, test_caps, test_view, test_network_line_end, test_network_joint, test_network_fork, test_franzburger_line, test_editor_preview, test_authoring]:
+	for test: Callable in [test_domain, test_mapper, test_follow, test_loader, test_loader_rejects, test_caps, test_view, test_network_line_end, test_network_joint, test_network_fork, test_switch_views, test_franzburger_line, test_editor_preview, test_authoring]:
 		check(test.call() == true, "%s completed without runtime errors" % test.get_method())
 	print("Tram track tests: %d failures" % failures)
 	return 1 if failures > 0 else 0
@@ -310,6 +310,39 @@ func test_network_fork() -> bool:
 	network.release()
 	return true
 #endregion
+
+## Clickable switch posts at a T: one RailJunction3D per facing switch (where a tram chooses), none
+## at trailing switches. Flipping one turns the tram into the stem; the post works without the rail
+## track store, since tram track numbers are not rail track numbers.
+func test_switch_views() -> bool:
+	var a: TramTrackData = laid(31, [Vector3(200, 0, 0), Vector3(230, 0, 0)])
+	var b: TramTrackData = laid(32, [Vector3(230, 0, 0), Vector3(260, 0, 0)])
+	var c: TramTrackData = laid(33, [Vector3(230, 0, 40), Vector3(230, 0, 0)])
+	var loader := TramTracksLoader.new()
+	tree.root.add_child(loader)
+	loader.network = TramTrackNetwork.build([a, b, c])
+	var facing: Array[RailJunctionData] = loader.network.facing_switches
+	check(facing.size() == 3 and facing.has(loader.network.right_track(31).end_junction())
+		and facing.has(loader.network.right_track(33).end_junction()),
+		"A T has three facing switches: both main directions and the way out of the stem")
+	loader.spawn_switches()
+	loader.spawn_switches()
+	var views: Array[RailJunction3D] = []
+	for child: Node in loader.get_children():
+		if child is RailJunction3D:
+			views.append(child)
+	check(views.size() == 3, "One switch post per facing switch, spawned once: %d" % views.size())
+	var switch: RailJunctionData = loader.network.right_track(31).end_junction()
+	var view: RailJunction3D = switch.fork3d
+	check(view != null and view.fork_obj == switch and view.position == switch.pos and view.fork_mesh.visible and view.fork_arrow_mesh.visible,
+		"The post stands at the switch and shows its arrow")
+	var straight: int = switch.setting.current.connected
+	switch.switch()
+	var turned: RailTrackData = loader.network.find(switch.setting.current.connected)
+	check(switch.setting.current.connected != straight and turned.line_name.contains("turn in"),
+		"Clicking the post (switching) sends trams into the stem")
+	loader.free()
+	return true
 
 ## The temporary Stralsund test line: a chain of seven roads, so U-turns only at its two outer ends.
 func test_franzburger_line() -> bool:

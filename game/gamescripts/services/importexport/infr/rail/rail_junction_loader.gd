@@ -1,7 +1,7 @@
 @icon("res://assets/icons/icon_fork_white.png")
 class_name RailJunctionLoader extends Node
 
-const SCENE_PATH = "res://scenes/subscenes/infr/fork_3d/rail_fork_3d.tscn"
+const SCENE_PATH = RailJunction3D.SCENE_PATH
 
 @export var forks_by_pos: Dictionary = {}
 
@@ -45,11 +45,7 @@ func spawn_rail_forks():
 	self.forks_spawned.emit()
 
 func spawn_single_fork(fork_data: RailJunctionData) -> RailJunction3D:
-	var fork3d: RailJunction3D = preload(SCENE_PATH).instantiate()
-	fork3d.fork_obj = fork_data
-	# link to data obj
-	fork_data.fork3d = fork3d
-	# add as rail fork3d child
+	var fork3d: RailJunction3D = RailJunction3D.of(fork_data)
 	self.add_child(fork3d)
 	return fork3d
 

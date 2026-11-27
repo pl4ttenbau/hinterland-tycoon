@@ -61,8 +61,12 @@ const RAIL_HEAD_HEIGHT: float = 0.065
 ## Running and U-turn tracks by their own number. These numbers are only unique within this network:
 ## they are not tram track numbers, and they may repeat rail track numbers.
 var tracks: Dictionary[int, RailTrackData] = {}
-## All junctions, joints and (later) switches.
+## All junctions: joints, U-turn joints and switches.
 var junctions: Array[RailJunctionData] = []
+## The switches where a tram really chooses: it arrives on the root and can go on along either
+## branch. Only these get a clickable view (RailJunction3D). The other switches of a fork are
+## trailing ones, passed whatever their setting, so the player never needs to set them.
+var facing_switches: Array[RailJunctionData] = []
 ## Where tram track ends meet, and how they are connected there.
 var meetings: Array[TramMeeting] = []
 ## Tram track num -> [right-hand running track, left-hand running track].
@@ -286,13 +290,15 @@ func _connect_fork(meeting: TramMeeting) -> void:
 	var b_in := self._bridge(self._arriving(b), self._leaving(stem), fork_name + " turn in from %d" % b.tram.num)
 	var out_a := self._bridge(self._arriving(stem), self._leaving(a), fork_name + " turn out to %d" % a.tram.num)
 	var out_b := self._bridge(self._arriving(stem), self._leaving(b), fork_name + " turn out to %d" % b.tram.num)
-	# Facing switches on the main road list the through piece first, so it is the default setting.
-	self._switch(self._arriving(a), [a_to_b.get_rail_node(0), a_in.get_rail_node(0)])
-	self._switch(self._arriving(b), [b_to_a.get_rail_node(0), b_in.get_rail_node(0)])
+	# Facing switches (where trams arrive on the root and choose) on the main road list the through
+	# piece first, so straight on is the default setting.
+	self.facing_switches.append(self._switch(self._arriving(a), [a_to_b.get_rail_node(0), a_in.get_rail_node(0)]))
+	self.facing_switches.append(self._switch(self._arriving(b), [b_to_a.get_rail_node(0), b_in.get_rail_node(0)]))
+	self.facing_switches.append(self._switch(self._arriving(stem), [out_a.get_rail_node(0), out_b.get_rail_node(0)]))
+	# Trailing switches: trams arrive on a branch and always continue on the root.
 	self._switch(self._leaving(b), [a_to_b.get_end_node(), out_b.get_end_node()])
 	self._switch(self._leaving(a), [b_to_a.get_end_node(), out_a.get_end_node()])
 	self._switch(self._leaving(stem), [a_in.get_end_node(), b_in.get_end_node()])
-	self._switch(self._arriving(stem), [out_a.get_rail_node(0), out_b.get_rail_node(0)])
 
 ## The running track end where trams arrive at a meeting: at a road's last node that is the
 ## right-hand track (driven in node order), at its first node the left-hand one.
@@ -324,8 +330,8 @@ func _track_through(points: Array[Vector3], track_name: String) -> RailTrackData
 ## A switch, as rail switches are: a junction whose root arm is fixed and whose branch arms can be
 ## set. A tram arriving on the root goes on along the set branch; arriving on a branch it always
 ## continues on the root. The first branch is the initial setting.
-func _switch(root: RailNodeData, branches: Array[RailNodeData]) -> void:
-	self._add_junction(root, branches, false)
+func _switch(root: RailNodeData, branches: Array[RailNodeData]) -> RailJunctionData:
+	return self._add_junction(root, branches, false)
 
 ## A plain joint of two track ends, the same way rail tracks meet: a two-arm junction that always
 ## connects them (RailJunctionSetting makes a two-track junction a fixed connection).
@@ -334,7 +340,7 @@ func _join(a: RailNodeData, b: RailNodeData) -> void:
 
 ## A junction at `root`'s position joining it to `others`. The root arm is always fixed; the others
 ## are fixed too for a plain joint (`all_fixed`), settable branches for a switch.
-func _add_junction(root: RailNodeData, others: Array[RailNodeData], all_fixed: bool) -> void:
+func _add_junction(root: RailNodeData, others: Array[RailNodeData], all_fixed: bool) -> RailJunctionData:
 	var junction := RailJunctionData.new(root.position)
 	var nodes: Array[RailNodeData] = [root]
 	nodes.append_array(others)
@@ -346,6 +352,7 @@ func _add_junction(root: RailNodeData, others: Array[RailNodeData], all_fixed: b
 		junction.connect_rail_node_fork(arm)
 	junction.refresh_setting()
 	self.junctions.append(junction)
+	return junction
 #endregion
 
 ## Junctions, arms and nodes reference each other (junction ↔ arm, arm ↔ node). Break the cycles
@@ -353,6 +360,7 @@ func _add_junction(root: RailNodeData, others: Array[RailNodeData], all_fixed: b
 func release() -> void:
 	for junction: RailJunctionData in self.junctions:
 		junction.release_legs()
+		junction.fork3d = null
 	for track: RailTrackData in self.tracks.values():
 		for node: RailNodeData in track.nodes:
 			if node.fork != null:
@@ -360,6 +368,7 @@ func release() -> void:
 				node.fork = null
 		track.nodes.clear()
 	self.junctions.clear()
+	self.facing_switches.clear()
 	self.tracks.clear()
 	self._sides.clear()
 	self.meetings.clear()

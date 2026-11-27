@@ -66,6 +66,20 @@ func spawn_tram_tracks() -> void:
 		var view: TramTrack3D = TramTrack3D.of(track, self.network.is_capped(track.num, false), self.network.is_capped(track.num, true))
 		self.add_child(view)
 		self.storage.add_container(view)
+	self.spawn_switches()
+
+## A clickable switch post (RailJunction3D, the same view rail switches use) at every facing switch
+## of the network, where a tram really chooses its way; clicking it flips the switch. Spawned once:
+## a switch that already has its view is skipped.
+func spawn_switches() -> void:
+	for junction: RailJunctionData in self.network.facing_switches:
+		if is_instance_valid(junction.fork3d):
+			continue
+		var view: RailJunction3D = RailJunction3D.of(junction)
+		self.add_child(view)
+		# The network set the switch up before this view existed, so show its setting now.
+		view.refresh_switch_view()
+		view.adjust_rotation()
 
 func _on_roads_spawned() -> void:
 	if self.is_loaded:

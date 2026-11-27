@@ -1,5 +1,10 @@
 @icon("res://assets/icons/nodes_3d/icon_fork.svg")
+## The view of a switch: a switch-signal post and an arrow showing where the switch is set. Clicking
+## it (RailForkCollider) flips the switch. Used for rail switches and for tram switches alike: it
+## only reads the junction and its arms, never a track store, so it works for any domain.
 class_name RailJunction3D extends GameEntity3D
+
+const SCENE_PATH = "res://scenes/subscenes/infr/fork_3d/rail_fork_3d.tscn"
 
 signal fork_obj_set(set_fork_obj: RailJunctionData)
 
@@ -15,6 +20,14 @@ signal fork_obj_set(set_fork_obj: RailJunctionData)
 #region Initializations
 func _init() -> void:
 	self.fork_obj_set.connect(Callable(self, "_on_fork_obj_set"))
+
+## A view of `junction`, linked both ways (junction.fork3d). Add it to the tree, then call
+## adjust_rotation() (deferred is fine) once the junction's tracks exist.
+static func of(junction: RailJunctionData) -> RailJunction3D:
+	var view: RailJunction3D = preload(SCENE_PATH).instantiate()
+	view.fork_obj = junction
+	junction.fork3d = view
+	return view
 #endregion
 
 func adjust_rotation() -> void:
@@ -32,17 +45,13 @@ func adjust_fork_arrow_rotation():
 	var target: Vector3 = self.fork_obj.setting.get_connected_next_node().position
 	$ForkArrow.look_at(target)
 
+## The position of the static track's node next to the junction, so the post lines up with that
+## track. Read through the junction's own arm, not a track store: track numbers are only unique
+## within a domain, and the arm already holds the track.
 func _get_pos_of_next_static_track_node() -> Vector3:
-	var static_track_num: int = self.fork_obj.get_static_track_num()
-	var static_track: RailTrackData = Managers.rails.track_storage.get_by_num(static_track_num)
-	var dir_from_static: Enums.PathDirection = self.fork_obj.get_track_dir_from_fork(static_track_num)
-	# find index of next static track node
-	var next_static_node_i: int = -1
-	if dir_from_static == Enums.PathDirection.TRACK_NODES_INCREASE:
-		next_static_node_i = 1
-	else:
-		next_static_node_i = static_track.nodes.size() -2
-	# return pos of node with index
+	var arm: RailJunctionArm = self.fork_obj.get_node_fork(self.fork_obj.get_static_track_num())
+	var static_track: RailTrackData = arm.track
+	var next_static_node_i: int = 1 if arm.railNode.is_first() else static_track.nodes.size() - 2
 	return static_track.get_rail_node(next_static_node_i).position
 
 #region Callbacks
@@ -56,6 +65,12 @@ func _on_fork_obj_set(set_fork_obj: RailJunctionData):
 	set_fork_obj.setting_initialized.connect(Callable(self, "_on_setting_initialized"))
 
 func _on_setting_initialized(_fork_setting: RailJunctionSetting):
+	self.refresh_switch_view()
+
+## Show the post and arrow only where the switch can actually be set, pointing the arrow at the set
+## branch. Junctions whose setting was initialised before this view existed (tram switches are
+## built with their network) call this once after spawning.
+func refresh_switch_view() -> void:
 	var can_switch: bool = self.fork_obj.setting.settable_tracks.size() > 1
 	self.fork_mesh.visible = can_switch
 	self.fork_arrow_mesh.visible = can_switch
