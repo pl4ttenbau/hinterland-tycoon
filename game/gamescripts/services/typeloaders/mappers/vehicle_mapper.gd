@@ -26,6 +26,28 @@ static func rail_type_dict_to_class(data: Dictionary) -> RailVehicleTypeData:
 	definition.usable_infr.subtype = InfrType.normalize_rail_gauge(definition.usable_infr.subtype)
 	return definition
 
+## Tram catalog entries name no domain (the catalog implies TRAM) and no gauge subtype:
+## all tram track is 1000 mm, so a subtype could only ever be wrong.
+static func tram_type_dict_to_class(data: Dictionary) -> TramVehicleTypeData:
+	var tram_data: Dictionary = data.duplicate(true)
+	var infrastructure: Variant = tram_data.get("usable_infr", {})
+	if not infrastructure is Dictionary:
+		push_error("Tram vehicle %s has an invalid infrastructure definition" % tram_data.get("key", ""))
+		return null
+	if infrastructure.has("domain") and infrastructure["domain"] != EnumInfrDomain.TRAM:
+		push_error("Tram vehicle catalog contains a non-tram definition")
+		return null
+	if not String(infrastructure.get("subtype", "")).is_empty():
+		push_error("Tram vehicle %s names a gauge, but all tram track is 1000 mm" % tram_data.get("key", ""))
+		return null
+	infrastructure["domain"] = String(EnumInfrDomain.TRAM)
+	tram_data["usable_infr"] = infrastructure
+	if not _is_valid(tram_data):
+		return null
+	var definition := TramVehicleTypeData.new()
+	_apply_fields(definition, tram_data)
+	return definition
+
 static func road_type_dict_to_class(data: Dictionary) -> RoadVehicleTypeData:
 	var road_data: Dictionary = data.duplicate(true)
 	var infrastructure: Variant = road_data.get("usable_infr")

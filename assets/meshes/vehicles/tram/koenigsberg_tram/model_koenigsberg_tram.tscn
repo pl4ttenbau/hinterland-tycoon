@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/gamescripts/nodes/vehicle/tram_vehicle_3d.gd" id="1_vehicle"]
+[ext_resource type="PackedScene" uid="uid://dkojxm7dqh5yt" path="res://assets/meshes/vehicles/tram/koenigsberg_tram/mesh/mesh_koenigsberg_tram.tscn" id="2_model"]
+[ext_resource type="Script" uid="uid://bpv4u2x10mjwb" path="res://game/gamescripts/nodes/vehicle/vehicle_collider.gd" id="3_collider"]
+
+[sub_resource type="BoxShape3D" id="Box_body"]
+size = Vector3(2.2, 3.5, 10.32)
+
+[node name="KoenigsbergTram" type="Node3D"]
+script = ExtResource("1_vehicle")
+
+[node name="MeshKoenigsbergTram" parent="." instance=ExtResource("2_model")]
+
+[node name="VehicleCollider" type="StaticBody3D" parent="."]
+visible = false
+script = ExtResource("3_collider")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="VehicleCollider"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 0)
+shape = SubResource("Box_body")

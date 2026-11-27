@@ -5,7 +5,7 @@
 ## Its own line type (EnumInfrDomain.TRAM) rather than a road property, so tram track can later run on
 ## part of a road, or off-road on its own geometry. For now a track covers its whole host road: nodes
 ## and curve are copied from the road by follow(), never authored. Saved as {"num", "roadNum"} in
-## world/<map>/jsondata/trams.json (TramMapper).
+## world/<map>/jsondata/tram_tracks.json (TramMapper).
 class_name TramTrackData extends AbstractInfrLine
 
 ## The road the track lies on.

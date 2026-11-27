@@ -1,6 +1,6 @@
 @icon("res://assets/icons/icon_road_white.png")
-## Loads the map's tram tracks (world/<map>/jsondata/trams.json) and lays each on its host road.
-## Runs after the roads are loaded. A map without trams.json simply has no tram track.
+## Loads the map's tram tracks (world/<map>/jsondata/tram_tracks.json) and lays each on its host road.
+## Runs after the roads are loaded. A map without tram_tracks.json simply has no tram track.
 class_name TramTracksLoader extends Node
 
 @export var storage: TramTrackStore = TramTrackStore.new()

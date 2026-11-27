@@ -1,5 +1,5 @@
 @tool
-## Shows the map's tram tracks (trams.json) in the editor: per track two thin lines, one on each track
+## Shows the map's tram tracks (tram_tracks.json) in the editor: per track two thin lines, one on each track
 ## centreline (±1.2 m from the road centre, like TramTrack3D in the game), so they stay visible next to
 ## the road's own centre line instead of hiding under it.
 ##
@@ -16,8 +16,8 @@ const LIFT: float = 0.3
 ## Spacing of the preview points along the road.
 const POINT_SPACING: float = 2.0
 
-#region Authoring trams.json
-## Lay a tram track on a saved road: a new record with the next free number in the map's trams.json
+#region Authoring tram_tracks.json
+## Lay a tram track on a saved road: a new record with the next free number in the map's tram_tracks.json
 ## (created if missing, backed up otherwise). Fails if the road is not in roads.json or already has one.
 static func add_on_road(map_key: String, road_num: int, track_name: String = "") -> EditorActionResult:
 	var tracks: Dictionary = read_tracks(map_key)
@@ -38,7 +38,7 @@ static func add_on_road(map_key: String, road_num: int, track_name: String = "")
 	tracks.tracks.append(added)
 	return _write_tracks(map_key, tracks.tracks, next_num)
 
-## Remove the tram track lying on a road from the map's trams.json (backed up first).
+## Remove the tram track lying on a road from the map's tram_tracks.json (backed up first).
 static func remove_from_road(map_key: String, road_num: int) -> EditorActionResult:
 	var tracks: Dictionary = read_tracks(map_key)
 	if not tracks.error.is_empty():
@@ -55,7 +55,7 @@ static func remove_from_road(map_key: String, road_num: int) -> EditorActionResu
 	return _write_tracks(map_key, kept, removed)
 
 ## The map's tram tracks as unlaid TramTrackData: {"tracks": Array[TramTrackData], "error": String}.
-## A missing trams.json is an empty list; an invalid one is an error, so it is never overwritten.
+## A missing tram_tracks.json is an empty list; an invalid one is an error, so it is never overwritten.
 static func read_tracks(map_key: String) -> Dictionary:
 	var tracks: Array[TramTrackData] = []
 	var path: String = MapPaths.json(map_key, EnumInfrDomain.json_stem(EnumInfrDomain.TRAM))
@@ -63,11 +63,11 @@ static func read_tracks(map_key: String) -> Dictionary:
 		return {"tracks": tracks, "error": ""}
 	var records: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if not records is Array:
-		return {"tracks": tracks, "error": "trams.json must contain an array of tram tracks."}
+		return {"tracks": tracks, "error": "tram_tracks.json must contain an array of tram tracks."}
 	for record: Variant in records:
 		var problem: String = TramMapper.validation_error(record)
 		if not problem.is_empty():
-			return {"tracks": tracks, "error": "trams.json: " + problem}
+			return {"tracks": tracks, "error": "tram_tracks.json: " + problem}
 		tracks.append(TramMapper.tram_track_from_dict(record))
 	return {"tracks": tracks, "error": ""}
 
@@ -96,10 +96,10 @@ func load_world(world: WorldEditorObjects, history: Object = null) -> EditorActi
 		return EditorActionResult.failure("The EditorObjects scene needs a valid map_key.")
 	var tram_path: String = MapPaths.json(world.map_key, EnumInfrDomain.json_stem(EnumInfrDomain.TRAM))
 	if not FileAccess.file_exists(tram_path):
-		return EditorActionResult.failure("This map has no trams.json yet.")
+		return EditorActionResult.failure("This map has no tram_tracks.json yet.")
 	var trams: Variant = JSON.parse_string(FileAccess.get_file_as_string(tram_path))
 	if not trams is Array:
-		return EditorActionResult.failure("trams.json must contain an array of tram tracks.")
+		return EditorActionResult.failure("tram_tracks.json must contain an array of tram tracks.")
 	var roads: InfrCatalogReadResult = InfrJsonStore.read_records(InfrJsonStore.path_for(world, EnumInfrDomain.ROAD))
 	if not roads.ok:
 		return EditorActionResult.failure(roads.error)

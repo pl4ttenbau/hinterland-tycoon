@@ -58,11 +58,13 @@ func test_catalog_lifecycle() -> bool:
 	first_session.scene_root_ready.connect(self._on_session_ready)
 	self.add_child(first_session)
 	self.check(self.completion_had_all_types, "Completion includes vehicles and every other catalog")
-	self.check(self.categories == [&"goods", &"infrastructure", &"industries", &"residences", &"rail_vehicles", &"road_vehicles"], "All categories load in dependency order")
+	self.check(self.categories == [&"goods", &"infrastructure", &"industries", &"residences", &"rail_vehicles", &"road_vehicles", &"tram_vehicles"], "All categories load in dependency order")
 	self.check(self.session_ready_count == 1, "First session starts after loading")
 	var source_catalog: Array = JSON.parse_string(FileAccess.get_file_as_string(RailVehicleTypesLoader.CATALOG_PATH))
 	var road_catalog: Array = JSON.parse_string(FileAccess.get_file_as_string(RoadVehicleTypesLoader.CATALOG_PATH))
-	self.check(not source_catalog.is_empty() and GameTypes.vehicle_types.size() == source_catalog.size() + road_catalog.size(), "Rail and road catalogs load together")
+	var tram_catalog: Array = JSON.parse_string(FileAccess.get_file_as_string(TramVehicleTypesLoader.CATALOG_PATH))
+	self.check(not source_catalog.is_empty() and GameTypes.vehicle_types.size() == source_catalog.size() + road_catalog.size() + tram_catalog.size(),
+		"Rail, road and tram catalogs load together")
 	for index: int in range(source_catalog.size()):
 		var vehicle: VehicleTypeData = GameTypes.vehicle_types[index]
 		self.check(vehicle is RailVehicleTypeData, "Rail catalog creates rail definitions")
@@ -88,7 +90,7 @@ func test_catalog_lifecycle() -> bool:
 	later_session.scene_root_ready.connect(self._on_session_ready)
 	self.add_child(later_session)
 	self.check(GameTypes.ensure_initialized() == OK, "Repeated initialization succeeds")
-	self.check(self.completion_count == 1 and self.categories.size() == 6, "Scene changes do not reload or repeat completion events")
+	self.check(self.completion_count == 1 and self.categories.size() == 7, "Scene changes do not reload or repeat completion events")
 	self.check(self.session_ready_count == 2, "Late session starts using persistent readiness")
 	self.check(GameTypes.get_veh_type(first_vehicle.key) == first_vehicle, "Scene changes preserve definition identity")
 	self.check(GameTypes.get_res_bld_type(first_residence.key) == first_residence, "Scene changes preserve residence definition identity")

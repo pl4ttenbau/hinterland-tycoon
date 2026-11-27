@@ -1,0 +1,18 @@
+[
+	{
+		"key": "koenigsberg_tram",
+		"purchase_price": 65900,
+		"display_name": "Königsberg Tram",
+		"model_scene_path": "res://assets/meshes/vehicles/tram/koenigsberg_tram/model_koenigsberg_tram.tscn",
+		"max_speed_kmh": 30,
+		"has_motor": true,
+		"motor_type": "ELECTRIC",
+		"capacity": {
+			"cat": "PASSENGER",
+			"amount": 40
+		},
+		"length_metres": 10.32,
+		"motor_power_kw": 50,
+		"mass_tonnes": 10.5
+	}
+]

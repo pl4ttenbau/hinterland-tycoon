@@ -144,7 +144,7 @@ var place_on_ground = Callable(self, "do_place_on_ground")
 var save_single = Callable(self, "do_save_single")
 
 @export_group("Tram Track")
-## Lays a tram track on this road, or takes it away, in the map's trams.json (backed up first). The road
+## Lays a tram track on this road, or takes it away, in the map's tram_tracks.json (backed up first). The road
 ## must be saved in roads.json already. Shown for roads only.
 @export_tool_button("Add Tram Track")
 var add_tram_track = Callable(self, "do_add_tram_track")

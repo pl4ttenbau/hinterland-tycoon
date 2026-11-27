@@ -254,7 +254,7 @@ func _on_cache_save_requested(cache: Node3D, domain: StringName) -> void:
 ## "Save Single" on one line: write only that line's record into its map's JSON, replacing the saved
 ## record with the same num or adding it. Unlike the full save this also accepts reference lines under
 ## EditorInfr (loaded from JSON), and it leaves the cache as it is: nothing else is flushed or reloaded.
-## Adds or removes the tram track on a saved road in trams.json, then refreshes an open tram preview.
+## Adds or removes the tram track on a saved road in tram_tracks.json, then refreshes an open tram preview.
 func _on_tram_track_change_requested(line: Node3D, add: bool) -> void:
 	if not line is EditorInfrLine3D or not is_instance_valid(line) or not line.is_inside_tree():
 		return
@@ -273,7 +273,7 @@ func _on_tram_track_change_requested(line: Node3D, add: bool) -> void:
 	if not result.ok:
 		_report_file_status("Tram track: " + result.error)
 		return
-	var message: String = "%s tram track %d on road %d in trams.json." % ["Added" if add else "Removed", result.count, road.num]
+	var message: String = "%s tram track %d on road %d in tram_tracks.json." % ["Added" if add else "Removed", result.count, road.num]
 	message += " Backup: " + result.backup if not result.backup.is_empty() else " New JSON file created."
 	_report_file_status(message, false)
 	EditorInterface.get_resource_filesystem().scan()

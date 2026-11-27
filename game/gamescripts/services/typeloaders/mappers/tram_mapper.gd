@@ -1,5 +1,5 @@
 @tool
-## Tram track records of world/<map>/jsondata/trams.json <-> TramTrackData, both ways.
+## Tram track records of world/<map>/jsondata/tram_tracks.json <-> TramTrackData, both ways.
 ##
 ## A record: {"num", "roadNum", ["name"], ["tag"]}. The geometry is the host road's; when tram track
 ## can cover part of a road, the range becomes extra optional fields here.

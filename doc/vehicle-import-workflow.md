@@ -182,3 +182,27 @@ operating specifications or alter gameplay.
   through the production-controller integration test. User-owned `preview.png`
   was deliberately left for the user. Assembly review images are in its Blender
   project `views/assembled_omm_*.png`, not the game's preview slot.
+
+## Trams
+
+Tram vehicles have their own catalog, `game/jsondata/tram_vehicle_types.json`
+(`TramVehicleTypesLoader` → `TramVehicleTypeData`). Entries name neither a domain
+nor a gauge: the catalog implies `TRAM`, and all tram track is 1000 mm. Prices use
+the rail formula (`TramVehicleTypeData.PRICING`). The wrapper scene
+`assets/meshes/vehicles/tram/<key>/model_<key>.tscn` has a `TramVehicle3D` root,
+the external `mesh/mesh_<key>.tscn` instance and a hidden `VehicleCollider`, with
+the same axis conventions as rail vehicles. Trams will move like rail vehicles
+(Train3D) on tram track; until then they can't be bought in the game.
+
+### Königsberg tram
+
+- Mesh: one merged mesh with one baked atlas material (base, normal and
+  metallic/roughness, 2048² each), 3,166 triangles; the route sign (line 4) is
+  baked in. Mesh node `koenigsberg_tram`.
+- Measured: 10.32 m end to end, 2.16 m wide, roof 3.47 m, bow collector up to
+  4.89 m; centred at Z = ±5.16, wheel treads at Y = 0, lifeguard to −0.025 m;
+  wheel diameter 0.72 m.
+- Catalog key `koenigsberg_tram`. **Operating data is provisional, not
+  source-backed:** 30 km/h, 50 kW, 10.5 t empty, 40 passengers; the tractive
+  effort is estimated from adhesion. Price DM 65,900 from the rail formula.
+- Test: `sh tests/run-tests.sh tram_vehicle type_catalog`.

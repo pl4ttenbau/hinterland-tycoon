@@ -62,7 +62,7 @@ const _ROWS: Dictionary = {
 	## No default_type: all tram track is 1000 mm for now. "tramNum" stays free for tram vehicles.
 	## line_material draws each of the two tracks thinly in the editor (EditorTramTracksStore).
 	TRAM: {
-		"json_stem": "trams",
+		"json_stem": "tram_tracks",
 		"singular": "tram track",
 		"plural": "tram tracks",
 		"title": "Tram",

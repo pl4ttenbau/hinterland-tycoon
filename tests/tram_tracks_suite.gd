@@ -1,6 +1,6 @@
 extends RefCounted
 ## Tram track data (T1): the TRAM domain, TramMapper records, and TramTracksLoader laying each track
-## on its host road from a throwaway map's trams.json (under tmp/, see MapPaths).
+## on its host road from a throwaway map's tram_tracks.json (under tmp/, see MapPaths).
 
 var failures: int = 0
 
@@ -34,8 +34,8 @@ func roads_with(nums: Array[int]) -> RoadStore:
 
 func test_domain() -> bool:
 	check(EnumInfrDomain.is_valid("TRAM") and EnumInfrDomain.from_key("TRAM") == EnumInfrDomain.TRAM, "TRAM is a domain")
-	check(EnumInfrDomain.json_stem(EnumInfrDomain.TRAM) == "trams" and EnumInfrDomain.num_key(EnumInfrDomain.TRAM) == "tramTrackNum",
-		"Tram tracks live in trams.json and are referenced as tramTrackNum (tramNum is for vehicles)")
+	check(EnumInfrDomain.json_stem(EnumInfrDomain.TRAM) == "tram_tracks" and EnumInfrDomain.num_key(EnumInfrDomain.TRAM) == "tramTrackNum",
+		"Tram tracks live in tram_tracks.json and are referenced as tramTrackNum (tramNum is for vehicles)")
 	check(EnumInfrDomain.node_name(EnumInfrDomain.TRAM, 4) == "TramTrack_4", "Tram track nodes are named like other lines")
 	return true
 
@@ -71,9 +71,9 @@ func test_loader() -> bool:
 	DirAccess.make_dir_recursive_absolute(folder)
 	var loader := TramTracksLoader.new()
 	check(loader.load_tram_tracks(roads_with([1]), key) == OK and loader.storage.get_all().is_empty() and loader.is_loaded,
-		"A map without trams.json has no tram track")
+		"A map without tram_tracks.json has no tram track")
 	loader.free()
-	write(folder.path_join("trams.json"), [{"num": 2, "roadNum": 1}, {"num": 7, "roadNum": 4, "name": "Ring"}])
+	write(folder.path_join("tram_tracks.json"), [{"num": 2, "roadNum": 1}, {"num": 7, "roadNum": 4, "name": "Ring"}])
 	var roads: RoadStore = roads_with([1, 4])
 	loader = TramTracksLoader.new()
 	check(loader.load_tram_tracks(roads, key) == OK and loader.storage.get_all().size() == 2, "Both tram tracks load")
@@ -92,12 +92,12 @@ func test_loader_rejects() -> bool:
 	MapPaths.use_test_root()
 	var folder: String = MapPaths.json_dir(key)
 	DirAccess.make_dir_recursive_absolute(folder)
-	print("Checking invalid trams.json files; the following errors are expected.")
+	print("Checking invalid tram_tracks.json files; the following errors are expected.")
 	for bad: Variant in [{"num": 1}, [{"num": 1, "roadNum": 9}], [{"num": 1, "roadNum": 1}, {"num": 1, "roadNum": 1}], [{"num": 1}], ["text"]]:
-		write(folder.path_join("trams.json"), bad)
+		write(folder.path_join("tram_tracks.json"), bad)
 		var loader := TramTracksLoader.new()
 		check(loader.load_tram_tracks(roads_with([1]), key) != OK and loader.storage.get_all().is_empty() and not loader.is_loaded,
-			"A bad trams.json leaves no partial tram network: %s" % str(bad))
+			"A bad tram_tracks.json leaves no partial tram network: %s" % str(bad))
 		loader.free()
 	remove(folder, key)
 	return true
@@ -179,7 +179,7 @@ func test_editor_preview() -> bool:
 	DirAccess.make_dir_recursive_absolute(folder)
 	write(folder.path_join("roads.json"), [{"num": 3, "type": "rural_road", "autosmooth": false,
 		"points": [{"pos": [0, 0, 0]}, {"pos": [40, 0, 0]}]}])
-	write(folder.path_join("trams.json"), [{"num": 9, "roadNum": 3}])
+	write(folder.path_join("tram_tracks.json"), [{"num": 9, "roadNum": 3}])
 	var world := WorldEditorObjects.new()
 	world.map_key = key
 	tree.root.add_child(world)
@@ -195,9 +195,9 @@ func test_editor_preview() -> bool:
 			and is_equal_approx(left.y, EditorTramTracksStore.LIFT), "The lines run on both track centrelines, beside the road centre")
 		check(group.owner == world and group.get_child(0).owner == world, "The preview is saved with the EditorObjects scene")
 	print("Checking a tram preview with a missing road; the following error is expected.")
-	write(folder.path_join("trams.json"), [{"num": 9, "roadNum": 3}, {"num": 10, "roadNum": 77}])
+	write(folder.path_join("tram_tracks.json"), [{"num": 9, "roadNum": 3}, {"num": 10, "roadNum": 77}])
 	check(not store.load_world(world).ok and world.get_node_or_null("EditorTrams/TramTrack_9") == group,
-		"A bad trams.json keeps the earlier preview")
+		"A bad tram_tracks.json keeps the earlier preview")
 	world.free()
 	remove(folder, key)
 	return true
@@ -208,16 +208,16 @@ func test_authoring() -> bool:
 	MapPaths.use_test_root()
 	var folder: String = MapPaths.json_dir(key)
 	DirAccess.make_dir_recursive_absolute(folder)
-	var tram_path: String = folder.path_join("trams.json")
+	var tram_path: String = folder.path_join("tram_tracks.json")
 	write(folder.path_join("roads.json"), [
 		{"num": 3, "type": "rural_road", "points": [{"pos": [0, 0, 0]}, {"pos": [40, 0, 0]}]},
 		{"num": 4, "type": "rural_road", "points": [{"pos": [40, 0, 0]}, {"pos": [80, 0, 0]}]}])
 	var first: EditorActionResult = EditorTramTracksStore.add_on_road(key, 3)
-	check(first.ok and first.count == 1 and FileAccess.file_exists(tram_path), "The first tram track creates trams.json")
+	check(first.ok and first.count == 1 and FileAccess.file_exists(tram_path), "The first tram track creates tram_tracks.json")
 	var second: EditorActionResult = EditorTramTracksStore.add_on_road(key, 4, "Line 1")
 	check(second.ok and second.count == 2 and not second.backup.is_empty(), "Later tracks take the next number; the file is backed up")
 	check(FileAccess.get_file_as_string(tram_path) == '[\n\t{"num": 1, "roadNum": 3},\n\t{"num": 2, "roadNum": 4, "name": "Line 1"}\n]\n',
-		"trams.json is written one track per line, with integer numbers")
+		"tram_tracks.json is written one track per line, with integer numbers")
 	print("Checking refused tram track edits; the following messages are expected.")
 	check(not EditorTramTracksStore.add_on_road(key, 3).ok, "A road gets at most one tram track")
 	check(not EditorTramTracksStore.add_on_road(key, 99).ok, "Only saved roads get tram track")
@@ -228,7 +228,7 @@ func test_authoring() -> bool:
 	check(EditorTramTracksStore.add_on_road(key, 3).count == 3, "Numbers are not reused within a file's highest number")
 	write(tram_path, {"broken": true})
 	check(not EditorTramTracksStore.add_on_road(key, 3).ok and FileAccess.get_file_as_string(tram_path) == '{"broken":true}',
-		"An invalid trams.json is never overwritten")
+		"An invalid tram_tracks.json is never overwritten")
 	for name: String in DirAccess.get_files_at(folder):
 		DirAccess.remove_absolute(folder.path_join(name))
 	remove(folder, key)

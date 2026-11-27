@@ -38,7 +38,7 @@ func do_load_stop_labels_json() -> void:
 	EditorInterface.mark_scene_as_unsaved()
 	print("Loaded %d stop labels from JSON. Save this EditorObjects scene with Ctrl+S." % result.count)
 
-## Tram tracks are shown as a preview (two thin lines per track); they are authored in trams.json.
+## Tram tracks are shown as a preview (two thin lines per track); they are authored in tram_tracks.json.
 func do_load_tram_tracks_json() -> void:
 	if not Engine.is_editor_hint() or EditorInterface.get_edited_scene_root() != self:
 		push_warning("Open the EditorObjects scene separately and select its root to load tram tracks.")

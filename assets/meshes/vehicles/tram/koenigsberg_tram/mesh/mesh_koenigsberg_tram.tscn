@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://dkojxm7dqh5yt"]
+
+[ext_resource type="PackedScene" uid="uid://nrys5vyvtni1" path="res://assets/meshes/vehicles/tram/koenigsberg_tram/mesh/koenigsberg_tram.gltf" id="1_yv44l"]
+
+[node name="MeshKoenigsbergTram" unique_id=31070142 instance=ExtResource("1_yv44l")]
+
+[node name="koenigsberg_tram" parent="." index="0" unique_id=957162325]
+layers = 64
+visibility_range_end = 200.0
+visibility_range_end_margin = 20.0
