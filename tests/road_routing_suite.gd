@@ -292,7 +292,21 @@ func _check_action_editing(dialog: GameDialog) -> void:
 	for index: int in range(goods.item_count):
 		if goods.get_item_metadata(index) == &"passenger":
 			goods.select(index)
-	(actions.get_node("%PassengerTargets") as ItemList).select(0)
+	# Destinations are chosen in the station picker: Enter in its search ticks the best match.
+	(actions.get_node("%ChooseTargets") as Button).pressed.emit()
+	var picker := UiState.current_diag as StationPickerDialog
+	check(picker != null, "Choose stations opens the station picker on top of the route dialog")
+	if picker == null:
+		return
+	var search: LineEdit = picker.get_node("%Search")
+	search.text = "no such station"
+	search.text_changed.emit(search.text)
+	check(picker._first_shown() == null, "A search matching nothing hides every station")
+	search.text = ""
+	search.text_changed.emit(search.text)
+	search.text_submitted.emit(search.text)
+	picker.confirm()
+	check((actions.get_node("%PassengerTargets") as Label).text.begins_with("1:"), "The picker's result shows as the chosen destinations")
 	var add_action: Button = actions.get_node("%AddAction")
 	add_action.pressed.emit()
 	(actions.get_node("%ActionKind") as OptionButton).select(1)

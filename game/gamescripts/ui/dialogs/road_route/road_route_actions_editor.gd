@@ -22,8 +22,14 @@ var _point: RoutePoint
 @onready var _kind: OptionButton = %ActionKind
 ## Multi-select: every good the next action applies to (item metadata: good key).
 @onready var _goods: ItemList = %Goods
-## Multi-select: destination interchanges for passengers (item metadata: number).
-@onready var _passenger_targets: ItemList = %PassengerTargets
+## Summary of the destination interchanges chosen for the next passenger action. The choosing
+## itself happens in a StationPickerDialog (search + checkboxes), opened by %ChooseTargets: a long
+## station list did not fit into this tab.
+@onready var _passenger_targets: Label = %PassengerTargets
+## Interchange number -> label, every destination reachable through a known stop.
+var _destinations: Dictionary[int, String] = {}
+## Destination interchanges chosen for the next passenger action, in _destinations order.
+var _chosen_targets: Array[int] = []
 ## Automatic passenger service at the current point (RoutePoint.serve_passengers).
 @onready var _serve_passengers: CheckBox = %ServePassengers
 
@@ -34,6 +40,7 @@ func _ready() -> void:
 	%MoveUp.pressed.connect(_move_action.bind(-1))
 	%MoveDown.pressed.connect(_move_action.bind(1))
 	_serve_passengers.toggled.connect(_set_serve_passengers)
+	%ChooseTargets.pressed.connect(_choose_targets)
 
 
 ## Fills the choices once per dialog: every good in the catalog, and every
@@ -46,11 +53,34 @@ func edit(vehicle: RoadVehicle3D, stops: Dictionary) -> void:
 	for key: String in GameTypes.resource_types:
 		var index: int = _goods.add_item(key.capitalize())
 		_goods.set_item_metadata(index, StringName(key))
-	_passenger_targets.clear()
+	_destinations.clear()
 	var destinations: Dictionary[int, InterchangeData] = RouteAction.available_destinations(_stops)
 	for id: int in destinations:
-		var index: int = _passenger_targets.add_item(InventoryPresentation.interchange_label(destinations[id]))
-		_passenger_targets.set_item_metadata(index, id)
+		_destinations[id] = InventoryPresentation.interchange_label(destinations[id])
+	_chosen_targets.clear()
+	_refresh_targets()
+
+
+## Open the station picker on top of the route dialog; its result replaces the choice.
+func _choose_targets() -> void:
+	var picker := StationPickerDialog.create(_destinations, _chosen_targets, "Passenger destinations")
+	picker.closed.connect(_on_targets_chosen)
+	get_tree().root.add_child(picker)
+
+
+## The picker's result: the chosen numbers, or null when it was cancelled.
+func _on_targets_chosen(result: Variant) -> void:
+	if result is Array:
+		_chosen_targets.assign(result)
+		_refresh_targets()
+
+
+## "None chosen", or the chosen names (the label cuts long lists off after three lines).
+func _refresh_targets() -> void:
+	var names: PackedStringArray = []
+	for id: int in _chosen_targets:
+		names.append(_destinations.get(id, "Interchange %d" % id))
+	_passenger_targets.text = "None chosen" if names.is_empty() else "%d: %s" % [names.size(), ", ".join(names)]
 
 
 ## Switches to another route point (null clears the tab). label is the point's
@@ -101,8 +131,7 @@ func _add_action() -> void:
 	action.kind = _kind.get_selected_id() as RouteAction.Kind
 	for item: int in _goods.get_selected_items():
 		action.goods.append(_goods.get_item_metadata(item))
-	for item: int in _passenger_targets.get_selected_items():
-		action.passenger_interchange_targets.append(_passenger_targets.get_item_metadata(item))
+	action.passenger_interchange_targets.assign(_chosen_targets)
 
 	var error: String = action.validate(GameTypes.resource_types, _stops, _vehicle.vehicle_obj.veh_type.capacity)
 	if not error.is_empty():

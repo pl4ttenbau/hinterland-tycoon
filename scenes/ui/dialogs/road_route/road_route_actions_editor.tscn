@@ -71,11 +71,22 @@ size_flags_horizontal = 3
 layout_mode = 2
 text = "Passenger destination interchanges"
 
-[node name="PassengerTargets" type="ItemList" parent="Selectors/PassengerColumn" unique_id=1215763857]
+[node name="PassengerTargets" type="Label" parent="Selectors/PassengerColumn" unique_id=1215763857]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 92)
+custom_minimum_size = Vector2(0, 60)
 layout_mode = 2
-select_mode = 1
+size_flags_vertical = 3
+theme_type_variation = &"MutedLabel"
+text = "None chosen"
+autowrap_mode = 3
+text_overrun_behavior = 3
+max_lines_visible = 3
+
+[node name="ChooseTargets" type="Button" parent="Selectors/PassengerColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ManagementButton"
+text = "Choose stations…"
 
 [node name="Buttons" type="HBoxContainer" parent="." unique_id=1443143995]
 layout_mode = 2
