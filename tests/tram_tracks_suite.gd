@@ -147,7 +147,7 @@ func test_caps() -> bool:
 
 func test_view() -> bool:
 	var track: TramTrackData = laid(6, [Vector3.ZERO, Vector3(40, 0, 0), Vector3(60, 0, 20)])
-	var view: TramTrack3D = TramTrack3D.of(track, true, false)
+	var view: TramTrack3D = TramTrack3D.of(track, TramTrack3D.ENDCAP_LENGTH, 0.0, true, false)
 	var height: float = view.surface_height()
 	var straight: Curve3D = view.get_path_3d().curve
 	check(view.name == "TramTrack_6_Container" and view.tram_track == track, "The view shows its track")
@@ -161,7 +161,7 @@ func test_view() -> bool:
 	check(endcaps[0].transform.origin.distance_to(Vector3.UP * height) < 0.01 and cap_inward.dot(Vector3.RIGHT) > 0.95,
 		"The endcap sits at the line end with its open side facing into the line")
 	var short: TramTrackData = laid(7, [Vector3.ZERO, Vector3(10, 0, 0)])
-	var stub: TramTrack3D = TramTrack3D.of(short, true, true)
+	var stub: TramTrack3D = TramTrack3D.of(short, TramTrack3D.ENDCAP_LENGTH, TramTrack3D.ENDCAP_LENGTH, true, true)
 	check(not stub.get_track_mesh().visible and stub.get_endcaps().size() == 2, "A track shorter than two endcaps shows only the endcaps")
 	view.free()
 	stub.free()
@@ -312,7 +312,7 @@ func test_network_fork() -> bool:
 #endregion
 
 ## Clickable switch posts at a T: one RailJunction3D per facing switch (where a tram chooses), none
-## at trailing switches. Flipping one turns the tram into the stem; the post works without the rail
+## at trailing switches. Also the T's drawn rails: trimmed road tiles and single-track connectors. Flipping one turns the tram into the stem; the post works without the rail
 ## track store, since tram track numbers are not rail track numbers.
 func test_switch_views() -> bool:
 	var a: TramTrackData = laid(31, [Vector3(200, 0, 0), Vector3(230, 0, 0)])
@@ -341,6 +341,26 @@ func test_switch_views() -> bool:
 	var turned: RailTrackData = loader.network.find(switch.setting.current.connected)
 	check(switch.setting.current.connected != straight and turned.line_name.contains("turn in"),
 		"Clicking the post (switching) sends trams into the stem")
+
+	# What is drawn at the T is what trams drive: road tiles stop at the clearance, single-track rails
+	# follow the through pieces and turns in between.
+	check(loader.network.fork_tracks.size() == 6, "A T adds six tracks: two through pieces and four turns")
+	loader.spawn_connectors()
+	loader.spawn_connectors()
+	var connectors: Array[TramConnector3D] = []
+	for child: Node in loader.get_children():
+		if child is TramConnector3D:
+			connectors.append(child)
+	check(connectors.size() == 6, "One single-track view per fork track, spawned once: %d" % connectors.size())
+	var through: RailTrackData = loader.network.find(straight)
+	var through_view: TramConnector3D = loader.get_node("TramConnector_%d" % through.num)
+	check(through_view.track == through and absf(through_view.get_path_3d().curve.get_baked_length() - through.curve.get_baked_length()) < 0.01
+		and through_view.get_path_3d().curve.get_point_position(0) == loader.network.right_track(31).get_end_node().position,
+		"The through piece's rails follow its track and start where the road's running track ends")
+	var main_view: TramTrack3D = TramTrack3D.of(a, loader.network.end_trim(31, false), loader.network.end_trim(31, true), true, false)
+	check(absf(main_view.get_path_3d().curve.get_baked_length() - (a.length() - TramTrack3D.ENDCAP_LENGTH - TramTrackNetwork.FORK_CLEARANCE)) < 0.5,
+		"The road's tiles stop at the U-turn on one end and at the fork clearance on the other")
+	main_view.free()
 	loader.free()
 	return true
 

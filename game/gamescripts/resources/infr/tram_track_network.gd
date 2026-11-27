@@ -67,6 +67,9 @@ var junctions: Array[RailJunctionData] = []
 ## branch. Only these get a clickable view (RailJunction3D). The other switches of a fork are
 ## trailing ones, passed whatever their setting, so the player never needs to set them.
 var facing_switches: Array[RailJunctionData] = []
+## The tracks the network adds at T forks: through pieces and turns. They lie in the room the
+## road's running tracks leave free there (FORK_CLEARANCE), and TramConnector3D draws them.
+var fork_tracks: Array[RailTrackData] = []
 ## Where tram track ends meet, and how they are connected there.
 var meetings: Array[TramMeeting] = []
 ## Tram track num -> [right-hand running track, left-hand running track].
@@ -290,6 +293,7 @@ func _connect_fork(meeting: TramMeeting) -> void:
 	var b_in := self._bridge(self._arriving(b), self._leaving(stem), fork_name + " turn in from %d" % b.tram.num)
 	var out_a := self._bridge(self._arriving(stem), self._leaving(a), fork_name + " turn out to %d" % a.tram.num)
 	var out_b := self._bridge(self._arriving(stem), self._leaving(b), fork_name + " turn out to %d" % b.tram.num)
+	self.fork_tracks.append_array([a_to_b, b_to_a, a_in, b_in, out_a, out_b])
 	# Facing switches (where trams arrive on the root and choose) on the main road list the through
 	# piece first, so straight on is the default setting.
 	self.facing_switches.append(self._switch(self._arriving(a), [a_to_b.get_rail_node(0), a_in.get_rail_node(0)]))
@@ -369,6 +373,7 @@ func release() -> void:
 		track.nodes.clear()
 	self.junctions.clear()
 	self.facing_switches.clear()
+	self.fork_tracks.clear()
 	self.tracks.clear()
 	self._sides.clear()
 	self.meetings.clear()

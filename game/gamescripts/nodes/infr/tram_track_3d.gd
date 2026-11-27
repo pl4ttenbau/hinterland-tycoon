@@ -1,10 +1,12 @@
 @icon("res://assets/icons/nodes_3d/icon_road.svg")
 ## View of a tram track: the 12 m double-track tile repeated along the host road, on top of the road
-## surface, and a U-turn endcap (6 m) at every end where the tram line does not continue.
+## surface, and a U-turn endcap (6 m) at line ends without a depot.
 ##
 ## Unlike roads and rails, the Path3D does not show the line's own curve object: it gets a copy lifted
-## to the road surface and shortened by the endcap length at capped ends, so the straight tiles stop
-## where the U-turn begins. Which ends are capped is decided by the loader, which knows the neighbours.
+## to the road surface and shortened at each end to where the running tracks stop: by the endcap
+## length at a line end (the U-turn or a depot takes over), by the fork clearance at a T (the fork's
+## own tracks, TramConnector3D, take over), not at all where two roads join. The loader decides both
+## trims and endcaps from the network, which knows the neighbours.
 class_name TramTrack3D extends InfrLine3D
 
 const SCENE_PATH := "res://assets/meshes/infr/tram/path_tram_track_1000mm.tscn"
@@ -20,13 +22,21 @@ const POINT_SPACING: float = 2.0
 	set(value): self.bind_line(value)
 	get(): return self.entity as TramTrackData
 
-## Ends that get a U-turn endcap; set before the track is bound (see of()).
+## How far before each end the tiles stop: where the running tracks stop (TramTrackNetwork.end_trim():
+## the endcap length at a line end, the fork clearance at a T, 0 at a joint). Set before the track is
+## bound (see of()).
+var trim_start: float = 0.0
+var trim_end: float = 0.0
+## Ends that show the U-turn endcap mesh (line ends without a depot, see
+## TramTracksLoader.shows_endcap()). Set before the track is bound.
 var capped_start: bool = false
 var capped_end: bool = false
 
 #region Initialization
-static func of(track: TramTrackData, cap_start: bool, cap_end: bool) -> TramTrack3D:
+static func of(track: TramTrackData, start_trim: float, end_trim: float, cap_start: bool, cap_end: bool) -> TramTrack3D:
 	var view: TramTrack3D = load(SCENE_PATH).instantiate()
+	view.trim_start = start_trim
+	view.trim_end = end_trim
 	view.capped_start = cap_start
 	view.capped_end = cap_end
 	track.ensure_curve()
@@ -41,15 +51,17 @@ func _assign_mesh_names(prefix: String, num: int) -> void:
 #endregion
 
 #region Shape
-## Lift the curve to the road surface, cut the endcap lengths off and place the endcaps.
+## Lift the curve to the road surface, cut the trims off both ends and place the endcaps. The tiles
+## then end exactly where the running tracks end; the endcap, a depot or a fork's own tracks
+## (TramConnector3D) take over from there.
 func _show_curve(shown: Curve3D) -> void:
 	if shown == null or shown.point_count < 2:
 		return
 	var height: float = self.surface_height()
 	var length: float = shown.get_baked_length()
-	var from: float = ENDCAP_LENGTH if self.capped_start else 0.0
-	var to: float = length - (ENDCAP_LENGTH if self.capped_end else 0.0)
-	# A track shorter than its endcaps shows only the endcaps.
+	var from: float = self.trim_start
+	var to: float = length - self.trim_end
+	# A track shorter than its trims shows no tiles (only its endcaps, if any).
 	var has_straight: bool = to - from > 0.5
 	var straight: Curve3D = TramTrack3D.lifted_section(shown, from, to, height) if has_straight else null
 	self.get_track_mesh().visible = has_straight

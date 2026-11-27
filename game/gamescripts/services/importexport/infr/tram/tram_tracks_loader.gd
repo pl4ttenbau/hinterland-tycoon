@@ -63,11 +63,21 @@ func spawn_tram_tracks() -> void:
 	for track: TramTrackData in self.storage.get_all():
 		if self.storage.find_container(track.num) != null:
 			continue
-		var view: TramTrack3D = TramTrack3D.of(track, TramTracksLoader.shows_endcap(self.network, track.num, false),
-			TramTracksLoader.shows_endcap(self.network, track.num, true))
+		var view: TramTrack3D = TramTrack3D.of(track,
+			self.network.end_trim(track.num, false), self.network.end_trim(track.num, true),
+			TramTracksLoader.shows_endcap(self.network, track.num, false), TramTracksLoader.shows_endcap(self.network, track.num, true))
 		self.add_child(view)
 		self.storage.add_container(view)
+	self.spawn_connectors()
 	self.spawn_switches()
+
+## The single-track rails along every through piece and turn at T forks (TramConnector3D), in the
+## room the road tiles leave free there. Spawned once: a track that already has its view is skipped.
+func spawn_connectors() -> void:
+	for connector: RailTrackData in self.network.fork_tracks:
+		if self.has_node("TramConnector_%d" % connector.num):
+			continue
+		self.add_child(TramConnector3D.of(connector))
 
 ## Whether one end of a tram track shows the U-turn endcap mesh: at a line end, unless a depot
 ## stands there. The U-turn track is built either way, so trams still turn round, hidden inside the
