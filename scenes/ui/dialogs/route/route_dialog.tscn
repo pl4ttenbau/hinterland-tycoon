@@ -8,14 +8,14 @@
 [node name="RouteDialog" instance=ExtResource("4_frame")]
 script = ExtResource("1")
 dialog_key = "RouteDialog"
-title_text = "Road vehicle route"
+title_text = "Route"
 success_btn_text = "Save plan"
 
 [node name="Panel" parent="." index="0"]
 custom_minimum_size = Vector2(724, 0)
 
 [node name="Headline" parent="Panel/Padding/Layout" index="0"]
-text = "Road vehicle route"
+text = "Route"
 
 [node name="Tabs" type="TabContainer" parent="Panel/Padding/Layout/Content" index="0"]
 unique_name_in_owner = true

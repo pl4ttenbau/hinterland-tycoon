@@ -52,8 +52,8 @@ func _ready() -> void:
 	var markers: RoadMarkerStore = Managers.roads.markers if is_instance_valid(Managers.roads) else null
 	var stops: Dictionary = _all_stops()
 	var depots: Array[RoadDepotData] = GlobalState.road_depots
+	title_text = _title()
 	if _is_tram():
-		title_text = "Tram route"
 		markers = null
 		depots = []
 		_points_editor.set_stops_only()
@@ -86,6 +86,18 @@ func _on_repeat_route_toggled(enabled: bool) -> void:
 ## Every stop by number, rail and road alike. The editors pick out the road stops.
 func _all_stops() -> Dictionary:
 	return Managers.interchanges.stops_by_num if is_instance_valid(Managers.interchanges) else {}
+
+
+## "Tram route · Königsberg tram", "Route · IFA W50": which vehicle's plan this is. Trucks are road
+## vehicles too, so a bus-only "Bus route" would be wrong.
+func _title() -> String:
+	var type: VehicleTypeData = null
+	if vehicle is RoadVehicle3D and vehicle.vehicle_obj != null:
+		type = vehicle.vehicle_obj.veh_type
+	elif vehicle is Train3D and is_instance_valid(vehicle.locomotive) and vehicle.locomotive.vehicle_obj != null:
+		type = vehicle.locomotive.vehicle_obj.veh_type
+	var kind: String = "Tram route" if _is_tram() else "Route"
+	return kind if type == null or type.display_name.is_empty() else "%s · %s" % [kind, type.display_name]
 
 
 func _is_tram() -> bool:
