@@ -1,8 +1,9 @@
 @tool
 ## Tram track records of world/<map>/jsondata/tram_tracks.json <-> TramTrackData, both ways.
 ##
-## A record: {"num", "roadNum", ["name"], ["tag"]}. The geometry is the host road's; when tram track
-## can cover part of a road, the range becomes extra optional fields here.
+## A record: {"num", "roadNum", ["name"], ["tag"], ["forkSide"]} ("forkSide": true marks the side road
+## of a T fork, see TramTrackData.fork_side). The geometry is the host road's; when
+## tram track can cover part of a road, the range becomes extra optional fields here.
 class_name TramMapper extends RefCounted
 
 #region Reading
@@ -16,6 +17,7 @@ static func tram_track_from_dict(data: Dictionary) -> TramTrackData:
 	var track := TramTrackData.of(int(data["num"]), int(data["roadNum"]))
 	track.line_name = data.get("name", "")
 	track.tag = data.get("tag", "")
+	track.fork_side = data.get("forkSide", false)
 	return track
 #endregion
 
@@ -27,6 +29,8 @@ static func tram_track_to_dict(track: TramTrackData) -> Dictionary:
 		record["name"] = track.line_name
 	if not track.tag.is_empty():
 		record["tag"] = track.tag
+	if track.fork_side:
+		record["forkSide"] = true
 	return record
 #endregion
 
@@ -41,5 +45,7 @@ static func validation_error(data: Variant) -> String:
 	for field: String in ["name", "tag"]:
 		if data.has(field) and not data[field] is String:
 			return "Tram track %d %s must be a string" % [num, field]
+	if data.has("forkSide") and not data["forkSide"] is bool:
+		return "Tram track %d forkSide must be true or false" % num
 	return ""
 #endregion

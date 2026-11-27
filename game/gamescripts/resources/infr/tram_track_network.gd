@@ -44,7 +44,7 @@ const POINT_SPACING: float = 2.0
 ## Segments of the U-turn semicircle.
 const ARC_STEPS: int = 12
 ## At a T fork all three roads' running tracks stop this far before the meeting. The room between
-## takes the through pieces of the main road and the curves turning into and out of the stem, so
+## takes the through pieces of the main road and the curves turning into and out of the side road, so
 ## those curves don't get sharper than a U-turn.
 const FORK_CLEARANCE: float = 6.0
 ## Spacing of the nodes of through pieces and turn connectors at a fork.
@@ -63,8 +63,8 @@ const RAIL_HEAD_HEIGHT: float = 0.065
 var tracks: Dictionary[int, RailTrackData] = {}
 ## All junctions: joints, U-turn joints and switches.
 var junctions: Array[RailJunctionData] = []
-## The switches where a tram really chooses: it arrives on the root and can go on along either
-## branch. Only these get a clickable view (RailJunction3D). The other switches of a fork are
+## The switches where a tram really chooses: it arrives on the static arm and can go on along either
+## movable arm (see _switch()). Only these get a clickable view (RailJunction3D). The other switches of a fork are
 ## trailing ones, passed whatever their setting, so the player never needs to set them.
 var facing_switches: Array[RailJunctionData] = []
 ## The tracks the network adds at T forks: through pieces and turns. They lie in the room the
@@ -260,20 +260,26 @@ func _add_uturn(end: TramTrackEnd) -> void:
 ## Connect a T fork; other forks (four or more road ends, or a road ending at another road's
 ## middle) are left open, trams stop there. Seen from above with trams keeping right:
 ##
-##                      stem
+##                    side road
 ##                   |  ^   |
 ##           turn in |  |   | turn out          Every running track stops FORK_CLEARANCE before
 ##         .--------'   |    '--------.         the meeting. Two through pieces carry the main
 ##   main a ===========================  main b road across, four connectors turn into and
-##         <=========================          out of the stem.
+##         <=========================          out of the side road.
 ##
-## Switches, as rail junctions with three arms (root = the running track, static; branches = the
-## two tracks that can follow it):
-## - where a main track arrives: straight on (the through piece, set by default) or turn into the stem;
-## - where a main track leaves: from the through piece or from the stem (a trailing switch, passable
-##   whatever its setting);
-## - where the stem's track into the road leaves: coming from main a or from main b (trailing);
-## - where the stem's track out of the road arrives: turn towards main a or towards main b.
+## Naming: "main road" and "side road" are the roads of the T (see TramMeeting.t_parts()). Each of
+## the six switches below has its own **static** arm (the running track, always connected) and two
+## **movable** arms (the tracks it can be set to), as rail switches do (see _switch()).
+##
+## The six switches:
+## - facing, where a main track arrives: static arm the arriving track, movable arms straight on (the
+##   through piece, set by default) and the turn into the side road;
+## - facing, where the side road's track arrives: movable arms the turns towards main a and main b;
+## - trailing, where a main track leaves: static arm the leaving track, movable arms the through piece
+##   and the turn out of the side road. Trams come in on a movable arm and always continue on the
+##   static one, whatever the setting, so the player never sets these;
+## - trailing, where the side road's track leaves: movable arms the turns in from main a and main b.
+## Only the facing ones are listed in facing_switches and get a clickable post.
 ## Which running track arrives and which leaves follows from right-hand running alone, so roads
 ## drawn either way round need no special case.
 func _connect_fork(meeting: TramMeeting) -> void:
@@ -282,27 +288,27 @@ func _connect_fork(meeting: TramMeeting) -> void:
 		return
 	var a: TramTrackEnd = parts.main[0]
 	var b: TramTrackEnd = parts.main[1]
-	var stem: TramTrackEnd = parts.stem
-	for end: TramTrackEnd in [a, b, stem]:
+	var side: TramTrackEnd = parts.side
+	for end: TramTrackEnd in [a, b, side]:
 		if not self._has_tracks(end):
 			return # A road too short for track: the fork cannot be built, trams stop here.
-	var fork_name: String = "Tram fork %d/%d/%d" % [a.tram.num, b.tram.num, stem.tram.num]
+	var fork_name: String = "Tram fork %d/%d/%d" % [a.tram.num, b.tram.num, side.tram.num]
 	var a_to_b := self._bridge(self._arriving(a), self._leaving(b), fork_name + " through")
 	var b_to_a := self._bridge(self._arriving(b), self._leaving(a), fork_name + " through back")
-	var a_in := self._bridge(self._arriving(a), self._leaving(stem), fork_name + " turn in from %d" % a.tram.num)
-	var b_in := self._bridge(self._arriving(b), self._leaving(stem), fork_name + " turn in from %d" % b.tram.num)
-	var out_a := self._bridge(self._arriving(stem), self._leaving(a), fork_name + " turn out to %d" % a.tram.num)
-	var out_b := self._bridge(self._arriving(stem), self._leaving(b), fork_name + " turn out to %d" % b.tram.num)
+	var a_in := self._bridge(self._arriving(a), self._leaving(side), fork_name + " turn in from %d" % a.tram.num)
+	var b_in := self._bridge(self._arriving(b), self._leaving(side), fork_name + " turn in from %d" % b.tram.num)
+	var out_a := self._bridge(self._arriving(side), self._leaving(a), fork_name + " turn out to %d" % a.tram.num)
+	var out_b := self._bridge(self._arriving(side), self._leaving(b), fork_name + " turn out to %d" % b.tram.num)
 	self.fork_tracks.append_array([a_to_b, b_to_a, a_in, b_in, out_a, out_b])
-	# Facing switches (where trams arrive on the root and choose) on the main road list the through
-	# piece first, so straight on is the default setting.
+	# Facing switches: trams arrive on the static arm and the setting chooses the movable arm. On the
+	# main road the through piece comes first, so straight on is the default setting.
 	self.facing_switches.append(self._switch(self._arriving(a), [a_to_b.get_rail_node(0), a_in.get_rail_node(0)]))
 	self.facing_switches.append(self._switch(self._arriving(b), [b_to_a.get_rail_node(0), b_in.get_rail_node(0)]))
-	self.facing_switches.append(self._switch(self._arriving(stem), [out_a.get_rail_node(0), out_b.get_rail_node(0)]))
-	# Trailing switches: trams arrive on a branch and always continue on the root.
+	self.facing_switches.append(self._switch(self._arriving(side), [out_a.get_rail_node(0), out_b.get_rail_node(0)]))
+	# Trailing switches: trams arrive on a movable arm and always continue on the static one.
 	self._switch(self._leaving(b), [a_to_b.get_end_node(), out_b.get_end_node()])
 	self._switch(self._leaving(a), [b_to_a.get_end_node(), out_a.get_end_node()])
-	self._switch(self._leaving(stem), [a_in.get_end_node(), b_in.get_end_node()])
+	self._switch(self._leaving(side), [a_in.get_end_node(), b_in.get_end_node()])
 
 ## The running track end where trams arrive at a meeting: at a road's last node that is the
 ## right-hand track (driven in node order), at its first node the left-hand one.
@@ -331,26 +337,32 @@ func _track_through(points: Array[Vector3], track_name: String) -> RailTrackData
 	track.build_curve()
 	return track
 
-## A switch, as rail switches are: a junction whose root arm is fixed and whose branch arms can be
-## set. A tram arriving on the root goes on along the set branch; arriving on a branch it always
-## continues on the root. The first branch is the initial setting.
-func _switch(root: RailNodeData, branches: Array[RailNodeData]) -> RailJunctionData:
-	return self._add_junction(root, branches, false)
+## A switch, as rail switches are. Naming at the level of one switch (the same as rail data, where an
+## arm's "static": true / RailJunctionArm.static_track marks it):
+## - the **static** arm is always connected: the single track on one side of the switch;
+## - the **movable** arms are the tracks on the other side; the setting connects one of them.
+## A tram arriving on the static arm goes on along the movable arm that is set; arriving on a movable
+## arm it always continues on the static one. The first movable arm is the initial setting.
+## (Older rail code calls the static arm "root" and the set movable arm "connected", see
+## CurrentJunctionSetting.)
+func _switch(static_end: RailNodeData, movable_ends: Array[RailNodeData]) -> RailJunctionData:
+	return self._add_junction(static_end, movable_ends, false)
 
-## A plain joint of two track ends, the same way rail tracks meet: a two-arm junction that always
-## connects them (RailJunctionSetting makes a two-track junction a fixed connection).
+## A plain joint of two track ends, the same way rail tracks meet: a two-arm junction whose arms are
+## both static, so it always connects them (RailJunctionSetting makes a two-track junction a fixed
+## connection).
 func _join(a: RailNodeData, b: RailNodeData) -> void:
 	self._add_junction(a, [b], true)
 
-## A junction at `root`'s position joining it to `others`. The root arm is always fixed; the others
-## are fixed too for a plain joint (`all_fixed`), settable branches for a switch.
-func _add_junction(root: RailNodeData, others: Array[RailNodeData], all_fixed: bool) -> RailJunctionData:
-	var junction := RailJunctionData.new(root.position)
-	var nodes: Array[RailNodeData] = [root]
+## A junction at `static_end`'s position joining it to `others`. The arm at `static_end` is always
+## static; the others are static too for a plain joint (`all_static`), movable for a switch.
+func _add_junction(static_end: RailNodeData, others: Array[RailNodeData], all_static: bool) -> RailJunctionData:
+	var junction := RailJunctionData.new(static_end.position)
+	var nodes: Array[RailNodeData] = [static_end]
 	nodes.append_array(others)
 	for node: RailNodeData in nodes:
 		var arm := RailJunctionArm.new()
-		arm.static_track = all_fixed or node == root
+		arm.static_track = all_static or node == static_end
 		arm.railNode = node
 		node.fork = arm
 		junction.connect_rail_node_fork(arm)

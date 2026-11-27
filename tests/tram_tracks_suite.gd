@@ -40,16 +40,16 @@ func test_domain() -> bool:
 	return true
 
 func test_mapper() -> bool:
-	var record: Dictionary = {"num": 3, "roadNum": 12, "name": "Line 1", "tag": "T1"}
+	var record: Dictionary = {"num": 3, "roadNum": 12, "name": "Line 1", "tag": "T1", "forkSide": true}
 	var track: TramTrackData = TramMapper.tram_track_from_dict(record)
-	check(track != null and track.num == 3 and track.road_num == 12 and track.line_name == "Line 1" and track.tag == "T1",
+	check(track != null and track.num == 3 and track.road_num == 12 and track.line_name == "Line 1" and track.tag == "T1" and track.fork_side,
 		"Every tram track field is read")
 	check(JSON.stringify(TramMapper.tram_track_to_dict(track)) == JSON.stringify(record), "Every field is written back, in order")
 	var bare: TramTrackData = TramMapper.tram_track_from_dict({"num": 0, "roadNum": 0})
 	check(bare != null and TramMapper.tram_track_to_dict(bare).keys() == ["num", "roadNum"], "Optional fields are only written when set")
 	print("Checking invalid tram track records; the following errors are expected.")
 	for invalid: Variant in [{"roadNum": 1}, {"num": 1}, {"num": -1, "roadNum": 1}, {"num": 1, "roadNum": 1.5},
-			{"num": 1, "roadNum": 1, "name": 7}, []]:
+			{"num": 1, "roadNum": 1, "name": 7}, {"num": 1, "roadNum": 1, "forkSide": "yes"}, []]:
 		check(not TramMapper.validation_error(invalid).is_empty(), "Invalid record is rejected: %s" % str(invalid))
 	return true
 
@@ -139,10 +139,10 @@ func test_caps() -> bool:
 	check(caps(a, all) == "[true, false]" and caps(b, all) == "[false, true]",
 		"Only the outer ends of a chain get a U-turn")
 	check(caps(lonely, all) == "[true, true]", "A single track gets a U-turn at both ends")
-	var branch: TramTrackData = laid(4, [Vector3(15, 0, 40), Vector3(15, 0, 1)])
+	var side_road: TramTrackData = laid(4, [Vector3(15, 0, 40), Vector3(15, 0, 1)])
 	var with_mid_node: TramTrackData = laid(5, [Vector3.ZERO, Vector3(15, 0, 0), Vector3(30, 0, 0)])
-	var junction: Array[TramTrackData] = [with_mid_node, branch]
-	check(caps(branch, junction) == "[true, false]", "A track ending at another track's middle node joins it")
+	var junction: Array[TramTrackData] = [with_mid_node, side_road]
+	check(caps(side_road, junction) == "[true, false]", "A track ending at another track's middle node joins it")
 	return true
 
 func test_view() -> bool:
@@ -256,20 +256,20 @@ func test_network_joint() -> bool:
 	network.release()
 	return true
 
-## Point the switch at `junction` to the branch that leads on to `target` (the branch's far end is
-## joined to it). Returns false if no branch does.
+## Point the switch at `junction` to the movable arm that leads on to `target` (the arm's track has
+## its far end joined to it). Returns false if no movable arm does.
 func route_to(junction: RailJunctionData, target: RailTrackData) -> bool:
 	for arm: RailJunctionArm in junction.node_forks:
 		if arm.static_track:
 			continue
-		var branch: RailTrackData = arm.track
-		var far: RailNodeData = branch.get_end_node() if arm.railNode.is_first() else branch.get_rail_node(0)
+		var movable: RailTrackData = arm.track
+		var far: RailNodeData = movable.get_end_node() if arm.railNode.is_first() else movable.get_rail_node(0)
 		if far.junction() != null and far.junction().connected_tracks.has(target.num):
-			return junction.set_connected_track(branch.num)
+			return junction.set_connected_track(movable.num)
 	return false
 
-## Three road ends make a T: the straight pair is the main road, the third the stem. Trams go
-## straight on by default and turn into and out of the stem when the switches are set.
+## Three road ends make a T: the straight pair is the main road, the third the side road. Trams go
+## straight on by default and turn into and out of the side road when the switches are set.
 func test_network_fork() -> bool:
 	var a: TramTrackData = laid(24, [Vector3.ZERO, Vector3(30, 0, 0)])
 	var b: TramTrackData = laid(25, [Vector3(30, 0, 0), Vector3(60, 0, 0)])
@@ -278,8 +278,14 @@ func test_network_fork() -> bool:
 	var meeting: TramMeeting = network.meeting_at(24, true)
 	check(meeting.kind() == TramMeeting.Kind.FORK and meeting.ends.size() == 3, "Three road ends form a fork")
 	var parts: Dictionary = meeting.t_parts()
-	check(not parts.is_empty() and parts.stem.tram == c and parts.main[0].tram == a and parts.main[1].tram == b,
-		"The two roads in line are the main road, the third one the stem")
+	check(not parts.is_empty() and parts.side.tram == c and parts.main[0].tram == a and parts.main[1].tram == b,
+		"The two roads in line are the main road, the third one the side road")
+	a.fork_side = true
+	check(meeting.t_parts().side.tram == a, "A road marked forkSide is the side road, even when it lines up with another")
+	b.fork_side = true
+	check(meeting.t_parts().side.tram == c, "With two roads marked, the geometry decides")
+	a.fork_side = false
+	b.fork_side = false
 	check(network.tracks.size() == 15 and network.junctions.size() == 12,
 		"A T: six running tracks, three U-turns, two through pieces and four turns; six switches")
 	var h: float = a.surface_height()
@@ -288,18 +294,18 @@ func test_network_fork() -> bool:
 		"At a T every running track stops FORK_CLEARANCE before the meeting")
 	var facing: RailJunctionData = network.right_track(24).end_junction()
 	check(facing.node_forks.size() == 3 and facing.get_root_track_num() == network.right_track(24).num and facing.is_changable(),
-		"Where a main track arrives, a switch with the running track as its root")
+		"Where a main track arrives, a switch with the running track as its static arm")
 	var straight: Array[Array] = drive(network.right_track(24))
 	check(straight.size() == 8 and straight[2][0] == network.right_track(25) and straight[6][0] == network.left_track(24),
 		"By default trams go straight through the T, both ways")
 	var through: RailTrackData = next_after(network.right_track(24), true)[0]
 	check(through != null and through.line_name.contains("through") and through.get_end_node().position == network.right_track(25).get_rail_node(0).position,
 		"The through piece joins the main road's running tracks across the fork")
-	check(route_to(facing, network.left_track(26)), "The facing switch can be set to turn into the stem")
+	check(route_to(facing, network.left_track(26)), "The facing switch can be set to turn into the side road")
 	var turning: Array[Array] = drive(network.right_track(24))
 	check(turning.size() == 8 and turning[2][0] == network.left_track(26) and turning[2][1] == false
 		and turning[4][0] == network.right_track(26) and turning[4][1] == true and turning[6][0] == network.left_track(24),
-		"Turning in, trams keep right on the stem, U-turn at its end, and turn back out onto the main road")
+		"Turning in, trams keep right on the side road, U-turn at its end, and turn back out onto the main road")
 	network.release()
 	var main: TramTrackData = laid(27, [Vector3(100, 0, 0), Vector3(115, 0, 0), Vector3(130, 0, 0)])
 	var side: TramTrackData = laid(28, [Vector3(115, 0, 40), Vector3(115, 0, 1)])
@@ -312,7 +318,7 @@ func test_network_fork() -> bool:
 #endregion
 
 ## Clickable switch posts at a T: one RailJunction3D per facing switch (where a tram chooses), none
-## at trailing switches. Also the T's drawn rails: trimmed road tiles and single-track connectors. Flipping one turns the tram into the stem; the post works without the rail
+## at trailing switches. Also the T's drawn rails: trimmed road tiles and single-track connectors. Flipping one turns the tram into the side road; the post works without the rail
 ## track store, since tram track numbers are not rail track numbers.
 func test_switch_views() -> bool:
 	var a: TramTrackData = laid(31, [Vector3(200, 0, 0), Vector3(230, 0, 0)])
@@ -324,7 +330,7 @@ func test_switch_views() -> bool:
 	var facing: Array[RailJunctionData] = loader.network.facing_switches
 	check(facing.size() == 3 and facing.has(loader.network.right_track(31).end_junction())
 		and facing.has(loader.network.right_track(33).end_junction()),
-		"A T has three facing switches: both main directions and the way out of the stem")
+		"A T has three facing switches: both main directions and the way out of the side road")
 	loader.spawn_switches()
 	loader.spawn_switches()
 	var views: Array[RailJunction3D] = []
@@ -340,7 +346,7 @@ func test_switch_views() -> bool:
 	switch.switch()
 	var turned: RailTrackData = loader.network.find(switch.setting.current.connected)
 	check(switch.setting.current.connected != straight and turned.line_name.contains("turn in"),
-		"Clicking the post (switching) sends trams into the stem")
+		"Clicking the post (switching) sends trams into the side road")
 
 	# What is drawn at the T is what trams drive: road tiles stop at the clearance, single-track rails
 	# follow the through pieces and turns in between.
@@ -377,25 +383,25 @@ func test_franzburger_line() -> bool:
 		for at_last: bool in [false, true]:
 			capped += 1 if network.is_capped(track.num, at_last) else 0
 	check(capped == 3, "U-turns at the Altstadt and Knieper ends and at the depot end of the spur")
-	# Roads 115 (track 6) and 114 (track 8, the depot spur) leave the fork almost in line, so they are
-	# the main road; road 137 (track 7, on to Knieper) is the stem.
+	# Roads 115 (track 6) and 114 (track 8, the depot spur) leave the fork almost in line, but the spur
+	# is marked forkSide, so the line 115 -> 137 (on to Knieper) is the main road.
 	var parts: Dictionary = network.meeting_at(8, true).t_parts()
-	check(not parts.is_empty() and parts.stem.tram.num == 7, "The depot spur forms a T with the line; the Knieper road is its stem")
+	check(not parts.is_empty() and parts.side.tram.num == 8, "The depot spur, marked forkSide, is the side road of the T")
 	check(network.tracks.size() == 29 and network.junctions.size() == 26,
 		"Ten roads: 20 running tracks, 3 U-turns and the T's 6 tracks; 7 joints, 3 U-turns and 6 switches")
-	var to_depot: Array[Array] = drive(network.right_track(1))
-	check(to_depot.size() == 18 and next_after(to_depot[-1][0], to_depot[-1][1])[0] == network.right_track(1)
-		and to_depot[7][0] == network.left_track(8), "By default a tram goes straight on into the depot spur and back")
-	# Set the route to Knieper: into the stem at the fork, and back out towards the Altstadt.
-	# Road 115 starts at the fork, so trams arrive there on its left track (at node 0) and leave on
-	# its right one; road 137 ends there, so its right track arrives and its left one leaves.
-	check(route_to(network.left_track(6).start_junction(), network.left_track(7))
-		and route_to(network.right_track(7).end_junction(), network.right_track(6)),
-		"The switches can be set for the line to Knieper")
 	var driven: Array[Array] = drive(network.right_track(1))
 	check(driven.size() == 22 and driven[7][0] == network.left_track(7) and driven[8][0] == network.left_track(9) and next_after(driven[-1][0], driven[-1][1])[0] == network.right_track(1),
-		"A tram drives the whole line past the Knieper stop (road 355) and back, whichever way each road is drawn")
+		"By default a tram drives the whole line past the Knieper stop (road 355) and back, whichever way each road is drawn")
 	check(keeps_right(driven), "Right tracks are driven in node order and left tracks against it: trams keep right")
+	# Set the route into the depot: into the spur at the fork, and back out towards the Altstadt.
+	# Road 115 starts at the fork, so trams arrive there on its left track (at node 0) and leave on
+	# its right one; road 114 ends there, so its right track arrives and its left one leaves.
+	check(route_to(network.left_track(6).start_junction(), network.left_track(8))
+		and route_to(network.right_track(8).end_junction(), network.right_track(6)),
+		"The switches can be set for the depot spur")
+	var to_depot: Array[Array] = drive(network.right_track(1))
+	check(to_depot.size() == 18 and next_after(to_depot[-1][0], to_depot[-1][1])[0] == network.right_track(1)
+		and to_depot[7][0] == network.left_track(8) and keeps_right(to_depot), "With the switches set, a tram goes into the depot spur and back")
 	loader.free()
 	return true
 

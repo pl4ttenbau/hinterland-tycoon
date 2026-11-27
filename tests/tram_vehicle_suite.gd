@@ -188,8 +188,8 @@ func test_drive() -> bool:
 	loader.free()
 	return true
 
-## A T: main road a (0 → 50 along +X) and b (50 → 100), stem c from (50, 0, 50) down to the main
-## road. A tram goes straight through by default; with the switch set it turns into the stem, keeps
+## A T: main road a (0 → 50 along +X) and b (50 → 100), side road c from (50, 0, 50) down to the main
+## road. A tram goes straight through by default; with the switch set it turns into the side road, keeps
 ## right there, turns round at its end and comes back out onto the main road, all through the
 ## unchanged rail movement.
 func test_drive_fork() -> bool:
@@ -209,20 +209,20 @@ func test_drive_fork() -> bool:
 		and straight[2] == network.right_track(4), "By default the tram runs straight through the T: %s" % str(straight))
 	straight_on.free()
 
-	# Set the facing switch at the end of a's right-hand track to the turn into the stem.
+	# Set the facing switch at the end of a's right-hand track to the turn into the side road.
 	var facing: RailJunctionData = network.right_track(3).end_junction()
 	var turn_in: RailTrackData = null
 	for arm: RailJunctionArm in facing.node_forks:
 		if arm.track.line_name.contains("turn in"):
 			turn_in = arm.track
-	check(turn_in != null and facing.set_connected_track(turn_in.num), "The facing switch is set to turn into the stem")
+	check(turn_in != null and facing.set_connected_track(turn_in.num), "The facing switch is set to turn into the side road")
 	var turning: Train3D = Train3D.of(KEY, start)
 	tree.root.add_child(turning)
 	var visited: Array[RailTrackData] = run_tram(turning, 7)
 	check(not turning.movement.derailed and turning.movement.is_started, "The tram takes the turns without derailing")
 	check(visited.size() == 7 and visited[1] == turn_in and visited[2] == network.left_track(5) and visited[3].line_name.contains("U-turn")
 		and visited[4] == network.right_track(5) and visited[5].line_name.contains("turn out") and visited[6] == network.left_track(3),
-		"Turn in, stem out on its left track, U-turn, back on its right track, turn out onto the main road: %s" % str(visited))
+		"Turn in, up the side road on its left track, U-turn, back on its right track, turn out onto the main road: %s" % str(visited))
 	turning.free()
 	Managers.tram_tracks = previous
 	loader.free()

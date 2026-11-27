@@ -11,6 +11,13 @@ class_name TramTrackData extends AbstractInfrLine
 ## The road the track lies on.
 @export var road_num: int = -1
 
+## At a T fork this track is the side road: the road trams turn into and out of, while the other two
+## form the main road trams go straight on along (TramMeeting.t_parts() explains the naming). Without
+## the mark the geometry decides: the two roads most in line are the main road. Set it on a depot spur
+## or side line that happens to line up better with one of the main roads than they do with each
+## other, like the Knieper depot spur. Saved as "forkSide": true.
+@export var fork_side: bool = false
+
 @export var nodes: Array[TramNode] = []
 
 ## Held weakly: the road store owns roads, and a tram track must not keep an erased road alive.
