@@ -2,7 +2,7 @@
 ## View of a tram depot: a building over the U-turn at one end of a tram track, its entrance where the
 ## running tracks start, so trams seem to turn round inside it.
 ## Copied from RoadDepot3D; the scene still uses the road depot mesh until a tram depot mesh exists.
-class_name TramDepot3D extends GameEntity3D
+class_name TramDepot3D extends AbstractDepot3D
 
 const SCENE_PATH = "res://assets/meshes/infr/tram/tram_depot/tram_depot.tscn"
 
@@ -34,8 +34,4 @@ func align_to_track(curve: Curve3D) -> bool:
 	var inside: float = minf(TramTrackNetwork.ENDCAP_LENGTH, length)
 	var endpoint: Vector3 = curve.sample_baked(inside if from_start else length - inside, true)
 	# Measured over the whole U-turn stretch, so the building lines up with it.
-	var heading: Vector3 = InfrUtils.direction_into(curve, not from_start, inside, true)
-	var facing: Basis = Basis.looking_at(heading, Vector3.UP, true)
-	var entrance: Marker3D = $TrackEntrance
-	global_transform = Transform3D(facing, endpoint - facing * entrance.position)
-	return true
+	return place_entrance($TrackEntrance, endpoint, InfrUtils.direction_into(curve, not from_start, inside, true))
