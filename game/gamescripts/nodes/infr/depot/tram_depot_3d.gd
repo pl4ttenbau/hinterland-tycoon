@@ -1,5 +1,6 @@
 @icon("res://assets/icons/nodes_3d/icon_depot.svg")
-## View of a tram depot: a building at one end of a tram track, its entrance on the line end.
+## View of a tram depot: a building over the U-turn at one end of a tram track, its entrance where the
+## running tracks start, so trams seem to turn round inside it.
 ## Copied from RoadDepot3D; the scene still uses the road depot mesh until a tram depot mesh exists.
 class_name TramDepot3D extends GameEntity3D
 
@@ -18,9 +19,11 @@ static func of(depot_obj: TramDepotData) -> TramDepot3D:
 	return instanciated_container
 #endregion
 
-## Place the depot entrance at the tram track's end with the building's +Z axis facing along the
-## track, so the building stands beyond the line end. `curve` is in world coordinates (the tram track
-## curve is a copy of the road's). Returns false when the curve or the depot end is unusable.
+## Place the depot over the U-turn at its tram track's end: the entrance where the running tracks
+## start (TramTrackNetwork.ENDCAP_LENGTH inside the line end), the building's +Z axis facing into the
+## line, so the building covers the U-turn and trams seem to turn round inside it. No endcap mesh is
+## drawn there (TramTracksLoader.shows_endcap()). `curve` is in world coordinates (the tram track curve
+## is a copy of the road's). Returns false when the curve or the depot end is unusable.
 func align_to_track(curve: Curve3D) -> bool:
 	if curve == null or not depot.has_valid_end():
 		return false
@@ -28,8 +31,10 @@ func align_to_track(curve: Curve3D) -> bool:
 	if is_zero_approx(length):
 		return false
 	var from_start: bool = depot.is_at_start()
-	var endpoint: Vector3 = curve.sample_baked(0.0 if from_start else length, true)
-	var heading: Vector3 = InfrUtils.direction_into(curve, not from_start, 0.5, true)
+	var inside: float = minf(TramTrackNetwork.ENDCAP_LENGTH, length)
+	var endpoint: Vector3 = curve.sample_baked(inside if from_start else length - inside, true)
+	# Measured over the whole U-turn stretch, so the building lines up with it.
+	var heading: Vector3 = InfrUtils.direction_into(curve, not from_start, inside, true)
 	var facing: Basis = Basis.looking_at(heading, Vector3.UP, true)
 	var entrance: Marker3D = $TrackEntrance
 	global_transform = Transform3D(facing, endpoint - facing * entrance.position)

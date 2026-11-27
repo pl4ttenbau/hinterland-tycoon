@@ -38,6 +38,14 @@ static func get_by_num(depot_num: int) -> TramDepotData:
 	Loggie.warn("Cannot find tram depot with num %d" % depot_num)
 	return null
 
+## The depot standing at one end of a tram track, or null. Only the depot knows its track (the track
+## data has no link back), so this searches the loaded depots.
+static func at_end(tram_track_num: int, at_last: bool) -> TramDepotData:
+	for depot: TramDepotData in GlobalState.tram_depots:
+		if depot.tram_track_num == tram_track_num and depot.has_valid_end() and depot.is_at_start() != at_last:
+			return depot
+	return null
+
 func is_at_start() -> bool:
 	return self.track_pos == "START"
 

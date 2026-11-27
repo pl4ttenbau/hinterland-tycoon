@@ -63,10 +63,17 @@ func spawn_tram_tracks() -> void:
 	for track: TramTrackData in self.storage.get_all():
 		if self.storage.find_container(track.num) != null:
 			continue
-		var view: TramTrack3D = TramTrack3D.of(track, self.network.is_capped(track.num, false), self.network.is_capped(track.num, true))
+		var view: TramTrack3D = TramTrack3D.of(track, TramTracksLoader.shows_endcap(self.network, track.num, false),
+			TramTracksLoader.shows_endcap(self.network, track.num, true))
 		self.add_child(view)
 		self.storage.add_container(view)
 	self.spawn_switches()
+
+## Whether one end of a tram track shows the U-turn endcap mesh: at a line end, unless a depot
+## stands there. The U-turn track is built either way, so trams still turn round, hidden inside the
+## depot building (TramDepot3D.align_to_track() places it over the U-turn).
+static func shows_endcap(tram_network: TramTrackNetwork, tram_track_num: int, at_last: bool) -> bool:
+	return tram_network.is_capped(tram_track_num, at_last) and TramDepotData.at_end(tram_track_num, at_last) == null
 
 ## A clickable switch post (RailJunction3D, the same view rail switches use) at every facing switch
 ## of the network, where a tram really chooses its way; clicking it flips the switch. Spawned once:

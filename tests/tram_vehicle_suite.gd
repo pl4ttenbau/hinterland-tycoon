@@ -243,11 +243,23 @@ func test_depot() -> bool:
 	check(end_start.track() == left and end_start.node_index == left.node_count() - 1 and end_start.dir == Enums.PathDirection.TRACK_NODES_DECREASE,
 		"At the road's last node, trams leave on the left-hand track, against its node order")
 
-	# The view stands beyond the line end, its entrance on the end.
+	# The view covers the U-turn: entrance where the running tracks start, building towards the line end.
 	var view: TramDepot3D = TramDepot3D.of(depot)
 	tree.root.add_child(view)
-	check(view.align_to_track(tram_track.ensure_curve()) and view.get_node("TrackEntrance").global_position.distance_to(Vector3.ZERO) < 0.01
-		and view.global_position.x < -1.0, "The depot entrance sits on the line end, the building beyond it")
+	var entrance: Vector3 = Vector3(TramTrackNetwork.ENDCAP_LENGTH, 0, 0)
+	check(view.align_to_track(tram_track.ensure_curve()) and view.get_node("TrackEntrance").global_position.distance_to(entrance) < 0.01
+		and view.global_position.x < entrance.x - 1.0, "The depot entrance sits where the running tracks start, the building over the U-turn")
+	var start: VehicleStartPos = depot.start_position(loader.network)
+	check(start.start_node().position.distance_to(view.get_node("TrackEntrance").global_position) < 1.5,
+		"Trams leave the depot right at its entrance (on the right-hand track, 1.2 m beside the centre)")
+	var previous_depots: Array[TramDepotData] = GlobalState.tram_depots
+	var only_this: Array[TramDepotData] = [depot]
+	GlobalState.tram_depots = only_this
+	check(TramDepotData.at_end(2, false) == depot and TramDepotData.at_end(2, true) == null, "The depot is found at its track end")
+	check(not TramTracksLoader.shows_endcap(loader.network, 2, false) and TramTracksLoader.shows_endcap(loader.network, 2, true),
+		"No U-turn endcap is drawn where the depot stands; the other line end keeps its endcap")
+	check(loader.network.is_capped(2, false), "The U-turn track itself stays: trams turn round inside the depot")
+	GlobalState.tram_depots = previous_depots
 	check(view.get_node("TramDepotCollider").get_click_ref().entity_type == EnumEntityType.TRAM_DEPOT, "Clicking the depot refers to the tram depot")
 	view.free()
 
