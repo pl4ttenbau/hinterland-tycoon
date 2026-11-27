@@ -90,13 +90,10 @@ func _place_endcap(cap_name: String, wanted: bool, curve: Curve3D, at: float, he
 		cap.visibility_range_end = self.get_track_mesh().visibility_range_end
 		cap.visibility_range_end_margin = self.get_track_mesh().visibility_range_end_margin
 		self.add_child(cap)
-	var length: float = curve.get_baked_length()
-	var inward_point: float = clampf(at + (1.0 if at == 0.0 else -1.0), 0.0, length)
-	var inward: Vector3 = curve.sample_baked(inward_point, true) - curve.sample_baked(at, true)
-	if inward.is_zero_approx():
-		inward = Vector3.FORWARD
+	# The same direction TramTrackNetwork builds the U-turn track along, so mesh and track agree.
+	var inward: Vector3 = InfrUtils.direction_into(curve, at != 0.0)
 	# Basis.looking_at points -z at its target, so look away from the line to get +z inward.
-	cap.transform = Transform3D(Basis.looking_at(-inward.normalized(), Vector3.UP),
+	cap.transform = Transform3D(Basis.looking_at(-inward, Vector3.UP),
 		curve.sample_baked(at, true) + Vector3.UP * height)
 #endregion
 

@@ -40,6 +40,16 @@ func resolve(roads: RoadStore, stops: Dictionary, depots: Array[RoadDepotData], 
 	var road: RoadData = roads.find(road_id)
 	return road.nodes[index] if road != null and index >= 0 and index < road.nodes.size() else null
 
+## Why automatic passenger service cannot run here, or "" when it can: passengers travel between
+## interchanges, so the point must be a stop that belongs to one, and the vehicle (its `capacity`)
+## must carry passengers. Checked when the option is ticked and again when the plan starts.
+func passenger_service_error(stops: Dictionary, capacity: GoodsCapacity) -> String:
+	if RoadTransitRouteBuilder.stop_interchange(self, stops) < 0:
+		return "Automatic passenger service needs a stop that belongs to an interchange."
+	if capacity == null or capacity.goods_cat != BaseGoodsType.ResourceCategory.PASSENGER:
+		return "This vehicle cannot carry passengers."
+	return ""
+
 func _find_depot(depots: Array[RoadDepotData]) -> RoadDepotData:
 	for depot: RoadDepotData in depots:
 		if depot.num == target_num:

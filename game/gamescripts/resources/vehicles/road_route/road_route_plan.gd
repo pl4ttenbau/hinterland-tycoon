@@ -43,11 +43,9 @@ func _validate_actions(point: RoadRoutePoint, stops: Dictionary, goods: Dictiona
 	if not point.actions.is_empty() and point.kind != RoadRoutePoint.Kind.STOP:
 		return "Load/unload actions require a stop."
 	if point.serve_passengers:
-		# Passengers travel between interchanges, so automatic service needs one at this stop.
-		if RoadTransitRouteBuilder.passenger_interchange(point, stops) < 0:
-			return "Automatic passenger service needs a stop that belongs to an interchange."
-		if capacity != null and capacity.goods_cat != BaseGoodsType.ResourceCategory.PASSENGER:
-			return "This vehicle cannot carry passengers."
+		var error: String = point.passenger_service_error(stops, capacity)
+		if not error.is_empty():
+			return error
 	for action: RoadRouteAction in point.actions:
 		if action == null:
 			return "Missing transfer action."

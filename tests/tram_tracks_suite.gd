@@ -113,9 +113,20 @@ func laid(num: int, points: Array[Vector3]) -> TramTrackData:
 	track.follow(host)
 	return track
 
-## The capped ends as text, e.g. "[true, false]": compares without caring about array typing.
+## The capped ends (start, end) as text, e.g. "[true, false]", as the network of `tracks` sees them.
 func caps(track: TramTrackData, tracks: Array[TramTrackData]) -> String:
-	return str(TramTracksLoader.capped_ends(track, tracks))
+	var network := TramTrackNetwork.build(tracks)
+	var result: String = str([network.is_capped(track.num, false), network.is_capped(track.num, true)])
+	network.release()
+	return result
+
+## Whether a drive keeps right: right tracks driven in node order, left tracks against it.
+func keeps_right(driven: Array[Array]) -> bool:
+	for step: Array in driven:
+		var track_name: String = step[0].line_name
+		if (track_name.ends_with("right") and not step[1]) or (track_name.ends_with("left") and step[1]):
+			return false
+	return true
 
 ## Tracks hold their road weakly; the test keeps the roads alive like the road store does in the game.
 var _keep_alive: Array[RoadData] = []
@@ -241,11 +252,7 @@ func test_network_joint() -> bool:
 	next = next_after(network.left_track(29), false)
 	check(next[0] == network.right_track(30) and next[1] == true,
 		"Arriving at a corner where both roads start, the left track continues into the other road's right track")
-	var keeps_right: bool = true
-	for step: Array in drive(network.right_track(29)):
-		var track_name: String = step[0].line_name
-		keeps_right = keeps_right and (not track_name.ends_with("right") or step[1]) and (not track_name.ends_with("left") or not step[1])
-	check(keeps_right, "Round the corner trams keep right both ways")
+	check(keeps_right(drive(network.right_track(29))), "Round the corner trams keep right both ways")
 	network.release()
 	return true
 
@@ -311,12 +318,12 @@ func test_franzburger_line() -> bool:
 		roads.add(RoadMapper.road_from_data_json(record))
 	var loader := TramTracksLoader.new()
 	check(loader.load_tram_tracks(roads, "franzburger") == OK and loader.storage.get_all().size() == 10, "Franzburger's tram line loads")
+	var network: TramTrackNetwork = loader.network
 	var capped: int = 0
 	for track: TramTrackData in loader.storage.get_all():
-		for cap: bool in TramTracksLoader.capped_ends(track, loader.storage.get_all()):
-			capped += 1 if cap else 0
+		for at_last: bool in [false, true]:
+			capped += 1 if network.is_capped(track.num, at_last) else 0
 	check(capped == 3, "U-turns at the Altstadt and Knieper ends and at the depot end of the spur")
-	var network: TramTrackNetwork = loader.network
 	# Roads 115 (track 6) and 114 (track 8, the depot spur) leave the fork almost in line, so they are
 	# the main road; road 137 (track 7, on to Knieper) is the stem.
 	var parts: Dictionary = network.meeting_at(8, true).t_parts()
@@ -333,13 +340,9 @@ func test_franzburger_line() -> bool:
 		and route_to(network.right_track(7).end_junction(), network.right_track(6)),
 		"The switches can be set for the line to Knieper")
 	var driven: Array[Array] = drive(network.right_track(1))
-	var keeps_right: bool = true
-	for step: Array in driven:
-		var track_name: String = step[0].line_name
-		keeps_right = keeps_right and (not track_name.ends_with("right") or step[1]) and (not track_name.ends_with("left") or not step[1])
 	check(driven.size() == 22 and driven[7][0] == network.left_track(7) and driven[8][0] == network.left_track(9) and next_after(driven[-1][0], driven[-1][1])[0] == network.right_track(1),
 		"A tram drives the whole line past the Knieper stop (road 355) and back, whichever way each road is drawn")
-	check(keeps_right, "Right tracks are driven in node order and left tracks against it: trams keep right")
+	check(keeps_right(driven), "Right tracks are driven in node order and left tracks against it: trams keep right")
 	loader.free()
 	return true
 

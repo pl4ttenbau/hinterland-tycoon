@@ -28,13 +28,8 @@ func align_to_track(curve: Curve3D) -> bool:
 	if is_zero_approx(length):
 		return false
 	var from_start: bool = depot.is_at_start()
-	var sample_distance: float = minf(0.5, length)
-	var endpoint: Vector3 = curve.sample_baked(0.0 if from_start else length)
-	var along_track: Vector3 = curve.sample_baked(sample_distance if from_start else length - sample_distance)
-	var heading: Vector3 = along_track - endpoint
-	heading.y = 0.0
-	if heading.is_zero_approx():
-		return false
+	var endpoint: Vector3 = curve.sample_baked(0.0 if from_start else length, true)
+	var heading: Vector3 = InfrUtils.direction_into(curve, not from_start, 0.5, true)
 	var facing: Basis = Basis.looking_at(heading, Vector3.UP, true)
 	var entrance: Marker3D = $TrackEntrance
 	global_transform = Transform3D(facing, endpoint - facing * entrance.position)

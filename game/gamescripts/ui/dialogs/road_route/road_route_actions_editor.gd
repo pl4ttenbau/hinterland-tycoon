@@ -64,21 +64,15 @@ func show_point(point: RoadRoutePoint, label: String = "") -> void:
 
 
 ## Switches automatic passenger service at the current stop on or off. Switching on is refused
-## right away (instead of only when the plan starts) when the stop has no interchange or the
-## vehicle carries no passengers; RoadRoutePlan.validate() checks the same again on start.
+## right away (instead of only when the plan starts) for the same reasons RoadRoutePlan.validate()
+## refuses it on start: see RoadRoutePoint.passenger_service_error().
 func _set_serve_passengers(enabled: bool) -> void:
 	if _point == null:
 		return
 	if enabled:
 		var capacity: GoodsCapacity = _vehicle.vehicle_obj.veh_type.capacity if is_instance_valid(_vehicle) else null
-		var error: String = ""
-		_point.serve_passengers = true
-		if RoadTransitRouteBuilder.passenger_interchange(_point, _stops) < 0:
-			error = "Automatic passenger service needs a stop that belongs to an interchange."
-		elif capacity == null or capacity.goods_cat != BaseGoodsType.ResourceCategory.PASSENGER:
-			error = "This vehicle cannot carry passengers."
+		var error: String = _point.passenger_service_error(_stops, capacity)
 		if not error.is_empty():
-			_point.serve_passengers = false
 			_serve_passengers.set_pressed_no_signal(false)
 			_reject_action(error)
 			return

@@ -137,8 +137,9 @@ func loader_of(lines: Array) -> TramTracksLoader:
 	return loader
 
 ## Run a tram at full speed and note every track its front runs on, in order, until it has been on
-## `count` tracks, stops or derails.
-func run_tram(train: Train3D, count: int) -> Array[RailTrackData]:
+## `count` tracks, stops or derails. `on_step`, if given, is called after every step with the track
+## the front is on, e.g. to record positions.
+func run_tram(train: Train3D, count: int, on_step: Callable = Callable()) -> Array[RailTrackData]:
 	var movement: TrainMovement = train.movement
 	movement.start()
 	movement.speed.target = 1.0
@@ -149,6 +150,8 @@ func run_tram(train: Train3D, count: int) -> Array[RailTrackData]:
 		var track: RailTrackData = movement.current_segment.as_rail_track()
 		if track != visited.back():
 			visited.append(track)
+		if on_step.is_valid():
+			on_step.call(track)
 		if visited.size() >= count or movement.derailed or not movement.is_started:
 			break
 	return visited
@@ -170,22 +173,11 @@ func test_drive() -> bool:
 	var on_road: float = tram_track.surface_height() + TramTrackNetwork.RAIL_HEAD_HEIGHT
 	check(absf(train.locomotive.global_position.y - on_road) < 0.01 and absf(train.locomotive.global_position.z - 1.2) < 0.05,
 		"The tram stands on the rails on the road surface, right of the road centre")
-	# Drive at full speed and note every track the tram's front runs on, in order.
-	movement.start()
-	movement.speed.target = 1.0
-	var visited: Array[RailTrackData] = [right]
 	# Positions of the tram while its front runs on the left-hand track, to see which way it goes.
 	var on_left: Array[Vector3] = []
-	for step: int in 60 * 240:
-		movement.update_speed(1.0 / 60.0)
-		movement.move_forwards(1.0 / 60.0)
-		var track: RailTrackData = movement.current_segment.as_rail_track()
-		if track != visited.back():
-			visited.append(track)
+	var visited: Array[RailTrackData] = run_tram(train, 5, func(track: RailTrackData) -> void:
 		if track == left:
-			on_left.append(train.locomotive.global_position)
-		if visited.size() >= 5 or movement.derailed or not movement.is_started:
-			break
+			on_left.append(train.locomotive.global_position))
 	check(not movement.derailed and movement.is_started, "The tram keeps running through both U-turns")
 	check(visited.size() >= 5 and visited[2] == left and visited[4] == right and visited[1].line_name.contains("U-turn")
 		and visited[3].line_name.contains("U-turn"), "Right track, U-turn, left track, U-turn, right track again: %s" % str(visited))

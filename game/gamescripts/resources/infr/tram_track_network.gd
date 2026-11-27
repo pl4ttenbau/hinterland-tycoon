@@ -132,7 +132,7 @@ static func build(tram_tracks: Array[TramTrackData]) -> TramTrackNetwork:
 	for meeting: TramMeeting in network.meetings:
 		match meeting.kind():
 			TramMeeting.Kind.LINE_END:
-				network._add_uturn(meeting.ends[0].tram, meeting.ends[0].at_last)
+				network._add_uturn(meeting.ends[0])
 			TramMeeting.Kind.FORK:
 				network._connect_fork(meeting)
 	return network
@@ -182,7 +182,7 @@ func _add_running_tracks(tram: TramTrackData, trim_start: float, trim_end: float
 	for step: int in steps + 1:
 		var offset: float = lerpf(from, to, float(step) / steps)
 		var centre: Vector3 = curve.sample_baked(offset, true) + Vector3.UP * height
-		var side: Vector3 = TramTrackNetwork.right_of(curve, offset) * TRACK_OFFSET
+		var side: Vector3 = TramTrackShapes.right_of(curve, offset) * TRACK_OFFSET
 		right.add_node(RailNodeData.of(step, centre + side, right))
 		left.add_node(RailNodeData.of(step, centre - side, left))
 	self._sides[tram.num] = [right, left]
@@ -198,25 +198,18 @@ func _new_track(track_name: String) -> RailTrackData:
 	self.tracks[track.num] = track
 	return track
 
-## Horizontal unit vector to the right of the curve's direction at `offset`. Measured over a metre,
-## so a single odd curve point cannot flip it.
-static func right_of(curve: Curve3D, offset: float) -> Vector3:
-	var length: float = curve.get_baked_length()
-	var ahead: Vector3 = curve.sample_baked(minf(offset + 0.5, length), true) - curve.sample_baked(maxf(offset - 0.5, 0.0), true)
-	ahead.y = 0.0
-	if ahead.is_zero_approx():
-		return Vector3.RIGHT
-	# Facing along `ahead` with +Y up, the right-hand side is ahead × up.
-	return ahead.normalized().cross(Vector3.UP).normalized()
-
-## The running track end nodes of one tram track end: [right-hand, left-hand], or [] if the road got
+## The running track end nodes at one tram track end: [right-hand, left-hand], or [] if the road got
 ## no running tracks.
-func _end_nodes(tram_track_num: int, at_last: bool) -> Array[RailNodeData]:
+func _end_nodes(end: TramTrackEnd) -> Array[RailNodeData]:
 	var nodes: Array[RailNodeData] = []
-	if self._sides.has(tram_track_num):
-		for track: RailTrackData in self._sides[tram_track_num]:
-			nodes.append(track.get_end_node() if at_last else track.get_rail_node(0))
+	if self._sides.has(end.tram.num):
+		for track: RailTrackData in self._sides[end.tram.num]:
+			nodes.append(track.get_end_node() if end.at_last else track.get_rail_node(0))
 	return nodes
+
+## Whether the road at this end got running tracks (it may be too short for its U-turns and forks).
+func _has_tracks(end: TramTrackEnd) -> bool:
+	return self._sides.has(end.tram.num)
 
 ## The two node pairs that continue into each other at a joint, each pair moved onto one shared point
 ## so the joined curves meet exactly. The track arriving at the meeting on one road continues into the
@@ -227,9 +220,9 @@ func _end_nodes(tram_track_num: int, at_last: bool) -> Array[RailNodeData]:
 ## distance could join two leaving tracks, sending trams down the wrong side.
 func _pair_joint(meeting: TramMeeting) -> Array[Array]:
 	var pairs: Array[Array] = []
-	var a: Dictionary = meeting.ends[0]
-	var b: Dictionary = meeting.ends[1]
-	if self._end_nodes(a.tram.num, a.at_last).is_empty() or self._end_nodes(b.tram.num, b.at_last).is_empty():
+	var a: TramTrackEnd = meeting.ends[0]
+	var b: TramTrackEnd = meeting.ends[1]
+	if not self._has_tracks(a) or not self._has_tracks(b):
 		return pairs # One road is too short for track: the other one just stops there.
 	pairs.append([self._arriving(a), self._leaving(b)])
 	pairs.append([self._arriving(b), self._leaving(a)])
@@ -239,38 +232,21 @@ func _pair_joint(meeting: TramMeeting) -> Array[Array]:
 		pair[1].position = shared
 	return pairs
 
-## The U-turn at one line end, along the endcap mesh's centreline: from the end of one running track
-## straight on to the loop, a semicircle around the road centre, and straight back to the other
-## running track. The U-turn's node order is its driving order: at the road's last node trams arrive
-## on the right-hand track and leave on the left-hand one; at the first node it is the other way round.
-func _add_uturn(tram: TramTrackData, at_last: bool) -> void:
-	var ends: Array[RailNodeData] = self._end_nodes(tram.num, at_last)
-	if ends.is_empty():
+## The U-turn at one line end, along the endcap mesh's centreline (TramTrackShapes.uturn()). Its node
+## order is its driving order: from the track arriving at the line end to the one leaving it.
+func _add_uturn(end: TramTrackEnd) -> void:
+	if not self._has_tracks(end):
 		return
-	var enter: RailNodeData = ends[0] if at_last else ends[1]
-	var leave: RailNodeData = ends[1] if at_last else ends[0]
-	var curve: Curve3D = tram.ensure_curve()
-	var length: float = curve.get_baked_length()
-	var at: float = length if at_last else 0.0
+	var enter: RailNodeData = self._arriving(end)
+	var leave: RailNodeData = self._leaving(end)
+	var curve: Curve3D = end.tram.ensure_curve()
 	# The same frame TramTrack3D places its endcap in: the line end, lifted to the road surface,
 	# and the direction from there into the line.
-	var end: Vector3 = curve.sample_baked(at, true) + Vector3.UP * tram.surface_height()
-	var inward: Vector3 = curve.sample_baked(clampf(at + (-1.0 if at_last else 1.0), 0.0, length), true) - curve.sample_baked(at, true)
-	inward = inward.normalized() if not inward.is_zero_approx() else Vector3.FORWARD
-	var centre: Vector3 = end + inward * LOOP_CENTRE
-	# Unit vector from the road centre towards the side the U-turn starts on.
-	var across: Vector3 = enter.position - end
-	across = (across - inward * across.dot(inward)).normalized()
-	# The arc goes from `across` round the far side of the centre (away from the line) to `-across`.
-	var points: Array[Vector3] = [enter.position]
-	for step: int in ARC_STEPS + 1:
-		var angle: float = PI * step / ARC_STEPS
-		points.append(centre + across * TRACK_OFFSET * cos(angle) - inward * TRACK_OFFSET * sin(angle))
-	points.append(leave.position)
-	var uturn := self._new_track("Tram %d U-turn at %s" % [tram.num, "end" if at_last else "start"])
-	for pos: Vector3 in points:
-		uturn.add_node(RailNodeData.of(uturn.nodes.size(), pos, uturn))
-	uturn.build_curve()
+	var line_end: Vector3 = curve.sample_baked(curve.get_baked_length() if end.at_last else 0.0, true) + Vector3.UP * end.tram.surface_height()
+	var inward: Vector3 = InfrUtils.direction_into(curve, end.at_last)
+	var points: Array[Vector3] = TramTrackShapes.uturn(enter.position, leave.position,
+		line_end + inward * LOOP_CENTRE, inward, TRACK_OFFSET, ARC_STEPS)
+	var uturn := self._track_through(points, "Tram %d U-turn at %s" % [end.tram.num, "end" if end.at_last else "start"])
 	self._join(enter, uturn.get_rail_node(0))
 	self._join(uturn.get_end_node(), leave)
 
@@ -297,11 +273,11 @@ func _connect_fork(meeting: TramMeeting) -> void:
 	var parts: Dictionary = meeting.t_parts()
 	if parts.is_empty():
 		return
-	var a: Dictionary = parts.main[0]
-	var b: Dictionary = parts.main[1]
-	var stem: Dictionary = parts.stem
-	for end: Dictionary in [a, b, stem]:
-		if self._end_nodes(end.tram.num, end.at_last).is_empty():
+	var a: TramTrackEnd = parts.main[0]
+	var b: TramTrackEnd = parts.main[1]
+	var stem: TramTrackEnd = parts.stem
+	for end: TramTrackEnd in [a, b, stem]:
+		if not self._has_tracks(end):
 			return # A road too short for track: the fork cannot be built, trams stop here.
 	var fork_name: String = "Tram fork %d/%d/%d" % [a.tram.num, b.tram.num, stem.tram.num]
 	var a_to_b := self._bridge(self._arriving(a), self._leaving(b), fork_name + " through")
@@ -320,65 +296,51 @@ func _connect_fork(meeting: TramMeeting) -> void:
 
 ## The running track end where trams arrive at a meeting: at a road's last node that is the
 ## right-hand track (driven in node order), at its first node the left-hand one.
-func _arriving(end: Dictionary) -> RailNodeData:
-	var nodes: Array[RailNodeData] = self._end_nodes(end.tram.num, end.at_last)
+func _arriving(end: TramTrackEnd) -> RailNodeData:
+	var nodes: Array[RailNodeData] = self._end_nodes(end)
 	return nodes[0] if end.at_last else nodes[1]
 
 ## The running track end where trams leave a meeting, the other side of _arriving().
-func _leaving(end: Dictionary) -> RailNodeData:
-	var nodes: Array[RailNodeData] = self._end_nodes(end.tram.num, end.at_last)
+func _leaving(end: TramTrackEnd) -> RailNodeData:
+	var nodes: Array[RailNodeData] = self._end_nodes(end)
 	return nodes[1] if end.at_last else nodes[0]
 
-## A new track from one running track end to another, driven in node order: a cubic Bézier that
-## leaves `from` in the direction its track ran and enters `to` in the direction its track runs on,
-## so a tram crosses no kink at either end. Handles of 0.4 × the chord make a quarter turn close to a
-## circular arc and keep a straight piece straight.
+## A new track from one running track end to another, driven in node order, along
+## TramTrackShapes.bridge(): it leaves `from` the way its track ran and enters `to` the way its track
+## runs on. Its end points are exactly the two nodes' positions, so the switch arms share them.
 func _bridge(from: RailNodeData, to: RailNodeData, track_name: String) -> RailTrackData:
-	var handle: float = from.position.distance_to(to.position) * 0.4
-	var p0: Vector3 = from.position
-	var p1: Vector3 = p0 + TramTrackNetwork.outward(from) * handle
-	var p3: Vector3 = to.position
-	var p2: Vector3 = p3 + TramTrackNetwork.outward(to) * handle
-	var bridge := self._new_track(track_name)
-	var steps: int = maxi(2, ceili(p0.distance_to(p3) / CONNECTOR_SPACING))
-	for step: int in steps + 1:
-		var t: float = float(step) / steps
-		var pos: Vector3 = p0.bezier_interpolate(p1, p2, p3, t)
-		bridge.add_node(RailNodeData.of(step, pos, bridge))
-	# Exact end points, so the switch arms share them with the running tracks.
-	bridge.get_rail_node(0).position = p0
-	bridge.get_end_node().position = p3
-	bridge.build_curve()
-	return bridge
+	var points: Array[Vector3] = TramTrackShapes.bridge(from.position, TramTrackShapes.outward(from),
+		to.position, TramTrackShapes.outward(to), CONNECTOR_SPACING)
+	return self._track_through(points, track_name)
 
-## Unit direction pointing out of a track at one of its end nodes, away from the track.
-static func outward(node: RailNodeData) -> Vector3:
-	var track: RailTrackData = node.parent_line
-	var inner: RailNodeData = track.get_rail_node(1) if node.is_first() else track.get_rail_node(track.nodes.size() - 2)
-	var out: Vector3 = node.position - inner.position
-	return out.normalized() if not out.is_zero_approx() else Vector3.FORWARD
+## A new track through `points`, in that order, with its curve built.
+func _track_through(points: Array[Vector3], track_name: String) -> RailTrackData:
+	var track := self._new_track(track_name)
+	for pos: Vector3 in points:
+		track.add_node(RailNodeData.of(track.nodes.size(), pos, track))
+	track.build_curve()
+	return track
 
 ## A switch, as rail switches are: a junction whose root arm is fixed and whose branch arms can be
 ## set. A tram arriving on the root goes on along the set branch; arriving on a branch it always
 ## continues on the root. The first branch is the initial setting.
 func _switch(root: RailNodeData, branches: Array[RailNodeData]) -> void:
-	var junction := RailJunctionData.new(root.position)
-	for node: RailNodeData in [root] + branches:
-		var arm := RailJunctionArm.new()
-		arm.static_track = node == root
-		arm.railNode = node
-		node.fork = arm
-		junction.connect_rail_node_fork(arm)
-	junction.refresh_setting()
-	self.junctions.append(junction)
+	self._add_junction(root, branches, false)
 
 ## A plain joint of two track ends, the same way rail tracks meet: a two-arm junction that always
 ## connects them (RailJunctionSetting makes a two-track junction a fixed connection).
 func _join(a: RailNodeData, b: RailNodeData) -> void:
-	var junction := RailJunctionData.new(a.position)
-	for node: RailNodeData in [a, b]:
+	self._add_junction(a, [b], true)
+
+## A junction at `root`'s position joining it to `others`. The root arm is always fixed; the others
+## are fixed too for a plain joint (`all_fixed`), settable branches for a switch.
+func _add_junction(root: RailNodeData, others: Array[RailNodeData], all_fixed: bool) -> void:
+	var junction := RailJunctionData.new(root.position)
+	var nodes: Array[RailNodeData] = [root]
+	nodes.append_array(others)
+	for node: RailNodeData in nodes:
 		var arm := RailJunctionArm.new()
-		arm.static_track = true
+		arm.static_track = all_fixed or node == root
 		arm.railNode = node
 		node.fork = arm
 		junction.connect_rail_node_fork(arm)

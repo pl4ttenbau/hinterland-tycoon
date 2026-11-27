@@ -67,17 +67,6 @@ func spawn_tram_tracks() -> void:
 		self.add_child(view)
 		self.storage.add_container(view)
 
-## [start capped, end capped]: an end is capped where no other tram track meets it (a line end).
-## For checks without a built network; the loader itself asks its network.
-static func capped_ends(track: TramTrackData, tracks: Array[TramTrackData]) -> Array[bool]:
-	var caps: Array[bool] = []
-	var meetings: Array[TramMeeting] = TramTrackNetwork.find_meetings(tracks)
-	for at_last: bool in [false, true]:
-		for meeting: TramMeeting in meetings:
-			if meeting.has_end(track.num, at_last):
-				caps.append(meeting.kind() == TramMeeting.Kind.LINE_END)
-	return caps
-
 func _on_roads_spawned() -> void:
 	if self.is_loaded:
 		self.spawn_tram_tracks()

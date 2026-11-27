@@ -43,7 +43,14 @@ static func build(plan: RoadRoutePlan, stops: Dictionary, position_of: Callable)
 
 ## The interchange a point serves passengers at, or -1 when it is no passenger visit.
 static func passenger_interchange(point: RoadRoutePoint, stops: Dictionary) -> int:
-	if point == null or not point.serve_passengers or point.kind != RoadRoutePoint.Kind.STOP:
+	if point == null or not point.serve_passengers:
+		return -1
+	return RoadTransitRouteBuilder.stop_interchange(point, stops)
+
+## The interchange of a STOP point's stop, whether or not it serves passengers; -1 for other points
+## and for stops without an interchange.
+static func stop_interchange(point: RoadRoutePoint, stops: Dictionary) -> int:
+	if point == null or point.kind != RoadRoutePoint.Kind.STOP:
 		return -1
 	var stop: AbstractStation = stops.get(point.target_num)
 	return stop.interchange.num if stop != null and stop.interchange != null else -1
