@@ -46,7 +46,7 @@ func _test_roads(roads: RoadsLoader, eraser: EraserManager) -> bool:
 	Managers.vehicles.road_vehicles.append(vehicle)
 	_check(roads.erase_segment(road, 1) == ERR_BUSY, "An active vehicle route blocks cuts on its road")
 	vehicle.route._paths.clear()
-	var visit := RoadRoutePoint.new()
+	var visit := RoutePoint.new()
 	visit.road_num = road.num
 	visit.node_index = 2
 	vehicle.route_plan.points.append(visit)

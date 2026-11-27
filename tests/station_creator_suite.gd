@@ -81,8 +81,8 @@ func test_create_and_join() -> bool:
 	var bus: BusStop3D = services.road_stops.containers_by_num[stop.num]
 	check(bus.get_inventory() != null and bus.get_node("Model").get_child_count() == 2, "BOTH stop has its inventory and two shelters")
 	check(bus.global_position.is_equal_approx(stop.position), "Road view is at the selected point")
-	var point := RoadRoutePoint.new()
-	point.kind = RoadRoutePoint.Kind.STOP
+	var point := RoutePoint.new()
+	point.kind = RoutePoint.Kind.STOP
 	point.target_num = stop.num
 	var anchor: RoadNode = point.resolve(services.roads.storage, services.road_stops.by_num, [])
 	check(anchor is RoadRouteAnchor and anchor.position.is_equal_approx(stop.position), "Routing targets the actual stop instead of its nearest node")

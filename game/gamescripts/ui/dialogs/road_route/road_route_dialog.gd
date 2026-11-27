@@ -15,7 +15,7 @@ const SCENE_PATH = "res://scenes/ui/dialogs/road_route/road_route_dialog.tscn"
 
 var vehicle: RoadVehicle3D
 ## The draft being edited. Shared with both editors, which mutate it in place.
-var plan: RoadRoutePlan
+var plan: RoutePlan
 
 @onready var _points_editor: RoadRoutePointsEditor = %"Route points"
 @onready var _actions_editor: RoadRouteActionsEditor = %"Load and unload"
@@ -82,7 +82,7 @@ func _on_point_selected(index: int) -> void:
 	if index < 0:
 		_actions_editor.show_point(null)
 		return
-	var point: RoadRoutePoint = plan.points[index]
+	var point: RoutePoint = plan.points[index]
 	_actions_editor.show_point(point, "point %d · %s" % [index + 1, _points_editor.point_label(point)])
 
 
@@ -119,7 +119,7 @@ func _start() -> void:
 		return
 	# The executor starts whatever vehicle.route_plan holds, so swap the draft in,
 	# and swap the old plan back if it refuses (invalid plan, no road network…).
-	var previous: RoadRoutePlan = vehicle.route_plan
+	var previous: RoutePlan = vehicle.route_plan
 	vehicle.route_plan = plan
 	if vehicle.plan_execution.start(vehicle):
 		close_all()

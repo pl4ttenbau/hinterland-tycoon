@@ -4,8 +4,8 @@ class_name RoadRouteTransferService extends RefCounted
 
 const MAX_SERVICE_SPEED: float = 0.5
 
-static func execute(vehicle: RoadVehicle3D, point: RoadRoutePoint,
-		action: RoadRouteAction, stops: Dictionary) -> RoadRouteTransferResult:
+static func execute(vehicle: RoadVehicle3D, point: RoutePoint,
+		action: RouteAction, stops: Dictionary) -> RoadRouteTransferResult:
 	var result := RoadRouteTransferResult.new()
 	result.error = _validate_action(vehicle, point, action, stops)
 	if not result.error.is_empty():
@@ -16,20 +16,20 @@ static func execute(vehicle: RoadVehicle3D, point: RoadRoutePoint,
 	result.error = InventoryTransferService.validate_access(vehicle_end, stop_end)
 	if not result.error.is_empty():
 		return result
-	var source: InventoryEndpoint = stop_end if action.kind == RoadRouteAction.Kind.LOAD else vehicle_end
-	var target: InventoryEndpoint = vehicle_end if action.kind == RoadRouteAction.Kind.LOAD else stop_end
+	var source: InventoryEndpoint = stop_end if action.kind == RouteAction.Kind.LOAD else vehicle_end
+	var target: InventoryEndpoint = vehicle_end if action.kind == RouteAction.Kind.LOAD else stop_end
 	_execute_stacks(source, target, action, action.destination_ids(stops), result)
 	return result
 
 ## Validate live references as well as the frozen plan: infrastructure or a
 ## passenger destination may have been removed since the vehicle departed.
-static func _validate_action(vehicle: RoadVehicle3D, point: RoadRoutePoint,
-		action: RoadRouteAction, stops: Dictionary) -> String:
+static func _validate_action(vehicle: RoadVehicle3D, point: RoutePoint,
+		action: RouteAction, stops: Dictionary) -> String:
 	if not is_instance_valid(vehicle) or not vehicle.is_inside_tree():
 		return "Vehicle is no longer available."
 	if vehicle.player_driving or vehicle.current_velocity().length() > MAX_SERVICE_SPEED:
 		return "Stop the vehicle and release manual control before servicing."
-	if point == null or point.kind != RoadRoutePoint.Kind.STOP or not stops.get(point.target_num) is RoadStationData:
+	if point == null or point.kind != RoutePoint.Kind.STOP or not stops.get(point.target_num) is RoadStationData:
 		return "The transfer stop is no longer available."
 	if action == null:
 		return "Missing transfer action."
@@ -38,7 +38,7 @@ static func _validate_action(vehicle: RoadVehicle3D, point: RoadRoutePoint,
 ## Snapshot rows in stable resource/destination order. Read available quantities
 ## again for each transfer; change signals may update inventory between rows.
 static func _execute_stacks(source: InventoryEndpoint, target: InventoryEndpoint,
-		action: RoadRouteAction, destinations: Array[int], result: RoadRouteTransferResult) -> void:
+		action: RouteAction, destinations: Array[int], result: RoadRouteTransferResult) -> void:
 	var rows: Array[InventoryStack] = source.inventory().stacks(false)
 	rows.append_array(source.inventory().stacks(true))
 	for stack: InventoryStack in rows:

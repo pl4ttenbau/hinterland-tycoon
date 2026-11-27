@@ -134,11 +134,11 @@ func test_builder() -> bool:
 		12: station(12, 120, Vector3(0, 0, -100)),
 		13: station(13, 130, Vector3(30, 0, -100)),
 	}
-	var plan := RoadRoutePlan.new()
+	var plan := RoutePlan.new()
 	plan.points = [stop_point(10, true), stop_point(11, true), stop_point(12, true), depot_point(), stop_point(13, false)]
 	plan.repeat_route = true
-	var depot_at := func(point: RoadRoutePoint) -> Vector3:
-		return Vector3(0, 0, -120) if point.kind == RoadRoutePoint.Kind.DEPOT else Vector3.INF
+	var depot_at := func(point: RoutePoint) -> Vector3:
+		return Vector3(0, 0, -120) if point.kind == RoutePoint.Kind.DEPOT else Vector3.INF
 	var route: TransitRoute = RoadTransitRouteBuilder.build(plan, stops, depot_at)
 	check(route != null and str(route.stops) == "[100, 120]" and route.circular and route.mode == EnumInfrDomain.ROAD,
 		"Visits are the passenger stops with an interchange, in plan order")
@@ -166,16 +166,16 @@ func station(num: int, interchange_num: int, position: Vector3) -> RoadStationDa
 		stop.interchange = interchange
 	return stop
 
-func stop_point(num: int, serve: bool) -> RoadRoutePoint:
-	var point := RoadRoutePoint.new()
-	point.kind = RoadRoutePoint.Kind.STOP
+func stop_point(num: int, serve: bool) -> RoutePoint:
+	var point := RoutePoint.new()
+	point.kind = RoutePoint.Kind.STOP
 	point.target_num = num
 	point.serve_passengers = serve
 	return point
 
-func depot_point() -> RoadRoutePoint:
-	var point := RoadRoutePoint.new()
-	point.kind = RoadRoutePoint.Kind.DEPOT
+func depot_point() -> RoutePoint:
+	var point := RoutePoint.new()
+	point.kind = RoutePoint.Kind.DEPOT
 	return point
 
 ## Registration: routes count while their owner drives them, and drop out when it stops or is freed.

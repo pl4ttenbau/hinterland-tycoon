@@ -51,7 +51,7 @@ var vehicle_obj: VehicleData
 var inventory_component: InventoryContainer
 
 ## Editable itinerary data, separate from the currently executed driving geometry.
-@export var route_plan: RoadRoutePlan = RoadRoutePlan.new()
+@export var route_plan: RoutePlan = RoutePlan.new()
 var plan_execution := preload("res://game/gamescripts/services/routing/road_plan_executor.gd").new()
 
 ## Temporary driving geometry and progress, not a service itinerary or pathfinder.

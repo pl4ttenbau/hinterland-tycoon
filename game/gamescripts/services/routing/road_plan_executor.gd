@@ -5,7 +5,7 @@ class_name RoadPlanExecutor extends RefCounted
 var running: bool = false
 var current_point: int = 0
 var status: String = "Not started"
-var _plan: RoadRoutePlan
+var _plan: RoutePlan
 var _network := RoadPathfinder.new()
 var _network_revision: int = -1
 var _servicing_visit: bool = false
@@ -78,7 +78,7 @@ func tick(vehicle: RoadVehicle3D) -> void:
 ## Automatic passenger service runs first, then the actions in authored order. A failure stops
 ## the plan at this visit; what was already moved stays moved and is never retried automatically.
 func _finish_visit(vehicle: RoadVehicle3D) -> bool:
-	var point: RoadRoutePoint = _plan.points[current_point]
+	var point: RoutePoint = _plan.points[current_point]
 	if point.serve_passengers:
 		var error: String = _serve_passengers(vehicle, point)
 		if not error.is_empty():
@@ -101,7 +101,7 @@ func _finish_visit(vehicle: RoadVehicle3D) -> bool:
 	return true
 
 ## Whether the vehicle has to stop and work at this point: explicit actions or passenger service.
-func _has_service(point: RoadRoutePoint) -> bool:
+func _has_service(point: RoutePoint) -> bool:
 	return not point.actions.is_empty() or point.serve_passengers
 
 func _begin_visit(vehicle: RoadVehicle3D) -> bool:
@@ -111,13 +111,13 @@ func _begin_visit(vehicle: RoadVehicle3D) -> bool:
 	for _visit: int in range(_plan.points.size()):
 		if not running:
 			return false
-		var point: RoadRoutePoint = _plan.points[current_point]
+		var point: RoutePoint = _plan.points[current_point]
 		var node: RoadNode = point.resolve(Managers.roads.storage, _stops(), GlobalState.road_depots, Managers.roads.markers)
 		if node == null:
 			stop(vehicle, "Route point no longer exists.")
 			return false
 		# A starting depot is usually ten metres behind its parked vehicle.
-		var radius: float = 12.5 if point.kind == RoadRoutePoint.Kind.DEPOT else 3.0
+		var radius: float = 12.5 if point.kind == RoutePoint.Kind.DEPOT else 3.0
 		if _at_visit(vehicle, node, radius):
 			if _has_service(point):
 				_hold_for_actions(vehicle)
@@ -152,12 +152,12 @@ func _at_visit(vehicle: RoadVehicle3D, node: RoadNode, radius: float) -> bool:
 
 ## The physical driver stops before the end of its curve. Compensate for that
 ## stop margin so depot arrivals still remain ten metres from the building.
-func _assign_visit_path(vehicle: RoadVehicle3D, point: RoadRoutePoint, node: RoadNode) -> bool:
+func _assign_visit_path(vehicle: RoadVehicle3D, point: RoutePoint, node: RoadNode) -> bool:
 	var segments: Array[Dictionary] = _segments_to(vehicle, node)
 	var turn: RoadUTurnPlanner.Approach = RoadUTurnPlanner.prepare(segments, vehicle.global_basis.z)
 	if turn != null:
 		return _assign_turn_approach(vehicle, turn)
-	var trim: float = maxf(0.0, 10.0 - vehicle.dimensions_metres.z * 0.55) if point.kind == RoadRoutePoint.Kind.DEPOT else 0.0
+	var trim: float = maxf(0.0, 10.0 - vehicle.dimensions_metres.z * 0.55) if point.kind == RoutePoint.Kind.DEPOT else 0.0
 	if segments.is_empty() or not vehicle.assign_path_segments(segments, trim):
 		stop(vehicle, "No drivable path from the current position. Move back onto a connected road.")
 		return false
@@ -223,14 +223,14 @@ func _unregister_transit(vehicle: RoadVehicle3D) -> void:
 		Managers.passenger_transit.unregister_route(vehicle)
 
 ## Board and alight passengers at the current stop. Returns an error message or "".
-func _serve_passengers(vehicle: RoadVehicle3D, point: RoadRoutePoint) -> String:
+func _serve_passengers(vehicle: RoadVehicle3D, point: RoutePoint) -> String:
 	if not is_instance_valid(Managers.passenger_transit):
 		return "Passenger transit is unavailable."
 	var stop: AbstractStation = _stops().get(point.target_num)
 	return Managers.passenger_transit.serve_plan_point(vehicle, current_point, stop).error
 
 ## World position of a non-stop plan point, for the route's leg lengths (Vector3.INF if gone).
-func _point_position(point: RoadRoutePoint) -> Vector3:
+func _point_position(point: RoutePoint) -> Vector3:
 	if not is_instance_valid(Managers.roads):
 		return Vector3.INF
 	var node: RoadNode = point.resolve(Managers.roads.storage, _stops(), GlobalState.road_depots, Managers.roads.markers)

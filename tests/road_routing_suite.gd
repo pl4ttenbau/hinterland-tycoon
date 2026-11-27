@@ -77,8 +77,8 @@ func test_pathfinding() -> bool:
 	network.build(roads.get_all())
 	return true
 
-func _node_point(road: int, index: int) -> RoadRoutePoint:
-	var point := RoadRoutePoint.new()
+func _node_point(road: int, index: int) -> RoutePoint:
+	var point := RoutePoint.new()
 	point.road_num = road
 	point.node_index = index
 	return point
@@ -128,19 +128,19 @@ func test_curved_cost() -> bool:
 
 ## Node/stop/depot references stay distinct; passenger selectors use interchange IDs.
 func test_route_data() -> bool:
-	var plan := RoadRoutePlan.new()
+	var plan := RoutePlan.new()
 	check(not plan.repeat_route, "Existing itineraries finish after one run by default")
 	plan.points.append(_node_point(10, 0))
-	var stop := RoadRoutePoint.new()
-	stop.kind = RoadRoutePoint.Kind.STOP
+	var stop := RoutePoint.new()
+	stop.kind = RoutePoint.Kind.STOP
 	stop.target_num = 201
 	plan.points.append(stop)
-	var depot := RoadRoutePoint.new()
-	depot.kind = RoadRoutePoint.Kind.DEPOT
+	var depot := RoutePoint.new()
+	depot.kind = RoutePoint.Kind.DEPOT
 	depot.target_num = 301
 	plan.points.append(depot)
 	check(depot.resolve(roads, stops, depots) == roads.find(10).nodes[2], "END depot resolves to its road endpoint")
-	var action := RoadRouteAction.new()
+	var action := RouteAction.new()
 	action.goods.append(&"passenger")
 	stop.actions.append(action)
 	check(not _validate(plan).is_empty(), "Passengers require an explicit destination interchange")
@@ -149,7 +149,7 @@ func test_route_data() -> bool:
 	var good: BaseGoodsType = GameTypes.resource_types["passenger"]
 	var destinations: Array[int] = action.destination_ids(stops)
 	check(action.matches(good, 501, destinations) and not action.matches(good, 201, destinations), "Passenger targets are separate from waypoint stop IDs")
-	var legacy := RoadRouteAction.new()
+	var legacy := RouteAction.new()
 	legacy.goods.assign([&"passenger"])
 	legacy.passenger_targets.assign([201])
 	check(legacy.validate(GameTypes.resource_types, stops, null).is_empty() and legacy.destination_ids(stops) == [501], "Saved stop targets resolve to the parent interchange")
@@ -157,20 +157,20 @@ func test_route_data() -> bool:
 	# Editing copies and resource round trips preserve action data without sharing it.
 	plan.repeat_route = true
 	check(_validate(plan).is_empty(), "Repeating itinerary includes a reachable return to its first point")
-	var copy: RoadRoutePlan = plan.duplicate(true)
+	var copy: RoutePlan = plan.duplicate(true)
 	copy.repeat_route = false
 	check(plan.repeat_route, "Draft repeat setting does not mutate the saved plan")
 	copy.points[1].actions[0].passenger_interchange_targets.append(502)
 	check(action.passenger_interchange_targets == [501], "Draft action edits do not mutate the saved plan")
 	check(ResourceSaver.save(plan, "/tmp/road-routing-plan.tres") == OK, "Itinerary can be serialized")
-	var loaded: RoadRoutePlan = ResourceLoader.load("/tmp/road-routing-plan.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
+	var loaded: RoutePlan = ResourceLoader.load("/tmp/road-routing-plan.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
 	check(loaded.points[1].actions[0].passenger_interchange_targets == [501], "Round trip retains destination interchanges")
 	check(loaded.repeat_route, "Resource round trip retains the repeat setting")
 	stop.target_num = 999
 	check(not _validate(plan).is_empty(), "Deleted stop is rejected without retargeting")
 	return true
 
-func _validate(plan: RoadRoutePlan) -> String:
+func _validate(plan: RoutePlan) -> String:
 	return plan.validate(network, roads, stops, depots, GameTypes.resource_types, GameTypes.get_veh_type("oldtimer_car").capacity)
 
 ## Save/cancel exercise real controls and preserve the vehicle's driving state.
@@ -239,8 +239,8 @@ func _check_dialog_layout(dialog: RoadRouteDialog, tab_name: String) -> void:
 func _check_grain_action(viewport: SubViewport) -> void:
 	for key: String in ["ifa_w50_covered", "gaz_aa_truck"]:
 		var truck := RoadVehicle3D.of(key)
-		var point := RoadRoutePoint.new()
-		point.kind = RoadRoutePoint.Kind.STOP
+		var point := RoutePoint.new()
+		point.kind = RoutePoint.Kind.STOP
 		point.target_num = 201
 		truck.route_plan.points.append(point)
 		var dialog := RoadRouteDialog.create(truck)
@@ -270,10 +270,10 @@ func _check_grain_action(viewport: SubViewport) -> void:
 
 ## Exercise actual selector metadata, append order and action reordering in the draft.
 func _check_action_editing(dialog: GameDialog) -> void:
-	var draft: RoadRoutePlan = dialog.get("plan")
+	var draft: RoutePlan = dialog.get("plan")
 	var points: Node = dialog.get_node("%Route points")
 	var kind: OptionButton = points.get_node("%PointKind")
-	var stop_index: int = kind.get_item_index(RoadRoutePoint.Kind.STOP)
+	var stop_index: int = kind.get_item_index(RoutePoint.Kind.STOP)
 	kind.select(stop_index)
 	kind.item_selected.emit(stop_index)
 	var targets: OptionButton = points.get_node("%Targets")
@@ -283,7 +283,7 @@ func _check_action_editing(dialog: GameDialog) -> void:
 	check(draft.points.size() == 2 and draft.points[1].target_num == 201, "Point editor adds the selected physical stop")
 	if draft.points.size() != 2:
 		return
-	var stop: RoadRoutePoint = draft.points[1]
+	var stop: RoutePoint = draft.points[1]
 
 	# Both scene tabs share the same draft and selection.
 	(dialog.get_node("%Tabs") as TabContainer).current_tab = 1
@@ -302,7 +302,7 @@ func _check_action_editing(dialog: GameDialog) -> void:
 		return
 	(actions.get_node("%Actions") as ItemList).select(1)
 	(actions.get_node("%MoveUp") as Button).pressed.emit()
-	check(stop.actions[0].kind == RoadRouteAction.Kind.UNLOAD, "Transfer actions can be reordered")
+	check(stop.actions[0].kind == RouteAction.Kind.UNLOAD, "Transfer actions can be reordered")
 
 ## Drive actual physics through multiple visits, then prove transfer instructions pause.
 func test_execution() -> bool:
@@ -347,10 +347,10 @@ func test_execution() -> bool:
 	stop.anchor = LineAnchor.new(2)
 	catalog.stops_by_num[401] = stop
 	body = manager.spawn_road_vehicle_at_depot("trabant_601_green", depot)
-	var point := RoadRoutePoint.new()
-	point.kind = RoadRoutePoint.Kind.STOP
+	var point := RoutePoint.new()
+	point.kind = RoutePoint.Kind.STOP
 	point.target_num = 401
-	var action := RoadRouteAction.new()
+	var action := RouteAction.new()
 	action.goods.append(&"passenger")
 	action.passenger_interchange_targets.append(601)
 	point.actions.append(action)
@@ -404,7 +404,7 @@ func _check_transfer_pause_and_offroad_start(body: RoadVehicle3D) -> void:
 func _check_marker_execution(manager: VehiclePlacer, loader: RoadsLoader, depot: RoadDepotData) -> RoadVehicle3D:
 	# Marker execution must stop at arbitrary offsets, not snap to authored road nodes.
 	var body: RoadVehicle3D = manager.spawn_road_vehicle_at_depot("trabant_601_green", depot)
-	var marker_points: Array[RoadRoutePoint] = []
+	var marker_points: Array[RoutePoint] = []
 	for offset: float in [37.0, 73.0]:
 		var marker := RoadMarkerData.new()
 		marker.num = loader.markers.next_num()
@@ -412,8 +412,8 @@ func _check_marker_execution(manager: VehiclePlacer, loader: RoadsLoader, depot:
 		marker.offset = offset
 		marker.side = Enums.RoadSide.RIGHT
 		loader.markers.markers.append(marker)
-		var target := RoadRoutePoint.new()
-		target.kind = RoadRoutePoint.Kind.MARKER
+		var target := RoutePoint.new()
+		target.kind = RoutePoint.Kind.MARKER
 		target.target_num = marker.num
 		marker_points.append(target)
 	body.route_plan.points = marker_points
@@ -498,8 +498,8 @@ func _check_marker_routing(loader: RoadsLoader, road: RoadData) -> void:
 	var editor: Node = dialog.get_node("%Route points")
 	var kinds: OptionButton = editor.get_node("%PointKind")
 	var targets: OptionButton = editor.get_node("%Targets")
-	check(kinds.get_selected_id() == RoadRoutePoint.Kind.MARKER and targets.item_count == 2, "Route picker defaults to the two named markers")
+	check(kinds.get_selected_id() == RoutePoint.Kind.MARKER and targets.item_count == 2, "Route picker defaults to the two named markers")
 	for index: int in range(kinds.item_count):
-		check(kinds.get_item_id(index) != RoadRoutePoint.Kind.NODE, "Raw nodes cannot be selected as route targets")
+		check(kinds.get_item_id(index) != RoutePoint.Kind.NODE, "Raw nodes cannot be selected as route targets")
 	dialog.free()
 	vehicle.free()

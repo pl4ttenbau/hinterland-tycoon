@@ -64,7 +64,7 @@ backwards from the target) and cached until the routes change.
 | `TransitRoute` | data | One running route: interchanges in visiting order, leg lengths, mode, circular or not. |
 | `TransitNetwork` | data | All running routes; best costs per target. |
 | `PassengerBoardingPolicy` | pure rules | Get on / get off. |
-| `RoadTransitRouteBuilder` | adapter | Bus plan (`RoadRoutePlan`) to `TransitRoute`. |
+| `RoadTransitRouteBuilder` | adapter | Bus plan (`RoutePlan`) to `TransitRoute`. |
 | `PassengerServiceResult` | data | What happened at a stop: completed, changing, boarded, error. |
 
 Files: `game/gamescripts/services/passengers/passenger_transit_manager.gd` and

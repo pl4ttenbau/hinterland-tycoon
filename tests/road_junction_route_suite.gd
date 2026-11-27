@@ -347,11 +347,11 @@ func _check_looping_bus() -> void:
 	check(body != null, "Bus spawns at the depot (%s)" % Managers.vehicles.last_road_spawn_error)
 	if body == null:
 		return
-	var a := RoadRoutePoint.new()
-	a.kind = RoadRoutePoint.Kind.STOP
+	var a := RoutePoint.new()
+	a.kind = RoutePoint.Kind.STOP
 	a.target_num = 911
-	var b := RoadRoutePoint.new()
-	b.kind = RoadRoutePoint.Kind.STOP
+	var b := RoutePoint.new()
+	b.kind = RoutePoint.Kind.STOP
 	b.target_num = 912
 	body.route_plan.points.assign([a, b])
 	body.route_plan.repeat_route = true

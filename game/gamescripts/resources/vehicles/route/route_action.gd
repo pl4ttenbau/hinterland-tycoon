@@ -1,5 +1,6 @@
 ## An instruction at a route point. Editing this data never transfers inventory.
-class_name RoadRouteAction extends Resource
+## Nothing in it depends on the vehicle, so buses and trams share it (was RoadRouteAction until 2026-11-27).
+class_name RouteAction extends Resource
 
 enum Kind { LOAD, UNLOAD }
 @export var kind: Kind = Kind.LOAD

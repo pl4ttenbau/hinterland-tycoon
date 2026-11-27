@@ -1,14 +1,20 @@
 ## An itinerary owns visits and transfer instructions; execution progress is separate.
-class_name RoadRoutePlan extends Resource
+##
+## Shared by every vehicle on automatic routes: buses (RoadPlanExecutor) and, from tram routes step 4,
+## trams. Both visit the same road stops, run the same load/unload actions and serve passengers the
+## same way. How a vehicle gets from one point to the next is the executor's business, not the plan's:
+## a bus follows the road network, a tram its rails. Until 2026-11-27 this was RoadRoutePlan.
+## validate() still checks road paths between the points, as buses need; trams validate their own way.
+class_name RoutePlan extends Resource
 
-@export var points: Array[RoadRoutePoint] = []
+@export var points: Array[RoutePoint] = []
 ## After the final visit, navigate back to the first and repeat its actions.
 @export var repeat_route: bool = false
 
 ## Legacy plans identify some visits by their road and authored node index.
 func references_road_nodes(road_num: int) -> bool:
-	for point: RoadRoutePoint in points:
-		if point != null and point.kind == RoadRoutePoint.Kind.NODE and point.road_num == road_num:
+	for point: RoutePoint in points:
+		if point != null and point.kind == RoutePoint.Kind.NODE and point.road_num == road_num:
 			return true
 	return false
 
@@ -20,7 +26,7 @@ func validate(network: RoadPathfinder, roads: RoadStore, stops: Dictionary, depo
 	var previous: RoadNode
 	var first: RoadNode
 	for index: int in range(points.size()):
-		var point: RoadRoutePoint = points[index]
+		var point: RoutePoint = points[index]
 		if point == null:
 			return "Point %d is missing." % (index + 1)
 		var node: RoadNode = point.resolve(roads, stops, depots, markers)
@@ -39,14 +45,14 @@ func validate(network: RoadPathfinder, roads: RoadStore, stops: Dictionary, depo
 	return ""
 
 ## Only physical stops have inventories today. Nodes/depots remain navigation points.
-func _validate_actions(point: RoadRoutePoint, stops: Dictionary, goods: Dictionary, capacity: GoodsCapacity) -> String:
-	if not point.actions.is_empty() and point.kind != RoadRoutePoint.Kind.STOP:
+func _validate_actions(point: RoutePoint, stops: Dictionary, goods: Dictionary, capacity: GoodsCapacity) -> String:
+	if not point.actions.is_empty() and point.kind != RoutePoint.Kind.STOP:
 		return "Load/unload actions require a stop."
 	if point.serve_passengers:
 		var error: String = point.passenger_service_error(stops, capacity)
 		if not error.is_empty():
 			return error
-	for action: RoadRouteAction in point.actions:
+	for action: RouteAction in point.actions:
 		if action == null:
 			return "Missing transfer action."
 		var error: String = action.validate(goods, stops, capacity)

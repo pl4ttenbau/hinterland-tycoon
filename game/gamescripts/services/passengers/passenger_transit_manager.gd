@@ -68,7 +68,7 @@ func clear() -> void:
 ## Register a road vehicle's frozen route plan (RoadTransitRouteBuilder makes the route; a plan with
 ## fewer than two passenger stops registers nothing). `position_of` resolves non-stop points for leg
 ## lengths. Returns the registered route, or null.
-func register_road_plan(vehicle: Node, plan: RoadRoutePlan, stops: Dictionary, position_of: Callable) -> TransitRoute:
+func register_road_plan(vehicle: Node, plan: RoutePlan, stops: Dictionary, position_of: Callable) -> TransitRoute:
 	var route: TransitRoute = RoadTransitRouteBuilder.build(plan, stops, position_of)
 	self.register_route(vehicle, route)
 	return self.route_of(vehicle)

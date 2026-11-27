@@ -11,7 +11,7 @@ class_name RoadRoutePointsEditor extends VBoxContainer
 signal point_selected(index: int)
 signal status_changed(message: String)
 
-var _plan: RoadRoutePlan
+var _plan: RoutePlan
 var _markers: RoadMarkerStore
 var _stops: Dictionary
 var _depots: Array[RoadDepotData]
@@ -38,7 +38,7 @@ func _ready() -> void:
 
 
 ## Starts editing a draft. Selects the first point, which emits point_selected.
-func edit(plan: RoadRoutePlan, markers: RoadMarkerStore, stops: Dictionary,
+func edit(plan: RoutePlan, markers: RoadMarkerStore, stops: Dictionary,
 		depots: Array[RoadDepotData]) -> void:
 	_plan = plan
 	_markers = markers
@@ -56,19 +56,19 @@ func _fill_point_choices(_selection: int) -> void:
 	_targets.clear()
 	_target_ids.clear()
 	match _kind.get_selected_id():
-		RoadRoutePoint.Kind.MARKER:
+		RoutePoint.Kind.MARKER:
 			if _markers != null:
 				for marker: RoadMarkerData in _markers.markers:
 					_offer_target(marker.num, "%s · %d" % [marker.marker_name, marker.num])
 			if _target_ids.is_empty():
 				status_changed.emit("No markers yet. On foot, open Build, then Road, and choose Place road marker while standing on a road.")
-		RoadRoutePoint.Kind.STOP:
+		RoutePoint.Kind.STOP:
 			# stops holds rail stops too; a road vehicle can only visit road stops.
 			for id: int in _stops:
 				var stop := _stops[id] as RoadStationData
 				if stop != null:
 					_offer_target(id, "%s · stop %d" % [stop.get_display_name(), id])
-		RoadRoutePoint.Kind.DEPOT:
+		RoutePoint.Kind.DEPOT:
 			for depot: RoadDepotData in _depots:
 				_offer_target(depot.num, "%s · depot %d" % [depot.depot_name, depot.num])
 	%AddPoint.disabled = _target_ids.is_empty()
@@ -83,8 +83,8 @@ func _offer_target(id: int, label: String) -> void:
 func _add_point() -> void:
 	if _targets.selected < 0:
 		return
-	var point := RoadRoutePoint.new()
-	point.kind = _kind.get_selected_id() as RoadRoutePoint.Kind
+	var point := RoutePoint.new()
+	point.kind = _kind.get_selected_id() as RoutePoint.Kind
 	point.target_num = _target_ids[_targets.selected]
 	_plan.points.append(point)
 	refresh_points(_plan.points.size() - 1)
@@ -96,7 +96,7 @@ func _move_point(direction: int) -> void:
 	var target: int = index + direction
 	if index < 0 or target < 0 or target >= _plan.points.size():
 		return
-	var point: RoadRoutePoint = _plan.points.pop_at(index)
+	var point: RoutePoint = _plan.points.pop_at(index)
 	_plan.points.insert(target, point)
 	refresh_points(target)
 
@@ -117,8 +117,8 @@ func _selected_point() -> int:
 
 ## Readable name of a point. Markers show their player-given name; other kinds
 ## fall back to the point's own description ("Stop 12", "Depot 3", …).
-func point_label(point: RoadRoutePoint) -> String:
-	if point.kind == RoadRoutePoint.Kind.MARKER and _markers != null:
+func point_label(point: RoutePoint) -> String:
+	if point.kind == RoutePoint.Kind.MARKER and _markers != null:
 		var marker: RoadMarkerData = _markers.get_by_num(point.target_num)
 		if marker != null:
 			return "%s · marker %d" % [marker.marker_name, marker.num]

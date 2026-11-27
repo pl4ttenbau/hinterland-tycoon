@@ -20,8 +20,8 @@ func test_repeating_passenger_route() -> bool:
 	if body == null:
 		return false
 	body.route_plan.points = [
-		_point(80, [_action(RoadRouteAction.Kind.LOAD, [&"passenger"], [81])]),
-		_point(81, [_action(RoadRouteAction.Kind.UNLOAD, [&"passenger"], [81])])]
+		_point(80, [_action(RouteAction.Kind.LOAD, [&"passenger"], [81])]),
+		_point(81, [_action(RouteAction.Kind.UNLOAD, [&"passenger"], [81])])]
 	body.route_plan.repeat_route = true
 	var changes: Array[int] = [0]
 	body.get_inventory().goods_change.connect(func(): changes[0] += 1)
@@ -173,10 +173,10 @@ func _both_road_ends(fixed: bool) -> bool:
 	if body == null:
 		return false
 	body.position.z = -50
-	var first := RoadRoutePoint.new()
+	var first := RoutePoint.new()
 	first.road_num = road.num
 	first.node_index = 0
-	var last := RoadRoutePoint.new()
+	var last := RoutePoint.new()
 	last.road_num = road.num
 	last.node_index = 1
 	body.route_plan.points = [first, last]
@@ -220,9 +220,9 @@ func test_returning_passengers() -> bool:
 	if body == null:
 		return false
 	body.route_plan.points = [
-		_point(70, [_action(RoadRouteAction.Kind.LOAD, [&"passenger"], [71])]),
-		_point(71, [_action(RoadRouteAction.Kind.UNLOAD, [&"passenger"], [71]), _action(RoadRouteAction.Kind.LOAD, [&"passenger"], [70])]),
-		_point(70, [_action(RoadRouteAction.Kind.UNLOAD, [&"passenger"], [70])])]
+		_point(70, [_action(RouteAction.Kind.LOAD, [&"passenger"], [71])]),
+		_point(71, [_action(RouteAction.Kind.UNLOAD, [&"passenger"], [71]), _action(RouteAction.Kind.LOAD, [&"passenger"], [70])]),
+		_point(70, [_action(RouteAction.Kind.UNLOAD, [&"passenger"], [70])])]
 	var changes: Array[int] = [0]
 	body.get_inventory().goods_change.connect(func(): changes[0] += 1)
 	check(body.plan_execution.start(body), "Passenger return service starts")

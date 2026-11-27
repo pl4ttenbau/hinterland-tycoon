@@ -14,7 +14,7 @@ var _vehicle: RoadVehicle3D
 var _stops: Dictionary
 ## The route point being edited, a point of the draft plan; null when none is
 ## selected. Only stop points can carry actions.
-var _point: RoadRoutePoint
+var _point: RoutePoint
 
 ## Actions at the current point, in execution order.
 @onready var _actions: ItemList = %Actions
@@ -24,7 +24,7 @@ var _point: RoadRoutePoint
 @onready var _goods: ItemList = %Goods
 ## Multi-select: destination interchanges for passengers (item metadata: number).
 @onready var _passenger_targets: ItemList = %PassengerTargets
-## Automatic passenger service at the current point (RoadRoutePoint.serve_passengers).
+## Automatic passenger service at the current point (RoutePoint.serve_passengers).
 @onready var _serve_passengers: CheckBox = %ServePassengers
 
 
@@ -47,7 +47,7 @@ func edit(vehicle: RoadVehicle3D, stops: Dictionary) -> void:
 		var index: int = _goods.add_item(key.capitalize())
 		_goods.set_item_metadata(index, StringName(key))
 	_passenger_targets.clear()
-	var destinations: Dictionary[int, InterchangeData] = RoadRouteAction.available_destinations(_stops)
+	var destinations: Dictionary[int, InterchangeData] = RouteAction.available_destinations(_stops)
 	for id: int in destinations:
 		var index: int = _passenger_targets.add_item(InventoryPresentation.interchange_label(destinations[id]))
 		_passenger_targets.set_item_metadata(index, id)
@@ -55,17 +55,17 @@ func edit(vehicle: RoadVehicle3D, stops: Dictionary) -> void:
 
 ## Switches to another route point (null clears the tab). label is the point's
 ## readable name from the points editor.
-func show_point(point: RoadRoutePoint, label: String = "") -> void:
+func show_point(point: RoutePoint, label: String = "") -> void:
 	_point = point
 	%ActionContext.text = "Actions at " + label if _point != null else "Select a physical stop on the Route points tab."
-	_serve_passengers.disabled = _point == null or _point.kind != RoadRoutePoint.Kind.STOP
+	_serve_passengers.disabled = _point == null or _point.kind != RoutePoint.Kind.STOP
 	_serve_passengers.set_pressed_no_signal(_point != null and _point.serve_passengers)
 	_refresh_actions()
 
 
 ## Switches automatic passenger service at the current stop on or off. Switching on is refused
-## right away (instead of only when the plan starts) for the same reasons RoadRoutePlan.validate()
-## refuses it on start: see RoadRoutePoint.passenger_service_error().
+## right away (instead of only when the plan starts) for the same reasons RoutePlan.validate()
+## refuses it on start: see RoutePoint.passenger_service_error().
 func _set_serve_passengers(enabled: bool) -> void:
 	if _point == null:
 		return
@@ -83,22 +83,22 @@ func _set_serve_passengers(enabled: bool) -> void:
 func _refresh_actions() -> void:
 	_actions.clear()
 	if _point != null:
-		for action: RoadRouteAction in _point.actions:
+		for action: RouteAction in _point.actions:
 			_actions.add_item(action.describe())
 
 
 ## Builds an action from the current choices and appends it to the selected
-## stop, after RoadRouteAction.validate() accepts it (goods exist, fit the
+## stop, after RouteAction.validate() accepts it (goods exist, fit the
 ## vehicle's capacity, passengers have a destination).
 func _add_action() -> void:
 	if not is_instance_valid(_vehicle):
 		_reject_action("This vehicle is no longer available.")
 		return
-	if _point == null or _point.kind != RoadRoutePoint.Kind.STOP:
+	if _point == null or _point.kind != RoutePoint.Kind.STOP:
 		_reject_action("Select a physical stop before adding a transfer action.")
 		return
-	var action := RoadRouteAction.new()
-	action.kind = _kind.get_selected_id() as RoadRouteAction.Kind
+	var action := RouteAction.new()
+	action.kind = _kind.get_selected_id() as RouteAction.Kind
 	for item: int in _goods.get_selected_items():
 		action.goods.append(_goods.get_item_metadata(item))
 	for item: int in _passenger_targets.get_selected_items():
@@ -137,7 +137,7 @@ func _move_action(direction: int) -> void:
 	var target: int = index + direction
 	if target < 0 or target >= _point.actions.size():
 		return
-	var action: RoadRouteAction = _point.actions.pop_at(index)
+	var action: RouteAction = _point.actions.pop_at(index)
 	_point.actions.insert(target, action)
 	_refresh_actions()
 	_actions.select(target)

@@ -1,5 +1,10 @@
 ## Stable map references, independent of rendered nodes and current scene paths.
-class_name RoadRoutePoint extends Resource
+##
+## One visit of a RoutePlan, shared by buses and trams (was RoadRoutePoint until 2026-11-27). A STOP
+## point names a road stop, which trams use too (they stand at road stops; see
+## TramTrackNetwork.stop_points()). resolve() and the DEPOT/MARKER/NODE kinds are still about roads:
+## they give the road node a bus drives to. Trams resolve their stops on the tram network instead.
+class_name RoutePoint extends Resource
 
 ## Keep old numeric kinds stable for existing plans; NODE is no longer offered by the UI.
 enum Kind { NODE, STOP, DEPOT, MARKER }
@@ -7,7 +12,7 @@ enum Kind { NODE, STOP, DEPOT, MARKER }
 @export var road_num: int = -1
 @export var node_index: int = -1
 @export var target_num: int = -1
-@export var actions: Array[RoadRouteAction] = []
+@export var actions: Array[RouteAction] = []
 ## Board and alight passengers automatically at this stop: passengers get off when they have
 ## arrived or should change here, and get on when the route brings them closer to their target
 ## (PassengerTransitManager). Runs before the explicit actions. Only for STOP points whose stop
