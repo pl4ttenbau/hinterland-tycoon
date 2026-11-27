@@ -135,29 +135,23 @@ func serve_stop(vehicle: Node, stop: AbstractStation, route: TransitRoute, visit
 	for stack: InventoryStack in vehicle_end.inventory().stacks(true):
 		if stack.destination_interchange < 0 or not PassengerBoardingPolicy.alights(current, route, visit, stack.destination_interchange):
 			continue
-		var completes: bool = InventoryTransferService.completes_passenger_trip(stop_end, stack)
-		var moved: int = self._move(vehicle_end, stop_end, stack, result)
-		if completes:
-			result.completed += moved
+		var off: InventoryTransferOutcome = InventoryTransferService.transfer_maximum(vehicle_end, stop_end, stack)
+		if off.completes_trip:
+			result.completed += roundi(off.moved)
 		else:
-			result.changing += moved
+			result.changing += roundi(off.moved)
+		result.error = off.error
 		if not result.error.is_empty():
 			return result
 	for stack: InventoryStack in stop_end.inventory().stacks(true):
 		if stack.destination_interchange < 0 or not PassengerBoardingPolicy.boards(current, route, visit, stack.destination_interchange):
 			continue
-		result.boarded += self._move(stop_end, vehicle_end, stack, result)
+		var on: InventoryTransferOutcome = InventoryTransferService.transfer_maximum(stop_end, vehicle_end, stack)
+		result.boarded += roundi(on.moved)
+		result.error = on.error
 		if not result.error.is_empty():
 			return result
 	return result
-
-## Move as many of one passenger group as the target takes; returns how many moved.
-func _move(source: InventoryEndpoint, target: InventoryEndpoint, stack: InventoryStack, result: PassengerServiceResult) -> int:
-	var amount: float = InventoryTransferService.maximum(source, target, stack)
-	if amount <= 0.0:
-		return 0
-	result.error = InventoryTransferService.transfer(source, target, stack, amount)
-	return roundi(amount) if result.error.is_empty() else 0
 #endregion
 
 #region Change tracking

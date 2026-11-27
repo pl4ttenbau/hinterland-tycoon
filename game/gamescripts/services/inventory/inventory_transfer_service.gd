@@ -62,6 +62,28 @@ static func maximum(source: InventoryEndpoint, target: InventoryEndpoint, stack:
 		amount = floorf(amount)
 	return amount if validate(source, target, stack, amount).is_empty() else 0.0
 
+## Move as much of one stock row as the target takes, as automatic services do (route stops,
+## passenger service): no quantity to choose, and a full target or an empty row is no error, just
+## nothing moved. An error means the move cannot happen at all: no access between the two
+## inventories, or a target that never takes this good. Arriving passengers always fit (they leave
+## the simulation), see completes_passenger_trip().
+static func transfer_maximum(source: InventoryEndpoint, target: InventoryEndpoint, stack: InventoryStack) -> InventoryTransferOutcome:
+	var outcome := InventoryTransferOutcome.new()
+	outcome.error = validate_access(source, target)
+	if not outcome.error.is_empty():
+		return outcome
+	outcome.completes_trip = completes_passenger_trip(target, stack)
+	if not outcome.completes_trip and not target.component().accepts(stack.good_key):
+		outcome.error = "The destination cannot carry %s." % stack.good_key
+		return outcome
+	var amount: float = maximum(source, target, stack)
+	if amount <= 0:
+		return outcome
+	outcome.error = transfer(source, target, stack, amount)
+	if outcome.error.is_empty():
+		outcome.moved = amount
+	return outcome
+
 ## Synchronous mutation, then signals: every observer sees both sides after the transfer.
 static func transfer(source: InventoryEndpoint, target: InventoryEndpoint, stack: InventoryStack, amount: float) -> String:
 	var error: String = validate(source, target, stack, amount)

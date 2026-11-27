@@ -107,8 +107,22 @@ func test_transfers() -> bool:
 	check(InventoryTransferService.transfer(source, target, stack, 2).is_empty(), "Valid cargo transfer succeeds")
 	check(source.inventory().get_amount("coal") == 3 and target.inventory().get_amount("coal") == 2, "Cargo is conserved")
 	check(notifications[0] == 1 and target.inventory().amount_used == 2, "Successful transfer updates totals and emits once")
+
+	# transfer_maximum: whatever fits moves, a full target is no error, a refused good is.
+	var more: InventoryEndpoint = endpoint("More", 2)
+	var outcome: InventoryTransferOutcome = InventoryTransferService.transfer_maximum(source, more, stack)
+	check(outcome.error.is_empty() and outcome.moved == 2 and not outcome.completes_trip and more.inventory().get_amount("coal") == 2,
+		"transfer_maximum moves as much as fits")
+	outcome = InventoryTransferService.transfer_maximum(source, more, stack)
+	check(outcome.error.is_empty() and outcome.moved == 0 and source.inventory().get_amount("coal") == 1,
+		"A full target moves nothing and is no error")
+	var passengers_only: InventoryEndpoint = endpoint("PassengersOnly")
+	passengers_only.component().accepted_categories = [BaseGoodsType.ResourceCategory.PASSENGER]
+	check(not InventoryTransferService.transfer_maximum(source, passengers_only, stack).error.is_empty(),
+		"A target that never takes the good is an error")
 	(target._anchor.get_ref() as Node3D).free()
 	check(not target.available() and not InventoryTransferService.validate(source, target, stack, 1).is_empty(), "Freed components become unavailable")
+	check(not InventoryTransferService.transfer_maximum(source, target, stack).error.is_empty(), "No access is an error")
 	return true
 
 # Destinations are physical stop IDs; moving one batch must never merge other goals.

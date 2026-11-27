@@ -53,18 +53,8 @@ static func _execute_stacks(source: InventoryEndpoint, target: InventoryEndpoint
 ## arrivals and intermediate unloads, including their different capacity rules.
 static func _move_stack(source: InventoryEndpoint, target: InventoryEndpoint,
 		stack: InventoryStack, result: RoadRouteTransferResult) -> String:
-	var error: String = InventoryTransferService.validate_access(source, target)
-	if not error.is_empty():
-		return error
-	var completes_trip: bool = InventoryTransferService.completes_passenger_trip(target, stack)
-	if not completes_trip and not target.component().accepts(stack.good_key):
-		return "The destination cannot carry %s." % stack.good_key
-	var amount: float = InventoryTransferService.maximum(source, target, stack)
-	if amount <= 0:
-		return ""
-	error = InventoryTransferService.transfer(source, target, stack, amount)
-	if error.is_empty():
-		result.moved += amount
-		if completes_trip:
-			result.completed_passengers += amount
-	return error
+	var outcome: InventoryTransferOutcome = InventoryTransferService.transfer_maximum(source, target, stack)
+	result.moved += outcome.moved
+	if outcome.completes_trip:
+		result.completed_passengers += outcome.moved
+	return outcome.error
