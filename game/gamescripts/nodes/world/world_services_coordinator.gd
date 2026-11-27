@@ -22,6 +22,7 @@ var _connections: Array[Dictionary] = []
 @onready var passenger_spawner: StationGoodsSpawner = $Infr/Stations/StationGoodsSpawner
 @onready var roads: RoadsLoader = $Infr/Roads
 @onready var road_exit_connector: RoadIndustryExitConnector = $Infr/Roads/RoadIndustryExitConnector
+@onready var tram_tracks: TramTracksLoader = $Infr/TramTracks
 @onready var vehicles: VehiclePlacer = $Vehicles
 @onready var industries: IndustrySpawner = $Industries
 @onready var eraser: EraserManager = $Eraser
@@ -58,7 +59,7 @@ func _collect_services() -> void:
 		&"towns": self.towns, &"town_buildings": self.town_buildings,
 		&"rails": self.rails, &"forks": self.forks, &"stations": self.stations,
 		&"interchanges": self.interchanges, &"road_stops": self.road_stops,
-		&"roads": self.roads, &"vehicles": self.vehicles,
+		&"roads": self.roads, &"tram_tracks": self.tram_tracks, &"vehicles": self.vehicles,
 		&"industries": self.industries, &"eraser": self.eraser, &"construction": self.construction,
 		&"prospecting": self.prospecting, &"depots": self.depots,
 		&"map_spawner": self.map_spawner
@@ -167,6 +168,10 @@ func load_map_data(map_key: String) -> Error:
 	# Stage 2: network data also triggers depot-definition loading.
 	self.rails.load_rail_tracks()
 	self.roads.load_roads()
+	# Tram track lies on roads, so it loads right after them.
+	error = self.tram_tracks.load_tram_tracks(self.roads.storage, map_key)
+	if error != OK:
+		return error
 	# Stage 3: validate references, then attach rail and road stops to their parents.
 	error = self.interchanges.validate_anchors(self.rails.track_storage, self.roads.storage)
 	if error != OK:

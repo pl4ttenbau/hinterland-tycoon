@@ -41,7 +41,7 @@ func test_infr_domains() -> bool:
 	## The values are the JSON keys: interchanges.json, vehicle catalogs and stop labels store them as text.
 	check(String(rail) == "RAIL" and String(road) == "ROAD", "Domain values equal their JSON keys")
 	check(EnumInfrDomain.from_key("RAIL") == rail and EnumInfrDomain.from_key("ROAD") == road
-		and EnumInfrDomain.from_key("TRAM") == &"" and EnumInfrDomain.from_key(3) == &"", "JSON keys read back as domains; unknown values are rejected")
+		and EnumInfrDomain.from_key("MONORAIL") == &"" and EnumInfrDomain.from_key(3) == &"", "JSON keys read back as domains; unknown values are rejected")
 	check(EnumInfrDomain.num_key(rail) == "trackNum" and EnumInfrDomain.num_key(road) == "roadNum", "Stop anchors use the interchange field names")
 	check(EnumInfrDomain.default_type(rail) == "NORMAL_GAUGE" and EnumInfrDomain.default_type(road) == "rural_road", "New lines get the default rail gauge and road type")
 	check(EnumInfrDomain.singular(road) == "road" and EnumInfrDomain.plural(rail) == "rails" and EnumInfrDomain.title(rail) == "Rail", "Labels read naturally")

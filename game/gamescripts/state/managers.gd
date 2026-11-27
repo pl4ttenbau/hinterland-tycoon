@@ -18,6 +18,7 @@ func are_world_services_initialized() -> bool:
 @export var rails: RailsLoader
 @export var forks: RailJunctionLoader
 @export var roads: RoadsLoader
+@export var tram_tracks: TramTracksLoader
 @export var stations: StationsHolder
 @export var interchanges: InterchangesLoader
 @export var road_stops: RoadStopsLoader

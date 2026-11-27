@@ -20,8 +20,10 @@ const ROAD := &"ROAD"
 const WATER := &"WATER"
 const AIR := &"AIR"
 const STATIONARY := &"STATIONARY"
+## Tram track: its own line type, laid on a host road (see TramTrackData).
+const TRAM := &"TRAM"
 
-const ALL: Array[StringName] = [RAIL, ROAD, WATER, AIR, STATIONARY]
+const ALL: Array[StringName] = [RAIL, ROAD, WATER, AIR, STATIONARY, TRAM]
 
 ## Per-domain values. Keys:
 ## json_stem: file name of the map's catalog, world/<map>/jsondata/<json_stem>.json
@@ -56,6 +58,18 @@ const _ROWS: Dictionary = {
 		"editor_color": Color.DARK_ORANGE,
 		"preview_color": Color.ORANGE,
 		"line_material": "res://assets/packed/materials/line3d_roadway_mat.tres",
+	},
+	## No default_type: all tram track is 1000 mm for now. "tramNum" stays free for tram vehicles.
+	## No line_material yet: tram track gets its editor tools later.
+	TRAM: {
+		"json_stem": "trams",
+		"singular": "tram track",
+		"plural": "tram tracks",
+		"title": "Tram",
+		"num_key": "tramTrackNum",
+		"node_prefix": "TramTrack",
+		"editor_color": Color.DARK_RED,
+		"preview_color": Color.RED,
 	},
 }
 

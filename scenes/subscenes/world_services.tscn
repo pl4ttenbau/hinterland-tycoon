@@ -26,6 +26,7 @@
 [ext_resource type="PackedScene" path="res://scenes/subscenes/marker/survey_marker_3d.tscn" id="23_survey_marker"]
 
 [ext_resource type="Script" path="res://game/gamescripts/services/erasing/eraser_manager.gd" id="24_eraser"]
+[ext_resource type="Script" path="res://game/gamescripts/services/importexport/infr/tram/tram_tracks_loader.gd" id="25_tram_tracks"]
 
 [node name="WorldServices" type="Node" unique_id=102886502]
 script = ExtResource("1_coordinator")
@@ -86,6 +87,9 @@ script = ExtResource("14_0dtnv")
 [node name="RoadIndustryExitConnector" type="Node" parent="Infr/Roads" unique_id=839585360]
 script = ExtResource("15_11abr")
 metadata/_custom_type_script = "uid://5fhring754pq"
+
+[node name="TramTracks" type="Node" parent="Infr"]
+script = ExtResource("25_tram_tracks")
 
 [node name="Vehicles" type="Node" parent="." unique_id=1664674465]
 unique_name_in_owner = true
