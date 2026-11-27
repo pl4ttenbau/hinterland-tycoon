@@ -20,7 +20,7 @@ func run(scene_tree: SceneTree) -> int:
 	if GameTypes.ensure_initialized() != OK:
 		push_error("Game catalogs failed to load")
 		return 1
-	for test: Callable in [test_catalog, test_mapper, test_scene, test_track_addresses, test_drive, test_depot, test_stop]:
+	for test: Callable in [test_catalog, test_mapper, test_scene, test_track_addresses, test_drive, test_drive_fork, test_depot, test_stop]:
 		check(test.call() == true, "%s completed without runtime errors" % test.get_method())
 	print("Tram vehicle tests: %d failures" % failures)
 	return 1 if failures > 0 else 0
@@ -115,19 +115,43 @@ var _roads: Array[RoadData] = []
 ## A lone 100 m road along +X with a tram track and its running tracks, made the current tram network
 ## (Managers.tram_tracks), the way the movement finds tram tracks. Callers restore the previous one.
 func lone_line(road_num: int, tram_num: int) -> TramTracksLoader:
-	var road := RoadData.of(road_num, "rural_road")
-	for pos: Vector3 in [Vector3.ZERO, Vector3(50, 0, 0), Vector3(100, 0, 0)]:
-		road.add_node(RoadNode.of(road.nodes.size(), pos, road))
-	road.build_curve()
-	_roads.append(road)
-	var tram_track := TramTrackData.of(tram_num, road_num)
-	tram_track.follow(road)
+	return loader_of([[road_num, tram_num, [Vector3.ZERO, Vector3(50, 0, 0), Vector3(100, 0, 0)]]])
+
+## A tram network from roads given as [road num, tram track num, points], installed as the game's.
+func loader_of(lines: Array) -> TramTracksLoader:
 	var loader := TramTracksLoader.new()
-	loader.storage.add(tram_track)
-	loader.network = TramTrackNetwork.build([tram_track])
+	var tram_tracks: Array[TramTrackData] = []
+	for line: Array in lines:
+		var road := RoadData.of(line[0], "rural_road")
+		for pos: Vector3 in line[2]:
+			road.add_node(RoadNode.of(road.nodes.size(), pos, road))
+		road.build_curve()
+		_roads.append(road)
+		var tram_track := TramTrackData.of(line[1], line[0])
+		tram_track.follow(road)
+		loader.storage.add(tram_track)
+		tram_tracks.append(tram_track)
+	loader.network = TramTrackNetwork.build(tram_tracks)
 	loader.is_loaded = true
 	Managers.tram_tracks = loader
 	return loader
+
+## Run a tram at full speed and note every track its front runs on, in order, until it has been on
+## `count` tracks, stops or derails.
+func run_tram(train: Train3D, count: int) -> Array[RailTrackData]:
+	var movement: TrainMovement = train.movement
+	movement.start()
+	movement.speed.target = 1.0
+	var visited: Array[RailTrackData] = [movement.current_segment.as_rail_track()]
+	for step: int in 60 * 240:
+		movement.update_speed(1.0 / 60.0)
+		movement.move_forwards(1.0 / 60.0)
+		var track: RailTrackData = movement.current_segment.as_rail_track()
+		if track != visited.back():
+			visited.append(track)
+		if visited.size() >= count or movement.derailed or not movement.is_started:
+			break
+	return visited
 
 ## A tram on a lone 100 m road along +X: it leaves on the right-hand track, turns at the far end,
 ## comes back on the left-hand track and turns again, all through the unchanged rail movement.
@@ -168,6 +192,46 @@ func test_drive() -> bool:
 	check(on_left.size() > 2 and on_left.back().x < on_left.front().x - 50.0 and absf(on_left[on_left.size() / 2].z + 1.2) < 0.05,
 		"On the left-hand track the tram drives back towards the start, left of the road centre (keeps right)")
 	train.free()
+	Managers.tram_tracks = previous
+	loader.free()
+	return true
+
+## A T: main road a (0 → 50 along +X) and b (50 → 100), stem c from (50, 0, 50) down to the main
+## road. A tram goes straight through by default; with the switch set it turns into the stem, keeps
+## right there, turns round at its end and comes back out onto the main road, all through the
+## unchanged rail movement.
+func test_drive_fork() -> bool:
+	var previous: TramTracksLoader = Managers.tram_tracks
+	var loader: TramTracksLoader = loader_of([
+		[92, 3, [Vector3.ZERO, Vector3(50, 0, 0)]],
+		[93, 4, [Vector3(50, 0, 0), Vector3(100, 0, 0)]],
+		[94, 5, [Vector3(50, 0, 50), Vector3(50, 0, 0)]],
+	])
+	var network: TramTrackNetwork = loader.network
+	var start := VehicleStartPos.of_track(network.right_track(3), 0, Enums.PathDirection.TRACK_NODES_INCREASE)
+
+	var straight_on: Train3D = Train3D.of(KEY, start)
+	tree.root.add_child(straight_on)
+	var straight: Array[RailTrackData] = run_tram(straight_on, 3)
+	check(not straight_on.movement.derailed and straight.size() == 3 and straight[1].line_name.contains("through")
+		and straight[2] == network.right_track(4), "By default the tram runs straight through the T: %s" % str(straight))
+	straight_on.free()
+
+	# Set the facing switch at the end of a's right-hand track to the turn into the stem.
+	var facing: RailJunctionData = network.right_track(3).end_junction()
+	var turn_in: RailTrackData = null
+	for arm: RailJunctionArm in facing.node_forks:
+		if arm.track.line_name.contains("turn in"):
+			turn_in = arm.track
+	check(turn_in != null and facing.set_connected_track(turn_in.num), "The facing switch is set to turn into the stem")
+	var turning: Train3D = Train3D.of(KEY, start)
+	tree.root.add_child(turning)
+	var visited: Array[RailTrackData] = run_tram(turning, 7)
+	check(not turning.movement.derailed and turning.movement.is_started, "The tram takes the turns without derailing")
+	check(visited.size() == 7 and visited[1] == turn_in and visited[2] == network.left_track(5) and visited[3].line_name.contains("U-turn")
+		and visited[4] == network.right_track(5) and visited[5].line_name.contains("turn out") and visited[6] == network.left_track(3),
+		"Turn in, stem out on its left track, U-turn, back on its right track, turn out onto the main road: %s" % str(visited))
+	turning.free()
 	Managers.tram_tracks = previous
 	loader.free()
 	return true

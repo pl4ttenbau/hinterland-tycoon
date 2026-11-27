@@ -12,8 +12,8 @@
 ##   - LINE_END: nothing else is there, so a U-turn track joins the right-hand track to the left-hand
 ##     one, along the centreline of the U-turn endcap mesh that TramTrack3D shows.
 ##   - JOINT: exactly two roads meet end to end, so each running track continues into the next road's
-##     track on the same side. Geometry picks the partner, so a road drawn the other way round still
-##     keeps trams on the right.
+##     track on the same side: the track arriving at the meeting joins the one leaving it. That follows
+##     from right-hand running alone, so roads drawn either way round, at any angle, keep trams right.
 ##   - FORK: more roads meet, or a road ends at another road's middle. A T (three road ends, see
 ##     TramMeeting.t_parts()) gets through pieces, turn connectors and switches, see _connect_fork().
 ##     Other forks stay open: a tram stops there.
@@ -219,19 +219,20 @@ func _end_nodes(tram_track_num: int, at_last: bool) -> Array[RailNodeData]:
 	return nodes
 
 ## The two node pairs that continue into each other at a joint, each pair moved onto one shared point
-## so the joined curves meet exactly. Each running track end of the first road continues into the
-## nearer running track end of the second. That is always the same side of the street: where both
-## roads run the same way it is right into right, where the second road is drawn the other way round
-## it is right into left (whose driving direction is then the same).
+## so the joined curves meet exactly. The track arriving at the meeting on one road continues into the
+## track leaving it on the other, in both directions; see _arriving() / _leaving().
+##
+## Not by distance: where two roads meet at a right angle and both start (or both end) there, a right
+## track end is exactly as far from the other road's right end as from its left end, and picking by
+## distance could join two leaving tracks, sending trams down the wrong side.
 func _pair_joint(meeting: TramMeeting) -> Array[Array]:
 	var pairs: Array[Array] = []
-	var a: Array[RailNodeData] = self._end_nodes(meeting.ends[0].tram.num, meeting.ends[0].at_last)
-	var b: Array[RailNodeData] = self._end_nodes(meeting.ends[1].tram.num, meeting.ends[1].at_last)
-	if a.is_empty() or b.is_empty():
+	var a: Dictionary = meeting.ends[0]
+	var b: Dictionary = meeting.ends[1]
+	if self._end_nodes(a.tram.num, a.at_last).is_empty() or self._end_nodes(b.tram.num, b.at_last).is_empty():
 		return pairs # One road is too short for track: the other one just stops there.
-	var crossed: bool = a[0].position.distance_to(b[1].position) < a[0].position.distance_to(b[0].position)
-	pairs.append([a[0], b[1] if crossed else b[0]])
-	pairs.append([a[1], b[0] if crossed else b[1]])
+	pairs.append([self._arriving(a), self._leaving(b)])
+	pairs.append([self._arriving(b), self._leaving(a)])
 	for pair: Array in pairs:
 		var shared: Vector3 = (pair[0].position + pair[1].position) / 2.0
 		pair[0].position = shared

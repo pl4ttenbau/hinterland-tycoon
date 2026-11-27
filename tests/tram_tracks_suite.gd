@@ -233,6 +233,20 @@ func test_network_joint() -> bool:
 	check(next[0] == network.left_track(23) and next[1] == false,
 		"Into a road drawn the other way, the right track continues into its left track, driven against its node order")
 	network.release()
+	# Both roads start at a right-angle corner, like roads 355 and 133 at Knieper: by distance every
+	# track end there is equally near both of the other road's ends. Trams must still keep right.
+	var east: TramTrackData = laid(29, [Vector3(100, 0, 0), Vector3(130, 0, 0)])
+	var north: TramTrackData = laid(30, [Vector3(100, 0, 0), Vector3(100, 0, -30)])
+	network = TramTrackNetwork.build([east, north])
+	next = next_after(network.left_track(29), false)
+	check(next[0] == network.right_track(30) and next[1] == true,
+		"Arriving at a corner where both roads start, the left track continues into the other road's right track")
+	var keeps_right: bool = true
+	for step: Array in drive(network.right_track(29)):
+		var track_name: String = step[0].line_name
+		keeps_right = keeps_right and (not track_name.ends_with("right") or step[1]) and (not track_name.ends_with("left") or not step[1])
+	check(keeps_right, "Round the corner trams keep right both ways")
+	network.release()
 	return true
 
 ## Point the switch at `junction` to the branch that leads on to `target` (the branch's far end is
@@ -296,7 +310,7 @@ func test_franzburger_line() -> bool:
 	for record: Dictionary in JSON.parse_string(FileAccess.get_file_as_string(MapPaths.json("franzburger", "roads"))):
 		roads.add(RoadMapper.road_from_data_json(record))
 	var loader := TramTracksLoader.new()
-	check(loader.load_tram_tracks(roads, "franzburger") == OK and loader.storage.get_all().size() == 8, "Franzburger's tram line loads")
+	check(loader.load_tram_tracks(roads, "franzburger") == OK and loader.storage.get_all().size() == 10, "Franzburger's tram line loads")
 	var capped: int = 0
 	for track: TramTrackData in loader.storage.get_all():
 		for cap: bool in TramTracksLoader.capped_ends(track, loader.storage.get_all()):
@@ -307,8 +321,8 @@ func test_franzburger_line() -> bool:
 	# the main road; road 137 (track 7, on to Knieper) is the stem.
 	var parts: Dictionary = network.meeting_at(8, true).t_parts()
 	check(not parts.is_empty() and parts.stem.tram.num == 7, "The depot spur forms a T with the line; the Knieper road is its stem")
-	check(network.tracks.size() == 25 and network.junctions.size() == 22,
-		"Eight roads: 16 running tracks, 3 U-turns and the T's 6 tracks; 5 joints, 3 U-turns and 6 switches")
+	check(network.tracks.size() == 29 and network.junctions.size() == 26,
+		"Ten roads: 20 running tracks, 3 U-turns and the T's 6 tracks; 7 joints, 3 U-turns and 6 switches")
 	var to_depot: Array[Array] = drive(network.right_track(1))
 	check(to_depot.size() == 18 and next_after(to_depot[-1][0], to_depot[-1][1])[0] == network.right_track(1)
 		and to_depot[7][0] == network.left_track(8), "By default a tram goes straight on into the depot spur and back")
@@ -323,8 +337,8 @@ func test_franzburger_line() -> bool:
 	for step: Array in driven:
 		var track_name: String = step[0].line_name
 		keeps_right = keeps_right and (not track_name.ends_with("right") or step[1]) and (not track_name.ends_with("left") or not step[1])
-	check(driven.size() == 18 and driven[7][0] == network.left_track(7) and next_after(driven[-1][0], driven[-1][1])[0] == network.right_track(1),
-		"A tram drives the whole line to Knieper and back, whichever way each road is drawn")
+	check(driven.size() == 22 and driven[7][0] == network.left_track(7) and driven[8][0] == network.left_track(9) and next_after(driven[-1][0], driven[-1][1])[0] == network.right_track(1),
+		"A tram drives the whole line past the Knieper stop (road 355) and back, whichever way each road is drawn")
 	check(keeps_right, "Right tracks are driven in node order and left tracks against it: trams keep right")
 	loader.free()
 	return true
