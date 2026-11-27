@@ -7,6 +7,7 @@ class_name WorldEditorObjects extends Node3D
 var json_history: Object
 var _json_store: InfrJsonStore
 var _stop_labels_store: EditorStopLabelsStore
+var _tram_tracks_store: EditorTramTracksStore
 
 @export_group("Infrastructure JSON")
 @export_tool_button("Load Roads JSON")
@@ -15,6 +16,8 @@ var load_roads_json = Callable(self, "do_load_roads_json")
 var load_rails_json = Callable(self, "do_load_rails_json")
 @export_tool_button("Load Stop Labels JSON")
 var load_stop_labels_json = Callable(self, "do_load_stop_labels_json")
+@export_tool_button("Load Tram Tracks JSON")
+var load_tram_tracks_json = Callable(self, "do_load_tram_tracks_json")
 
 func do_load_roads_json() -> void:
 	_load_json(EnumInfrDomain.ROAD)
@@ -34,6 +37,20 @@ func do_load_stop_labels_json() -> void:
 		return
 	EditorInterface.mark_scene_as_unsaved()
 	print("Loaded %d stop labels from JSON. Save this EditorObjects scene with Ctrl+S." % result.count)
+
+## Tram tracks are shown as a preview (two thin lines per track); they are authored in trams.json.
+func do_load_tram_tracks_json() -> void:
+	if not Engine.is_editor_hint() or EditorInterface.get_edited_scene_root() != self:
+		push_warning("Open the EditorObjects scene separately and select its root to load tram tracks.")
+		return
+	if _tram_tracks_store == null:
+		_tram_tracks_store = EditorTramTracksStore.new()
+	var result: EditorActionResult = _tram_tracks_store.load_world(self, json_history)
+	if not result.ok:
+		push_warning(result.error)
+		return
+	EditorInterface.mark_scene_as_unsaved()
+	print("Loaded %d tram tracks from JSON. Save this EditorObjects scene with Ctrl+S." % result.count)
 
 func _load_json(domain: StringName) -> void:
 	# Load the actual source scene, never the locked instance inside a world.
@@ -63,10 +80,11 @@ func _editor_ready():
 	
 func _ingame_ready():
 	self.visible = false
-	# Saved label previews are authoring-only. Runtime stops create their own
-	# signs with live inventories after the simulation data has been loaded.
-	var stop_labels: Node = self.get_node_or_null("EditorStops")
-	if stop_labels != null:
-		self.remove_child(stop_labels)
-		stop_labels.queue_free()
+	# Saved label and tram track previews are authoring-only. Runtime stops and tram tracks create
+	# their own views after the simulation data has been loaded.
+	for preview_name: String in ["EditorStops", EditorTramTracksStore.CONTAINER_NAME]:
+		var preview: Node = self.get_node_or_null(preview_name)
+		if preview != null:
+			self.remove_child(preview)
+			preview.queue_free()
 #endregion

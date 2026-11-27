@@ -9,8 +9,11 @@ func check(condition: bool, message: String) -> void:
 		failures += 1
 		push_error(message)
 
-func run(_tree: SceneTree) -> int:
-	for test: Callable in [test_domain, test_mapper, test_follow, test_loader, test_loader_rejects]:
+var tree: SceneTree
+
+func run(scene_tree: SceneTree) -> int:
+	tree = scene_tree
+	for test: Callable in [test_domain, test_mapper, test_follow, test_loader, test_loader_rejects, test_caps, test_view, test_franzburger_line, test_editor_preview]:
 		check(test.call() == true, "%s completed without runtime errors" % test.get_method())
 	print("Tram track tests: %d failures" % failures)
 	return 1 if failures > 0 else 0
@@ -96,6 +99,106 @@ func test_loader_rejects() -> bool:
 		check(loader.load_tram_tracks(roads_with([1]), key) != OK and loader.storage.get_all().is_empty() and not loader.is_loaded,
 			"A bad trams.json leaves no partial tram network: %s" % str(bad))
 		loader.free()
+	remove(folder, key)
+	return true
+
+## Two roads meeting at (30, 0, 0) and a third one far away.
+func laid(num: int, points: Array[Vector3]) -> TramTrackData:
+	var host := RoadData.of(num, "rural_road")
+	for pos: Vector3 in points:
+		host.add_node(RoadNode.of(host.nodes.size(), pos, host))
+	host.build_curve()
+	_keep_alive.append(host)
+	var track := TramTrackData.of(num, num)
+	track.follow(host)
+	return track
+
+## The capped ends as text, e.g. "[true, false]": compares without caring about array typing.
+func caps(track: TramTrackData, tracks: Array[TramTrackData]) -> String:
+	return str(TramTracksLoader.capped_ends(track, tracks))
+
+## Tracks hold their road weakly; the test keeps the roads alive like the road store does in the game.
+var _keep_alive: Array[RoadData] = []
+
+func test_caps() -> bool:
+	var a: TramTrackData = laid(1, [Vector3.ZERO, Vector3(30, 0, 0)])
+	var b: TramTrackData = laid(2, [Vector3(30, 0, 0.5), Vector3(60, 0, 10)])
+	var lonely: TramTrackData = laid(3, [Vector3(500, 0, 0), Vector3(540, 0, 0)])
+	var all: Array[TramTrackData] = [a, b, lonely]
+	check(caps(a, all) == "[true, false]" and caps(b, all) == "[false, true]",
+		"Only the outer ends of a chain get a U-turn")
+	check(caps(lonely, all) == "[true, true]", "A single track gets a U-turn at both ends")
+	var branch: TramTrackData = laid(4, [Vector3(15, 0, 40), Vector3(15, 0, 1)])
+	var with_mid_node: TramTrackData = laid(5, [Vector3.ZERO, Vector3(15, 0, 0), Vector3(30, 0, 0)])
+	var junction: Array[TramTrackData] = [with_mid_node, branch]
+	check(caps(branch, junction) == "[true, false]", "A track ending at another track's middle node joins it")
+	return true
+
+func test_view() -> bool:
+	var track: TramTrackData = laid(6, [Vector3.ZERO, Vector3(40, 0, 0), Vector3(60, 0, 20)])
+	var view: TramTrack3D = TramTrack3D.of(track, true, false)
+	var height: float = view.surface_height()
+	var straight: Curve3D = view.get_path_3d().curve
+	check(view.name == "TramTrack_6_Container" and view.tram_track == track, "The view shows its track")
+	check(absf(straight.get_baked_length() - (track.length() - TramTrack3D.ENDCAP_LENGTH)) < 0.5,
+		"The straight tiles stop where the U-turn begins")
+	check(straight.get_point_position(0).distance_to(track.position_at(TramTrack3D.ENDCAP_LENGTH) + Vector3.UP * height) < 0.05
+		and height > 0.1, "The rails lie on the road surface, not on its centre curve")
+	var endcaps: Array[MeshInstance3D] = view.get_endcaps()
+	check(endcaps.size() == 1 and endcaps[0].name == "StartCap" and endcaps[0].mesh == TramTrack3D.ENDCAP_MESH, "Only the capped end gets an endcap")
+	var cap_inward: Vector3 = endcaps[0].transform.basis.z
+	check(endcaps[0].transform.origin.distance_to(Vector3.UP * height) < 0.01 and cap_inward.dot(Vector3.RIGHT) > 0.95,
+		"The endcap sits at the line end with its open side facing into the line")
+	var short: TramTrackData = laid(7, [Vector3.ZERO, Vector3(10, 0, 0)])
+	var stub: TramTrack3D = TramTrack3D.of(short, true, true)
+	check(not stub.get_track_mesh().visible and stub.get_endcaps().size() == 2, "A track shorter than two endcaps shows only the endcaps")
+	view.free()
+	stub.free()
+	return true
+
+## The temporary Stralsund test line: a chain of seven roads, so U-turns only at its two outer ends.
+func test_franzburger_line() -> bool:
+	var roads := RoadStore.new()
+	for record: Dictionary in JSON.parse_string(FileAccess.get_file_as_string(MapPaths.json("franzburger", "roads"))):
+		roads.add(RoadMapper.road_from_data_json(record))
+	var loader := TramTracksLoader.new()
+	check(loader.load_tram_tracks(roads, "franzburger") == OK and loader.storage.get_all().size() == 7, "Franzburger's tram line loads")
+	var capped: int = 0
+	for track: TramTrackData in loader.storage.get_all():
+		for cap: bool in TramTracksLoader.capped_ends(track, loader.storage.get_all()):
+			capped += 1 if cap else 0
+	check(capped == 2, "The test line is one chain with a U-turn at each end")
+	loader.free()
+	return true
+
+## The editor preview: two thin lines per tram track, on the track centrelines beside the road centre.
+func test_editor_preview() -> bool:
+	var key: String = "__tram_preview_test_%d" % OS.get_process_id()
+	MapPaths.use_test_root()
+	var folder: String = MapPaths.json_dir(key)
+	DirAccess.make_dir_recursive_absolute(folder)
+	write(folder.path_join("roads.json"), [{"num": 3, "type": "rural_road", "autosmooth": false,
+		"points": [{"pos": [0, 0, 0]}, {"pos": [40, 0, 0]}]}])
+	write(folder.path_join("trams.json"), [{"num": 9, "roadNum": 3}])
+	var world := WorldEditorObjects.new()
+	world.map_key = key
+	tree.root.add_child(world)
+	var store := EditorTramTracksStore.new()
+	var result: EditorActionResult = store.load_world(world)
+	check(result.ok and result.count == 1, "The tram track preview loads")
+	var group: Node3D = world.get_node_or_null("EditorTrams/TramTrack_9")
+	check(group != null and group.get_child_count() == 2 and group.get_meta("road_num") == 3, "Each tram track shows as a group of two lines")
+	if group != null and group.get_child_count() == 2:
+		var left: Vector3 = (group.get_child(0) as LinePath3D).curve.get_point_position(1)
+		var right: Vector3 = (group.get_child(1) as LinePath3D).curve.get_point_position(1)
+		check(is_equal_approx(absf(left.z), EditorTramTracksStore.TRACK_OFFSET) and is_equal_approx(left.z, -right.z)
+			and is_equal_approx(left.y, EditorTramTracksStore.LIFT), "The lines run on both track centrelines, beside the road centre")
+		check(group.owner == world and group.get_child(0).owner == world, "The preview is saved with the EditorObjects scene")
+	print("Checking a tram preview with a missing road; the following error is expected.")
+	write(folder.path_join("trams.json"), [{"num": 9, "roadNum": 3}, {"num": 10, "roadNum": 77}])
+	check(not store.load_world(world).ok and world.get_node_or_null("EditorTrams/TramTrack_9") == group,
+		"A bad trams.json keeps the earlier preview")
+	world.free()
 	remove(folder, key)
 	return true
 

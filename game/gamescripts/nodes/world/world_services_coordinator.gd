@@ -144,6 +144,7 @@ func _wire_roads() -> void:
 	self._listen(self.roads.network_changed, self.road_exit_connector.try_industry_exit_finding)
 	self._listen(SignalBus.roads_spawned, self.road_exit_connector._on_roads_spawned)
 	self._listen(SignalBus.roads_spawned, self.town_buildings._on_roads_spawned)
+	self._listen(SignalBus.roads_spawned, self.tram_tracks._on_roads_spawned)
 	self._listen(SignalBus.industries_spawned, self.road_exit_connector._on_industries_spawned)
 
 ## Depot definitions load after network data; their views spawn after road/rail views.

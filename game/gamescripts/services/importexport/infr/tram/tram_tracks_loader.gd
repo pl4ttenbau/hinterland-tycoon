@@ -44,3 +44,40 @@ func load_tram_tracks(roads: RoadStore, map_key: String = GlobalState.selected_m
 	self.is_loaded = true
 	return OK
 #endregion
+
+#region Spawning
+## Track ends closer than this to a node of another tram track continue there (a joint or junction)
+## instead of getting a U-turn endcap. Roads meet at shared nodes, so their tram tracks do too.
+const JOIN_DISTANCE: float = 1.5
+
+## One view per loaded track; runs once the roads are spawned, so the track sits on a finished road.
+func spawn_tram_tracks() -> void:
+	for track: TramTrackData in self.storage.get_all():
+		if self.storage.find_container(track.num) != null:
+			continue
+		var caps: Array[bool] = TramTracksLoader.capped_ends(track, self.storage.get_all())
+		var view: TramTrack3D = TramTrack3D.of(track, caps[0], caps[1])
+		self.add_child(view)
+		self.storage.add_container(view)
+
+## [start capped, end capped]: an end is capped unless another track has a node within JOIN_DISTANCE.
+static func capped_ends(track: TramTrackData, tracks: Array[TramTrackData]) -> Array[bool]:
+	var caps: Array[bool] = []
+	for end: AbstractInfrNode in [track.first_node(), track.last_node()]:
+		var joined: bool = false
+		for other: TramTrackData in tracks:
+			if other == track or not other.is_near(end.position, JOIN_DISTANCE):
+				continue
+			for node: AbstractInfrNode in other.nodes:
+				if node.position.distance_to(end.position) <= JOIN_DISTANCE:
+					joined = true
+					break
+			if joined:
+				break
+		caps.append(not joined)
+	return caps
+
+func _on_roads_spawned() -> void:
+	if self.is_loaded:
+		self.spawn_tram_tracks()
+#endregion
