@@ -1,10 +1,10 @@
-## Load and unload tab of the road route dialog: what the vehicle does when it
+## Load and unload tab of the route dialog (buses and trams): what the vehicle does when it
 ## stops at the route point selected on the Route points tab. Each action loads
 ## or unloads a set of goods; passenger actions also name the destination
 ## interchanges whose passengers it moves. Actions run in this order at the
 ## stop. Edits go straight into the dialog's draft; nothing is transferred
 ## until the vehicle actually drives the plan.
-class_name RoadRouteActionsEditor extends VBoxContainer
+class_name RouteActionsEditor extends VBoxContainer
 
 ## Rejected inputs, or "" once an action was added. The dialog shows these in
 ## the accent tone.
@@ -146,7 +146,7 @@ func _add_action() -> void:
 
 
 func _reject_action(message: String) -> void:
-	Loggie.warn("Could not add road route action: %s" % message)
+	Loggie.warn("Could not add route action: %s" % message)
 	status_changed.emit(message)
 
 

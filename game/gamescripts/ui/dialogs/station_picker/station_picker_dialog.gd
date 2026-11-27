@@ -1,5 +1,5 @@
 ## Picks any number of stations from a long list, e.g. the destination interchanges of a passenger
-## route action (RoadRouteActionsEditor). A search field on top filters and ranks as you type
+## route action (RouteActionsEditor). A search field on top filters and ranks as you type
 ## (FuzzyMatch: "kn" or "str kni" finds "Stralsund-Knieper"); every station is a checkbox below.
 ##
 ## The dialog only edits its own copy of the selection and hands the result back: closed(result)

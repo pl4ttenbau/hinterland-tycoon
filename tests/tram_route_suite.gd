@@ -273,7 +273,7 @@ func test_route_dialog() -> bool:
 	Managers.interchanges.stops_by_num[32] = road_stop(32, 12345, 0, 0.0, Enums.RoadStopDirection.BOTH_DIRECTIONS)
 	var tram: Train3D = Train3D.of(KEY, VehicleStartPos.of_track(network.right_track(21), 0, Enums.PathDirection.TRACK_NODES_INCREASE))
 	tree.root.add_child(tram)
-	var dialog := RoadRouteDialog.create(tram)
+	var dialog := RouteDialog.create(tram)
 	tree.root.add_child(dialog)
 	check(dialog.title_text == "Tram route", "The dialog is titled for trams")
 	var points: Node = dialog.get_node("%Route points")

@@ -3,6 +3,7 @@
 ## Trams (a Train3D led by a TramVehicle3D) visit stops only, and only stops on tram
 ## track are offered; buses also visit road markers and depots. Validation and
 ## driving belong to the vehicle's executor (RoadPlanExecutor / TramPlanExecutor).
+## Was RoadRouteDialog until 2026-11-27, when trams got routes too.
 ##
 ## The dialog works on a draft, a deep copy of the vehicle's plan. Both editors
 ## change that draft directly; the vehicle's own plan stays untouched until the
@@ -12,22 +13,22 @@
 ## - Start: makes the draft the vehicle's plan and starts driving it. The executor
 ##   validates it and freezes its own copy, so later edits never change a segment
 ##   that is already being driven.
-class_name RoadRouteDialog extends ModalGameDialog
+class_name RouteDialog extends ModalGameDialog
 
-const SCENE_PATH = "res://scenes/ui/dialogs/road_route/road_route_dialog.tscn"
+const SCENE_PATH = "res://scenes/ui/dialogs/route/route_dialog.tscn"
 
 ## The bus (RoadVehicle3D) or tram (Train3D): both have route_plan and plan_execution.
 var vehicle: Node
 ## The draft being edited. Shared with both editors, which mutate it in place.
 var plan: RoutePlan
 
-@onready var _points_editor: RoadRoutePointsEditor = %"Route points"
-@onready var _actions_editor: RoadRouteActionsEditor = %"Load and unload"
+@onready var _points_editor: RoutePointsEditor = %"Route points"
+@onready var _actions_editor: RouteActionsEditor = %"Load and unload"
 
 
-static func create(source_vehicle: Node) -> RoadRouteDialog:
+static func create(source_vehicle: Node) -> RouteDialog:
 	var scene := load(SCENE_PATH) as PackedScene
-	var dialog := scene.instantiate() as RoadRouteDialog
+	var dialog := scene.instantiate() as RouteDialog
 	dialog.vehicle = source_vehicle
 	return dialog
 

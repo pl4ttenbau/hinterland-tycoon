@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://game/gamescripts/ui/dialogs/road_route/road_route_points_editor.gd" id="1"]
+[ext_resource type="Script" path="res://game/gamescripts/ui/dialogs/route/route_points_editor.gd" id="1"]
 
 [node name="RoutePoints" type="VBoxContainer"]
 theme_override_constants/separation = 8

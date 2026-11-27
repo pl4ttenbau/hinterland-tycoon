@@ -1,11 +1,11 @@
-## Route points tab of the road route dialog: the ordered list of places the
+## Route points tab of the route dialog (buses and trams): the ordered list of places the
 ## vehicle visits. Edits the dialog's draft plan in place and reports which
 ## point is selected, so the actions tab can show that point's load/unload steps.
 ##
 ## A point targets a stop, a depot or a road marker by number. Older plans can
 ## also hold road/node points (Kind.NODE); they still show and validate here,
 ## but new ones cannot be added.
-class_name RoadRoutePointsEditor extends VBoxContainer
+class_name RoutePointsEditor extends VBoxContainer
 
 ## index into the plan's points, or -1 when nothing is selected.
 signal point_selected(index: int)

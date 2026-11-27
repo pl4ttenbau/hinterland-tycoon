@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bkyd88xgrvvjs"]
 
-[ext_resource type="Script" uid="uid://1isfstscbgby" path="res://game/gamescripts/ui/dialogs/road_route/road_route_actions_editor.gd" id="1"]
+[ext_resource type="Script" uid="uid://1isfstscbgby" path="res://game/gamescripts/ui/dialogs/route/route_actions_editor.gd" id="1"]
 
 [node name="LoadAndUnload" type="VBoxContainer" unique_id=1889911508]
 theme_override_constants/separation = 8

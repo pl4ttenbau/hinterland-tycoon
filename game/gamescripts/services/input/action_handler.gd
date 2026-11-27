@@ -2,7 +2,7 @@
 @icon("res://assets/icons/icon_input_white.png")
 class_name ActionHandler extends Node
 
-const ROUTE_DIALOG = preload("res://game/gamescripts/ui/dialogs/road_route/road_route_dialog.gd")
+const ROUTE_DIALOG = preload("res://game/gamescripts/ui/dialogs/route/route_dialog.gd")
 const BUILD_PICKER = preload("res://scenes/ui/dialogs/build/build_picker_dialog.tscn")
 
 

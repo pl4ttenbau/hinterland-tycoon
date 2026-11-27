@@ -189,7 +189,7 @@ func test_dialog() -> bool:
 	var viewport := SubViewport.new()
 	viewport.size = Vector2i(1280, 720)
 	tree.root.add_child(viewport)
-	var dialog := RoadRouteDialog.create(vehicle)
+	var dialog := RouteDialog.create(vehicle)
 	viewport.add_child(dialog)
 	check(not (dialog.get_node("%RepeatRoute") as CheckBox).button_pressed, "Repeat checkbox starts unchecked for a new route")
 	(dialog.get_node("%RepeatRoute") as CheckBox).button_pressed = true
@@ -206,7 +206,7 @@ func test_dialog() -> bool:
 	check(UiState.current_diag == null, "Route dialog releases modal state")
 
 	# Cancelling an edited copy must retain the previously saved itinerary.
-	dialog = RoadRouteDialog.create(vehicle)
+	dialog = RouteDialog.create(vehicle)
 	viewport.add_child(dialog)
 	check((dialog.get_node("%RepeatRoute") as CheckBox).button_pressed, "Reopened route shows its saved repeat setting")
 	(dialog.get_node("%RepeatRoute") as CheckBox).button_pressed = false
@@ -226,7 +226,7 @@ func test_dialog() -> bool:
 	return true
 
 ## Wrapped text needs a layout pass at the panel's actual width after a tab switch.
-func _check_dialog_layout(dialog: RoadRouteDialog, tab_name: String) -> void:
+func _check_dialog_layout(dialog: RouteDialog, tab_name: String) -> void:
 	for frame: int in range(3):
 		await tree.process_frame
 	var panel: PanelContainer = dialog.get_node("Panel")
@@ -243,10 +243,10 @@ func _check_grain_action(viewport: SubViewport) -> void:
 		point.kind = RoutePoint.Kind.STOP
 		point.target_num = 201
 		truck.route_plan.points.append(point)
-		var dialog := RoadRouteDialog.create(truck)
+		var dialog := RouteDialog.create(truck)
 		viewport.add_child(dialog)
 		(dialog.get_node("%Tabs") as TabContainer).current_tab = 1
-		var editor: RoadRouteActionsEditor = dialog.get_node("%Load and unload")
+		var editor: RouteActionsEditor = dialog.get_node("%Load and unload")
 		var goods: ItemList = editor.get_node("%Goods")
 		var actions: ItemList = editor.get_node("%Actions")
 		var status: Label = dialog.get_node("%Status")
@@ -506,7 +506,7 @@ func _check_marker_routing(loader: RoadsLoader, road: RoadData) -> void:
 
 	# Route picker exposes named markers, stops and depots, never raw nodes.
 	var vehicle := RoadVehicle3D.of("oldtimer_car")
-	var script: GDScript = load("res://game/gamescripts/ui/dialogs/road_route/road_route_dialog.gd")
+	var script: GDScript = load("res://game/gamescripts/ui/dialogs/route/route_dialog.gd")
 	var dialog: GameDialog = script.create(vehicle)
 	tree.root.add_child(dialog)
 	var editor: Node = dialog.get_node("%Route points")

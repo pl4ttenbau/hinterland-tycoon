@@ -1,13 +1,13 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" uid="uid://debfh21jesa8u" path="res://scenes/ui/dialogs/default_dialog.tscn" id="4_frame"]
-[ext_resource type="Script" path="res://game/gamescripts/ui/dialogs/road_route/road_route_dialog.gd" id="1"]
-[ext_resource type="PackedScene" path="res://scenes/ui/dialogs/road_route/road_route_points_editor.tscn" id="2"]
-[ext_resource type="PackedScene" path="res://scenes/ui/dialogs/road_route/road_route_actions_editor.tscn" id="3"]
+[ext_resource type="Script" path="res://game/gamescripts/ui/dialogs/route/route_dialog.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/ui/dialogs/route/route_points_editor.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/ui/dialogs/route/route_actions_editor.tscn" id="3"]
 
-[node name="RoadRouteDialog" instance=ExtResource("4_frame")]
+[node name="RouteDialog" instance=ExtResource("4_frame")]
 script = ExtResource("1")
-dialog_key = "RoadRouteDialog"
+dialog_key = "RouteDialog"
 title_text = "Road vehicle route"
 success_btn_text = "Save plan"
 
