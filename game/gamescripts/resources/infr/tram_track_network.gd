@@ -14,8 +14,9 @@
 ##   - JOINT: exactly two roads meet end to end, so each running track continues into the next road's
 ##     track on the same side. Geometry picks the partner, so a road drawn the other way round still
 ##     keeps trams on the right.
-##   - FORK: more roads meet, or a road ends at another road's middle. Left open for now: a tram
-##     stops there. Tram forks (plan step 4d) connect these, see _connect_fork().
+##   - FORK: more roads meet, or a road ends at another road's middle. A T (three road ends, see
+##     TramMeeting.t_parts()) gets through pieces, turn connectors and switches, see _connect_fork().
+##     Other forks stay open: a tram stops there.
 ##
 ## Everything is plain rail data: 1000 mm RailTrackData joined by RailJunctionData. So the rail
 ## movement (Train3D, ActiveRailVehiclePath), switches and signal blocks can later drive trams
@@ -42,6 +43,12 @@ const LOOP_CENTRE: float = 1.7
 const POINT_SPACING: float = 2.0
 ## Segments of the U-turn semicircle.
 const ARC_STEPS: int = 12
+## At a T fork all three roads' running tracks stop this far before the meeting. The room between
+## takes the through pieces of the main road and the curves turning into and out of the stem, so
+## those curves don't get sharper than a U-turn.
+const FORK_CLEARANCE: float = 6.0
+## Spacing of the nodes of through pieces and turn connectors at a fork.
+const CONNECTOR_SPACING: float = 1.0
 ## Running tracks shorter than this are not built: a road too short for its two endcaps.
 const MIN_TRACK_LENGTH: float = 1.0
 ## All tram track is metre gauge (see TramTrackData).
@@ -89,21 +96,31 @@ func meeting_at(tram_track_num: int, at_last: bool) -> TramMeeting:
 func is_capped(tram_track_num: int, at_last: bool) -> bool:
 	var meeting: TramMeeting = self.meeting_at(tram_track_num, at_last)
 	return meeting != null and meeting.kind() == TramMeeting.Kind.LINE_END
+
+## How far before one end of a tram track its running tracks stop: the endcap length at a line end,
+## FORK_CLEARANCE at a T fork, nothing where they join another road's tracks directly.
+func end_trim(tram_track_num: int, at_last: bool) -> float:
+	var meeting: TramMeeting = self.meeting_at(tram_track_num, at_last)
+	if meeting == null:
+		return 0.0
+	if meeting.kind() == TramMeeting.Kind.LINE_END:
+		return ENDCAP_LENGTH
+	return FORK_CLEARANCE if not meeting.t_parts().is_empty() else 0.0
 #endregion
 
 #region Building
 ## Build the whole network. The order matters:
-## 1. meetings first: whether an end is a line end decides where its running tracks stop;
+## 1. meetings first: whether an end is a line end or a T decides where its running tracks stop;
 ## 2. running tracks, as nodes only;
 ## 3. joints move the meeting node pairs onto one point, so they come before any curve is built;
 ## 4. curves, then the junctions of the joints;
 ## 5. U-turns, which need the finished running track ends;
-## 6. forks (not yet, see _connect_fork()).
+## 6. T forks, which also need the finished running track ends.
 static func build(tram_tracks: Array[TramTrackData]) -> TramTrackNetwork:
 	var network := TramTrackNetwork.new()
 	network.meetings = TramTrackNetwork.find_meetings(tram_tracks)
 	for track: TramTrackData in tram_tracks:
-		network._add_running_tracks(track, network.is_capped(track.num, false), network.is_capped(track.num, true))
+		network._add_running_tracks(track, network.end_trim(track.num, false), network.end_trim(track.num, true))
 	var joint_pairs: Array[Array] = []
 	for meeting: TramMeeting in network.meetings:
 		if meeting.kind() == TramMeeting.Kind.JOINT:
@@ -149,13 +166,14 @@ static func find_meetings(tram_tracks: Array[TramTrackData]) -> Array[TramMeetin
 	return found
 
 ## The road's two running tracks, sampled every POINT_SPACING along the road curve and moved
-## TRACK_OFFSET to each side. At a line end they stop ENDCAP_LENGTH early; the U-turn covers the rest.
-func _add_running_tracks(tram: TramTrackData, cap_start: bool, cap_end: bool) -> void:
+## TRACK_OFFSET to each side. Each end is cut back by its trim (see end_trim()): at a line end the
+## U-turn covers the rest, at a T fork the fork's own tracks do.
+func _add_running_tracks(tram: TramTrackData, trim_start: float, trim_end: float) -> void:
 	var curve: Curve3D = tram.ensure_curve()
-	var from: float = ENDCAP_LENGTH if cap_start else 0.0
-	var to: float = curve.get_baked_length() - (ENDCAP_LENGTH if cap_end else 0.0)
+	var from: float = trim_start
+	var to: float = curve.get_baked_length() - trim_end
 	if to - from < MIN_TRACK_LENGTH:
-		push_warning("Tram track %d is too short for its U-turns; trams cannot run on it" % tram.num)
+		push_warning("Tram track %d is too short for its U-turns and forks; trams cannot run on it" % tram.num)
 		return
 	var height: float = tram.surface_height()
 	var right := self._new_track("Tram %d right" % tram.num)
@@ -255,16 +273,103 @@ func _add_uturn(tram: TramTrackData, at_last: bool) -> void:
 	self._join(enter, uturn.get_rail_node(0))
 	self._join(uturn.get_end_node(), leave)
 
-## Where three or more tram roads meet, or one ends at another's middle. Not connected yet: trams
-## stop at such an end. Plan step 4d connects them with switches, as rails do:
-## - each running track end that arrives here gets short connector tracks to the running tracks it
-##   may continue on (turning right, going straight, turning left), on the same side of the street;
-## - a road passing through (meeting.through) has to be split there first, so its running tracks
-##   end and start at the meeting like the others;
-## - the connectors and the running track ends meet in RailJunctionData with three or more arms, whose
-##   settings then work like rail switches (and signal blocks can protect them).
-func _connect_fork(_meeting: TramMeeting) -> void:
-	pass
+## Connect a T fork; other forks (four or more road ends, or a road ending at another road's
+## middle) are left open, trams stop there. Seen from above with trams keeping right:
+##
+##                      stem
+##                   |  ^   |
+##           turn in |  |   | turn out          Every running track stops FORK_CLEARANCE before
+##         .--------'   |    '--------.         the meeting. Two through pieces carry the main
+##   main a ===========================  main b road across, four connectors turn into and
+##         <=========================          out of the stem.
+##
+## Switches, as rail junctions with three arms (root = the running track, static; branches = the
+## two tracks that can follow it):
+## - where a main track arrives: straight on (the through piece, set by default) or turn into the stem;
+## - where a main track leaves: from the through piece or from the stem (a trailing switch, passable
+##   whatever its setting);
+## - where the stem's track into the road leaves: coming from main a or from main b (trailing);
+## - where the stem's track out of the road arrives: turn towards main a or towards main b.
+## Which running track arrives and which leaves follows from right-hand running alone, so roads
+## drawn either way round need no special case.
+func _connect_fork(meeting: TramMeeting) -> void:
+	var parts: Dictionary = meeting.t_parts()
+	if parts.is_empty():
+		return
+	var a: Dictionary = parts.main[0]
+	var b: Dictionary = parts.main[1]
+	var stem: Dictionary = parts.stem
+	for end: Dictionary in [a, b, stem]:
+		if self._end_nodes(end.tram.num, end.at_last).is_empty():
+			return # A road too short for track: the fork cannot be built, trams stop here.
+	var fork_name: String = "Tram fork %d/%d/%d" % [a.tram.num, b.tram.num, stem.tram.num]
+	var a_to_b := self._bridge(self._arriving(a), self._leaving(b), fork_name + " through")
+	var b_to_a := self._bridge(self._arriving(b), self._leaving(a), fork_name + " through back")
+	var a_in := self._bridge(self._arriving(a), self._leaving(stem), fork_name + " turn in from %d" % a.tram.num)
+	var b_in := self._bridge(self._arriving(b), self._leaving(stem), fork_name + " turn in from %d" % b.tram.num)
+	var out_a := self._bridge(self._arriving(stem), self._leaving(a), fork_name + " turn out to %d" % a.tram.num)
+	var out_b := self._bridge(self._arriving(stem), self._leaving(b), fork_name + " turn out to %d" % b.tram.num)
+	# Facing switches on the main road list the through piece first, so it is the default setting.
+	self._switch(self._arriving(a), [a_to_b.get_rail_node(0), a_in.get_rail_node(0)])
+	self._switch(self._arriving(b), [b_to_a.get_rail_node(0), b_in.get_rail_node(0)])
+	self._switch(self._leaving(b), [a_to_b.get_end_node(), out_b.get_end_node()])
+	self._switch(self._leaving(a), [b_to_a.get_end_node(), out_a.get_end_node()])
+	self._switch(self._leaving(stem), [a_in.get_end_node(), b_in.get_end_node()])
+	self._switch(self._arriving(stem), [out_a.get_rail_node(0), out_b.get_rail_node(0)])
+
+## The running track end where trams arrive at a meeting: at a road's last node that is the
+## right-hand track (driven in node order), at its first node the left-hand one.
+func _arriving(end: Dictionary) -> RailNodeData:
+	var nodes: Array[RailNodeData] = self._end_nodes(end.tram.num, end.at_last)
+	return nodes[0] if end.at_last else nodes[1]
+
+## The running track end where trams leave a meeting, the other side of _arriving().
+func _leaving(end: Dictionary) -> RailNodeData:
+	var nodes: Array[RailNodeData] = self._end_nodes(end.tram.num, end.at_last)
+	return nodes[1] if end.at_last else nodes[0]
+
+## A new track from one running track end to another, driven in node order: a cubic Bézier that
+## leaves `from` in the direction its track ran and enters `to` in the direction its track runs on,
+## so a tram crosses no kink at either end. Handles of 0.4 × the chord make a quarter turn close to a
+## circular arc and keep a straight piece straight.
+func _bridge(from: RailNodeData, to: RailNodeData, track_name: String) -> RailTrackData:
+	var handle: float = from.position.distance_to(to.position) * 0.4
+	var p0: Vector3 = from.position
+	var p1: Vector3 = p0 + TramTrackNetwork.outward(from) * handle
+	var p3: Vector3 = to.position
+	var p2: Vector3 = p3 + TramTrackNetwork.outward(to) * handle
+	var bridge := self._new_track(track_name)
+	var steps: int = maxi(2, ceili(p0.distance_to(p3) / CONNECTOR_SPACING))
+	for step: int in steps + 1:
+		var t: float = float(step) / steps
+		var pos: Vector3 = p0.bezier_interpolate(p1, p2, p3, t)
+		bridge.add_node(RailNodeData.of(step, pos, bridge))
+	# Exact end points, so the switch arms share them with the running tracks.
+	bridge.get_rail_node(0).position = p0
+	bridge.get_end_node().position = p3
+	bridge.build_curve()
+	return bridge
+
+## Unit direction pointing out of a track at one of its end nodes, away from the track.
+static func outward(node: RailNodeData) -> Vector3:
+	var track: RailTrackData = node.parent_line
+	var inner: RailNodeData = track.get_rail_node(1) if node.is_first() else track.get_rail_node(track.nodes.size() - 2)
+	var out: Vector3 = node.position - inner.position
+	return out.normalized() if not out.is_zero_approx() else Vector3.FORWARD
+
+## A switch, as rail switches are: a junction whose root arm is fixed and whose branch arms can be
+## set. A tram arriving on the root goes on along the set branch; arriving on a branch it always
+## continues on the root. The first branch is the initial setting.
+func _switch(root: RailNodeData, branches: Array[RailNodeData]) -> void:
+	var junction := RailJunctionData.new(root.position)
+	for node: RailNodeData in [root] + branches:
+		var arm := RailJunctionArm.new()
+		arm.static_track = node == root
+		arm.railNode = node
+		node.fork = arm
+		junction.connect_rail_node_fork(arm)
+	junction.refresh_setting()
+	self.junctions.append(junction)
 
 ## A plain joint of two track ends, the same way rail tracks meet: a two-arm junction that always
 ## connects them (RailJunctionSetting makes a two-track junction a fixed connection).

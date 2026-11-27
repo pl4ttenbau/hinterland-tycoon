@@ -193,7 +193,7 @@ func _get_fork_boundaries(fork: RailJunctionData) -> Array[int]:
 	return boundaries
 
 static func _is_at_fork(node: RailNodeData, fork: RailJunctionData) -> bool:
-	return node != null and node.fork != null and node.fork.junction == fork
+	return node != null and node.junction() == fork
 
 ## Include the route's starting fork as well as every segment-end crossing.
 func _is_fork_occupied(fork: RailJunctionData, boundaries: Array[int]) -> bool:

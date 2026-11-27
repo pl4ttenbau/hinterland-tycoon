@@ -93,6 +93,14 @@ func get_rail_node(_i: int) -> RailNodeData:
 func get_end_node() -> RailNodeData:
 	return self.last_node()
 
+## The junction at the track's first node, or null if that end is open.
+func start_junction() -> RailJunctionData:
+	return self.get_rail_node(0).junction()
+
+## The junction at the track's last node, or null if that end is open.
+func end_junction() -> RailJunctionData:
+	return self.get_end_node().junction()
+
 func get_node_forks() -> Array[RailJunctionArm]:
 	var node_forks: Array[RailJunctionArm] = []
 	if self.nodes[0].fork:

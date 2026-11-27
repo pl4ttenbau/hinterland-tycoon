@@ -195,8 +195,9 @@ func _on_fragment_shown(fragment: AbstractInfrLine, has_view: bool) -> void:
 func _junctions_of(nodes: Array) -> Array[RailJunctionData]:
 	var junctions: Array[RailJunctionData] = []
 	for node: RailNodeData in nodes:
-		if node.fork != null and node.fork.junction != null and node.fork.junction not in junctions:
-			junctions.append(node.fork.junction)
+		var junction: RailJunctionData = node.junction()
+		if junction != null and junction not in junctions:
+			junctions.append(junction)
 	return junctions
 
 
