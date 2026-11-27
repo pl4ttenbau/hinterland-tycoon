@@ -48,7 +48,7 @@ func spawn_locomotive(veh_data: VehicleData, start_pos: VehicleStartPos):
 	# load vehicle 
 	self.add_vehicle(RailVehicle3D.of_vehicle_obj(veh_data, self), true)
 	# set starting node
-	self.movement.last_node = start_pos.track_obj.get_rail_node(start_pos.node_index)
+	self.movement.last_node = start_pos.start_node()
 
 func spawn_wagon(veh_data: VehicleData):
 	self.train_obj.append_vehicle(veh_data)
@@ -64,6 +64,7 @@ func add_vehicle(veh3d: RailVehicle3D, is_locomotive: bool = false):
 	veh3d.offset_to_first = vehicles[num_in_train - 1].offset_to_first \
 		+ veh3d.calc_offset_to_previous(num_in_train) if num_in_train > 0 else 0.0
 	$TrainVehicles.add_child(veh3d)
+	self.refresh_capacity()
 	self.on_vehicle_added.emit(veh3d)
 
 ## Retain the actual vehicles, including their models, cameras and collision bodies.
@@ -93,7 +94,43 @@ func replace_consist(ordered: Array[RailVehicle3D]) -> void:
 		data.append(vehicle.vehicle_obj)
 	var engine: VehicleData = locomotive.vehicle_obj if locomotive != null else null
 	train_obj.replace_consist(data, engine)
+	self.refresh_capacity()
 
+#endregion
+
+#region Capacity
+## A train has one inventory for the whole consist. It holds what its vehicles can carry together:
+## the sum of their catalog capacities, and only their goods categories (like a road vehicle's
+## inventory). Recomputed whenever the consist changes. A lone locomotive carries nothing.
+## Stock already on board is never removed here; coupling and splitting check the new capacity first
+## (TrainCoupling), and a category that no vehicle carries any more only stops further loading.
+func refresh_capacity() -> void:
+	var container: InventoryContainer = InventoryContainer.find_on(self)
+	if container == null:
+		return
+	container.capacity_override = Train3D.capacity_of(self.vehicles)
+	var categories: Array[BaseGoodsType.ResourceCategory] = []
+	for vehicle: RailVehicle3D in self.vehicles:
+		var capacity: GoodsCapacity = Train3D._capacity_of_vehicle(vehicle)
+		if capacity != null and capacity.goods_cat not in categories:
+			categories.append(capacity.goods_cat)
+	container.accepted_categories = categories
+	# Applies the new limit to the inventory resource.
+	container.get_inventory()
+
+## What these vehicles can carry together, from their catalog capacities.
+static func capacity_of(consist: Array[RailVehicle3D]) -> float:
+	var total: float = 0.0
+	for vehicle: RailVehicle3D in consist:
+		var capacity: GoodsCapacity = Train3D._capacity_of_vehicle(vehicle)
+		if capacity != null:
+			total += capacity.amount
+	return total
+
+static func _capacity_of_vehicle(vehicle: RailVehicle3D) -> GoodsCapacity:
+	if not is_instance_valid(vehicle) or vehicle.vehicle_obj == null or vehicle.vehicle_obj.veh_type == null:
+		return null
+	return vehicle.vehicle_obj.veh_type.capacity
 #endregion
 
 #region Size Getters

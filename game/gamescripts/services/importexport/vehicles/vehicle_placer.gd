@@ -129,7 +129,7 @@ func spawn_tram_at_depot(type_key: String, depot: TramDepotData) -> Train3D:
 	last_tram_spawn_error = ""
 	var network: TramTrackNetwork = Managers.tram_tracks.network if is_instance_valid(Managers.tram_tracks) else null
 	var start_pos: VehicleStartPos = depot.start_position(network) if depot != null else null
-	if start_pos == null:
+	if start_pos == null or start_pos.start_node() == null:
 		return _reject_tram_spawn("This depot has no tram track to leave on.")
 	var type := GameTypes.get_veh_type(type_key) as TramVehicleTypeData
 	if type == null or not ResourceLoader.exists(type.model_scene_path, "PackedScene"):
@@ -142,7 +142,7 @@ func spawn_tram_at_depot(type_key: String, depot: TramDepotData) -> Train3D:
 		var problem: String = company.spending_error(price)
 		if not problem.is_empty():
 			return _reject_tram_spawn(problem)
-	var depot_point: Vector3 = start_pos.track_obj.get_rail_node(start_pos.node_index).position
+	var depot_point: Vector3 = start_pos.start_node().position
 	if _is_tram_spawn_occupied(depot_point, type.length_metres):
 		return _reject_tram_spawn("Move the tram at the depot before buying another.")
 	if company != null and not company.spend(price):

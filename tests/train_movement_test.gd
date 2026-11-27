@@ -236,6 +236,12 @@ func _test_coupling(placer: VehiclePlacer, train: Train3D, track: RailTrackData)
 	check(TrainCoupling.split(train, other_engine, engine).is_empty()
 		and other_engine.train3d.locomotive == other_engine and train.vehicles == [engine, wagon],
 		"A front split retains the original cab and creates a second powered consist")
+	check(train.get_inventory().amount_max == Train3D.capacity_of(train.vehicles) and Train3D.capacity_of([engine]) == 0.0
+		and TrainCoupling.split_error(train, engine, wagon).contains("Unload"),
+		"The train's inventory follows its vehicles; the engine alone could not keep the coal, so the split is refused")
+	var parts: TrainCoupling.SplitParts = TrainCoupling.SplitParts.at(train, wagon)
+	check(parts.keep.size() == 1 and parts.keep[0] == engine and parts.detach.size() == 1 and parts.detach[0] == wagon,
+		"Uncoupling behind the engine keeps the engine (the cab) and detaches the coach")
 	var rear_distance: float = movement.get_vehicle_distance(wagon)
 	var rear_train: Train3D = placer.spawn_train("mpsb_12", start_pos)
 	rear_train.movement.m_passed_since_start = rear_distance - (wagon.vehicle_obj.veh_type.length_metres \

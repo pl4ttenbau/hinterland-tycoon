@@ -10,46 +10,44 @@ class_name DepotLoader extends Node
 @export var tram_containers: Array[TramDepot3D] = []
 
 #region Loading
-func load_rail_depots():
-	Loggie.info("Loading rail depots..")
-	var full_json_path := MapPaths.json(GlobalState.selected_map_name, "vehicles_depots")
-	var json_str: String = FileAccess.get_file_as_string(full_json_path)
-	var depot_json_dict: Dictionary = JSON.parse_string(json_str)
-	if !depot_json_dict.has("railDepots"):
-		Loggie.warn("Loading map has no defined rail depots")
-		return
-	for depot_dict in depot_json_dict.railDepots:
-		self.rail_depots.append(
-			RailDepotData.of_json(depot_dict)
-		)
+## All depots of a map are in one file, world/<map>/jsondata/vehicles_depots.json, with one list per
+## network: "railDepots", "roadDepots", "tramDepots". Each network's depots load after its tracks
+## (see the callbacks below and WorldServicesCoordinator.load_map_data).
+const DEPOTS_FILE_STEM := "vehicles_depots"
+
+func load_rail_depots(map_key: String = GlobalState.selected_map_name) -> void:
+	for depot_dict: Dictionary in DepotLoader.read_section(map_key, "railDepots"):
+		self.rail_depots.append(RailDepotData.of_json(depot_dict))
 	GlobalState.rail_depots = self.rail_depots
 
-func load_road_depots():
-	Loggie.info("Loading road depots..")
-	var full_json_path := MapPaths.json(GlobalState.selected_map_name, "vehicles_depots")
-	var json_str: String = FileAccess.get_file_as_string(full_json_path)
-	var depot_json_dict: Dictionary = JSON.parse_string(json_str)
-	if !depot_json_dict.has("roadDepots"):
-		Loggie.warn("Loading map has no defined road depots")
-		return
-	for depot_dict in depot_json_dict.roadDepots:
-		self.road_depots.append(
-			RoadDepotData.of_json(depot_dict)
-		)
+func load_road_depots(map_key: String = GlobalState.selected_map_name) -> void:
+	for depot_dict: Dictionary in DepotLoader.read_section(map_key, "roadDepots"):
+		self.road_depots.append(RoadDepotData.of_json(depot_dict))
 	GlobalState.road_depots = self.road_depots
 
 ## Tram depots stand at tram track ends, so they load after the tram tracks (see load_map_data).
-## A map without a depot file, or without "tramDepots", simply has none.
 func load_tram_depots(map_key: String = GlobalState.selected_map_name) -> void:
-	var full_json_path := MapPaths.json(map_key, "vehicles_depots")
-	var depot_json: Variant = JSON.parse_string(FileAccess.get_file_as_string(full_json_path)) \
-		if FileAccess.file_exists(full_json_path) else null
-	if not depot_json is Dictionary or not depot_json.has("tramDepots"):
-		return
-	Loggie.info("Loading tram depots..")
-	for depot_dict: Dictionary in depot_json.tramDepots:
+	for depot_dict: Dictionary in DepotLoader.read_section(map_key, "tramDepots"):
 		self.tram_depots.append(TramDepotData.of_json(depot_dict))
 	GlobalState.tram_depots = self.tram_depots
+
+## The depot records of one network, e.g. "roadDepots". A map without a depots file, or without that
+## list, simply has no such depots: an empty list, with a note in the log. Entries that aren't objects
+## are skipped with an error, so one broken entry doesn't take the other depots with it.
+static func read_section(map_key: String, section: String) -> Array[Dictionary]:
+	var records: Array[Dictionary] = []
+	var path: String = MapPaths.json(map_key, DEPOTS_FILE_STEM)
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
+	if not parsed is Dictionary or not parsed.get(section) is Array:
+		Loggie.info("Map %s has no %s" % [map_key, section])
+		return records
+	for entry: Variant in parsed[section]:
+		if entry is Dictionary:
+			records.append(entry)
+		else:
+			push_error("%s in %s: every depot must be an object, skipped %s" % [section, path, str(entry)])
+	Loggie.info("Loading %d %s.." % [records.size(), section])
+	return records
 #endregion
 
 #region Spawning: Rail Depots

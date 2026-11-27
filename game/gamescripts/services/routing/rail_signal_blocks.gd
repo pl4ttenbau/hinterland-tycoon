@@ -102,7 +102,8 @@ static func is_block_clear(rail_signal: RailSignalData, direction: Enums.PathDir
 		var next_dir: Enums.PathDirection = VehiclePathSegmentBuilder.get_next_dir_at_fork(next_num, end_node)
 		if next_num < 0 or next_dir == Enums.PathDirection.STOP:
 			return true
-		var next_track: RailTrackData = RailTrackData.get_by_num(next_num)
+		# Junctions join tracks of one network, so the walk stays in the network it started in.
+		var next_track: RailTrackData = RailTrackData.find_in(track.infr_domain, next_num)
 		if next_track == null or not InfrType.rail_gauges_compatible(track.infr_type_key, next_track.infr_type_key):
 			return true
 		track = next_track

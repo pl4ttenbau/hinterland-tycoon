@@ -43,16 +43,7 @@ static func of(_domain: StringName, _track_num: int, _dir: Enums.PathDirection) 
 
 ## The track this segment runs on: a railway track, or a tram running track (also RailTrackData).
 func as_rail_track() -> RailTrackData:
-	return VehiclePathSegment.find_track(self.infr_domain, self.track_num)
-
-## Look a running track up in its own network. Null when that network isn't loaded.
-static func find_track(domain: StringName, num: int) -> RailTrackData:
-	match domain:
-		EnumInfrDomain.TRAM:
-			var trams: TramTracksLoader = Managers.tram_tracks
-			return trams.network.find(num) if is_instance_valid(trams) and trams.network != null else null
-		_:
-			return RailTrackData.get_by_num(num)
+	return RailTrackData.find_in(self.infr_domain, self.track_num)
 
 ## Whether both segments run on the same track. Compare this way, never by track_num alone: a tram
 ## running track and a railway track can have the same number.

@@ -20,7 +20,7 @@ func run(scene_tree: SceneTree) -> int:
 	if GameTypes.ensure_initialized() != OK:
 		push_error("Game catalogs failed to load")
 		return 1
-	for test: Callable in [test_catalog, test_mapper, test_scene, test_drive, test_depot, test_stop]:
+	for test: Callable in [test_catalog, test_mapper, test_scene, test_track_addresses, test_drive, test_depot, test_stop]:
 		check(test.call() == true, "%s completed without runtime errors" % test.get_method())
 	print("Tram vehicle tests: %d failures" % failures)
 	return 1 if failures > 0 else 0
@@ -71,6 +71,42 @@ func test_scene() -> bool:
 	var collider := vehicle.get_node_or_null("VehicleCollider") as VehicleCollider
 	check(collider != null and collider.vehicle3d == vehicle, "The tram is clickable through its VehicleCollider")
 	vehicle.free()
+	return true
+
+## Track numbers repeat across networks: railway track 0 and tram running track 0 are different
+## tracks. RailTrackData.find_in() and VehicleStartPos must always find the one in the named network.
+func test_track_addresses() -> bool:
+	var previous_rails: RailsLoader = Managers.rails
+	var previous_trams: TramTracksLoader = Managers.tram_tracks
+	var rails := RailsLoader.new()
+	Managers.rails = rails
+	var rail := RailTrackData.new()
+	rail.num = 0
+	rail.add_node(RailNodeData.of(0, Vector3(0, 0, 500), rail))
+	rail.add_node(RailNodeData.of(1, Vector3(0, 0, 600), rail))
+	rails.track_storage.add(rail)
+	var loader: TramTracksLoader = lone_line(93, 4)
+	var tram_zero: RailTrackData = loader.network.find(0)
+	check(tram_zero != null and tram_zero != rail and tram_zero.infr_domain == EnumInfrDomain.TRAM,
+		"The tram network has its own track 0")
+	check(RailTrackData.find_in(EnumInfrDomain.RAIL, 0) == rail and RailTrackData.find_in(EnumInfrDomain.TRAM, 0) == tram_zero,
+		"find_in() looks a number up in the named network only")
+	check(RailTrackData.find_in(EnumInfrDomain.TRAM, 999) == null, "A number the network doesn't have finds nothing")
+	var on_tram: VehicleStartPos = VehicleStartPos.of_track(tram_zero, 1, Enums.PathDirection.TRACK_NODES_INCREASE)
+	var on_rail: VehicleStartPos = VehicleStartPos.of(0, 1, Enums.PathDirection.TRACK_NODES_INCREASE)
+	check(on_tram.infr_domain == EnumInfrDomain.TRAM and on_tram.track() == tram_zero and on_tram.start_node() == tram_zero.get_rail_node(1),
+		"A tram start position keeps its address and finds the tram track")
+	check(on_rail.infr_domain == EnumInfrDomain.RAIL and on_rail.track() == rail and on_rail.start_node() == rail.get_rail_node(1),
+		"A rail start position with the same number finds the railway track")
+	var segment := VehiclePathSegment.of_track(tram_zero, Enums.PathDirection.TRACK_NODES_INCREASE)
+	check(segment.as_rail_track() == tram_zero and not segment.same_track(VehiclePathSegment.of_rail(0, Enums.PathDirection.TRACK_NODES_INCREASE)),
+		"Path segments on tram track 0 and rail track 0 are on different tracks")
+	on_tram.node_index = 9999
+	check(on_tram.start_node() == null, "A start node beyond the track's end is null, not an error")
+	Managers.tram_tracks = previous_trams
+	loader.free()
+	Managers.rails = previous_rails
+	rails.free()
 	return true
 
 ## Roads are held weakly by their tram tracks; the test keeps them alive like the road store does.
@@ -148,7 +184,7 @@ func test_depot() -> bool:
 	var at_end: TramDepotData = TramDepotData.of_json({"num": 5, "tramTrackNum": 2, "trackPos": "END"})
 	var end_start: VehicleStartPos = at_end.start_position(loader.network)
 	var left: RailTrackData = loader.network.left_track(2)
-	check(end_start.track_obj == left and end_start.node_index == left.node_count() - 1 and end_start.dir == Enums.PathDirection.TRACK_NODES_DECREASE,
+	check(end_start.track() == left and end_start.node_index == left.node_count() - 1 and end_start.dir == Enums.PathDirection.TRACK_NODES_DECREASE,
 		"At the road's last node, trams leave on the left-hand track, against its node order")
 
 	# The view stands beyond the line end, its entrance on the end.
@@ -222,6 +258,9 @@ func test_stop() -> bool:
 	var at_tram: InventoryEndpoint = InventoryEndpoint.from_node(tram, "Tram", tram.get_cam())
 	var at_stop: InventoryEndpoint = InventoryEndpoint.from_node(view, "Market")
 	check(InventoryTransferService.validate_access(at_tram, at_stop).is_empty(), "A tram standing at a road stop can reach it")
+	# A train's inventory follows its vehicles' catalog capacity (Train3D.refresh_capacity).
+	check(at_tram.inventory().amount_max == 40 and at_tram.component().accepts(&"passenger") and not at_tram.component().accepts(&"coal"),
+		"The tram carries its catalog's 40 passengers, and only passengers")
 	at_stop.inventory().change_stack(&"passenger", 7, 3)
 	check(InventoryTransferService.transfer(at_stop, at_tram, InventoryStack.new(&"passenger", 3, 7), 3).is_empty()
 		and at_tram.inventory().stack_amount(&"passenger", 7) == 3, "Passengers board the tram at the road stop")
