@@ -58,15 +58,9 @@ func _init():
 ## Which kind of line line_num refers to: EnumInfrDomain.RAIL or ROAD.
 @abstract func domain() -> StringName
 
-## Include the city when a station name such as HBF is ambiguous on its own.
+## The name the GUI shows, with the town: "Wernigerode-HBF" (see StationNames).
 func get_display_name() -> String:
-	var station_title: String = station_name.strip_edges()
-	var city: String = town_name.strip_edges()
-	if station_title.is_empty():
-		station_title = "Station"
-	if city.is_empty() or city.nocasecmp_to(station_title) == 0:
-		return station_title
-	return "%s · %s" % [city, station_title]
+	return StationNames.full(town_name, station_name)
 
 func get_interchange_inventory() -> GoodsInventory:
 	return interchange.inventory if interchange != null else null

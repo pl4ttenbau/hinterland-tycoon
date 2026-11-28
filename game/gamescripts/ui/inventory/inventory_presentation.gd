@@ -28,15 +28,9 @@ static func destination(interchange_id: int) -> String:
 			return interchange_label(interchange)
 	return "Interchange #%d" % interchange_id
 
-## "Station · Town": the station first, because that is what tells passengers' destinations apart
-## (many stations share a town); the town follows for context and is left out when the station is
-## named after it anyway.
+## The interchange's name as the GUI shows it, "Town-Station" (see StationNames).
 static func interchange_label(interchange: InterchangeData) -> String:
-	var title: String = interchange.interchange_name
-	var town: String = interchange.town_name
-	if not town.is_empty() and town.nocasecmp_to(title) != 0:
-		return "%s · %s" % [title, town]
-	return title
+	return interchange.display_name()
 
 static func icon(key: StringName) -> Texture2D:
 	if not _icons.has(key):

@@ -10,13 +10,11 @@ func _ready() -> void:
 	if stop == null:
 		close_all()
 		return
-	# 2. Identity: station name with its town above it.
-	title_text = stop.station_name if not stop.station_name.is_empty() else "Station"
-	var city: String = stop.town_name.strip_edges()
-	%TownName.text = city
-	%TownName.visible = not city.is_empty()
-	if city.is_empty():
-		%StationNameInset.add_theme_constant_override("margin_left", 0)
+	# 2. Identity: the full name, town included ("Wernigerode-HBF", see StationNames), so the town
+	#    heading above it would only repeat the town.
+	title_text = stop.get_display_name()
+	%TownName.visible = false
+	%StationNameInset.add_theme_constant_override("margin_left", 0)
 	# 3. Content: each tab fills itself from the stop.
 	(%Stops as StationStopsList).show_stops(stop)
 	(%Coverage as StationCoverageList).show_coverage(stop)

@@ -6,6 +6,10 @@ const DEFAULT_INVENTORY_CAPACITY: float = 60.0
 @export var interchange_name: String
 @export var town_num: int = -1
 @export var town_name: String
+
+## The name the GUI shows, with the town: "Wernigerode-HBF" (see StationNames).
+func display_name() -> String:
+	return StationNames.full(town_name, interchange_name)
 @export var connected_town: TownData
 @export var stops: Array[AbstractStation] = []
 @export var connections: StationConnections = StationConnections.new(self)
