@@ -31,6 +31,8 @@ visibility_range_end_margin = 15.0
 mesh = ExtResource("4_4fs07")
 
 [node name="RailForkCollider" type="StaticBody3D" parent="." unique_id=17325479]
+collision_layer = 524288
+collision_mask = 0
 script = ExtResource("5_e868m")
 metadata/_custom_type_script = "uid://b0auajfl0t6ji"
 
