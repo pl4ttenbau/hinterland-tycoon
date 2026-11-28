@@ -4,6 +4,8 @@ var tree: SceneTree
 var host: Node3D
 var stops: Dictionary = {}
 var road: RoadData
+## Industries made by tests; they register in GlobalState, so the suite removes them again.
+var industries: Array[IndustryData] = []
 var passed: int = 0
 var failures: int = 0
 
@@ -22,6 +24,7 @@ func run(scene_tree: SceneTree) -> int:
 	var old_vehicles: VehiclePlacer = Managers.vehicles
 	var old_catalog: InterchangesLoader = Managers.interchanges
 	var old_transit: PassengerTransitManager = Managers.passenger_transit
+	var old_industries: IndustrySpawner = Managers.industries
 	_setup()
 	# Tests may switch the global driving mode; each one starts from the game default.
 	var default_follow: bool = RoadVehicle3D.follow_road_path
@@ -36,11 +39,14 @@ func run(scene_tree: SceneTree) -> int:
 	Managers.vehicles = old_vehicles
 	Managers.interchanges = old_catalog
 	Managers.passenger_transit = old_transit
+	Managers.industries = old_industries
+	for industry: IndustryData in industries:
+		GlobalState.industries.erase(industry)
 	print("%s: %d passed, %d failures" % [suite_name(), passed, failures])
 	return 0 if failures == 0 else 1
 
 func test_names() -> Array[StringName]:
-	return [&"test_cargo", &"test_passengers", &"test_invalid_actions", &"test_ordered_execution", &"test_coincident_repeat", &"test_physical_passenger_route", &"test_auto_passengers", &"test_physical_auto_passengers"]
+	return [&"test_cargo", &"test_passengers", &"test_invalid_actions", &"test_ordered_execution", &"test_coincident_repeat", &"test_physical_passenger_route", &"test_auto_passengers", &"test_physical_auto_passengers", &"test_physical_auto_freight"]
 
 func suite_name() -> String:
 	return "Road route transfer tests"
@@ -53,7 +59,9 @@ func _setup() -> void:
 	Managers.vehicles = VehiclePlacer.new()
 	Managers.interchanges = InterchangesLoader.new()
 	Managers.passenger_transit = PassengerTransitManager.new()
-	for service: Node in [Managers.road_stops, Managers.roads, Managers.vehicles, Managers.interchanges, Managers.passenger_transit]:
+	# IndustryData registers itself here (test_physical_auto_freight).
+	Managers.industries = IndustrySpawner.new()
+	for service: Node in [Managers.road_stops, Managers.roads, Managers.vehicles, Managers.interchanges, Managers.passenger_transit, Managers.industries]:
 		host.add_child(service)
 	road = RoadMapper.road_from_data_json({"num": 100, "type": "rural_road", "autosmooth": false, "points": [
 		{"pos": [0, 0, 0]}, {"pos": [0, 0, -30]}, {"pos": [0, 0, -60]}, {"pos": [0, 0, -100]}]})
@@ -387,6 +395,44 @@ func test_physical_auto_passengers() -> bool:
 	body.route_plan.points = [_auto_point(51), _auto_point(no_interchange.num)]
 	check(not body.plan_execution.start(body) and body.plan_execution.status.contains("interchange"),
 		"Automatic passenger service is refused at a stop without an interchange")
+	body.free()
+	return true
+
+# AUTO stops through the executor: a truck drives from a timber yard to a stop serving a sawmill. It
+# loads lumber because the sawmill takes it, unloads it there, and leaves the boards it doesn't take.
+# Neither stop belongs to an interchange, which AUTO doesn't need.
+func test_physical_auto_freight() -> bool:
+	var yard: RoadStationData = _stop(60, 1)
+	var mill: RoadStationData = _stop(61, 2)
+	var recipe := IndustryType.new("test_sawmill", "Test sawmill", null, 0, ["1xlumber"], ["1xboards"])
+	var sawmill := IndustryData.new("test_sawmill", mill.position, recipe)
+	industries.append(sawmill)
+	mill.connections.connect_industry(sawmill)
+	var stock: GoodsInventory = yard.get_inventory_view().get_inventory()
+	stock.change_stack(&"lumber", -1, 5)
+	stock.change_stack(&"boards", -1, 4)
+	var depot := RoadDepotData.new()
+	depot.road_num = road.num
+	depot.road_pos = "START"
+	var body: RoadVehicle3D = Managers.vehicles.spawn_road_vehicle_at_depot("ifa_w50_covered", depot)
+	check(body != null, "Truck spawns for the automatic freight route")
+	if body == null:
+		return false
+	var at_yard: RoutePoint = _point(60)
+	var at_mill: RoutePoint = _point(61)
+	at_yard.service = EnumStopService.AUTO
+	at_mill.service = EnumStopService.AUTO
+	body.route_plan.points = [at_yard, at_mill]
+	check(body.plan_execution.start(body), "A plan of AUTO stops starts: %s" % body.plan_execution.status)
+	for frame: int in range(2700):
+		await tree.physics_frame
+		if not body.plan_execution.running:
+			break
+	check(body.plan_execution.status == "Plan complete", "The truck reaches both stops: %s" % body.plan_execution.status)
+	check(mill.get_inventory_view().get_inventory().get_amount("lumber") == 5, "All lumber arrived at the sawmill stop")
+	check(stock.get_amount("lumber") == 0 and body.get_inventory().get_amount("lumber") == 0, "No lumber left at the yard or on the truck")
+	check(stock.get_amount("boards") == 4, "Boards nobody on the route takes stay at the yard")
+	check(body.plan_execution.last_skipped.is_empty(), "Nothing was skipped: %s" % body.plan_execution.last_skipped)
 	body.free()
 	return true
 

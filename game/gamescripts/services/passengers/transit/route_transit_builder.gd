@@ -2,8 +2,9 @@
 ## plans (mode ROAD) and tram plans (mode TRAM): both visit road stops, so only the mode differs, which
 ## TransitCostModel prices. Was RoadTransitRouteBuilder until tram routes step 5 (2026-11-27).
 ##
-## Visits are the plan's STOP points that serve passengers automatically (RoutePoint
-## .serve_passengers) and belong to an interchange; passengers know interchanges, not physical stops.
+## Visits are the plan's STOP points that serve passengers automatically (StopServiceRules
+## .serves_passengers(): the checkbox on CUSTOM points, every interchange stop on AUTO points of a
+## passenger vehicle) and belong to an interchange; passengers know interchanges, not physical stops.
 ## Every other point (depots, markers, stops with manual actions only) still adds the distance driven
 ## through it.
 ##
@@ -17,7 +18,8 @@ class_name RouteTransitBuilder extends RefCounted
 ## `stops` maps stop numbers to stops (InterchangesLoader.stops_by_num). `position_of` resolves
 ## a non-stop point to a world position (Vector3.INF when it cannot), so this class needs no road data.
 ## `mode` is the vehicles' infrastructure domain (EnumInfrDomain.ROAD for buses, TRAM for trams).
-static func build(plan: RoutePlan, stops: Dictionary, position_of: Callable, mode: StringName = EnumInfrDomain.ROAD) -> TransitRoute:
+## `capacity` is what the vehicle carries: AUTO points serve passengers only for passenger vehicles.
+static func build(plan: RoutePlan, stops: Dictionary, position_of: Callable, mode: StringName = EnumInfrDomain.ROAD, capacity: GoodsCapacity = null) -> TransitRoute:
 	if plan == null:
 		return null
 	var route := TransitRoute.of(mode, plan.repeat_route)
@@ -34,7 +36,7 @@ static func build(plan: RoutePlan, stops: Dictionary, position_of: Callable, mod
 		else:
 			first = position
 		previous = position
-		var interchange: int = RouteTransitBuilder.passenger_interchange(point, stops)
+		var interchange: int = RouteTransitBuilder.passenger_interchange(point, stops, capacity)
 		if interchange >= 0:
 			route.add_visit(interchange, metres, index)
 			metres = 0.0
@@ -45,8 +47,8 @@ static func build(plan: RoutePlan, stops: Dictionary, position_of: Callable, mod
 	return route if route.is_usable() else null
 
 ## The interchange a point serves passengers at, or -1 when it is no passenger visit.
-static func passenger_interchange(point: RoutePoint, stops: Dictionary) -> int:
-	if point == null or not point.serve_passengers:
+static func passenger_interchange(point: RoutePoint, stops: Dictionary, capacity: GoodsCapacity = null) -> int:
+	if not StopServiceRules.serves_passengers(point, stops, capacity):
 		return -1
 	return RouteTransitBuilder.stop_interchange(point, stops)
 

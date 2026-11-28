@@ -125,14 +125,9 @@ func _selected_point() -> int:
 	return selected[0] if not selected.is_empty() else -1
 
 
-## Readable name of a point. Markers show their player-given name; other kinds
-## fall back to the point's own description ("Stop 12", "Depot 3", …).
+## Readable name of a point, name first (RoutePoint.label()).
 func point_label(point: RoutePoint) -> String:
-	if point.kind == RoutePoint.Kind.MARKER and _markers != null:
-		var marker: RoadMarkerData = _markers.get_by_num(point.target_num)
-		if marker != null:
-			return "%s · marker %d" % [marker.marker_name, marker.num]
-	return point.describe()
+	return point.label(_stops, _depots, _markers)
 
 
 ## Rebuilds the numbered list from the draft and selects `selected` if it

@@ -1,6 +1,10 @@
 ## Drives a vehicle along its RoutePlan: visit the points in order and, after coming to rest at a
 ## point, serve passengers and run its load/unload actions once.
 ##
+## What to do at a point is not decided here: StopServiceRules.service_at() answers it for every mode
+## (AUTO works it out, CUSTOM is the player's actions, PASS_THROUGH is nothing), and the executor just
+## carries that out. A point with nothing to do is driven through without stopping.
+##
 ## What every vehicle on an automatic route shares lives here: the lifecycle (start, stop, tick), the
 ## order of visits, servicing a point (passengers first, then actions in authored order), repeating a
 ## plan and registering it for passengers. How a vehicle gets to a point is the subclass's business:
@@ -33,6 +37,10 @@ var status: String = "Not started"
 var _plan: RoutePlan
 ## Standing at the current point, waiting to come to rest before servicing it.
 var _servicing_visit: bool = false
+## The last AUTO transfer that could not run and was skipped ("" when none), for the player to look
+## up: AUTO is the game's guess, so a failure there must not stop the vehicle the way a failing
+## CUSTOM action does.
+var last_skipped: String = ""
 
 #region Execution lifecycle
 ## Validate the vehicle's plan, freeze a copy and start driving to its first point. False (with the
@@ -46,6 +54,7 @@ func start(vehicle: Node) -> bool:
 	_reset_driving(vehicle)
 	current_point = 0
 	_servicing_visit = false
+	last_skipped = ""
 	running = true
 	_register_transit(vehicle)
 	return _begin_visit(vehicle)
@@ -78,26 +87,28 @@ func tick(vehicle: Node) -> void:
 	elif not _is_drive_valid(vehicle):
 		stop(vehicle, _drive_invalid_message())
 	elif _has_arrived(vehicle):
-		if _has_service(_plan.points[current_point]):
+		if _has_service(vehicle, current_point):
 			_hold_for_actions(vehicle)
 		elif _finish_visit(vehicle):
 			_begin_visit(vehicle)
 #endregion
 
 #region Visit advancement
-## Automatic passenger service runs first, then the actions in authored order. A failure stops
-## the plan at this visit; what was already moved stays moved and is never retried automatically.
+## Automatic passenger service runs first, then the actions in order (see StopServiceRules). A
+## failure at a CUSTOM point stops the plan at this visit; what was already moved stays moved and is
+## never retried automatically. A failure at an AUTO point is skipped (last_skipped) and the vehicle
+## carries on.
 func _finish_visit(vehicle: Node) -> bool:
 	var point: RoutePoint = _plan.points[current_point]
-	if point.serve_passengers:
+	var service: StopServiceRules.Service = _service(vehicle, current_point)
+	var tolerant: bool = point.service == EnumStopService.AUTO
+	if service.serve_passengers:
 		var error: String = _serve_passengers(vehicle, point)
-		if not error.is_empty():
-			stop(vehicle, "Point %d, passengers: %s" % [current_point + 1, error])
+		if not error.is_empty() and not _skip_or_stop(vehicle, tolerant, "Point %d, passengers: %s" % [current_point + 1, error]):
 			return false
-	for index: int in range(point.actions.size()):
-		var result: RouteTransferResult = RouteTransferService.execute(vehicle, point, point.actions[index], _stops())
-		if not result.error.is_empty():
-			stop(vehicle, "Point %d, action %d: %s" % [current_point + 1, index + 1, result.error])
+	for index: int in range(service.actions.size()):
+		var result: RouteTransferResult = RouteTransferService.execute(vehicle, point, service.actions[index], _stops())
+		if not result.error.is_empty() and not _skip_or_stop(vehicle, tolerant, "Point %d, action %d: %s" % [current_point + 1, index + 1, result.error]):
 			return false
 	current_point += 1
 	if current_point >= _plan.points.size():
@@ -110,9 +121,23 @@ func _finish_visit(vehicle: Node) -> bool:
 		return false
 	return true
 
-## Whether the vehicle has to stop and work at this point: explicit actions or passenger service.
-func _has_service(point: RoutePoint) -> bool:
-	return not point.actions.is_empty() or point.serve_passengers
+## What the vehicle does at point `index` of the frozen plan. Asked afresh at every visit, so AUTO
+## follows industries connected or disconnected while the vehicle drives.
+func _service(vehicle: Node, index: int) -> StopServiceRules.Service:
+	return StopServiceRules.service_at(_plan, index, _stops(), RouteTransferService.capacity_of(vehicle))
+
+## Whether the vehicle has to stop and work at point `index`.
+func _has_service(vehicle: Node, index: int) -> bool:
+	return not _service(vehicle, index).is_empty()
+
+## A transfer failed with `message`: remember it and carry on (true) when `tolerant`, else stop the
+## plan with it (false).
+func _skip_or_stop(vehicle: Node, tolerant: bool, message: String) -> bool:
+	if tolerant:
+		last_skipped = message
+		return true
+	stop(vehicle, message)
+	return false
 
 ## Head for the current point: service it right away when already there, skip it when there is
 ## nothing to do, otherwise let the subclass assign a way to it.
@@ -130,7 +155,7 @@ func _begin_visit(vehicle: Node) -> bool:
 			Reach.DRIVING:
 				return true
 		# Reach.AT_POINT
-		if _has_service(point):
+		if _has_service(vehicle, current_point):
 			_hold_for_actions(vehicle)
 			return true
 		if not _finish_visit(vehicle):
@@ -158,7 +183,8 @@ func _driving_status() -> String:
 ## stops serving passengers automatically are visits; other points just add distance.
 func _register_transit(vehicle: Node) -> void:
 	if is_instance_valid(Managers.passenger_transit):
-		Managers.passenger_transit.register_plan(vehicle, _plan, _stops(), _point_position, _transit_mode())
+		Managers.passenger_transit.register_plan(vehicle, _plan, _stops(), _point_position, _transit_mode(),
+			RouteTransferService.capacity_of(vehicle))
 
 ## The plan stopped (finished, failed, or stopped by the player): passengers stop counting on it.
 ## Those still on board get off at the next stop this vehicle serves, or stay until unloaded by hand.

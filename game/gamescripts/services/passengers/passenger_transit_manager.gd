@@ -67,10 +67,10 @@ func clear() -> void:
 
 ## Register a vehicle's frozen route plan (RouteTransitBuilder makes the route; a plan with fewer
 ## than two passenger stops registers nothing). `position_of` resolves non-stop points for leg
-## lengths; `mode` is the vehicle's domain (ROAD for buses, TRAM for trams). Returns the registered
-## route, or null.
-func register_plan(vehicle: Node, plan: RoutePlan, stops: Dictionary, position_of: Callable, mode: StringName = EnumInfrDomain.ROAD) -> TransitRoute:
-	var route: TransitRoute = RouteTransitBuilder.build(plan, stops, position_of, mode)
+## lengths; `mode` is the vehicle's domain (ROAD for buses, TRAM for trams); `capacity` what it
+## carries (see RouteTransitBuilder.build()). Returns the registered route, or null.
+func register_plan(vehicle: Node, plan: RoutePlan, stops: Dictionary, position_of: Callable, mode: StringName = EnumInfrDomain.ROAD, capacity: GoodsCapacity = null) -> TransitRoute:
+	var route: TransitRoute = RouteTransitBuilder.build(plan, stops, position_of, mode, capacity)
 	self.register_route(vehicle, route)
 	return self.route_of(vehicle)
 

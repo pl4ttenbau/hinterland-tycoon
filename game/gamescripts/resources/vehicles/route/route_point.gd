@@ -18,6 +18,10 @@ enum Kind { NODE, STOP, DEPOT, MARKER }
 ## (PassengerTransitManager). Runs before the explicit actions. Only for STOP points whose stop
 ## belongs to an interchange, and only for vehicles that carry passengers.
 @export var serve_passengers: bool = false
+## How the vehicle serves this point (EnumStopService). `actions` and `serve_passengers` only count
+## for CUSTOM; AUTO works out its own (StopServiceRules) and PASS_THROUGH serves nothing. Defaults to
+## CUSTOM so plans made before AUTO existed behave as before; the route dialog makes new stops AUTO.
+@export var service: StringName = EnumStopService.CUSTOM
 
 ## Resolve fresh when validating; deleted or changed anchors must not silently retarget.
 func resolve(roads: RoadStore, stops: Dictionary, depots: Array[RoadDepotData], markers: RoadMarkerStore = null) -> RoadNode:
@@ -61,9 +65,35 @@ func _find_depot(depots: Array[RoadDepotData]) -> RoadDepotData:
 			return depot
 	return null
 
+## What the player sees for this point: its name first ("Stralsund-Knieper", "Depot Grimmen",
+## "Harbour gate"), then the mode when it isn't CUSTOM ("Stralsund-Knieper · auto"). Numbers only where a name can't tell points
+## apart: an interchange with several stops adds the stop's number, and a missing name falls back to
+## the kind and number. `stops`, `depots` and `markers` as in resolve(); without them, the fallback.
+func label(stops: Dictionary = {}, depots: Array[RoadDepotData] = [], markers: RoadMarkerStore = null) -> String:
+	var text: String = _name(stops, depots, markers)
+	if kind == Kind.STOP:
+		if service != EnumStopService.CUSTOM:
+			text += " · %s" % EnumStopService.title(service).to_lower()
+		elif serve_passengers:
+			text += " · passengers"
+	return text
+
+## For logs and messages without catalogs at hand: the same as label() with nothing to look up.
 func describe() -> String:
+	return label()
+
+func _name(stops: Dictionary, depots: Array[RoadDepotData], markers: RoadMarkerStore) -> String:
 	match kind:
-		Kind.STOP: return "Stop %d%s" % [target_num, " (passengers)" if serve_passengers else ""]
-		Kind.DEPOT: return "Depot %d" % target_num
-		Kind.MARKER: return "Marker %d" % target_num
-	return "Road %d / node %d" % [road_num, node_index]
+		Kind.STOP:
+			var stop: AbstractStation = stops.get(target_num)
+			if stop == null:
+				return "Stop %d" % target_num
+			var shared: bool = stop.interchange != null and stop.interchange.stops.size() > 1
+			return "%s · stop %d" % [stop.get_display_name(), target_num] if shared else stop.get_display_name()
+		Kind.DEPOT:
+			var depot: RoadDepotData = _find_depot(depots)
+			return String(depot.depot_name) if depot != null and not String(depot.depot_name).is_empty() else "Depot %d" % target_num
+		Kind.MARKER:
+			var marker: RoadMarkerData = markers.get_by_num(target_num) if markers != null else null
+			return marker.marker_name if marker != null and not marker.marker_name.is_empty() else "Marker %d" % target_num
+	return "Road %d, node %d" % [road_num, node_index]

@@ -44,9 +44,14 @@ func validate(network: RoadPathfinder, roads: RoadStore, stops: Dictionary, depo
 		return "No road path from point %d back to point 1." % points.size()
 	return ""
 
-## Only physical stops have inventories today. Nodes/depots remain navigation points.
+## Only physical stops have inventories today. Nodes/depots remain navigation points. Checks CUSTOM
+## points only.
 ## Public so executors that check paths their own way (TramPlanExecutor) validate service the same.
 func validate_point_service(point: RoutePoint, stops: Dictionary, goods: Dictionary, capacity: GoodsCapacity) -> String:
+	# Only the player's own setup can be wrong. AUTO works out what fits the vehicle and the stop
+	# (StopServiceRules), PASS_THROUGH serves nothing.
+	if point.service != EnumStopService.CUSTOM:
+		return ""
 	if not point.actions.is_empty() and point.kind != RoutePoint.Kind.STOP:
 		return "Load/unload actions require a stop."
 	if point.serve_passengers:
