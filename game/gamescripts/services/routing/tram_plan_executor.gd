@@ -67,7 +67,7 @@ static func validate_plan(plan: RoutePlan, network: TramTrackNetwork, stops: Dic
 			first = places
 		elif not TramPlanExecutor._connected(graph, previous, places):
 			return "No tram path from point %d to point %d." % [index, index + 1]
-		var error: String = plan.validate_point_service(point, stops, GameTypes.resource_types, capacity)
+		var error: String = RoutePlan.validate_point_service(point, stops, GameTypes.resource_types, capacity)
 		if not error.is_empty():
 			return "Point %d: %s" % [index + 1, error]
 		previous = places

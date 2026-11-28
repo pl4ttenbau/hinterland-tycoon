@@ -1,0 +1,41 @@
+## The words for what a vehicle does at a stop, shared by the stop service dialog ("Auto would
+## do: …") and, from step 1f, the route points list. StopServiceRules decides, this class only
+## phrases it, so the rules stay free of wording.
+##
+## Format: "↓ grains, milk · ↑ lumber · passengers": unloading first, as it runs, then loading, then
+## automatic passenger service.
+class_name StopServicePresentation extends RefCounted
+
+const UNLOAD_MARK: String = "↓"
+const LOAD_MARK: String = "↑"
+
+## What `service` does, or "nothing to do here".
+static func summary(service: StopServiceRules.Service, catalog: Dictionary = GameTypes.resource_types) -> String:
+	var parts: PackedStringArray = []
+	for action: RouteAction in service.actions:
+		var names: PackedStringArray = []
+		for key: StringName in action.goods:
+			var good: BaseGoodsType = catalog.get(key)
+			names.append(good.get_display_text().to_lower() if good != null else String(key))
+		if names.is_empty():
+			continue
+		var mark: String = UNLOAD_MARK if action.kind == RouteAction.Kind.UNLOAD else LOAD_MARK
+		var text: String = "%s %s" % [mark, ", ".join(names)]
+		if not action.passenger_interchange_targets.is_empty():
+			var count: int = action.passenger_interchange_targets.size()
+			text += " (to %d station%s)" % [count, "" if count == 1 else "s"]
+		parts.append(text)
+	if service.serve_passengers:
+		parts.append("passengers")
+	return " · ".join(parts) if not parts.is_empty() else "nothing to do here"
+
+## What point `index` of `plan` would do on AUTO, whatever its mode now: the dialog shows it so
+## the player sees the game's guess before choosing CUSTOM.
+static func auto_service(plan: RoutePlan, index: int, stops: Dictionary, capacity: GoodsCapacity) -> StopServiceRules.Service:
+	var preview := RoutePlan.new()
+	preview.repeat_route = plan.repeat_route
+	preview.points = plan.points.duplicate()
+	var auto_point: RoutePoint = plan.points[index].duplicate()
+	auto_point.service = EnumStopService.AUTO
+	preview.points[index] = auto_point
+	return StopServiceRules.service_at(preview, index, stops, capacity)

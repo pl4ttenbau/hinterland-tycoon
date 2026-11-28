@@ -70,7 +70,7 @@ func _find_depot(depots: Array[RoadDepotData]) -> RoadDepotData:
 ## apart: an interchange with several stops adds the stop's number, and a missing name falls back to
 ## the kind and number. `stops`, `depots` and `markers` as in resolve(); without them, the fallback.
 func label(stops: Dictionary = {}, depots: Array[RoadDepotData] = [], markers: RoadMarkerStore = null) -> String:
-	var text: String = _name(stops, depots, markers)
+	var text: String = display_name(stops, depots, markers)
 	if kind == Kind.STOP:
 		if service != EnumStopService.CUSTOM:
 			text += " · %s" % EnumStopService.title(service).to_lower()
@@ -82,7 +82,8 @@ func label(stops: Dictionary = {}, depots: Array[RoadDepotData] = [], markers: R
 func describe() -> String:
 	return label()
 
-func _name(stops: Dictionary, depots: Array[RoadDepotData], markers: RoadMarkerStore) -> String:
+## Just the name, without the mode: "Stralsund-Knieper", "Depot Grimmen", "Stop 9" (see label()).
+func display_name(stops: Dictionary = {}, depots: Array[RoadDepotData] = [], markers: RoadMarkerStore = null) -> String:
 	match kind:
 		Kind.STOP:
 			var stop: AbstractStation = stops.get(target_num)

@@ -47,7 +47,7 @@ func validate(network: RoadPathfinder, roads: RoadStore, stops: Dictionary, depo
 ## Only physical stops have inventories today. Nodes/depots remain navigation points. Checks CUSTOM
 ## points only.
 ## Public so executors that check paths their own way (TramPlanExecutor) validate service the same.
-func validate_point_service(point: RoutePoint, stops: Dictionary, goods: Dictionary, capacity: GoodsCapacity) -> String:
+static func validate_point_service(point: RoutePoint, stops: Dictionary, goods: Dictionary, capacity: GoodsCapacity) -> String:
 	# Only the player's own setup can be wrong. AUTO works out what fits the vehicle and the stop
 	# (StopServiceRules), PASS_THROUGH serves nothing.
 	if point.service != EnumStopService.CUSTOM:

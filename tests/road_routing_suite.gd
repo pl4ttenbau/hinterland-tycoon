@@ -298,10 +298,11 @@ func _check_action_editing(dialog: GameDialog) -> void:
 	check(picker != null, "Choose stations opens the station picker on top of the route dialog")
 	if picker == null:
 		return
-	var search: LineEdit = picker.get_node("%Search")
+	var checklist: StationChecklist = picker.get_node("%Checklist")
+	var search: LineEdit = checklist.get_node("%Search")
 	search.text = "no such station"
 	search.text_changed.emit(search.text)
-	check(picker._first_shown() == null, "A search matching nothing hides every station")
+	check(checklist.first_shown() == null, "A search matching nothing hides every station")
 	search.text = ""
 	search.text_changed.emit(search.text)
 	search.text_submitted.emit(search.text)

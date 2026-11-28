@@ -1,0 +1,267 @@
+extends RefCounted
+## The stop service dialog and its parts: StationChecklist, StopTransferPanel,
+## StopServicePresentation and StopServiceDialog.
+##
+## Fixture as in stop_service_rules_suite: stop 1 at a farm (no inputs), stop 2 at a bakery taking
+## grains and milk, in interchange 20 "Barth-Bakery", stop 3 at a sawmill taking lumber. The plan
+## drives 1 -> 2 on AUTO, so AUTO loads grains and milk at the farm.
+
+const GRAINS := &"grains"
+const MILK := &"milk"
+const LUMBER := &"lumber"
+const PASSENGER := &"passenger"
+const CHECKLIST_SCENE := "res://scenes/ui/dialogs/common/station_checklist.tscn"
+const PANEL_SCENE := "res://scenes/ui/dialogs/route/stop_transfer_panel.tscn"
+
+var failures: int = 0
+var passed: int = 0
+var tree: SceneTree
+var viewport: SubViewport
+var stops: Dictionary = {}
+var industries: Array[IndustryData] = []
+var old_industries: IndustrySpawner
+var spawner: IndustrySpawner
+## Stops hold their interchange weakly, so the suite keeps it alive.
+var interchange: InterchangeData
+
+func check(condition: bool, message: String) -> void:
+	if condition:
+		passed += 1
+	else:
+		failures += 1
+		push_error(message)
+
+func run(scene_tree: SceneTree) -> int:
+	tree = scene_tree
+	GameTypes.ensure_initialized()
+	_setup()
+	for test: StringName in [&"test_checklist", &"test_panel_goods", &"test_panel_merge", &"test_panel_round_trip",
+			&"test_summary", &"test_dialog_auto", &"test_dialog_custom_from_auto", &"test_dialog_validation",
+			&"test_dialog_pass_through", &"test_dialog_keeps_custom"]:
+		if await call(test) != true:
+			check(false, "%s aborted" % test)
+	_teardown()
+	print("Stop service dialog tests: %d passed, %d failures" % [passed, failures])
+	return 0 if failures == 0 else 1
+
+#region Fixture
+func _setup() -> void:
+	viewport = SubViewport.new()
+	viewport.size = Vector2i(1280, 900)
+	tree.root.add_child(viewport)
+	old_industries = Managers.industries
+	spawner = IndustrySpawner.new()
+	tree.root.add_child(spawner)
+	Managers.industries = spawner
+	_stop(1, _industry("test_farm", [], ["1xgrains"]))
+	var bakery_stop: RoadStationData = _stop(2, _industry("test_bakery", ["2xgrains", "1xmilk"], ["1xbread"]))
+	interchange = InterchangeData.new()
+	interchange.num = 20
+	interchange.interchange_name = "Bakery"
+	interchange.town_name = "Barth"
+	interchange.connections.connect_industry(bakery_stop.connections.industries[0].industry)
+	bakery_stop.interchange = interchange
+	interchange.stops.append(bakery_stop)
+	_stop(3, _industry("test_sawmill", ["1xlumber"], ["1xboards"]))
+
+func _teardown() -> void:
+	for industry: IndustryData in industries:
+		GlobalState.industries.erase(industry)
+	Managers.industries = old_industries
+	spawner.free()
+	viewport.free()
+
+func _industry(key: String, requires: Array[String], produces: Array[String]) -> IndustryData:
+	var industry := IndustryData.new(key, Vector3.ZERO, IndustryType.new(key, key, null, 0, requires, produces))
+	industries.append(industry)
+	return industry
+
+func _stop(id: int, industry: IndustryData) -> RoadStationData:
+	var stop := RoadStationData.new(id, "Stop %d" % id)
+	stop.connections.connect_industry(industry)
+	stops[id] = stop
+	return stop
+
+func _auto_plan() -> RoutePlan:
+	var plan := RoutePlan.new()
+	plan.repeat_route = true
+	for id: int in [1, 2]:
+		var point := RoutePoint.new()
+		point.kind = RoutePoint.Kind.STOP
+		point.target_num = id
+		point.service = EnumStopService.AUTO
+		plan.points.append(point)
+	return plan
+
+func _action(kind: RouteAction.Kind, goods: Array[StringName], targets: Array[int] = []) -> RouteAction:
+	var action := RouteAction.new()
+	action.kind = kind
+	action.goods = goods
+	action.passenger_interchange_targets = targets
+	return action
+
+func _panel(kind: RouteAction.Kind) -> StopTransferPanel:
+	var panel: StopTransferPanel = (load(PANEL_SCENE) as PackedScene).instantiate()
+	panel.kind = kind
+	viewport.add_child(panel)
+	return panel
+
+## Opens the dialog for point `index` and collects what it closes with into `results`.
+func _open(plan: RoutePlan, index: int, capacity: GoodsCapacity, results: Array) -> StopServiceDialog:
+	var dialog := StopServiceDialog.create(plan, index, stops, capacity)
+	dialog.closed.connect(func(result: Variant) -> void: results.append(result))
+	viewport.add_child(dialog)
+	return dialog
+
+func _choose_mode(dialog: StopServiceDialog, mode: StringName) -> void:
+	var options: OptionButton = dialog.get_node("%Mode")
+	for item: int in options.item_count:
+		if options.get_item_metadata(item) == mode:
+			options.select(item)
+			options.item_selected.emit(item)
+#endregion
+
+func test_checklist() -> bool:
+	var checklist: StationChecklist = (load(CHECKLIST_SCENE) as PackedScene).instantiate()
+	viewport.add_child(checklist)
+	var changes: Array[int] = [0]
+	checklist.selection_changed.connect(func() -> void: changes[0] += 1)
+	var choices: Dictionary[int, String] = {1: "Barth-Bakery", 2: "Anklam-HBF", 3: "Elend-Ort"}
+	checklist.set_choices(choices, [2])
+	check(checklist.selected() == [2], "The checklist starts with the given ticks")
+	var search: LineEdit = checklist.get_node("%Search")
+	search.text = "elend"
+	search.text_changed.emit(search.text)
+	check(checklist.first_shown() != null and checklist.first_shown().text == "Elend-Ort", "Searching ranks the match on top")
+	search.text_submitted.emit(search.text)
+	check(checklist.selected() == [2, 3], "Enter ticks the best match; the result keeps the choices' order: %s" % [checklist.selected()])
+	check(changes[0] == 1, "Each tick is reported once")
+	checklist.free()
+	return true
+
+## Only goods the vehicle carries are offered.
+func test_panel_goods() -> bool:
+	var panel := _panel(RouteAction.Kind.UNLOAD)
+	panel.setup(GoodsCapacity.of(10, BaseGoodsType.ResourceCategory.AGGREGATE), {})
+	check(panel._chips.has(GRAINS) and not panel._chips.has(MILK) and not panel._chips.has(PASSENGER),
+		"A bulk vehicle sees bulk goods only: %s" % [panel._chips.keys()])
+	check((panel.get_node("%Title") as Label).text == "Unload", "The panel is titled by its kind")
+	panel.setup(null, {})
+	check(panel._chips.has(MILK) and panel._chips.has(PASSENGER), "An unknown vehicle sees every good")
+	panel.free()
+	return true
+
+func test_panel_merge() -> bool:
+	var actions: Array[RouteAction] = [_action(RouteAction.Kind.UNLOAD, [GRAINS]), _action(RouteAction.Kind.LOAD, [MILK]),
+		_action(RouteAction.Kind.UNLOAD, [&"sugar", GRAINS], [20])]
+	var merged: Dictionary = StopTransferPanel.merge(actions, RouteAction.Kind.UNLOAD)
+	check(merged.goods == [GRAINS, &"sugar"] and merged.targets == [20], "Unload actions merge into one: %s" % merged)
+	check(StopTransferPanel.merge(actions, RouteAction.Kind.LOAD).goods == [MILK], "Load actions stay apart")
+	return true
+
+## Actions in, the same action out; passengers open their destination list.
+func test_panel_round_trip() -> bool:
+	var panel := _panel(RouteAction.Kind.LOAD)
+	var destinations: Dictionary[int, String] = {20: "Barth-Bakery", 21: "Anklam-HBF"}
+	panel.setup(null, destinations)
+	var passengers: Control = panel.get_node("%Passengers")
+	check(not passengers.visible, "No destination list while no passenger good is ticked")
+	panel.show_actions([_action(RouteAction.Kind.LOAD, [GRAINS, PASSENGER], [20]), _action(RouteAction.Kind.UNLOAD, [MILK])])
+	check(passengers.visible, "A ticked passenger good shows the destinations")
+	var action: RouteAction = panel.to_action()
+	check(action != null and action.kind == RouteAction.Kind.LOAD and action.goods.has(GRAINS) and action.goods.has(PASSENGER)
+		and not action.goods.has(MILK) and action.passenger_interchange_targets == [20], "The panel hands back its own kind's action")
+	panel._chips[PASSENGER].button_pressed = false
+	check(not passengers.visible and panel.to_action().passenger_interchange_targets.is_empty(), "Unticking passengers drops their destinations")
+	panel._chips[GRAINS].button_pressed = false
+	check(panel.to_action() == null, "Nothing ticked, no action")
+	panel.free()
+	return true
+
+func test_summary() -> bool:
+	var service := StopServiceRules.Service.new()
+	check(StopServicePresentation.summary(service) == "nothing to do here", "An empty service says so")
+	service.actions = [_action(RouteAction.Kind.UNLOAD, [GRAINS, MILK]), _action(RouteAction.Kind.LOAD, [LUMBER])]
+	service.serve_passengers = true
+	check(StopServicePresentation.summary(service) == "↓ grains, milk · ↑ lumber · passengers", "Summary: %s" % StopServicePresentation.summary(service))
+	service.actions = [_action(RouteAction.Kind.LOAD, [PASSENGER], [20, 21])]
+	service.serve_passengers = false
+	check(StopServicePresentation.summary(service) == "↑ passenger (to 2 stations)", "Passenger targets are counted: %s" % StopServicePresentation.summary(service))
+	return true
+
+## An AUTO stop shows the guess and keeps AUTO on Save; the plan itself is left alone.
+func test_dialog_auto() -> bool:
+	var plan := _auto_plan()
+	var results: Array = []
+	var dialog := _open(plan, 0, null, results)
+	check(dialog.mode() == EnumStopService.AUTO, "The dialog opens in the point's mode")
+	check(dialog.title_text == "Stop 1", "The title names the stop: %s" % dialog.title_text)
+	check((dialog.get_node("%AutoPreview") as Label).text == "Auto would do: ↑ grains, milk", "The guess is shown: %s" % (dialog.get_node("%AutoPreview") as Label).text)
+	check(not (dialog.get_node("%CustomScroll") as Control).visible, "Custom settings are hidden on Auto")
+	dialog.confirm()
+	check(results.size() == 1 and results[0] is RoutePoint and results[0].service == EnumStopService.AUTO, "Save hands back the point on Auto")
+	check(results.size() == 1 and results[0] != plan.points[0], "The dialog hands back a copy, not the plan's point")
+	await tree.process_frame
+	return true
+
+## Choosing Custom on an untouched stop starts from the guess; the player trims it.
+func test_dialog_custom_from_auto() -> bool:
+	var results: Array = []
+	var dialog := _open(_auto_plan(), 0, null, results)
+	_choose_mode(dialog, EnumStopService.CUSTOM)
+	var load_panel: StopTransferPanel = dialog.get_node("%Load")
+	check((dialog.get_node("%CustomScroll") as Control).visible, "Custom settings show on Custom")
+	check(load_panel.goods() == [GRAINS, MILK], "Custom starts from the guess: %s" % [load_panel.goods()])
+	load_panel._chips[MILK].button_pressed = false
+	dialog.confirm()
+	var point: RoutePoint = results[0] if results.size() == 1 else null
+	check(point != null and point.service == EnumStopService.CUSTOM and point.actions.size() == 1
+		and point.actions[0].kind == RouteAction.Kind.LOAD and point.actions[0].goods == [GRAINS], "Save writes the trimmed custom setup")
+	await tree.process_frame
+	return true
+
+## A custom setup the route would refuse keeps the dialog open with the reason.
+func test_dialog_validation() -> bool:
+	var results: Array = []
+	var dialog := _open(_auto_plan(), 0, null, results)
+	_choose_mode(dialog, EnumStopService.CUSTOM)
+	var load_panel: StopTransferPanel = dialog.get_node("%Load")
+	load_panel._chips[PASSENGER].button_pressed = true
+	dialog.confirm()
+	var status: Label = dialog.get_node("%Status")
+	check(results.is_empty() and not dialog.is_queued_for_deletion(), "An invalid setup is not saved")
+	check(status.visible and status.text.contains("destination"), "The reason is shown: %s" % status.text)
+	(dialog.get_node("%CancelButton") as Button).pressed.emit()
+	check(results.size() == 1 and results[0] == null, "Cancel closes without a result")
+	await tree.process_frame
+	return true
+
+func test_dialog_pass_through() -> bool:
+	var results: Array = []
+	var dialog := _open(_auto_plan(), 1, null, results)
+	_choose_mode(dialog, EnumStopService.PASS_THROUGH)
+	check((dialog.get_node("%PassThroughHint") as Control).visible and not (dialog.get_node("%CustomScroll") as Control).visible,
+		"Pass through explains itself and hides the custom settings")
+	dialog.confirm()
+	check(results.size() == 1 and results[0].service == EnumStopService.PASS_THROUGH, "Save keeps pass through")
+	await tree.process_frame
+	return true
+
+## A stop with custom actions opens with them, merged, and doesn't get overwritten by the guess.
+func test_dialog_keeps_custom() -> bool:
+	var plan := _auto_plan()
+	var point: RoutePoint = plan.points[0]
+	point.service = EnumStopService.CUSTOM
+	point.actions = [_action(RouteAction.Kind.LOAD, [LUMBER]), _action(RouteAction.Kind.LOAD, [GRAINS])]
+	var results: Array = []
+	var dialog := _open(plan, 0, GoodsCapacity.of(10, BaseGoodsType.ResourceCategory.FREIGHT), results)
+	var load_panel: StopTransferPanel = dialog.get_node("%Load")
+	check(load_panel.goods() == [LUMBER], "A freight truck's panel shows the lumber it may carry: %s" % [load_panel.goods()])
+	_choose_mode(dialog, EnumStopService.AUTO)
+	_choose_mode(dialog, EnumStopService.CUSTOM)
+	check(load_panel.goods() == [LUMBER], "Switching modes keeps the player's own setup")
+	check(not (dialog.get_node("%ServePassengers") as Control).visible, "No passenger checkbox for a truck")
+	(dialog.get_node("%CancelButton") as Button).pressed.emit()
+	check(point.actions.size() == 2, "Cancel leaves the plan's point untouched")
+	await tree.process_frame
+	return true
