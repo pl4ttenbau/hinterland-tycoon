@@ -30,7 +30,8 @@ func run(scene_tree: SceneTree) -> int:
 	var old_vehicles: VehiclePlacer = Managers.vehicles
 	var old_catalog: InterchangesLoader = Managers.interchanges
 	_setup()
-	for test: StringName in [&"test_erase_one_of_two", &"test_erase_last", &"test_refused_while_used", &"test_standalone_stop"]:
+	for test: StringName in [&"test_erase_one_of_two", &"test_erase_last", &"test_refused_while_used", &"test_standalone_stop",
+			&"test_station_dialog"]:
 		if await call(test) != true:
 			check(false, "%s aborted" % test)
 	host.free()
@@ -141,5 +142,30 @@ func test_standalone_stop() -> bool:
 	var stop: RoadStationData = _stop(4, 3)
 	check(StopEraser.takes_station(stop), "A stop without a station counts as its own station")
 	check(StopEraser.erase(stop) == "" and not Managers.interchanges.stops_by_num.has(4), "A standalone stop can be erased")
+	await tree.process_frame
+	return true
+
+## The station dialog's "Remove this stop": the first press says what goes and what is lost, the
+## second erases and closes.
+func test_station_dialog() -> bool:
+	var station: InterchangeData = _interchange(9)
+	var stop: RoadStationData = _stop(5, 1, station)
+	station.inventory.change_stack(&"passenger", 9, 3)
+	station.inventory.change_stack(&"lumber", -1, 2)
+	check(StopEraser.loss_summary(stop) == "3 passengers, 2 lumber", "The loss names what waits at the station: %s" % StopEraser.loss_summary(stop))
+	var dialog: StationInfoDialog = load("res://scenes/ui/dialogs/station_info/station_info_dialog.tscn").instantiate()
+	dialog.stop = stop
+	var closed: Array[bool] = [false]
+	dialog.closed.connect(func(_result: Variant) -> void: closed[0] = true)
+	tree.root.add_child(dialog)
+	var remove: Button = dialog.get_node("%RemoveStop")
+	var status: Label = dialog.get_node("%Status")
+	remove.pressed.emit()
+	check(remove.text == "Confirm removal" and status.visible and status.text.contains("3 passengers, 2 lumber") and status.text.contains("last stop"),
+		"The first press asks again and says what is lost: %s" % status.text)
+	check(Managers.interchanges.stops_by_num.has(5), "Nothing is erased on the first press")
+	remove.pressed.emit()
+	check(not Managers.interchanges.stops_by_num.has(5) and not Managers.interchanges.by_num.has(9), "The second press erases the stop and its station")
+	check(closed[0], "The dialog closes, its stop is gone")
 	await tree.process_frame
 	return true

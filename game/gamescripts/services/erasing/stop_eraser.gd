@@ -50,6 +50,32 @@ static func users(stop: AbstractStation) -> Array[Node]:
 static func takes_station(stop: AbstractStation) -> bool:
 	return stop.interchange == null or stop.interchange.stops.size() <= 1
 
+## What erasing `stop` throws away, for the confirmation: "14 passengers, 6 grains" waiting at a
+## station that goes with this stop, or "" when nothing is lost (the station keeps other stops and
+## with them its shared stock, or it is empty).
+static func loss_summary(stop: AbstractStation) -> String:
+	if stop == null or not takes_station(stop):
+		return ""
+	var stock: GoodsInventory = stop.get_interchange_inventory()
+	if stock == null:
+		var view: InventoryEntity3D = stop.get_inventory_view()
+		stock = view.get_inventory() if is_instance_valid(view) else null
+	if stock == null:
+		return ""
+	var parts: PackedStringArray = []
+	var passengers: float = 0.0
+	for row: InventoryStack in stock.stacks(true):
+		passengers += row.amount
+	if passengers > 0.0:
+		parts.append("%d passenger%s" % [roundi(passengers), "" if roundi(passengers) == 1 else "s"])
+	var goods: Dictionary[StringName, float] = {}
+	for row: InventoryStack in stock.stacks(false):
+		goods[row.good_key] = goods.get(row.good_key, 0.0) + row.amount
+	for key: StringName in goods:
+		var good: BaseGoodsType = GameTypes.resource_types.get(key)
+		parts.append("%s %s" % [String.num(goods[key], 1).trim_suffix(".0"), good.get_display_text().to_lower() if good != null else String(key)])
+	return ", ".join(parts)
+
 ## Erase `stop`. Returns why it couldn't, or "" when it is gone.
 static func erase(stop: AbstractStation) -> String:
 	var error: String = removal_error(stop)
