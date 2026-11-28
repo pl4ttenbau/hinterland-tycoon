@@ -9,6 +9,9 @@ func _ready() -> void:
 	var tool: Node = load("res://game/gamescripts/nodes/marker/road_marker_tool.gd").new()
 	tool.roads = self
 	add_child(tool)
+	# Splits and erased crosses change which road ends meet; re-align the joints so the changed
+	# roads still join without seams. Their views redraw on curve_built.
+	network_changed.connect(_align_joints)
 
 var network_revision: int = 0
 
@@ -18,7 +21,13 @@ func load_roads() -> void:
 	var roads_arr_str: String = FileAccess.get_file_as_string(full_json_path)
 	for json_road in JSON.parse_string(roads_arr_str):
 		self.storage.add(RoadMapper.road_from_data_json(json_road))
+	# Before anyone copies or draws the curves: tram tracks copy them, views warp meshes along them.
+	self._align_joints()
 	SignalBus.roads_loaded.emit(self.storage.get_all())
+
+## Give roads meeting at gentle joints one shared end direction, see RoadJoints.
+func _align_joints() -> void:
+	RoadJoints.align(self.storage.get_all())
 #endregion
 
 #region Road Spawning

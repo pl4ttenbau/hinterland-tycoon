@@ -21,12 +21,42 @@ static func of(_num: int, _type: String) -> RoadData:
 	return inst
 #endregion
 
+## Fixed directions at the road's ends, pointing into the road (horizontal unit vectors), or ZERO to
+## let smoothing choose. Set by RoadJoints where two roads meet, so both roads leave the shared node
+## along one line and their square-cut mesh ends coincide instead of leaving a gap and an overlap.
+## Runtime only, derived from the neighbouring roads: never exported or saved.
+var start_heading: Vector3 = Vector3.ZERO
+var end_heading: Vector3 = Vector3.ZERO
+
 #region Nodes & Curve
 func get_nodes() -> Array:
 	return self.nodes
 
 func _smooths_curve() -> bool:
 	return self.autosmooth
+
+## Apply start_heading/end_heading as end handles. Smoothing runs afterwards but keeps handles that
+## are already set (InfrUtils.smooth_curve3d with preserve_existing_handles), so these survive.
+## Without smoothing the authored handle is replaced too: the joint must win, or the gap comes back.
+func _adjust_curve_handles(built: Curve3D) -> void:
+	if built.point_count < 2:
+		return
+	if self.start_heading != Vector3.ZERO:
+		built.set_point_out(0, _end_handle(built, 0, 1, self.start_heading))
+	if self.end_heading != Vector3.ZERO:
+		var last: int = built.point_count - 1
+		built.set_point_in(last, _end_handle(built, last, last - 1, self.end_heading))
+
+## A handle at point `at` along `heading`, as long as smoothing's own end handle (a third of the
+## chord to the neighbour, horizontally), climbing with the chord's grade so the slope is unchanged.
+static func _end_handle(built: Curve3D, at: int, neighbour: int, heading: Vector3) -> Vector3:
+	var chord: Vector3 = built.get_point_position(neighbour) - built.get_point_position(at)
+	var horizontal: float = Vector2(chord.x, chord.z).length() / 3.0
+	return heading * horizontal + Vector3.UP * (chord.y / 3.0)
+
+## Whether any end has a fixed heading (see RoadJoints).
+func has_headings() -> bool:
+	return self.start_heading != Vector3.ZERO or self.end_heading != Vector3.ZERO
 #endregion
 
 #region Getters
