@@ -2042,6 +2042,18 @@ transform = Transform3D(0.9001288, 0.0232923, 0.43500075, -1.8626451e-09, 0.9985
 [node name="Warehouse1Static" parent="Deco/39_Stralsund-Knieper" unique_id=1412775876 instance=ExtResource("39_ldvym")]
 transform = Transform3D(0.96344835, 0, -0.26789424, 0, 1, 0, 0.26789424, 0, 0.96344835, 735.4993, 23.319862, -353.08685)
 
+[node name="Proposal_Stralsund_Hauptbahnhof" type="Marker3D" parent="Deco" unique_id=1309699980]
+editor_description = "Planning reference only: proposed Hauptbahnhof platform midpoint, approximately 100 m west of the existing platforms. Preserve the station-to-Tribseer-Damm-to-Altstadt relationship. Move the lake belt west/southwest with the station and blend the outer rail approaches back into their existing routes. Marker height is schematic; adjust after terrain work. No infrastructure has been moved."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 700, 26, -270)
+gizmo_extents = 12.0
+metadata/proposal_only = true
+
+[node name="Proposal_Stralsund_CentralPlaza" type="Marker3D" parent="Deco" unique_id=1566655160]
+editor_description = "Planning reference only: proposed central plaza in a moderately widened Altstadt, approximately 55 m west of the existing town centre. Keep the harbour shoreline as the eastern anchor; preserve Knieperteich and Frankenteich by shifting the lake belt west/southwest. Build compact street blocks and market squares around this point. Marker height is schematic; adjust after terrain work. No terrain, lakes or buildings have been moved."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 805, 26, -305)
+gizmo_extents = 8.0
+metadata/proposal_only = true
+
 [node name="EditorObjects" parent="." unique_id=498932354 instance=ExtResource("54_xndjc")]
 
 [node name="RailTrack_53" parent="EditorObjects/EditorInfr/EditorRails" parent_id_path=PackedInt32Array(498932354, 450637173) index="52" unique_id=713620986]
@@ -2073,18 +2085,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1156.2496, 23.16303, -1085.8
 gizmo_extents = 10.0
 script = ExtResource("12_73pql")
 metadata/_custom_type_script = "uid://byq8dj7pajain"
-
-[node name="Proposal_Stralsund_Hauptbahnhof" type="Marker3D" parent="."]
-editor_description = "Planning reference only: proposed Hauptbahnhof platform midpoint, approximately 100 m west of the existing platforms. Preserve the station-to-Tribseer-Damm-to-Altstadt relationship. Move the lake belt west/southwest with the station and blend the outer rail approaches back into their existing routes. Marker height is schematic; adjust after terrain work. No infrastructure has been moved."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 700, 26, -270)
-gizmo_extents = 12.0
-metadata/proposal_only = true
-
-[node name="Proposal_Stralsund_CentralPlaza" type="Marker3D" parent="."]
-editor_description = "Planning reference only: proposed central plaza in a moderately widened Altstadt, approximately 55 m west of the existing town centre. Keep the harbour shoreline as the eastern anchor; preserve Knieperteich and Frankenteich by shifting the lake belt west/southwest. Build compact street blocks and market squares around this point. Marker height is schematic; adjust after terrain work. No terrain, lakes or buildings have been moved."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 805, 26, -305)
-gizmo_extents = 8.0
-metadata/proposal_only = true
 
 [node name="EditorCache" type="Node3D" parent="." unique_id=752478650]
 script = ExtResource("59_03nvo")

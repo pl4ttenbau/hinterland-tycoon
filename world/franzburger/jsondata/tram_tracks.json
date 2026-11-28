@@ -8,5 +8,7 @@
 	{"num": 7, "roadNum": 137, "name": "Line 1 (test: Altstadt - Knieper)"},
 	{"num": 8, "roadNum": 114, "name": "Knieper depot spur", "forkSide": true},
 	{"num": 9, "roadNum": 355, "name": "Line 1 (test: Altstadt - Knieper)"},
-	{"num": 10, "roadNum": 133, "name": "Line 1 (test: Altstadt - Knieper)"}
+	{"num": 10, "roadNum": 133, "name": "Line 1 (test: Altstadt - Knieper)"},
+	{"num": 11, "roadNum": 33},
+	{"num": 12, "roadNum": 122}
 ]
