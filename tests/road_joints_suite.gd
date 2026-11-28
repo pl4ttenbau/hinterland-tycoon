@@ -11,7 +11,7 @@ func check(condition: bool, message: String) -> void:
 		push_error(message)
 
 func run(_tree: SceneTree) -> int:
-	for test: Callable in [test_gentle_joint, test_straight_joint, test_sharp_corner, test_crossing, test_realign, test_grade_kept, test_small_swing, test_fold_keeps_seam]:
+	for test: Callable in [test_gentle_joint, test_straight_joint, test_sharp_corner, test_hairpin, test_crossing, test_realign, test_grade_kept, test_small_swing, test_fold_keeps_seam]:
 		check(test.call() == true, "%s completed without runtime errors" % test.get_method())
 	print("Road joint tests: %d failures" % failures)
 	return 1 if failures > 0 else 0
@@ -62,11 +62,40 @@ func test_straight_joint() -> bool:
 	check(absf(roads[0].length() - length_before) < 0.01, "A straight road keeps its length")
 	return true
 
-## A right-angle corner is beyond MAX_BEND: no headings (rounding sharp corners is a later step).
+## A right-angle corner is beyond MAX_BEND: no shared heading, but both roads stop 8 m short
+## (8 m radius × tan 45°) and a RoadCorner rounds it on the inside.
 func test_sharp_corner() -> bool:
 	var roads: Array[RoadData] = [road(1, [Vector3.ZERO, Vector3(40, 0, 0)]), road(2, [Vector3(40, 0, 0), Vector3(40, 0, 40)])]
-	check(RoadJoints.align(roads) == 0, "A 90° corner is not aligned")
-	check(not roads[0].has_headings() and not roads[1].has_headings(), "A 90° corner keeps free ends")
+	check(RoadJoints.align(roads) == 1, "A 90° corner is rounded")
+	check(not roads[0].has_headings() and not roads[1].has_headings(), "A rounded corner keeps the roads' own end directions")
+	check(is_equal_approx(roads[0].end_corner_trim, 8.0) and is_equal_approx(roads[1].start_corner_trim, 8.0),
+		"Both roads stop 8 m short: %.2f / %.2f" % [roads[0].end_corner_trim, roads[1].start_corner_trim])
+	check(roads[0].start_corner_trim == 0.0 and roads[1].end_corner_trim == 0.0, "The free ends don't stop short")
+	var corners: Array[RoadCorner] = RoadJoints.corners(roads)
+	check(corners.size() == 1, "corners() finds the rounded corner")
+	if corners.size() != 1:
+		return true
+	var points: Array[Vector3] = corners[0].points()
+	var at_first: Vector3 = Vector3(32, 0, 0) if corners[0].first.road == roads[0] else Vector3(40, 0, 8)
+	check(points[0].distance_to(at_first) < 0.05, "The rounded line starts where the first road stops: %s" % points[0])
+	check((points[1] - points[0]).normalized().dot(corners[0].towards_corner(corners[0].first)) > 0.99,
+		"The rounded line leaves the road along its direction (no kink)")
+	var nearest: float = INF
+	for point: Vector3 in points:
+		nearest = minf(nearest, point.distance_to(Vector3(40, 0, 0)))
+	# An 8 m circle passes 8·(√2 - 1) ≈ 3.3 m inside the sharp corner.
+	check(nearest > 2.5 and nearest < 4.0, "The corner is cut on the inside, about 3.3 m from the node: %.2f m" % nearest)
+	check(RoadCorner.between(RoadEnd.of(roads[0], true), RoadEnd.of(roads[1], false)) != null
+		and RoadCorner.between(RoadEnd.of(roads[0], false), RoadEnd.of(roads[1], false)) == null,
+		"between() finds the corner from its two ends only")
+	return true
+
+## A hairpin (160°) would need a circle tighter than the road is wide: it keeps its seam.
+func test_hairpin() -> bool:
+	var back := Vector3(-cos(deg_to_rad(20.0)), 0, -sin(deg_to_rad(20.0)))
+	var roads: Array[RoadData] = [road(1, [Vector3.ZERO, Vector3(40, 0, 0)]), road(2, [Vector3(40, 0, 0), Vector3(40, 0, 0) + back * 40.0])]
+	check(RoadJoints.align(roads) == 0, "A hairpin is not rounded")
+	check(not roads[0].has_corner_trims() and not roads[1].has_corner_trims(), "A hairpin's roads don't stop short")
 	return true
 
 ## Three roads at one point are a crossing: left for the patch mesh, even when two of them are in line.
@@ -89,6 +118,11 @@ func test_realign() -> bool:
 	check(roads[0].end_heading.is_equal_approx(heading), "Aligning twice gives the same direction")
 	var alone: Array[RoadData] = [roads[0]]
 	check(RoadJoints.align(alone) == 0 and not roads[0].has_headings(), "A road whose partner is gone gets its free end back")
+	var corner: Array[RoadData] = [road(3, [Vector3.ZERO, Vector3(40, 0, 0)]), road(4, [Vector3(40, 0, 0), Vector3(40, 0, 40)])]
+	RoadJoints.align(corner)
+	var lone_corner_road: Array[RoadData] = [corner[0]]
+	RoadJoints.align(lone_corner_road)
+	check(not corner[0].has_corner_trims(), "A road whose corner partner is gone draws to its end again")
 	return true
 
 ## A joint on a slope keeps climbing: only the horizontal direction is shared, the grade stays.

@@ -32,6 +32,12 @@ var end_heading: Vector3 = Vector3.ZERO
 ## turns the road into the heading closer to the joint, so it swings out less (see RoadJoints).
 var start_handle_length: float = 0.0
 var end_handle_length: float = 0.0
+## How far before each end the road's mesh stops, in metres, where it meets another road at a sharp
+## corner; 0 for no corner. The gap is drawn by a RoadCorner3D along a rounded line (RoadCorner), and
+## vehicles drive that line too (RoadVehicleRoute). The road's curve itself stays whole: routing,
+## stops and offsets keep measuring along it. Set by RoadJoints; runtime only, never saved.
+var start_corner_trim: float = 0.0
+var end_corner_trim: float = 0.0
 
 #region Nodes & Curve
 func get_nodes() -> Array:
@@ -73,6 +79,14 @@ static func _end_handle(built: Curve3D, at: int, neighbour: int, heading: Vector
 ## Whether any end has a fixed heading (see RoadJoints).
 func has_headings() -> bool:
 	return self.start_heading != Vector3.ZERO or self.end_heading != Vector3.ZERO
+
+## The corner trim at one end (see start_corner_trim).
+func corner_trim(at_last: bool) -> float:
+	return self.end_corner_trim if at_last else self.start_corner_trim
+
+## Whether either end stops short for a sharp corner.
+func has_corner_trims() -> bool:
+	return self.start_corner_trim > 0.0 or self.end_corner_trim > 0.0
 #endregion
 
 #region Getters

@@ -25,17 +25,44 @@ func load_roads() -> void:
 	self._align_joints()
 	SignalBus.roads_loaded.emit(self.storage.get_all())
 
-## Give roads meeting at gentle joints one shared end direction, see RoadJoints.
+## Give roads meeting at joints seamless ends, see RoadJoints: a shared end direction at gentle
+## joints, a rounded corner piece at sharp ones. After a network change the roads are already
+## spawned, so the corner pieces are replaced too; at load time spawn_roads() makes them.
 func _align_joints() -> void:
 	RoadJoints.align(self.storage.get_all())
+	if not self._corners.is_empty() or not self.storage.get_containers().is_empty():
+		self._spawn_corners()
 #endregion
 
 #region Road Spawning
+## The rounded corner pieces (RoadCorner3D) currently shown, replaced as a whole by _spawn_corners().
+var _corners: Array[RoadCorner3D] = []
+
 func spawn_roads():
 	for road in self.storage.get_all():
 		spawn_road(road)
+	self._spawn_corners()
 	# emit signals
 	SignalBus.roads_spawned.emit()
+
+## Replace all corner pieces with fresh ones from the roads' current corner trims. Each looks like
+## the view of its first road; a corner whose road has no view (unknown road type) is skipped.
+func _spawn_corners() -> void:
+	for old: RoadCorner3D in self._corners:
+		if is_instance_valid(old):
+			old.queue_free()
+	self._corners.clear()
+	for corner: RoadCorner in RoadJoints.corners(self.storage.get_all()):
+		var look: RoadWay3D = self.storage.find_container(corner.first.road.num)
+		if look == null:
+			continue
+		var view: RoadCorner3D = RoadCorner3D.of(corner, look)
+		add_child(view, true)
+		self._corners.append(view)
+
+## The corner pieces currently shown. For tests and debugging.
+func get_corner_views() -> Array[RoadCorner3D]:
+	return self._corners
 
 func spawn_road(road: RoadData):
 	var instanciated: RoadWay3D = RoadWay3D.of(road)

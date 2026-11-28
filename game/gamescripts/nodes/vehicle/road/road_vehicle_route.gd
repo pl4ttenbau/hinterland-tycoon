@@ -17,20 +17,40 @@ var _paths: Array[Path3D] = []
 
 ## Build partial-road segments in either direction, retaining live infrastructure references.
 ## Depot arrivals trim the end in world metres to stay outside the building.
+## Where one segment leaves a road at a rounded corner and the next enters the other road of that
+## corner (RoadCorner), both are cut back by the corner's trim and the rounded line is driven in
+## between: the corner as drawn (RoadCorner3D), not the sharp node the roads' curves still meet at,
+## which lies outside the drawn road.
 func assign_segments(segments: Array[Dictionary], end_trim: float = 0.0) -> bool:
 	var candidate := Curve3D.new()
 	var paths: Array[Path3D] = []
 	for segment: Dictionary in segments:
-		var path: Path3D = segment.path
-		if not _is_usable_path(path):
+		if not _is_usable_path(segment.path):
 			return false
+	# Copies, so cutting back for corners doesn't change the caller's segments.
+	var cut: Array[Dictionary] = []
+	for segment: Dictionary in segments:
+		cut.append(segment.duplicate())
+	# Per joining point: the corner there (or null) and the end the route leaves it from, read before
+	# _corner_between() cuts the segment back so that its offset no longer lies at the road end.
+	var corners: Array[RoadCorner] = []
+	var leaving_ends: Array[RoadEnd] = []
+	for index: int in range(cut.size() - 1):
+		leaving_ends.append(_end_of(cut[index], false))
+		corners.append(_corner_between(cut[index], cut[index + 1]))
+	for index: int in range(cut.size()):
+		var segment: Dictionary = cut[index]
+		var path: Path3D = segment.path
 		var length: float = absf(float(segment.to) - float(segment.from))
 		var count: int = maxi(1, ceili(length / SAMPLE_SPACING))
-		for index: int in range(count + 1):
-			var offset: float = lerpf(float(segment.from), float(segment.to), float(index) / count)
-			var point: Vector3 = path.to_global(path.curve.sample_baked(offset))
-			if candidate.point_count == 0 or candidate.get_point_position(candidate.point_count - 1).distance_to(point) > 0.001:
-				candidate.add_point(point)
+		for step: int in range(count + 1):
+			var offset: float = lerpf(float(segment.from), float(segment.to), float(step) / count)
+			_add_sample(candidate, path.to_global(path.curve.sample_baked(offset)))
+		if index < corners.size() and corners[index] != null:
+			var corner: RoadCorner = corners[index]
+			var rounded: Curve3D = corner.curve_from(leaving_ends[index])
+			for point: int in rounded.point_count:
+				_add_sample(candidate, rounded.get_point_position(point))
 		paths.append(path)
 	if candidate.point_count < 2 or candidate.get_baked_length() <= end_trim:
 		return false
@@ -40,6 +60,45 @@ func assign_segments(segments: Array[Dictionary], end_trim: float = 0.0) -> bool
 	_paths = paths
 	progress = 0.0
 	return true
+
+## Append a sample unless it repeats the last one (segments share their joining points).
+static func _add_sample(candidate: Curve3D, point: Vector3) -> void:
+	if candidate.point_count == 0 or candidate.get_point_position(candidate.point_count - 1).distance_to(point) > 0.001:
+		candidate.add_point(point)
+
+## The rounded corner between two consecutive segments, cutting both back by its trim; null (and
+## nothing cut) unless `leaving` runs out at one road end and `entering` starts at the other road's
+## end of the same corner. Segments shorter than the trim keep the sharp corner: a vehicle starting
+## or stopping inside the corner drives it as before.
+func _corner_between(leaving: Dictionary, entering: Dictionary) -> RoadCorner:
+	var out_end: RoadEnd = _end_of(leaving, false)
+	var in_end: RoadEnd = _end_of(entering, true)
+	if out_end == null or in_end == null or out_end.road == in_end.road:
+		return null
+	if out_end.position().distance_to(in_end.position()) > JOIN_TOLERANCE:
+		return null
+	var corner: RoadCorner = RoadCorner.between(out_end, in_end)
+	if corner == null:
+		return null
+	if absf(float(leaving.to) - float(leaving.from)) <= corner.trim or absf(float(entering.to) - float(entering.from)) <= corner.trim:
+		return null
+	leaving.to = float(leaving.to) - corner.trim if float(leaving.to) > float(leaving.from) else float(leaving.to) + corner.trim
+	entering.from = float(entering.from) + corner.trim if float(entering.to) > float(entering.from) else float(entering.from) - corner.trim
+	return corner
+
+## The road end a segment starts at (`at_start`) or runs out at, or null when that offset is not at
+## either end of its road, or the path is no road view. Offsets within 1 cm of an end count.
+static func _end_of(segment: Dictionary, at_start: bool) -> RoadEnd:
+	var view: RoadWay3D = (segment.path as Path3D).get_parent() as RoadWay3D
+	if view == null or view.road == null:
+		return null
+	var offset: float = float(segment.from) if at_start else float(segment.to)
+	var length: float = view.road.ensure_curve().get_baked_length()
+	if absf(offset) <= 0.01:
+		return RoadEnd.of(view.road, false)
+	if absf(offset - length) <= 0.01:
+		return RoadEnd.of(view.road, true)
+	return null
 
 func _trim_end(source: Curve3D, distance: float) -> Curve3D:
 	var result := Curve3D.new()

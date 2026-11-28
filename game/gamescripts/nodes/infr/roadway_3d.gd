@@ -29,6 +29,68 @@ func _enter_tree() -> void:
 func _name_prefix() -> String:
 	return "Road"
 
+#region Corner trims
+## Spacing of the points of the shortened mesh path, in metres: close enough to follow the curve.
+const SECTION_SPACING: float = 1.0
+## Name of the extra Path3D the mesh follows while the road stops short of a corner.
+const MESH_PATH_NAME: StringName = &"MeshPath"
+
+## Show `shown` on the road's Path3D, which routing and vehicles read (child 0, the whole curve, the
+## same object as the road's curve). The mesh normally follows that path too. Where the road stops
+## short of a sharp corner (RoadData.start_corner_trim/end_corner_trim) it follows a shortened copy
+## on a second Path3D instead, and a RoadCorner3D draws the rest: the road's data and its driving path
+## stay whole, only the drawing is cut back.
+func _show_curve(shown: Curve3D) -> void:
+	self.curve = shown
+	var mesh: PathMesh3D = self.get_road_mesh()
+	var road_data: RoadData = self.road
+	if road_data == null or not road_data.has_corner_trims() or shown == null:
+		InfrUtils.fit_short_path_mesh(mesh, shown)
+		mesh.path_3d = self.get_path_3d()
+		self._drop_mesh_path()
+		return
+	var length: float = shown.get_baked_length()
+	var section: Curve3D = trimmed_section(shown, road_data.start_corner_trim, length - road_data.end_corner_trim)
+	InfrUtils.fit_short_path_mesh(mesh, section)
+	var mesh_path: Path3D = self._mesh_path()
+	mesh_path.curve = section
+	mesh.path_3d = mesh_path
+
+## A copy of `source` between two distances, as points SECTION_SPACING apart. If the trims leave
+## (almost) nothing, a 1 cm piece in the middle, so the mesh shrinks to nothing instead of failing.
+static func trimmed_section(source: Curve3D, from: float, to: float) -> Curve3D:
+	if to - from < 0.01:
+		var middle: float = (from + to) / 2.0
+		from = middle - 0.005
+		to = middle + 0.005
+	var section := Curve3D.new()
+	var steps: int = maxi(1, ceili((to - from) / SECTION_SPACING))
+	for step: int in steps + 1:
+		section.add_point(source.sample_baked(lerpf(from, to, float(step) / steps), true))
+	return section
+
+## The Path3D the mesh follows while trimmed, made on first use. Not child 0: get_path_3d() stays the
+## driving path. Same transform as that one (both at the origin, curves in world coordinates).
+func _mesh_path() -> Path3D:
+	var existing: Path3D = self.get_node_or_null(NodePath(MESH_PATH_NAME)) as Path3D
+	if existing != null:
+		return existing
+	var mesh_path := Path3D.new()
+	mesh_path.name = MESH_PATH_NAME
+	self.add_child(mesh_path)
+	return mesh_path
+
+func _drop_mesh_path() -> void:
+	var existing: Node = self.get_node_or_null(NodePath(MESH_PATH_NAME))
+	if existing != null:
+		self.remove_child(existing)
+		existing.queue_free()
+
+## The trimmed mesh path, or null while the mesh follows the whole curve. For tests and debugging.
+func get_mesh_path() -> Path3D:
+	return self.get_node_or_null(NodePath(MESH_PATH_NAME)) as Path3D
+#endregion
+
 func _assign_mesh_names(prefix: String, num: int) -> void:
 	self.get_road_mesh().name = "%s_%d_Mesh" % [prefix, num]
 
