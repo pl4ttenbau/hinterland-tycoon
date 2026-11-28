@@ -1,4 +1,4 @@
-## Forgiving text search for pick lists (StationPickerDialog): "knie" finds "Stralsund-Knieper",
+## Forgiving text search for pick lists (StationChecklist): "knie" finds "Stralsund-Knieper",
 ## "str kn" finds it too, and "hbf" finds "Hauptbahnhof".
 ##
 ## How a query matches a text:

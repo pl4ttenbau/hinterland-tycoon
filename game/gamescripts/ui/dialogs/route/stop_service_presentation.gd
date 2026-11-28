@@ -1,5 +1,5 @@
 ## The words for what a vehicle does at a stop, shared by the stop service dialog ("Auto would
-## do: …") and, from step 1f, the route points list. StopServiceRules decides, this class only
+## do: …") and the route points list (point_row()). StopServiceRules decides, this class only
 ## phrases it, so the rules stay free of wording.
 ##
 ## Format: "↓ grains, milk · ↑ lumber · passengers": unloading first, as it runs, then loading, then
@@ -39,3 +39,17 @@ static func auto_service(plan: RoutePlan, index: int, stops: Dictionary, capacit
 	auto_point.service = EnumStopService.AUTO
 	preview.points[index] = auto_point
 	return StopServiceRules.service_at(preview, index, stops, capacity)
+
+## One row of the route points list: the point's name and, for a stop, its mode and what the vehicle
+## does there: "Barth-Bakery · auto: ↑ grains, milk", "Elend-Ort · custom: ↓ lumber",
+## "Anklam-HBF · pass through". Other points show their name only.
+static func point_row(plan: RoutePlan, index: int, stops: Dictionary, capacity: GoodsCapacity,
+		depots: Array[RoadDepotData] = [], markers: RoadMarkerStore = null) -> String:
+	var point: RoutePoint = plan.points[index]
+	var point_name: String = point.display_name(stops, depots, markers)
+	if point.kind != RoutePoint.Kind.STOP:
+		return point_name
+	var mode: String = EnumStopService.title(point.service).to_lower()
+	if point.service == EnumStopService.PASS_THROUGH:
+		return "%s · %s" % [point_name, mode]
+	return "%s · %s: %s" % [point_name, mode, summary(StopServiceRules.service_at(plan, index, stops, capacity))]

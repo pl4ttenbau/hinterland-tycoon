@@ -196,8 +196,7 @@ func test_dialog() -> bool:
 	check(dialog.plan.repeat_route and not vehicle.route_plan.repeat_route, "Checkbox updates only the route draft")
 	await _check_dialog_layout(dialog, "Route points")
 	dialog.plan.points.assign([_node_point(10, 0)])
-	_check_action_editing(dialog)
-	await _check_dialog_layout(dialog, "Load and unload")
+	await _check_stop_service(dialog)
 	(dialog.get_node("%OkButton") as Button).pressed.emit()
 	check(vehicle.route_plan.points.size() == 2, "Save assigns the connected draft to the vehicle")
 	check(vehicle.route_plan.repeat_route, "Save keeps the selected repeat setting")
@@ -235,7 +234,8 @@ func _check_dialog_layout(dialog: RouteDialog, tab_name: String) -> void:
 	check(bounds.encloses(panel_rect) and panel_rect.get_center().distance_to(bounds.get_center()) <= 1.0,
 		"%s fits in the viewport and stays centered" % tab_name)
 
-## Exercise the same grain instruction with the catalog's freight and aggregate trucks.
+## The stop service dialog offers grain to the catalog's aggregate truck, not to its freight truck:
+## goods a vehicle can't carry aren't offered at all.
 func _check_grain_action(viewport: SubViewport) -> void:
 	for key: String in ["ifa_w50_covered", "gaz_aa_truck"]:
 		var truck := RoadVehicle3D.of(key)
@@ -245,33 +245,29 @@ func _check_grain_action(viewport: SubViewport) -> void:
 		truck.route_plan.points.append(point)
 		var dialog := RouteDialog.create(truck)
 		viewport.add_child(dialog)
-		(dialog.get_node("%Tabs") as TabContainer).current_tab = 1
-		var editor: RouteActionsEditor = dialog.get_node("%Load and unload")
-		var goods: ItemList = editor.get_node("%Goods")
-		var actions: ItemList = editor.get_node("%Actions")
-		var status: Label = dialog.get_node("%Status")
-		for index: int in range(goods.item_count):
-			if goods.get_item_metadata(index) == &"grains":
-				goods.select(index)
-				break
-		(editor.get_node("%AddAction") as Button).pressed.emit()
-		if key == "gaz_aa_truck":
-			check(dialog.plan.points[0].actions.size() == 1 and actions.item_count == 1
-				and actions.get_item_text(0) == "Load grains" and actions.is_selected(0),
-				"The aggregate GAZ-AA visibly adds the grain loading action")
-		else:
-			check(dialog.plan.points[0].actions.is_empty() and actions.item_count == 0,
-				"The freight IFA rejects the grain loading action")
-			check(status.visible and status.text.contains("Aggregate") and status.text.contains("Freight"),
-				"The rejected grain loading action explains the cargo mismatch")
-			await _check_dialog_layout(dialog, "Grain capacity warning")
+		var list: ItemList = dialog.get_node("%Route points").get_node("%Points")
+		list.select(0)
+		list.item_activated.emit(0)
+		var service := UiState.current_diag as StopServiceDialog
+		check(service != null, "Double-clicking a stop opens its service dialog")
+		if service != null:
+			var load_panel: StopTransferPanel = service.get_node("%Load")
+			if key == "gaz_aa_truck":
+				check(load_panel._chips.has(&"grains"), "The aggregate GAZ-AA is offered grain")
+			else:
+				check(not load_panel._chips.has(&"grains") and load_panel._chips.has(&"lumber"), "The freight IFA is offered freight, not grain")
+			(service.get_node("%CancelButton") as Button).pressed.emit()
+			await tree.process_frame
+		check(dialog.plan.points.size() == 1, "Cancelling the service of an existing stop keeps it")
 		dialog.free()
 		truck.free()
 
-## Exercise actual selector metadata, append order and action reordering in the draft.
-func _check_action_editing(dialog: GameDialog) -> void:
+## Adding a stop opens its service dialog: Save keeps it with the chosen service, the list shows what
+## it does, "Edit stop" reopens it, and cancelling a stop just added takes it out again.
+func _check_stop_service(dialog: GameDialog) -> void:
 	var draft: RoutePlan = dialog.get("plan")
 	var points: Node = dialog.get_node("%Route points")
+	var list: ItemList = points.get_node("%Points")
 	var kind: OptionButton = points.get_node("%PointKind")
 	var stop_index: int = kind.get_item_index(RoutePoint.Kind.STOP)
 	kind.select(stop_index)
@@ -280,44 +276,46 @@ func _check_action_editing(dialog: GameDialog) -> void:
 	# Stop 201 is first in the fixture's road-stop catalog.
 	targets.select(0)
 	(points.get_node("%AddPoint") as Button).pressed.emit()
-	check(draft.points.size() == 2 and draft.points[1].target_num == 201, "Point editor adds the selected physical stop")
-	if draft.points.size() != 2:
+	check(draft.points.size() == 2 and draft.points[1].target_num == 201 and draft.points[1].service == EnumStopService.AUTO,
+		"Adding a stop adds it on Auto")
+	var service := UiState.current_diag as StopServiceDialog
+	check(service != null, "Adding a stop opens its service dialog on top")
+	if service == null or draft.points.size() != 2:
 		return
-	var stop: RoutePoint = draft.points[1]
-
-	# Both scene tabs share the same draft and selection.
-	(dialog.get_node("%Tabs") as TabContainer).current_tab = 1
-	var actions: Node = dialog.get_node("%Load and unload")
-	var goods: ItemList = actions.get_node("%Goods")
-	for index: int in range(goods.item_count):
-		if goods.get_item_metadata(index) == &"passenger":
-			goods.select(index)
-	# Destinations are chosen in the station picker: Enter in its search ticks the best match.
-	(actions.get_node("%ChooseTargets") as Button).pressed.emit()
-	var picker := UiState.current_diag as StationPickerDialog
-	check(picker != null, "Choose stations opens the station picker on top of the route dialog")
-	if picker == null:
-		return
-	var checklist: StationChecklist = picker.get_node("%Checklist")
-	var search: LineEdit = checklist.get_node("%Search")
-	search.text = "no such station"
-	search.text_changed.emit(search.text)
-	check(checklist.first_shown() == null, "A search matching nothing hides every station")
-	search.text = ""
-	search.text_changed.emit(search.text)
+	# Custom: load passengers for interchange 501, the only destination, ticked by Enter in the search.
+	var options: OptionButton = service.get_node("%Mode")
+	for item: int in options.item_count:
+		if options.get_item_metadata(item) == EnumStopService.CUSTOM:
+			options.select(item)
+			options.item_selected.emit(item)
+	var load_panel: StopTransferPanel = service.get_node("%Load")
+	for key: StringName in load_panel._chips:
+		load_panel._chips[key].button_pressed = key == &"passenger"
+	var search: LineEdit = load_panel.get_node("%Targets").get_node("%Search")
 	search.text_submitted.emit(search.text)
-	picker.confirm()
-	check((actions.get_node("%PassengerTargets") as Label).text.begins_with("1:"), "The picker's result shows as the chosen destinations")
-	var add_action: Button = actions.get_node("%AddAction")
-	add_action.pressed.emit()
-	(actions.get_node("%ActionKind") as OptionButton).select(1)
-	add_action.pressed.emit()
-	check(stop.actions.size() == 2 and stop.actions[0].passenger_interchange_targets == [501], "Dialog adds load/unload actions with interchange targets")
-	if stop.actions.size() != 2:
-		return
-	(actions.get_node("%Actions") as ItemList).select(1)
-	(actions.get_node("%MoveUp") as Button).pressed.emit()
-	check(stop.actions[0].kind == RouteAction.Kind.UNLOAD, "Transfer actions can be reordered")
+	service.confirm()
+	await tree.process_frame
+	var stop: RoutePoint = draft.points[1]
+	check(stop.service == EnumStopService.CUSTOM and stop.actions.size() == 1 and stop.actions[0].kind == RouteAction.Kind.LOAD
+		and stop.actions[0].passenger_interchange_targets == [501], "Save puts the custom service into the draft")
+	check(list.get_item_text(1).contains("custom: ↑ passenger (to 1 station)"), "The list shows what the stop does: %s" % list.get_item_text(1))
+
+	list.select(1)
+	list.item_selected.emit(1)
+	(points.get_node("%EditStop") as Button).pressed.emit()
+	service = UiState.current_diag as StopServiceDialog
+	check(service != null, "Edit stop reopens the service dialog")
+	if service != null:
+		(service.get_node("%CancelButton") as Button).pressed.emit()
+		await tree.process_frame
+	check(draft.points.size() == 2 and draft.points[1] == stop, "Cancelling an edit keeps the stop as it was")
+
+	(points.get_node("%AddPoint") as Button).pressed.emit()
+	service = UiState.current_diag as StopServiceDialog
+	if service != null:
+		(service.get_node("%CancelButton") as Button).pressed.emit()
+		await tree.process_frame
+	check(draft.points.size() == 2, "Cancelling the service of a stop just added takes it out again")
 
 ## Drive actual physics through multiple visits, then prove transfer instructions pause.
 func test_execution() -> bool:

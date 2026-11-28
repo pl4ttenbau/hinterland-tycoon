@@ -3,7 +3,6 @@
 [ext_resource type="PackedScene" uid="uid://debfh21jesa8u" path="res://scenes/ui/dialogs/default_dialog.tscn" id="4_frame"]
 [ext_resource type="Script" path="res://game/gamescripts/ui/dialogs/route/route_dialog.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/ui/dialogs/route/route_points_editor.tscn" id="2"]
-[ext_resource type="PackedScene" path="res://scenes/ui/dialogs/route/route_actions_editor.tscn" id="3"]
 
 [node name="RouteDialog" instance=ExtResource("4_frame")]
 script = ExtResource("1")
@@ -12,23 +11,13 @@ title_text = "Route"
 success_btn_text = "Save plan"
 
 [node name="Panel" parent="." index="0"]
-custom_minimum_size = Vector2(724, 0)
+custom_minimum_size = Vector2(600, 0)
 
 [node name="Headline" parent="Panel/Padding/Layout" index="0"]
 text = "Route"
 
-[node name="Tabs" type="TabContainer" parent="Panel/Padding/Layout/Content" index="0"]
+[node name="Route points" parent="Panel/Padding/Layout/Content" index="0" instance=ExtResource("2")]
 unique_name_in_owner = true
-layout_mode = 2
-current_tab = 0
-
-[node name="Route points" parent="Panel/Padding/Layout/Content/Tabs" index="0" instance=ExtResource("2")]
-unique_name_in_owner = true
-layout_mode = 2
-
-[node name="Load and unload" parent="Panel/Padding/Layout/Content/Tabs" index="1" instance=ExtResource("3")]
-unique_name_in_owner = true
-visible = false
 layout_mode = 2
 
 [node name="RepeatRoute" type="CheckBox" parent="Panel/Padding/Layout/Buttons" index="0"]

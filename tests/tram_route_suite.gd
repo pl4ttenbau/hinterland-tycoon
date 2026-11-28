@@ -317,7 +317,15 @@ func test_route_dialog() -> bool:
 	for index: int in range(2):
 		targets.select(index)
 		add.pressed.emit()
+		# Each new stop opens its service dialog; keep the Auto service it starts with.
+		var service := UiState.current_diag as StopServiceDialog
+		check(service != null, "Adding a tram stop opens its service dialog")
+		if service != null:
+			service.confirm()
+			# The suite runs synchronously: free the closed dialog now instead of waiting a frame.
+			service.free()
 	check(dialog.plan.points.size() == 2, "Both stops are added to the draft")
+	check(dialog.plan.points.all(func(point: RoutePoint) -> bool: return point.service == EnumStopService.AUTO), "New tram stops are on Auto")
 	(dialog.get_node("%StartButton") as Button).pressed.emit()
 	check(tram.plan_execution.running and tram.route_plan.points.size() == 2, "Start hands the plan to the tram's executor: %s" % tram.plan_execution.status)
 	check(RouteStatusLabel.status_line(tram).contains("paused while you drive"), "The HUD line says a running plan pauses while the player drives")

@@ -1,12 +1,13 @@
-## Edits a bus's or a tram's route plan: which places it visits, in order (Route
-## points tab), and what it loads or unloads at each stop (Load and unload tab).
+## Edits a bus's or a tram's route plan: which places it visits, in order (RoutePointsEditor), and
+## how it serves each stop, in a StopServiceDialog opened on top: when a stop is added, on "Edit
+## stop" and on a double-click. Until 2026-11-28 load/unload actions were added one by one on a tab.
 ## Trams (a Train3D led by a TramVehicle3D) visit stops only, and only stops on tram
 ## track are offered; buses also visit road markers and depots. Validation and
 ## driving belong to the vehicle's executor (RoadPlanExecutor / TramPlanExecutor).
 ## Was RoadRouteDialog until 2026-11-27, when trams got routes too.
 ##
-## The dialog works on a draft, a deep copy of the vehicle's plan. Both editors
-## change that draft directly; the vehicle's own plan stays untouched until the
+## The dialog works on a draft, a deep copy of the vehicle's plan. The points editor changes that
+## draft directly, the stop service dialog hands back an edited point for it; the vehicle's own plan stays untouched until the
 ## player presses Save or Start. Cancel or Escape simply drops the draft.
 ## - Save: validates the draft and makes it the vehicle's plan. A plan that was
 ##   running is stopped, because the executor drives a frozen copy of the old plan.
@@ -19,11 +20,10 @@ const SCENE_PATH = "res://scenes/ui/dialogs/route/route_dialog.tscn"
 
 ## The bus (RoadVehicle3D) or tram (Train3D): both have route_plan and plan_execution.
 var vehicle: Node
-## The draft being edited. Shared with both editors, which mutate it in place.
+## The draft being edited, shared with the points editor, which mutates it in place.
 var plan: RoutePlan
 
 @onready var _points_editor: RoutePointsEditor = %"Route points"
-@onready var _actions_editor: RouteActionsEditor = %"Load and unload"
 
 
 static func create(source_vehicle: Node) -> RouteDialog:
@@ -44,7 +44,7 @@ func _ready() -> void:
 		%StartButton.disabled = true
 		%RepeatRoute.disabled = true
 		return
-	# 3. Content: copy the plan into the draft and hand the draft to both editors.
+	# 3. Content: copy the plan into the draft and hand it to the points editor.
 	#    Markers may be missing on maps without a road network; the points editor
 	#    then just offers no marker targets.
 	plan = vehicle.route_plan.duplicate(true)
@@ -60,27 +60,44 @@ func _ready() -> void:
 	# Open with the execution state ("Not started", "Stopped", …) as a reminder
 	# that a saved plan only drives once it is started.
 	show_status("%s. Start the plan, then leave the vehicle for automatic driving." % vehicle.plan_execution.status)
-	_actions_editor.edit(vehicle, stops)
-	# Last: editing the points selects the first one, which already reaches the
-	# actions editor through point_selected.
-	_points_editor.edit(plan, markers, _tram_stops(stops) if _is_tram() else stops, depots)
+	_points_editor.edit(plan, markers, _tram_stops(stops) if _is_tram() else stops, depots, _capacity())
 
 
 func _connect_signals() -> void:
-	# The selected route point decides which stop the actions editor works on.
-	_points_editor.point_selected.connect(_on_point_selected)
-	# Points editor messages are guidance (e.g. "No markers yet"); actions editor
-	# messages are rejected inputs, so they stand out in the accent tone.
+	# Points editor messages are guidance (e.g. "No markers yet").
 	_points_editor.status_changed.connect(show_status)
-	_actions_editor.status_changed.connect(show_status.bind(StatusTone.ACCENT))
+	_points_editor.service_requested.connect(_edit_service)
 	%OkButton.pressed.connect(_save)
 	%StartButton.pressed.connect(_start)
 	%RepeatRoute.toggled.connect(_on_repeat_route_toggled)
 
 
-## The checkbox edits only the draft; Save/Start publish it, Cancel discards it.
+## The checkbox edits only the draft; Save/Start publish it, Cancel discards it. AUTO stops look
+## round the loop when the route repeats, so their summaries change with it.
 func _on_repeat_route_toggled(enabled: bool) -> void:
 	plan.repeat_route = enabled
+	_points_editor.refresh_points(_points_editor.selected_index())
+
+
+## What the vehicle carries (AUTO and the panels depend on it); null if unknown.
+func _capacity() -> GoodsCapacity:
+	return RouteTransferService.capacity_of(vehicle) if is_instance_valid(vehicle) else null
+
+
+## Open the stop service dialog on top for point `index`. `added`: the stop was just added, so
+## Cancel takes it out again rather than leaving a stop the player never confirmed.
+func _edit_service(index: int, added: bool) -> void:
+	var service := StopServiceDialog.create(plan, index, _all_stops(), _capacity())
+	service.closed.connect(_on_service_closed.bind(index, added))
+	get_tree().root.add_child(service)
+
+
+## The stop service dialog's answer: the edited point on Save, null on Cancel.
+func _on_service_closed(result: Variant, index: int, added: bool) -> void:
+	if result is RoutePoint:
+		_points_editor.set_point(index, result)
+	elif added:
+		_points_editor.discard_point(index)
 
 
 ## Every stop by number, rail and road alike. The editors pick out the road stops.
@@ -117,15 +134,6 @@ func _tram_stops(stops: Dictionary) -> Dictionary:
 		if stop != null and not network.stop_points(stop).is_empty():
 			result[id] = stop
 	return result
-
-
-## index is -1 when the list has no selection (e.g. after removing the last point).
-func _on_point_selected(index: int) -> void:
-	if index < 0:
-		_actions_editor.show_point(null)
-		return
-	var point: RoutePoint = plan.points[index]
-	_actions_editor.show_point(point, "point %d · %s" % [index + 1, _points_editor.point_label(point)])
 
 
 ## Publishes the draft as the vehicle's plan without starting it.

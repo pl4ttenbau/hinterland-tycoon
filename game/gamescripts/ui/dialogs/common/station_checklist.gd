@@ -1,6 +1,6 @@
 ## A searchable checklist of stations: a search field that filters and ranks as you type (FuzzyMatch:
 ## "kn" or "str kni" finds "Stralsund-Knieper"), one checkbox per station below, and a footer with the
-## count and "Tick shown" / "Untick shown". Used inside StationPickerDialog and inline in the stop
+## count and "Tick shown" / "Untick shown". Used inline in the stop
 ## service dialog's transfer panels (StopTransferPanel).
 ##
 ## Knows nothing about what the numbers mean: give it number -> label pairs (set_choices()), read the

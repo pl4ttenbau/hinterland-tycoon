@@ -1,6 +1,10 @@
-## Route points tab of the route dialog (buses and trams): the ordered list of places the
-## vehicle visits. Edits the dialog's draft plan in place and reports which
-## point is selected, so the actions tab can show that point's load/unload steps.
+## The route points of the route dialog (buses and trams): the ordered list of places the vehicle
+## visits, each stop with a summary of what the vehicle does there ("Barth-Bakery · auto: ↑ grains").
+## Edits the dialog's draft plan in place.
+##
+## How a stop is served is edited in the StopServiceDialog, which the route dialog opens: this editor
+## only asks for it (service_requested) when a stop is added, on "Edit stop" and on a double-click,
+## and takes the answer back through set_point() / discard_point(). New stops start on AUTO.
 ##
 ## A point targets a stop, a depot or a road marker by number. Older plans can
 ## also hold road/node points (Kind.NODE); they still show and validate here,
@@ -10,11 +14,16 @@ class_name RoutePointsEditor extends VBoxContainer
 ## index into the plan's points, or -1 when nothing is selected.
 signal point_selected(index: int)
 signal status_changed(message: String)
+## The stop at `index` needs its service edited; `added` when it was just added, so cancelling may
+## take it out again (discard_point()).
+signal service_requested(index: int, added: bool)
 
 var _plan: RoutePlan
 var _markers: RoadMarkerStore
 var _stops: Dictionary
 var _depots: Array[RoadDepotData]
+## What the vehicle carries, for the row summaries (AUTO depends on it); null if unknown.
+var _capacity: GoodsCapacity
 ## Target numbers in the same order as the items of the %Targets dropdown,
 ## so the dropdown index maps straight to the number a new point stores.
 var _target_ids: Array[int] = []
@@ -31,6 +40,8 @@ func _ready() -> void:
 	# A new kind refills the target dropdown.
 	_kind.item_selected.connect(_fill_point_choices)
 	_points.item_selected.connect(_on_point_selected)
+	_points.item_activated.connect(_request_service)
+	%EditStop.pressed.connect(func() -> void: _request_service(_selected_point()))
 	%AddPoint.pressed.connect(_add_point)
 	%MoveUp.pressed.connect(_move_point.bind(-1))
 	%MoveDown.pressed.connect(_move_point.bind(1))
@@ -49,11 +60,12 @@ func set_stops_only() -> void:
 
 ## Starts editing a draft. Selects the first point, which emits point_selected.
 func edit(plan: RoutePlan, markers: RoadMarkerStore, stops: Dictionary,
-		depots: Array[RoadDepotData]) -> void:
+		depots: Array[RoadDepotData], capacity: GoodsCapacity = null) -> void:
 	_plan = plan
 	_markers = markers
 	_stops = stops
 	_depots = depots
+	_capacity = capacity
 	# Maps can have many stops; let the player type to find one.
 	_targets.get_popup().allow_search = true
 	_fill_point_choices(_kind.selected)
@@ -89,15 +101,41 @@ func _offer_target(id: int, label: String) -> void:
 	_targets.add_item(label)
 
 
-## Appends the chosen place as the route's new last point and selects it.
+## Appends the chosen place as the route's new last point and selects it. A stop starts on AUTO and
+## asks for its service right away, so the player sees what it will do and can change it.
 func _add_point() -> void:
 	if _targets.selected < 0:
 		return
 	var point := RoutePoint.new()
 	point.kind = _kind.get_selected_id() as RoutePoint.Kind
 	point.target_num = _target_ids[_targets.selected]
+	if point.kind == RoutePoint.Kind.STOP:
+		point.service = EnumStopService.AUTO
 	_plan.points.append(point)
 	refresh_points(_plan.points.size() - 1)
+	if point.kind == RoutePoint.Kind.STOP:
+		service_requested.emit(_plan.points.size() - 1, true)
+
+
+## Ask for the service of the stop at `index` (from "Edit stop" or a double-click). Other points
+## have nothing to edit.
+func _request_service(index: int) -> void:
+	if index >= 0 and index < _plan.points.size() and _plan.points[index].kind == RoutePoint.Kind.STOP:
+		service_requested.emit(index, false)
+
+
+## The edited point from the stop service dialog replaces the one at `index`.
+func set_point(index: int, point: RoutePoint) -> void:
+	if index >= 0 and index < _plan.points.size():
+		_plan.points[index] = point
+		refresh_points(index)
+
+
+## Take out the point at `index` again: the player cancelled the service of a stop just added.
+func discard_point(index: int) -> void:
+	if index >= 0 and index < _plan.points.size():
+		_plan.points.remove_at(index)
+		refresh_points(mini(index, _plan.points.size() - 1))
 
 
 ## Moves the selected point one place up (-1) or down (+1); it stays selected.
@@ -120,6 +158,11 @@ func _remove_point() -> void:
 		refresh_points(mini(index, _plan.points.size() - 1))
 
 
+## Index of the selected point, or -1.
+func selected_index() -> int:
+	return _selected_point()
+
+
 func _selected_point() -> int:
 	var selected: PackedInt32Array = _points.get_selected_items()
 	return selected[0] if not selected.is_empty() else -1
@@ -130,16 +173,24 @@ func point_label(point: RoutePoint) -> String:
 	return point.label(_stops, _depots, _markers)
 
 
-## Rebuilds the numbered list from the draft and selects `selected` if it
-## exists. Always emits point_selected, so the actions tab follows every change.
+## Rebuilds the numbered list from the draft and selects `selected` if it exists. Call it again when
+## something AUTO depends on changes (e.g. repeating the route). Always emits point_selected.
 func refresh_points(selected: int = 0) -> void:
 	_points.clear()
 	for index: int in range(_plan.points.size()):
-		_points.add_item("%d. %s" % [index + 1, point_label(_plan.points[index])])
+		_points.add_item("%d. %s" % [index + 1, StopServicePresentation.point_row(_plan, index, _stops, _capacity, _depots, _markers)])
 	if selected >= 0 and selected < _plan.points.size():
 		_points.select(selected)
+	_refresh_edit_button()
 	point_selected.emit(_selected_point())
 
 
 func _on_point_selected(index: int) -> void:
+	_refresh_edit_button()
 	point_selected.emit(index)
+
+
+## "Edit stop" works on a selected stop only.
+func _refresh_edit_button() -> void:
+	var index: int = _selected_point()
+	%EditStop.disabled = index < 0 or _plan.points[index].kind != RoutePoint.Kind.STOP
