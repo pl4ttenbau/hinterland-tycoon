@@ -22,7 +22,8 @@
 ## corners are rounded on the inside instead: both roads stop short (RoadData.start_corner_trim/
 ## end_corner_trim) and a RoadCorner bridges the gap, see there. A corner whose rounded line would turn
 ## tighter than the road is wide (a hairpin, or roads too short for the clearance) keeps its seam.
-## Crossings of three or more roads need a patch mesh (a later step).
+## Crossings of three or more roads (or roads passing through) get a patch instead: their road ends
+## stop where they clear the other roads and RoadCrossing3D covers the middle, see RoadCrossing.
 ##
 ## Side effect on trams: tram tracks copy the road curve (TramTrackData.build_curve()), so they make
 ## the same small swing; their corner pieces start at 3° (TramTrackNetwork.CORNER_MIN_BEND_DEGREES)
@@ -66,7 +67,9 @@ static func align(roads: Array[RoadData]) -> int:
 			road.build_curve()
 	var aligned: int = 0
 	for meeting: RoadMeeting in RoadMeeting.find_all(roads):
-		if meeting.kind() != RoadMeeting.Kind.JOINT:
+		if meeting.kind() == RoadMeeting.Kind.CROSSING:
+			_trim_crossing(meeting)
+			aligned += 1
 			continue
 		if meeting.bend() > MAX_BEND:
 			aligned += 1 if _round_corner(meeting) else 0
@@ -109,6 +112,26 @@ static func _round_corner(meeting: RoadMeeting) -> bool:
 	_set_corner_trim(first, trim)
 	_set_corner_trim(second, trim)
 	return true
+
+## Let every road end at a crossing stop where it clears the other roads (RoadCrossing.end_trim());
+## the crossing's patch covers the rest. Roads passing through stay whole.
+static func _trim_crossing(meeting: RoadMeeting) -> void:
+	var crossing: RoadCrossing = RoadCrossing.of(meeting)
+	var trims: Array[float] = []
+	# All trims from the untrimmed roads first; end_trim() reads directions only, but keep it obvious.
+	for end: RoadEnd in meeting.ends:
+		trims.append(crossing.end_trim(end))
+	for index: int in meeting.ends.size():
+		_set_corner_trim(meeting.ends[index], trims[index])
+
+## The crossings of `roads`, each covered by a patch (RoadCrossing3D). Their road ends' trims are set
+## by align().
+static func crossings(roads: Array[RoadData]) -> Array[RoadCrossing]:
+	var found: Array[RoadCrossing] = []
+	for meeting: RoadMeeting in RoadMeeting.find_all(roads):
+		if meeting.kind() == RoadMeeting.Kind.CROSSING:
+			found.append(RoadCrossing.of(meeting))
+	return found
 
 ## The rounded corners of `roads`, as set up by align(): every joint whose two ends stop short.
 static func corners(roads: Array[RoadData]) -> Array[RoadCorner]:

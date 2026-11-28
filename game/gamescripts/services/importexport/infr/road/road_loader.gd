@@ -30,13 +30,15 @@ func load_roads() -> void:
 ## spawned, so the corner pieces are replaced too; at load time spawn_roads() makes them.
 func _align_joints() -> void:
 	RoadJoints.align(self.storage.get_all())
-	if not self._corners.is_empty() or not self.storage.get_containers().is_empty():
+	if not self._corners.is_empty() or not self._crossings.is_empty() or not self.storage.get_containers().is_empty():
 		self._spawn_corners()
 #endregion
 
 #region Road Spawning
 ## The rounded corner pieces (RoadCorner3D) currently shown, replaced as a whole by _spawn_corners().
 var _corners: Array[RoadCorner3D] = []
+## The crossing patches (RoadCrossing3D) currently shown, replaced with the corners.
+var _crossings: Array[RoadCrossing3D] = []
 
 func spawn_roads():
 	for road in self.storage.get_all():
@@ -45,13 +47,25 @@ func spawn_roads():
 	# emit signals
 	SignalBus.roads_spawned.emit()
 
-## Replace all corner pieces with fresh ones from the roads' current corner trims. Each looks like
-## the view of its first road; a corner whose road has no view (unknown road type) is skipped.
+## Replace all corner pieces and crossing patches with fresh ones from the roads' current trims.
+## A corner looks like the view of its first road, a patch like the widest road at its crossing;
+## one whose road has no view (unknown road type) is skipped.
 func _spawn_corners() -> void:
 	for old: RoadCorner3D in self._corners:
 		if is_instance_valid(old):
 			old.queue_free()
+	for old: RoadCrossing3D in self._crossings:
+		if is_instance_valid(old):
+			old.queue_free()
 	self._corners.clear()
+	self._crossings.clear()
+	for crossing: RoadCrossing in RoadJoints.crossings(self.storage.get_all()):
+		var widest: RoadWay3D = self.storage.find_container(crossing.widest_road().num)
+		if widest == null:
+			continue
+		var patch: RoadCrossing3D = RoadCrossing3D.of(crossing, widest)
+		add_child(patch, true)
+		self._crossings.append(patch)
 	for corner: RoadCorner in RoadJoints.corners(self.storage.get_all()):
 		var look: RoadWay3D = self.storage.find_container(corner.first.road.num)
 		if look == null:
@@ -63,6 +77,10 @@ func _spawn_corners() -> void:
 ## The corner pieces currently shown. For tests and debugging.
 func get_corner_views() -> Array[RoadCorner3D]:
 	return self._corners
+
+## The crossing patches currently shown. For tests and debugging.
+func get_crossing_views() -> Array[RoadCrossing3D]:
+	return self._crossings
 
 func spawn_road(road: RoadData):
 	var instanciated: RoadWay3D = RoadWay3D.of(road)

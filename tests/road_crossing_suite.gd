@@ -1,0 +1,196 @@
+extends RefCounted
+## Road crossings: where road ends stop (RoadCrossing.end_trim()), the patch outline over the middle,
+## the patch view (RoadCrossing3D) and its spawning by RoadsLoader, and vehicles turning across it.
+##
+## Roads are rural_road: 5.5 m drivable, so a 2.75 m half width; with the 0.75 m shoulder an end's
+## cross-section reaches 3.5 m to each side. Surface 0.18 m above the curve, patch 0.02 m above that.
+
+var failures: int = 0
+var tree: SceneTree
+
+func check(condition: bool, message: String) -> void:
+	if not condition:
+		failures += 1
+		push_error(message)
+
+func run(scene_tree: SceneTree) -> int:
+	tree = scene_tree
+	GameTypes.ensure_initialized()
+	for test: Callable in [test_t_at_ends, test_t_through_middle, test_acute, test_outline, test_hull,
+			test_patch_view, test_loader_spawns, test_turn_across]:
+		check(test.call() == true, "%s completed without runtime errors" % test.get_method())
+	print("Road crossing tests: %d failures" % failures)
+	return 1 if failures > 0 else 0
+
+#region Fixture
+func road(num: int, points: Array[Vector3]) -> RoadData:
+	var built := RoadData.of(num, "rural_road")
+	for pos: Vector3 in points:
+		built.add_node(RoadNode.of(built.nodes.size(), pos, built))
+	built.build_curve()
+	return built
+
+## Roads 1 and 2 in line along x, meeting at (30,0,0), road 3 leaving there towards +z.
+func t_at_ends() -> Array[RoadData]:
+	return [
+		road(1, [Vector3.ZERO, Vector3(30, 0, 0)]),
+		road(2, [Vector3(30, 0, 0), Vector3(60, 0, 0)]),
+		road(3, [Vector3(30, 0, 0), Vector3(30, 0, 30)]),
+	]
+#endregion
+
+## A right-angled T of three ends: each end stops 3 m out, the first 0.25 m step past the other
+## roads' 2.75 m half width. The side road then clears the main road's asphalt; each main road end
+## clears the side road's asphalt with its shoulder on that side.
+func test_t_at_ends() -> bool:
+	var roads := t_at_ends()
+	RoadJoints.align(roads)
+	check(is_equal_approx(roads[2].start_corner_trim, 3.0), "The side road stops 3 m out: %.2f" % roads[2].start_corner_trim)
+	check(is_equal_approx(roads[0].end_corner_trim, 3.0) and is_equal_approx(roads[1].start_corner_trim, 3.0),
+		"The main road ends stop 3 m out: %.2f / %.2f" % [roads[0].end_corner_trim, roads[1].start_corner_trim])
+	check(roads[0].start_corner_trim == 0.0 and roads[2].end_corner_trim == 0.0, "Free ends draw to the end")
+	return true
+
+## A side road ending at the middle of a main road: only the side road stops short; the main road
+## passes through whole and the patch lies on it.
+func test_t_through_middle() -> bool:
+	var main := road(1, [Vector3.ZERO, Vector3(30, 0, 0), Vector3(60, 0, 0)])
+	var side := road(2, [Vector3(30, 0, 0), Vector3(30, 0, 30)])
+	var roads: Array[RoadData] = [main, side]
+	RoadJoints.align(roads)
+	check(is_equal_approx(side.start_corner_trim, 3.0), "The side road stops at the main road's edge: %.2f" % side.start_corner_trim)
+	check(not main.has_corner_trims(), "The main road passes through whole")
+	check(RoadJoints.crossings(roads).size() == 1, "It is one crossing")
+	return true
+
+## A third road leaving 30° off the main road: its strip overlaps the main road much further out, so
+## it stops much further out than at a right angle.
+func test_acute() -> bool:
+	var slant := Vector3(cos(deg_to_rad(30.0)), 0, sin(deg_to_rad(30.0)))
+	var roads: Array[RoadData] = [
+		road(1, [Vector3.ZERO, Vector3(40, 0, 0)]),
+		road(2, [Vector3(40, 0, 0), Vector3(80, 0, 0)]),
+		road(3, [Vector3(40, 0, 0), Vector3(40, 0, 0) + slant * 40.0]),
+	]
+	RoadJoints.align(roads)
+	# Clear of the main road once 3.5 m·cos 30° + 2.75 m ≤ t·sin 30°: t ≥ 11.6 m.
+	check(roads[2].start_corner_trim > 11.0 and roads[2].start_corner_trim < 12.5, "The slanted road stops about 11.6 m out: %.2f" % roads[2].start_corner_trim)
+	return true
+
+## The outline holds each end's two edge points where it stops, at the surface height plus the lift.
+func test_outline() -> bool:
+	var roads := t_at_ends()
+	RoadJoints.align(roads)
+	var crossings: Array[RoadCrossing] = RoadJoints.crossings(roads)
+	if crossings.size() != 1:
+		check(false, "One crossing")
+		return true
+	var outline: Array[Vector3] = crossings[0].outline()
+	var expected: Array[Vector3] = [Vector3(27, 0.2, -2.75), Vector3(27, 0.2, 2.75), Vector3(33, 0.2, -2.75), Vector3(33, 0.2, 2.75),
+		Vector3(27.25, 0.2, 3), Vector3(32.75, 0.2, 3)]
+	for point: Vector3 in expected:
+		var found: bool = false
+		for corner: Vector3 in outline:
+			found = found or corner.distance_to(point) < 0.05
+		check(found, "The outline has the edge point %s: %s" % [point, outline])
+	check(outline.size() == 6, "Six outline points for three ends: %d" % outline.size())
+	check(crossings[0].centre().is_equal_approx(Vector3(30, 0.2, 0)), "The centre is the node at the patch height: %s" % crossings[0].centre())
+	check(crossings[0].widest_road() != null, "The crossing names a road to look like")
+	return true
+
+## The convex hull drops inner points and runs counter-clockwise seen from above.
+func test_hull() -> bool:
+	var square: Array[Vector3] = [Vector3(0, 0, 0), Vector3(4, 0, 0), Vector3(4, 0, 4), Vector3(0, 0, 4), Vector3(2, 0, 2), Vector3(1, 0, 3)]
+	var hull: Array[Vector3] = RoadCrossing.convex_hull(square)
+	check(hull.size() == 4 and not hull.has(Vector3(2, 0, 2)), "The hull is the four corners: %s" % [hull])
+	var turns_ok: bool = true
+	for index: int in hull.size():
+		var a: Vector3 = hull[index]
+		var b: Vector3 = hull[(index + 1) % hull.size()]
+		var c: Vector3 = hull[(index + 2) % hull.size()]
+		turns_ok = turns_ok and (b - a).cross(c - a).y > 0.0
+	check(turns_ok, "The hull turns counter-clockwise seen from above (cross product up)")
+	return true
+
+## The patch: one triangle per outline edge, facing up for Godot (clockwise seen from above, so the
+## geometric cross product points down), UVs inside the asphalt region, with collision.
+func test_patch_view() -> bool:
+	var roads := t_at_ends()
+	RoadJoints.align(roads)
+	var look: RoadWay3D = RoadWay3D.of(roads[0])
+	tree.root.add_child(look)
+	var crossing: RoadCrossing = RoadJoints.crossings(roads)[0]
+	var view: RoadCrossing3D = RoadCrossing3D.of(crossing, look)
+	tree.root.add_child(view)
+	var mesh: ArrayMesh = view.get_patch_mesh().mesh
+	check(mesh != null and mesh.get_surface_count() == 1, "The patch has a mesh")
+	if mesh != null and mesh.get_surface_count() == 1:
+		var arrays: Array = mesh.surface_get_arrays(0)
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		# Unindexed (SurfaceTool without index()): the index entry is null, not an empty array.
+		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+		var corners: Array[Vector3] = []
+		if indices.is_empty():
+			corners.assign(Array(vertices))
+		else:
+			for index: int in indices:
+				corners.append(vertices[index])
+		check(corners.size() == 3 * crossing.outline().size(), "One triangle per outline edge: %d corners" % corners.size())
+		var facing_up: bool = true
+		for triangle: int in corners.size() / 3:
+			var a: Vector3 = corners[triangle * 3]
+			facing_up = facing_up and (corners[triangle * 3 + 1] - a).cross(corners[triangle * 3 + 2] - a).y < 0.0
+		check(facing_up, "Every triangle is clockwise seen from above, Godot's front face")
+		var region: Rect2 = RoadCrossing3D.asphalt_region(look)
+		var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+		var inside: bool = true
+		for uv: Vector2 in uvs:
+			inside = inside and region.grow(0.001).has_point(uv)
+		check(inside, "All UVs lie in the asphalt region %s" % region)
+		check(region.size.x < 0.9, "The asphalt region is part of the atlas, not all of it: %s" % region)
+	var body: StaticBody3D = view.get_node("PatchBody")
+	check(body != null and (body.get_child(0) as CollisionShape3D).shape != null, "The patch has collision")
+	check(body.collision_layer & CollisionLayers.WORLD != 0, "The patch is on the World layer, like the roads")
+	check(view.get_patch_mesh().material_override == look.get_road_mesh().material_override, "The patch uses the road's material")
+	view.free()
+	look.free()
+	return true
+
+## RoadsLoader spawns one patch per crossing after the roads, and replaces them on a network change.
+func test_loader_spawns() -> bool:
+	var loader := RoadsLoader.new()
+	tree.root.add_child(loader)
+	for built: RoadData in t_at_ends():
+		loader.storage.add(built)
+	loader._align_joints()
+	loader.spawn_roads()
+	check(loader.get_crossing_views().size() == 1 and loader.get_corner_views().is_empty(), "One patch, no corner pieces")
+	var first: RoadCrossing3D = loader.get_crossing_views()[0] if loader.get_crossing_views().size() == 1 else null
+	loader.network_changed.emit()
+	check(loader.get_crossing_views().size() == 1 and loader.get_crossing_views()[0] != first, "A network change replaces the patch")
+	check(first == null or first.is_queued_for_deletion(), "The old patch goes")
+	loader.free()
+	return true
+
+## A vehicle turning from road 1 into road 3 at the T drives a rounded line across the patch.
+func test_turn_across() -> bool:
+	var roads := t_at_ends()
+	RoadJoints.align(roads)
+	var from_view: RoadWay3D = RoadWay3D.of(roads[0])
+	var to_view: RoadWay3D = RoadWay3D.of(roads[2])
+	tree.root.add_child(from_view)
+	tree.root.add_child(to_view)
+	var route := RoadVehicleRoute.new()
+	var segments: Array[Dictionary] = [
+		{"path": from_view.get_path_3d(), "from": 0.0, "to": roads[0].length()},
+		{"path": to_view.get_path_3d(), "from": 0.0, "to": roads[2].length()},
+	]
+	check(route.assign_segments(segments), "The turn is built")
+	var node := Vector3(30, 0, 0)
+	var nearest: float = route.curve.sample_baked(route.curve.get_closest_offset(node)).distance_to(node)
+	check(nearest > 0.5, "The turn cuts across the patch instead of through the node: %.2f m off it" % nearest)
+	check(route.curve.get_closest_point(Vector3(27, 0, 0)).distance_to(Vector3(27, 0, 0)) < 0.1
+		and route.curve.get_closest_point(Vector3(30, 0, 3)).distance_to(Vector3(30, 0, 3)) < 0.1, "It runs from where road 1 stops to where road 3 stops")
+	from_view.free()
+	to_view.free()
+	return true

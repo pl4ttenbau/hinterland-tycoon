@@ -23,7 +23,8 @@ const TANGENT_SPAN: float = 0.25
 ## The two road ends of the corner, in the order the corner was found.
 var first: RoadEnd
 var second: RoadEnd
-## How far before the corner node both roads stop, in metres.
+## How far before the corner node the roads stop, in metres: the same for both at a rounded corner.
+## Between two ends of a crossing (see between()) each stops at its own trim; trim_at() is exact.
 var trim: float
 
 static func of(a: RoadEnd, b: RoadEnd, clearance: float) -> RoadCorner:
@@ -33,8 +34,10 @@ static func of(a: RoadEnd, b: RoadEnd, clearance: float) -> RoadCorner:
 	corner.trim = clearance
 	return corner
 
-## The corner between two ends that meet, as set up by RoadJoints: null unless both ends stop short
-## for a corner. Used by the route builder, which finds the two ends from consecutive road segments.
+## The rounded line between two ends that meet, as set up by RoadJoints: null unless both ends stop
+## short. Used by the route builder, which finds the two ends from consecutive road segments. Besides
+## rounded corners that includes turning between two ends of a crossing, whose ends also stop short
+## (RoadCrossing): the vehicle then drives a rounded line across the patch.
 static func between(a: RoadEnd, b: RoadEnd) -> RoadCorner:
 	var a_trim: float = a.road.corner_trim(a.at_last)
 	if a_trim <= 0.0 or b.road.corner_trim(b.at_last) <= 0.0:
@@ -90,10 +93,17 @@ func curve_from(from: RoadEnd) -> Curve3D:
 		built.add_point(pos)
 	return built
 
+## How far before the node the road at `end` stops: its own trim as stored on the road, which at
+## a crossing differs per end, else this corner's trim.
+func trim_at(end: RoadEnd) -> float:
+	var own: float = end.road.corner_trim(end.at_last)
+	return own if own > 0.0 else self.trim
+
 ## Distance along the road's curve where it stops at `end`.
 func _stop_offset(end: RoadEnd) -> float:
 	var length: float = end.road.ensure_curve().get_baked_length()
-	return clampf(length - self.trim if end.at_last else self.trim, 0.0, length)
+	var stop: float = self.trim_at(end)
+	return clampf(length - stop if end.at_last else stop, 0.0, length)
 #endregion
 
 func _to_string() -> String:

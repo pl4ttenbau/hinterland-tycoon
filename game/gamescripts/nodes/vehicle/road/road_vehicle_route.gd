@@ -80,10 +80,13 @@ func _corner_between(leaving: Dictionary, entering: Dictionary) -> RoadCorner:
 	var corner: RoadCorner = RoadCorner.between(out_end, in_end)
 	if corner == null:
 		return null
-	if absf(float(leaving.to) - float(leaving.from)) <= corner.trim or absf(float(entering.to) - float(entering.from)) <= corner.trim:
+	# Each road is cut back by its own trim: equal at a rounded corner, per end at a crossing.
+	var out_trim: float = corner.trim_at(out_end)
+	var in_trim: float = corner.trim_at(in_end)
+	if absf(float(leaving.to) - float(leaving.from)) <= out_trim or absf(float(entering.to) - float(entering.from)) <= in_trim:
 		return null
-	leaving.to = float(leaving.to) - corner.trim if float(leaving.to) > float(leaving.from) else float(leaving.to) + corner.trim
-	entering.from = float(entering.from) + corner.trim if float(entering.to) > float(entering.from) else float(entering.from) - corner.trim
+	leaving.to = float(leaving.to) - out_trim if float(leaving.to) > float(leaving.from) else float(leaving.to) + out_trim
+	entering.from = float(entering.from) + in_trim if float(entering.to) > float(entering.from) else float(entering.from) - in_trim
 	return corner
 
 ## The road end a segment starts at (`at_start`) or runs out at, or null when that offset is not at

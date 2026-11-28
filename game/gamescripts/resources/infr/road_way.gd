@@ -32,10 +32,11 @@ var end_heading: Vector3 = Vector3.ZERO
 ## turns the road into the heading closer to the joint, so it swings out less (see RoadJoints).
 var start_handle_length: float = 0.0
 var end_handle_length: float = 0.0
-## How far before each end the road's mesh stops, in metres, where it meets another road at a sharp
-## corner; 0 for no corner. The gap is drawn by a RoadCorner3D along a rounded line (RoadCorner), and
-## vehicles drive that line too (RoadVehicleRoute). The road's curve itself stays whole: routing,
-## stops and offsets keep measuring along it. Set by RoadJoints; runtime only, never saved.
+## How far before each end the road's mesh stops, in metres, where it meets other roads; 0 for a
+## free end. At a sharp corner a RoadCorner3D draws the gap along a rounded line (RoadCorner); at a
+## crossing a RoadCrossing3D patch covers it (RoadCrossing). Vehicles turning between two such ends
+## drive the rounded line (RoadVehicleRoute). The road's curve itself stays whole: routing, stops and
+## offsets keep measuring along it. Set by RoadJoints; runtime only, never saved.
 var start_corner_trim: float = 0.0
 var end_corner_trim: float = 0.0
 

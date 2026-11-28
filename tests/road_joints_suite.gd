@@ -98,14 +98,19 @@ func test_hairpin() -> bool:
 	check(not roads[0].has_corner_trims() and not roads[1].has_corner_trims(), "A hairpin's roads don't stop short")
 	return true
 
-## Three roads at one point are a crossing: left for the patch mesh, even when two of them are in line.
+## Three roads at one point are a crossing: no shared headings, even for the two in line; each end
+## stops where it clears the others (details in road_crossing_suite) and a patch covers the middle.
 func test_crossing() -> bool:
 	var roads: Array[RoadData] = [
 		road(1, [Vector3.ZERO, Vector3(30, 0, 0)]),
 		road(2, [Vector3(30, 0, 0), Vector3(60, 0, 0)]),
 		road(3, [Vector3(30, 0, 0), Vector3(30, 0, 30)]),
 	]
-	check(RoadJoints.align(roads) == 0, "A crossing is not aligned")
+	check(RoadJoints.align(roads) == 1, "The crossing is handled")
+	check(not roads[0].has_headings() and not roads[1].has_headings(), "Roads at a crossing get no shared heading")
+	check(roads[0].end_corner_trim > 0.0 and roads[1].start_corner_trim > 0.0 and roads[2].start_corner_trim > 0.0,
+		"Every road end at the crossing stops short")
+	check(RoadJoints.crossings(roads).size() == 1 and RoadJoints.corners(roads).is_empty(), "One crossing, no corners")
 	return true
 
 ## Running again after the network changed clears joints that no longer exist, and a repeat run
