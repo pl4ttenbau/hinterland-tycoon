@@ -27,6 +27,11 @@ static func of(_num: int, _type: String) -> RoadData:
 ## Runtime only, derived from the neighbouring roads: never exported or saved.
 var start_heading: Vector3 = Vector3.ZERO
 var end_heading: Vector3 = Vector3.ZERO
+## Horizontal length of the end handle that carries each heading, in metres; 0 uses smoothing's own
+## length (a third of the chord to the neighbouring node), capped at MAX_END_HANDLE. A shorter handle
+## turns the road into the heading closer to the joint, so it swings out less (see RoadJoints).
+var start_handle_length: float = 0.0
+var end_handle_length: float = 0.0
 
 #region Nodes & Curve
 func get_nodes() -> Array:
@@ -42,17 +47,28 @@ func _adjust_curve_handles(built: Curve3D) -> void:
 	if built.point_count < 2:
 		return
 	if self.start_heading != Vector3.ZERO:
-		built.set_point_out(0, _end_handle(built, 0, 1, self.start_heading))
+		built.set_point_out(0, _end_handle(built, 0, 1, self.start_heading, self.start_handle_length))
 	if self.end_heading != Vector3.ZERO:
 		var last: int = built.point_count - 1
-		built.set_point_in(last, _end_handle(built, last, last - 1, self.end_heading))
+		built.set_point_in(last, _end_handle(built, last, last - 1, self.end_heading, self.end_handle_length))
 
-## A handle at point `at` along `heading`, as long as smoothing's own end handle (a third of the
-## chord to the neighbour, horizontally), climbing with the chord's grade so the slope is unchanged.
-static func _end_handle(built: Curve3D, at: int, neighbour: int, heading: Vector3) -> Vector3:
+## Longest end handle a heading gets. The handle sets how far back from the joint the road turns
+## into the shared direction, and the longer it is, the further the road swings out before the joint:
+## a third of a 100 m segment would be 33 m. RoadJoints picks shorter ones; this caps the default.
+const MAX_END_HANDLE: float = 8.0
+
+## A handle at point `at` along `heading`, `length` metres long horizontally (0: as long as
+## smoothing's own end handle, a third of the chord to the neighbour), never longer than that third
+## or MAX_END_HANDLE, climbing with the chord's grade so the slope is unchanged.
+static func _end_handle(built: Curve3D, at: int, neighbour: int, heading: Vector3, length: float) -> Vector3:
 	var chord: Vector3 = built.get_point_position(neighbour) - built.get_point_position(at)
-	var horizontal: float = Vector2(chord.x, chord.z).length() / 3.0
-	return heading * horizontal + Vector3.UP * (chord.y / 3.0)
+	var horizontal_chord: float = Vector2(chord.x, chord.z).length()
+	if is_zero_approx(horizontal_chord):
+		return Vector3.ZERO
+	var horizontal: float = minf(horizontal_chord / 3.0, MAX_END_HANDLE)
+	if length > 0.0:
+		horizontal = minf(length, horizontal)
+	return heading * horizontal + Vector3.UP * (chord.y * horizontal / horizontal_chord)
 
 ## Whether any end has a fixed heading (see RoadJoints).
 func has_headings() -> bool:

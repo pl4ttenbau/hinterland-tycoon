@@ -1,17 +1,29 @@
-## Makes roads that meet at a gentle joint leave the shared node along one line, so their meshes join
-## without a seam.
+## Makes two roads that meet at a joint leave the shared node along one line, so their meshes join
+## without a seam, at straight joints and at corners alike.
 ##
 ## The problem: every road is its own mesh strip (RoadWay3D), cut square at its ends, square to the
-## curve's direction there. When two roads at a joint end in slightly different directions, the two
-## cut faces are tilted against each other: a wedge-shaped gap opens on the outside of the bend and
-## the strips overlap on the inside, where the textures flicker and don't line up.
+## curve's direction there. When two roads at a joint end in different directions, the two cut faces
+## are tilted against each other: a wedge-shaped gap opens on the outside of the bend and the strips
+## overlap on the inside, where the textures flicker and don't line up.
 ##
-## The fix here: give both ends one shared direction, halfway between the two (RoadData.start_heading/
-## end_heading become end handles of the curves). Then both cut faces lie on the same cross-section
-## and the strips meet exactly. Only gentle joints get this (up to MAX_BEND): there the shared
-## direction differs little from each road's own, so the roads barely change shape. Sharper corners
-## need the end rounded over a longer stretch (a later step); crossings of three or more roads need a
+## The fix: give both ends one shared direction, halfway between the two (RoadData.start_heading/
+## end_heading become end handles of the curves). Both cut faces then lie on the same cross-section
+## and the strips meet exactly.
+##
+## The price: the joint node stays where it is, so each road must already arrive there turned by
+## half the bend, and swings slightly outward just before the joint. A longer end handle swings
+## further, a shorter one turns tighter. Each end gets the shortest of HANDLE_LENGTHS that doesn't
+## turn tighter than the road is wide (MIN_RADIUS_MARGIN), so the swing stays small: about 0.2 m at
+## 10°, 0.5–0.7 m at 30° (more on long straight segments, whose far handle pulls the turn tight). Ends where even the longest allowed handle would fold the mesh's inner
+## edge (a node right next to the joint) keep their seam: a seam looks better than a folded road.
+##
+## Only up to MAX_BEND. At a 90° corner the swing would be about 2 m, a visible bulge; sharp corners
+## need the corner rounded on the inside instead (a later step), crossings of three or more roads a
 ## patch mesh (also later).
+##
+## Side effect on trams: tram tracks copy the road curve (TramTrackData.build_curve()), so they make
+## the same small swing; their corner pieces start at 3° (TramTrackNetwork.CORNER_MIN_BEND_DEGREES)
+## and still handle the rest.
 ##
 ## Pure data: works on RoadData only, no views. Views follow by themselves, since RoadWay3D redraws
 ## on RoadData.curve_built.
@@ -19,41 +31,107 @@ class_name RoadJoints extends RefCounted
 
 ## Joints bending up to this much get a shared end direction.
 const MAX_BEND: float = deg_to_rad(30.0)
+## End handle lengths to try, shortest first, in metres. Each is still capped by the road's own
+## segment (RoadData._end_handle()).
+const HANDLE_LENGTHS: Array[float] = [2.0, 3.0, 4.0, 6.0, 8.0]
+## The tightest turn near a joint must be at least half the road's drivable width plus this, in metres:
+## the visible mesh is a little wider than the drivable part (shoulders), and a turn just wider than
+## the half width still pinches the inner edge.
+const MIN_RADIUS_MARGIN: float = 1.0
+## Width used when a road's type is unknown (tests, broken data): the widest road type, rural_road.
+const DEFAULT_WIDTH: float = 5.5
+## Spacing of the samples when looking for the tightest turn near a joint, in metres.
+const RADIUS_SAMPLE_STEP: float = 0.25
 
 ## Set the end headings of `roads` from their joints and rebuild the curves that changed. Clears
 ## headings first, so it can run again after the network changed (a road split, erased or added)
 ## without old joints sticking. Returns how many joints were aligned.
 static func align(roads: Array[RoadData]) -> int:
 	# Measure the roads' own directions, not ones a previous run imposed.
-	var changed: Dictionary = {}
 	for road: RoadData in roads:
 		if road.has_headings():
 			road.start_heading = Vector3.ZERO
 			road.end_heading = Vector3.ZERO
+			road.start_handle_length = 0.0
+			road.end_handle_length = 0.0
 			road.build_curve()
-			changed[road] = true
 	var aligned: int = 0
 	for meeting: RoadMeeting in RoadMeeting.find_all(roads):
 		if meeting.kind() != RoadMeeting.Kind.JOINT or meeting.bend() > MAX_BEND:
 			continue
 		var first: RoadEnd = meeting.ends[0]
 		var second: RoadEnd = meeting.ends[1]
-		# The direction of travel from the first road into the second. On a joint the two roads
-		# leave the node in nearly opposite directions; their difference is the line through both.
+		# The direction of travel from the first road into the second. The two roads leave the node
+		# away from each other; their difference points along the line halfway between them.
 		var through: Vector3 = (second.away() - first.away()).normalized()
 		if through.is_zero_approx():
 			continue
-		_set_heading(first, -through)
-		_set_heading(second, through)
-		changed[first.road] = true
-		changed[second.road] = true
+		if not _fit(first, -through) or not _fit(second, through):
+			_set_heading(first, Vector3.ZERO)
+			_set_heading(second, Vector3.ZERO)
+			first.road.build_curve()
+			second.road.build_curve()
+			continue
 		aligned += 1
-	for road: RoadData in changed:
-		road.build_curve()
 	return aligned
 
+## Point `end` along `heading` with the shortest handle that doesn't fold the road, and rebuild its
+## curve. false if every length folds.
+static func _fit(end: RoadEnd, heading: Vector3) -> bool:
+	_set_heading(end, heading)
+	for length: float in HANDLE_LENGTHS:
+		_set_handle_length(end, length)
+		end.road.build_curve()
+		if not _folds(end):
+			return true
+	return false
+
+static func _set_handle_length(end: RoadEnd, length: float) -> void:
+	if end.at_last:
+		end.road.end_handle_length = length
+	else:
+		end.road.start_handle_length = length
+
+## Whether the road turns too tightly for its width near this end (see MIN_RADIUS_MARGIN).
+static func _folds(end: RoadEnd) -> bool:
+	return min_radius_near(end, RoadData.MAX_END_HANDLE * 2.0) < half_width(end.road) + MIN_RADIUS_MARGIN
+
+## Half the road's drivable width, from its road type.
+static func half_width(road: RoadData) -> float:
+	var type: RoadType = road.get_road_type()
+	var width: float = type.drivable_width_metres if type != null and type.drivable_width_metres > 0.0 else DEFAULT_WIDTH
+	return width / 2.0
+
+## The tightest horizontal turning radius within `span` metres of a road end, in metres (INF where
+## the road is straight). From the circle through each three neighbouring samples: radius =
+## a·b·c / (4·area) for a triangle with sides a, b, c. Horizontal only, since the mesh folds sideways.
+static func min_radius_near(end: RoadEnd, span: float) -> float:
+	var curve: Curve3D = end.road.ensure_curve()
+	var length: float = curve.get_baked_length()
+	var reach: float = minf(span, length)
+	var samples: Array[Vector2] = []
+	var offset: float = 0.0
+	while offset <= reach:
+		var at: float = length - offset if end.at_last else offset
+		var pos: Vector3 = curve.sample_baked(at, true)
+		samples.append(Vector2(pos.x, pos.z))
+		offset += RADIUS_SAMPLE_STEP
+	var tightest: float = INF
+	for index: int in range(1, samples.size() - 1):
+		var a: Vector2 = samples[index - 1]
+		var b: Vector2 = samples[index]
+		var c: Vector2 = samples[index + 1]
+		var twice_area: float = absf((b - a).cross(c - a))
+		if twice_area < 1e-9:
+			continue
+		tightest = minf(tightest, a.distance_to(b) * b.distance_to(c) * c.distance_to(a) / (2.0 * twice_area))
+	return tightest
+
+## Set (or with ZERO clear) the heading at `end`; clearing also drops its handle length.
 static func _set_heading(end: RoadEnd, heading: Vector3) -> void:
 	if end.at_last:
 		end.road.end_heading = heading
 	else:
 		end.road.start_heading = heading
+	if heading == Vector3.ZERO:
+		_set_handle_length(end, 0.0)

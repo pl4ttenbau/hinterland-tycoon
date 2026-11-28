@@ -11,7 +11,7 @@ func check(condition: bool, message: String) -> void:
 		push_error(message)
 
 func run(_tree: SceneTree) -> int:
-	for test: Callable in [test_gentle_joint, test_straight_joint, test_sharp_corner, test_crossing, test_realign, test_grade_kept]:
+	for test: Callable in [test_gentle_joint, test_straight_joint, test_sharp_corner, test_crossing, test_realign, test_grade_kept, test_small_swing, test_fold_keeps_seam]:
 		check(test.call() == true, "%s completed without runtime errors" % test.get_method())
 	print("Road joint tests: %d failures" % failures)
 	return 1 if failures > 0 else 0
@@ -24,10 +24,14 @@ func road(num: int, points: Array[Vector3]) -> RoadData:
 	built.build_curve()
 	return built
 
-## Direction of a road's curve right at an end, pointing into the road: what the mesh's cut face is
-## square to. Measured over 5 cm, so it is the end tangent, not the average over the first metres.
+## Direction of a road's curve right at an end, pointing into the road (horizontal): what the mesh's
+## cut face is square to. Read from the end handle, which is the exact end tangent; the baked points
+## are 0.2 m apart, and near a tight turn their first chord is off by about a degree.
 func end_direction(line: RoadData, at_last: bool) -> Vector3:
-	return InfrUtils.direction_into(line.ensure_curve(), at_last, 0.05, true)
+	var curve: Curve3D = line.ensure_curve()
+	var handle: Vector3 = curve.get_point_in(curve.point_count - 1) if at_last else curve.get_point_out(0)
+	handle.y = 0.0
+	return handle.normalized()
 
 ## Road 1 runs east, road 2 continues 20° to the north-east of it: a gentle joint at (40, 0, 0).
 func gentle_pair() -> Array[RoadData]:
@@ -98,4 +102,30 @@ func test_grade_kept() -> bool:
 	RoadJoints.align(roads)
 	var into_road_1: Vector3 = InfrUtils.direction_into(roads[0].ensure_curve(), true, 0.05)
 	check(into_road_1.y < -0.02, "Road 1 still falls away from the joint (grade %.3f)" % into_road_1.y)
+	return true
+
+## A 30° joint at the end of a long straight segment: the road swings out only a little before the
+## joint (the shortest handle that doesn't fold is used, 6 m here, not 8 m or a third of the 60 m).
+func test_small_swing() -> bool:
+	var bend := Vector3(cos(deg_to_rad(30.0)), 0, -sin(deg_to_rad(30.0)))
+	var corner := Vector3(60, 0, 0)
+	var roads: Array[RoadData] = [road(1, [Vector3.ZERO, corner]), road(2, [corner, corner + bend * 60.0])]
+	check(RoadJoints.align(roads) == 1, "A 30° joint on long segments is aligned")
+	var curve: Curve3D = roads[0].ensure_curve()
+	var swing: float = 0.0
+	for point: Vector3 in curve.get_baked_points():
+		swing = maxf(swing, absf(point.z))
+	check(swing < 0.75, "Road 1 swings out under 0.75 m before the joint, not the 1.5 m a third-of-segment handle gives: %.2f m" % swing)
+	check(RoadJoints.min_radius_near(RoadEnd.of(roads[0], true), 16.0) >= RoadJoints.half_width(roads[0]) + RoadJoints.MIN_RADIUS_MARGIN,
+		"The turn stays wider than half the road plus the margin")
+	return true
+
+## A node 1 m before the joint leaves no room to turn without folding the mesh: the joint keeps its
+## seam, and neither road gets a heading.
+func test_fold_keeps_seam() -> bool:
+	var bend := Vector3(cos(deg_to_rad(25.0)), 0, -sin(deg_to_rad(25.0)))
+	var corner := Vector3(40, 0, 0)
+	var roads: Array[RoadData] = [road(1, [Vector3.ZERO, Vector3(39, 0, 0), corner]), road(2, [corner, corner + bend * 40.0])]
+	check(RoadJoints.align(roads) == 0, "A joint without room to turn is not aligned")
+	check(not roads[0].has_headings() and not roads[1].has_headings(), "Both roads keep free ends")
 	return true
