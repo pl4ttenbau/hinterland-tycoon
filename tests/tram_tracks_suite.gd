@@ -178,6 +178,45 @@ func next_after(track: RailTrackData, at_last: bool) -> Array:
 	var arm: RailJunctionArm = junction.get_node_fork(junction.setting.get_next_track_from_track(track.num))
 	return [arm.track, arm.railNode.is_first()] if arm != null else [null, false]
 
+## Whether `driven` uses both running tracks of each of these tram tracks.
+func visits_both_ways(network: TramTrackNetwork, driven: Array[Array], tram_track_nums: Array[int]) -> bool:
+	var used: Array = driven.map(func(step: Array) -> RailTrackData: return step[0])
+	for num: int in tram_track_nums:
+		if not used.has(network.right_track(num)) or not used.has(network.left_track(num)):
+			return false
+	return true
+
+## Whether `driven` uses any running track of these tram tracks.
+func visits_any(network: TramTrackNetwork, driven: Array[Array], tram_track_nums: Array[int]) -> bool:
+	for step: Array in driven:
+		for num: int in tram_track_nums:
+			if step[0] == network.right_track(num) or step[0] == network.left_track(num):
+				return true
+	return false
+
+## Whether the drive ends where the next track would be the start again: the route is a closed loop.
+func comes_back(driven: Array[Array], start: RailTrackData) -> bool:
+	return not driven.is_empty() and next_after(driven[-1][0], driven[-1][1])[0] == start
+
+## Whether `second` is the next road track after `first` (fork and corner pieces in between skipped).
+func follows(driven: Array[Array], first: RailTrackData, second: RailTrackData) -> bool:
+	for index: int in driven.size():
+		if driven[index][0] != first:
+			continue
+		for later: int in range(index + 1, driven.size()):
+			var track: RailTrackData = driven[later][0]
+			if track.line_name.begins_with("Tram ") and (track.line_name.ends_with(" right") or track.line_name.ends_with(" left")):
+				return track == second
+	return false
+
+## Every loaded tram track that is not part of `line`.
+func side_roads(loader: TramTracksLoader, line: Array[int]) -> Array[int]:
+	var others: Array[int] = []
+	for track: TramTrackData in loader.storage.get_all():
+		if not line.has(track.num):
+			others.append(track.num)
+	return others
+
 ## Drive from `start` in node order until the route ends or comes back to `start`. Returns the
 ## driven tracks, each as [track, drove in node order].
 func drive(start: RailTrackData) -> Array[Array]:
@@ -429,13 +468,26 @@ func test_franzburger_line() -> bool:
 	for record: Dictionary in JSON.parse_string(FileAccess.get_file_as_string(MapPaths.json("franzburger", "roads"))):
 		roads.add(RoadMapper.road_from_data_json(record))
 	var loader := TramTracksLoader.new()
-	check(loader.load_tram_tracks(roads, "franzburger") == OK and loader.storage.get_all().size() == 10, "Franzburger's tram line loads")
+	# The map grows (tracks 11/12 on roads 33/122 were added at the 366/367 joint as a side road), so
+	# the expected numbers come from the map's own meetings instead of being written in here. What
+	# stays fixed is Line 1 itself: tracks 1-7, 9, 10, and the depot spur, track 8.
+	check(loader.load_tram_tracks(roads, "franzburger") == OK and loader.storage.get_all().size() >= 10, "Franzburger's tram line loads")
 	var network: TramTrackNetwork = loader.network
+	var line_ends: int = 0
+	var joints: int = 0
+	var ts: int = 0
+	for meeting: TramMeeting in network.meetings:
+		match meeting.kind():
+			TramMeeting.Kind.LINE_END: line_ends += 1
+			TramMeeting.Kind.JOINT: joints += 1
+			TramMeeting.Kind.FORK:
+				check(not meeting.t_parts().is_empty(), "Every Franzburger fork is a T: %s" % [meeting.ends])
+				ts += 1
 	var capped: int = 0
 	for track: TramTrackData in loader.storage.get_all():
 		for at_last: bool in [false, true]:
 			capped += 1 if network.is_capped(track.num, at_last) else 0
-	check(capped == 3, "U-turns at the Altstadt and Knieper ends and at the depot end of the spur")
+	check(capped == line_ends and capped >= 3, "A U-turn at every line end, at least at Altstadt, Knieper and the depot: %d" % capped)
 	# Roads 115 (track 6) and 114 (track 8, the depot spur) leave the fork almost in line, but the spur
 	# is marked forkSide, so the line 115 -> 137 (on to Knieper) is the main road.
 	var parts: Dictionary = network.meeting_at(8, true).t_parts()
@@ -443,14 +495,17 @@ func test_franzburger_line() -> bool:
 	# Corners each add two corner tracks and turn one joint per direction into two.
 	var corners: int = network.corner_tracks.size() / 2
 	check(corners >= 3, "At least the three sharp corners (roads 368/116, 137/355, 355/133) get corner tracks: %d corners" % corners)
-	check(network.tracks.size() == 29 + 2 * corners and network.junctions.size() == 26 + 2 * corners,
-		"Ten roads: 20 running tracks, 3 U-turns, the T's 6 tracks and two per corner; 7 joints, 3 U-turns, 6 switches and two more per corner")
-	var driven: Array[Array] = []
-	for step: Array in drive(network.right_track(1)):
-		if not network.corner_tracks.has(step[0]):
-			driven.append(step) # Count roads, U-turns and fork pieces as before corners existed.
-	check(driven.size() == 22 and driven[7][0] == network.left_track(7) and driven[8][0] == network.left_track(9),
-		"By default a tram drives the whole line past the Knieper stop (road 355) and back, whichever way each road is drawn")
+	var road_count: int = loader.storage.get_all().size()
+	check(network.tracks.size() == 2 * road_count + line_ends + 6 * ts + 2 * corners,
+		"Two running tracks per road, one per U-turn, six per T, two per corner: %d tracks" % network.tracks.size())
+	check(network.junctions.size() == 2 * joints + 2 * line_ends + 6 * ts + 2 * corners,
+		"Two junctions per joint and per U-turn, six switches per T, two more per corner: %d junctions" % network.junctions.size())
+	var driven: Array[Array] = drive(network.right_track(1))
+	var line: Array[int] = [1, 2, 3, 4, 5, 6, 7, 9, 10]
+	check(visits_both_ways(network, driven, line) and comes_back(driven, network.right_track(1)),
+		"By default a tram drives the whole of Line 1 past the Knieper stop (road 355) and back, whichever way each road is drawn")
+	check(not visits_any(network, driven, side_roads(loader, line)), "By default a tram stays off the depot spur and the side roads")
+	check(follows(driven, network.left_track(7), network.left_track(9)), "Coming back from Knieper, road 355 leads onto road 137")
 	check(keeps_right(driven), "Right tracks are driven in node order and left tracks against it: trams keep right")
 	# Set the route into the depot: into the spur at the fork, and back out towards the Altstadt.
 	# Road 115 starts at the fork, so trams arrive there on its left track (at node 0) and leave on
@@ -458,12 +513,11 @@ func test_franzburger_line() -> bool:
 	check(route_to(network.left_track(6).start_junction(), network.left_track(8))
 		and route_to(network.right_track(8).end_junction(), network.right_track(6)),
 		"The switches can be set for the depot spur")
-	var to_depot: Array[Array] = []
-	for step: Array in drive(network.right_track(1)):
-		if not network.corner_tracks.has(step[0]):
-			to_depot.append(step)
-	check(to_depot.size() == 18 and next_after(to_depot[-1][0], to_depot[-1][1])[0] == network.right_track(1)
-		and to_depot[7][0] == network.left_track(8) and keeps_right(to_depot), "With the switches set, a tram goes into the depot spur and back")
+	var to_depot: Array[Array] = drive(network.right_track(1))
+	var outbound: Array[int] = [1, 2, 3, 4, 5, 6]
+	check(visits_both_ways(network, to_depot, outbound) and visits_both_ways(network, to_depot, [8])
+		and not visits_any(network, to_depot, [7, 9, 10]) and comes_back(to_depot, network.right_track(1)) and keeps_right(to_depot),
+		"With the switches set, a tram goes into the depot spur and back")
 	loader.free()
 	return true
 
