@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/gamescripts/ui/dialogs/common/lamp_selector_option.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/ui/theme/textures/lamp_off.svg" id="2_lamp"]
+
+[node name="LampSelectorOption" type="VBoxContainer"]
+custom_minimum_size = Vector2(96, 0)
+theme_override_constants/separation = 6
+script = ExtResource("1_script")
+
+[node name="Nameplate" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"NameplateLabel"
+text = "Option"
+horizontal_alignment = 1
+
+[node name="ButtonCenter" type="CenterContainer" parent="."]
+layout_mode = 2
+
+[node name="Button" type="Button" parent="ButtonCenter"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+theme_type_variation = &"RoundButton"
+toggle_mode = true
+text = "A"
+
+[node name="LampCenter" type="CenterContainer" parent="."]
+layout_mode = 2
+
+[node name="Lamp" type="TextureRect" parent="LampCenter"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("2_lamp")
+expand_mode = 1
+stretch_mode = 5

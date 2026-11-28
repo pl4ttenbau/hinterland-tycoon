@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://debfh21jesa8u" path="res://scenes/ui/dialogs/default_dialog.tscn" id="1_frame"]
 [ext_resource type="Script" path="res://game/gamescripts/ui/dialogs/route/stop_service_dialog.gd" id="2_script"]
 [ext_resource type="PackedScene" path="res://scenes/ui/dialogs/route/stop_transfer_panel.tscn" id="3_panel"]
+[ext_resource type="Script" path="res://game/gamescripts/ui/dialogs/common/lamp_selector.gd" id="4_selector"]
 
 [node name="StopServiceDialog" instance=ExtResource("1_frame")]
 script = ExtResource("2_script")
@@ -12,19 +13,10 @@ success_btn_text = "Save"
 [node name="Panel" parent="." index="0"]
 custom_minimum_size = Vector2(560, 0)
 
-[node name="ModeRow" type="HBoxContainer" parent="Panel/Padding/Layout/Content" index="0"]
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="ModeLabel" type="Label" parent="Panel/Padding/Layout/Content/ModeRow"]
-layout_mode = 2
-text = "Service"
-
-[node name="Mode" type="OptionButton" parent="Panel/Padding/Layout/Content/ModeRow"]
+[node name="Mode" type="HBoxContainer" parent="Panel/Padding/Layout/Content" index="0"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 3
-tooltip_text = "Auto: the game works out what to load and unload here. Custom: you choose. Pass through: drive past without stopping."
+script = ExtResource("4_selector")
 
 [node name="AutoPreview" type="Label" parent="Panel/Padding/Layout/Content" index="1"]
 unique_name_in_owner = true

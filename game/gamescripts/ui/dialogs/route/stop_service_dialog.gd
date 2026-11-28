@@ -3,7 +3,7 @@
 ## passengers automatically. Replaces adding actions one by one on a tab of the route dialog.
 ##
 ## Top to bottom:
-## - the mode;
+## - the mode, on a cab-style LampSelector: green lamp Auto, amber Custom, pale Pass through;
 ## - "Auto would do: …", always visible: the game's guess (StopServiceRules), so the player can
 ##   check it and needs Custom only where it is wrong. Switching an untouched stop to Custom starts
 ##   from that guess;
@@ -28,8 +28,13 @@ var _capacity: GoodsCapacity
 ## to Custom). Until then, choosing Custom fills it from the Auto guess.
 var _custom_filled: bool = false
 
+@onready var _mode: LampSelector = %Mode
 @onready var _unload: StopTransferPanel = %Unload
 @onready var _load: StopTransferPanel = %Load
+
+## Lamp colour of Pass through: the green lamp, washed out to a pale white-blue, so each mode has its
+## own light.
+const PASS_THROUGH_TINT := Color(0.75, 0.88, 1.0)
 
 
 ## Edit point `index` of `plan` for a vehicle carrying `capacity` (null if unknown). `heading` names
@@ -47,11 +52,14 @@ static func create(plan: RoutePlan, index: int, stops: Dictionary, capacity: Goo
 
 func _ready() -> void:
 	# 1. Wiring. Save (OK) is wired by ConfirmDialog, Cancel by GameDialog.
-	%Mode.item_selected.connect(_on_mode_selected.unbind(1))
+	_mode.selected.connect(_on_mode_selected.unbind(1))
 	# 2. Content.
-	for mode: StringName in EnumStopService.ALL:
-		%Mode.add_item(EnumStopService.title(mode))
-		%Mode.set_item_metadata(%Mode.item_count - 1, mode)
+	_mode.add_option(EnumStopService.AUTO, "Auto", "A",
+		"The game works out what to load and unload here.", LampSelector.LAMP_GREEN)
+	_mode.add_option(EnumStopService.CUSTOM, "Custom", "C",
+		"You choose what to load and unload here.", LampSelector.LAMP_AMBER)
+	_mode.add_option(EnumStopService.PASS_THROUGH, "Pass", "P",
+		"Drive past this stop without stopping.", LampSelector.LAMP_GREEN, PASS_THROUGH_TINT)
 	var destinations: Dictionary[int, String] = {}
 	var available: Dictionary[int, InterchangeData] = RouteAction.available_destinations(_stops)
 	for id: int in available:
@@ -68,17 +76,14 @@ func _ready() -> void:
 	_refresh()
 
 
-## The chosen mode. The one place that reads the mode control, so swapping the control (an
-## OptionButton until the LampSelector of step 1c) changes only this and _select_mode().
+## The chosen mode. With _select_mode() the only place that touches the mode control.
 func mode() -> StringName:
-	return %Mode.get_item_metadata(%Mode.selected) if %Mode.selected >= 0 else EnumStopService.CUSTOM
+	var chosen: StringName = _mode.selected_key()
+	return chosen if not chosen.is_empty() else EnumStopService.CUSTOM
 
 
 func _select_mode(chosen: StringName) -> void:
-	for item: int in %Mode.item_count:
-		if %Mode.get_item_metadata(item) == chosen:
-			%Mode.select(item)
-			return
+	_mode.select(chosen)
 
 
 func _on_mode_selected() -> void:

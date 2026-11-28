@@ -37,7 +37,7 @@ func run(scene_tree: SceneTree) -> int:
 	_setup()
 	for test: StringName in [&"test_checklist", &"test_panel_goods", &"test_panel_merge", &"test_panel_round_trip",
 			&"test_summary", &"test_dialog_auto", &"test_dialog_custom_from_auto", &"test_dialog_validation",
-			&"test_dialog_pass_through", &"test_dialog_keeps_custom"]:
+			&"test_dialog_pass_through", &"test_dialog_keeps_custom", &"test_lamp_selector"]:
 		if await call(test) != true:
 			check(false, "%s aborted" % test)
 	_teardown()
@@ -113,12 +113,9 @@ func _open(plan: RoutePlan, index: int, capacity: GoodsCapacity, results: Array)
 	viewport.add_child(dialog)
 	return dialog
 
+## Press the mode's button, as a click would.
 func _choose_mode(dialog: StopServiceDialog, mode: StringName) -> void:
-	var options: OptionButton = dialog.get_node("%Mode")
-	for item: int in options.item_count:
-		if options.get_item_metadata(item) == mode:
-			options.select(item)
-			options.item_selected.emit(item)
+	(dialog.get_node("%Mode") as LampSelector).option_button(mode).button_pressed = true
 #endregion
 
 func test_checklist() -> bool:
@@ -264,4 +261,23 @@ func test_dialog_keeps_custom() -> bool:
 	(dialog.get_node("%CancelButton") as Button).pressed.emit()
 	check(point.actions.size() == 2, "Cancel leaves the plan's point untouched")
 	await tree.process_frame
+	return true
+
+func test_lamp_selector() -> bool:
+	var selector := LampSelector.new()
+	viewport.add_child(selector)
+	var reported: Array[StringName] = []
+	selector.selected.connect(func(key: StringName) -> void: reported.append(key))
+	selector.add_option(&"ONE", "One", "1")
+	selector.add_option(&"TWO", "Two", "2", "", LampSelector.LAMP_AMBER)
+	check(selector.selected_key() == &"ONE" and selector.option_button(&"ONE").button_pressed, "The first option starts selected")
+	selector.option_button(&"TWO").button_pressed = true
+	check(selector.selected_key() == &"TWO" and reported == [&"TWO"], "Pressing an option selects it and reports it once")
+	check(not selector.option_button(&"ONE").button_pressed, "The other option is released")
+	var lamp: TextureRect = selector.get_child(1).get_node("%Lamp")
+	check(lamp.texture == LampSelector.LAMP_AMBER, "The selected option's lamp lights in its colour")
+	check(selector.get_child(0).get_node("%Lamp").texture == LampSelectorOption.LAMP_OFF, "The other lamp is dark")
+	selector.select(&"ONE")
+	check(selector.selected_key() == &"ONE" and reported.size() == 1, "select() changes the switch without reporting")
+	selector.free()
 	return true
