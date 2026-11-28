@@ -20,7 +20,7 @@ func run(scene_tree: SceneTree) -> int:
 	if GameTypes.ensure_initialized() != OK:
 		push_error("Game catalogs failed to load")
 		return 1
-	for test: Callable in [test_catalog, test_mapper, test_scene, test_track_addresses, test_drive, test_drive_fork, test_depot, test_stop]:
+	for test: Callable in [test_catalog, test_mapper, test_scene, test_et50, test_track_addresses, test_drive, test_drive_fork, test_depot, test_stop]:
 		check(test.call() == true, "%s completed without runtime errors" % test.get_method())
 	print("Tram vehicle tests: %d failures" % failures)
 	return 1 if failures > 0 else 0
@@ -70,6 +70,46 @@ func test_scene() -> bool:
 		check(absf(box.position.y + 0.025) < 0.005, "Wheel treads sit at Y = 0, only the lifeguard reaches below")
 	var collider := vehicle.get_node_or_null("VehicleCollider") as VehicleCollider
 	check(collider != null and collider.vehicle3d == vehicle, "The tram is clickable through its VehicleCollider")
+	vehicle.free()
+	return true
+
+## The LOWA ET50: a second tram type, with its route sign as a separate material on its own UV set.
+func test_et50() -> bool:
+	var tram: VehicleTypeData = GameTypes.get_veh_type("et50")
+	check(tram is TramVehicleTypeData and tram.usable_infr.domain == EnumInfrDomain.TRAM, "The ET50 is loaded from the tram catalog")
+	if not tram is TramVehicleTypeData:
+		return true
+	check(tram.has_motor and tram.motor_type == GameEnums.MotorType.ELECTRIC and tram.capacity.goods_cat == BaseGoodsType.ResourceCategory.PASSENGER,
+		"The ET50 is an electric passenger railcar")
+	check(tram.get_purchase_price() == TramVehicleTypeData.PRICING.price_for(tram),
+		"The ET50's stored price matches the rail pricing formula: %s vs %s" % [tram.get_purchase_price(), TramVehicleTypeData.PRICING.price_for(tram)])
+	var vehicle: RailVehicle3D = RailVehicle3D.of_vehicle_obj(VehicleData.of("et50"))
+	check(vehicle is TramVehicle3D, "The ET50 scene root is a TramVehicle3D")
+	var meshes: Array[Node] = vehicle.find_children("*", "MeshInstance3D", true, false)
+	check(meshes.size() == 1, "The ET50 is one merged mesh")
+	if meshes.size() == 1:
+		var mesh := meshes[0] as MeshInstance3D
+		check(mesh.name == "et50" and mesh.layers == RenderLayers.VEHICLES, "The mesh is named after the tram and renders on Vehicles")
+		check(mesh.mesh.get_surface_count() == 2, "Body atlas and route sign are two materials")
+		if mesh.mesh.get_surface_count() == 2:
+			var triangles: int = 0
+			for surface: int in 2:
+				triangles += (mesh.mesh.surface_get_arrays(surface)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+			check(triangles == 4434, "The ET50 keeps its 4,434 triangles (got %d)" % triangles)
+			var body := mesh.get_active_material(0) as StandardMaterial3D
+			var signs := mesh.get_active_material(1) as StandardMaterial3D
+			check(body != null and body.albedo_texture != null and body.albedo_texture.get_width() == 4096, "The body atlas is 4096 px wide")
+			check(signs != null and signs.albedo_texture != null and signs.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED,
+				"The route sign is a transparent material of its own")
+			check((mesh.mesh.surface_get_arrays(1)[Mesh.ARRAY_TEX_UV2] as PackedVector2Array).size() > 0, "The route sign keeps its second UV set")
+		var box: AABB = mesh.get_aabb()
+		check(absf(box.size.z - tram.length_metres) < 0.01 and absf(box.get_center().z) < 0.01,
+			"The catalog length matches the mesh, centred between its ends")
+		check(absf(box.position.y) < 0.005, "Wheel treads sit at Y = 0")
+	var collider := vehicle.get_node_or_null("VehicleCollider") as VehicleCollider
+	check(collider != null and collider.vehicle3d == vehicle, "The ET50 is clickable through its VehicleCollider")
+	var camera := vehicle.get_node_or_null("Camera3D") as Camera3D
+	check(camera != null and camera.position.z > -tram.length_metres / 2.0 and camera.position.z < 0.0, "The driving camera sits in the front cab")
 	vehicle.free()
 	return true
 
@@ -286,8 +326,9 @@ func test_depot() -> bool:
 	tree.root.add_child(action)
 	SignalBus.request_tram_vehicle_spawn.emit(depot)
 	var dialog: GameDialog = UiState.current_diag
-	check(dialog != null and dialog.dialog_key == "SpawnTramDialog" and dialog.get("_list").item_count == 1,
-		"A tram depot click opens the tram dialog, listing only trams")
+	var trams: int = GameTypes.vehicle_types.filter(func(type: VehicleTypeData) -> bool: return type is TramVehicleTypeData).size()
+	check(trams >= 2 and dialog != null and dialog.dialog_key == "SpawnTramDialog" and dialog.get("_list").item_count == trams,
+		"A tram depot click opens the tram dialog, listing every tram and nothing else (%d trams)" % trams)
 	if dialog != null:
 		dialog.close_all()
 	action.free()

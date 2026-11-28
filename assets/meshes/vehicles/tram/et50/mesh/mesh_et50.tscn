@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://bmueyad6hy48" path="res://assets/meshes/vehicles/tram/et50/mesh/et50.gltf" id="1_gltf"]
+
+[node name="MeshEt50" instance=ExtResource("1_gltf")]
+
+[node name="et50" parent="." index="0"]
+layers = 64
+visibility_range_end = 200.0
+visibility_range_end_margin = 20.0

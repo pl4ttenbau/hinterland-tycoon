@@ -206,3 +206,18 @@ the same axis conventions as rail vehicles. Trams will move like rail vehicles
   source-backed:** 30 km/h, 50 kW, 10.5 t empty, 40 passengers; the tractive
   effort is estimated from adhesion. Price DM 65,900 from the rail formula.
 - Test: `sh tests/run-tests.sh tram_vehicle type_catalog`.
+
+### LOWA ET50
+
+- Mesh: one mesh `et50` with two materials, 4,434 triangles: the body atlas
+  (`tex/et50_diffuse_4096.png`, base colour only) and the route sign
+  (`tex/et50_signs_512.png`, alpha blended) on its **own second UV set**, kept
+  separate so the sign stays easy to change. Keep `TEXCOORD_1` in future exports.
+- Measured from the glTF bounds: 11.38 m end to end, 2.19 m wide, pantograph up to
+  4.82 m; centred at Z = ±5.69, wheel treads at Y = 0. Driving camera at Z = −5.30,
+  like the Königsberg tram's 0.39 m behind the front.
+- Catalog key `et50`, display name `LOWA ET50`. **Operating data is provisional,
+  not source-backed:** 50 km/h, 2 × 60 kW = 120 kW, 14 t empty, 80 passengers;
+  the tractive effort is estimated from adhesion. Price DM 115,200 from the rail
+  formula.
+- Test: `sh tests/run-tests.sh tram_vehicle type_catalog`.
