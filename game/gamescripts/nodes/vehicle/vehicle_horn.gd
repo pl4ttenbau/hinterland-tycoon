@@ -5,6 +5,7 @@
 ## stations across the map.
 ##
 ## Which sound plays follows the vehicle type, the same way TrainRollingAudio picks its engine loop:
+## - tram (TramVehicleTypeData): the rattling electric bell of the Tatra trams, synthesized here
 ## - rail, MotorType.STEAM: the whistle of Prussian P 8 38 2267 (Work With Sounds, CC BY 4.0)
 ## - rail, any other motorised type: the Makrofon of a DB class 628 railcar (CC BY-SA 3.0)
 ## - road, motorised: a two-tone electric car horn, synthesized here (no recording needed)
@@ -60,6 +61,9 @@ const MAKROFON_VOLUME_DB: float = -6.0 + HORN_TRIM_DB
 ## The synthesized car horn is −6 dB RMS throughout. −14 dB puts it about 4 dB under the rail horns:
 ## a car honks quieter than a locomotive.
 const CAR_VOLUME_DB: float = -14.0 + HORN_TRIM_DB
+## The synthesized bell peaks at −2 dBFS and rattles at full level while the hammer beats; a first
+## guess, to tune by ear like the others.
+const TRAM_BELL_VOLUME_DB: float = -6.0 + HORN_TRIM_DB
 #endregion
 
 ## The car horn: two tones a minor third apart, like the paired low/high diaphragm horns of 1960s–80s
@@ -67,6 +71,22 @@ const CAR_VOLUME_DB: float = -14.0 + HORN_TRIM_DB
 const CAR_HORN_TONES: Array[float] = [415.0, 494.0]
 const CAR_HORN_SECONDS: float = 0.7
 const SYNTH_MIX_RATE: int = 22050
+
+## The tram bell: the electric bell of the Tatra trams (T3, T4, KT4) that ran in the GDR cities. A
+## hammer on a trembler beats a dome-shaped gong TRAM_BELL_RATE times a second while the driver holds
+## the button, which gives its rattling "crrrring"; after TRAM_BELL_RING_SECONDS the hammer stops and
+## the gong rings out. No free recording of a real Tatra bell was found (2026-11-28), so it is
+## synthesized: each partial of the gong is a damped resonator, every blow excites all of them, plus
+## a short metallic click. The ratios are those of a dome bell; higher partials die away faster.
+const TRAM_BELL_FUNDAMENTAL: float = 1150.0
+## [frequency ratio, amplitude, decay time constant in seconds] per partial.
+const TRAM_BELL_PARTIALS: Array[Array] = [[1.0, 1.0, 0.35], [2.76, 0.5, 0.18], [5.40, 0.25, 0.09], [8.93, 0.12, 0.05]]
+## Hammer blows per second, and how long the hammer beats.
+const TRAM_BELL_RATE: float = 17.0
+const TRAM_BELL_RING_SECONDS: float = 0.9
+## The first blow lands a moment in, so the sound starts from silence.
+const TRAM_BELL_FIRST_BLOW: float = 0.005
+const TRAM_BELL_SECONDS: float = 1.4
 
 ## Short fade at the end of a cut, so stopping mid-recording doesn't click.
 const FADE_SECONDS: float = 0.12
@@ -92,6 +112,8 @@ const DEPARTURE_MPS: float = 0.5
 
 ## The car horn is generated once and shared by every road vehicle.
 static var _car_horn: AudioStreamWAV
+## Likewise the tram bell, shared by every tram.
+static var _tram_bell: AudioStreamWAV
 ## Paths already warned about, so a missing file warns once per run, not once per press.
 static var _missing_warned: Dictionary = {}
 
@@ -129,6 +151,8 @@ static func sound_for(definition: VehicleTypeData, on_rail: bool) -> HornSound:
 		return null
 	if not on_rail:
 		return HornSound.new(car_horn_stream(), 0.0, CAR_HORN_SECONDS, CAR_VOLUME_DB)
+	if definition is TramVehicleTypeData:
+		return HornSound.new(tram_bell_stream(), 0.0, TRAM_BELL_SECONDS, TRAM_BELL_VOLUME_DB)
 	if definition.motor_type == GameEnums.MotorType.STEAM:
 		return HornSound.new(_load(STEAM_WHISTLE_PATH), STEAM_WHISTLE_START, STEAM_WHISTLE_LENGTH, STEAM_VOLUME_DB)
 	# Diesel, electric and UNKNOWN motorised stock (e.g. the petrol Wismar railcar) all get the Makrofon:
@@ -162,6 +186,79 @@ static func _synthesize_car_horn() -> AudioStreamWAV:
 		# 15 ms attack, 40 ms release: no clicks at either end.
 		var envelope: float = minf(1.0, t / 0.015) * minf(1.0, (CAR_HORN_SECONDS - t) / 0.04)
 		data.encode_s16(index * 2, int(clampf(sample * envelope * 0.8, -1.0, 1.0) * 32767.0))
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = SYNTH_MIX_RATE
+	stream.stereo = false
+	stream.data = data
+	return stream
+
+
+## The synthesized tram bell, built on first use.
+static func tram_bell_stream() -> AudioStreamWAV:
+	if _tram_bell == null:
+		_tram_bell = _synthesize_tram_bell()
+	return _tram_bell
+
+
+## The hammer blows drive one two-pole resonator per partial (y[n] = 2r·cos(w)·y[n−1] − r²·y[n−2] + x[n],
+## with r from the partial's decay time), so the gong keeps ringing between blows and builds up the
+## way a real one does. Blow strengths and the clicks vary a little from a fixed seed: the same
+## sound every run, but not machine-perfect. Normalised to −2 dBFS, faded out over the last 50 ms.
+static func _synthesize_tram_bell() -> AudioStreamWAV:
+	var count: int = roundi(TRAM_BELL_SECONDS * SYNTH_MIX_RATE)
+	var random := RandomNumberGenerator.new()
+	random.seed = 50
+	# Hammer blows: sample index -> strength.
+	var blows: Dictionary[int, float] = {}
+	var blow_time: float = TRAM_BELL_FIRST_BLOW
+	while blow_time < TRAM_BELL_RING_SECONDS:
+		blows[roundi(blow_time * SYNTH_MIX_RATE)] = random.randf_range(0.8, 1.0)
+		blow_time += 1.0 / TRAM_BELL_RATE
+	var click_samples: int = roundi(0.002 * SYNTH_MIX_RATE)
+	var samples := PackedFloat32Array()
+	samples.resize(count)
+	var click_left: int = 0
+	var click_strength: float = 0.0
+	# One two-pole resonator per partial, as parallel arrays: packed arrays are values in GDScript,
+	# so a per-partial array taken out of a list could not be updated in place.
+	var coefficient_1 := PackedFloat64Array()
+	var coefficient_2 := PackedFloat64Array()
+	var input_gain := PackedFloat64Array()
+	var previous_1 := PackedFloat64Array()
+	var previous_2 := PackedFloat64Array()
+	for partial: Array in TRAM_BELL_PARTIALS:
+		var omega: float = TAU * TRAM_BELL_FUNDAMENTAL * float(partial[0]) / SYNTH_MIX_RATE
+		var radius: float = exp(-1.0 / (float(partial[2]) * SYNTH_MIX_RATE))
+		coefficient_1.append(2.0 * radius * cos(omega))
+		coefficient_2.append(-radius * radius)
+		input_gain.append(float(partial[1]) * sin(omega))
+		previous_1.append(0.0)
+		previous_2.append(0.0)
+	var peak: float = 0.0
+	for index: int in range(count):
+		var blow: float = blows.get(index, 0.0)
+		if blow > 0.0:
+			click_left = click_samples
+			click_strength = blow
+		var sample: float = 0.0
+		for partial: int in range(coefficient_1.size()):
+			var value: float = coefficient_1[partial] * previous_1[partial] + coefficient_2[partial] * previous_2[partial] + blow * input_gain[partial]
+			previous_2[partial] = previous_1[partial]
+			previous_1[partial] = value
+			sample += value
+		if click_left > 0:
+			sample += click_strength * 0.15 * random.randf_range(-1.0, 1.0) * float(click_left) / click_samples
+			click_left -= 1
+		var t: float = float(index) / SYNTH_MIX_RATE
+		sample *= minf(1.0, (TRAM_BELL_SECONDS - t) / 0.05)
+		samples[index] = sample
+		peak = maxf(peak, absf(sample))
+	var gain: float = db_to_linear(-2.0) / maxf(peak, 0.0001)
+	var data := PackedByteArray()
+	data.resize(count * 2)
+	for index: int in range(count):
+		data.encode_s16(index * 2, int(clampf(samples[index] * gain, -1.0, 1.0) * 32767.0))
 	var stream := AudioStreamWAV.new()
 	stream.format = AudioStreamWAV.FORMAT_16_BITS
 	stream.mix_rate = SYNTH_MIX_RATE
@@ -238,6 +335,10 @@ func _physics_process(delta: float) -> void:
 func _watch_departure(delta: float) -> void:
 	var train := get_parent() as Train3D
 	if train == null or not is_instance_valid(train.movement):
+		return
+	# Trams stop every few hundred metres; a bell at each start would ring all over town. Their
+	# bell is the driver's warning, rung with H.
+	if _definition() is TramVehicleTypeData:
 		return
 	var speed: float = absf(train.movement.get_speed_mps())
 	if speed < STANDSTILL_MPS:
