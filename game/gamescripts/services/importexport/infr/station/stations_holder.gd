@@ -31,6 +31,12 @@ func add_runtime_stop(station: RailStationData, building: RailPlatform3D) -> voi
 	create_station_3d(station)
 	spawn_platform(station, building)
 
+## The stop's RailStation3D holds its platform too, so freeing it takes both.
+func _free_view(stop: AbstractStation) -> void:
+	for child: Node in self.get_children():
+		if child is RailStation3D and child.station == stop:
+			child.queue_free()
+
 func create_station_3d(station_obj: RailStationData):
 	var instance: RailStation3D = load(STATION_3D_SCENE_PATH).instantiate()
 	instance.station = station_obj

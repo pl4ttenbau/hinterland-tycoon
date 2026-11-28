@@ -39,6 +39,12 @@ func add_runtime_stop(stop: RoadStationData) -> void:
 	register_stop(stop)
 	spawn_stops()
 
+func _free_view(stop: AbstractStation) -> void:
+	var view: Node = self.containers_by_num.get(stop.num)
+	self.containers_by_num.erase(stop.num)
+	if is_instance_valid(view):
+		view.queue_free()
+
 ## Direction of the road at a distance along its curve, flat, for turning shelters and previews.
 static func road_heading(road: RoadData, offset: float) -> Vector3:
 	if road.curve == null:

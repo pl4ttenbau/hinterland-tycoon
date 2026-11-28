@@ -1,0 +1,145 @@
+extends RefCounted
+## StopEraser: erasing stops during play. The station goes with its last stop; a stop a route visits
+## can't be erased.
+##
+## Fixture: one straight road with bus stops on it, registered the way the loaders do at runtime
+## (stop loader, catalog, interchange, town, 3D view).
+
+var tree: SceneTree
+var host: Node3D
+var road: RoadData
+var town: TownData
+## Stops hold their interchange weakly; the catalog holds them in the game, the suite keeps them here
+## too so a test can still look at an interchange the catalog dropped.
+var interchanges: Array[InterchangeData] = []
+var passed: int = 0
+var failures: int = 0
+
+func check(condition: bool, message: String) -> void:
+	if condition:
+		passed += 1
+	else:
+		failures += 1
+		push_error(message)
+
+func run(scene_tree: SceneTree) -> int:
+	tree = scene_tree
+	GameTypes.ensure_initialized()
+	var old_stops: RoadStopsLoader = Managers.road_stops
+	var old_roads: RoadsLoader = Managers.roads
+	var old_vehicles: VehiclePlacer = Managers.vehicles
+	var old_catalog: InterchangesLoader = Managers.interchanges
+	_setup()
+	for test: StringName in [&"test_erase_one_of_two", &"test_erase_last", &"test_refused_while_used", &"test_standalone_stop"]:
+		if await call(test) != true:
+			check(false, "%s aborted" % test)
+	host.free()
+	Managers.road_stops = old_stops
+	Managers.roads = old_roads
+	Managers.vehicles = old_vehicles
+	Managers.interchanges = old_catalog
+	print("Stop eraser tests: %d passed, %d failures" % [passed, failures])
+	return 0 if failures == 0 else 1
+
+#region Fixture
+func _setup() -> void:
+	host = Node3D.new()
+	tree.root.add_child(host)
+	Managers.road_stops = RoadStopsLoader.new()
+	Managers.roads = RoadsLoader.new()
+	Managers.vehicles = VehiclePlacer.new()
+	Managers.interchanges = InterchangesLoader.new()
+	for service: Node in [Managers.road_stops, Managers.roads, Managers.vehicles, Managers.interchanges]:
+		host.add_child(service)
+	road = RoadMapper.road_from_data_json({"num": 100, "type": "rural_road", "autosmooth": false, "points": [
+		{"pos": [0, 0, 0]}, {"pos": [0, 0, -30]}, {"pos": [0, 0, -60]}, {"pos": [0, 0, -100]}]})
+	road.build_curve()
+	Managers.roads.storage._list.append(road)
+	Managers.roads.storage._by_id[100] = road
+	town = TownData.new()
+	town.town_name = "Barth"
+
+func _interchange(num: int) -> InterchangeData:
+	var interchange := InterchangeData.new()
+	interchange.num = num
+	interchange.interchange_name = "Station %d" % num
+	interchange.connected_town = town
+	Managers.interchanges.by_num[num] = interchange
+	Managers.interchanges.interchanges.append(interchange)
+	interchanges.append(interchange)
+	return interchange
+
+## A bus stop at node `index`, in `interchange` (or standalone), wired like a stop built at runtime.
+func _stop(id: int, index: int, interchange: InterchangeData = null) -> RoadStationData:
+	var stop := RoadStationData.new(id, "Stop %d" % id)
+	stop.road_num = road.num
+	stop.anchor = LineAnchor.new(index)
+	stop.hide_building = true
+	if interchange != null:
+		stop.interchange = interchange
+		interchange.stops.append(stop)
+	Managers.interchanges.stops_by_num[id] = stop
+	stop.connected_town = town
+	town.connect_new_station(stop)
+	Managers.road_stops.add_runtime_stop(stop)
+	return stop
+#endregion
+
+func test_erase_one_of_two() -> bool:
+	var station: InterchangeData = _interchange(7)
+	var first: RoadStationData = _stop(1, 0, station)
+	var second: RoadStationData = _stop(2, 1, station)
+	var view: Node = Managers.road_stops.containers_by_num.get(1)
+	check(not StopEraser.takes_station(first), "A stop with a sibling doesn't take its station along")
+	check(StopEraser.erase(first) == "", "An unused stop can be erased")
+	check(not Managers.interchanges.stops_by_num.has(1) and not Managers.road_stops.by_num.has(1)
+		and not Managers.road_stops.stops.has(first), "The stop is gone from the catalog and its loader")
+	check(not Managers.road_stops.containers_by_num.has(1) and is_instance_valid(view) and view.is_queued_for_deletion(), "Its view is freed")
+	check(station.stops == [second] and Managers.interchanges.by_num.has(7), "The station keeps its other stop")
+	check(not town.stations.has(first) and first.interchange == null and first.connected_town == null, "The stop lets go of its station and town")
+	check(StopEraser.takes_station(second), "The remaining stop is now the station's last")
+	await tree.process_frame
+	return true
+
+func test_erase_last() -> bool:
+	var station: InterchangeData = Managers.interchanges.by_num.get(7)
+	var last: RoadStationData = station.stops[0] if station != null and not station.stops.is_empty() else null
+	check(last != null, "Fixture: station 7 still has a stop")
+	if last == null:
+		return false
+	check(StopEraser.erase(last) == "", "The last stop can be erased")
+	check(not Managers.interchanges.by_num.has(7) and not Managers.interchanges.interchanges.has(station), "The station goes with its last stop")
+	check(station.stops.is_empty() and station.connected_town == null, "The erased station is released")
+	check(not town.stations.has(last), "The town lets go of it")
+	await tree.process_frame
+	return true
+
+## A route visiting the stop keeps it; once the route lets go, it can be erased.
+func test_refused_while_used() -> bool:
+	var stop: RoadStationData = _stop(3, 2, _interchange(8))
+	var bus := RoadVehicle3D.of("oldtimer_car")
+	bus.freeze = true
+	bus.set_physics_process(false)
+	host.add_child(bus)
+	Managers.vehicles.road_vehicles.append(bus)
+	var point := RoutePoint.new()
+	point.kind = RoutePoint.Kind.STOP
+	point.target_num = 3
+	bus.route_plan.points.append(point)
+	var error: String = StopEraser.erase(stop)
+	check(error.begins_with("Used by the route of") and error.contains(StopEraser.vehicle_name(bus)), "Erasing is refused and names the vehicle: %s" % error)
+	check(Managers.interchanges.stops_by_num.has(3) and Managers.road_stops.by_num.has(3), "A refused stop stays")
+	bus.route_plan.points.clear()
+	check(StopEraser.erase(stop) == "", "Once the route lets go, the stop can be erased")
+	Managers.vehicles.road_vehicles.erase(bus)
+	bus.free()
+	await tree.process_frame
+	return true
+
+## Old maps may hold stops outside any station: they go alone.
+func test_standalone_stop() -> bool:
+	var stop: RoadStationData = _stop(4, 3)
+	check(StopEraser.takes_station(stop), "A stop without a station counts as its own station")
+	check(StopEraser.erase(stop) == "" and not Managers.interchanges.stops_by_num.has(4), "A standalone stop can be erased")
+	await tree.process_frame
+	return true

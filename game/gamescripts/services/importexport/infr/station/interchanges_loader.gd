@@ -122,6 +122,30 @@ func register_stop(stop: AbstractStation, interchange_num: int) -> Error:
 	self.stops_by_num[stop.num] = stop
 	return OK
 
+## Take an erased stop out of the catalog and out of its interchange and town. When it was the
+## interchange's last stop, the interchange goes too: out of the catalog, its connections and town
+## released explicitly (stops only hold it weakly, see AbstractStation.interchange). Returns whether
+## the interchange went.
+func unregister_stop(stop: AbstractStation) -> bool:
+	self.stops_by_num.erase(stop.num)
+	var town: TownData = stop.connected_town
+	if town != null:
+		town.stations.erase(stop)
+	stop.connected_town = null
+	stop.connections.clear_houses()
+	stop.connections.clear_industries()
+	var interchange: InterchangeData = stop.interchange
+	stop.interchange = null
+	if interchange == null:
+		return false
+	interchange.stops.erase(stop)
+	if not interchange.stops.is_empty():
+		return false
+	_disconnect_interchange(interchange)
+	self.interchanges.erase(interchange)
+	self.by_num.erase(interchange.num)
+	return true
+
 func next_interchange_num() -> int:
 	var result: int = 0
 	for number: int in by_num:

@@ -64,6 +64,10 @@ func start(vehicle: Node) -> bool:
 func validate(vehicle: Node, plan: RoutePlan) -> String:
 	return "No route plan." if plan == null else _validate_start(vehicle, plan)
 
+## Whether the plan being driven (the frozen copy) visits stop `stop_num`.
+func references_stop(stop_num: int) -> bool:
+	return running and _plan != null and _plan.references_stop(stop_num)
+
 ## Stop the plan (finished, failed or stopped by the player). `message` becomes the status.
 func stop(vehicle: Node, message: String = "Stopped") -> void:
 	if running:

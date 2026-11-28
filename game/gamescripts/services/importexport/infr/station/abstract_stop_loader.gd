@@ -69,6 +69,16 @@ func register_stop(stop: AbstractStation) -> void:
 	stop.position = stop.anchor.position_on(line)
 	self._stop_list().append(stop)
 	self.by_num[stop.num] = stop
+
+## Forget an erased stop and free its view (StopEraser). The catalog is InterchangesLoader's business.
+func remove_stop(stop: AbstractStation) -> void:
+	self._stop_list().erase(stop)
+	self.by_num.erase(stop.num)
+	self._free_view(stop)
+
+## Free the 3D view of an erased stop; each domain keeps its views its own way.
+func _free_view(_stop: AbstractStation) -> void:
+	pass
 #endregion
 
 #region Lookup
