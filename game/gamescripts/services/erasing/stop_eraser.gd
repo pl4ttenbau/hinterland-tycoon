@@ -8,9 +8,9 @@
 ## - the houses and industries it served, which are handed out again among the remaining stations,
 ##   as after building a stop (StationCreator.create_stop()).
 ##
-## Refused while a route plan visits the stop, the vehicle's own plan or the copy it is driving
-## (removal_error()), like a road that a route uses can't be erased: a route must never lose a stop
-## under it. No refund: building a stop is an investment.
+## Refused while a route plan visits the stop, the vehicle's own plan or the copy it is driving, or
+## while a line's route visits it (removal_error()), like a road that a route uses can't be erased: a
+## route must never lose a stop under it. No refund: building a stop is an investment.
 ##
 ## Goods and passengers waiting at an erased station are lost; at a stop whose station keeps other
 ## stops they stay, since the stops of a station share one stock. Passengers elsewhere heading for an
@@ -21,6 +21,12 @@ class_name StopEraser extends RefCounted
 static func removal_error(stop: AbstractStation) -> String:
 	if stop == null:
 		return "The stop is no longer available."
+	var lines: PackedStringArray = []
+	if Managers.lines != null:
+		for line: TransitLine in Managers.lines.users_of_stop(stop.num):
+			lines.append(line.display_name())
+	if not lines.is_empty():
+		return "Used by %s. Take the stop out of %s first." % [", ".join(lines), "that line" if lines.size() == 1 else "those lines"]
 	var names: PackedStringArray = []
 	for vehicle: Node in users(stop):
 		names.append(vehicle_name(vehicle))

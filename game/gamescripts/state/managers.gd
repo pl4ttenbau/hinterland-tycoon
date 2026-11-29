@@ -27,6 +27,9 @@ func are_world_services_initialized() -> bool:
 
 @export var depots: DepotLoader
 @export var vehicles: VehiclePlacer
+## Transit lines: routes several vehicles share (LineStore). Data only, so no scene node: the world
+## services create a fresh store per session.
+var lines: LineStore
 #endregion
 
 #region Locations

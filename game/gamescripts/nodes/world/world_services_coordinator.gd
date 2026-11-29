@@ -7,6 +7,8 @@ signal map_loading_failed(error: int)
 
 var is_initialized: bool = false
 var _registered_services: Dictionary = {}
+## This session's lines. Not a node like the services above, so not in _registered_services.
+var _lines: LineStore
 var _connections: Array[Dictionary] = []
 
 @onready var towns: TownPlacer = $Towns
@@ -83,6 +85,9 @@ func _register_services() -> void:
 	for service_name: StringName in self._registered_services:
 		Managers.set(service_name, self._registered_services[service_name])
 	Managers.world_services = self
+	# A fresh store per session, so a new game starts without the last game's lines.
+	self._lines = LineStore.new()
+	Managers.lines = self._lines
 	self.town_buildings.has_res_bld_types_loaded = GameTypes.is_initialized
 
 func _start_services() -> void:
@@ -233,6 +238,9 @@ func _unregister_services() -> void:
 		if Managers.get(service_name) == self._registered_services[service_name]:
 			Managers.set(service_name, null)
 	self._registered_services.clear()
+	if Managers.lines == self._lines:
+		Managers.lines = null
+	self._lines = null
 	if Managers.world_services == self:
 		Managers.world_services = null
 

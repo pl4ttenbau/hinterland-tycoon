@@ -134,6 +134,19 @@ func test_refused_while_used() -> bool:
 	check(StopEraser.erase(stop) == "", "Once the route lets go, the stop can be erased")
 	Managers.vehicles.road_vehicles.erase(bus)
 	bus.free()
+	# A line's route holds on to its stops the same way.
+	var old_lines: LineStore = Managers.lines
+	Managers.lines = LineStore.new()
+	var line_stop: RoadStationData = _stop(8, 2, _interchange(11))
+	var line: TransitLine = Managers.lines.create(EnumInfrDomain.ROAD, null, "Ring")
+	line.plan.points.append(point)
+	point.target_num = 8
+	error = StopEraser.erase(line_stop)
+	check(error == "Used by Ring. Take the stop out of that line first." and Managers.road_stops.by_num.has(8),
+		"A stop a line visits is refused: %s" % error)
+	line.plan.points.clear()
+	check(StopEraser.erase(line_stop) == "", "Once the line lets go, the stop can be erased")
+	Managers.lines = old_lines
 	await tree.process_frame
 	return true
 
