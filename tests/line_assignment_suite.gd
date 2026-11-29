@@ -27,7 +27,7 @@ func run(scene_tree: SceneTree) -> int:
 	var old_vehicles: VehiclePlacer = Managers.vehicles
 	var old_lines: LineStore = Managers.lines
 	await _setup()
-	for test: StringName in [&"test_assign", &"test_refused", &"test_release", &"test_remove_line", &"test_freed_vehicle", &"test_route_dialog"]:
+	for test: StringName in [&"test_assign", &"test_refused", &"test_release", &"test_remove_line", &"test_freed_vehicle", &"test_route_dialog", &"test_lines_dialog"]:
 		if await call(test) != true:
 			check(false, "%s aborted" % test)
 	manager.free()
@@ -189,6 +189,38 @@ func test_route_dialog() -> bool:
 	(dialog.get_node("%OkButton") as Button).pressed.emit()
 	await tree.process_frame
 	check(car.line_num == 0 and LineAssignment.vehicles_of(line).is_empty(), "Saving an own route takes the car off the line")
+	viewport.free()
+	car.free()
+	return true
+
+## The Lines dialog lists every line with its kind, stops and vehicles, and follows the store.
+func test_lines_dialog() -> bool:
+	var store := LineStore.new()
+	Managers.lines = store
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(1280, 720)
+	tree.root.add_child(viewport)
+	var dialog := LinesDialog.create()
+	viewport.add_child(dialog)
+	var list: LineList = dialog.get_node("%LineList")
+	var table: Tree = list.get_node("%LinesTable")
+	check((list.get_node("%NoLines") as Label).visible and not table.visible, "Without lines the dialog says how to make one")
+	lines = store
+	var ring: TransitLine = _road_line("Ring")
+	var car: RoadVehicle3D = _car()
+	LineAssignment.assign(car, ring)
+	store.create(EnumInfrDomain.TRAM, null, "Harbour")
+	list.refresh()
+	var rows: Array[TreeItem] = table.get_root().get_children()
+	check(rows.size() == 2 and table.visible, "One row per line: %d" % rows.size())
+	if rows.size() == 2:
+		check(rows[0].get_text(0) == "Ring" and rows[0].get_text(1) == "Buses and trucks" and rows[0].get_text(3) == "1",
+			"The bus line shows its kind and its car")
+		check(rows[1].get_text(0) == "Harbour" and rows[1].get_text(1) == "Trams" and rows[1].get_text(2) == "0",
+			"The tram line shows its kind and no stops")
+	store.remove(ring.num)
+	check(table.get_root().get_child_count() == 1, "A removed line drops out of the open dialog")
+	check(LineList.row(ring, 3)[2] == "0" and LineList.row(ring, 3)[3] == "3", "Node points are no stops; the vehicle count is shown")
 	viewport.free()
 	car.free()
 	return true

@@ -14,7 +14,7 @@ func _on_action_triggered(action_name: String) -> bool:
 		"Game Menu":
 			return _open_dialog("res://scenes/ui/dialogs/game_menu/game_menu_dialog.tscn")
 		"Company":
-			return _open_dialog("res://scenes/ui/dialogs/company_info/company_info_dialog.tscn")
+			return _open_dialog(CompanyInfoDialog.SCENE_PATH)
 		"AutoRoute":
 			return _open_route_dialog()
 		"Coupling":
@@ -32,6 +32,19 @@ func _on_action_triggered(action_name: String) -> bool:
 			child.on_trigger()
 			return true
 	return false
+
+
+## C opens the company dialog, L the line list. Screens are reached by keys (later a Tab menu),
+## not by new radial-menu entries: the ring is for what the player can do right here and now.
+func _unhandled_key_input(event: InputEvent) -> void:
+	if UiState.current_diag != null or UiState.is_world_input_blocked():
+		return
+	if event.is_action_pressed(&"company_info"):
+		_open_dialog(CompanyInfoDialog.SCENE_PATH)
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"show_lines"):
+		get_tree().root.add_child(LinesDialog.create())
+		get_viewport().set_input_as_handled()
 
 
 func _open_dialog(scene_path: String) -> bool:
