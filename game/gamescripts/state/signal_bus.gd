@@ -64,6 +64,12 @@ signal player_entered_road_vehicle(vehicle: RoadVehicle3D)
 
 @warning_ignore("unused_signal")
 signal player_exited_road_vehicle()
+
+## A vehicle is being scrapped (VehicleScrapper): emitted after it left its route and line, just
+## before it is freed, so `vehicle` is still valid during the call. `line_num` is the line it ran
+## on (0: own route), for whatever keeps a line's vehicles in step, e.g. spacing them out.
+@warning_ignore("unused_signal")
+signal vehicle_scrapped(vehicle: Node, line_num: int)
 #endregion
 
 #region Rails

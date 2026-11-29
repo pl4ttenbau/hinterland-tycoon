@@ -27,7 +27,7 @@ func run(scene_tree: SceneTree) -> int:
 	var old_vehicles: VehiclePlacer = Managers.vehicles
 	var old_lines: LineStore = Managers.lines
 	await _setup()
-	for test: StringName in [&"test_assign", &"test_refused", &"test_release", &"test_remove_line", &"test_freed_vehicle", &"test_route_dialog", &"test_lines_dialog"]:
+	for test: StringName in [&"test_assign", &"test_refused", &"test_release", &"test_remove_line", &"test_freed_vehicle", &"test_route_dialog", &"test_lines_dialog", &"test_vehicles_dialog", &"test_scrap"]:
 		if await call(test) != true:
 			check(false, "%s aborted" % test)
 	manager.free()
@@ -223,4 +223,57 @@ func test_lines_dialog() -> bool:
 	check(LineList.row(ring, 3)[2] == "0" and LineList.row(ring, 3)[3] == "3", "Node points are no stops; the vehicle count is shown")
 	viewport.free()
 	car.free()
+	return true
+
+## The Vehicles dialog lists every vehicle with its kind, line and status.
+func test_vehicles_dialog() -> bool:
+	lines = LineStore.new()
+	Managers.lines = lines
+	var ring: TransitLine = _road_line("Ring")
+	var on_line: RoadVehicle3D = _car()
+	LineAssignment.assign(on_line, ring)
+	var own: RoadVehicle3D = _car()
+	own.set_player_driving(true)
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(1280, 720)
+	tree.root.add_child(viewport)
+	var dialog := VehiclesDialog.create()
+	viewport.add_child(dialog)
+	var list: VehicleList = dialog.get_node("%VehicleList")
+	var table: Tree = list.get_node("%VehiclesTable")
+	var rows: Array[TreeItem] = table.get_root().get_children()
+	check(rows.size() == 2 and table.visible, "One row per vehicle: %d" % rows.size())
+	if rows.size() == 2:
+		check(rows[0].get_text(0) == StopEraser.vehicle_name(on_line) and rows[0].get_text(1) in ["Bus", "Truck"],
+			"A row names the vehicle and its kind: %s, %s" % [rows[0].get_text(0), rows[0].get_text(1)])
+		check(rows[0].get_text(2) == "Ring" and rows[0].get_text(3) == on_line.plan_execution.status,
+			"A car on a line shows the line and its route status")
+		check(rows[1].get_text(2) == "Own route" and rows[1].get_text(3) == "Driven by you", "A car the player drives says so")
+	own.set_player_driving(false)
+	own.free()
+	list.refresh()
+	check(table.get_root().get_child_count() == 1, "A sold car drops out on the next refresh")
+	viewport.free()
+	on_line.free()
+	return true
+
+## Scrapping stops the car, takes it off its line, tells listeners and removes it.
+func test_scrap() -> bool:
+	lines = LineStore.new()
+	Managers.lines = lines
+	var ring: TransitLine = _road_line("Ring")
+	var car: RoadVehicle3D = _car()
+	LineAssignment.assign(car, ring)
+	var heard: Array = []
+	var listener := func(vehicle: Node, line_num: int) -> void: heard.append([vehicle, line_num, vehicle.line_num, vehicle.plan_execution.running])
+	SignalBus.vehicle_scrapped.connect(listener)
+	check(VehicleScrapper.scrap(car) == "", "A car can be scrapped")
+	SignalBus.vehicle_scrapped.disconnect(listener)
+	check(heard.size() == 1 and heard[0][0] == car and heard[0][1] == ring.num, "The signal names the car and its line once")
+	check(heard.size() == 1 and heard[0][2] == 0 and not heard[0][3], "By then it has left its line and stopped")
+	check(not manager.road_vehicles.has(car) and LineAssignment.vehicles_of(ring).is_empty(), "It is out of the lists at once")
+	check(VehicleScrapper.scrap(car) != "", "Scrapping it twice is refused")
+	await tree.process_frame
+	check(not is_instance_valid(car), "The car is freed at the end of the frame")
+	check(VehicleScrapper.scrap(null) != "", "A missing vehicle is refused")
 	return true
