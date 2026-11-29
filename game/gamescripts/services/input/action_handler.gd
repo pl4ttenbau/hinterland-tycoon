@@ -19,6 +19,8 @@ func _on_action_triggered(action_name: String) -> bool:
 			return _open_route_dialog()
 		"Coupling":
 			return _open_coupling_dialog()
+		"ScrapVehicle":
+			return _confirm_scrap()
 		"Prospect":
 			return Prospecting.open_at_player()
 		"Build":
@@ -48,6 +50,22 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"show_vehicles"):
 		get_tree().root.add_child(VehiclesDialog.create())
 		get_viewport().set_input_as_handled()
+
+
+## Ask before scrapping the vehicle the player sits in; VehicleScrapper puts them out first.
+func _confirm_scrap() -> bool:
+	var player := GlobalState.player
+	if not is_instance_valid(player) or not player.control.is_in_vehicle():
+		return false
+	var vehicle: Node = player.control.current_road_vehicle()
+	if not is_instance_valid(vehicle):
+		vehicle = player.control.current_train()
+	var label: String = StopEraser.vehicle_name(vehicle)
+	var dialog := MessageConfirmDialog.create("Scrap %s?" % label,
+		"%s is gone for good: there is no money back, and cargo and passengers on board are lost. You get out next to it." % label,
+		"Scrap", VehicleScrapper.scrap.bind(vehicle), true)
+	get_tree().root.add_child(dialog)
+	return true
 
 
 func _open_dialog(scene_path: String) -> bool:

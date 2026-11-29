@@ -27,7 +27,7 @@ func run(scene_tree: SceneTree) -> int:
 	var old_vehicles: VehiclePlacer = Managers.vehicles
 	var old_lines: LineStore = Managers.lines
 	await _setup()
-	for test: StringName in [&"test_assign", &"test_refused", &"test_release", &"test_remove_line", &"test_freed_vehicle", &"test_route_dialog", &"test_lines_dialog", &"test_vehicles_dialog", &"test_scrap"]:
+	for test: StringName in [&"test_assign", &"test_refused", &"test_release", &"test_remove_line", &"test_freed_vehicle", &"test_route_dialog", &"test_lines_dialog", &"test_vehicles_dialog", &"test_scrap", &"test_scrap_confirmation"]:
 		if await call(test) != true:
 			check(false, "%s aborted" % test)
 	manager.free()
@@ -276,4 +276,26 @@ func test_scrap() -> bool:
 	await tree.process_frame
 	check(not is_instance_valid(car), "The car is freed at the end of the frame")
 	check(VehicleScrapper.scrap(null) != "", "A missing vehicle is refused")
+	return true
+
+## The confirmation the radial menu opens: Cancel keeps the car, Scrap removes it.
+func test_scrap_confirmation() -> bool:
+	var car: RoadVehicle3D = _car()
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(1280, 720)
+	tree.root.add_child(viewport)
+	var dialog := MessageConfirmDialog.create("Scrap it?", "Gone for good.", "Scrap", VehicleScrapper.scrap.bind(car), true)
+	viewport.add_child(dialog)
+	var ok: Button = dialog.get_node("%OkButton")
+	check(ok.visible and ok.text == "Scrap" and ok.theme_type_variation == &"DangerButton", "The confirm button is a red Scrap")
+	check((dialog.get_node("%Message") as Label).text == "Gone for good.", "The message is shown")
+	(dialog.get_node("%CancelButton") as Button).pressed.emit()
+	await tree.process_frame
+	check(is_instance_valid(car) and manager.road_vehicles.has(car), "Cancel keeps the car")
+	dialog = MessageConfirmDialog.create("Scrap it?", "Gone for good.", "Scrap", VehicleScrapper.scrap.bind(car), true)
+	viewport.add_child(dialog)
+	(dialog.get_node("%OkButton") as Button).pressed.emit()
+	await tree.process_frame
+	check(not is_instance_valid(car), "Scrap removes the car")
+	viewport.free()
 	return true

@@ -28,6 +28,9 @@ func available_actions() -> Array[Dictionary]:
 		items.append(_item("Enter train", "Enter", "enter_vehicle"))
 	if in_route_vehicle:
 		items.append(_item("Auto-routing", "AutoRoute", "auto_route"))
+	# The vehicle the player sits in, e.g. one that ended up in a river: a do-it-now action.
+	if in_vehicle:
+		items.append(_item("Scrap vehicle", "ScrapVehicle", "scrap_vehicle"))
 	# Placing things (stops, markers, signals, tracks) lives in the Build picker.
 	if not in_vehicle and is_instance_valid(Managers.rails):
 		var signal_tool: RailSignalTool = Managers.rails.get_node_or_null("RailSignalTool")

@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://debfh21jesa8u" path="res://scenes/ui/dialogs/default_dialog.tscn" id="1_frame"]
+[ext_resource type="Script" path="res://game/gamescripts/ui/dialogs/common/message_confirm_dialog.gd" id="2_script"]
+
+[node name="MessageConfirmDialog" instance=ExtResource("1_frame")]
+script = ExtResource("2_script")
+dialog_key = "MessageConfirmDialog"
+title_text = "Are you sure?"
+
+[node name="Panel" parent="." index="0"]
+custom_minimum_size = Vector2(460, 0)
+
+[node name="Message" type="Label" parent="Panel/Padding/Layout/Content" index="0"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+autowrap_mode = 3
+text = "Message"
+
+[node name="OkButton" parent="Panel/Padding/Layout/Buttons" index="0"]
+visible = true
+size_flags_horizontal = 3
+text = "OK"
+
+[node name="CancelButton" parent="Panel/Padding/Layout/Buttons" index="1"]
+size_flags_horizontal = 3
+text = "Cancel"
