@@ -1,11 +1,15 @@
 ## A table of every vehicle of the company: what it is, which line it runs on and what it is doing.
-## Shown by the VehiclesDialog. Read-only for now (ledger plan); later rows may offer to open a
-## vehicle's route or to follow it.
+## Shown by the VehiclesDialog, which scraps the selected vehicle (selected_vehicle()); later rows
+## may offer to open a vehicle's route or to follow it.
 ##
 ## Lists LineAssignment.route_vehicles(): road vehicles and trains. Statuses change all the time, so
 ## the table refreshes every REFRESH_SECONDS while it is shown. Rows are rebuilt as a whole; with a
 ## few dozen vehicles that is cheaper than tracking each row.
 class_name VehicleList extends VBoxContainer
+
+## Another vehicle was selected, or the selection was lost (null). Not emitted by the refresh,
+## which keeps the same vehicle selected.
+signal vehicle_selected(vehicle: Node)
 
 enum Column { NAME, KIND, LINE, STATUS }
 
@@ -14,6 +18,11 @@ const REFRESH_SECONDS: float = 1.0
 
 ## The vehicles this table shows; by default every route vehicle. Tests pass their own.
 var source: Callable = LineAssignment.route_vehicles
+## Instance id of the selected vehicle (0: none). Rows are rebuilt every second, so the selection is
+## remembered by vehicle, not by row.
+var _selected_id: int = 0
+## Rebuilding rows reselects the same vehicle; that is no new selection.
+var _refreshing: bool = false
 
 @onready var _table: Tree = %VehiclesTable
 @onready var _empty: Label = %NoVehicles
@@ -30,6 +39,7 @@ func _ready() -> void:
 		# The status takes the spare width; it is the longest text.
 		_table.set_column_expand(column, column == Column.STATUS)
 		_table.set_column_custom_minimum_width(column, 220 if column == Column.STATUS else 120)
+	_table.item_selected.connect(_on_item_selected)
 	var timer := Timer.new()
 	timer.wait_time = REFRESH_SECONDS
 	timer.autostart = true
@@ -38,10 +48,29 @@ func _ready() -> void:
 	refresh()
 
 
+## The vehicle of the selected row, or null.
+func selected_vehicle() -> Node:
+	var item: TreeItem = _table.get_selected()
+	if item == null:
+		return null
+	var vehicle: Object = instance_from_id(item.get_metadata(Column.NAME))
+	return vehicle as Node if is_instance_valid(vehicle) else null
+
+
+## Select the row of `vehicle` (e.g. in a test); emits vehicle_selected like a click.
+func select_vehicle(vehicle: Node) -> void:
+	for item: TreeItem in _table.get_root().get_children():
+		if item.get_metadata(Column.NAME) == vehicle.get_instance_id():
+			item.select(Column.NAME)
+			_on_item_selected()
+			return
+
+
 ## Redraw every row, keeping the selected vehicle selected.
 func refresh() -> void:
-	var selected: TreeItem = _table.get_selected()
-	var selected_id: int = selected.get_metadata(Column.NAME) if selected != null else 0
+	var selected_id: int = _selected_id
+	var had_selection: bool = selected_id != 0
+	_refreshing = true
 	_table.clear()
 	var root: TreeItem = _table.create_item()
 	var vehicles: Array[Node] = source.call()
@@ -53,8 +82,23 @@ func refresh() -> void:
 		item.set_metadata(Column.NAME, vehicle.get_instance_id())
 		if vehicle.get_instance_id() == selected_id:
 			item.select(Column.NAME)
+	_refreshing = false
 	_empty.visible = vehicles.is_empty()
 	_table.visible = not vehicles.is_empty()
+	# The selected vehicle is gone (scrapped, or left the game): report the lost selection.
+	if had_selection and _table.get_selected() == null:
+		_selected_id = 0
+		vehicle_selected.emit(null)
+
+
+func _on_item_selected() -> void:
+	if _refreshing:
+		return
+	var vehicle: Node = selected_vehicle()
+	var id: int = vehicle.get_instance_id() if vehicle != null else 0
+	if id != _selected_id:
+		_selected_id = id
+		vehicle_selected.emit(vehicle)
 
 
 ## The cells of `vehicle`'s row: "IFA H6B", "Bus", "Ring", "Driving to Knieper".

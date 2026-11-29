@@ -27,7 +27,7 @@ func run(scene_tree: SceneTree) -> int:
 	var old_vehicles: VehiclePlacer = Managers.vehicles
 	var old_lines: LineStore = Managers.lines
 	await _setup()
-	for test: StringName in [&"test_assign", &"test_refused", &"test_release", &"test_remove_line", &"test_freed_vehicle", &"test_route_dialog", &"test_lines_dialog", &"test_vehicles_dialog", &"test_scrap", &"test_scrap_confirmation"]:
+	for test: StringName in [&"test_assign", &"test_refused", &"test_release", &"test_remove_line", &"test_freed_vehicle", &"test_route_dialog", &"test_lines_dialog", &"test_vehicles_dialog", &"test_scrap", &"test_scrap_confirmation", &"test_scrap_from_list"]:
 		if await call(test) != true:
 			check(false, "%s aborted" % test)
 	manager.free()
@@ -299,3 +299,37 @@ func test_scrap_confirmation() -> bool:
 	check(not is_instance_valid(car), "Scrap removes the car")
 	viewport.free()
 	return true
+
+## "Scrap vehicle" in the Vehicles dialog: disabled without a selection, asks once, then scraps.
+func test_scrap_from_list() -> bool:
+	var keep: RoadVehicle3D = _car()
+	var wreck: RoadVehicle3D = _car()
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(1280, 720)
+	tree.root.add_child(viewport)
+	var dialog := VehiclesDialog.create()
+	viewport.add_child(dialog)
+	var list: VehicleList = dialog.get_node("%VehicleList")
+	var scrap: Button = dialog.get_node("%ScrapVehicle")
+	check(scrap.disabled, "Nothing selected, nothing to scrap")
+	list.select_vehicle(wreck)
+	check(not scrap.disabled and list.selected_vehicle() == wreck, "Selecting a vehicle allows scrapping it")
+	scrap.pressed.emit()
+	check(is_instance_valid(wreck) and scrap.text == VehiclesDialog.CONFIRM_TEXT, "The first press only asks")
+	list.refresh()
+	check(scrap.text == VehiclesDialog.CONFIRM_TEXT, "The periodic refresh keeps the question open")
+	list.select_vehicle(keep)
+	check(scrap.text == VehiclesDialog.SCRAP_TEXT, "Selecting another vehicle cancels the question")
+	list.select_vehicle(wreck)
+	scrap.pressed.emit()
+	scrap.pressed.emit()
+	check(not manager.road_vehicles.has(wreck) and table_rows(list) == 1, "The second press scraps it and the row goes")
+	check(scrap.disabled, "With the row gone, the button is disabled again")
+	await tree.process_frame
+	check(not is_instance_valid(wreck) and is_instance_valid(keep), "Only the scrapped car is freed")
+	viewport.free()
+	keep.free()
+	return true
+
+func table_rows(list: VehicleList) -> int:
+	return (list.get_node("%VehiclesTable") as Tree).get_root().get_child_count()
