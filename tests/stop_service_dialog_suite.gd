@@ -35,9 +35,9 @@ func run(scene_tree: SceneTree) -> int:
 	tree = scene_tree
 	GameTypes.ensure_initialized()
 	_setup()
-	for test: StringName in [&"test_checklist", &"test_panel_goods", &"test_panel_merge", &"test_panel_round_trip",
+	for test: StringName in [&"test_checklist", &"test_panel_goods", &"test_panel_merge", &"test_panel_round_trip", &"test_targets_summary",
 			&"test_summary", &"test_dialog_auto", &"test_dialog_custom_from_auto", &"test_dialog_validation",
-			&"test_dialog_pass_through", &"test_dialog_keeps_custom", &"test_lamp_selector"]:
+			&"test_dialog_pass_through", &"test_dialog_keeps_custom", &"test_lamp_selector", &"test_check_theme"]:
 		if await call(test) != true:
 			check(false, "%s aborted" % test)
 	_teardown()
@@ -168,11 +168,32 @@ func test_panel_round_trip() -> bool:
 	var action: RouteAction = panel.to_action()
 	check(action != null and action.kind == RouteAction.Kind.LOAD and action.goods.has(GRAINS) and action.goods.has(PASSENGER)
 		and not action.goods.has(MILK) and action.passenger_interchange_targets == [20], "The panel hands back its own kind's action")
+	var summary: Label = panel.get_node("%TargetsSummary")
+	check(summary.text == "Going to: Barth-Bakery", "The summary line names the chosen destination: %s" % summary.text)
+	# The picker hands back its choice; Cancel (null) keeps the old one.
+	var changes: Array[int] = [0]
+	panel.changed.connect(func() -> void: changes[0] += 1)
+	var picker: StationPickerDialog = panel.choose_targets()
+	picker.close_with([21, 20])
+	await tree.process_frame
+	check(panel.targets() == [20, 21] and changes[0] == 1, "The picker's choice replaces the destinations, in list order: %s" % [panel.targets()])
+	check(summary.text == "Going to: all 2 stations", "All destinations are summed up: %s" % summary.text)
+	panel.choose_targets().close_all()
+	await tree.process_frame
+	check(panel.targets() == [20, 21] and changes[0] == 1, "Cancelling the picker keeps the destinations")
 	panel._chips[PASSENGER].button_pressed = false
 	check(not passengers.visible and panel.to_action().passenger_interchange_targets.is_empty(), "Unticking passengers drops their destinations")
 	panel._chips[GRAINS].button_pressed = false
 	check(panel.to_action() == null, "Nothing ticked, no action")
 	panel.free()
+	return true
+
+func test_targets_summary() -> bool:
+	var names: Array[String] = ["Knieper", "Hauptbahnhof", "Triebseer", "Frankenvorstadt"]
+	check(StopTransferPanel.targets_summary([], 4) == "no station chosen yet", "No destination says so")
+	check(StopTransferPanel.targets_summary(names.slice(0, 1), 4) == "Knieper", "One destination is named")
+	check(StopTransferPanel.targets_summary(names.slice(0, 3), 4) == "Knieper, Hauptbahnhof +1", "More than two are cut off with +N")
+	check(StopTransferPanel.targets_summary(names, 4) == "all 4 stations", "All destinations are counted")
 	return true
 
 func test_summary() -> bool:
@@ -194,7 +215,7 @@ func test_dialog_auto() -> bool:
 	check(dialog.mode() == EnumStopService.AUTO, "The dialog opens in the point's mode")
 	check(dialog.title_text == "Stop 1", "The title names the stop: %s" % dialog.title_text)
 	check((dialog.get_node("%AutoPreview") as Label).text == "Auto would do: ↑ grains, milk", "The guess is shown: %s" % (dialog.get_node("%AutoPreview") as Label).text)
-	check(not (dialog.get_node("%CustomScroll") as Control).visible, "Custom settings are hidden on Auto")
+	check(not (dialog.get_node("%Custom") as Control).visible, "Custom settings are hidden on Auto")
 	dialog.confirm()
 	check(results.size() == 1 and results[0] is RoutePoint and results[0].service == EnumStopService.AUTO, "Save hands back the point on Auto")
 	check(results.size() == 1 and results[0] != plan.points[0], "The dialog hands back a copy, not the plan's point")
@@ -207,7 +228,7 @@ func test_dialog_custom_from_auto() -> bool:
 	var dialog := _open(_auto_plan(), 0, null, results)
 	_choose_mode(dialog, EnumStopService.CUSTOM)
 	var load_panel: StopTransferPanel = dialog.get_node("%Load")
-	check((dialog.get_node("%CustomScroll") as Control).visible, "Custom settings show on Custom")
+	check((dialog.get_node("%Custom") as Control).visible, "Custom settings show on Custom")
 	check(load_panel.goods() == [GRAINS, MILK], "Custom starts from the guess: %s" % [load_panel.goods()])
 	load_panel._chips[MILK].button_pressed = false
 	dialog.confirm()
@@ -237,7 +258,7 @@ func test_dialog_pass_through() -> bool:
 	var results: Array = []
 	var dialog := _open(_auto_plan(), 1, null, results)
 	_choose_mode(dialog, EnumStopService.PASS_THROUGH)
-	check((dialog.get_node("%PassThroughHint") as Control).visible and not (dialog.get_node("%CustomScroll") as Control).visible,
+	check((dialog.get_node("%PassThroughHint") as Control).visible and not (dialog.get_node("%Custom") as Control).visible,
 		"Pass through explains itself and hides the custom settings")
 	dialog.confirm()
 	check(results.size() == 1 and results[0].service == EnumStopService.PASS_THROUGH, "Save keeps pass through")
@@ -280,4 +301,16 @@ func test_lamp_selector() -> bool:
 	selector.select(&"ONE")
 	check(selector.selected_key() == &"ONE" and reported.size() == 1, "select() changes the switch without reporting")
 	selector.free()
+	return true
+
+## Ticked and unticked checks must look alike apart from their icon. A state the theme leaves out
+## falls back to Button's bakelite style, which gave ticked boxes under the mouse a button frame.
+func test_check_theme() -> bool:
+	var theme: Theme = load("res://assets/ui/theme/hinterland_theme.tres")
+	for type: StringName in [&"CheckBox", &"CheckButton"]:
+		for state: StringName in [&"normal", &"pressed", &"hover", &"hover_pressed"]:
+			check(theme.has_stylebox(state, type), "%s has its own %s style" % [type, state])
+		check(theme.get_stylebox(&"pressed", type) == theme.get_stylebox(&"normal", type)
+			and theme.get_stylebox(&"hover_pressed", type) == theme.get_stylebox(&"hover", type),
+			"%s looks the same ticked and unticked" % type)
 	return true

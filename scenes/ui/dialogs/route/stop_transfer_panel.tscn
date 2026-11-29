@@ -1,7 +1,6 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/gamescripts/ui/dialogs/route/stop_transfer_panel.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://scenes/ui/dialogs/common/station_checklist.tscn" id="2_checklist"]
 
 [node name="StopTransferPanel" type="VBoxContainer"]
 theme_override_constants/separation = 8
@@ -26,20 +25,22 @@ layout_mode = 2
 theme_type_variation = &"MutedLabel"
 text = "This vehicle carries none of the known goods."
 
-[node name="Passengers" type="VBoxContainer" parent="."]
+[node name="Passengers" type="HBoxContainer" parent="."]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 12
 
-[node name="PassengersHeading" type="Label" parent="Passengers"]
+[node name="TargetsSummary" type="Label" parent="Passengers"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
 theme_type_variation = &"MutedLabel"
-text = "Passengers going to:"
+text = "Going to: no station chosen yet"
+text_overrun_behavior = 3
 
-[node name="Targets" parent="Passengers" instance=ExtResource("2_checklist")]
+[node name="ChooseTargets" type="Button" parent="Passengers"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_vertical = 0
-list_height = 140.0
+theme_type_variation = &"ManagementButton"
+text = "Choose…"

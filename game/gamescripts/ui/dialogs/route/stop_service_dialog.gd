@@ -102,7 +102,7 @@ func _fill_from_auto() -> void:
 
 
 func _refresh() -> void:
-	%CustomScroll.visible = mode() == EnumStopService.CUSTOM
+	%Custom.visible = mode() == EnumStopService.CUSTOM
 	%PassThroughHint.visible = mode() == EnumStopService.PASS_THROUGH
 
 

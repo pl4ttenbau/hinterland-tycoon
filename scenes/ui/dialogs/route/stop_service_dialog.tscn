@@ -33,34 +33,27 @@ theme_type_variation = &"MutedLabel"
 autowrap_mode = 3
 text = "The vehicle drives past this stop without stopping."
 
-[node name="CustomScroll" type="ScrollContainer" parent="Panel/Padding/Layout/Content" index="3"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 420)
-layout_mode = 2
-size_flags_vertical = 3
-horizontal_scroll_mode = 0
-
-[node name="Custom" type="VBoxContainer" parent="Panel/Padding/Layout/Content/CustomScroll"]
+[node name="Custom" type="VBoxContainer" parent="Panel/Padding/Layout/Content" index="3"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 12
 
-[node name="ServePassengers" type="CheckBox" parent="Panel/Padding/Layout/Content/CustomScroll/Custom"]
+[node name="ServePassengers" type="CheckBox" parent="Panel/Padding/Layout/Content/Custom"]
 unique_name_in_owner = true
 layout_mode = 2
 tooltip_text = "Passengers get off when they have arrived or should change here, and get on when this route brings them closer to their destination."
 text = "Board and alight passengers automatically"
 
-[node name="Unload" parent="Panel/Padding/Layout/Content/CustomScroll/Custom" instance=ExtResource("3_panel")]
+[node name="Unload" parent="Panel/Padding/Layout/Content/Custom" instance=ExtResource("3_panel")]
 unique_name_in_owner = true
 layout_mode = 2
 kind = 1
 
-[node name="Separator" type="HSeparator" parent="Panel/Padding/Layout/Content/CustomScroll/Custom"]
+[node name="Separator" type="HSeparator" parent="Panel/Padding/Layout/Content/Custom"]
 layout_mode = 2
 
-[node name="Load" parent="Panel/Padding/Layout/Content/CustomScroll/Custom" instance=ExtResource("3_panel")]
+[node name="Load" parent="Panel/Padding/Layout/Content/Custom" instance=ExtResource("3_panel")]
 unique_name_in_owner = true
 layout_mode = 2
 kind = 0

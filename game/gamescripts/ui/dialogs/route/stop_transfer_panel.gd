@@ -3,8 +3,9 @@
 ##
 ## - Goods are checkbox chips that wrap to the panel's width. Only goods the vehicle can carry are
 ##   offered (setup()), so a tanker sees liquids, a bus passengers.
-## - Ticking a passenger good opens an inline StationChecklist for the passengers' destinations,
-##   which passenger actions need (RouteAction.validate()).
+## - Ticking a passenger good shows one line for the passengers' destinations, which passenger
+##   actions need (RouteAction.validate()): "Going to: Knieper, Hauptbahnhof +2" and a Choose…
+##   button that opens a StationPickerDialog. An inline checklist per panel took too much room.
 ##
 ## Reads and writes RouteActions, nothing else: show_actions() takes a stop's actions and shows the
 ## ones of this panel's kind merged into one, to_action() hands back that one action (null when
@@ -21,17 +22,21 @@ signal changed()
 var _chips: Dictionary[StringName, CheckBox] = {}
 ## Destination interchange number -> label, offered for passengers.
 var _destinations: Dictionary[int, String] = {}
+## The chosen passenger destinations, in _destinations order.
+var _targets: Array[int] = []
 var _catalog: Dictionary = {}
 
+## How many destination names the summary line spells out before it says "+N".
+const SUMMARY_NAMES := 2
+
 @onready var _goods: HFlowContainer = %Goods
-@onready var _passengers: VBoxContainer = %Passengers
-@onready var _targets: StationChecklist = %Targets
+@onready var _passengers: Container = %Passengers
+@onready var _summary: Label = %TargetsSummary
 
 
 func _ready() -> void:
 	%Title.text = "Unload" if kind == RouteAction.Kind.UNLOAD else "Load"
-	%PassengersHeading.text = "Passengers getting off here, going to:" if kind == RouteAction.Kind.UNLOAD else "Passengers getting on, going to:"
-	_targets.selection_changed.connect(changed.emit)
+	%ChooseTargets.pressed.connect(choose_targets)
 	_passengers.visible = false
 
 
@@ -57,7 +62,7 @@ func setup(capacity: GoodsCapacity, destinations: Dictionary[int, String], catal
 		_goods.add_child(chip)
 		_chips[good.key] = chip
 	%NoGoods.visible = _chips.is_empty()
-	_targets.set_choices(_destinations, [])
+	_set_targets([])
 	_refresh_passengers()
 
 
@@ -67,7 +72,7 @@ func show_actions(actions: Array[RouteAction], stops: Dictionary = {}) -> void:
 	var merged: Dictionary = merge(actions, kind, stops)
 	for key: StringName in _chips:
 		_chips[key].set_pressed_no_signal(merged.goods.has(key))
-	_targets.set_choices(_destinations, merged.targets)
+	_set_targets(merged.targets)
 	_refresh_passengers()
 
 
@@ -90,7 +95,7 @@ func goods() -> Array[StringName]:
 ## The ticked passenger destinations (only meaningful while a passenger good is ticked).
 func targets() -> Array[int]:
 	var none: Array[int] = []
-	return _targets.selected() if _passengers.visible else none
+	return _targets.duplicate() if _passengers.visible else none
 
 
 ## The one action this panel stands for, or null when nothing is ticked.
@@ -122,12 +127,51 @@ static func merge(actions: Array[RouteAction], of_kind: RouteAction.Kind, stops:
 	return {"goods": goods_found, "targets": targets_found}
 
 
+## Open the station picker on top of the dialog; its result replaces the choice.
+func choose_targets() -> StationPickerDialog:
+	var heading: String = "Passengers getting off, going to" if kind == RouteAction.Kind.UNLOAD else "Passengers getting on, going to"
+	var picker := StationPickerDialog.create(_destinations, _targets, heading)
+	picker.closed.connect(_on_targets_chosen)
+	get_tree().root.add_child(picker)
+	return picker
+
+
+## The picker's result: the chosen numbers, or null when it was cancelled.
+func _on_targets_chosen(result: Variant) -> void:
+	if result is Array:
+		_set_targets(result)
+		changed.emit()
+
+
+## Keep only known destinations, in their order, and update the summary line.
+func _set_targets(chosen: Array) -> void:
+	_targets.clear()
+	for num: int in _destinations:
+		if chosen.has(num):
+			_targets.append(num)
+	var names: Array[String] = []
+	for num: int in _targets:
+		names.append(_destinations[num])
+	_summary.text = "Going to: " + targets_summary(names, _destinations.size())
+
+
+## "no station chosen yet", "all 7 stations", "Knieper" or "Knieper, Hauptbahnhof +2": short enough
+## for one line, the picker shows the full list.
+static func targets_summary(names: Array[String], total: int) -> String:
+	if names.is_empty():
+		return "no station chosen yet"
+	if names.size() == total and total > 1:
+		return "all %d stations" % total
+	var shown: String = ", ".join(names.slice(0, SUMMARY_NAMES))
+	return shown if names.size() <= SUMMARY_NAMES else "%s +%d" % [shown, names.size() - SUMMARY_NAMES]
+
+
 func _on_chip_toggled() -> void:
 	_refresh_passengers()
 	changed.emit()
 
 
-## The destinations list shows while a passenger good is ticked.
+## The destinations line shows while a passenger good is ticked.
 func _refresh_passengers() -> void:
 	var any_passengers: bool = false
 	for key: StringName in _chips:

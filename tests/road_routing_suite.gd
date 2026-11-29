@@ -282,13 +282,17 @@ func _check_stop_service(dialog: GameDialog) -> void:
 	check(service != null, "Adding a stop opens its service dialog on top")
 	if service == null or draft.points.size() != 2:
 		return
-	# Custom: load passengers for interchange 501, the only destination, ticked by Enter in the search.
+	# Custom: load passengers for interchange 501, the only destination, ticked by Enter in the
+	# picker's search and confirmed with Done.
 	(service.get_node("%Mode") as LampSelector).option_button(EnumStopService.CUSTOM).button_pressed = true
 	var load_panel: StopTransferPanel = service.get_node("%Load")
 	for key: StringName in load_panel._chips:
 		load_panel._chips[key].button_pressed = key == &"passenger"
-	var search: LineEdit = load_panel.get_node("%Targets").get_node("%Search")
+	var picker: StationPickerDialog = load_panel.choose_targets()
+	var search: LineEdit = picker.get_node("%Checklist").get_node("%Search")
 	search.text_submitted.emit(search.text)
+	picker.confirm()
+	await tree.process_frame
 	service.confirm()
 	await tree.process_frame
 	var stop: RoutePoint = draft.points[1]

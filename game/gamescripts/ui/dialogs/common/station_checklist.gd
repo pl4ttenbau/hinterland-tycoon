@@ -1,7 +1,7 @@
 ## A searchable checklist of stations: a search field that filters and ranks as you type (FuzzyMatch:
 ## "kn" or "str kni" finds "Stralsund-Knieper"), one checkbox per station below, and a footer with the
-## count and "Tick shown" / "Untick shown". Used inline in the stop
-## service dialog's transfer panels (StopTransferPanel).
+## count and "Tick shown" / "Untick shown". Shown by the StationPickerDialog, which the stop service
+## dialog's transfer panels open for passenger destinations (StopTransferPanel).
 ##
 ## Knows nothing about what the numbers mean: give it number -> label pairs (set_choices()), read the
 ## ticked numbers back (selected()). Emits selection_changed on every tick.
@@ -15,7 +15,7 @@ class_name StationChecklist extends VBoxContainer
 
 signal selection_changed()
 
-## Height of the scrolling list, in pixels: tall in the picker dialog, short inline in a panel.
+## Height of the scrolling list, in pixels.
 @export var list_height: float = 380.0
 
 ## Number -> label, in display order.
