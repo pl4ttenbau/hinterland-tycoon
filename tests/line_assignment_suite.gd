@@ -27,7 +27,7 @@ func run(scene_tree: SceneTree) -> int:
 	var old_vehicles: VehiclePlacer = Managers.vehicles
 	var old_lines: LineStore = Managers.lines
 	await _setup()
-	for test: StringName in [&"test_assign", &"test_refused", &"test_release", &"test_remove_line", &"test_freed_vehicle"]:
+	for test: StringName in [&"test_assign", &"test_refused", &"test_release", &"test_remove_line", &"test_freed_vehicle", &"test_route_dialog"]:
 		if await call(test) != true:
 			check(false, "%s aborted" % test)
 	manager.free()
@@ -154,4 +154,41 @@ func test_freed_vehicle() -> bool:
 	car.free()
 	await tree.process_frame
 	check(LineAssignment.vehicles_of(line).is_empty(), "A freed car is no longer listed")
+	return true
+
+## The route dialog's "Runs on": make a line from the own route, start on it, reopen, go back.
+func test_route_dialog() -> bool:
+	var car: RoadVehicle3D = _car()
+	car.route_plan.points.assign([_node_point(1), _node_point(2), _node_point(3)])
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(1280, 720)
+	tree.root.add_child(viewport)
+	var dialog := RouteDialog.create(car)
+	viewport.add_child(dialog)
+	var picker: OptionButton = dialog.get_node("%Line")
+	var editor: RoutePointsEditor = dialog.get_node("%Route points")
+	check((dialog.get_node("%LineRow") as Control).visible and picker.get_item_text(0) == "Own route", "A car is offered 'Own route'")
+	var before: int = lines.size()
+	(dialog.get_node("%NewLine") as Button).pressed.emit()
+	check(lines.size() == before + 1 and dialog.picked_line() != null, "New line from route makes a line and picks it")
+	var line: TransitLine = dialog.picked_line()
+	check(line.plan.points.size() == 3 and line.mode == EnumInfrDomain.ROAD, "The line takes the route and the car's kind")
+	check(editor.is_read_only() and (dialog.get_node("%RepeatRoute") as CheckBox).disabled, "A picked line's route is shown read-only")
+	(dialog.get_node("%StartButton") as Button).pressed.emit()
+	await tree.process_frame
+	check(car.line_num == line.num and car.plan_execution.running, "Start puts the car on the line and starts it")
+
+	dialog = RouteDialog.create(car)
+	viewport.add_child(dialog)
+	picker = dialog.get_node("%Line")
+	editor = dialog.get_node("%Route points")
+	check(dialog.picked_line() == line, "Reopened, the dialog shows the car's line")
+	picker.select(0)
+	picker.item_selected.emit(0)
+	check(not editor.is_read_only() and dialog.plan.points.size() == 3, "'Own route' makes the route editable again")
+	(dialog.get_node("%OkButton") as Button).pressed.emit()
+	await tree.process_frame
+	check(car.line_num == 0 and LineAssignment.vehicles_of(line).is_empty(), "Saving an own route takes the car off the line")
+	viewport.free()
+	car.free()
 	return true

@@ -14,14 +14,26 @@
 ## - Start: makes the draft the vehicle's plan and starts driving it. The executor
 ##   validates it and freezes its own copy, so later edits never change a segment
 ##   that is already being driven.
+##
+## "Runs on" at the top picks between the vehicle's own route and the transit lines of its kind
+## (lines plan step 3b). With a line picked, the list shows the line's route read-only, and Save and
+## Start both put the vehicle on the line (LineAssignment.assign(), which starts it). Picking "Own
+## route" again and saving takes a vehicle off its line. "New line from route" turns the own-route
+## draft into a new line; a stopgap until the Line Manager (step 5), and own routes are to go away
+## once lines cover everything.
 class_name RouteDialog extends ModalGameDialog
 
 const SCENE_PATH = "res://scenes/ui/dialogs/route/route_dialog.tscn"
 
 ## The bus (RoadVehicle3D) or tram (Train3D): both have route_plan and plan_execution.
 var vehicle: Node
-## The draft being edited, shared with the points editor, which mutates it in place.
+## The draft being edited, shared with the points editor, which mutates it in place. While a line
+## is picked, a copy of the line's plan that is only shown.
 var plan: RoutePlan
+## The own-route draft, kept while a line is picked so switching back finds the player's edits.
+var _own_plan: RoutePlan
+## Line number per "Runs on" item; 0 is the own route (first item).
+var _line_nums: Array[int] = []
 
 @onready var _points_editor: RoutePointsEditor = %"Route points"
 
@@ -48,6 +60,7 @@ func _ready() -> void:
 	#    Markers may be missing on maps without a road network; the points editor
 	#    then just offers no marker targets.
 	plan = vehicle.route_plan.duplicate(true)
+	_own_plan = plan
 	%RepeatRoute.set_pressed_no_signal(plan.repeat_route)
 	var markers: RoadMarkerStore = Managers.roads.markers if is_instance_valid(Managers.roads) else null
 	var stops: Dictionary = _all_stops()
@@ -61,6 +74,10 @@ func _ready() -> void:
 	# that a saved plan only drives once it is started.
 	show_status("%s. Start the plan, then leave the vehicle for automatic driving." % vehicle.plan_execution.status)
 	_points_editor.edit(plan, markers, _tram_stops(stops) if _is_tram() else stops, depots, _capacity())
+	_fill_lines()
+	var current: TransitLine = LineAssignment.line_of(vehicle)
+	if current != null:
+		_pick_line(current.num)
 
 
 func _connect_signals() -> void:
@@ -70,6 +87,82 @@ func _connect_signals() -> void:
 	%OkButton.pressed.connect(_save)
 	%StartButton.pressed.connect(_start)
 	%RepeatRoute.toggled.connect(_on_repeat_route_toggled)
+	%Line.item_selected.connect(_on_line_selected)
+	%NewLine.pressed.connect(_new_line)
+
+
+#region Lines
+## Offer "Own route" and the lines this vehicle fits. The row is hidden for vehicles that can't run
+## on lines and in a session without a line store; the picker is disabled while there is no line of
+## the vehicle's kind yet, leaving "New line from route".
+func _fill_lines() -> void:
+	var picker: OptionButton = %Line
+	picker.clear()
+	_line_nums.clear()
+	picker.add_item("Own route")
+	_line_nums.append(0)
+	var mode: StringName = LineAssignment.mode_of(vehicle)
+	%LineRow.visible = Managers.lines != null and not mode.is_empty()
+	if not %LineRow.visible:
+		return
+	for line: TransitLine in Managers.lines.of_mode(mode):
+		picker.add_item(line.display_name())
+		_line_nums.append(line.num)
+	picker.disabled = _line_nums.size() == 1
+	picker.select(0)
+
+
+## The picked line, or null for the own route.
+func picked_line() -> TransitLine:
+	var index: int = (%Line as OptionButton).selected
+	if index <= 0 or index >= _line_nums.size() or Managers.lines == null:
+		return null
+	return Managers.lines.get_by_num(_line_nums[index])
+
+
+## Pick line `num` in "Runs on" as if the player had (0: the own route).
+func _pick_line(num: int) -> void:
+	var index: int = maxi(_line_nums.find(num), 0)
+	(%Line as OptionButton).select(index)
+	_on_line_selected(index)
+
+
+## Show the picked line's route read-only, or the own-route draft editable again.
+func _on_line_selected(_index: int) -> void:
+	var line: TransitLine = picked_line()
+	plan = line.plan.duplicate(true) if line != null else _own_plan
+	_points_editor.set_read_only(line != null)
+	_points_editor.show_plan(plan)
+	%RepeatRoute.set_pressed_no_signal(plan.repeat_route)
+	%RepeatRoute.disabled = line != null
+	%NewLine.disabled = line != null
+	if line != null:
+		show_status("Runs on %s, which sets the route. Save or Start puts the vehicle on the line and starts it." % line.display_name())
+	else:
+		clear_status()
+
+
+## Make a line from the own-route draft (checked like a Save) and pick it, so Start puts the vehicle
+## on it.
+func _new_line() -> void:
+	var error: String = vehicle.plan_execution.validate(vehicle, _own_plan)
+	if not error.is_empty():
+		show_status(error, StatusTone.ERROR)
+		return
+	var line: TransitLine = Managers.lines.create(LineAssignment.mode_of(vehicle), _own_plan.duplicate(true))
+	_fill_lines()
+	_pick_line(line.num)
+	show_status("Made %s from this route. Start puts the vehicle on it." % line.display_name())
+
+
+## Save or Start with a line picked: put the vehicle on it, which also starts it.
+func _join_picked_line(line: TransitLine) -> void:
+	var error: String = LineAssignment.assign(vehicle, line)
+	if error.is_empty():
+		close_all()
+	else:
+		show_status(error, StatusTone.ERROR)
+#endregion
 
 
 ## The checkbox edits only the draft; Save/Start publish it, Cancel discards it. AUTO stops look
@@ -144,6 +237,9 @@ func _save() -> void:
 	# Validate against the network as it is now, not as it was when the dialog
 	# opened, with the same check the executor makes on start (for a bus only
 	# the roads its type may use, for a tram the tram network).
+	if picked_line() != null:
+		_join_picked_line(picked_line())
+		return
 	var error: String = vehicle.plan_execution.validate(vehicle, plan)
 	# An empty error also clears an earlier message.
 	show_status(error, StatusTone.ERROR)
@@ -152,6 +248,8 @@ func _save() -> void:
 		# vehicle never keeps driving something the player just replaced.
 		vehicle.plan_execution.stop(vehicle)
 		vehicle.route_plan = plan
+		# Its own route now, so it no longer runs on a line.
+		LineAssignment.release(vehicle)
 		close_all()
 
 
@@ -162,9 +260,13 @@ func _start() -> void:
 		return
 	# The executor starts whatever vehicle.route_plan holds, so swap the draft in,
 	# and swap the old plan back if it refuses (invalid plan, no road network…).
+	if picked_line() != null:
+		_join_picked_line(picked_line())
+		return
 	var previous: RoutePlan = vehicle.route_plan
 	vehicle.route_plan = plan
 	if vehicle.plan_execution.start(vehicle):
+		LineAssignment.release(vehicle)
 		close_all()
 	else:
 		vehicle.route_plan = previous

@@ -16,7 +16,29 @@ custom_minimum_size = Vector2(600, 0)
 [node name="Headline" parent="Panel/Padding/Layout" index="0"]
 text = "Route"
 
-[node name="Route points" parent="Panel/Padding/Layout/Content" index="0" instance=ExtResource("2")]
+[node name="LineRow" type="HBoxContainer" parent="Panel/Padding/Layout/Content" index="0"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="LineLabel" type="Label" parent="Panel/Padding/Layout/Content/LineRow"]
+layout_mode = 2
+text = "Runs on"
+
+[node name="Line" type="OptionButton" parent="Panel/Padding/Layout/Content/LineRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Its own route, or a line it shares with other vehicles."
+
+[node name="NewLine" type="Button" parent="Panel/Padding/Layout/Content/LineRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ManagementButton"
+tooltip_text = "Make a line from this route, so other vehicles can run on it too."
+text = "New line from route"
+
+[node name="Route points" parent="Panel/Padding/Layout/Content" index="1" instance=ExtResource("2")]
 unique_name_in_owner = true
 layout_mode = 2
 

@@ -27,6 +27,9 @@ var _capacity: GoodsCapacity
 ## Target numbers in the same order as the items of the %Targets dropdown,
 ## so the dropdown index maps straight to the number a new point stores.
 var _target_ids: Array[int] = []
+## Showing a plan that is edited elsewhere (a line's route, see RouteDialog): the list stays, the
+## controls for adding, moving, removing and editing points are hidden.
+var _read_only: bool = false
 
 ## The route so far, one row per point.
 @onready var _points: ItemList = %Points
@@ -58,6 +61,18 @@ func set_stops_only() -> void:
 	_kind.disabled = true
 
 
+## Show the plan without the controls to change it (true), or make it editable again (false). Call
+## before edit() or between edits; the list keeps its points.
+func set_read_only(read_only: bool) -> void:
+	_read_only = read_only
+	for control: Control in [_kind, _targets, %AddPoint, %Buttons]:
+		control.visible = not read_only
+
+
+func is_read_only() -> bool:
+	return _read_only
+
+
 ## Starts editing a draft. Selects the first point, which emits point_selected.
 func edit(plan: RoutePlan, markers: RoadMarkerStore, stops: Dictionary,
 		depots: Array[RoadDepotData], capacity: GoodsCapacity = null) -> void:
@@ -69,6 +84,13 @@ func edit(plan: RoutePlan, markers: RoadMarkerStore, stops: Dictionary,
 	# Maps can have many stops; let the player type to find one.
 	_targets.get_popup().allow_search = true
 	_fill_point_choices(_kind.selected)
+	refresh_points()
+
+
+## Show another plan with the same stops, depots and markers as edit() was given (e.g. a line's
+## route instead of the own-route draft). Selects its first point.
+func show_plan(plan: RoutePlan) -> void:
+	_plan = plan
 	refresh_points()
 
 
@@ -120,6 +142,8 @@ func _add_point() -> void:
 ## Ask for the service of the stop at `index` (from "Edit stop" or a double-click). Other points
 ## have nothing to edit.
 func _request_service(index: int) -> void:
+	if _read_only:
+		return
 	if index >= 0 and index < _plan.points.size() and _plan.points[index].kind == RoutePoint.Kind.STOP:
 		service_requested.emit(index, false)
 
