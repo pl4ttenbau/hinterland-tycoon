@@ -39,13 +39,7 @@ static func removal_error(stop: AbstractStation) -> String:
 ## automatic routes, i.e. trams (GlobalState.trains). Counts the plan being driven too.
 static func users(stop: AbstractStation) -> Array[Node]:
 	var found: Array[Node] = []
-	var vehicles: Array[Node] = []
-	if is_instance_valid(Managers.vehicles):
-		vehicles.append_array(Managers.vehicles.road_vehicles)
-	vehicles.append_array(GlobalState.trains)
-	for vehicle: Node in vehicles:
-		if not is_instance_valid(vehicle) or found.has(vehicle):
-			continue
+	for vehicle: Node in LineAssignment.route_vehicles():
 		var plan: RoutePlan = vehicle.get("route_plan")
 		var execution: AbstractRoutePlanExecutor = vehicle.get("plan_execution")
 		if (plan != null and plan.references_stop(stop.num)) or (execution != null and execution.references_stop(stop.num)):

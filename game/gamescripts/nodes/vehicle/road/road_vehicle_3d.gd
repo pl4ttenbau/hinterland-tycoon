@@ -53,6 +53,9 @@ var inventory_component: InventoryContainer
 ## Editable itinerary data, separate from the currently executed driving geometry.
 @export var route_plan: RoutePlan = RoutePlan.new()
 var plan_execution := preload("res://game/gamescripts/services/routing/road_plan_executor.gd").new()
+## The transit line this vehicle runs on (TransitLine.num), 0 for its own route. Set and cleared by
+## LineAssignment only, which also gives the vehicle a copy of the line's plan.
+@export var line_num: int = 0
 
 ## Temporary driving geometry and progress, not a service itinerary or pathfinder.
 var route := RoadVehicleRoute.new()

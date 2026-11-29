@@ -1,0 +1,157 @@
+extends RefCounted
+## LineAssignment: putting vehicles on transit lines, taking them off, and removing lines.
+##
+## Fixture as in road_routing_suite.test_execution: one rendered straight road (100) with a depot at
+## its start, a real VehiclePlacer and cars spawned there. Plans are started but never driven, so no
+## physics frames are needed.
+
+var passed: int = 0
+var failures: int = 0
+var tree: SceneTree
+var loader: RoadsLoader
+var manager: VehiclePlacer
+var depot: RoadDepotData
+var lines: LineStore
+
+func check(condition: bool, message: String) -> void:
+	if condition:
+		passed += 1
+	else:
+		failures += 1
+		push_error(message)
+
+func run(scene_tree: SceneTree) -> int:
+	tree = scene_tree
+	GameTypes.ensure_initialized()
+	var old_roads: RoadsLoader = Managers.roads
+	var old_vehicles: VehiclePlacer = Managers.vehicles
+	var old_lines: LineStore = Managers.lines
+	await _setup()
+	for test: StringName in [&"test_assign", &"test_refused", &"test_release", &"test_remove_line", &"test_freed_vehicle"]:
+		if await call(test) != true:
+			check(false, "%s aborted" % test)
+	manager.free()
+	loader.free()
+	Managers.roads = old_roads
+	Managers.vehicles = old_vehicles
+	Managers.lines = old_lines
+	print("Line assignment tests: %d passed, %d failures" % [passed, failures])
+	return 0 if failures == 0 else 1
+
+#region Fixture
+func _setup() -> void:
+	loader = RoadsLoader.new()
+	manager = VehiclePlacer.new()
+	lines = LineStore.new()
+	Managers.roads = loader
+	Managers.vehicles = manager
+	Managers.lines = lines
+	tree.root.add_child(loader)
+	tree.root.add_child(manager)
+	var road: RoadData = RoadMapper.road_from_data_json({"num": 100, "type": "rural_road", "autosmooth": false, "points": [
+		{"pos": [0, 0, 0]}, {"pos": [0, 0, -30]}, {"pos": [0, 0, -60]}, {"pos": [0, 0, -100]}]})
+	road.build_curve()
+	loader.storage._list.append(road)
+	loader.storage._by_id[100] = road
+	var view: RoadWay3D = RoadWay3D.of(road)
+	loader.add_child(view)
+	loader.storage.add_container(view)
+	for frame: int in range(4):
+		await tree.process_frame
+	depot = RoadDepotData.new()
+	depot.road_num = 100
+	depot.road_pos = "START"
+
+## A car standing just ahead of the depot, not driving anything. Moved 8 m on along the road, because
+## the depot refuses to spawn another car while one stands at its spawn point; still short of the
+## plans' first point (node 1, 30 m in).
+func _car() -> RoadVehicle3D:
+	var car: RoadVehicle3D = manager.spawn_road_vehicle_at_depot("trabant_601_green", depot)
+	check(car != null, "A car spawns at the depot: %s" % manager.last_road_spawn_error)
+	car.global_position.z -= 8.0
+	car.freeze = true
+	car.set_physics_process(false)
+	return car
+
+func _node_point(index: int) -> RoutePoint:
+	var point := RoutePoint.new()
+	point.kind = RoutePoint.Kind.NODE
+	point.road_num = 100
+	point.node_index = index
+	return point
+
+## A road line visiting nodes 1, 2 and 3 of road 100.
+func _road_line(line_name: String = "") -> TransitLine:
+	var plan := RoutePlan.new()
+	plan.points.assign([_node_point(1), _node_point(2), _node_point(3)])
+	return lines.create(EnumInfrDomain.ROAD, plan, line_name)
+#endregion
+
+## The car gets its own copy of the line's plan, the line's number, and starts.
+func test_assign() -> bool:
+	var line: TransitLine = _road_line("Ring")
+	var car: RoadVehicle3D = _car()
+	check(LineAssignment.mode_of(car) == EnumInfrDomain.ROAD, "A car fits road lines")
+	check(LineAssignment.assign(car, line) == "", "A car can run on a road line")
+	check(car.line_num == line.num and LineAssignment.line_of(car) == line, "The car knows its line")
+	check(car.route_plan != line.plan and car.route_plan.points.size() == 3, "The car drives a copy of the line's plan")
+	check(car.plan_execution.running, "Assigning starts the car")
+	check(LineAssignment.vehicles_of(line) == [car], "The line lists the car")
+	line.plan.points.remove_at(0)
+	check(car.route_plan.points.size() == 3, "Editing the line leaves a running car's plan alone")
+	car.free()
+	return true
+
+## A refused assignment says why and changes nothing.
+func test_refused() -> bool:
+	var car: RoadVehicle3D = _car()
+	var own := RoutePlan.new()
+	car.route_plan = own
+	var tram_line: TransitLine = lines.create(EnumInfrDomain.TRAM, null, "Tram 1")
+	check(LineAssignment.assign(car, tram_line) == "Tram 1 is for trams.", "A car can't run on a tram line: %s"
+		% LineAssignment.assign_error(car, tram_line))
+	var empty_line: TransitLine = lines.create(EnumInfrDomain.ROAD)
+	check(LineAssignment.assign(car, empty_line) != "", "A line whose plan can't run is refused")
+	check(car.line_num == 0 and car.route_plan == own and not car.plan_execution.running, "A refused car keeps its own route")
+	check(LineAssignment.assign(car, null) != "", "A missing line is refused")
+	car.free()
+	return true
+
+## Released, the car keeps driving its copy as its own route.
+func test_release() -> bool:
+	var line: TransitLine = _road_line()
+	var car: RoadVehicle3D = _car()
+	LineAssignment.assign(car, line)
+	var copy: RoutePlan = car.route_plan
+	LineAssignment.release(car)
+	check(car.line_num == 0 and LineAssignment.line_of(car) == null, "A released car has no line")
+	check(car.plan_execution.running and car.route_plan == copy, "It keeps driving its copy")
+	check(LineAssignment.vehicles_of(line).is_empty(), "The line no longer lists it")
+	car.free()
+	return true
+
+## Removing a line releases its cars first.
+func test_remove_line() -> bool:
+	var line: TransitLine = _road_line()
+	var first: RoadVehicle3D = _car()
+	var second: RoadVehicle3D = _car()
+	LineAssignment.assign(first, line)
+	LineAssignment.assign(second, line)
+	check(LineAssignment.vehicles_of(line) == [first, second], "Both cars run on the line")
+	check(LineAssignment.remove_line(line.num), "The line is removed")
+	check(lines.get_by_num(line.num) == null, "The store no longer has it")
+	check(first.line_num == 0 and second.line_num == 0 and first.plan_execution.running, "Its cars are released and keep driving")
+	check(not LineAssignment.remove_line(line.num), "Removing it again does nothing")
+	first.free()
+	second.free()
+	return true
+
+## A sold or freed car drops out of its line by itself.
+func test_freed_vehicle() -> bool:
+	var line: TransitLine = _road_line()
+	var car: RoadVehicle3D = _car()
+	LineAssignment.assign(car, line)
+	car.free()
+	await tree.process_frame
+	check(LineAssignment.vehicles_of(line).is_empty(), "A freed car is no longer listed")
+	return true

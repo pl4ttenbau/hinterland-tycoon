@@ -27,6 +27,9 @@ static var _last_train_num: int = 0
 ## railway routes come later.
 @export var route_plan: RoutePlan = RoutePlan.new()
 var plan_execution: TramPlanExecutor = TramPlanExecutor.new()
+## The transit line this vehicle runs on (TransitLine.num), 0 for its own route. Set and cleared by
+## LineAssignment only, which also gives the vehicle a copy of the line's plan.
+@export var line_num: int = 0
 ## The player sits in the train and drives it by hand (PlayerControl). Automatic route driving pauses
 ## meanwhile and resumes from wherever the player leaves the train.
 var player_driving: bool = false
