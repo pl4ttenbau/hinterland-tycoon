@@ -108,6 +108,21 @@ func _run() -> void:
 	var heading_a: Vector3 = path.get_transf_at_m_passed(boundary + 1.0).basis.z
 	var heading_b: Vector3 = path.get_transf_at_m_passed(boundary + 3.0).basis.z
 	self.check(heading_a.dot(heading_b) < 0.999, "Rotation changes along the bend between rail nodes")
+	## A route that turns while it climbs must not bank the vehicles. The curve's transported up vectors
+	## drift on such routes; the pose rebuilt from world up keeps every vehicle's side axis level.
+	var spiral := self.make_track(4, [Vector3(200, 0, 0), Vector3(220, 2, -10), Vector3(230, 5, -30),
+		Vector3(220, 8, -50), Vector3(200, 11, -55), Vector3(185, 13, -40), Vector3(190, 15, -20), Vector3(210, 17, -5)])
+	var spiral_train := self.make_train(spiral, 5.0, [4.0])
+	var spiral_path: ActiveRailVehiclePath = spiral_train.movement.get_active_path()
+	var max_roll: float = 0.0
+	var climbs: bool = false
+	for step: int in range(int(spiral_path.curve.get_baked_length())):
+		var pose: Transform3D = spiral_path.get_transf_at_m_passed(float(step))
+		max_roll = maxf(max_roll, absf(pose.basis.x.dot(Vector3.UP)))
+		climbs = climbs or absf(pose.basis.z.dot(Vector3.UP)) > 0.05
+	self.check(max_roll < 0.001, "Vehicles do not bank on a climbing curve (max roll %.4f)" % max_roll)
+	self.check(climbs, "Vehicles still pitch with the grade")
+	spiral_train.free()
 	## Crossing a boundary advances onto the already planned segment with no transform tween.
 	var moving_train := self.make_train(approach, 19.0, [4.0])
 	moving_train.movement.start()
@@ -201,7 +216,7 @@ func _run() -> void:
 	return_train.free()
 	self.check(fork.setting.current.setting_changed.get_connections().is_empty(), "Freed trains release fork listeners")
 	## Break fixture data cycles normally retained for the lifetime of a loaded map.
-	for track: RailTrackData in [approach, straight, branch, long_track]:
+	for track: RailTrackData in [approach, straight, branch, long_track, spiral]:
 		for rail_node: RailNodeData in track.nodes:
 			if rail_node.fork != null:
 				rail_node.fork.railNode = null

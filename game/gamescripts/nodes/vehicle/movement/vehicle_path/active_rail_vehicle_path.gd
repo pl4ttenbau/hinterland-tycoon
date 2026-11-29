@@ -277,8 +277,19 @@ func _get_distance_to_point(point_i: int) -> float:
 	return prefix.get_baked_length()
 
 ## Curve samples provide both position and direction at every movement step.
+## Only the heading is taken from the curve; the up side is rebuilt from world up. The curve's own up
+## vectors are parallel-transported from the start of the retained route, so every bend that also
+## climbs or falls adds a bit of roll. Over a long tram run on hilly streets that summed up to a
+## visibly tipped-over car. Rebuilding from world up keeps the grade pitch but never banks a vehicle.
 func get_transf_at_m_passed(m_passed: float) -> Transform3D:
-	return self.global_transform * self.curve.sample_baked_with_rotation(clampf(m_passed, 0.0, self.curve.get_baked_length()), true)
+	var sample: Transform3D = self.global_transform * self.curve.sample_baked_with_rotation(clampf(m_passed, 0.0, self.curve.get_baked_length()), true)
+	var heading: Vector3 = sample.basis.z.normalized()
+	## A vertical heading has no defined roll-free up side; rails never get there, so keep the sample.
+	if heading.is_zero_approx() or absf(heading.dot(Vector3.UP)) > 0.999:
+		return sample
+	## looking_at points -z at its target, so aim at -heading to keep the sample's +z direction.
+	sample.basis = Basis.looking_at(-heading, Vector3.UP)
+	return sample
 
 ## Disconnect Resource signals explicitly because fork data can outlive the train.
 func _disconnect_forks() -> void:
