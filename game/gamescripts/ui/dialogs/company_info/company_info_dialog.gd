@@ -1,8 +1,8 @@
 ## The company's cash, deliveries, income and spending. Totals update live while
 ## the dialog is open, since deliveries keep happening.
 ##
-## "Show lines" opens the LinesDialog on top; "Show vehicles" follows with the vehicle list (ledger
-## plan step 2). Opened with C (ActionHandler) or from the radial menu.
+## "Show lines" and "Show vehicles" open the LinesDialog and the VehiclesDialog on top. Opened with C
+## (ActionHandler) or from the radial menu.
 class_name CompanyInfoDialog extends ModalGameDialog
 
 const SCENE_PATH = "res://scenes/ui/dialogs/company_info/company_info_dialog.tscn"
@@ -12,6 +12,7 @@ var _company: CompanyData
 
 func _ready() -> void:
 	%ShowLines.pressed.connect(_show_lines)
+	%ShowVehicles.pressed.connect(_show_vehicles)
 	%CancelButton.grab_focus()
 	_company = CompanyData.current()
 	%DeliveryRates.text = "%s per passenger at their destination. %s per cargo unit used by an industry." % [
@@ -35,3 +36,7 @@ func _update_totals() -> void:
 ## The line list opens on top; closing it returns to the company dialog.
 func _show_lines() -> void:
 	get_tree().root.add_child(LinesDialog.create())
+
+
+func _show_vehicles() -> void:
+	get_tree().root.add_child(VehiclesDialog.create())

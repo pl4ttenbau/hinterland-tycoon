@@ -34,7 +34,7 @@ func _on_action_triggered(action_name: String) -> bool:
 	return false
 
 
-## C opens the company dialog, L the line list. Screens are reached by keys (later a Tab menu),
+## C opens the company dialog, L the line list, V the vehicle list. Screens are reached by keys (later a Tab menu),
 ## not by new radial-menu entries: the ring is for what the player can do right here and now.
 func _unhandled_key_input(event: InputEvent) -> void:
 	if UiState.current_diag != null or UiState.is_world_input_blocked():
@@ -44,6 +44,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"show_lines"):
 		get_tree().root.add_child(LinesDialog.create())
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"show_vehicles"):
+		get_tree().root.add_child(VehiclesDialog.create())
 		get_viewport().set_input_as_handled()
 
 

@@ -96,8 +96,7 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"ManagementButton"
-disabled = true
-tooltip_text = "Every vehicle of the company. Coming next."
+tooltip_text = "Every vehicle of the company (V)."
 text = "Show vehicles"
 
 [node name="Headline" parent="Panel/Padding/Layout" index="0"]
