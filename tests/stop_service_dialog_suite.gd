@@ -37,7 +37,7 @@ func run(scene_tree: SceneTree) -> int:
 	_setup()
 	for test: StringName in [&"test_checklist", &"test_panel_goods", &"test_panel_merge", &"test_panel_round_trip", &"test_targets_summary",
 			&"test_summary", &"test_dialog_auto", &"test_dialog_custom_from_auto", &"test_dialog_validation",
-			&"test_dialog_pass_through", &"test_dialog_keeps_custom", &"test_lamp_selector", &"test_check_theme"]:
+			&"test_dialog_pass_through", &"test_dialog_keeps_custom", &"test_lamp_selector", &"test_check_theme", &"test_lamp_key"]:
 		if await call(test) != true:
 			check(false, "%s aborted" % test)
 	_teardown()
@@ -313,4 +313,23 @@ func test_check_theme() -> bool:
 		check(theme.get_stylebox(&"pressed", type) == theme.get_stylebox(&"normal", type)
 			and theme.get_stylebox(&"hover_pressed", type) == theme.get_stylebox(&"hover", type),
 			"%s looks the same ticked and unticked" % type)
+	return true
+
+## The illuminated key: a toggle button whose strip lamp follows its state.
+func test_lamp_key() -> bool:
+	var key := LampKey.create("Coal")
+	viewport.add_child(key)
+	check(key.toggle_mode and key.theme_type_variation == &"LampKey" and not key.is_lit(), "A new key is an unlit toggle in the LampKey style")
+	var toggles: Array[bool] = []
+	key.toggled.connect(func(on: bool) -> void: toggles.append(on))
+	key.button_pressed = true
+	check(key.is_lit() and toggles == [true], "Pressing the key lights its lamp and reports it")
+	key.set_on(false)
+	check(not key.is_lit() and toggles.size() == 1, "set_on() switches the lamp without reporting")
+	var theme: Theme = load("res://assets/ui/theme/hinterland_theme.tres")
+	check(theme.get_type_variation_base(&"LampKey") == &"Button", "LampKey is a Button variation")
+	for state: StringName in [&"normal", &"pressed", &"hover", &"hover_pressed", &"disabled"]:
+		check(theme.has_stylebox(state, &"LampKey") and theme.get_stylebox(state, &"LampKey").content_margin_bottom
+			>= LampKey.LAMP_SIZE.y + LampKey.LAMP_BOTTOM_GAP, "The LampKey %s style leaves room for the lamp" % state)
+	key.free()
 	return true

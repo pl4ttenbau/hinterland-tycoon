@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bridgtlhijcab"
-path="res://.godot/imported/rocker_off_disabled.svg-ca4698707d83a268c0425b8e1a2dfc8f.ctex"
+uid="uid://cdcttqosibyn5"
+path="res://.godot/imported/lamp_strip_amber.svg-88d4fb62d4e5e6c5228bb482a47c3d5a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/theme/textures/rocker_off_disabled.svg"
-dest_files=["res://.godot/imported/rocker_off_disabled.svg-ca4698707d83a268c0425b8e1a2dfc8f.ctex"]
+source_file="res://assets/ui/theme/textures/lamp_strip_amber.svg"
+dest_files=["res://.godot/imported/lamp_strip_amber.svg-88d4fb62d4e5e6c5228bb482a47c3d5a.ctex"]
 
 [params]
 

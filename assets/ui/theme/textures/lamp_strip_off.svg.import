@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b6yicthf6mkim"
-path="res://.godot/imported/rocker_off.svg-7fc785253ab2d2a98d8a2833b15fe4e3.ctex"
+uid="uid://bag1pnpeh83pr"
+path="res://.godot/imported/lamp_strip_off.svg-f8a6a0e4965df32cfcf331e981a9dcc3.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/theme/textures/rocker_off.svg"
-dest_files=["res://.godot/imported/rocker_off.svg-7fc785253ab2d2a98d8a2833b15fe4e3.ctex"]
+source_file="res://assets/ui/theme/textures/lamp_strip_off.svg"
+dest_files=["res://.godot/imported/lamp_strip_off.svg-f8a6a0e4965df32cfcf331e981a9dcc3.ctex"]
 
 [params]
 

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ycrou7jubn5k"
-path="res://.godot/imported/rocker_on.svg-b47a55092e101a5cfd5ca4d40c3885fe.ctex"
+uid="uid://dvlrqf6udg8qa"
+path="res://.godot/imported/lever_on_disabled.svg-3c6e50badfd12d75b153c2cfb1069691.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/theme/textures/rocker_on.svg"
-dest_files=["res://.godot/imported/rocker_on.svg-b47a55092e101a5cfd5ca4d40c3885fe.ctex"]
+source_file="res://assets/ui/theme/textures/lever_on_disabled.svg"
+dest_files=["res://.godot/imported/lever_on_disabled.svg-3c6e50badfd12d75b153c2cfb1069691.ctex"]
 
 [params]
 

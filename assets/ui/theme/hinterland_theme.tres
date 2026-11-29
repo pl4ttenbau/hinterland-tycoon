@@ -5,12 +5,12 @@
 [ext_resource type="Texture2D" uid="uid://db8bs82614kjq" path="res://assets/ui/theme/textures/bakelite_hover.svg" id="3_lkq3j"]
 [ext_resource type="Texture2D" uid="uid://bqpkpwqhi4cy1" path="res://assets/ui/theme/textures/bakelite_pressed.svg" id="4_unfhi"]
 [ext_resource type="Texture2D" uid="uid://dakvxcx3cvwtg" path="res://assets/ui/theme/textures/bakelite_button.svg" id="5_ri865"]
-[ext_resource type="Texture2D" uid="uid://ycrou7jubn5k" path="res://assets/ui/theme/textures/rocker_on.svg" id="6_rjfk6"]
+[ext_resource type="Texture2D" uid="uid://ycrou7jubn5k" path="res://assets/ui/theme/textures/lever_on.svg" id="6_rjfk6"]
 [ext_resource type="Texture2D" uid="uid://2punom02kmxm" path="res://assets/ui/theme/textures/instrument_inset.svg" id="6_rkbls"]
-[ext_resource type="Texture2D" uid="uid://dvlrqf6udg8qa" path="res://assets/ui/theme/textures/rocker_on_disabled.svg" id="7_4c36o"]
+[ext_resource type="Texture2D" uid="uid://dvlrqf6udg8qa" path="res://assets/ui/theme/textures/lever_on_disabled.svg" id="7_4c36o"]
 [ext_resource type="FontFile" uid="uid://3uwyug806m1g" path="res://assets/ui/fonts/TGL_0-1451Eng.ttf" id="7_wb1s4"]
-[ext_resource type="Texture2D" uid="uid://b6yicthf6mkim" path="res://assets/ui/theme/textures/rocker_off.svg" id="8_o368g"]
-[ext_resource type="Texture2D" uid="uid://bridgtlhijcab" path="res://assets/ui/theme/textures/rocker_off_disabled.svg" id="9_cl3a7"]
+[ext_resource type="Texture2D" uid="uid://b6yicthf6mkim" path="res://assets/ui/theme/textures/lever_off.svg" id="8_o368g"]
+[ext_resource type="Texture2D" uid="uid://bridgtlhijcab" path="res://assets/ui/theme/textures/lever_off_disabled.svg" id="9_cl3a7"]
 [ext_resource type="Texture2D" uid="uid://cjcywjgr1kx7a" path="res://assets/ui/theme/textures/round_disabled.svg" id="9_uecxs"]
 [ext_resource type="Texture2D" uid="uid://cu6y1ik7gk8tt" path="res://assets/ui/theme/textures/round_hover.svg" id="10_it0ww"]
 [ext_resource type="Texture2D" uid="uid://bghsv8x01poux" path="res://assets/ui/theme/textures/round_pressed.svg" id="11_dgqpv"]
@@ -310,6 +310,50 @@ corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_lampkey_disabled"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 30.0
+texture = ExtResource("2_ooskc")
+texture_margin_left = 24.0
+texture_margin_top = 24.0
+texture_margin_right = 24.0
+texture_margin_bottom = 24.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_lampkey_hover"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 30.0
+texture = ExtResource("3_lkq3j")
+texture_margin_left = 24.0
+texture_margin_top = 24.0
+texture_margin_right = 24.0
+texture_margin_bottom = 24.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_lampkey_pressed"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 30.0
+texture = ExtResource("4_unfhi")
+texture_margin_left = 24.0
+texture_margin_top = 24.0
+texture_margin_right = 24.0
+texture_margin_bottom = 24.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_lampkey_normal"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 30.0
+texture = ExtResource("5_ri865")
+texture_margin_left = 24.0
+texture_margin_top = 24.0
+texture_margin_right = 24.0
+texture_margin_bottom = 24.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_o368g"]
 content_margin_left = 18.0
@@ -708,6 +752,15 @@ Label/colors/font_disabled_color = Color(0.60784316, 0.6627451, 0.60784316, 1)
 Label/colors/font_placeholder_color = Color(0.60784316, 0.6627451, 0.60784316, 1)
 Label/colors/font_selected_color = Color(0.93333334, 0.9019608, 0.80784315, 1)
 Label/colors/selection_color = Color(0.3254902, 0.41960785, 0.28235295, 1)
+LampKey/base_type = &"Button"
+LampKey/colors/font_hover_pressed_color = Color(0.9607843, 0.88235295, 0.6509804, 1)
+LampKey/colors/font_pressed_color = Color(0.9607843, 0.88235295, 0.6509804, 1)
+LampKey/constants/icon_max_width = 20
+LampKey/styles/disabled = SubResource("StyleBoxTexture_lampkey_disabled")
+LampKey/styles/hover = SubResource("StyleBoxTexture_lampkey_hover")
+LampKey/styles/hover_pressed = SubResource("StyleBoxTexture_lampkey_pressed")
+LampKey/styles/normal = SubResource("StyleBoxTexture_lampkey_normal")
+LampKey/styles/pressed = SubResource("StyleBoxTexture_lampkey_pressed")
 LineEdit/colors/caret_color = Color(0.9019608, 0.7294118, 0.39607844, 1)
 LineEdit/colors/default_color = Color(0.93333334, 0.9019608, 0.80784315, 1)
 LineEdit/colors/font_color = Color(0.93333334, 0.9019608, 0.80784315, 1)
