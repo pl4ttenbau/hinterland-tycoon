@@ -21,6 +21,18 @@ const MAX_LANE_OFFSET: float = 1.5
 ## to be kept (see keep_right()). Small against SAMPLE_SPACING, so straights and gentle bends keep
 ## every point.
 const MIN_FORWARD_STEP: float = 0.05
+## Ground probes for lanes (see _probe_lane()) look this far above and below a point, in metres.
+const PROBE_REACH: float = 3.0
+## How many hits a probe looks past before giving up (rails, vehicles, bridges above the road).
+const PROBE_HITS: int = 4
+## How far above or below the road curve its surface may lie for a probe to count it, in metres. The
+## surface is a mesh height (0.13-0.18 m) above the curve; the band leaves room for crossing patches
+## and slopes but not for a different road on another level.
+const ROAD_SURFACE_BAND: float = 0.6
+
+## Places where a lane was already pulled in and warned about, so a vehicle driving a line lap after
+## lap logs each place once per session. Keys are positions rounded to whole metres.
+static var _warned_places: Dictionary = {}
 
 ## World-space samples consumed by steering; source roads keep their own curves.
 var curve: Curve3D
@@ -81,7 +93,7 @@ func assign_segments(segments: Array[Dictionary], end_trim: float = 0.0) -> bool
 		paths.append(path)
 	if candidate.point_count < 2:
 		return false
-	candidate = keep_right(candidate, shifts)
+	candidate = keep_right(candidate, shifts, _space_of(paths))
 	if candidate.get_baked_length() <= end_trim:
 		return false
 	if end_trim > 0.0:
@@ -134,7 +146,10 @@ static func lane_on(path: Path3D, half_width: float) -> float:
 ## corner, or a sharp join with no rounding at all) the shifted points would fold back into a small
 ## loop the vehicle drives backwards through. Points that don't get ahead of the last kept one in
 ## the driving direction are dropped instead, which leaves a slightly sharper but forward-only turn.
-static func keep_right(centre: Curve3D, shifts: PackedFloat32Array) -> Curve3D:
+##
+## With a physics `space`, every shifted point is also probed for road underneath (_probe_lane()), as a
+## safety net for shapes the width rule can't see: lanes must never take a vehicle off the road.
+static func keep_right(centre: Curve3D, shifts: PackedFloat32Array, space: PhysicsDirectSpaceState3D = null) -> Curve3D:
 	var any: bool = false
 	for shift: float in shifts:
 		any = any or shift != 0.0
@@ -152,7 +167,11 @@ static func keep_right(centre: Curve3D, shifts: PackedFloat32Array) -> Curve3D:
 			continue
 		var forward: Vector3 = ahead.normalized()
 		# Forward × up points right (Godot: forward -Z, right +X).
-		var shifted: Vector3 = point + forward.cross(Vector3.UP) * shifts[index]
+		var right: Vector3 = forward.cross(Vector3.UP)
+		var shift: float = shifts[index]
+		if space != null and shift != 0.0:
+			shift = _probe_lane(space, point, right, shift)
+		var shifted: Vector3 = point + right * shift
 		if result.point_count > 0:
 			var step: Vector3 = shifted - result.get_point_position(result.point_count - 1)
 			step.y = 0.0
@@ -249,6 +268,56 @@ func _append_path_samples(candidate: Curve3D, path: Path3D, reverse: bool, skip_
 	for sample: int in range(1 if skip_start else 0, count + 1):
 		var offset: float = length * float(sample) / float(count)
 		candidate.add_point(path.to_global(path.curve.sample_baked(length - offset if reverse else offset)))
+
+#region Ground probe
+## The physics space the route's roads are in, for the lane ground probe; null outside the tree.
+static func _space_of(paths: Array[Path3D]) -> PhysicsDirectSpaceState3D:
+	if paths.is_empty() or not is_instance_valid(paths[0]) or not paths[0].is_inside_tree():
+		return null
+	var world: World3D = paths[0].get_world_3d()
+	return world.direct_space_state if world != null else null
+
+## The shift to use at `point` (on the centre line): `shift` when there is road under the shifted
+## point, else half of it, else 0 (the centre), with a warning once per place. When there is no road
+## under the centre line either, there is nothing to compare with (collision not built yet, or a
+## path that is no road) and `shift` is kept: the probe only ever pulls a lane in, never invents one.
+static func _probe_lane(space: PhysicsDirectSpaceState3D, point: Vector3, right: Vector3, shift: float) -> float:
+	if not is_road_under(space, point):
+		return shift
+	if is_road_under(space, point + right * shift):
+		return shift
+	var place := Vector3i(point.round())
+	if not _warned_places.has(place):
+		_warned_places[place] = true
+		push_warning("RoadVehicleRoute: no road under the lane at %s, keeping closer to the centre" % point)
+	return shift * 0.5 if is_road_under(space, point + right * shift * 0.5) else 0.0
+
+## True when a downward ray through `point` (a point on a road's curve) finds a road surface within
+## ROAD_SURFACE_BAND of it: a road, a rounded corner piece or a crossing patch (a collider below a
+## RoadWay3D, RoadCorner3D or RoadCrossing3D). Other things the ray meets first are looked past (tram
+## rails set into the road, a tram standing there, a bridge overhead), up to PROBE_HITS of them.
+## Terrain beside the road, another road far below an embankment, or nothing count as no road.
+static func is_road_under(space: PhysicsDirectSpaceState3D, point: Vector3) -> bool:
+	var query := PhysicsRayQueryParameters3D.create(point + Vector3.UP * PROBE_REACH, point - Vector3.UP * PROBE_REACH, CollisionLayers.WORLD)
+	var skipped: Array[RID] = []
+	for attempt: int in PROBE_HITS:
+		var hit: Dictionary = space.intersect_ray(query)
+		if hit.is_empty():
+			return false
+		if absf((hit.position as Vector3).y - point.y) <= ROAD_SURFACE_BAND and _is_road_view(hit.get("collider") as Node):
+			return true
+		skipped.append(hit.rid)
+		query.exclude = skipped
+	return false
+
+## True for a node inside a road view: a road, a rounded corner piece or a crossing patch.
+static func _is_road_view(node: Node) -> bool:
+	while node != null:
+		if node is RoadWay3D or node is RoadCorner3D or node is RoadCrossing3D:
+			return true
+		node = node.get_parent()
+	return false
+#endregion
 
 ## Freed or detached infrastructure cannot supply a live driving path.
 func is_valid() -> bool:
