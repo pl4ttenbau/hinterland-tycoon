@@ -1,9 +1,23 @@
 ## Every transit line of the company in one list (LineList). Opened with L, or with "Show lines" in
-## the company dialog, on top of it. Read-only for now (ledger plan); the Line Manager will grow
-## from here.
+## the company dialog, on top of it. The Line Manager will grow from here.
+##
+## For the selected line:
+## - "Rename…" asks for a new name in a TextInputDialog; LineStore.rename() checks it.
+## - "Remove line" removes it with a confirming second press, like "Scrap vehicle" in the vehicle
+##   list. LineAssignment.remove_line() releases its vehicles first: they keep driving the line's
+##   route as their own, so nothing stops.
 class_name LinesDialog extends ModalGameDialog
 
 const SCENE_PATH = "res://scenes/ui/dialogs/lines/lines_dialog.tscn"
+const REMOVE_TEXT := "Remove line"
+const CONFIRM_TEXT := "Confirm removal"
+
+## Number of the line the first press of "Remove line" asked about; the next press removes it.
+var _confirming_num: int = 0
+
+@onready var _list: LineList = %LineList
+@onready var _rename: Button = %RenameLine
+@onready var _remove: Button = %RemoveLine
 
 
 static func create() -> LinesDialog:
@@ -11,4 +25,46 @@ static func create() -> LinesDialog:
 
 
 func _ready() -> void:
+	_list.line_selected.connect(_on_line_selected)
+	_rename.pressed.connect(_on_rename_pressed)
+	_remove.pressed.connect(_on_remove_pressed)
+	_on_line_selected(null)
 	%CancelButton.grab_focus()
+
+
+## A new selection (or none) cancels a pending removal.
+func _on_line_selected(line: TransitLine) -> void:
+	_confirming_num = 0
+	_remove.text = REMOVE_TEXT
+	_rename.disabled = line == null
+	_remove.disabled = line == null
+	clear_status()
+
+
+## Ask for the new name on top; the store checks it, the list redraws on line_changed.
+func _on_rename_pressed() -> TextInputDialog:
+	var line: TransitLine = _list.selected_line()
+	if line == null:
+		return null
+	var dialog := TextInputDialog.create("Rename %s" % line.display_name(), line.display_name(), "Rename",
+		func(text: String) -> String: return _list.lines.rename(line.num, text))
+	get_tree().root.add_child(dialog)
+	return dialog
+
+
+## First press: say what happens and ask again. Second press: remove.
+func _on_remove_pressed() -> void:
+	var line: TransitLine = _list.selected_line()
+	if line == null:
+		return
+	if _confirming_num != line.num:
+		_confirming_num = line.num
+		_remove.text = CONFIRM_TEXT
+		var count: int = LineAssignment.vehicles_of(line).size()
+		var vehicles: String = "Its vehicle keeps driving the route on its own." if count == 1 \
+			else "Its %d vehicles keep driving the route on their own." % count if count > 1 else ""
+		show_status(("Remove %s? %s" % [line.display_name(), vehicles]).strip_edges(), StatusTone.ACCENT)
+		return
+	var label: String = line.display_name()
+	LineAssignment.remove_line(line.num, _list.lines)
+	show_status("%s was removed." % label)

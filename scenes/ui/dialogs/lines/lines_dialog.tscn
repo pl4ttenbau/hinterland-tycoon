@@ -19,3 +19,18 @@ text = "Lines"
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
+
+[node name="RenameLine" type="Button" parent="Panel/Padding/Layout/Buttons" index="0"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ManagementButton"
+disabled = true
+text = "Rename…"
+
+[node name="RemoveLine" type="Button" parent="Panel/Padding/Layout/Buttons" index="1"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DangerButton"
+disabled = true
+tooltip_text = "Remove the selected line. Its vehicles keep driving its route on their own."
+text = "Remove line"

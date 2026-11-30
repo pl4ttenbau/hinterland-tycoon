@@ -27,7 +27,7 @@ func run(scene_tree: SceneTree) -> int:
 	var old_vehicles: VehiclePlacer = Managers.vehicles
 	var old_lines: LineStore = Managers.lines
 	await _setup()
-	for test: StringName in [&"test_assign", &"test_refused", &"test_release", &"test_remove_line", &"test_freed_vehicle", &"test_route_dialog", &"test_lines_dialog", &"test_vehicles_dialog", &"test_scrap", &"test_scrap_confirmation", &"test_scrap_from_list"]:
+	for test: StringName in [&"test_assign", &"test_refused", &"test_release", &"test_remove_line", &"test_freed_vehicle", &"test_route_dialog", &"test_lines_dialog", &"test_vehicles_dialog", &"test_scrap", &"test_scrap_confirmation", &"test_scrap_from_list", &"test_line_actions"]:
 		if await call(test) != true:
 			check(false, "%s aborted" % test)
 	manager.free()
@@ -333,3 +333,38 @@ func test_scrap_from_list() -> bool:
 
 func table_rows(list: VehicleList) -> int:
 	return (list.get_node("%VehiclesTable") as Tree).get_root().get_child_count()
+
+## Rename and remove in the Lines dialog.
+func test_line_actions() -> bool:
+	lines = LineStore.new()
+	Managers.lines = lines
+	var ring: TransitLine = _road_line("Ring")
+	var car: RoadVehicle3D = _car()
+	LineAssignment.assign(car, ring)
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(1280, 720)
+	tree.root.add_child(viewport)
+	var dialog := LinesDialog.create()
+	viewport.add_child(dialog)
+	var list: LineList = dialog.get_node("%LineList")
+	var rename: Button = dialog.get_node("%RenameLine")
+	var remove: Button = dialog.get_node("%RemoveLine")
+	check(rename.disabled and remove.disabled, "Nothing selected, no actions")
+	list.select_line(ring)
+	check(not rename.disabled and not remove.disabled, "A selected line can be renamed and removed")
+	var input: TextInputDialog = dialog._on_rename_pressed()
+	(input.get_node("%TextField") as LineEdit).text = "Harbour"
+	input.confirm()
+	await tree.process_frame
+	var row: TreeItem = (list.get_node("%LinesTable") as Tree).get_root().get_child(0)
+	check(ring.line_name == "Harbour" and row.get_text(0) == "Harbour", "Renaming shows in the open list")
+	check(list.selected_line() == ring, "The renamed line stays selected")
+	remove.pressed.emit()
+	check(lines.get_by_num(ring.num) != null and remove.text == LinesDialog.CONFIRM_TEXT, "The first press only asks")
+	remove.pressed.emit()
+	check(lines.get_by_num(ring.num) == null and car.line_num == 0 and car.plan_execution.running,
+		"The second press removes the line; its car keeps driving")
+	check(remove.disabled, "With the line gone, the buttons are disabled again")
+	viewport.free()
+	car.free()
+	return true

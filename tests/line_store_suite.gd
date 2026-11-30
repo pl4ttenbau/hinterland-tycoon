@@ -13,7 +13,7 @@ func check(condition: bool, message: String) -> void:
 		push_error(message)
 
 func run(_scene_tree: SceneTree) -> int:
-	for test: StringName in [&"test_create_and_numbers", &"test_names", &"test_lookups", &"test_stop_users"]:
+	for test: StringName in [&"test_create_and_numbers", &"test_names", &"test_lookups", &"test_stop_users", &"test_rename"]:
 		if call(test) != true:
 			check(false, "%s aborted" % test)
 	print("Line store tests: %d passed, %d failures" % [passed, failures])
@@ -76,4 +76,17 @@ func test_stop_users() -> bool:
 	var b: TransitLine = store.create(EnumInfrDomain.TRAM, _plan([5, 6]))
 	check(store.users_of_stop(5) == [a, b] and store.users_of_stop(4) == [a], "Lines visiting a stop are found")
 	check(store.users_of_stop(7).is_empty() and a.references_stop(4) and not a.references_stop(6), "Other stops have no users")
+	return true
+
+## rename() checks the name like name_error() and announces the change once.
+func test_rename() -> bool:
+	var store := LineStore.new()
+	var ring: TransitLine = store.create(EnumInfrDomain.ROAD, null, "Ring")
+	var harbour: TransitLine = store.create(EnumInfrDomain.ROAD, null, "Harbour")
+	var changed: Array[TransitLine] = []
+	store.line_changed.connect(func(line: TransitLine) -> void: changed.append(line))
+	check(store.rename(ring.num, "  Old Town ") == "" and ring.line_name == "Old Town" and changed == [ring], "A free name is taken, trimmed, and announced")
+	check(store.rename(harbour.num, "old town") != "" and harbour.line_name == "Harbour" and changed.size() == 1, "A taken name is refused and nothing changes")
+	check(store.rename(ring.num, "") != "", "An empty name is refused")
+	check(store.rename(99, "Nowhere") != "", "A missing line is refused")
 	return true

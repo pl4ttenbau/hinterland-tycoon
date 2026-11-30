@@ -14,6 +14,8 @@ class_name LineStore extends Resource
 
 signal line_added(line: TransitLine)
 signal line_removed(line: TransitLine)
+## A line's name (or later other details shown in lists) changed.
+signal line_changed(line: TransitLine)
 
 ## Line number -> line, in creation order (numbers only grow, so that is number order too).
 var _by_num: Dictionary[int, TransitLine] = {}
@@ -35,6 +37,20 @@ func create(mode: StringName, plan: RoutePlan = null, line_name: String = "") ->
 	_by_num[line.num] = line
 	line_added.emit(line)
 	return line
+
+
+## Rename line `num` to `line_name` (trimmed). Returns "" on success, else why not (name_error(), or
+## no such line); nothing changes then.
+func rename(num: int, line_name: String) -> String:
+	var line: TransitLine = _by_num.get(num)
+	if line == null:
+		return "The line is no longer available."
+	var error: String = name_error(line_name, num)
+	if not error.is_empty():
+		return error
+	line.line_name = line_name.strip_edges()
+	line_changed.emit(line)
+	return ""
 
 
 ## Remove line `num`. Returns whether there was one.
