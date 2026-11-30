@@ -1,8 +1,9 @@
 ## One half of what a vehicle does at a stop: what it unloads, or what it loads (`kind`, set per
 ## instance in the scene). The stop service dialog stacks two of these, Unload above Load.
 ##
-## - Goods are checkbox chips that wrap to the panel's width. Only goods the vehicle can carry are
-##   offered (setup()), so a tanker sees liquids, a bus passengers.
+## - Goods are illuminated keys (LampKey) that wrap to the panel's width: a lit amber lamp means
+##   ticked. Only goods the vehicle can carry are offered (setup()), so a tanker sees liquids, a bus
+##   passengers.
 ## - Ticking a passenger good shows one line for the passengers' destinations, which passenger
 ##   actions need (RouteAction.validate()): "Going to: Knieper, Hauptbahnhof +2" and a Choose…
 ##   button that opens a StationPickerDialog. An inline checklist per panel took too much room.
@@ -19,7 +20,7 @@ signal changed()
 @export var kind: RouteAction.Kind = RouteAction.Kind.UNLOAD
 
 ## Good key -> its chip.
-var _chips: Dictionary[StringName, CheckBox] = {}
+var _chips: Dictionary[StringName, LampKey] = {}
 ## Destination interchange number -> label, offered for passengers.
 var _destinations: Dictionary[int, String] = {}
 ## The chosen passenger destinations, in _destinations order.
@@ -54,10 +55,8 @@ func setup(capacity: GoodsCapacity, destinations: Dictionary[int, String], catal
 		var good: BaseGoodsType = catalog[key]
 		if capacity != null and good.res_cat != capacity.goods_cat:
 			continue
-		var chip := CheckBox.new()
-		chip.text = good.get_display_text()
-		chip.icon = InventoryPresentation.icon(good.key)
-		chip.add_theme_constant_override("icon_max_width", 20)
+		# The LampKey theme variation already caps the icon width.
+		var chip := LampKey.create(good.get_display_text(), InventoryPresentation.icon(good.key))
 		chip.toggled.connect(_on_chip_toggled.unbind(1))
 		_goods.add_child(chip)
 		_chips[good.key] = chip
@@ -71,7 +70,7 @@ func setup(capacity: GoodsCapacity, destinations: Dictionary[int, String], catal
 func show_actions(actions: Array[RouteAction], stops: Dictionary = {}) -> void:
 	var merged: Dictionary = merge(actions, kind, stops)
 	for key: StringName in _chips:
-		_chips[key].set_pressed_no_signal(merged.goods.has(key))
+		_chips[key].set_on(merged.goods.has(key))
 	_set_targets(merged.targets)
 	_refresh_passengers()
 
@@ -79,7 +78,7 @@ func show_actions(actions: Array[RouteAction], stops: Dictionary = {}) -> void:
 ## Tick exactly `goods` (others unticked), e.g. to start from what AUTO would do.
 func show_goods(goods: Array[StringName]) -> void:
 	for key: StringName in _chips:
-		_chips[key].set_pressed_no_signal(goods.has(key))
+		_chips[key].set_on(goods.has(key))
 	_refresh_passengers()
 
 

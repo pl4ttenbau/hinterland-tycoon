@@ -165,6 +165,8 @@ func test_panel_round_trip() -> bool:
 	check(not passengers.visible, "No destination list while no passenger good is ticked")
 	panel.show_actions([_action(RouteAction.Kind.LOAD, [GRAINS, PASSENGER], [20]), _action(RouteAction.Kind.UNLOAD, [MILK])])
 	check(passengers.visible, "A ticked passenger good shows the destinations")
+	check(panel._chips[PASSENGER] is LampKey and panel._chips[PASSENGER].is_lit() and not panel._chips[MILK].is_lit(),
+		"Goods are lamp keys, lit while ticked")
 	var action: RouteAction = panel.to_action()
 	check(action != null and action.kind == RouteAction.Kind.LOAD and action.goods.has(GRAINS) and action.goods.has(PASSENGER)
 		and not action.goods.has(MILK) and action.passenger_interchange_targets == [20], "The panel hands back its own kind's action")
