@@ -110,7 +110,10 @@ func set_route(paths: Array[Path3D], backwards: bool = false) -> bool:
 ## Replace the driving path with partial-road segments chosen by the itinerary
 ## executor, and start driving it. The arrival latch is reset for the new path.
 ## Returns false, keeping the current path, if the segments do not form one.
+## The path keeps to the right-hand lane where the road is wide enough for this vehicle
+## (RoadVehicleRoute.lane_offset), so vehicles driving a road both ways pass each other.
 func assign_path_segments(segments: Array[Dictionary], end_trim: float = 0.0) -> bool:
+	route.vehicle_half_width = dimensions_metres.x * 0.5
 	if not route.assign_segments(segments, end_trim):
 		return false
 	_arrived = false

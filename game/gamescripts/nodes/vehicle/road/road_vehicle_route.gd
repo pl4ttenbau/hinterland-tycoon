@@ -8,12 +8,26 @@ const JOIN_TOLERANCE: float = 0.1
 const SAMPLE_SPACING: float = 0.75
 const BEND_SAMPLE_SPACING: float = 2.0
 const MIN_CORNER_SPEED: float = 1.5
+## Room in metres kept between the vehicle's side and the edge of the drivable strip, so a lane never
+## puts wheels on the shoulder or over an embankment.
+const LANE_EDGE_MARGIN: float = 0.1
+## Below this offset in metres a road has no room for two of these vehicles side by side: it is
+## single-lane for them and they keep to the centre (passing there is a later step, lanes plan 6).
+const MIN_LANE_OFFSET: float = 0.5
+## Upper bound in metres for any lane offset (a quarter of the widest road type, 5.5 m, rounded up),
+## for checks that measure from the centre line, like reaching a stop.
+const MAX_LANE_OFFSET: float = 1.5
 
 ## World-space samples consumed by steering; source roads keep their own curves.
 var curve: Curve3D
 ## Vehicle-specific progress in metres, preserved while the player takes control.
 var progress: float = 0.0
 var _paths: Array[Path3D] = []
+## Half the driving vehicle's width in metres, or a negative value for no lanes. When set, the path
+## built by assign_segments() keeps to the right-hand lane of each road (right-hand traffic, like
+## the trams), so vehicles driving a road both ways pass each other instead of meeting head-on.
+## RoadVehicle3D sets it before every assignment; the legacy assign() always drives the centre.
+var vehicle_half_width: float = -1.0
 
 ## Build partial-road segments in either direction, retaining live infrastructure references.
 ## Depot arrivals trim the end in world metres to stay outside the building.
@@ -38,6 +52,11 @@ func assign_segments(segments: Array[Dictionary], end_trim: float = 0.0) -> bool
 	for index: int in range(cut.size() - 1):
 		leaving_ends.append(_end_of(cut[index], false))
 		corners.append(_corner_between(cut[index], cut[index + 1]))
+	# The lane offset of each road, and per centre-line sample the offset it gets shifted by.
+	var lanes: Array[float] = []
+	for segment: Dictionary in cut:
+		lanes.append(_lane_of(segment.path))
+	var shifts := PackedFloat32Array()
 	for index: int in range(cut.size()):
 		var segment: Dictionary = cut[index]
 		var path: Path3D = segment.path
@@ -45,14 +64,21 @@ func assign_segments(segments: Array[Dictionary], end_trim: float = 0.0) -> bool
 		var count: int = maxi(1, ceili(length / SAMPLE_SPACING))
 		for step: int in range(count + 1):
 			var offset: float = lerpf(float(segment.from), float(segment.to), float(step) / count)
-			_add_sample(candidate, path.to_global(path.curve.sample_baked(offset)))
+			if _add_sample(candidate, path.to_global(path.curve.sample_baked(offset))):
+				shifts.append(lanes[index])
 		if index < corners.size() and corners[index] != null:
 			var corner: RoadCorner = corners[index]
 			var rounded: Curve3D = corner.curve_from(leaving_ends[index])
+			# A corner joins two roads: its lane must fit the narrower one.
+			var corner_lane: float = minf(lanes[index], lanes[index + 1])
 			for point: int in rounded.point_count:
-				_add_sample(candidate, rounded.get_point_position(point))
+				if _add_sample(candidate, rounded.get_point_position(point)):
+					shifts.append(corner_lane)
 		paths.append(path)
-	if candidate.point_count < 2 or candidate.get_baked_length() <= end_trim:
+	if candidate.point_count < 2:
+		return false
+	candidate = keep_right(candidate, shifts)
+	if candidate.get_baked_length() <= end_trim:
 		return false
 	if end_trim > 0.0:
 		candidate = _trim_end(candidate, end_trim)
@@ -61,10 +87,60 @@ func assign_segments(segments: Array[Dictionary], end_trim: float = 0.0) -> bool
 	progress = 0.0
 	return true
 
-## Append a sample unless it repeats the last one (segments share their joining points).
-static func _add_sample(candidate: Curve3D, point: Vector3) -> void:
+## Append a sample unless it repeats the last one (segments share their joining points). True when
+## it was added, so callers can keep a per-sample list in step.
+static func _add_sample(candidate: Curve3D, point: Vector3) -> bool:
 	if candidate.point_count == 0 or candidate.get_point_position(candidate.point_count - 1).distance_to(point) > 0.001:
 		candidate.add_point(point)
+		return true
+	return false
+
+## How far right of a road's centre line a vehicle drives, in metres: the middle of the right half
+## (a quarter of the drivable width), but pulled in so the vehicle's side stays LANE_EDGE_MARGIN
+## inside the edge. 0 (keep to the centre) when that leaves less than MIN_LANE_OFFSET, i.e. the road
+## is too narrow for two such vehicles to pass, or when the width or vehicle is unknown.
+## Example: a 2.5 m bus gets 1.375 m on a 5.5 m road, 1.05 m on 4.8 m, and the centre on 3.6 m.
+static func lane_offset(drivable_width: float, half_width: float) -> float:
+	if drivable_width <= 0.0 or half_width < 0.0:
+		return 0.0
+	var offset: float = minf(drivable_width * 0.25, drivable_width * 0.5 - half_width - LANE_EDGE_MARGIN)
+	return offset if offset >= MIN_LANE_OFFSET else 0.0
+
+## The lane offset on the road a path belongs to, for this route's vehicle; 0 without lanes or for a
+## path that is no road view (it is then driven on its centre line as before).
+func _lane_of(path: Path3D) -> float:
+	if vehicle_half_width < 0.0:
+		return 0.0
+	var view: RoadWay3D = path.get_parent() as RoadWay3D
+	if view == null or view.road == null:
+		return 0.0
+	var definition: RoadType = view.road.get_road_type()
+	return lane_offset(definition.drivable_width_metres if definition != null else 0.0, vehicle_half_width)
+
+## A copy of `centre` with each point moved `shifts[i]` metres to the right of the driving direction,
+## horizontally (heights stay those of the centre line). The direction at a point is the chord
+## between its neighbours, so rounded corners shift along with the roads: a right turn becomes
+## tighter, a left turn wider. Returns `centre` itself when nothing is shifted.
+static func keep_right(centre: Curve3D, shifts: PackedFloat32Array) -> Curve3D:
+	var any: bool = false
+	for shift: float in shifts:
+		any = any or shift != 0.0
+	if not any or shifts.size() != centre.point_count:
+		return centre
+	var result := Curve3D.new()
+	result.bake_interval = centre.bake_interval
+	var last: int = centre.point_count - 1
+	for index: int in centre.point_count:
+		var point: Vector3 = centre.get_point_position(index)
+		var ahead: Vector3 = centre.get_point_position(mini(index + 1, last)) - centre.get_point_position(maxi(index - 1, 0))
+		ahead.y = 0.0
+		if ahead.length_squared() < 0.000001:
+			result.add_point(point)
+			continue
+		# Forward × up points right (Godot: forward -Z, right +X).
+		var right: Vector3 = ahead.normalized().cross(Vector3.UP)
+		result.add_point(point + right * shifts[index])
+	return result
 
 ## The rounded corner between two consecutive segments, cutting both back by its trim; null (and
 ## nothing cut) unless `leaving` runs out at one road end and `entering` starts at the other road's

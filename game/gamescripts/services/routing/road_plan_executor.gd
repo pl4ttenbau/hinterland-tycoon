@@ -44,7 +44,8 @@ func _reach_point(vehicle: Node, point: RoutePoint) -> Reach:
 		stop(bus, "Route point no longer exists.")
 		return Reach.FAILED
 	# A starting depot is usually ten metres behind its parked vehicle.
-	var radius: float = 12.5 if point.kind == RoutePoint.Kind.DEPOT else 3.0
+	# Vehicles keep to the right-hand lane, so they stop beside the node, not on it: allow for that.
+	var radius: float = (12.5 if point.kind == RoutePoint.Kind.DEPOT else 3.0) + RoadVehicleRoute.MAX_LANE_OFFSET
 	if _at_visit(bus, node, radius):
 		return Reach.AT_POINT
 	return Reach.DRIVING if _assign_visit_path(bus, point, node) else Reach.FAILED
