@@ -77,6 +77,12 @@ func spawn_road_vehicle_at_depot(type_key: String, depot: RoadDepotData) -> Road
 	)
 	if vehicle == null:
 		return _reject_road_depot_spawn("Could not spawn: the road must extend at least 10 m from the depot.")
+	# Leave the depot in the right-hand lane the bus will drive (RoadVehicleRoute.lane_offset), so it
+	# doesn't slide sideways into it when it sets off. Done before the occupancy check, which then
+	# measures from where the vehicle really stands.
+	var lane: float = RoadVehicleRoute.lane_on(paths[0], vehicle.dimensions_metres.x * 0.5)
+	var forward: Vector3 = Vector3(vehicle.global_basis.z.x, 0.0, vehicle.global_basis.z.z).normalized()
+	vehicle.global_position += forward.cross(Vector3.UP) * lane
 	if _is_road_spawn_occupied(vehicle):
 		vehicle.free()
 		return _reject_road_depot_spawn("Move the vehicle at the spawn point before spawning another.")

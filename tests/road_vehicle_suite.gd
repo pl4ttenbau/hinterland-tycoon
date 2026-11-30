@@ -459,11 +459,15 @@ func test_depot_spawning() -> bool:
 		var offset: float = 10.0 / 1.5
 		if endpoint == "END":
 			offset = path.curve.get_baked_length() - offset
-		var expected: Vector3 = path.to_global(path.curve.sample_baked(offset))
-		check((body.global_position - Vector3.UP * 0.8).distance_to(expected) < 0.05, "Spawn is 10 world metres along the road from %s" % endpoint)
 		var tangent: Vector3 = path.to_global(path.curve.sample_baked(offset + 0.1)) - path.to_global(path.curve.sample_baked(offset - 0.1))
 		if endpoint == "END":
 			tangent = -tangent
+		# Beside the centre line, in the right-hand lane of the way the bus leaves.
+		var lane: float = RoadVehicleRoute.lane_on(path, body.dimensions_metres.x * 0.5)
+		check(lane > 0.5, "The bus has a lane on the rural road: %.2f m" % lane)
+		var right: Vector3 = Vector3(tangent.x, 0.0, tangent.z).normalized().cross(Vector3.UP)
+		var expected: Vector3 = path.to_global(path.curve.sample_baked(offset)) + right * lane
+		check((body.global_position - Vector3.UP * 0.8).distance_to(expected) < 0.05, "Spawn is 10 world metres along the road from %s, in the lane" % endpoint)
 		check(body.global_basis.z.dot(tangent.normalized()) > 0.999, "Vehicle faces away from the %s depot" % endpoint)
 		# The imported bus nose points along the mesh scene's local +X axis.
 		var mesh: Node3D = body.get_node_or_null("StaticDaimler1911Bus/MeshDaimler1911Bus")
