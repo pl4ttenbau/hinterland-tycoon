@@ -19,6 +19,15 @@ class_name TransitLine extends Resource
 ## vehicles get their own copy when they start (step 3).
 @export var plan: RoutePlan = RoutePlan.new()
 
+## Spacing log (LineSpacing), runtime only and never saved: point index → when the line's last vehicle
+## left that point, in LineSpacing.now() seconds.
+var departures: Dictionary = {}
+## The measured time for one round of the line in seconds, holds left out; 0 until measured.
+var lap_seconds: float = 0.0
+## Per vehicle and point ("<instance id>:<index>"): [when it last left there, its total hold time
+## then], from which LineSpacing measures its next lap.
+var lap_marks: Dictionary = {}
+
 
 ## The name for lists and messages: the player's name, or "Line 3" when it has none.
 func display_name() -> String:

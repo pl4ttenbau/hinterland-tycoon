@@ -6,8 +6,9 @@
 ## carries that out. A point with nothing to do is driven through without stopping.
 ##
 ## What every vehicle on an automatic route shares lives here: the lifecycle (start, stop, tick), the
-## order of visits, servicing a point (passengers first, then actions in authored order), repeating a
-## plan and registering it for passengers. How a vehicle gets to a point is the subclass's business:
+## order of visits, servicing a point (passengers first, then actions in authored order), holding there
+## to keep a line's vehicles spaced out (LineSpacing), repeating a plan and registering it for
+## passengers. How a vehicle gets to a point is the subclass's business:
 ##   - RoadPlanExecutor: buses on the road network, with road-end U-turns;
 ##   - TramPlanExecutor: trams on their rails, setting switches on the way.
 ##
@@ -41,6 +42,13 @@ var _servicing_visit: bool = false
 ## up: AUTO is the game's guess, so a failure there must not stop the vehicle the way a failing
 ## CUSTOM action does.
 var last_skipped: String = ""
+## The current point's passengers and actions are done; what's left is leaving (after any spacing
+## hold). Keeps the service from running twice while the vehicle holds.
+var _served: bool = false
+## When the current spacing hold began (LineSpacing.now()), or -1 when not holding.
+var _hold_started: float = -1.0
+## Seconds held for spacing since this executor was made, so LineSpacing can leave holds out of laps.
+var _held_total: float = 0.0
 
 #region Execution lifecycle
 ## Validate the vehicle's plan, freeze a copy and start driving to its first point. False (with the
@@ -54,6 +62,8 @@ func start(vehicle: Node) -> bool:
 	_reset_driving(vehicle)
 	current_point = 0
 	_servicing_visit = false
+	_served = false
+	_hold_started = -1.0
 	last_skipped = ""
 	running = true
 	_register_transit(vehicle)
@@ -74,6 +84,8 @@ func stop(vehicle: Node, message: String = "Stopped") -> void:
 		_unregister_transit(vehicle)
 	running = false
 	_servicing_visit = false
+	_served = false
+	_hold_started = -1.0
 	status = message
 	_reset_driving(vehicle)
 
@@ -86,8 +98,7 @@ func tick(vehicle: Node) -> void:
 		return
 	if _servicing_visit:
 		if RouteTransferService.speed_of(vehicle) <= RouteTransferService.MAX_SERVICE_SPEED:
-			if _finish_visit(vehicle):
-				_begin_visit(vehicle)
+			_tick_servicing(vehicle)
 	elif not _is_drive_valid(vehicle):
 		stop(vehicle, _drive_invalid_message())
 	elif _has_arrived(vehicle):
@@ -102,7 +113,30 @@ func tick(vehicle: Node) -> void:
 ## failure at a CUSTOM point stops the plan at this visit; what was already moved stays moved and is
 ## never retried automatically. A failure at an AUTO point is skipped (last_skipped) and the vehicle
 ## carries on.
+## Used where a point is passed without standing (nothing to do there); points with service go through
+## _tick_servicing(), which can hold between serving and leaving.
 func _finish_visit(vehicle: Node) -> bool:
+	return _serve_visit(vehicle) and _advance(vehicle)
+
+## Standing at the current point: serve it once, then hold while LineSpacing wants this vehicle to
+## wait, then leave for the next point.
+func _tick_servicing(vehicle: Node) -> void:
+	if not _served:
+		if not _serve_visit(vehicle):
+			return
+		_served = true
+	var wait: float = _spacing_wait(vehicle)
+	if wait > 0.0:
+		if _hold_started < 0.0:
+			_hold_started = LineSpacing.now()
+		status = "Holding for line spacing: %d s" % ceili(wait)
+		return
+	_depart(vehicle)
+	if _advance(vehicle):
+		_begin_visit(vehicle)
+
+## Run the current point's passenger service and actions. False when a failure stopped the plan.
+func _serve_visit(vehicle: Node) -> bool:
 	var point: RoutePoint = _plan.points[current_point]
 	var service: StopServiceRules.Service = _service(vehicle, current_point)
 	var tolerant: bool = point.service == EnumStopService.AUTO
@@ -114,6 +148,11 @@ func _finish_visit(vehicle: Node) -> bool:
 		var result: RouteTransferResult = RouteTransferService.execute(vehicle, point, service.actions[index], _stops())
 		if not result.error.is_empty() and not _skip_or_stop(vehicle, tolerant, "Point %d, action %d: %s" % [current_point + 1, index + 1, result.error]):
 			return false
+	return true
+
+## Move on to the next point of the plan, wrapping round a repeating plan. False when the plan is
+## complete (and stopped).
+func _advance(vehicle: Node) -> bool:
 	current_point += 1
 	if current_point >= _plan.points.size():
 		if _plan.repeat_route:
@@ -124,6 +163,41 @@ func _finish_visit(vehicle: Node) -> bool:
 		stop(vehicle, "Plan complete")
 		return false
 	return true
+
+## Leaving the current point after serving it: end any spacing hold and log the departure for the
+## vehicle's line.
+func _depart(vehicle: Node) -> void:
+	_served = false
+	if _hold_started >= 0.0:
+		_held_total += LineSpacing.now() - _hold_started
+		_hold_started = -1.0
+	var line: TransitLine = _line_of(vehicle)
+	if line != null:
+		LineSpacing.record_departure(line, current_point, vehicle.get_instance_id(), _held_total)
+
+## How many seconds the vehicle should still hold at the current point for its line's spacing, 0
+## when it may leave (or runs on no line, or this is no point where its line holds).
+func _spacing_wait(vehicle: Node) -> float:
+	var line: TransitLine = _line_of(vehicle)
+	if line == null or not _holds_at(vehicle, current_point):
+		return 0.0
+	return LineSpacing.wait(line, current_point, _line_size(line))
+
+## Whether a line's vehicles hold for spacing at point `index`: the first point of the plan where they
+## stop and work, the line's terminus (lines step 4a: a staggered start).
+func _holds_at(vehicle: Node, index: int) -> bool:
+	for candidate: int in range(_plan.points.size()):
+		if _has_service(vehicle, candidate):
+			return candidate == index
+	return false
+
+## The line the vehicle runs on, or null for an own route.
+func _line_of(vehicle: Node) -> TransitLine:
+	return LineAssignment.line_of(vehicle)
+
+## How many vehicles run on `line`.
+func _line_size(line: TransitLine) -> int:
+	return LineAssignment.vehicles_of(line).size()
 
 ## What the vehicle does at point `index` of the frozen plan. Asked afresh at every visit, so AUTO
 ## follows industries connected or disconnected while the vehicle drives.
