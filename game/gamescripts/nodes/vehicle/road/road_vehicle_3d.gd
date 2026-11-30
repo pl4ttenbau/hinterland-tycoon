@@ -311,7 +311,9 @@ func begin_automatic_uturn(path: Path3D, endpoint: float) -> bool:
 	var end: Vector3 = path.to_global(path.curve.sample_baked(endpoint))
 	if global_position.distance_to(end) > dimensions_metres.z * 0.55 + 1.5:
 		return false
-	if not _uturn.build(global_transform, path, endpoint, automatic_uturn_radius):
+	# From the right-hand lane into the opposite one, where the road has lanes for this vehicle.
+	var lane: float = RoadVehicleRoute.lane_on(path, dimensions_metres.x * 0.5)
+	if not _uturn.build(global_transform, path, endpoint, automatic_uturn_radius, lane):
 		return false
 	_hold_scripted()
 	_reset_path_follow()

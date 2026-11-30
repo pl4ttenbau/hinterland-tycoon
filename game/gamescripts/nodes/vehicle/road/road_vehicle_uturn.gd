@@ -10,7 +10,10 @@ var _entry_basis: Basis
 
 ## Two joined cubic curves form a narrow teardrop at the road end. Entry/exit
 ## share a road position, with opposite headings; no real steering radius applies.
-func build(pose: Transform3D, path: Path3D, endpoint: float, radius: float) -> bool:
+## With a `lane` offset (RoadVehicleRoute.lane_offset) the vehicle comes in on the right-hand lane
+## and the turn instead swings left, round the centre line, into the opposite lane `lane` metres on
+## the other side: it stays between the two lanes and never reaches over the road edge.
+func build(pose: Transform3D, path: Path3D, endpoint: float, radius: float, lane: float = 0.0) -> bool:
 	if not is_instance_valid(path) or not path.is_inside_tree() or path.curve == null or not is_finite(radius) or radius <= 0:
 		return false
 	var length: float = path.curve.get_baked_length()
@@ -29,17 +32,36 @@ func build(pose: Transform3D, path: Path3D, endpoint: float, radius: float) -> b
 	var setback: float = maxf(0, (ground_end - pose.origin).dot(outward))
 	var exit_offset: float = clampf(endpoint + inward * setback / maxf(0.001, metres_per_offset), 0, length)
 	var ground_exit: Vector3 = path.to_global(path.curve.sample_baked(exit_offset))
-	var exit: Vector3 = ground_exit + Vector3.UP * (pose.origin.y - ground_exit.y)
-	var apex: Vector3 = ground_end + Vector3.UP * (pose.origin.y - ground_exit.y) + outward * radius + right * radius
-	var reach: float = setback + radius
+	var lift: Vector3 = Vector3.UP * (pose.origin.y - ground_exit.y)
 	curve = Curve3D.new()
 	curve.bake_interval = 0.05
-	curve.add_point(pose.origin, Vector3.ZERO, _entry_basis.z * reach)
-	curve.add_point(apex, -right * radius, right * radius)
-	curve.add_point(exit, outward * reach)
+	if lane > 0.0:
+		_build_lane_turn(pose, ground_end + lift, ground_exit + lift, outward, right, setback, maxf(radius, lane), lane)
+	else:
+		var apex: Vector3 = ground_end + lift + outward * radius + right * radius
+		var reach: float = setback + radius
+		curve.add_point(pose.origin, Vector3.ZERO, _entry_basis.z * reach)
+		curve.add_point(apex, -right * radius, right * radius)
+		curve.add_point(ground_exit + lift, outward * reach)
 	progress = 0
 	active = true
 	return true
+
+## The lane-to-lane turn: from the entry pose (on the right-hand lane) ahead to an apex `reach_out`
+## metres past the road end, crossing it leftwards midway between entry and exit, then back to the
+## exit `lane` metres left of the centre line at the entry's distance from the end, facing home.
+## `end` and `centre_exit` are on the centre line at the body's height; `right` is right of `outward`.
+func _build_lane_turn(pose: Transform3D, end: Vector3, centre_exit: Vector3, outward: Vector3, right: Vector3,
+		setback: float, reach_out: float, lane: float) -> void:
+	var entry_side: float = (pose.origin - end).dot(right)
+	var exit: Vector3 = centre_exit - right * lane
+	# Half the sideways distance from entry to exit: the apex lies midway, its handles span it.
+	var half_span: float = maxf(0.1, (entry_side + lane) * 0.5)
+	var apex: Vector3 = end + outward * reach_out + right * (entry_side - half_span)
+	var reach: float = setback + reach_out
+	curve.add_point(pose.origin, Vector3.ZERO, _entry_basis.z * reach)
+	curve.add_point(apex, right * half_span, -right * half_span)
+	curve.add_point(exit, outward * reach)
 
 ## Discard the curve and progress. Safe to call when no turn is active. This only
 ## forgets the geometry; freezing and releasing the body stays with the vehicle.

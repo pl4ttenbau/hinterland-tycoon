@@ -113,13 +113,18 @@ static func lane_offset(drivable_width: float, half_width: float) -> float:
 ## The lane offset on the road a path belongs to, for this route's vehicle; 0 without lanes or for a
 ## path that is no road view (it is then driven on its centre line as before).
 func _lane_of(path: Path3D) -> float:
-	if vehicle_half_width < 0.0:
+	return lane_on(path, vehicle_half_width)
+
+## The lane offset for a vehicle of `half_width` (negative: no lanes) on the road `path` shows; 0 for
+## a path that is no road view. Also used for U-turns at road ends (RoadVehicle3D).
+static func lane_on(path: Path3D, half_width: float) -> float:
+	if half_width < 0.0 or not is_instance_valid(path):
 		return 0.0
 	var view: RoadWay3D = path.get_parent() as RoadWay3D
 	if view == null or view.road == null:
 		return 0.0
 	var definition: RoadType = view.road.get_road_type()
-	return lane_offset(definition.drivable_width_metres if definition != null else 0.0, vehicle_half_width)
+	return lane_offset(definition.drivable_width_metres if definition != null else 0.0, half_width)
 
 ## A copy of `centre` with each point moved `shifts[i]` metres to the right of the driving direction,
 ## horizontally (heights stay those of the centre line). The direction at a point is the chord

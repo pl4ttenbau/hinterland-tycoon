@@ -25,7 +25,7 @@ func run(scene_tree: SceneTree) -> int:
 	tree = scene_tree
 	GameTypes.ensure_initialized()
 	for test: Callable in [test_lane_offset, test_straight_both_ways, test_no_lanes_by_default, test_narrow_road, test_corner,
-			test_turns_across_crossing, test_sharp_joins]:
+			test_turns_across_crossing, test_sharp_joins, test_uturn_lanes]:
 		check(test.call() == true, "%s completed without runtime errors" % test.get_method())
 	print("Road lane tests: %d failures" % failures)
 	return 1 if failures > 0 else 0
@@ -230,4 +230,37 @@ func test_sharp_joins() -> bool:
 	]
 	check_turn("Sharp left turn", drive(left, -1.0), drive(left, BUS_HALF), node, 0.5)
 	free_all(views)
+	return true
+
+## A bus that drove east on the right-hand lane and stopped 3 m before the road end turns left round
+## the end into the westbound lane, never swinging further out than the two lanes. Without a lane
+## (narrow road) the old teardrop still rejoins at the entry position.
+func test_uturn_lanes() -> bool:
+	var fixture: Array = straight()
+	var length: float = (fixture[0] as RoadData).length()
+	var path: Path3D = (fixture[1] as RoadWay3D).get_path_3d()
+	var start := Transform3D(Basis.looking_at(Vector3.RIGHT, Vector3.UP, true), Vector3(length - 3.0, 0.6, BUS_LANE))
+	var turn := RoadVehicleUTurn.new()
+	check(turn.build(start, path, length, 1.25, BUS_LANE), "The lane U-turn builds")
+	if turn.curve != null:
+		var total: float = turn.curve.get_baked_length()
+		var finish: Transform3D = turn.sample(total)
+		check(turn.sample(0).is_equal_approx(start), "It starts at the entry pose without a jump")
+		check(finish.origin.distance_to(Vector3(length - 3.0, 0.6, -BUS_LANE)) < 0.05, "It ends in the westbound lane beside the entry: %s" % finish.origin)
+		check(finish.basis.z.dot(Vector3.LEFT) > 0.99, "It ends facing west")
+		var widest: float = 0.0
+		var farthest: float = 0.0
+		var at: float = 0.0
+		while at <= total:
+			var point: Vector3 = turn.curve.sample_baked(at)
+			widest = maxf(widest, absf(point.z))
+			farthest = maxf(farthest, point.x)
+			at += 0.1
+		check(widest <= BUS_LANE + 0.05, "It stays between the lanes: %.2f m from the centre at most" % widest)
+		check(farthest <= length + BUS_LANE + 0.05, "It reaches no further past the end than a lane offset: %.2f m" % (farthest - length))
+	var plain := RoadVehicleUTurn.new()
+	var centred := Transform3D(start.basis, Vector3(length - 3.0, 0.6, 0.0))
+	check(plain.build(centred, path, length, 1.25) and plain.sample(plain.curve.get_baked_length()).origin.distance_to(centred.origin) < 0.05,
+		"Without a lane the old turn still rejoins at its entry position")
+	(fixture[1] as Node).free()
 	return true
