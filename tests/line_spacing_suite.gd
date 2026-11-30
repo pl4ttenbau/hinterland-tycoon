@@ -51,7 +51,7 @@ func check(condition: bool, message: String) -> void:
 func run(scene_tree: SceneTree) -> int:
 	tree = scene_tree
 	GameTypes.ensure_initialized()
-	for test: Callable in [test_gap, test_record_departure, test_staggered_start, test_own_route]:
+	for test: Callable in [test_gap, test_record_departure, test_staggered_start, test_holds_only_where_working, test_own_route]:
 		check(test.call() == true, "%s completed without runtime errors" % test.get_method())
 	LineSpacing.test_now = -1.0
 	print("Line spacing tests: %d failures" % failures)
@@ -111,7 +111,8 @@ func test_record_departure() -> bool:
 	return true
 
 ## Two vehicles put on a line together: the second holds at the terminus until the start gap has
-## passed, holds don't count into the lap, and the measured lap then sets the gap (step 4a).
+## passed (step 4a), holds don't count into the lap, the measured lap then sets the gap, and a vehicle
+## that has caught up holds at a later stop as well (4b).
 func test_staggered_start() -> bool:
 	var line := TransitLine.new()
 	var first_body := Node.new()
@@ -130,22 +131,40 @@ func test_staggered_start() -> bool:
 	LineSpacing.test_now = 100.0 + LineSpacing.START_GAP + 0.5
 	second.tick(second_body)
 	check(second.current_point == 2, "Once the start gap has passed it leaves")
-	# Point 3 is no terminus: in step 4a nobody holds there.
+	# Nobody left point 3 yet, so the first leaves it at once.
 	LineSpacing.test_now = 160.0
 	first.tick(first_body)
 	check(first.current_point == 0, "The first serves point 3, leaves at once and is back at the terminus")
 	first.tick(first_body)
 	check(first.current_point == 2 and is_equal_approx(line.lap_seconds, 60.0), "Its lap of 60 s is measured (%.1f)" % line.lap_seconds)
+	# The second has caught up: the first left point 3 just now. It holds there too (step 4b).
 	second.tick(second_body)
-	second.tick(second_body)
-	check(second.current_point == 0 and second.status.ends_with("30 s"), "The second now holds for half the lap: %s" % second.status)
+	check(second.current_point == 2 and second.status.ends_with("30 s"), "The second holds at point 3 for half the lap: %s" % second.status)
 	LineSpacing.test_now = 190.0
 	second.tick(second_body)
-	check(second.current_point == 2, "And leaves when that has passed")
+	check(second.current_point == 0, "It leaves point 3 when that has passed")
+	second.tick(second_body)
+	check(second.current_point == 2, "And the terminus right after: the first left it 30 s ago")
 	var expected: float = lerpf(60.0, (190.0 - 120.5) - 30.0, LineSpacing.LAP_SMOOTHING)
 	check(is_equal_approx(line.lap_seconds, expected), "Its 30 s hold is left out of its lap: %.2f (expected %.2f)" % [line.lap_seconds, expected])
 	first_body.free()
 	second_body.free()
+	return true
+
+## Points passed without stopping (point 2 here) never hold, even right behind the vehicle ahead.
+func test_holds_only_where_working() -> bool:
+	var line := TransitLine.new()
+	var body := Node.new()
+	var fake: FakeExecutor = executor(line, 3)
+	LineSpacing.test_now = 300.0
+	line.departures[1] = 299.0
+	line.departures[2] = 299.0
+	fake.start(body)
+	fake.tick(body)
+	check(fake.current_point == 2, "It drives through point 2 without holding")
+	fake.tick(body)
+	check(fake.current_point == 2 and fake.status.begins_with("Holding"), "At point 3, where it works, it holds: %s" % fake.status)
+	body.free()
 	return true
 
 ## A vehicle on its own route never holds.

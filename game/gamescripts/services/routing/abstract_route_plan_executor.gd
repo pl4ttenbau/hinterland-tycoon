@@ -183,13 +183,12 @@ func _spacing_wait(vehicle: Node) -> float:
 		return 0.0
 	return LineSpacing.wait(line, current_point, _line_size(line))
 
-## Whether a line's vehicles hold for spacing at point `index`: the first point of the plan where they
-## stop and work, the line's terminus (lines step 4a: a staggered start).
+## Whether a line's vehicles hold for spacing at point `index`: wherever they stop and work anyway.
+## At the first such point that staggers their start (lines step 4a); at every later one a vehicle
+## that has caught up with the one ahead drops back (4b), so bunching is mended along the whole line,
+## not just once a lap. Points passed without stopping never hold: nobody waits where nobody boards.
 func _holds_at(vehicle: Node, index: int) -> bool:
-	for candidate: int in range(_plan.points.size()):
-		if _has_service(vehicle, candidate):
-			return candidate == index
-	return false
+	return _has_service(vehicle, index)
 
 ## The line the vehicle runs on, or null for an own route.
 func _line_of(vehicle: Node) -> TransitLine:
