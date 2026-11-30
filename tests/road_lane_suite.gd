@@ -3,8 +3,10 @@ extends RefCounted
 ## driven line right of the road's centre by RoadVehicleRoute.lane_offset(), so vehicles driving a
 ## road both ways pass each other. Narrow roads stay single-lane (centre) for wide vehicles.
 ##
-## Fixtures: a straight 40 m road running east from the origin, and the right-angle corner of
-## road_corner_suite (road 1 east to (40,0,0), road 2 from there 40 m to +z).
+## Fixtures: a straight 40 m road running east from the origin, the right-angle corner of
+## road_corner_suite (road 1 east to (40,0,0), road 2 from there 40 m to +z), and the T crossings of
+## road_crossing_suite (ends trimmed 3 m, so turns across the patch are tighter than the lane offset
+## allows without care).
 
 ## Half the width of a 2.5 m bus.
 const BUS_HALF: float = 1.25
@@ -22,7 +24,8 @@ func check(condition: bool, message: String) -> void:
 func run(scene_tree: SceneTree) -> int:
 	tree = scene_tree
 	GameTypes.ensure_initialized()
-	for test: Callable in [test_lane_offset, test_straight_both_ways, test_no_lanes_by_default, test_narrow_road, test_corner]:
+	for test: Callable in [test_lane_offset, test_straight_both_ways, test_no_lanes_by_default, test_narrow_road, test_corner,
+			test_turns_across_crossing, test_sharp_joins]:
 		check(test.call() == true, "%s completed without runtime errors" % test.get_method())
 	print("Road lane tests: %d failures" % failures)
 	return 1 if failures > 0 else 0
@@ -47,6 +50,41 @@ func drive(segments: Array[Dictionary], half_width: float) -> RoadVehicleRoute:
 	var route := RoadVehicleRoute.new()
 	route.vehicle_half_width = half_width
 	return route if route.assign_segments(segments) else null
+
+## Road views in the tree for `roads`, after aligning their joints like the loader does.
+func views_of(roads: Array[RoadData]) -> Array[RoadWay3D]:
+	RoadJoints.align(roads)
+	var views: Array[RoadWay3D] = []
+	for built: RoadData in roads:
+		views.append(RoadWay3D.of(built))
+		tree.root.add_child(views[-1])
+	return views
+
+func free_all(views: Array[RoadWay3D]) -> void:
+	for view: RoadWay3D in views:
+		view.free()
+
+## Checks that `lane` only ever moves forward along `centre` (no loop driven backwards), starts and
+## ends beside the centre route's ends, and keeps at least `least` metres from `avoid` (a sharp node).
+func check_turn(name: String, centre: RoadVehicleRoute, lane: RoadVehicleRoute, avoid: Vector3, least: float) -> void:
+	check(centre != null and lane != null, "%s: both routes are built" % name)
+	if centre == null or lane == null:
+		return
+	var previous: float = -INF
+	var backwards: float = 0.0
+	var at: float = 0.0
+	while at <= lane.curve.get_baked_length():
+		var along: float = centre.curve.get_closest_offset(lane.curve.sample_baked(at))
+		backwards = maxf(backwards, previous - along)
+		previous = maxf(previous, along)
+		at += 0.25
+	check(backwards < 0.3, "%s: the lane never runs back along the route (worst %.2f m)" % [name, backwards])
+	var ends: Array[float] = [0.0, centre.curve.get_baked_length()]
+	var lane_ends: Array[float] = [0.0, lane.curve.get_baked_length()]
+	for index: int in 2:
+		var gap: float = centre.curve.sample_baked(ends[index]).distance_to(lane.curve.sample_baked(lane_ends[index]))
+		check(absf(gap - BUS_LANE) < 0.05, "%s: the lane %s beside the route (%.2f m off)" % [name, "starts" if index == 0 else "ends", gap])
+	check(nearest(lane.curve, avoid) >= least, "%s: the lane keeps %.2f m off the node (%.2f m)" % [name, least, nearest(lane.curve, avoid)])
 
 ## The closest the curve comes to `pos`.
 func nearest(curve: Curve3D, pos: Vector3) -> float:
@@ -142,4 +180,54 @@ func test_corner() -> bool:
 		check(lane.curve.get_baked_length() < centre.curve.get_baked_length(), "A right turn's lane is shorter than the centre route")
 	for view: RoadWay3D in views:
 		view.free()
+	return true
+
+## At a T of three ends (roads 1 and 2 in line along x meeting at (30,0,0), road 3 leaving towards
+## +z) every end stops only 3 m out: a right turn across the patch has a ~3 m radius, less than two
+## lane offsets. Turning right (east → south) and left (north → west) both stay forward-only.
+func test_turns_across_crossing() -> bool:
+	var roads: Array[RoadData] = [
+		road(1, "rural_road", [Vector3.ZERO, Vector3(30, 0, 0)]),
+		road(2, "rural_road", [Vector3(30, 0, 0), Vector3(60, 0, 0)]),
+		road(3, "rural_road", [Vector3(30, 0, 0), Vector3(30, 0, 30)]),
+	]
+	var views: Array[RoadWay3D] = views_of(roads)
+	var node := Vector3(30, 0, 0)
+	var right: Array[Dictionary] = [
+		{"path": views[0].get_path_3d(), "from": 0.0, "to": roads[0].length()},
+		{"path": views[2].get_path_3d(), "from": 0.0, "to": roads[2].length()},
+	]
+	# Right of a right turn lies the inside of the corner, away from the node.
+	check_turn("Right turn across the crossing", drive(right, -1.0), drive(right, BUS_HALF), node, 0.5)
+	var left: Array[Dictionary] = [
+		{"path": views[2].get_path_3d(), "from": roads[2].length(), "to": 0.0},
+		{"path": views[0].get_path_3d(), "from": roads[0].length(), "to": 0.0},
+	]
+	# A left turn's lane runs on the outside, close past the node: still on the patch, so no distance
+	# to check there.
+	check_turn("Left turn across the crossing", drive(left, -1.0), drive(left, BUS_HALF), node, 0.0)
+	free_all(views)
+	return true
+
+## A side road ending at the middle of a main road: leaving the main road there is no road end, so
+## there is no rounded line and the route turns sharply at the node. The shifted lane must not loop.
+func test_sharp_joins() -> bool:
+	var roads: Array[RoadData] = [
+		road(1, "rural_road", [Vector3.ZERO, Vector3(30, 0, 0), Vector3(60, 0, 0)]),
+		road(2, "rural_road", [Vector3(30, 0, 0), Vector3(30, 0, 30)]),
+	]
+	var views: Array[RoadWay3D] = views_of(roads)
+	var node := Vector3(30, 0, 0)
+	var middle: float = roads[0].curve.get_closest_offset(node)
+	var right: Array[Dictionary] = [
+		{"path": views[0].get_path_3d(), "from": 0.0, "to": middle},
+		{"path": views[1].get_path_3d(), "from": 0.0, "to": roads[1].length()},
+	]
+	check_turn("Sharp right turn", drive(right, -1.0), drive(right, BUS_HALF), node, 0.5)
+	var left: Array[Dictionary] = [
+		{"path": views[1].get_path_3d(), "from": roads[1].length(), "to": 0.0},
+		{"path": views[0].get_path_3d(), "from": middle, "to": 0.0},
+	]
+	check_turn("Sharp left turn", drive(left, -1.0), drive(left, BUS_HALF), node, 0.5)
+	free_all(views)
 	return true

@@ -17,6 +17,10 @@ const MIN_LANE_OFFSET: float = 0.5
 ## Upper bound in metres for any lane offset (a quarter of the widest road type, 5.5 m, rounded up),
 ## for checks that measure from the centre line, like reaching a stop.
 const MAX_LANE_OFFSET: float = 1.5
+## How far in metres a shifted point must get ahead of the last kept one, along the driving direction,
+## to be kept (see keep_right()). Small against SAMPLE_SPACING, so straights and gentle bends keep
+## every point.
+const MIN_FORWARD_STEP: float = 0.05
 
 ## World-space samples consumed by steering; source roads keep their own curves.
 var curve: Curve3D
@@ -121,6 +125,10 @@ func _lane_of(path: Path3D) -> float:
 ## horizontally (heights stay those of the centre line). The direction at a point is the chord
 ## between its neighbours, so rounded corners shift along with the roads: a right turn becomes
 ## tighter, a left turn wider. Returns `centre` itself when nothing is shifted.
+## Where a right turn is tighter than the shift (a crossing's short trims, a short road's capped
+## corner, or a sharp join with no rounding at all) the shifted points would fold back into a small
+## loop the vehicle drives backwards through. Points that don't get ahead of the last kept one in
+## the driving direction are dropped instead, which leaves a slightly sharper but forward-only turn.
 static func keep_right(centre: Curve3D, shifts: PackedFloat32Array) -> Curve3D:
 	var any: bool = false
 	for shift: float in shifts:
@@ -137,9 +145,19 @@ static func keep_right(centre: Curve3D, shifts: PackedFloat32Array) -> Curve3D:
 		if ahead.length_squared() < 0.000001:
 			result.add_point(point)
 			continue
+		var forward: Vector3 = ahead.normalized()
 		# Forward × up points right (Godot: forward -Z, right +X).
-		var right: Vector3 = ahead.normalized().cross(Vector3.UP)
-		result.add_point(point + right * shifts[index])
+		var shifted: Vector3 = point + forward.cross(Vector3.UP) * shifts[index]
+		if result.point_count > 0:
+			var step: Vector3 = shifted - result.get_point_position(result.point_count - 1)
+			step.y = 0.0
+			if step.dot(forward) < MIN_FORWARD_STEP:
+				# Folding back. The end point still counts: it replaces the last kept one, so the path
+				# ends beside where the road segment ends.
+				if index == last and result.point_count > 1:
+					result.set_point_position(result.point_count - 1, shifted)
+				continue
+		result.add_point(shifted)
 	return result
 
 ## The rounded corner between two consecutive segments, cutting both back by its trim; null (and
