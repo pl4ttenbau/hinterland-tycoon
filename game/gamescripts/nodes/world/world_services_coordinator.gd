@@ -9,6 +9,8 @@ var is_initialized: bool = false
 var _registered_services: Dictionary = {}
 ## This session's lines. Not a node like the services above, so not in _registered_services.
 var _lines: LineStore
+## Floating "+DM" texts where money is earned, made in _register_services().
+var _income_popups: IncomePopups
 var _connections: Array[Dictionary] = []
 
 @onready var towns: TownPlacer = $Towns
@@ -88,6 +90,11 @@ func _register_services() -> void:
 	# A fresh store per session, so a new game starts without the last game's lines.
 	self._lines = LineStore.new()
 	Managers.lines = self._lines
+	# Shows the money earned where it is earned (economy plan 3d); one per session.
+	if not is_instance_valid(self._income_popups):
+		self._income_popups = IncomePopups.new()
+		self._income_popups.name = "IncomePopups"
+		self.add_child(self._income_popups)
 	self.town_buildings.has_res_bld_types_loaded = GameTypes.is_initialized
 
 func _start_services() -> void:
