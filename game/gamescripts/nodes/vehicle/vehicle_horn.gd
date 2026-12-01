@@ -5,7 +5,8 @@
 ## stations across the map.
 ##
 ## Which sound plays follows the vehicle type, the same way TrainRollingAudio picks its engine loop:
-## - tram (TramVehicleTypeData): the rattling electric bell of the Tatra trams, synthesized here
+## - tram (TramVehicleTypeData): the bell of a Prague tram, recorded at a crossing (16gpizap, CC BY
+##   4.0); the synthesized Tatra bell below if the recording is missing
 ## - rail, MotorType.STEAM: the whistle of Prussian P 8 38 2267 (Work With Sounds, CC BY 4.0)
 ## - rail, any other motorised type: the Makrofon of a DB class 628 railcar (CC BY-SA 3.0)
 ## - road, motorised: a two-tone electric car horn, synthesized here (no recording needed)
@@ -36,6 +37,8 @@ class HornSound:
 
 const STEAM_WHISTLE_PATH: String = "res://assets/sounds/vehicles/horns/wws_p8_steam_whistle.ogg"
 const MAKROFON_PATH: String = "res://assets/sounds/vehicles/horns/db628_makrofon.ogg"
+## One ring of a Prague tram's bell, cut from a street recording (see its provenance file).
+const TRAM_BELL_PATH: String = "res://assets/sounds/vehicles/horns/prague_tram_bell.wav"
 
 #region Cuts and volumes: measured with tools/audio/audio_levels.gd, still to confirm by ear in game
 ## The P 8 recording (11 s) is 0.4 s of silence, a rising attack up to 1.1 s, the full whistle until
@@ -64,6 +67,12 @@ const CAR_VOLUME_DB: float = -14.0 + HORN_TRIM_DB
 ## The synthesized bell peaks at −2 dBFS and rattles at full level while the hammer beats; a first
 ## guess, to tune by ear like the others.
 const TRAM_BELL_VOLUME_DB: float = -6.0 + HORN_TRIM_DB
+## The recorded bell is the whole 1 s clip (its fades are in the file). Its level was matched to the
+## synthesized bell when it was cut (2026-12-01): the ring (8.40–9.00 s of the source) was raised by
+## 4.9 dB to −13.9 dB RMS, capped by the clip's peak at −1 dBFS, which left it 1.2 dB under the
+## synthesized bell's −12.7 dB RMS while ringing; that remainder is made up here. Tune by ear.
+const RECORDED_BELL_SECONDS: float = 1.0
+const RECORDED_BELL_VOLUME_DB: float = TRAM_BELL_VOLUME_DB + 1.2
 #endregion
 
 ## The car horn: two tones a minor third apart, like the paired low/high diaphragm horns of 1960s–80s
@@ -152,6 +161,10 @@ static func sound_for(definition: VehicleTypeData, on_rail: bool) -> HornSound:
 	if not on_rail:
 		return HornSound.new(car_horn_stream(), 0.0, CAR_HORN_SECONDS, CAR_VOLUME_DB)
 	if definition is TramVehicleTypeData:
+		# The real Prague bell when it is there; the synthesized one rather than silence otherwise.
+		var recorded: AudioStream = _load(TRAM_BELL_PATH)
+		if recorded != null:
+			return HornSound.new(recorded, 0.0, RECORDED_BELL_SECONDS, RECORDED_BELL_VOLUME_DB)
 		return HornSound.new(tram_bell_stream(), 0.0, TRAM_BELL_SECONDS, TRAM_BELL_VOLUME_DB)
 	if definition.motor_type == GameEnums.MotorType.STEAM:
 		return HornSound.new(_load(STEAM_WHISTLE_PATH), STEAM_WHISTLE_START, STEAM_WHISTLE_LENGTH, STEAM_VOLUME_DB)

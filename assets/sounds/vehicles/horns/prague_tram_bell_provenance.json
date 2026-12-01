@@ -1,0 +1,16 @@
+{
+  "file": "prague_tram_bell.wav",
+  "source_url": "https://freesound.org/people/16gpizap/sounds/499441/",
+  "title": "9-1_busy_crosswalk_with_trams.wav",
+  "author": "16gpizap (Freesound)",
+  "pack": "Prague City (Velkomesto klauzury)",
+  "subject": "Busy Prague crosswalk with trams; one ring of a tram bell",
+  "uploaded": "2019-12-20",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": "Tram bell from \"9-1_busy_crosswalk_with_trams\" by 16gpizap, Freesound, CC BY 4.0",
+  "source_format": "WAV, 71.5 s, 48 kHz, 24-bit, stereo",
+  "source_sha256": "c97a8059e114835c0e13a79c4748b741aef5c1bc19608cac194f86f937f4e0e2",
+  "processing": "Excerpt 8.30–9.30 s (chosen by the user: the clearest ring, 8–9 s; the ring starts at 8.40 s). 20 ms fade-in, 150 ms fade-out, +4.9 dB gain (ring 8.40–9.00 s from −18.8 to −13.9 dB RMS, limited by the clip peak at −1 dBFS), converted to 16-bit. Street noise of the recording remains in the clip.",
+  "limitations": "Cut and levelled by the agent from level measurements; tune by ear in game (RECORDED_BELL_VOLUME_DB). Tram type not stated in the source (Prague, so likely Tatra T3)."
+}

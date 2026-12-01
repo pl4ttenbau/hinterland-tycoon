@@ -50,9 +50,10 @@ licence and any processing.
 |---|---|---|---|
 | `assets/sounds/vehicles/horns/wws_p8_steam_whistle.ogg` | [WWS SteamWhistle.ogg](https://commons.wikimedia.org/wiki/File:WWS_SteamWhistle.ogg) — whistle of Prussian P 8 38 2267, Bochum railway museum | Work With Sounds / Konrad Gutkowski, Julian Blaschke | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `assets/sounds/vehicles/horns/db628_makrofon.ogg` | [Makrofon DB Baureihe 628.ogg](https://commons.wikimedia.org/wiki/File:Makrofon_DB_Baureihe_628.ogg) — horn of a DB class 628 railcar | MdE (German Wikipedia) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| `assets/sounds/vehicles/horns/prague_tram_bell.wav` | [9-1_busy_crosswalk_with_trams.wav](https://freesound.org/people/16gpizap/sounds/499441/) (excerpt 8.3–9.3 s, levelled) | 16gpizap | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `assets/sounds/vehicles/rail/brockenbahn_wagon_filtered_loop.wav` | [Brockenbahn.wav](https://freesound.org/people/viertelnachvier/sounds/267219/) (excerpt, filtered) | viertelnachvier | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 
-Both horn files are unchanged copies of the originals; the game plays only part
+The steam whistle and Makrofon files are unchanged copies of the originals (the tram bell is an edited excerpt, see its provenance file); the game plays only part
 of the Makrofon recording (the outside take). Under CC BY-SA 3.0 the Makrofon
 file, and any edited version of it, stays under CC BY-SA 3.0; this does not
 extend to the rest of the game.

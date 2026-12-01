@@ -44,9 +44,9 @@ func _train(definition: VehicleTypeData) -> Train3D:
 	train.get_node("Horn").set_physics_process(false)
 	return train
 
-## The two recordings must be in the project (see LICENSE.md for where they come from).
+## The recordings must be in the project (see LICENSE.md for where they come from).
 func _test_assets() -> bool:
-	for path: String in [VehicleHorn.STEAM_WHISTLE_PATH, VehicleHorn.MAKROFON_PATH]:
+	for path: String in [VehicleHorn.STEAM_WHISTLE_PATH, VehicleHorn.MAKROFON_PATH, VehicleHorn.TRAM_BELL_PATH]:
 		check(ResourceLoader.exists(path) and load(path) is AudioStream, "Horn recording is imported: %s" % path)
 	return true
 
@@ -81,13 +81,15 @@ func _test_car_horn() -> bool:
 	check(absi(data.decode_s16(0)) < 200 and absi(data.decode_s16(data.size() - 2)) < 200, "Car horn starts and ends silent (no clicks)")
 	return true
 
-## Trams ring a synthesized electric bell, Tatra style, instead of the Makrofon.
+## Trams ring the recorded Prague tram bell instead of the Makrofon; the synthesized Tatra bell (checked
+## below) stands in if the recording is missing.
 func _test_tram_bell() -> bool:
 	var tram := TramVehicleTypeData.new()
 	tram.has_motor = true
 	tram.motor_type = GameEnums.MotorType.ELECTRIC
 	var bell: VehicleHorn.HornSound = VehicleHorn.sound_for(tram, true)
-	check(bell != null and bell.stream == VehicleHorn.tram_bell_stream(), "Trams ring the bell")
+	check(bell != null and bell.stream == load(VehicleHorn.TRAM_BELL_PATH) and is_equal_approx(bell.length, VehicleHorn.RECORDED_BELL_SECONDS)
+		and is_equal_approx(bell.volume_db, VehicleHorn.RECORDED_BELL_VOLUME_DB), "Trams ring the recorded bell, the whole clip")
 	var stream: AudioStreamWAV = VehicleHorn.tram_bell_stream()
 	check(stream == VehicleHorn.tram_bell_stream(), "The bell is built once and shared")
 	check(is_equal_approx(stream.get_length(), VehicleHorn.TRAM_BELL_SECONDS), "The bell has its intended length")
