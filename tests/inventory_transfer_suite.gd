@@ -25,6 +25,7 @@ func run(scene_tree: SceneTree) -> int:
 		&"test_passengers",
 		&"test_manual_passenger_arrival",
 		&"test_cargo_income",
+		&"test_passenger_income_signal",
 		&"test_vehicle_dialog",
 	]
 	for test: StringName in test_cases:
@@ -209,10 +210,19 @@ func test_cargo_income() -> bool:
 	check(InventoryTransferService.transfer(truck, stop, stack, 2.5).is_empty(), "The truck unloads a fractional shipment")
 	check(company.cash == CompanyData.STARTING_CASH, "Unloading leaves payment pending")
 	var consumer := IndustryType.new("TEST", "Test power plant", null, 0, ["2xcoal"], [])
-	check(IndustryProduction.run_batch(consumer, inventory) == IndustryProduction.BatchResult.COMPLETED,
+	var plant := Node3D.new()
+	host.add_child(plant)
+	var heard: Array = []
+	var listener := func(amount: float, site: Node3D) -> void: heard.append([amount, site])
+	SignalBus.income_earned.connect(listener)
+	check(IndustryProduction.run_batch(consumer, inventory, [], 1.0, null, plant) == IndustryProduction.BatchResult.COMPLETED,
 		"An industry consumes the first part of the shipment")
+	SignalBus.income_earned.disconnect(listener)
 	check(company.cargo_delivered == 2.0 and company.transport_income == 500.0,
 		"The company is paid for the cargo consumed")
+	check(heard.size() == 1 and is_equal_approx(heard[0][0], 500.0) and heard[0][1] == plant,
+		"The payment is announced at the industry: %s" % [heard])
+	plant.free()
 	check(IndustryProduction.run_batch(consumer, inventory) == IndustryProduction.BatchResult.MISSING_INPUTS,
 		"An incomplete delivery cannot pay out")
 	var final_batch := IndustryType.new("TEST", "Test boiler", null, 0, ["1xcoal"], [])
@@ -220,6 +230,45 @@ func test_cargo_income() -> bool:
 		"Delivered and existing stock can be used together")
 	check(company.cargo_delivered == 2.5 and company.cash == CompanyData.STARTING_CASH + 625.0,
 		"Fractional cargo pays once and pre-existing stock earns nothing")
+	GlobalState.player = previous_player
+	player.free()
+	return true
+
+## A vehicle bringing passengers to their destination pays out at once, announced at the vehicle
+## (SignalBus.income_earned, for the income popups); a delivery worth nothing announces nothing.
+func test_passenger_income_signal() -> bool:
+	var player := PlayerAvatar.new()
+	var previous_player: PlayerAvatar = GlobalState.player
+	GlobalState.player = player
+	var previous_catalog: InterchangesLoader = Managers.interchanges
+	var catalog := InterchangesLoader.new()
+	Managers.interchanges = catalog
+	var destination := InterchangeData.new()
+	destination.num = 8
+	destination.inventory.amount_max = 0
+	catalog.by_num[8] = destination
+	var stop := RoadStationData.new(22)
+	stop.interchange = destination
+	var view: BusStop3D = load("res://scenes/subscenes/infr/station/bus_stop_3d.tscn").instantiate()
+	view.station = stop
+	host.add_child(view)
+	var station_access: InventoryEndpoint = InventoryEndpoint.from_node(view, "Destination")
+	station_access.kind = InventoryEndpoint.Kind.STOP
+	var bus: InventoryEndpoint = endpoint("Bus")
+	bus.kind = InventoryEndpoint.Kind.VEHICLE
+	bus.inventory().change_stack(&"passenger", destination.num, 3)
+	var heard: Array = []
+	var listener := func(amount: float, site: Node3D) -> void: heard.append([amount, site])
+	SignalBus.income_earned.connect(listener)
+	var error: String = InventoryTransferService.transfer(bus, station_access, InventoryStack.new(&"passenger", 3, destination.num), 3)
+	check(player.company.record_delivery(0.0, 0) == 0.0, "A delivery worth nothing pays nothing")
+	SignalBus.income_earned.disconnect(listener)
+	check(error.is_empty(), "The bus delivers its passengers: %s" % error)
+	check(heard.size() == 1 and is_equal_approx(heard[0][0], 3.0 * CompanyData.PASSENGER_REWARD) and heard[0][1] == bus.anchor(),
+		"The fare is announced once, at the bus: %s" % [heard])
+	view.free()
+	Managers.interchanges = previous_catalog
+	catalog.free()
 	GlobalState.player = previous_player
 	player.free()
 	return true

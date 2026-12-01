@@ -45,6 +45,11 @@ func available() -> bool:
 func inventory() -> GoodsInventory:
 	return component().get_inventory() if available() else null
 
+## The node the inventory is reached at (a vehicle body, a stop, an industry), or null when gone.
+func anchor() -> Node3D:
+	var node: Node3D = _anchor.get_ref() as Node3D if _anchor != null else null
+	return node if is_instance_valid(node) else null
+
 func position() -> Vector3:
 	var node: Node3D = _anchor.get_ref() as Node3D if _anchor != null else null
 	return node.global_position if is_instance_valid(node) and node.is_inside_tree() else Vector3.INF

@@ -95,7 +95,7 @@ static func transfer(source: InventoryEndpoint, target: InventoryEndpoint, stack
 		if not from.change_stack(stack.good_key, stack.destination_interchange, -amount, false):
 			return "Passenger stock changed before arrival."
 		if company != null and source.kind == InventoryEndpoint.Kind.VEHICLE:
-			company.record_delivery(0.0, roundi(amount))
+			company.record_delivery(0.0, roundi(amount), source.anchor())
 		from.goods_change.emit()
 		return ""
 	var to: GoodsInventory = target.inventory()

@@ -70,6 +70,11 @@ signal player_exited_road_vehicle()
 ## on (0: own route), for whatever keeps a line's vehicles in step, e.g. spacing them out.
 @warning_ignore("unused_signal")
 signal vehicle_scrapped(vehicle: Node, line_num: int)
+
+## The company earned `amount` DM (CompanyData.record_delivery) at `site`: the vehicle that delivered
+## passengers, or the industry that used delivered cargo; null when unknown. IncomePopups shows it.
+@warning_ignore("unused_signal")
+signal income_earned(amount: float, site: Node3D)
 #endregion
 
 #region Rails
