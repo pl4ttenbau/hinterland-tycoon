@@ -20,6 +20,11 @@ func _init() -> void:
 		entity = GameEntityData.new(EnumEntityType.PLAYER)
 
 
+## The player's bag in inventory lists.
+func inventory_label() -> String:
+	return "Player"
+
+
 func _enter_tree() -> void:
 	GlobalState.player = self
 	GlobalState.active_cam = walking_camera

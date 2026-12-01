@@ -34,6 +34,7 @@ func run(scene_tree: SceneTree) -> int:
 		&"test_inventory_parts",
 		&"test_held_changes",
 		&"test_goods_transaction",
+		&"test_access_group",
 		&"test_vehicle_dialog",
 	]
 	for test: StringName in test_cases:
@@ -500,6 +501,41 @@ func test_goods_transaction() -> bool:
 	check(not marked.transact() and truck.deliveries.delivered_amount(&"coal") == before,
 		"Undoing a removal restores the delivered mark it shrank: %.1f" % truck.deliveries.delivered_amount(&"coal"))
 	return true
+
+
+## Every inventory component is in the INVENTORY_ACCESS group while in the tree; an owner names itself
+## and says where it is reached (inventory signals step 2).
+func test_access_group() -> bool:
+	var bin: InventoryEndpoint = endpoint("Bin")
+	check(bin.component().is_in_group(InventoryContainer.GROUP) and InventoryContainer.GROUP == &"INVENTORY_ACCESS",
+		"A component in the tree is an access point")
+	var owner := DescribedOwner.new()
+	var hatch := Node3D.new()
+	owner.hatch = hatch
+	owner.add_child(hatch)
+	owner.add_child(InventoryContainer.new())
+	host.add_child(owner)
+	var found: InventoryEndpoint = InventoryEndpoint.from_node(owner)
+	check(found.label == "Barge 1" and found.anchor() == hatch, "The owner names itself and says where it is reached")
+	check(InventoryEndpoint.from_node(owner, "Named here").label == "Named here", "A given title wins")
+	var component: InventoryContainer = InventoryContainer.find_on(owner)
+	check(tree.get_nodes_in_group(InventoryContainer.GROUP).has(component), "In the tree, it is listed")
+	owner.remove_child(component)
+	# Godot keeps the membership on the node; the tree just doesn't list it any more.
+	check(not tree.get_nodes_in_group(InventoryContainer.GROUP).has(component), "Out of the tree, no longer listed")
+	component.free()
+	owner.free()
+	return true
+
+## An owner that names itself and is reached at a hatch, like a future barge.
+class DescribedOwner extends Node3D:
+	var hatch: Node3D
+
+	func inventory_label() -> String:
+		return "Barge 1"
+
+	func inventory_access_point() -> Node3D:
+		return hatch
 
 
 ## An entity that shares another stock when told to, like a stop of an interchange.

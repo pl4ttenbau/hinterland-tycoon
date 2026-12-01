@@ -60,6 +60,17 @@ func set_player_driving(enabled: bool) -> void:
 func _physics_process(_delta: float) -> void:
 	self.plan_execution.tick(self)
 
+#region Inventory access
+## Where the train's inventory is reached (InventoryEndpoint.access_point_of()): its leading vehicle.
+## The Train3D root stays at the world origin while the vehicles move.
+func inventory_access_point() -> Node3D:
+	return locomotive if is_instance_valid(locomotive) else self
+
+## The train's name in inventory lists.
+func inventory_label() -> String:
+	return "Train %d" % num
+#endregion
+
 #region Vehicle Spawning
 func spawn_locomotive(veh_data: VehicleData, start_pos: VehicleStartPos):
 	self.train_obj = TrainData.of(veh_data)

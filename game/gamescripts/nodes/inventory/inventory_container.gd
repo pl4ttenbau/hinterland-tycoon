@@ -9,6 +9,12 @@
 @icon("res://assets/icons/inventory/inventory_container.svg")
 class_name InventoryContainer extends Node
 
+## Godot group every inventory component is in while in the tree: the inventory access points of the
+## world. InventorySelectionService finds what is near the player through it, without knowing which
+## kinds of entities have goods. An owner can describe itself for that with inventory_label() and
+## inventory_access_point() (see InventoryEndpoint.from_node()).
+const GROUP := &"INVENTORY_ACCESS"
+
 ## The component's own stock; made on first use when a scene doesn't give one.
 @export var inventory: GoodsInventory:
 	set(value):
@@ -25,6 +31,9 @@ class_name InventoryContainer extends Node
 @export var display_name: String = ""
 
 func _enter_tree() -> void:
+	# The node stays in the group after leaving the tree, but SceneTree.get_nodes_in_group() only
+	# lists nodes in the tree, so discovery sees inventories that are in the world, nothing else.
+	add_to_group(GROUP)
 	own_inventory()
 
 ## The stock this component gives access to: what its owner says (InventoryEntity3D.get_inventory(),
