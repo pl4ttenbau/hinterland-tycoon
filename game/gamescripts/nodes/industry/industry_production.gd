@@ -64,7 +64,7 @@ static func run_batch(recipe: IndustryType, inventory: GoodsInventory,
 			return BatchResult.MISSING_INPUTS
 
 	var change_in_used_space: float = _total_amount(outputs) - _total_amount(inputs)
-	var final_used_space: float = inventory.storage.current_storage + change_in_used_space
+	var final_used_space: float = inventory.amount_used + change_in_used_space
 	if not is_finite(final_used_space) or not is_finite(inventory.amount_max):
 		return BatchResult.INVALID_RECIPE
 	# Previously overfilled inventories can still run batches that drain stock.

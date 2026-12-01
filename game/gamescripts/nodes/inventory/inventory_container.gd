@@ -23,7 +23,6 @@ func get_inventory() -> GoodsInventory:
 		inventory.amount_max = BaseGoodsStorage.DEFAULT_MAX_STORAGE
 	if capacity_override >= 0:
 		inventory.amount_max = capacity_override
-	inventory.storage.max_storage = inventory.amount_max
 	return inventory
 
 func accepts(key: StringName) -> bool:
@@ -32,7 +31,7 @@ func accepts(key: StringName) -> bool:
 
 func free_capacity() -> float:
 	var data: GoodsInventory = get_inventory()
-	return maxf(0, data.amount_max - data.storage.current_storage)
+	return maxf(0, data.amount_max - data.amount_used)
 
 ## Discover only a direct component, avoiding accidental access to a child vehicle's stock.
 static func find_on(_owner: Node) -> InventoryContainer:

@@ -27,6 +27,7 @@ func run(scene_tree: SceneTree) -> int:
 		&"test_cargo_income",
 		&"test_passenger_income_signal",
 		&"test_putting_back_is_no_delivery",
+		&"test_capacity_in_one_place",
 		&"test_vehicle_dialog",
 	]
 	for test: StringName in test_cases:
@@ -324,6 +325,18 @@ func test_putting_back_is_no_delivery() -> bool:
 	player.free()
 	return true
 
+## Capacity is GoodsInventory.amount_max alone; what is used is read from the storage, never kept
+## twice (inventory cleanup step 2). Until 2026-12-01 two copies were kept in step by hand.
+func test_capacity_in_one_place() -> bool:
+	var bin: InventoryEndpoint = endpoint("Coal bin", 12)
+	var inventory: GoodsInventory = bin.inventory()
+	check(inventory.amount_max == 12.0 and inventory.storage.get("max_storage") == null, "The capacity lives on the inventory only")
+	inventory.add(&"coal", 4)
+	check(inventory.amount_used == 4.0 and inventory.amount_used == inventory.storage.current_storage, "What is used is read from the storage")
+	check(is_equal_approx(bin.component().free_capacity(), 8.0), "Free capacity follows: %.1f" % bin.component().free_capacity())
+	inventory.remove(&"coal", 1)
+	check(inventory.amount_used == 3.0, "and changes with the stock, without a refresh")
+	return true
 
 # Exercise the actual GAZ picker, both transfer buttons, filters, tabs and modal cleanup.
 func test_vehicle_dialog() -> bool:

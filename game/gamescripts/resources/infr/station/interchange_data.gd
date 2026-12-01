@@ -32,7 +32,6 @@ func _init() -> void:
 	super(EnumEntityType.INTERCHANGE)
 	inventory = GoodsInventory.new()
 	inventory.amount_max = DEFAULT_INVENTORY_CAPACITY
-	inventory.storage.max_storage = DEFAULT_INVENTORY_CAPACITY
 
 static func is_valid_num(value: Variant) -> bool:
 	return (typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT) \

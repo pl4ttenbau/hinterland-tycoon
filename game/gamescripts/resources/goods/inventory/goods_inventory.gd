@@ -5,8 +5,13 @@ signal goods_change()
 
 @export var storage: BaseGoodsStorage
 
-@export var amount_used: float
+## How much the inventory holds at most, in units; the one capacity value (scenes author it). Until
+## 2026-12-01 BaseGoodsStorage.max_storage kept a copy that nothing read.
 @export var amount_max: float
+## How much it holds now: read straight from the storage, never stored twice (until 2026-12-01 a copy
+## refreshed on every change).
+var amount_used: float:
+	get: return storage.current_storage if storage != null else 0.0
 ## Legacy serialized stop IDs, converted once the map stop registry is ready.
 @export var passenger_destinations: Dictionary = {}
 ## Passenger good -> destination interchange ID -> amount.
@@ -22,10 +27,6 @@ func _init() -> void:
 	# create BaseStorage child if not already done
 	if !self.storage:
 		self.storage = BaseGoodsStorage.new()
-		if self.amount_max && self.amount_max > 0:
-			self.storage.max_storage = amount_max
-	# connect to change signal
-	self.goods_change.connect(Callable(self, "_on_goods_changed"))
 
 #region Add Or Remove
 ## Add `amount` of `key` as stock without a destination (cargo, or passengers not yet bound for
@@ -156,10 +157,3 @@ func _upgrade_passenger_destinations() -> void:
 		passenger_interchange_destinations[key] = groups
 	passenger_destinations = {}
 
-#region Callbacks
-func _on_goods_changed():
-	if !self.storage:
-		Loggie.error("BaseResourceStorage not added as a child!")
-		return
-	self.amount_used = self.storage.current_storage
-#endregion
