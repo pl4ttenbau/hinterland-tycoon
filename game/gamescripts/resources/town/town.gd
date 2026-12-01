@@ -23,6 +23,10 @@ signal buildings_changed()
 
 @export var autogenerate_houses: bool = false
 @export_storage var totalPops: int
+## Population by class, as the residences count it ([peasants, bourgeois]); set when the map gives
+## a town's pops (TownData.of()), else 0. totalPops is their sum.
+@export_storage var peasant_pops: int = 0
+@export_storage var bourgeois_pops: int = 0
 @export_storage var res_bld_containers: Array[Residence3D] = []
 
 @export_storage var stations: Array[AbstractStation] = []
@@ -54,8 +58,9 @@ static func of(_name: String, _pos2: Vector2, pops = null, _minor: bool = false,
 	instance.is_minor = _minor
 	instance.autogenerate_houses = _autogenerate_houses
 	if pops && typeof(pops) == TYPE_ARRAY && pops.size() == 2:
-		instance.peasantPops = pops.get(0)
-		instance.bourgiePops = pops.get(1)
+		instance.peasant_pops = int(pops[0])
+		instance.bourgeois_pops = int(pops[1])
+		instance.totalPops = instance.peasant_pops + instance.bourgeois_pops
 	return instance
 	
 static func with_num(_town_num: int) -> TownData:

@@ -16,6 +16,7 @@ func run() -> int:
 		test_invalid_output,
 		test_tagged_passengers,
 		test_milk,
+		test_town_pops,
 	]
 	for test: Callable in cases:
 		check(test.call() == true, "%s completed" % test.get_method())
@@ -145,4 +146,14 @@ func test_milk() -> bool:
 	var recipe := IndustryType.new("TEST", "Test dairy", null, 0, [], ["1.5xmilk"])
 	check(IndustryProduction.run_batch(recipe, inventory) == Result.COMPLETED, "Liquid recipes support fractional quantities")
 	check(inventory.get_amount("milk") == 1.5, "The batch preserves the fractional output")
+	return true
+
+
+## A town's pops from the map ([peasants, bourgeois]) are stored by class and summed; without them all
+## stay 0. Until 2026-12-01 TownData.of() set two fields the class never declared.
+func test_town_pops() -> bool:
+	var town: TownData = TownData.of("Pops town", Vector2.ZERO, [12, 3])
+	check(town.peasant_pops == 12 and town.bourgeois_pops == 3 and town.totalPops == 15, "Pops are stored by class and summed")
+	var empty: TownData = TownData.of("No pops", Vector2.ZERO)
+	check(empty.peasant_pops == 0 and empty.bourgeois_pops == 0 and empty.totalPops == 0, "Without pops everything is 0")
 	return true
