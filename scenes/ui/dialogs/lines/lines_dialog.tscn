@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://debfh21jesa8u" path="res://scenes/ui/dialogs/default_dialog.tscn" id="1_frame"]
 [ext_resource type="Script" path="res://game/gamescripts/ui/dialogs/lines/lines_dialog.gd" id="2_script"]
 [ext_resource type="PackedScene" path="res://scenes/ui/dialogs/lines/line_list.tscn" id="3_list"]
+[ext_resource type="PackedScene" path="res://scenes/ui/dialogs/lines/vehicle_list.tscn" id="4_vehicles"]
 
 [node name="LinesDialog" instance=ExtResource("1_frame")]
 script = ExtResource("2_script")
@@ -10,7 +11,7 @@ dialog_key = "LinesDialog"
 title_text = "Lines"
 
 [node name="Panel" parent="." index="0"]
-custom_minimum_size = Vector2(640, 400)
+custom_minimum_size = Vector2(820, 620)
 
 [node name="Headline" parent="Panel/Padding/Layout" index="0"]
 text = "Lines"
@@ -19,6 +20,39 @@ text = "Lines"
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
+
+[node name="VehiclesHeader" type="Label" parent="Panel/Padding/Layout/Content" index="1"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+text = "Vehicles"
+
+[node name="LineVehicles" parent="Panel/Padding/Layout/Content" index="2" instance=ExtResource("4_vehicles")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+empty_text = "No vehicles on this line yet. Press \"Add vehicle…\"."
+table_height = 160.0
+
+[node name="VehicleButtons" type="HBoxContainer" parent="Panel/Padding/Layout/Content" index="3"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="AddVehicle" type="Button" parent="Panel/Padding/Layout/Content/VehicleButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ManagementButton"
+disabled = true
+tooltip_text = "Put another vehicle on the selected line."
+text = "Add vehicle…"
+
+[node name="TakeOff" type="Button" parent="Panel/Padding/Layout/Content/VehicleButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ManagementButton"
+disabled = true
+tooltip_text = "Take the selected vehicle off the line. It keeps driving the route on its own."
+text = "Take off line"
 
 [node name="NewLine" type="Button" parent="Panel/Padding/Layout/Buttons" index="0"]
 unique_name_in_owner = true

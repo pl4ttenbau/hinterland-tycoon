@@ -18,4 +18,4 @@ visible = false
 layout_mode = 2
 theme_type_variation = &"MutedLabel"
 autowrap_mode = 3
-text = "No lines yet. Open a vehicle's route dialog and press \"New line from route\" to make one."
+text = "No lines yet. Press \"New line…\" to make one."

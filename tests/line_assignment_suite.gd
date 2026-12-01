@@ -27,7 +27,7 @@ func run(scene_tree: SceneTree) -> int:
 	var old_vehicles: VehiclePlacer = Managers.vehicles
 	var old_lines: LineStore = Managers.lines
 	await _setup()
-	for test: StringName in [&"test_assign", &"test_refused", &"test_release", &"test_remove_line", &"test_freed_vehicle", &"test_route_dialog", &"test_lines_dialog", &"test_vehicles_dialog", &"test_scrap", &"test_scrap_confirmation", &"test_scrap_from_list", &"test_line_actions", &"test_line_route_update", &"test_line_route_dialog", &"test_new_line"]:
+	for test: StringName in [&"test_assign", &"test_refused", &"test_release", &"test_remove_line", &"test_freed_vehicle", &"test_route_dialog", &"test_lines_dialog", &"test_vehicles_dialog", &"test_scrap", &"test_scrap_confirmation", &"test_scrap_from_list", &"test_line_actions", &"test_line_route_update", &"test_line_route_dialog", &"test_new_line", &"test_line_vehicles"]:
 		if await call(test) != true:
 			check(false, "%s aborted" % test)
 	manager.free()
@@ -505,4 +505,60 @@ func test_new_line() -> bool:
 	(duplicate.get_node("%LineName") as LineEdit).text = "  "
 	check(duplicate.submit() == "" and duplicate.created.display_name() == "Line 2", "Left empty, the line goes by its number")
 	viewport.free()
+	return true
+
+
+## The vehicles panel in the Lines dialog: the selected line's vehicles, "Add vehicle…" with its
+## picker (vehicles of the kind not on the line), and "Take off line".
+func test_line_vehicles() -> bool:
+	lines = LineStore.new()
+	Managers.lines = lines
+	var ring: TransitLine = _road_line("Ring")
+	var harbour: TransitLine = _road_line("Harbour")
+	var empty: TransitLine = lines.create(EnumInfrDomain.ROAD, null, "Empty")
+	var on_ring: RoadVehicle3D = _car()
+	var own: RoadVehicle3D = _car()
+	var on_harbour: RoadVehicle3D = _car()
+	LineAssignment.assign(on_ring, ring)
+	LineAssignment.assign(on_harbour, harbour)
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(1280, 800)
+	tree.root.add_child(viewport)
+	var dialog := LinesDialog.create()
+	viewport.add_child(dialog)
+	var panel: VehicleList = dialog.get_node("%LineVehicles")
+	var add: Button = dialog.get_node("%AddVehicle")
+	var take_off: Button = dialog.get_node("%TakeOff")
+	var rows := func() -> int: return (panel.get_node("%VehiclesTable") as Tree).get_root().get_child_count()
+	check(add.disabled and take_off.disabled and rows.call() == 0, "Without a selected line the panel is empty")
+	(dialog.get_node("%LineList") as LineList).select_line(ring)
+	check(not add.disabled and take_off.disabled, "A selected line can get vehicles; none is selected to take off")
+	check((dialog.get_node("%VehiclesHeader") as Label).text == "Vehicles on Ring" and rows.call() == 1, "The panel lists Ring's car")
+
+	var candidates: Array[Node] = VehiclePickerDialog.candidates(ring)
+	check(candidates.has(own) and candidates.has(on_harbour) and not candidates.has(on_ring), "The picker offers the other road vehicles")
+	var picker: VehiclePickerDialog = dialog._on_add_vehicle_pressed()
+	var picker_list: VehicleList = picker.get_node("%PickerList")
+	check((picker.get_node("%OkButton") as Button).disabled, "Nothing picked, nothing to put on the line")
+	picker_list.select_vehicle(own)
+	check(not (picker.get_node("%OkButton") as Button).disabled, "A picked vehicle can go on the line")
+	picker.confirm()
+	await tree.process_frame
+	check(own.line_num == ring.num and own.plan_execution.running, "Put on line: the car runs on Ring")
+	check(rows.call() == 2, "The panel lists both cars")
+
+	var refused := VehiclePickerDialog.create(empty)
+	viewport.add_child(refused)
+	(refused.get_node("%PickerList") as VehicleList).select_vehicle(on_harbour)
+	check(refused.submit() != "" and on_harbour.line_num == harbour.num, "A line without a route takes nobody; the car stays where it was")
+	refused.free()
+
+	panel.select_vehicle(on_ring)
+	check(not take_off.disabled, "A listed car can be taken off")
+	take_off.pressed.emit()
+	check(on_ring.line_num == 0 and on_ring.plan_execution.running, "Taken off, the car keeps driving on its own")
+	check(rows.call() == 1 and take_off.disabled, "It leaves the panel")
+	viewport.free()
+	for car: RoadVehicle3D in [on_ring, own, on_harbour]:
+		car.free()
 	return true

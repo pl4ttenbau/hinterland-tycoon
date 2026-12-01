@@ -8,6 +8,9 @@
 ## - "Edit route…" opens the route dialog on the line (RouteDialog.for_line()); saving there hands
 ##   the new route to the line's vehicles (LineRouteUpdate).
 ## - "Rename…" asks for a new name in a TextInputDialog; LineStore.rename() checks it.
+## - Its vehicles are listed below (a VehicleList on LineAssignment.vehicles_of()), with their status.
+##   "Add vehicle…" picks another one to put on the line (VehiclePickerDialog); "Take off line" takes
+##   the selected one off (LineAssignment.release()): it keeps driving the route as its own.
 ## - "Remove line" removes it with a confirming second press, like "Scrap vehicle" in the vehicle
 ##   list. LineAssignment.remove_line() releases its vehicles first: they keep driving the line's
 ##   route as their own, so nothing stops.
@@ -25,6 +28,10 @@ var _confirming_num: int = 0
 @onready var _edit_route: Button = %EditRoute
 @onready var _rename: Button = %RenameLine
 @onready var _remove: Button = %RemoveLine
+@onready var _vehicles_header: Label = %VehiclesHeader
+@onready var _vehicles: VehicleList = %LineVehicles
+@onready var _add_vehicle: Button = %AddVehicle
+@onready var _take_off: Button = %TakeOff
 
 
 static func create() -> LinesDialog:
@@ -38,6 +45,10 @@ func _ready() -> void:
 	_edit_route.pressed.connect(_on_edit_route_pressed)
 	_rename.pressed.connect(_on_rename_pressed)
 	_remove.pressed.connect(_on_remove_pressed)
+	_vehicles.source = _line_vehicles
+	_vehicles.vehicle_selected.connect(_on_vehicle_selected)
+	_add_vehicle.pressed.connect(_on_add_vehicle_pressed)
+	_take_off.pressed.connect(_on_take_off_pressed)
 	_on_line_selected(null)
 	%CancelButton.grab_focus()
 
@@ -49,7 +60,49 @@ func _on_line_selected(line: TransitLine) -> void:
 	_edit_route.disabled = line == null
 	_rename.disabled = line == null
 	_remove.disabled = line == null
+	_add_vehicle.disabled = line == null
+	_vehicles_header.text = "Vehicles on %s" % line.display_name() if line != null else "Vehicles"
+	_vehicles.refresh()
+	_on_vehicle_selected(_vehicles.selected_vehicle())
 	clear_status()
+
+
+#region Vehicles of the line
+## The selected line's vehicles, for the panel; none without a selection.
+func _line_vehicles() -> Array[Node]:
+	return LineAssignment.vehicles_of(_list.selected_line())
+
+
+func _on_vehicle_selected(vehicle: Node) -> void:
+	_take_off.disabled = vehicle == null
+
+
+## Pick a vehicle to put on the selected line, on top.
+func _on_add_vehicle_pressed() -> VehiclePickerDialog:
+	var line: TransitLine = _list.selected_line()
+	if line == null:
+		return null
+	var dialog := VehiclePickerDialog.create(line, _on_vehicle_assigned)
+	get_tree().root.add_child(dialog)
+	return dialog
+
+
+func _on_vehicle_assigned(vehicle: Node) -> void:
+	_vehicles.refresh()
+	_list.refresh()
+	show_status("%s now runs on %s." % [StopEraser.vehicle_name(vehicle), _list.selected_line().display_name()])
+
+
+## Take the selected vehicle off the line; it carries on with the route as its own.
+func _on_take_off_pressed() -> void:
+	var vehicle: Node = _vehicles.selected_vehicle()
+	if vehicle == null:
+		return
+	LineAssignment.release(vehicle)
+	_vehicles.refresh()
+	_list.refresh()
+	show_status("%s left the line and keeps driving the route on its own." % StopEraser.vehicle_name(vehicle))
+#endregion
 
 
 ## Ask for the new line's name and kind on top.
@@ -65,7 +118,7 @@ func _on_new_line_pressed() -> NewLineDialog:
 func _on_line_created(line: TransitLine) -> void:
 	_list.select_line(line)
 	_open_route(line)
-	show_status("Made %s. Add its stops, then put vehicles on it from their route dialog." % line.display_name())
+	show_status("Made %s. Add its stops, then its vehicles with \"Add vehicle…\"." % line.display_name())
 
 
 ## Edit the selected line's route in the route dialog, on top.

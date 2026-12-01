@@ -16,8 +16,13 @@ enum Column { NAME, KIND, LINE, STATUS }
 const TITLES: Array[String] = ["Vehicle", "Kind", "Line", "Status"]
 const REFRESH_SECONDS: float = 1.0
 
-## The vehicles this table shows; by default every route vehicle. Tests pass their own.
+## The vehicles this table shows; by default every route vehicle. The Lines dialog passes a line's
+## vehicles, the vehicle picker the ones that may join a line; tests pass their own.
 var source: Callable = LineAssignment.route_vehicles
+## What the table says when it has no rows.
+@export var empty_text: String = "No vehicles yet. Buy one at a depot."
+## Least height of the table in pixels: tall on its own, shorter as a panel under the line list.
+@export var table_height: float = 300.0
 ## Instance id of the selected vehicle (0: none). Rows are rebuilt every second, so the selection is
 ## remembered by vehicle, not by row.
 var _selected_id: int = 0
@@ -40,6 +45,8 @@ func _ready() -> void:
 		_table.set_column_expand(column, column == Column.STATUS)
 		_table.set_column_custom_minimum_width(column, 220 if column == Column.STATUS else 120)
 	_table.item_selected.connect(_on_item_selected)
+	_table.custom_minimum_size.y = table_height
+	_empty.text = empty_text
 	var timer := Timer.new()
 	timer.wait_time = REFRESH_SECONDS
 	timer.autostart = true
