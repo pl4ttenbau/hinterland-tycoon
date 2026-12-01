@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://debfh21jesa8u" path="res://scenes/ui/dialogs/default_dialog.tscn" id="1_frame"]
+[ext_resource type="Script" path="res://game/gamescripts/ui/dialogs/lines/new_line_dialog.gd" id="2_script"]
+
+[node name="NewLineDialog" instance=ExtResource("1_frame")]
+script = ExtResource("2_script")
+dialog_key = "NewLineDialog"
+title_text = "New line"
+
+[node name="Panel" parent="." index="0"]
+custom_minimum_size = Vector2(420, 0)
+
+[node name="Headline" parent="Panel/Padding/Layout" index="0"]
+text = "New line"
+
+[node name="Fields" type="GridContainer" parent="Panel/Padding/Layout/Content" index="0"]
+layout_mode = 2
+columns = 2
+
+[node name="NameLabel" type="Label" parent="Panel/Padding/Layout/Content/Fields"]
+layout_mode = 2
+text = "Name"
+
+[node name="LineName" type="LineEdit" parent="Panel/Padding/Layout/Content/Fields"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Line number if left empty"
+
+[node name="KindLabel" type="Label" parent="Panel/Padding/Layout/Content/Fields"]
+layout_mode = 2
+text = "Vehicles"
+
+[node name="LineKind" type="OptionButton" parent="Panel/Padding/Layout/Content/Fields"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Which vehicles may run on the line."
+
+[node name="OkButton" parent="Panel/Padding/Layout/Buttons" index="0"]
+visible = true
+size_flags_horizontal = 3
+theme_type_variation = &"PrimaryButton"
+text = "Create"
+
+[node name="CancelButton" parent="Panel/Padding/Layout/Buttons" index="1"]
+size_flags_horizontal = 3
+text = "Cancel"

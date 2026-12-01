@@ -27,7 +27,7 @@ func run(scene_tree: SceneTree) -> int:
 	var old_vehicles: VehiclePlacer = Managers.vehicles
 	var old_lines: LineStore = Managers.lines
 	await _setup()
-	for test: StringName in [&"test_assign", &"test_refused", &"test_release", &"test_remove_line", &"test_freed_vehicle", &"test_route_dialog", &"test_lines_dialog", &"test_vehicles_dialog", &"test_scrap", &"test_scrap_confirmation", &"test_scrap_from_list", &"test_line_actions", &"test_line_route_update", &"test_line_route_dialog"]:
+	for test: StringName in [&"test_assign", &"test_refused", &"test_release", &"test_remove_line", &"test_freed_vehicle", &"test_route_dialog", &"test_lines_dialog", &"test_vehicles_dialog", &"test_scrap", &"test_scrap_confirmation", &"test_scrap_from_list", &"test_line_actions", &"test_line_route_update", &"test_line_route_dialog", &"test_new_line"]:
 		if await call(test) != true:
 			check(false, "%s aborted" % test)
 	manager.free()
@@ -156,8 +156,10 @@ func test_freed_vehicle() -> bool:
 	check(LineAssignment.vehicles_of(line).is_empty(), "A freed car is no longer listed")
 	return true
 
-## The route dialog's "Runs on": make a line from the own route, start on it, reopen, go back.
+## The route dialog's "Runs on": pick a line, start on it, reopen, go back to the own route.
 func test_route_dialog() -> bool:
+	lines = LineStore.new()
+	Managers.lines = lines
 	var car: RoadVehicle3D = _car()
 	car.route_plan.points.assign([_node_point(1), _node_point(2), _node_point(3)])
 	var viewport := SubViewport.new()
@@ -166,13 +168,19 @@ func test_route_dialog() -> bool:
 	var dialog := RouteDialog.create(car)
 	viewport.add_child(dialog)
 	var picker: OptionButton = dialog.get_node("%Line")
-	var editor: RoutePointsEditor = dialog.get_node("%Route points")
 	check((dialog.get_node("%LineRow") as Control).visible and picker.get_item_text(0) == "Own route", "A car is offered 'Own route'")
-	var before: int = lines.size()
-	(dialog.get_node("%NewLine") as Button).pressed.emit()
-	check(lines.size() == before + 1 and dialog.picked_line() != null, "New line from route makes a line and picks it")
-	var line: TransitLine = dialog.picked_line()
-	check(line.plan.points.size() == 3 and line.mode == EnumInfrDomain.ROAD, "The line takes the route and the car's kind")
+	check(picker.disabled and picker.tooltip_text.contains("Lines dialog"), "Without lines the picker says where to make one")
+	check(dialog.get_node_or_null("%NewLine") == null, "'New line from route' is gone; lines are made in the Lines dialog")
+	dialog.free()
+	var line: TransitLine = _road_line("Ring")
+	dialog = RouteDialog.create(car)
+	viewport.add_child(dialog)
+	picker = dialog.get_node("%Line")
+	var editor: RoutePointsEditor = dialog.get_node("%Route points")
+	check(not picker.disabled and picker.get_item_text(1) == "Ring", "A road line is offered")
+	picker.select(1)
+	picker.item_selected.emit(1)
+	check(dialog.picked_line() == line, "Picking it picks the line")
 	check(editor.is_read_only() and (dialog.get_node("%RepeatRoute") as CheckBox).disabled, "A picked line's route is shown read-only")
 	(dialog.get_node("%StartButton") as Button).pressed.emit()
 	await tree.process_frame
@@ -455,4 +463,46 @@ func test_line_route_dialog() -> bool:
 	check(is_instance_valid(lines_dialog), "The Lines dialog stays open")
 	viewport.free()
 	car.free()
+	return true
+
+
+## "New line…" in the Lines dialog: name and kind, the line is made and selected, and its route opens.
+func test_new_line() -> bool:
+	lines = LineStore.new()
+	Managers.lines = lines
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(1280, 720)
+	tree.root.add_child(viewport)
+	var lines_dialog := LinesDialog.create()
+	viewport.add_child(lines_dialog)
+	check(not (lines_dialog.get_node("%NewLine") as Button).disabled, "A new line can be made at any time")
+	var asking: NewLineDialog = lines_dialog._on_new_line_pressed()
+	check(asking != null and asking.picked_kind() == EnumInfrDomain.ROAD, "It asks, buses and trucks first")
+	if asking == null:
+		viewport.free()
+		return true
+	(asking.get_node("%LineName") as LineEdit).text = "Harbour"
+	asking.select_kind(EnumInfrDomain.TRAM)
+	asking.confirm()
+	await tree.process_frame
+	var made: TransitLine = asking.created if is_instance_valid(asking) else lines.get_all().back()
+	check(lines.size() == 1 and made != null and made.line_name == "Harbour" and made.mode == EnumInfrDomain.TRAM,
+		"Create makes the tram line Harbour")
+	check(made != null and made.plan.points.is_empty(), "It starts without stops")
+	check((lines_dialog.get_node("%LineList") as LineList).selected_line() == made, "The new line is selected")
+	var route: RouteDialog = null
+	for child: Node in tree.root.get_children():
+		if child is RouteDialog:
+			route = child
+	check(route != null and route.line == made, "Its route dialog opens straight away")
+	if route != null:
+		route.free()
+
+	var duplicate: NewLineDialog = NewLineDialog.create(lines)
+	viewport.add_child(duplicate)
+	(duplicate.get_node("%LineName") as LineEdit).text = "harbour"
+	check(duplicate.submit() != "" and lines.size() == 1, "A name another line has is refused")
+	(duplicate.get_node("%LineName") as LineEdit).text = "  "
+	check(duplicate.submit() == "" and duplicate.created.display_name() == "Line 2", "Left empty, the line goes by its number")
+	viewport.free()
 	return true

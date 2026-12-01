@@ -18,9 +18,9 @@
 ## "Runs on" at the top picks between the vehicle's own route and the transit lines of its kind
 ## (lines plan step 3b). With a line picked, the list shows the line's route read-only, and Save and
 ## Start both put the vehicle on the line (LineAssignment.assign(), which starts it). Picking "Own
-## route" again and saving takes a vehicle off its line. "New line from route" turns the own-route
-## draft into a new line; a stopgap until the Line Manager (step 5), and own routes are to go away
-## once lines cover everything.
+## route" again and saving takes a vehicle off its line. Lines are made in the Lines dialog ("New
+## line…"); until 2026-12-01 "New line from route" made one here. Own routes are to go away once
+## lines cover everything.
 ##
 ## Opened with for_line() instead, it edits a line's route (Line Manager step 1, from the Lines
 ## dialog): no vehicle, no "Runs on" and no Start. Save hands the route to LineRouteUpdate, which
@@ -106,7 +106,6 @@ func _connect_signals() -> void:
 	%StartButton.pressed.connect(_start)
 	%RepeatRoute.toggled.connect(_on_repeat_route_toggled)
 	%Line.item_selected.connect(_on_line_selected)
-	%NewLine.pressed.connect(_new_line)
 
 
 ## Editing a line's route: the same points editor on a draft of the line's plan, without the
@@ -139,7 +138,7 @@ func _ready_for_line() -> void:
 #region Lines
 ## Offer "Own route" and the lines this vehicle fits. The row is hidden for vehicles that can't run
 ## on lines and in a session without a line store; the picker is disabled while there is no line of
-## the vehicle's kind yet, leaving "New line from route".
+## the vehicle's kind yet, with a hint where lines are made.
 func _fill_lines() -> void:
 	var picker: OptionButton = %Line
 	picker.clear()
@@ -154,6 +153,8 @@ func _fill_lines() -> void:
 		picker.add_item(line.display_name())
 		_line_nums.append(line.num)
 	picker.disabled = _line_nums.size() == 1
+	picker.tooltip_text = "No lines for this vehicle yet: make one in the Lines dialog (L)." if picker.disabled \
+		else "Its own route, or a line it shares with other vehicles."
 	picker.select(0)
 
 
@@ -180,24 +181,10 @@ func _on_line_selected(_index: int) -> void:
 	_points_editor.show_plan(plan)
 	%RepeatRoute.set_pressed_no_signal(plan.repeat_route)
 	%RepeatRoute.disabled = line != null
-	%NewLine.disabled = line != null
 	if line != null:
 		show_status("Runs on %s, which sets the route. Save or Start puts the vehicle on the line and starts it." % line.display_name())
 	else:
 		clear_status()
-
-
-## Make a line from the own-route draft (checked like a Save) and pick it, so Start puts the vehicle
-## on it.
-func _new_line() -> void:
-	var error: String = vehicle.plan_execution.validate(vehicle, _own_plan)
-	if not error.is_empty():
-		show_status(error, StatusTone.ERROR)
-		return
-	var line: TransitLine = Managers.lines.create(LineAssignment.mode_of(vehicle), _own_plan.duplicate(true))
-	_fill_lines()
-	_pick_line(line.num)
-	show_status("Made %s from this route. Start puts the vehicle on it." % line.display_name())
 
 
 ## Save or Start with a line picked: put the vehicle on it, which also starts it.

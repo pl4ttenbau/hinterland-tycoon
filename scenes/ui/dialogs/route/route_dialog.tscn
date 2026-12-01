@@ -31,13 +31,6 @@ layout_mode = 2
 size_flags_horizontal = 3
 tooltip_text = "Its own route, or a line it shares with other vehicles."
 
-[node name="NewLine" type="Button" parent="Panel/Padding/Layout/Content/LineRow"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"ManagementButton"
-tooltip_text = "Make a line from this route, so other vehicles can run on it too."
-text = "New line from route"
-
 [node name="Route points" parent="Panel/Padding/Layout/Content" index="1" instance=ExtResource("2")]
 unique_name_in_owner = true
 layout_mode = 2
