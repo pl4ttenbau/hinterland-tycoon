@@ -87,6 +87,11 @@ var _path_entry_progress: float = 0.0
 static func of(type_key: String) -> RoadVehicle3D:
 	return RoadVehicleFactory.create(type_key)
 
+## The vehicle's game entity (type VEHICLE), like GameEntity3D.get_entity_data(): a VehicleBody3D
+## can't extend GameEntity3D, so it answers the same method.
+func get_entity_data() -> GameEntityData:
+	return vehicle_obj
+
 func get_inventory() -> GoodsInventory:
 	return inventory_component.get_inventory() if is_instance_valid(inventory_component) else null
 #endregion

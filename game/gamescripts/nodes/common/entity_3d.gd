@@ -10,6 +10,13 @@ func _init() -> void:
 		child_order_changed.connect(update_configuration_warnings)
 
 
+## The game entity this node shows. Views that can't extend GameEntity3D (RoadVehicle3D is a
+## VehicleBody3D) answer the same method, so callers ask any owner alike, e.g. for its type
+## (EnumEntityType) when deciding what an inventory belongs to.
+func get_entity_data() -> GameEntityData:
+	return entity
+
+
 func _get_configuration_warnings() -> PackedStringArray:
 	return Constructable.missing_warning(self) if _requires_constructable() else PackedStringArray()
 

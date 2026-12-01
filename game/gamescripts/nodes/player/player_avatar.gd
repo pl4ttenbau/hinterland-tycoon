@@ -12,6 +12,14 @@ var _walking_suspensions: Array[Node] = []
 var _walking_process_mode: Node.ProcessMode
 
 
+## The player is a game entity too (EnumEntityType.PLAYER), like the vehicles and stops it trades
+## goods with, so its inventory says what it belongs to the same way theirs do.
+func _init() -> void:
+	super()
+	if entity == null:
+		entity = GameEntityData.new(EnumEntityType.PLAYER)
+
+
 func _enter_tree() -> void:
 	GlobalState.player = self
 	GlobalState.active_cam = walking_camera

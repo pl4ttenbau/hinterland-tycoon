@@ -28,6 +28,7 @@ func run(scene_tree: SceneTree) -> int:
 		&"test_passenger_income_signal",
 		&"test_putting_back_is_no_delivery",
 		&"test_capacity_in_one_place",
+		&"test_owner_entity_types",
 		&"test_vehicle_dialog",
 	]
 	for test: StringName in test_cases:
@@ -337,6 +338,24 @@ func test_capacity_in_one_place() -> bool:
 	inventory.remove(&"coal", 1)
 	check(inventory.amount_used == 3.0, "and changes with the stock, without a refresh")
 	return true
+
+## Every inventory owner answers get_entity_data() with its game entity, whose type says what it is:
+## the player too (inventory cleanup 5a), and road vehicles, which aren't GameEntity3D views.
+func test_owner_entity_types() -> bool:
+	var player := PlayerAvatar.new()
+	check(player.get_entity_data() != null and player.get_entity_data().type == EnumEntityType.PLAYER, "The player is a PLAYER entity")
+	player.free()
+	var car: RoadVehicle3D = RoadVehicle3D.of("trabant_601_green")
+	check(car != null and car.get_entity_data() == car.vehicle_obj and car.get_entity_data().type == EnumEntityType.VEHICLE,
+		"A road vehicle answers with its VehicleData")
+	if car != null:
+		car.free()
+	var view := GameEntity3D.new()
+	view.entity = GameEntityData.new(EnumEntityType.INDUSTRY)
+	check(view.get_entity_data() == view.entity and view.get_entity_data().type == EnumEntityType.INDUSTRY, "A view answers with the entity it shows")
+	view.free()
+	return true
+
 
 # Exercise the actual GAZ picker, both transfer buttons, filters, tabs and modal cleanup.
 func test_vehicle_dialog() -> bool:
