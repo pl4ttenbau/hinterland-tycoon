@@ -27,7 +27,7 @@ func run(scene_tree: SceneTree) -> int:
 	var old_vehicles: VehiclePlacer = Managers.vehicles
 	var old_lines: LineStore = Managers.lines
 	await _setup()
-	for test: StringName in [&"test_assign", &"test_refused", &"test_release", &"test_remove_line", &"test_freed_vehicle", &"test_route_dialog", &"test_lines_dialog", &"test_vehicles_dialog", &"test_scrap", &"test_scrap_confirmation", &"test_scrap_from_list", &"test_line_actions", &"test_line_route_update", &"test_line_route_dialog", &"test_new_line", &"test_line_vehicles"]:
+	for test: StringName in [&"test_assign", &"test_refused", &"test_release", &"test_remove_line", &"test_freed_vehicle", &"test_route_dialog", &"test_lines_dialog", &"test_vehicles_dialog", &"test_scrap", &"test_scrap_confirmation", &"test_scrap_from_list", &"test_line_actions", &"test_line_route_update", &"test_line_route_dialog", &"test_new_line", &"test_line_vehicles", &"test_line_color"]:
 		if await call(test) != true:
 			check(false, "%s aborted" % test)
 	manager.free()
@@ -561,4 +561,31 @@ func test_line_vehicles() -> bool:
 	viewport.free()
 	for car: RoadVehicle3D in [on_ring, own, on_harbour]:
 		car.free()
+	return true
+
+
+## The colour button in the Lines dialog: shows the selected line's colour, offers the generated
+## colours as presets, and picking stores the colour and redraws the swatch.
+func test_line_color() -> bool:
+	lines = LineStore.new()
+	Managers.lines = lines
+	var ring: TransitLine = _road_line("Ring")
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(1280, 800)
+	tree.root.add_child(viewport)
+	var dialog := LinesDialog.create()
+	viewport.add_child(dialog)
+	var button: ColorPickerButton = dialog.get_node("%LineColor")
+	check(button.disabled, "Nothing selected, no colour to pick")
+	var list: LineList = dialog.get_node("%LineList")
+	list.select_line(ring)
+	check(not button.disabled and button.color.is_equal_approx(ring.color), "The button shows Ring's colour")
+	check(button.get_picker().get_presets().has(LineColors.for_number(2)), "The generated line colours are presets")
+	var picked := Color(0.3, 0.8, 0.5)
+	button.color_changed.emit(picked)
+	check(ring.color.is_equal_approx(picked), "Picking stores the colour on the line")
+	var row: TreeItem = (list.get_node("%LinesTable") as Tree).get_root().get_child(0)
+	check(row.get_icon(LineList.Column.NAME) == LineColors.swatch(picked), "The list shows the new swatch")
+	check(list.selected_line() == ring, "Ring stays selected")
+	viewport.free()
 	return true

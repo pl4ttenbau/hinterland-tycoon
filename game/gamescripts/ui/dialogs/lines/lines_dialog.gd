@@ -7,6 +7,8 @@
 ## For the selected line:
 ## - "Edit route…" opens the route dialog on the line (RouteDialog.for_line()); saving there hands
 ##   the new route to the line's vehicles (LineRouteUpdate).
+## - The colour button shows its colour and opens a picker (LineStore.set_color()). The generated
+##   line colours (LineColors) are its presets, so a readable one is a click away.
 ## - "Rename…" asks for a new name in a TextInputDialog; LineStore.rename() checks it.
 ## - Its vehicles are listed below (a VehicleList on LineAssignment.vehicles_of()), with their status.
 ##   "Add vehicle…" picks another one to put on the line (VehiclePickerDialog); "Take off line" takes
@@ -19,6 +21,8 @@ class_name LinesDialog extends ModalGameDialog
 const SCENE_PATH = "res://scenes/ui/dialogs/lines/lines_dialog.tscn"
 const REMOVE_TEXT := "Remove line"
 const CONFIRM_TEXT := "Confirm removal"
+## How many generated line colours the colour picker offers as presets.
+const PRESET_COUNT: int = 12
 
 ## Number of the line the first press of "Remove line" asked about; the next press removes it.
 var _confirming_num: int = 0
@@ -26,6 +30,7 @@ var _confirming_num: int = 0
 @onready var _list: LineList = %LineList
 @onready var _new_line: Button = %NewLine
 @onready var _edit_route: Button = %EditRoute
+@onready var _color: ColorPickerButton = %LineColor
 @onready var _rename: Button = %RenameLine
 @onready var _remove: Button = %RemoveLine
 @onready var _vehicles_header: Label = %VehiclesHeader
@@ -44,6 +49,7 @@ func _ready() -> void:
 	_new_line.disabled = _list.lines == null
 	_edit_route.pressed.connect(_on_edit_route_pressed)
 	_rename.pressed.connect(_on_rename_pressed)
+	_setup_color_picker()
 	_remove.pressed.connect(_on_remove_pressed)
 	_vehicles.source = _line_vehicles
 	_vehicles.vehicle_selected.connect(_on_vehicle_selected)
@@ -60,6 +66,9 @@ func _on_line_selected(line: TransitLine) -> void:
 	_edit_route.disabled = line == null
 	_rename.disabled = line == null
 	_remove.disabled = line == null
+	_color.disabled = line == null
+	# Setting the colour directly doesn't emit color_changed, so this is no edit.
+	_color.color = line.color if line != null else Color(0.5, 0.5, 0.5)
 	_add_vehicle.disabled = line == null
 	_vehicles_header.text = "Vehicles on %s" % line.display_name() if line != null else "Vehicles"
 	_vehicles.refresh()
@@ -131,6 +140,25 @@ func _open_route(line: TransitLine) -> RouteDialog:
 	var dialog := RouteDialog.for_line(line)
 	get_tree().root.add_child(dialog)
 	return dialog
+
+
+## Opaque colours only, with the generated line colours as presets.
+func _setup_color_picker() -> void:
+	_color.edit_alpha = false
+	var picker: ColorPicker = _color.get_picker()
+	picker.edit_alpha = false
+	for num: int in range(1, PRESET_COUNT + 1):
+		var preset: Color = LineColors.for_number(num)
+		if not picker.get_presets().has(preset):
+			picker.add_preset(preset)
+	_color.color_changed.connect(_on_color_changed)
+
+
+## The picker changed the colour: store it for the selected line; the list redraws on line_changed.
+func _on_color_changed(colour: Color) -> void:
+	var line: TransitLine = _list.selected_line()
+	if line != null:
+		_list.lines.set_color(line.num, colour)
 
 
 ## Ask for the new name on top; the store checks it, the list redraws on line_changed.

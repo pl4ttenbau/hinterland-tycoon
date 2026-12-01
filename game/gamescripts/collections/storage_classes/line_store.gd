@@ -32,6 +32,7 @@ func create(mode: StringName, plan: RoutePlan = null, line_name: String = "") ->
 	line.num = _last_num
 	line.mode = mode
 	line.line_name = line_name.strip_edges()
+	line.color = LineColors.for_number(line.num)
 	if plan != null:
 		line.plan = plan
 	_by_num[line.num] = line
@@ -51,6 +52,16 @@ func rename(num: int, line_name: String) -> String:
 	line.line_name = line_name.strip_edges()
 	line_changed.emit(line)
 	return ""
+
+
+## Give line `num` the colour `colour` (opaque). Returns whether there was such a line.
+func set_color(num: int, colour: Color) -> bool:
+	var line: TransitLine = _by_num.get(num)
+	if line == null:
+		return false
+	line.color = Color(colour, 1.0)
+	line_changed.emit(line)
+	return true
 
 
 ## Remove line `num`. Returns whether there was one.

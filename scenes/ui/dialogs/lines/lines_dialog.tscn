@@ -69,14 +69,22 @@ disabled = true
 tooltip_text = "Change the stops of the selected line. Its vehicles take the new route at once."
 text = "Edit route…"
 
-[node name="RenameLine" type="Button" parent="Panel/Padding/Layout/Buttons" index="2"]
+[node name="LineColor" type="ColorPickerButton" parent="Panel/Padding/Layout/Buttons" index="2"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(44, 0)
+layout_mode = 2
+disabled = true
+tooltip_text = "The selected line's colour. Click to pick another."
+edit_alpha = false
+
+[node name="RenameLine" type="Button" parent="Panel/Padding/Layout/Buttons" index="3"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"ManagementButton"
 disabled = true
 text = "Rename…"
 
-[node name="RemoveLine" type="Button" parent="Panel/Padding/Layout/Buttons" index="3"]
+[node name="RemoveLine" type="Button" parent="Panel/Padding/Layout/Buttons" index="4"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"DangerButton"

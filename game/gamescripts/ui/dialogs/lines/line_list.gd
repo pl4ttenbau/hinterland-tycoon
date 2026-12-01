@@ -84,6 +84,7 @@ func refresh() -> void:
 		for column: int in range(cells.size()):
 			item.set_text(column, cells[column])
 		item.set_metadata(Column.NAME, line.num)
+		item.set_icon(Column.NAME, LineColors.swatch(line.color))
 		if line.num == _selected_num:
 			item.select(Column.NAME)
 	_refreshing = false

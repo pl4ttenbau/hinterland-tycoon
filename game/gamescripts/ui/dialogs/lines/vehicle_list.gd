@@ -87,6 +87,10 @@ func refresh() -> void:
 		for column: int in range(cells.size()):
 			item.set_text(column, cells[column])
 		item.set_metadata(Column.NAME, vehicle.get_instance_id())
+		# A vehicle on a line shows the line's name in its colour.
+		var line: TransitLine = LineAssignment.line_of(vehicle)
+		if line != null:
+			item.set_custom_color(Column.LINE, line.color)
 		if vehicle.get_instance_id() == selected_id:
 			item.select(Column.NAME)
 	_refreshing = false

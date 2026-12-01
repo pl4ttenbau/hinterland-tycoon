@@ -15,6 +15,9 @@ class_name TransitLine extends Resource
 ## The vehicles that may run on it, as an EnumInfrDomain value: ROAD for buses and trucks, TRAM for
 ## trams. One line, one kind of vehicle, as the route is checked against one network.
 @export var mode: StringName = EnumInfrDomain.ROAD
+## The line's colour in lists (and later on maps and signs). LineStore.create() gives each line a
+## generated one (LineColors.for_number()); the player may pick another.
+@export var color: Color = Color(0.8, 0.8, 0.8)
 ## The route every vehicle on the line drives. Edited in place by the Line Manager (later step);
 ## vehicles get their own copy when they start (step 3).
 @export var plan: RoutePlan = RoutePlan.new()
