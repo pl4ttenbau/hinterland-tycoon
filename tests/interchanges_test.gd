@@ -176,7 +176,7 @@ func test_legacy_passenger_destinations(interchange: InterchangeData) -> void:
 	var stock := GoodsInventory.new()
 	stock.add("passenger", 4)
 	# Stops 12 and 13 share interchange 7. Stop 999 was deleted from the map.
-	stock.passenger_destinations = {&"passenger": {12: 1.0, 13: 2.0, 999: 1.0}}
+	stock.passengers.legacy_by_stop = {&"passenger": {12: 1.0, 13: 2.0, 999: 1.0}}
 	check(stock.stack_amount(&"passenger", interchange.num) == 3, "Old stop targets merge into the destination interchange")
 	check(stock.stack_amount(&"passenger") == 1 and stock.get_amount("passenger") == 4, "A deleted legacy target becomes unassigned without losing stock")
 

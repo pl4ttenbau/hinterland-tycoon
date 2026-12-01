@@ -114,7 +114,7 @@ static func _apply_batch(inventory: GoodsInventory, inputs: Dictionary[StringNam
 		outputs: Dictionary[StringName, float]) -> float:
 	var delivered: float = 0.0
 	for key: StringName in inputs:
-		delivered += minf(inputs[key], inventory.delivered_cargo.get(key, 0.0))
+		delivered += minf(inputs[key], inventory.deliveries.delivered_amount(key))
 		inventory.change_stack(key, -1, -inputs[key], false)
 	for key: StringName in outputs:
 		inventory.change_stack(key, -1, outputs[key], false)

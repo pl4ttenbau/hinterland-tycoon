@@ -51,12 +51,12 @@ static func _track_origins(source: InventoryEndpoint, target: InventoryEndpoint,
 	var parts: Dictionary
 	# Carriers (InventoryRoles.CARRIERS) remember where their cargo came from; hand those records on.
 	if InventoryRoles.is_carrier(source.entity_type):
-		parts = source.inventory().cargo_origins.take(key, amount, target_id)
+		parts = source.inventory().deliveries.origins.take(key, amount, target_id)
 	else:
 		# Out of a stop or an industry: that is where it was loaded.
 		parts = {source.inventory().get_instance_id(): amount}
 	if InventoryRoles.is_carrier(target.entity_type):
-		target.inventory().cargo_origins.add(key, parts)
+		target.inventory().deliveries.origins.add(key, parts)
 	return float(parts.get(target_id, 0.0))
 
 ## Compare the actual shared stock so every access point at the destination
@@ -116,13 +116,12 @@ static func transfer(source: InventoryEndpoint, target: InventoryEndpoint, stack
 		from.goods_change.emit()
 		return ""
 	var to: GoodsInventory = target.inventory()
-	var pending_cargo: float = from.delivered_cargo.get(stack.good_key, 0.0)
+	var pending_cargo: float = from.deliveries.delivered_amount(stack.good_key)
 	if not from.change_stack(stack.good_key, stack.destination_interchange, -amount, false):
 		return "Source inventory changed; select the resource again."
 	if not to.change_stack(stack.good_key, stack.destination_interchange, amount, false):
 		from.change_stack(stack.good_key, stack.destination_interchange, amount, false)
-		if pending_cargo > 0.0:
-			from.delivered_cargo[stack.good_key] = pending_cargo
+		from.deliveries.restore_delivered(stack.good_key, pending_cargo)
 		return "The destination rejected the transfer."
 	var good: BaseGoodsType = GameTypes.resource_types[stack.good_key]
 	var put_back: float = _track_origins(source, target, stack.good_key, amount) if good.is_cargo() else 0.0
@@ -131,8 +130,7 @@ static func transfer(source: InventoryEndpoint, target: InventoryEndpoint, stack
 	if company != null and good.is_cargo() and InventoryRoles.counts_as_delivery(source.entity_type, target.entity_type):
 		# Only what didn't come from this very place is delivered; the rest is just put back.
 		moved_delivery = maxf(0.0, amount - put_back)
-	if moved_delivery > 0.0:
-		to.delivered_cargo[stack.good_key] = to.delivered_cargo.get(stack.good_key, 0.0) + moved_delivery
+	to.deliveries.mark_delivered(stack.good_key, moved_delivery)
 	from.goods_change.emit()
 	to.goods_change.emit()
 	return ""

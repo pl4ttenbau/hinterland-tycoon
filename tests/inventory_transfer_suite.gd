@@ -31,6 +31,7 @@ func run(scene_tree: SceneTree) -> int:
 		&"test_owner_entity_types",
 		&"test_inventory_roles",
 		&"test_container_capacity_and_sharing",
+		&"test_inventory_parts",
 		&"test_vehicle_dialog",
 	]
 	for test: StringName in test_cases:
@@ -300,24 +301,24 @@ func test_putting_back_is_no_delivery() -> bool:
 	var mine_id: int = mine_stop.inventory().get_instance_id()
 
 	check(InventoryTransferService.transfer(mine_stop, truck, coal.call(4), 4).is_empty(), "The truck loads 4 coal at the mine stop")
-	check(is_equal_approx(truck.inventory().cargo_origins.amount_from(&"coal", mine_id), 4.0), "The truck remembers where it loaded")
+	check(is_equal_approx(truck.inventory().deliveries.origins.amount_from(&"coal", mine_id), 4.0), "The truck remembers where it loaded")
 	InventoryTransferService.transfer(truck, mine_stop, coal.call(2), 2)
-	check(mine_stop.inventory().delivered_cargo.get(&"coal", 0.0) == 0.0, "Unloading at the same stop is no delivery")
+	check(mine_stop.inventory().deliveries.delivered_amount(&"coal") == 0.0, "Unloading at the same stop is no delivery")
 	InventoryTransferService.transfer(truck, plant_stop, coal.call(2), 2)
-	check(is_equal_approx(plant_stop.inventory().delivered_cargo.get(&"coal", 0.0), 2.0), "Unloading at another stop is a delivery")
+	check(is_equal_approx(plant_stop.inventory().deliveries.delivered_amount(&"coal"), 2.0), "Unloading at another stop is a delivery")
 
 	# A detour through the player's bag doesn't hide where the coal came from.
 	InventoryTransferService.transfer(mine_stop, truck, coal.call(2), 2)
 	InventoryTransferService.transfer(truck, bag, coal.call(2), 2)
 	InventoryTransferService.transfer(bag, truck, coal.call(2), 2)
 	InventoryTransferService.transfer(truck, mine_stop, coal.call(2), 2)
-	check(mine_stop.inventory().delivered_cargo.get(&"coal", 0.0) == 0.0, "Through the bag and back is still no delivery")
+	check(mine_stop.inventory().deliveries.delivered_amount(&"coal") == 0.0, "Through the bag and back is still no delivery")
 
 	# Mixed loads: put-back coal is matched first, the rest is delivered.
 	InventoryTransferService.transfer(mine_stop, truck, coal.call(2), 2)
 	InventoryTransferService.transfer(plant_stop, truck, coal.call(2), 2)
 	InventoryTransferService.transfer(truck, mine_stop, coal.call(3), 3)
-	check(is_equal_approx(mine_stop.inventory().delivered_cargo.get(&"coal", 0.0), 1.0),
+	check(is_equal_approx(mine_stop.inventory().deliveries.delivered_amount(&"coal"), 1.0),
 		"Of 3 coal unloaded at the mine stop, only the 1 from the plant stop is delivered")
 
 	var burner := IndustryType.new("TEST", "Test burner", null, 0, ["1xcoal"], [])
@@ -403,6 +404,32 @@ func test_container_capacity_and_sharing() -> bool:
 	check(stop.get_inventory() == stop.shared and own.get_inventory() == stop.shared, "With sharing, both give the shared stock")
 	check(own.own_inventory() != stop.shared, "The own stock stays apart for when the sharing ends")
 	stop.free()
+	return true
+
+
+## GoodsInventory keeps the stock; PassengerGroups and DeliveryLedger keep where passengers go and
+## what was delivered, and change_stack() keeps all three in step (inventory cleanup step 3).
+func test_inventory_parts() -> bool:
+	var stock := GoodsInventory.new()
+	check(stock.passengers is PassengerGroups and stock.deliveries is DeliveryLedger, "Every inventory has both helpers")
+	stock.change_stack(&"passenger", 7, 3)
+	stock.add(&"passenger", 2)
+	check(stock.passengers.amount(&"passenger", 7) == 3.0 and stock.passengers.assigned_total(&"passenger") == 3.0
+		and stock.stack_amount(&"passenger") == 2.0, "Passenger groups count the ones going somewhere; the rest are unassigned")
+	stock.change_stack(&"passenger", 7, -3)
+	check(stock.passengers.destinations(&"passenger").is_empty(), "An emptied group goes")
+	stock.add(&"coal", 5)
+	stock.deliveries.mark_delivered(&"coal", 3)
+	stock.remove(&"coal", 2)
+	check(stock.deliveries.delivered_amount(&"coal") == 1.0, "Removed stock takes the delivered mark with it first")
+
+	var other := GoodsInventory.new()
+	other.change_stack(&"passenger", 9, 4)
+	other.add(&"coal", 1)
+	other.deliveries.mark_delivered(&"coal", 1)
+	stock.absorb_stock(other)
+	check(stock.stack_amount(&"passenger", 9) == 4.0 and stock.deliveries.delivered_amount(&"coal") == 2.0,
+		"Joining stock merges passenger groups and delivery marks")
 	return true
 
 
