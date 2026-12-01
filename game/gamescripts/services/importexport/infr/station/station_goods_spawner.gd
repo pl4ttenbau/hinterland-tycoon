@@ -52,13 +52,12 @@ func _remove_arrived_passengers() -> void:
 		var stock: GoodsInventory = interchange.inventory
 		if stock == null:
 			continue
-		var changed: bool = false
+		# All batches cleared here in one transaction: one announcement, none when there were none.
+		var transaction := GoodsTransaction.new()
 		for batch: InventoryStack in stock.stacks(true):
 			if batch.destination_interchange == interchange.num:
-				if stock.change_stack(batch.good_key, interchange.num, -batch.amount, false):
-					changed = true
-		if changed:
-			stock.goods_change.emit()
+				transaction.change(stock, batch.good_key, interchange.num, -batch.amount)
+		transaction.transact()
 
 func _on_map_selected(_selected_map: MapData) -> void:
 	has_map_selected = true

@@ -7,6 +7,9 @@
 @icon("res://assets/icons/inventory/goods_inventory.svg")
 class_name GoodsInventory extends Resource
 
+## The stock changed. Fired once per change made on its own, or once per GoodsTransaction that changed
+## this inventory (after all its changes), so listeners only ever see a finished state: a transfer's
+## both sides done, a recipe's inputs and outputs both in, never the half-way picture in between.
 signal goods_change()
 
 @export var storage: BaseGoodsStorage
@@ -22,6 +25,11 @@ var amount_used: float:
 @export var passengers: PassengerGroups
 ## Cargo delivered here and, for carriers, where their cargo was loaded.
 @export_storage var deliveries: DeliveryLedger
+
+## How many hold_changes() are open; goods_change waits while above 0.
+var _holds: int = 0
+## Something changed while held, so release_changes() has to announce it.
+var _changed_while_held: bool = false
 
 func _init() -> void:
 	self.resource_local_to_scene = true
@@ -62,9 +70,12 @@ func stack_amount(key: StringName, destination: int = -1) -> float:
 		return passengers.amount(key, destination)
 	return maxf(0, storage.get_amount(key) - passengers.assigned_total(key))
 
-## Low-level stack mutation. TransferService validates both ends before calling it.
-## notify=false lets a transaction update both inventories before notifying observers.
-func change_stack(key: StringName, destination: int, delta: float, notify: bool = true) -> bool:
+## Low-level stack mutation: the one way stock changes, keeping passenger groups and delivery marks in
+## step. False (and nothing changed) when it can't be done: not enough stock in that group, a cargo
+## good with a destination, a fraction of a passenger. Announces the change with goods_change at once,
+## unless changes are held (a GoodsTransaction is running), then later, once.
+## Changes that belong together go through a GoodsTransaction rather than several calls of this.
+func change_stack(key: StringName, destination: int, delta: float) -> bool:
 	var good: BaseGoodsType = GameTypes.resource_types.get(key)
 	if good == null or not is_finite(delta) or destination < -1:
 		return false
@@ -79,9 +90,48 @@ func change_stack(key: StringName, destination: int, delta: float, notify: bool 
 	if delta < 0.0:
 		deliveries.on_removed(key, -delta)
 	storage.change_amount(key, delta)
-	if notify:
-		goods_change.emit()
+	_announce()
 	return true
+
+#region Holding changes
+## The machinery under GoodsTransaction; use a transaction rather than these directly.
+##
+## What holding means: while held, every change still happens at once (whoever reads the stock sees
+## the new amounts), only the announcement (goods_change) waits. On release, the inventory announces
+## once if anything changed in the meantime: one redraw for a whole transaction instead of one per
+## change, and never a half-finished state.
+##
+## Holds nest like brackets: hold, hold, release, release. Only the outermost release announces, so a
+## transaction running inside another one (or inside code that holds) can't announce too early. It is
+## a counter, not an on/off switch.
+##
+## Until 2026-12-01 callers passed notify = false to each change_stack() and fired goods_change by
+## hand at every exit of their code, error paths included.
+
+## Start holding announcements (or hold once more inside an open hold).
+func hold_changes() -> void:
+	_holds += 1
+
+## End one hold. When it was the last open one: announce once if something changed while held, and
+## nothing when nothing changed. `announce` false drops the announcement, for a transaction that
+## failed and put everything back, so the stock is as before and there is nothing to report.
+## An extra release (without a hold) does nothing.
+func release_changes(announce: bool = true) -> void:
+	_holds = maxi(0, _holds - 1)
+	if _holds > 0:
+		return
+	var changed: bool = _changed_while_held
+	_changed_while_held = false
+	if changed and announce:
+		goods_change.emit()
+
+## A change happened: announce it now, or note it for the last release while held.
+func _announce() -> void:
+	if _holds > 0:
+		_changed_while_held = true
+	else:
+		goods_change.emit()
+#endregion
 
 ## Generate passenger/cargo rows without changing existing aggregate consumers.
 func stacks(of_passengers: bool) -> Array[InventoryStack]:
@@ -112,4 +162,4 @@ func absorb_stock(source: GoodsInventory) -> void:
 			storage.change_amount(key, amount)
 	passengers.merge(source.passengers)
 	deliveries.merge(source.deliveries)
-	goods_change.emit()
+	_announce()

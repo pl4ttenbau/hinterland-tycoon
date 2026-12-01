@@ -100,37 +100,44 @@ static func transfer_maximum(source: InventoryEndpoint, target: InventoryEndpoin
 		outcome.moved = amount
 	return outcome
 
-## Synchronous mutation, then signals: every observer sees both sides after the transfer.
+## Move `amount` of one stock row from `source` to `target` as one GoodsTransaction: both sides change
+## together or not at all, and each side announces once, after the bookkeeping is done too. Returns
+## "" or why nothing moved.
 static func transfer(source: InventoryEndpoint, target: InventoryEndpoint, stack: InventoryStack, amount: float) -> String:
 	var error: String = validate(source, target, stack, amount)
 	if not error.is_empty():
 		return error
 	var from: GoodsInventory = source.inventory()
 	var company := CompanyData.current()
+	var key: StringName = stack.good_key
+	var destination: int = stack.destination_interchange
+	var transaction := GoodsTransaction.new()
+
 	if completes_passenger_trip(target, stack):
-		if not from.change_stack(stack.good_key, stack.destination_interchange, -amount, false):
-			return "Passenger stock changed before arrival."
-		# Fares are paid for passengers a company vehicle brings, not for ones the player walks over.
-		if company != null and InventoryRoles.is_deliverer(source.entity_type):
-			company.record_delivery(0.0, roundi(amount), source.anchor())
-		from.goods_change.emit()
-		return ""
+		# Arriving passengers leave the simulation: they only come out of the vehicle.
+		transaction.change(from, key, destination, -amount)
+		var pay_fare := func() -> void:
+			# Fares are paid for passengers a company vehicle brings, not for ones the player walks over.
+			if company != null and InventoryRoles.is_deliverer(source.entity_type):
+				company.record_delivery(0.0, roundi(amount), source.anchor())
+		return "" if transaction.transact(pay_fare) else "Passenger stock changed before arrival."
+
 	var to: GoodsInventory = target.inventory()
-	var pending_cargo: float = from.deliveries.delivered_amount(stack.good_key)
-	if not from.change_stack(stack.good_key, stack.destination_interchange, -amount, false):
-		return "Source inventory changed; select the resource again."
-	if not to.change_stack(stack.good_key, stack.destination_interchange, amount, false):
-		from.change_stack(stack.good_key, stack.destination_interchange, amount, false)
-		from.deliveries.restore_delivered(stack.good_key, pending_cargo)
-		return "The destination rejected the transfer."
-	var good: BaseGoodsType = GameTypes.resource_types[stack.good_key]
-	var put_back: float = _track_origins(source, target, stack.good_key, amount) if good.is_cargo() else 0.0
-	var moved_delivery: float = minf(amount, pending_cargo)
-	# A company vehicle unloading at a stop or an industry delivers (InventoryRoles.counts_as_delivery).
-	if company != null and good.is_cargo() and InventoryRoles.counts_as_delivery(source.entity_type, target.entity_type):
-		# Only what didn't come from this very place is delivered; the rest is just put back.
-		moved_delivery = maxf(0.0, amount - put_back)
-	to.deliveries.mark_delivered(stack.good_key, moved_delivery)
-	from.goods_change.emit()
-	to.goods_change.emit()
-	return ""
+	# Read before the move: taking the stock out shrinks the source's delivered mark.
+	var pending_cargo: float = from.deliveries.delivered_amount(key)
+	transaction.change(from, key, destination, -amount).change(to, key, destination, amount)
+	var bookkeeping := func() -> void:
+		var good: BaseGoodsType = GameTypes.resource_types[key]
+		var put_back: float = _track_origins(source, target, key, amount) if good.is_cargo() else 0.0
+		# Delivered cargo moved on stays delivered (a stop's delivered stock loaded onwards).
+		var moved_delivery: float = minf(amount, pending_cargo)
+		# A company vehicle unloading at a stop or an industry delivers (InventoryRoles.counts_as_delivery).
+		if company != null and good.is_cargo() and InventoryRoles.counts_as_delivery(source.entity_type, target.entity_type):
+			# Only what didn't come from this very place is delivered; the rest is just put back.
+			moved_delivery = maxf(0.0, amount - put_back)
+		to.deliveries.mark_delivered(key, moved_delivery)
+	if transaction.transact(bookkeeping):
+		return ""
+	# Change 0 takes the stock out of the source, change 1 puts it into the target.
+	return "Source inventory changed; select the resource again." if transaction.failed_at == 0 \
+		else "The destination rejected the transfer."

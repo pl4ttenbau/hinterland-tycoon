@@ -111,7 +111,10 @@ func test_mine_depletion() -> bool:
 	check(IndustryProduction.run_batch(recipe, inventory, cells, 2.0) == Result.STORAGE_FULL, "Full stock spends no reserves")
 	check(is_equal_approx(MineralReserve.total(cells), 6.0) and observed.is_empty(), "A rejected batch publishes no reserve change")
 
-	inventory.change_stack(&"coal", -1, -3.0, false)
+	# Make room without telling the observer, which only watches the batch.
+	inventory.goods_change.disconnect(record)
+	inventory.change_stack(&"coal", -1, -3.0)
+	inventory.goods_change.connect(record)
 	check(IndustryProduction.run_batch(recipe, inventory, cells, 2.0) == Result.COMPLETED, "Mine produces with a depletion factor")
 	check(is_equal_approx(first.remaining, 4.0 / 3.0) and is_equal_approx(second.remaining, 2.0 / 3.0), "Each cell spends the same fraction of its reserves")
 	check(observed.size() == 1 and is_equal_approx(observed[0], 2.0), "Listeners see reserves after the batch commits")

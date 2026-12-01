@@ -32,6 +32,8 @@ func run(scene_tree: SceneTree) -> int:
 		&"test_inventory_roles",
 		&"test_container_capacity_and_sharing",
 		&"test_inventory_parts",
+		&"test_held_changes",
+		&"test_goods_transaction",
 		&"test_vehicle_dialog",
 	]
 	for test: StringName in test_cases:
@@ -430,6 +432,73 @@ func test_inventory_parts() -> bool:
 	stock.absorb_stock(other)
 	check(stock.stack_amount(&"passenger", 9) == 4.0 and stock.deliveries.delivered_amount(&"coal") == 2.0,
 		"Joining stock merges passenger groups and delivery marks")
+	return true
+
+
+## The machinery under GoodsTransaction: changes made while held are announced once, at the last
+## release, and only if something changed and the caller wants it announced (inventory signals step 1).
+func test_held_changes() -> bool:
+	var stock := GoodsInventory.new()
+	var heard: Array[int] = [0]
+	stock.goods_change.connect(func() -> void: heard[0] += 1)
+	stock.add(&"coal", 1)
+	check(heard[0] == 1, "A change on its own is announced at once")
+	stock.hold_changes()
+	stock.add(&"coal", 1)
+	stock.hold_changes()
+	stock.add(&"coal", 1)
+	stock.release_changes()
+	check(heard[0] == 1, "Nested holds wait for the last release")
+	stock.release_changes()
+	check(heard[0] == 2 and stock.get_amount("coal") == 3.0, "The last release announces both changes once")
+	stock.hold_changes()
+	stock.release_changes()
+	check(heard[0] == 2, "Nothing changed, nothing announced")
+	stock.hold_changes()
+	stock.add(&"coal", 1)
+	stock.remove(&"coal", 1)
+	stock.release_changes(false)
+	check(heard[0] == 2, "A rolled-back run isn't announced")
+	stock.release_changes()
+	stock.add(&"coal", 1)
+	check(heard[0] == 3, "An extra release does no harm; later changes are announced again")
+	return true
+
+
+## A GoodsTransaction changes several inventories together or not at all: on success each announces
+## once, after `after` ran; on failure everything (delivered marks included) is put back, nothing is
+## announced, and failed_at names the refusing change.
+func test_goods_transaction() -> bool:
+	var truck := GoodsInventory.new()
+	var stop := GoodsInventory.new()
+	truck.add(&"coal", 4)
+	truck.deliveries.mark_delivered(&"coal", 3)
+	var heard: Array[int] = [0, 0]
+	truck.goods_change.connect(func() -> void: heard[0] += 1)
+	stop.goods_change.connect(func() -> void: heard[1] += 1)
+	var seen_in_after: Array = []
+
+	var move := GoodsTransaction.new()
+	move.change(truck, &"coal", -1, -2.0).change(stop, &"coal", -1, 2.0)
+	var after := func() -> void: seen_in_after.append([stop.get_amount("coal"), heard[1]])
+	check(move.transact(after) and move.failed_at == -1, "Both sides move together")
+	check(truck.get_amount("coal") == 2.0 and stop.get_amount("coal") == 2.0, "The stock moved")
+	check(heard == [1, 1], "Each side announces once: %s" % [heard])
+	check(seen_in_after == [[2.0, 0]], "`after` sees the finished move before anything is announced")
+	check(not move.transact(), "A transaction runs once")
+
+	var too_much := GoodsTransaction.new()
+	too_much.change(stop, &"coal", -1, 1.0).change(truck, &"coal", -1, -5.0)
+	var ran_after: Array[bool] = [false]
+	check(not too_much.transact(func() -> void: ran_after[0] = true) and too_much.failed_at == 1, "Taking more than there is fails at change 1")
+	check(stop.get_amount("coal") == 2.0 and truck.get_amount("coal") == 2.0, "The change already made is undone")
+	check(heard == [1, 1] and not ran_after[0], "A failed transaction announces nothing and skips `after`")
+
+	var marked := GoodsTransaction.new()
+	var before: float = truck.deliveries.delivered_amount(&"coal")
+	marked.change(truck, &"coal", -1, -1.0).change(truck, &"passenger", 5, 0.5)
+	check(not marked.transact() and truck.deliveries.delivered_amount(&"coal") == before,
+		"Undoing a removal restores the delivered mark it shrank: %.1f" % truck.deliveries.delivered_amount(&"coal"))
 	return true
 
 
