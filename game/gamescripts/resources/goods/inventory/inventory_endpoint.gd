@@ -1,8 +1,12 @@
 ## Lightweight UI/service reference to a live inventory component and its access position.
 class_name InventoryEndpoint extends RefCounted
 
-enum Kind { OTHER, PLAYER, VEHICLE, STOP, INDUSTRY }
-var kind: Kind = Kind.OTHER
+## What the inventory belongs to: its owner's game entity type (EnumEntityType: VEHICLE, TRAIN,
+## STOP, INDUSTRY, PLAYER, …), read from the owner in from_node(). InventoryRoles turns it into
+## what the owner may do (carry goods, earn money by unloading, receive deliveries). &"" when the owner
+## is no game entity; tests with plain nodes set it themselves. Until 2026-12-01 an own Kind enum
+## repeated these types and was guessed from node classes.
+var entity_type: StringName = &""
 var label: String
 var _component: WeakRef
 var _anchor: WeakRef
@@ -13,15 +17,8 @@ static func from_node(owner: Node, title: String = "", access: Node3D = null) ->
 		return null
 	var endpoint := InventoryEndpoint.new()
 	endpoint._component = weakref(component)
-	var entity: Node = component.get_parent()
-	if entity is Train3D or entity is RoadVehicle3D:
-		endpoint.kind = Kind.VEHICLE
-	elif entity is BusStop3D or entity is RailStation3D:
-		endpoint.kind = Kind.STOP
-	elif entity is Industry3D:
-		endpoint.kind = Kind.INDUSTRY
-	elif entity is PlayerAvatar:
-		endpoint.kind = Kind.PLAYER
+	# The node holding the component is the owner: its game entity says what the inventory is.
+	endpoint.entity_type = InventoryRoles.entity_type_of(component.get_parent())
 	endpoint._anchor = weakref(access if access != null else owner)
 	endpoint.label = title if not title.is_empty() else (component.display_name if not component.display_name.is_empty() else str(owner.name))
 	return endpoint

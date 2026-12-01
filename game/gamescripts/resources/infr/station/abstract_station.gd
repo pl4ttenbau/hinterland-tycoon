@@ -53,7 +53,7 @@ var interchange_num: int:
 		self.positioned.emit(value)
 
 func _init():
-	super(EnumEntityType.STATION)
+	super(EnumEntityType.STOP)
 
 ## Which kind of line line_num refers to: EnumInfrDomain.RAIL or ROAD.
 @abstract func domain() -> StringName

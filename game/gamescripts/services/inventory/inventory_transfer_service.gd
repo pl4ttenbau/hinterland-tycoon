@@ -2,8 +2,6 @@
 class_name InventoryTransferService extends RefCounted
 
 const REACH_METRES: float = 20.0
-## Endpoints that carry cargo around and so remember where it was loaded (CargoOrigins).
-const CARRIERS: Array[InventoryEndpoint.Kind] = [InventoryEndpoint.Kind.VEHICLE, InventoryEndpoint.Kind.PLAYER]
 
 static func validate(source: InventoryEndpoint, target: InventoryEndpoint, stack: InventoryStack, amount: float) -> String:
 	var error: String = validate_access(source, target)
@@ -51,12 +49,13 @@ static func _validate_stock(source: InventoryEndpoint, stack: InventoryStack, am
 static func _track_origins(source: InventoryEndpoint, target: InventoryEndpoint, key: StringName, amount: float) -> float:
 	var target_id: int = target.inventory().get_instance_id()
 	var parts: Dictionary
-	if source.kind in CARRIERS:
+	# Carriers (InventoryRoles.CARRIERS) remember where their cargo came from; hand those records on.
+	if InventoryRoles.is_carrier(source.entity_type):
 		parts = source.inventory().cargo_origins.take(key, amount, target_id)
 	else:
 		# Out of a stop or an industry: that is where it was loaded.
 		parts = {source.inventory().get_instance_id(): amount}
-	if target.kind in CARRIERS:
+	if InventoryRoles.is_carrier(target.entity_type):
 		target.inventory().cargo_origins.add(key, parts)
 	return float(parts.get(target_id, 0.0))
 
@@ -111,7 +110,8 @@ static func transfer(source: InventoryEndpoint, target: InventoryEndpoint, stack
 	if completes_passenger_trip(target, stack):
 		if not from.change_stack(stack.good_key, stack.destination_interchange, -amount, false):
 			return "Passenger stock changed before arrival."
-		if company != null and source.kind == InventoryEndpoint.Kind.VEHICLE:
+		# Fares are paid for passengers a company vehicle brings, not for ones the player walks over.
+		if company != null and InventoryRoles.is_deliverer(source.entity_type):
 			company.record_delivery(0.0, roundi(amount), source.anchor())
 		from.goods_change.emit()
 		return ""
@@ -127,8 +127,8 @@ static func transfer(source: InventoryEndpoint, target: InventoryEndpoint, stack
 	var good: BaseGoodsType = GameTypes.resource_types[stack.good_key]
 	var put_back: float = _track_origins(source, target, stack.good_key, amount) if good.is_cargo() else 0.0
 	var moved_delivery: float = minf(amount, pending_cargo)
-	if company != null and good.is_cargo() and source.kind == InventoryEndpoint.Kind.VEHICLE \
-			and target.kind in [InventoryEndpoint.Kind.STOP, InventoryEndpoint.Kind.INDUSTRY]:
+	# A company vehicle unloading at a stop or an industry delivers (InventoryRoles.counts_as_delivery).
+	if company != null and good.is_cargo() and InventoryRoles.counts_as_delivery(source.entity_type, target.entity_type):
 		# Only what didn't come from this very place is delivered; the rest is just put back.
 		moved_delivery = maxf(0.0, amount - put_back)
 	if moved_delivery > 0.0:

@@ -29,6 +29,7 @@ func run(scene_tree: SceneTree) -> int:
 		&"test_putting_back_is_no_delivery",
 		&"test_capacity_in_one_place",
 		&"test_owner_entity_types",
+		&"test_inventory_roles",
 		&"test_vehicle_dialog",
 	]
 	for test: StringName in test_cases:
@@ -171,9 +172,9 @@ func test_manual_passenger_arrival() -> bool:
 	view.station = stop
 	host.add_child(view)
 	var station_access: InventoryEndpoint = InventoryEndpoint.from_node(view, "Stralsund HBF")
-	station_access.kind = InventoryEndpoint.Kind.STOP
+	station_access.entity_type = EnumEntityType.STOP
 	var bag: InventoryEndpoint = endpoint("Player bag")
-	bag.kind = InventoryEndpoint.Kind.PLAYER
+	bag.entity_type = EnumEntityType.PLAYER
 	bag.inventory().change_stack(&"passenger", destination.num, 2)
 
 	var dialog: InventoryTransferDialog = load("res://scenes/ui/dialogs/transfer_inventory/transfer_inventory_dialog.tscn").instantiate()
@@ -203,9 +204,9 @@ func test_cargo_income() -> bool:
 	GlobalState.player = player
 	var company: CompanyData = player.company
 	var truck: InventoryEndpoint = endpoint("Delivery truck")
-	truck.kind = InventoryEndpoint.Kind.VEHICLE
+	truck.entity_type = EnumEntityType.VEHICLE
 	var stop: InventoryEndpoint = endpoint("Goods stop")
-	stop.kind = InventoryEndpoint.Kind.STOP
+	stop.entity_type = EnumEntityType.STOP
 	var inventory: GoodsInventory = stop.inventory()
 	truck.inventory().change_stack(&"coal", -1, 2.5)
 	inventory.change_stack(&"coal", -1, 0.5)
@@ -256,9 +257,9 @@ func test_passenger_income_signal() -> bool:
 	view.station = stop
 	host.add_child(view)
 	var station_access: InventoryEndpoint = InventoryEndpoint.from_node(view, "Destination")
-	station_access.kind = InventoryEndpoint.Kind.STOP
+	station_access.entity_type = EnumEntityType.STOP
 	var bus: InventoryEndpoint = endpoint("Bus")
-	bus.kind = InventoryEndpoint.Kind.VEHICLE
+	bus.entity_type = EnumEntityType.VEHICLE
 	bus.inventory().change_stack(&"passenger", destination.num, 3)
 	var heard: Array = []
 	var listener := func(amount: float, site: Node3D) -> void: heard.append([amount, site])
@@ -285,13 +286,13 @@ func test_putting_back_is_no_delivery() -> bool:
 	GlobalState.player = player
 	var company: CompanyData = player.company
 	var mine_stop: InventoryEndpoint = endpoint("Mine stop", 20)
-	mine_stop.kind = InventoryEndpoint.Kind.STOP
+	mine_stop.entity_type = EnumEntityType.STOP
 	var plant_stop: InventoryEndpoint = endpoint("Plant stop", 20)
-	plant_stop.kind = InventoryEndpoint.Kind.STOP
+	plant_stop.entity_type = EnumEntityType.STOP
 	var truck: InventoryEndpoint = endpoint("Truck")
-	truck.kind = InventoryEndpoint.Kind.VEHICLE
+	truck.entity_type = EnumEntityType.VEHICLE
 	var bag: InventoryEndpoint = endpoint("Bag")
-	bag.kind = InventoryEndpoint.Kind.PLAYER
+	bag.entity_type = EnumEntityType.PLAYER
 	mine_stop.inventory().change_stack(&"coal", -1, 6)
 	plant_stop.inventory().change_stack(&"coal", -1, 2)
 	var coal := func(amount: float) -> InventoryStack: return InventoryStack.new(&"coal", amount)
@@ -356,6 +357,27 @@ func test_owner_entity_types() -> bool:
 	view.free()
 	return true
 
+## What owners may do with goods is decided by their entity type alone (InventoryRoles), and an
+## endpoint reads that type from its owner (inventory cleanup 5b).
+func test_inventory_roles() -> bool:
+	check(InventoryRoles.is_carrier(EnumEntityType.VEHICLE) and InventoryRoles.is_carrier(EnumEntityType.TRAIN)
+		and InventoryRoles.is_carrier(EnumEntityType.PLAYER), "Vehicles, trains and the player carry goods")
+	check(not InventoryRoles.is_carrier(EnumEntityType.STOP) and not InventoryRoles.is_carrier(&""), "Stops and unknown owners don't")
+	check(InventoryRoles.counts_as_delivery(EnumEntityType.VEHICLE, EnumEntityType.STOP)
+		and InventoryRoles.counts_as_delivery(EnumEntityType.TRAIN, EnumEntityType.INDUSTRY), "A vehicle or train unloading at a stop or industry delivers")
+	check(not InventoryRoles.counts_as_delivery(EnumEntityType.PLAYER, EnumEntityType.STOP), "Goods carried by hand are no delivery")
+	check(not InventoryRoles.counts_as_delivery(EnumEntityType.VEHICLE, EnumEntityType.VEHICLE), "Vehicle to vehicle is no delivery")
+	check(InventoryRoles.is_stop(EnumEntityType.STOP) and not InventoryRoles.is_stop(EnumEntityType.INDUSTRY), "Only stops are stops, not industries")
+
+	var plant := GameEntity3D.new()
+	plant.entity = GameEntityData.new(EnumEntityType.INDUSTRY)
+	plant.add_child(InventoryContainer.new())
+	host.add_child(plant)
+	check(InventoryEndpoint.from_node(plant).entity_type == EnumEntityType.INDUSTRY, "An endpoint reads its owner's entity type")
+	plant.free()
+	check(endpoint("Plain node").entity_type == &"", "A plain node is no entity: the type stays empty")
+	return true
+
 
 # Exercise the actual GAZ picker, both transfer buttons, filters, tabs and modal cleanup.
 func test_vehicle_dialog() -> bool:
@@ -378,7 +400,7 @@ func test_vehicle_dialog() -> bool:
 	check(truck.get_inventory().amount_max == 12 and not truck.inventory_component.accepts(&"passenger"), "IFA uses its freight-only catalog capacity")
 	check(_test_nearby_stops() == true, "Nearby stop discovery completes")
 	var stop: InventoryEndpoint = endpoint("DepotStock", 100)
-	stop.kind = InventoryEndpoint.Kind.STOP
+	stop.entity_type = EnumEntityType.STOP
 	stop.inventory().add("lumber", 16)
 	stop.inventory().change_stack(&"passenger", 201, 3)
 	items.append(stop)
@@ -457,7 +479,8 @@ func _test_nearby_stops() -> bool:
 	var found: Array[InventoryEndpoint] = InventorySelectionService.new().discover()
 	var stop_count: int = 0
 	for item: InventoryEndpoint in found:
-		if item.kind == InventoryEndpoint.Kind.STOP:
+		# Nobody tells discovery what a stop is: its own entity data (RoadStationData) says STOP.
+		if item.entity_type == EnumEntityType.STOP:
 			stop_count += 1
 	check(stop_count == 2, "Discovery includes both nearby physical road stops and excludes distant stops")
 	check(InventoryPresentation.destination(201) != InventoryPresentation.destination(202), "Unknown interchange IDs retain distinct fallback labels")
