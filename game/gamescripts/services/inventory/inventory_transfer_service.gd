@@ -2,6 +2,8 @@
 class_name InventoryTransferService extends RefCounted
 
 const REACH_METRES: float = 20.0
+## Endpoints that carry cargo around and so remember where it was loaded (CargoOrigins).
+const CARRIERS: Array[InventoryEndpoint.Kind] = [InventoryEndpoint.Kind.VEHICLE, InventoryEndpoint.Kind.PLAYER]
 
 static func validate(source: InventoryEndpoint, target: InventoryEndpoint, stack: InventoryStack, amount: float) -> String:
 	var error: String = validate_access(source, target)
@@ -42,6 +44,21 @@ static func _validate_stock(source: InventoryEndpoint, stack: InventoryStack, am
 	if source.inventory().stack_amount(stack.good_key, stack.destination_interchange) < amount:
 		return "There is not enough stock in that group."
 	return ""
+
+## Keep the carriers' CargoOrigins in step with `amount` of cargo `key` moving from `source` to
+## `target`. Returns how much of it came from the target's own inventory: cargo put back where it
+## was loaded.
+static func _track_origins(source: InventoryEndpoint, target: InventoryEndpoint, key: StringName, amount: float) -> float:
+	var target_id: int = target.inventory().get_instance_id()
+	var parts: Dictionary
+	if source.kind in CARRIERS:
+		parts = source.inventory().cargo_origins.take(key, amount, target_id)
+	else:
+		# Out of a stop or an industry: that is where it was loaded.
+		parts = {source.inventory().get_instance_id(): amount}
+	if target.kind in CARRIERS:
+		target.inventory().cargo_origins.add(key, parts)
+	return float(parts.get(target_id, 0.0))
 
 ## Compare the actual shared stock so every access point at the destination
 ## completes the trip, regardless of which physical stop the vehicle reached.
@@ -108,10 +125,12 @@ static func transfer(source: InventoryEndpoint, target: InventoryEndpoint, stack
 			from.delivered_cargo[stack.good_key] = pending_cargo
 		return "The destination rejected the transfer."
 	var good: BaseGoodsType = GameTypes.resource_types[stack.good_key]
+	var put_back: float = _track_origins(source, target, stack.good_key, amount) if good.is_cargo() else 0.0
 	var moved_delivery: float = minf(amount, pending_cargo)
 	if company != null and good.is_cargo() and source.kind == InventoryEndpoint.Kind.VEHICLE \
 			and target.kind in [InventoryEndpoint.Kind.STOP, InventoryEndpoint.Kind.INDUSTRY]:
-		moved_delivery = amount
+		# Only what didn't come from this very place is delivered; the rest is just put back.
+		moved_delivery = maxf(0.0, amount - put_back)
 	if moved_delivery > 0.0:
 		to.delivered_cargo[stack.good_key] = to.delivered_cargo.get(stack.good_key, 0.0) + moved_delivery
 	from.goods_change.emit()

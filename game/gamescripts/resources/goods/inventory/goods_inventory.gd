@@ -13,6 +13,9 @@ signal goods_change()
 @export var passenger_interchange_destinations: Dictionary = {}
 ## Cargo unloaded by the company and still waiting for a consumer.
 @export_storage var delivered_cargo: Dictionary[StringName, float] = {}
+## For carriers (vehicles, the player's bag): where their cargo was loaded, so unloading it at the
+## same place isn't paid as a delivery (InventoryTransferService). Runtime only.
+var cargo_origins := CargoOrigins.new()
 
 func _init() -> void:
 	self.resource_local_to_scene = true
@@ -139,6 +142,7 @@ func absorb_stock(source: GoodsInventory) -> void:
 	_merge_passenger_groups(passenger_interchange_destinations, source.passenger_interchange_destinations)
 	for key: StringName in source.delivered_cargo:
 		delivered_cargo[key] = delivered_cargo.get(key, 0.0) + source.delivered_cargo[key]
+	cargo_origins.merge(source.cargo_origins)
 	goods_change.emit()
 
 func _merge_passenger_groups(target: Dictionary, source: Dictionary) -> void:

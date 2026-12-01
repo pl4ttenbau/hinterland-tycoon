@@ -26,6 +26,7 @@ func run(scene_tree: SceneTree) -> int:
 		&"test_manual_passenger_arrival",
 		&"test_cargo_income",
 		&"test_passenger_income_signal",
+		&"test_putting_back_is_no_delivery",
 		&"test_vehicle_dialog",
 	]
 	for test: StringName in test_cases:
@@ -269,6 +270,56 @@ func test_passenger_income_signal() -> bool:
 	view.free()
 	Managers.interchanges = previous_catalog
 	catalog.free()
+	GlobalState.player = previous_player
+	player.free()
+	return true
+
+## Cargo unloaded where it was loaded is put back, not delivered, also after a detour through the
+## player's bag; only cargo from elsewhere is paid (CargoOrigins). Until 2026-12-01 loading coal at a
+## stop and unloading it there again was paid as a delivery.
+func test_putting_back_is_no_delivery() -> bool:
+	var player := PlayerAvatar.new()
+	var previous_player: PlayerAvatar = GlobalState.player
+	GlobalState.player = player
+	var company: CompanyData = player.company
+	var mine_stop: InventoryEndpoint = endpoint("Mine stop", 20)
+	mine_stop.kind = InventoryEndpoint.Kind.STOP
+	var plant_stop: InventoryEndpoint = endpoint("Plant stop", 20)
+	plant_stop.kind = InventoryEndpoint.Kind.STOP
+	var truck: InventoryEndpoint = endpoint("Truck")
+	truck.kind = InventoryEndpoint.Kind.VEHICLE
+	var bag: InventoryEndpoint = endpoint("Bag")
+	bag.kind = InventoryEndpoint.Kind.PLAYER
+	mine_stop.inventory().change_stack(&"coal", -1, 6)
+	plant_stop.inventory().change_stack(&"coal", -1, 2)
+	var coal := func(amount: float) -> InventoryStack: return InventoryStack.new(&"coal", amount)
+	var mine_id: int = mine_stop.inventory().get_instance_id()
+
+	check(InventoryTransferService.transfer(mine_stop, truck, coal.call(4), 4).is_empty(), "The truck loads 4 coal at the mine stop")
+	check(is_equal_approx(truck.inventory().cargo_origins.amount_from(&"coal", mine_id), 4.0), "The truck remembers where it loaded")
+	InventoryTransferService.transfer(truck, mine_stop, coal.call(2), 2)
+	check(mine_stop.inventory().delivered_cargo.get(&"coal", 0.0) == 0.0, "Unloading at the same stop is no delivery")
+	InventoryTransferService.transfer(truck, plant_stop, coal.call(2), 2)
+	check(is_equal_approx(plant_stop.inventory().delivered_cargo.get(&"coal", 0.0), 2.0), "Unloading at another stop is a delivery")
+
+	# A detour through the player's bag doesn't hide where the coal came from.
+	InventoryTransferService.transfer(mine_stop, truck, coal.call(2), 2)
+	InventoryTransferService.transfer(truck, bag, coal.call(2), 2)
+	InventoryTransferService.transfer(bag, truck, coal.call(2), 2)
+	InventoryTransferService.transfer(truck, mine_stop, coal.call(2), 2)
+	check(mine_stop.inventory().delivered_cargo.get(&"coal", 0.0) == 0.0, "Through the bag and back is still no delivery")
+
+	# Mixed loads: put-back coal is matched first, the rest is delivered.
+	InventoryTransferService.transfer(mine_stop, truck, coal.call(2), 2)
+	InventoryTransferService.transfer(plant_stop, truck, coal.call(2), 2)
+	InventoryTransferService.transfer(truck, mine_stop, coal.call(3), 3)
+	check(is_equal_approx(mine_stop.inventory().delivered_cargo.get(&"coal", 0.0), 1.0),
+		"Of 3 coal unloaded at the mine stop, only the 1 from the plant stop is delivered")
+
+	var burner := IndustryType.new("TEST", "Test burner", null, 0, ["1xcoal"], [])
+	var before: float = company.transport_income
+	IndustryProduction.run_batch(burner, mine_stop.inventory())
+	check(is_equal_approx(company.transport_income - before, CompanyData.CARGO_UNIT_REWARD), "Only the delivered coal pays: %.0f" % (company.transport_income - before))
 	GlobalState.player = previous_player
 	player.free()
 	return true
