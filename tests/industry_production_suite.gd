@@ -36,7 +36,7 @@ func make_inventory(capacity: float) -> GoodsInventory:
 
 func test_missing_inputs() -> bool:
 	var inventory: GoodsInventory = make_inventory(20)
-	inventory.add_goods_amount(GoodsAmount.new("lumber", 5))
+	inventory.add("lumber", 5)
 	var recipe := IndustryType.new("TEST", "Test sawmill", null, 0, ["3xlumber", "3xlumber"], ["2xboards"])
 
 	# Each input line fits alone. The whole batch needs six lumber.
@@ -46,7 +46,7 @@ func test_missing_inputs() -> bool:
 
 func test_output_capacity() -> bool:
 	var inventory: GoodsInventory = make_inventory(5)
-	inventory.add_goods_amount(GoodsAmount.new("coal", 5))
+	inventory.add("coal", 5)
 	var recipe := IndustryType.new("TEST", "Test converter", null, 0, ["1xcoal"], ["2xboards"])
 	var observed_stock: Array[Vector2] = []
 	var observe_stock: Callable = func() -> void:
@@ -57,7 +57,7 @@ func test_output_capacity() -> bool:
 	check(inventory.get_amount("coal") == 5 and observed_stock.is_empty(), "A full store keeps the inputs and emits no change")
 
 	# With four coal in stock, the output fits only after consuming the input.
-	inventory.remove_goods_amount(GoodsAmount.new("coal", 1))
+	inventory.remove("coal", 1)
 	observed_stock.clear()
 	check(IndustryProduction.run_batch(recipe, inventory) == Result.COMPLETED, "Inputs free space for the same batch")
 	check(observed_stock == [Vector2(3, 2)] and inventory.amount_used == 5, "Observers receive one complete inventory update")
@@ -81,8 +81,8 @@ func test_consumer_wealth() -> bool:
 	var inventory: GoodsInventory = make_inventory(20)
 	var sawmill: IndustryType = GameTypes.get_ind_type("SAWMILL")
 	var plant: IndustryType = GameTypes.get_ind_type("COAL_PLANT")
-	inventory.add_goods_amount(GoodsAmount.new("lumber", 9))
-	inventory.add_goods_amount(GoodsAmount.new("coal", 4))
+	inventory.add("lumber", 9)
+	inventory.add("coal", 4)
 
 	check(IndustryProduction.run_batch(sawmill, inventory, [], 1.0, town) == Result.COMPLETED,
 		"The sawmill completes an intermediate batch")
@@ -124,7 +124,7 @@ func test_mine_depletion() -> bool:
 
 func test_invalid_output() -> bool:
 	var inventory: GoodsInventory = make_inventory(10)
-	inventory.add_goods_amount(GoodsAmount.new("lumber", 2))
+	inventory.add("lumber", 2)
 	var invalid := IndustryType.new("TEST", "Invalid converter", null, 0, ["2xlumber"], ["1xboards", "1xunknown"])
 	check(IndustryProduction.run_batch(invalid, inventory) == Result.INVALID_RECIPE, "Unknown output rejects the whole recipe")
 	check(inventory.get_amount("lumber") == 2 and inventory.get_amount("boards") == 0, "Invalid output leaves inputs and other outputs untouched")

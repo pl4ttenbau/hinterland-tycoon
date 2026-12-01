@@ -146,13 +146,13 @@ func test_mixed_loading() -> bool:
 	var bus_sign: StationSign3D = bus.get_node("StationSign3D")
 	var inventory: GoodsInventory = interchange.inventory
 	inventory.change_stack(&"passenger", rail.num, 2)
-	inventory.add_goods_amount(GoodsAmount.new("lumber", 4))
+	inventory.add("lumber", 4)
 	for sign_3d: StationSign3D in [rail_sign, bus_sign]:
 		self.check(sign_3d.visibility_range_end == 200.0 and sign_3d.visibility_range_end_margin == 0.0, "Runtime stop signs have a 200 m visibility cutoff")
 		self.check(sign_3d.station_inventory == inventory and sign_3d.station_sign_ui.passengers_amount == 2 \
 			and sign_3d.station_sign_ui.cargo_amount == 4, "Rail and bus signs update from the same interchange inventory")
 	inventory.change_stack(&"passenger", rail.num, -2)
-	inventory.remove_goods_amount(GoodsAmount.new("lumber", 4))
+	inventory.remove("lumber", 4)
 	check(test_shared_stock(rail_view, bus), "Shared-stock test completed")
 	check(test_station_dialogs(rail.platform_view, bus), "Station dialogs test completed")
 	test_town_wealth_from_shared_stock(bus, town)
@@ -174,7 +174,7 @@ func test_mixed_loading() -> bool:
 
 func test_legacy_passenger_destinations(interchange: InterchangeData) -> void:
 	var stock := GoodsInventory.new()
-	stock.add_goods_amount(GoodsAmount.new("passenger", 4))
+	stock.add("passenger", 4)
 	# Stops 12 and 13 share interchange 7. Stop 999 was deleted from the map.
 	stock.passenger_destinations = {&"passenger": {12: 1.0, 13: 2.0, 999: 1.0}}
 	check(stock.stack_amount(&"passenger", interchange.num) == 3, "Old stop targets merge into the destination interchange")
@@ -205,7 +205,7 @@ func test_shared_stock(rail_view: RailStation3D, bus: BusStop3D) -> bool:
 	add_child(delivery)
 	delivery.global_position = bus.global_position
 	var cargo: InventoryEndpoint = InventoryEndpoint.from_node(delivery)
-	cargo.inventory().add_goods_amount(GoodsAmount.new("lumber", 9))
+	cargo.inventory().add("lumber", 9)
 	var lumber := InventoryStack.new(&"lumber", 9)
 	check(InventoryTransferService.transfer(cargo, road_access, lumber, 9).is_empty(), "Road access accepts a delivery of sawmill input")
 
@@ -239,7 +239,7 @@ func test_town_wealth_from_shared_stock(bus: BusStop3D, station_town: TownData) 
 		"The placed industry remembers the closest town by horizontal distance")
 	var stock: GoodsInventory = bus.station.interchange.inventory
 	check(building.get_inventory() == stock, "The plant draws from its connected interchange")
-	stock.add_goods_amount(GoodsAmount.new("coal", 4))
+	stock.add("coal", 4)
 
 	var production: IndustryProduction = building.get_node("Production")
 	check(production.run_cycle() == IndustryProduction.BatchResult.COMPLETED, "The plant consumes the shared coal")
@@ -320,9 +320,9 @@ func test_station_dialogs(rail_link: RailStop3D, bus: BusStop3D) -> bool:
 
 		# Stock changes while the dialog is open should refresh its inventory list.
 		var inventory: GoodsInventory = bus.get_inventory()
-		inventory.add_goods_amount(GoodsAmount.new("milk", 1.5))
+		inventory.add("milk", 1.5)
 		check(goods.item_count == 2 and goods.get_item_text(1).contains("Milk"), "The dialog refreshes when milk arrives")
-		inventory.remove_goods_amount(GoodsAmount.new("milk", 1.5))
+		inventory.remove("milk", 1.5)
 		inventory.change_stack(&"passenger", bus.station.interchange.num, 1)
 		var passenger_row: String = goods.get_item_text(goods.item_count - 1)
 		check(passenger_row.contains(bus.station.get_display_name()), "Passenger destinations show the full name, town included: %s" % passenger_row)

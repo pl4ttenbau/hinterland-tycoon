@@ -28,42 +28,25 @@ func _init() -> void:
 	self.goods_change.connect(Callable(self, "_on_goods_changed"))
 
 #region Add Or Remove
-func add_good_of(res_type_key: StringName):
-	var amount_dto := GoodsAmount.new(res_type_key, 1)
-	self.add_goods_amount(amount_dto)
+## Add `amount` of `key` as stock without a destination (cargo, or passengers not yet bound for
+## anywhere). False when the amount isn't positive or the good is unknown; nothing changes then.
+## Passengers going somewhere, and moves between inventories, use change_stack() and the
+## InventoryTransferService. Until 2026-12-01 this took a GoodsAmount (add_goods_amount()).
+func add(key: StringName, amount: float) -> bool:
+	return amount > 0.0 and change_stack(key, -1, amount)
 
-func add_goods_amount(goods_amount: GoodsAmount) -> bool:
-	return goods_amount != null and goods_amount.amount > 0 and change_stack(goods_amount.res_key, -1, goods_amount.amount)
-
-func remove_goods_amount(goods_amount: GoodsAmount) -> bool:
-	# Legacy callers have no destination: they may only remove unassigned stock.
-	return goods_amount != null and goods_amount.amount > 0 and change_stack(goods_amount.res_key, -1, -goods_amount.amount)
+## Remove `amount` of `key` from the stock without a destination; passengers bound for somewhere
+## can't be taken this way. False (nothing changes) when there isn't that much.
+func remove(key: StringName, amount: float) -> bool:
+	return amount > 0.0 and change_stack(key, -1, -amount)
 #endregion
 
 #region Getters
-func as_goods_amount_list() -> Array[GoodsAmount]:
-	var amount_dto_list: Array[GoodsAmount] = []
-	for res_key: String in self.storage.get_res_key_list():
-		var amount_dto = GoodsAmount.new(res_key, self.get_amount(res_key))
-		amount_dto_list.append(amount_dto)
-	return amount_dto_list
-
 func get_amount(res_type_key: String) -> float:
 	return self.storage.get_amount(res_type_key)
-#endregion
 
-#region Amount Checking
 func has_any(res_type_key: String) -> bool:
 	return self.storage.has_any(res_type_key)
-	
-func has_enough(amount_dto: GoodsAmount) -> bool:
-	if ! amount_dto.res_key: return false
-	var amount_left: float = self.get_amount(amount_dto.res_key)
-	return amount_left >= amount_dto.amount
-
-func can_take(amount_dto: GoodsAmount):
-	var stored_after_added: float = self.storage.current_storage + amount_dto.amount
-	return is_finite(amount_dto.amount) and amount_dto.amount > 0 and stored_after_added <= self.amount_max
 #endregion
 
 ## Select a passenger batch without merging people with different destinations.

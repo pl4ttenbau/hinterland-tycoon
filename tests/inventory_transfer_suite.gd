@@ -74,7 +74,7 @@ func test_warehouse_stock_isolation() -> bool:
 
 	# Compare against the authored starting amount so the scene can ship with stock.
 	var second_coal_before: float = second_inventory.get_amount("coal")
-	var stock_added: bool = first_inventory.add_goods_amount(GoodsAmount.new("coal", 7))
+	var stock_added: bool = first_inventory.add("coal", 7)
 
 	check(stock_added, "Adding stock to the first warehouse succeeds")
 	check(second_inventory.get_amount("coal") == second_coal_before, "Warehouse instances keep independent stock")
@@ -87,7 +87,7 @@ func test_warehouse_stock_isolation() -> bool:
 func test_transfers() -> bool:
 	var source: InventoryEndpoint = endpoint("Source")
 	var target: InventoryEndpoint = endpoint("Target", 2)
-	source.inventory().add_goods_amount(GoodsAmount.new("coal", 5))
+	source.inventory().add("coal", 5)
 	var stack := InventoryStack.new(&"coal", 5)
 	var notifications: Array[int] = [0]
 	source.inventory().goods_change.connect(func():
@@ -133,7 +133,7 @@ func test_passengers() -> bool:
 	var target: InventoryEndpoint = endpoint("Bus", 4)
 	source.inventory().change_stack(&"passenger", 201, 3)
 	source.inventory().change_stack(&"passenger", 202, 2)
-	source.inventory().add_good_of(&"passenger")
+	source.inventory().add(&"passenger", 1)
 	var batch := InventoryStack.new(&"passenger", 3, 201)
 	check(source.inventory().stacks(true).size() == 3 and source.inventory().stacks(false).is_empty(), "Passenger goals and unassigned counts form distinct rows")
 	check(not InventoryTransferService.transfer(source, target, batch, 0.5).is_empty(), "Fractional passengers are rejected")
@@ -141,7 +141,7 @@ func test_passengers() -> bool:
 	check(source.inventory().stack_amount(&"passenger", 201) == 1 and target.inventory().stack_amount(&"passenger", 201) == 2, "Destination follows the transferred batch")
 	check(source.inventory().stack_amount(&"passenger", 202) == 2 and source.inventory().stack_amount(&"passenger") == 1, "Other destinations and unassigned passengers stay untouched")
 	check(source.inventory().storage.total_passengers + target.inventory().storage.total_passengers == 6, "Aggregate passenger totals remain conserved")
-	check(not source.inventory().remove_goods_amount(GoodsAmount.new("passenger", 2)), "Legacy removal cannot consume assigned batches")
+	check(not source.inventory().remove("passenger", 2), "remove() cannot take passengers bound for somewhere")
 
 	var path := "/tmp/hinterland_inventory_transfer_roundtrip.tres"
 	check(ResourceSaver.save(source.inventory(), path) == OK, "Destination groups can be saved as resource data")
@@ -347,7 +347,7 @@ func test_vehicle_dialog() -> bool:
 	check(_test_nearby_stops() == true, "Nearby stop discovery completes")
 	var stop: InventoryEndpoint = endpoint("DepotStock", 100)
 	stop.kind = InventoryEndpoint.Kind.STOP
-	stop.inventory().add_goods_amount(GoodsAmount.new("lumber", 16))
+	stop.inventory().add("lumber", 16)
 	stop.inventory().change_stack(&"passenger", 201, 3)
 	items.append(stop)
 
