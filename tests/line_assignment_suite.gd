@@ -27,7 +27,7 @@ func run(scene_tree: SceneTree) -> int:
 	var old_vehicles: VehiclePlacer = Managers.vehicles
 	var old_lines: LineStore = Managers.lines
 	await _setup()
-	for test: StringName in [&"test_assign", &"test_refused", &"test_release", &"test_remove_line", &"test_freed_vehicle", &"test_route_dialog", &"test_lines_dialog", &"test_vehicles_dialog", &"test_scrap", &"test_scrap_confirmation", &"test_scrap_from_list", &"test_line_actions"]:
+	for test: StringName in [&"test_assign", &"test_refused", &"test_release", &"test_remove_line", &"test_freed_vehicle", &"test_route_dialog", &"test_lines_dialog", &"test_vehicles_dialog", &"test_scrap", &"test_scrap_confirmation", &"test_scrap_from_list", &"test_line_actions", &"test_line_route_update", &"test_line_route_dialog"]:
 		if await call(test) != true:
 			check(false, "%s aborted" % test)
 	manager.free()
@@ -365,6 +365,94 @@ func test_line_actions() -> bool:
 	check(lines.get_by_num(ring.num) == null and car.line_num == 0 and car.plan_execution.running,
 		"The second press removes the line; its car keeps driving")
 	check(remove.disabled, "With the line gone, the buttons are disabled again")
+	viewport.free()
+	car.free()
+	return true
+
+
+## A plan of node points `indices` on road 100.
+func _nodes_plan(indices: Array[int]) -> RoutePlan:
+	var plan := RoutePlan.new()
+	for index: int in indices:
+		plan.points.append(_node_point(index))
+	return plan
+
+## Changing a line's route (Line Manager steps 1 and 2): checked against its vehicles, stored, and
+## handed over at once; a driving car carries on to where it was heading, a parked one just gets it.
+func test_line_route_update() -> bool:
+	lines = LineStore.new()
+	Managers.lines = lines
+	var ring: TransitLine = _road_line("Ring")
+	var driving: RoadVehicle3D = _car()
+	var parked: RoadVehicle3D = _car()
+	LineAssignment.assign(driving, ring)
+	LineAssignment.assign(parked, ring)
+	parked.plan_execution.stop(parked)
+	check(driving.plan_execution.running and driving.plan_execution.current_point == 0, "The driving car heads for node 1 first")
+	ring.departures[0] = 12.0
+	ring.lap_seconds = 90.0
+
+	check(LineRouteUpdate.validate(ring, _nodes_plan([1])) != "", "A one-point route is refused")
+	check(LineRouteUpdate.apply(ring, _nodes_plan([1])).begins_with(StopEraser.vehicle_name(driving)) and ring.plan.points.size() == 3,
+		"The refusal names the vehicle and the line keeps its route")
+
+	var reordered: RoutePlan = _nodes_plan([2, 1, 3])
+	var changed: Array = []
+	var listener := func(line: TransitLine) -> void: changed.append(line)
+	lines.line_changed.connect(listener)
+	check(LineRouteUpdate.apply(ring, reordered) == "", "The new route is accepted")
+	lines.line_changed.disconnect(listener)
+	check(ring.plan != reordered and RoutePoint.same_place(ring.plan.points[0], reordered.points[0]), "The line stores a copy of it")
+	check(changed == [ring], "Lists hear that the line changed")
+	check(ring.departures.is_empty() and ring.lap_seconds == 0.0, "The spacing log starts afresh")
+	check(driving.plan_execution.running and driving.plan_execution.current_point == 1,
+		"The driving car carries on to node 1, now point 2: %d" % driving.plan_execution.current_point)
+	check(driving.route_plan.points.size() == 3 and RoutePoint.same_place(driving.route_plan.points[0], _node_point(2)), "It drives the new route")
+	check(not parked.plan_execution.running and RoutePoint.same_place(parked.route_plan.points[0], _node_point(2)),
+		"The parked car gets the new route without being started")
+
+	# Node 1 leaves the route: the car goes on to the next of its old places still on it, node 3.
+	check(LineRouteUpdate.apply(ring, _nodes_plan([2, 3])) == "", "A shorter route is accepted")
+	check(driving.plan_execution.current_point == 1 and RoutePoint.same_place(driving.plan_execution.plan_point(1), _node_point(3)),
+		"Its target gone, the car heads for node 3, the next old place still on the route")
+
+	var empty: TransitLine = _road_line("Empty")
+	check(LineRouteUpdate.validate(empty, _nodes_plan([1, 3])) == "", "Without vehicles the route is checked against all roads")
+	check(LineRouteUpdate.validate(empty, _nodes_plan([1])) != "", "and still refused when too short")
+	driving.free()
+	parked.free()
+	return true
+
+## "Edit route…" in the Lines dialog opens the route dialog on the line; saving there changes it.
+func test_line_route_dialog() -> bool:
+	lines = LineStore.new()
+	Managers.lines = lines
+	var ring: TransitLine = _road_line("Ring")
+	var car: RoadVehicle3D = _car()
+	LineAssignment.assign(car, ring)
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(1280, 720)
+	tree.root.add_child(viewport)
+	var lines_dialog := LinesDialog.create()
+	viewport.add_child(lines_dialog)
+	var edit: Button = lines_dialog.get_node("%EditRoute")
+	check(edit.disabled, "Nothing selected, no route to edit")
+	(lines_dialog.get_node("%LineList") as LineList).select_line(ring)
+	check(not edit.disabled, "A selected line's route can be edited")
+	var dialog: RouteDialog = lines_dialog._on_edit_route_pressed()
+	check(dialog != null and dialog.line == ring and dialog.vehicle == null, "The route dialog opens on the line")
+	if dialog != null:
+		check(not (dialog.get_node("%LineRow") as Control).visible and not (dialog.get_node("%StartButton") as Control).visible,
+			"No Runs on and no Start for a line")
+		check(dialog.title_text == "Line route · Ring", "Its title names the line: %s" % dialog.title_text)
+		check(dialog.plan != ring.plan and dialog.plan.points.size() == 3, "It edits a draft of the line's route")
+		dialog.plan.points.remove_at(0)
+		check(ring.plan.points.size() == 3, "Editing the draft leaves the line alone")
+		dialog._save()
+		await tree.process_frame
+		check(ring.plan.points.size() == 2 and car.route_plan.points.size() == 2, "Save changes the line and hands the route to its car")
+		check(not is_instance_valid(dialog), "and closes the route dialog")
+	check(is_instance_valid(lines_dialog), "The Lines dialog stays open")
 	viewport.free()
 	car.free()
 	return true

@@ -2,6 +2,8 @@
 ## the company dialog, on top of it. The Line Manager will grow from here.
 ##
 ## For the selected line:
+## - "Edit route…" opens the route dialog on the line (RouteDialog.for_line()); saving there hands
+##   the new route to the line's vehicles (LineRouteUpdate).
 ## - "Rename…" asks for a new name in a TextInputDialog; LineStore.rename() checks it.
 ## - "Remove line" removes it with a confirming second press, like "Scrap vehicle" in the vehicle
 ##   list. LineAssignment.remove_line() releases its vehicles first: they keep driving the line's
@@ -16,6 +18,7 @@ const CONFIRM_TEXT := "Confirm removal"
 var _confirming_num: int = 0
 
 @onready var _list: LineList = %LineList
+@onready var _edit_route: Button = %EditRoute
 @onready var _rename: Button = %RenameLine
 @onready var _remove: Button = %RemoveLine
 
@@ -26,6 +29,7 @@ static func create() -> LinesDialog:
 
 func _ready() -> void:
 	_list.line_selected.connect(_on_line_selected)
+	_edit_route.pressed.connect(_on_edit_route_pressed)
 	_rename.pressed.connect(_on_rename_pressed)
 	_remove.pressed.connect(_on_remove_pressed)
 	_on_line_selected(null)
@@ -36,9 +40,20 @@ func _ready() -> void:
 func _on_line_selected(line: TransitLine) -> void:
 	_confirming_num = 0
 	_remove.text = REMOVE_TEXT
+	_edit_route.disabled = line == null
 	_rename.disabled = line == null
 	_remove.disabled = line == null
 	clear_status()
+
+
+## Edit the selected line's route in the route dialog, on top.
+func _on_edit_route_pressed() -> RouteDialog:
+	var line: TransitLine = _list.selected_line()
+	if line == null:
+		return null
+	var dialog := RouteDialog.for_line(line)
+	get_tree().root.add_child(dialog)
+	return dialog
 
 
 ## Ask for the new name on top; the store checks it, the list redraws on line_changed.

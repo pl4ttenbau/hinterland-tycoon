@@ -51,16 +51,17 @@ var _hold_started: float = -1.0
 var _held_total: float = 0.0
 
 #region Execution lifecycle
-## Validate the vehicle's plan, freeze a copy and start driving to its first point. False (with the
-## reason in `status`) when the plan cannot run.
-func start(vehicle: Node) -> bool:
+## Validate the vehicle's plan, freeze a copy and start driving to its first point, or to point
+## `from_point` (a line whose route changed under a running vehicle, see LineRouteUpdate). False
+## (with the reason in `status`) when the plan cannot run.
+func start(vehicle: Node, from_point: int = 0) -> bool:
 	var plan: RoutePlan = _plan_of(vehicle)
 	status = "No route plan." if plan == null else _validate_start(vehicle, plan)
 	if not status.is_empty():
 		return false
 	_plan = plan.duplicate(true)
 	_reset_driving(vehicle)
-	current_point = 0
+	current_point = clampi(from_point, 0, _plan.points.size() - 1)
 	_servicing_visit = false
 	_served = false
 	_hold_started = -1.0
@@ -73,6 +74,14 @@ func start(vehicle: Node) -> bool:
 ## dialog's Save, against the network as it is now.
 func validate(vehicle: Node, plan: RoutePlan) -> String:
 	return "No route plan." if plan == null else _validate_start(vehicle, plan)
+
+## Point `index` of the plan being driven (the frozen copy), or null.
+func plan_point(index: int) -> RoutePoint:
+	return _plan.points[index] if _plan != null and index >= 0 and index < _plan.points.size() else null
+
+## How many points the plan being driven has; 0 before the first start.
+func plan_size() -> int:
+	return _plan.points.size() if _plan != null else 0
 
 ## Whether the plan being driven (the frozen copy) visits stop `stop_num`.
 func references_stop(stop_num: int) -> bool:

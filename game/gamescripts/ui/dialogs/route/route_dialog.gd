@@ -21,12 +21,19 @@
 ## route" again and saving takes a vehicle off its line. "New line from route" turns the own-route
 ## draft into a new line; a stopgap until the Line Manager (step 5), and own routes are to go away
 ## once lines cover everything.
+##
+## Opened with for_line() instead, it edits a line's route (Line Manager step 1, from the Lines
+## dialog): no vehicle, no "Runs on" and no Start. Save hands the route to LineRouteUpdate, which
+## checks it against the line's vehicles and gives it to them at once.
 class_name RouteDialog extends ModalGameDialog
 
 const SCENE_PATH = "res://scenes/ui/dialogs/route/route_dialog.tscn"
 
-## The bus (RoadVehicle3D) or tram (Train3D): both have route_plan and plan_execution.
+## The bus (RoadVehicle3D) or tram (Train3D): both have route_plan and plan_execution. Null when
+## editing a line.
 var vehicle: Node
+## The line whose route is edited (for_line()), or null when editing a vehicle's route.
+var line: TransitLine
 ## The draft being edited, shared with the points editor, which mutates it in place. While a line
 ## is picked, a copy of the line's plan that is only shown.
 var plan: RoutePlan
@@ -45,9 +52,20 @@ static func create(source_vehicle: Node) -> RouteDialog:
 	return dialog
 
 
+## A dialog editing `target`'s route rather than a vehicle's.
+static func for_line(target: TransitLine) -> RouteDialog:
+	var scene := load(SCENE_PATH) as PackedScene
+	var dialog := scene.instantiate() as RouteDialog
+	dialog.line = target
+	return dialog
+
+
 func _ready() -> void:
 	# 1. Wiring.
 	_connect_signals()
+	if line != null:
+		_ready_for_line()
+		return
 	# 2. Guard: the vehicle may be gone by the time the dialog opens. Keep the
 	#    dialog open with the reason; only Cancel remains usable.
 	if not is_instance_valid(vehicle):
@@ -89,6 +107,33 @@ func _connect_signals() -> void:
 	%RepeatRoute.toggled.connect(_on_repeat_route_toggled)
 	%Line.item_selected.connect(_on_line_selected)
 	%NewLine.pressed.connect(_new_line)
+
+
+## Editing a line's route: the same points editor on a draft of the line's plan, without the
+## vehicle-only parts.
+func _ready_for_line() -> void:
+	%LineRow.visible = false
+	%StartButton.visible = false
+	title_text = _title()
+	if Managers.lines == null or Managers.lines.get_by_num(line.num) != line:
+		show_status("This line is no longer available.", StatusTone.ERROR)
+		%OkButton.disabled = true
+		%RepeatRoute.disabled = true
+		return
+	plan = line.plan.duplicate(true)
+	_own_plan = plan
+	%RepeatRoute.set_pressed_no_signal(plan.repeat_route)
+	var markers: RoadMarkerStore = Managers.roads.markers if is_instance_valid(Managers.roads) else null
+	var stops: Dictionary = _all_stops()
+	var depots: Array[RoadDepotData] = GlobalState.road_depots
+	if _is_tram():
+		markers = null
+		depots = []
+		_points_editor.set_stops_only()
+	var count: int = LineAssignment.vehicles_of(line).size()
+	show_status("No vehicles run on %s yet." % line.display_name() if count == 0
+		else "Save hands the new route to the %s on %s." % ["vehicle" if count == 1 else "%d vehicles" % count, line.display_name()])
+	_points_editor.edit(plan, markers, _tram_stops(stops) if _is_tram() else stops, depots, _capacity())
 
 
 #region Lines
@@ -172,8 +217,12 @@ func _on_repeat_route_toggled(enabled: bool) -> void:
 	_points_editor.refresh_points(_points_editor.selected_index())
 
 
-## What the vehicle carries (AUTO and the panels depend on it); null if unknown.
+## What the vehicle carries (AUTO and the panels depend on it); null if unknown. For a line, what its
+## first vehicle carries, or null (everything) while it has none.
 func _capacity() -> GoodsCapacity:
+	if line != null:
+		var vehicles: Array[Node] = LineAssignment.vehicles_of(line)
+		return RouteTransferService.capacity_of(vehicles[0]) if not vehicles.is_empty() else null
 	return RouteTransferService.capacity_of(vehicle) if is_instance_valid(vehicle) else null
 
 
@@ -201,6 +250,8 @@ func _all_stops() -> Dictionary:
 ## "Tram route · Königsberg tram", "Route · IFA W50": which vehicle's plan this is. Trucks are road
 ## vehicles too, so a bus-only "Bus route" would be wrong.
 func _title() -> String:
+	if line != null:
+		return "Line route · %s" % line.display_name()
 	var type: VehicleTypeData = null
 	if vehicle is RoadVehicle3D and vehicle.vehicle_obj != null:
 		type = vehicle.vehicle_obj.veh_type
@@ -211,6 +262,8 @@ func _title() -> String:
 
 
 func _is_tram() -> bool:
+	if line != null:
+		return line.mode == EnumInfrDomain.TRAM
 	return vehicle is Train3D
 
 
@@ -231,6 +284,12 @@ func _tram_stops(stops: Dictionary) -> Dictionary:
 
 ## Publishes the draft as the vehicle's plan without starting it.
 func _save() -> void:
+	if line != null:
+		var line_error: String = LineRouteUpdate.apply(line, plan)
+		show_status(line_error, StatusTone.ERROR)
+		if line_error.is_empty():
+			close_all()
+		return
 	if not is_instance_valid(vehicle):
 		show_status("This vehicle is no longer available.", StatusTone.ERROR)
 		return

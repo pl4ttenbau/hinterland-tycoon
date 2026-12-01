@@ -23,6 +23,15 @@ enum Kind { NODE, STOP, DEPOT, MARKER }
 ## CUSTOM so plans made before AUTO existed behave as before; the route dialog makes new stops AUTO.
 @export var service: StringName = EnumStopService.CUSTOM
 
+## Whether `a` and `b` name the same place: the same stop, depot or marker, or the same road node.
+## How each is served doesn't count. False when either is null.
+static func same_place(a: RoutePoint, b: RoutePoint) -> bool:
+	if a == null or b == null or a.kind != b.kind:
+		return false
+	if a.kind == Kind.NODE:
+		return a.road_num == b.road_num and a.node_index == b.node_index
+	return a.target_num == b.target_num
+
 ## Resolve fresh when validating; deleted or changed anchors must not silently retarget.
 func resolve(roads: RoadStore, stops: Dictionary, depots: Array[RoadDepotData], markers: RoadMarkerStore = null) -> RoadNode:
 	if kind == Kind.MARKER:
