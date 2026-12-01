@@ -40,7 +40,6 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
-	super._exit_tree()
 	SignalBus.player_entered_station.disconnect(_on_station_entered)
 	SignalBus.player_exited_station.disconnect(_on_station_exited)
 	_station_overlaps.clear()

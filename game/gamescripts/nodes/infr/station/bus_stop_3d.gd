@@ -120,4 +120,3 @@ func _exit_tree() -> void:
 	if Engine.is_editor_hint():
 		return
 	self._disconnect_station()
-	super()

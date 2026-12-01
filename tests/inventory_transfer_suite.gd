@@ -30,6 +30,7 @@ func run(scene_tree: SceneTree) -> int:
 		&"test_capacity_in_one_place",
 		&"test_owner_entity_types",
 		&"test_inventory_roles",
+		&"test_container_capacity_and_sharing",
 		&"test_vehicle_dialog",
 	]
 	for test: StringName in test_cases:
@@ -377,6 +378,40 @@ func test_inventory_roles() -> bool:
 	plant.free()
 	check(endpoint("Plain node").entity_type == &"", "A plain node is no entity: the type stays empty")
 	return true
+
+## The container applies its capacity when it changes, never when read, and the entity alone decides
+## which stock it gives access to (inventory cleanup step 3).
+func test_container_capacity_and_sharing() -> bool:
+	var holder := Node3D.new()
+	var component := InventoryContainer.new()
+	component.capacity_override = 30
+	holder.add_child(component)
+	host.add_child(holder)
+	check(component.get_inventory().amount_max == 30.0, "A capacity set before the stock exists is applied when it is made")
+	component.capacity_override = 12
+	check(component.inventory.amount_max == 12.0, "Changing the capacity applies it at once, without reading the stock")
+	component.inventory.amount_max = 50
+	check(component.get_inventory().amount_max == 50.0, "Reading the stock no longer resets its capacity")
+	holder.free()
+
+	var stop := SharingStop.new()
+	var own := InventoryContainer.new()
+	stop.add_child(own)
+	host.add_child(stop)
+	check(stop.get_inventory() == own.inventory and own.get_inventory() == own.inventory, "Without sharing, entity and component give the own stock")
+	stop.shared = GoodsInventory.new()
+	check(stop.get_inventory() == stop.shared and own.get_inventory() == stop.shared, "With sharing, both give the shared stock")
+	check(own.own_inventory() != stop.shared, "The own stock stays apart for when the sharing ends")
+	stop.free()
+	return true
+
+
+## An entity that shares another stock when told to, like a stop of an interchange.
+class SharingStop extends InventoryEntity3D:
+	var shared: GoodsInventory
+
+	func get_shared_inventory() -> GoodsInventory:
+		return shared
 
 
 # Exercise the actual GAZ picker, both transfer buttons, filters, tabs and modal cleanup.

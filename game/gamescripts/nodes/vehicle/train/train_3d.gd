@@ -134,8 +134,6 @@ func refresh_capacity() -> void:
 		if capacity != null and capacity.goods_cat not in categories:
 			categories.append(capacity.goods_cat)
 	container.accepted_categories = categories
-	# Applies the new limit to the inventory resource.
-	container.get_inventory()
 
 ## What these vehicles can carry together, from their catalog capacities.
 static func capacity_of(consist: Array[RailVehicle3D]) -> float:
