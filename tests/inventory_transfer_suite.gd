@@ -35,6 +35,7 @@ func run(scene_tree: SceneTree) -> int:
 		&"test_held_changes",
 		&"test_goods_transaction",
 		&"test_access_group",
+		&"test_stock_changed",
 		&"test_vehicle_dialog",
 	]
 	for test: StringName in test_cases:
@@ -526,6 +527,32 @@ func test_access_group() -> bool:
 	component.free()
 	owner.free()
 	return true
+
+## Each changed row is announced with its net change, at once or at the end of a transaction, and a
+## rolled-back move announces nothing (inventory signals step 3).
+func test_stock_changed() -> bool:
+	var stock := GoodsInventory.new()
+	var rows: Array = []
+	stock.stock_changed.connect(func(key: StringName, destination: int, delta: float) -> void: rows.append([key, destination, delta]))
+	stock.add(&"coal", 2)
+	check(rows == [[&"coal", -1, 2.0]], "A change on its own is announced at once: %s" % [rows])
+	rows.clear()
+	var transaction := GoodsTransaction.new()
+	transaction.change(stock, &"coal", -1, 3.0).change(stock, &"coal", -1, -1.0).change(stock, &"passenger", 4, 2.0)
+	transaction.transact()
+	check(rows == [[&"coal", -1, 2.0], [&"passenger", 4, 2.0]], "A transaction announces each row once, with its net change: %s" % [rows])
+	rows.clear()
+	var failing := GoodsTransaction.new()
+	failing.change(stock, &"coal", -1, 1.0).change(stock, &"coal", -1, -50.0)
+	failing.transact()
+	check(rows.is_empty(), "A rolled-back transaction announces no rows")
+	var other := GoodsInventory.new()
+	other.change_stack(&"passenger", 9, 3)
+	other.add(&"passenger", 1)
+	stock.absorb_stock(other)
+	check(rows.has([&"passenger", 9, 3.0]) and rows.has([&"passenger", -1, 1.0]), "Joining announces every row brought in: %s" % [rows])
+	return true
+
 
 ## An owner that names itself and is reached at a hatch, like a future barge.
 class DescribedOwner extends Node3D:

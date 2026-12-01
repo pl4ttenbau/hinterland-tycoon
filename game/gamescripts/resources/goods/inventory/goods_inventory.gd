@@ -11,6 +11,12 @@ class_name GoodsInventory extends Resource
 ## this inventory (after all its changes), so listeners only ever see a finished state: a transfer's
 ## both sides done, a recipe's inputs and outputs both in, never the half-way picture in between.
 signal goods_change()
+## One stock row changed by `delta`: good `key` with passenger destination `destination` (-1: none).
+## For listeners that update just that row instead of redrawing everything. Fired with the same
+## timing as goods_change, just before it: at once for a change on its own, or at the end of a
+## GoodsTransaction, one per row with the row's net change (rows that net to zero, such as a
+## rolled-back move, aren't announced). absorb_stock() announces every row it brings in.
+signal stock_changed(key: StringName, destination: int, delta: float)
 
 @export var storage: BaseGoodsStorage
 
@@ -30,6 +36,8 @@ var amount_used: float:
 var _holds: int = 0
 ## Something changed while held, so release_changes() has to announce it.
 var _changed_while_held: bool = false
+## Net change per row while held: "key|destination" → [key, destination, delta], in first-change order.
+var _held_rows: Dictionary = {}
 
 func _init() -> void:
 	self.resource_local_to_scene = true
@@ -90,7 +98,7 @@ func change_stack(key: StringName, destination: int, delta: float) -> bool:
 	if delta < 0.0:
 		deliveries.on_removed(key, -delta)
 	storage.change_amount(key, delta)
-	_announce()
+	_announce(key, destination, delta)
 	return true
 
 #region Holding changes
@@ -121,15 +129,27 @@ func release_changes(announce: bool = true) -> void:
 	if _holds > 0:
 		return
 	var changed: bool = _changed_while_held
+	var rows: Array = _held_rows.values()
 	_changed_while_held = false
-	if changed and announce:
-		goods_change.emit()
+	_held_rows = {}
+	if not changed or not announce:
+		return
+	for row: Array in rows:
+		if not is_zero_approx(row[2]):
+			stock_changed.emit(row[0], row[1], row[2])
+	goods_change.emit()
 
-## A change happened: announce it now, or note it for the last release while held.
-func _announce() -> void:
+## A change of `delta` to row (`key`, `destination`) happened: announce it now (stock_changed, then
+## goods_change), or add it to the row's net change for the last release while held.
+func _announce(key: StringName, destination: int, delta: float) -> void:
 	if _holds > 0:
 		_changed_while_held = true
+		var row_key: String = "%s|%d" % [key, destination]
+		var row: Array = _held_rows.get(row_key, [key, destination, 0.0])
+		row[2] = float(row[2]) + delta
+		_held_rows[row_key] = row
 	else:
+		stock_changed.emit(key, destination, delta)
 		goods_change.emit()
 #endregion
 
@@ -156,10 +176,20 @@ func stacks(of_passengers: bool) -> Array[InventoryStack]:
 ## Joining trains folds the retiring inventory into the surviving one. Keep
 ## destination and delivery metadata, including legacy passenger groups.
 func absorb_stock(source: GoodsInventory) -> void:
+	# Joined as one held run: every row brought in is announced, then goods_change once.
+	hold_changes()
 	for key: String in source.storage.get_res_key_list():
 		var amount: float = source.storage.get_amount(key)
-		if amount > 0.0:
-			storage.change_amount(key, amount)
+		if amount <= 0.0:
+			continue
+		storage.change_amount(key, amount)
+		var unassigned: float = amount
+		var groups: Dictionary = source.passengers.destinations(key)
+		for destination: int in groups:
+			_announce(key, destination, float(groups[destination]))
+			unassigned -= float(groups[destination])
+		if unassigned > 0.0:
+			_announce(key, -1, unassigned)
 	passengers.merge(source.passengers)
 	deliveries.merge(source.deliveries)
-	_announce()
+	release_changes()
