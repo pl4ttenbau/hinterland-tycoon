@@ -1,0 +1,42 @@
+{
+  "changed": [
+    142,
+    239,
+    257,
+    258,
+    259,
+    262,
+    276,
+    333,
+    334
+  ],
+  "added": [
+    333,
+    334
+  ],
+  "count": 323,
+  "loop_bounds_xz": [
+    3157,
+    3218,
+    1175,
+    1204
+  ],
+  "east_junction": [
+    3293.0,
+    4.9,
+    1189.8
+  ],
+  "city_junction": [
+    3185.0,
+    5.06,
+    1204.0
+  ],
+  "shortest_station_to_east_old": 162.8,
+  "shortest_station_to_east_new": 150.3,
+  "rail_clearance": 18.56,
+  "max_grade": 0.045,
+  "terrain_paint_buildings_rails_and_stops_unchanged": true,
+  "native_scene_and_curve_validation": true,
+  "live_bus_driving_verified": false,
+  "road_height_smoothing_max_lift": 0.19
+}
