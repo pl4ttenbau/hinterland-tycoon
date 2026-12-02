@@ -55,25 +55,31 @@ func nearest(curve: Curve3D, pos: Vector3) -> float:
 	return curve.sample_baked(curve.get_closest_offset(pos)).distance_to(pos)
 #endregion
 
-## The meshes follow a shortened copy; the driving path (child 0) keeps the road's whole curve.
+## The mesh stops short of the corner; the driving path (child 0) keeps the road's whole curve.
 func test_road_views() -> bool:
 	var fixture: Array = corner_fixture()
 	var first: RoadData = fixture[0]
 	var first_view: RoadWay3D = fixture[2]
 	check(first_view.get_path_3d().curve == first.curve, "The driving path shows the road's own, whole curve")
-	var mesh_path: Path3D = first_view.get_mesh_path()
-	check(mesh_path != null and first_view.get_road_mesh().path_3d == mesh_path, "The mesh follows the shortened mesh path")
-	if mesh_path != null:
-		var shortened: float = mesh_path.curve.get_baked_length()
-		check(absf(shortened - (first.length() - TRIM)) < 0.1, "The mesh stops 8 m before the corner: %.2f m of %.2f m" % [shortened, first.length()])
-		check(mesh_path.curve.get_point_position(0).distance_to(Vector3.ZERO) < 0.01, "The free end is drawn to the end")
-	# Without its corner the road draws to its end again and drops the mesh path.
+	var drawn: float = _drawn_length(first_view, first)
+	check(absf(drawn - (first.length() - TRIM)) < 0.1, "The mesh stops 8 m before the corner: %.2f m of %.2f m" % [drawn, first.length()])
+	# Without its corner the road draws to its end again.
 	first.end_corner_trim = 0.0
 	first.build_curve()
-	check(first_view.get_mesh_path() == null or first_view.get_mesh_path().is_queued_for_deletion(), "Without a trim the mesh path goes")
-	check(first_view.get_road_mesh().path_3d == first_view.get_path_3d(), "Without a trim the mesh follows the driving path again")
+	drawn = _drawn_length(first_view, first)
+	check(absf(drawn - first.length()) < 0.1, "Without a trim the mesh reaches the end again: %.2f m" % drawn)
 	free_views(fixture)
 	return true
+
+## How far along the road's curve its roadway mesh reaches, from the start.
+func _drawn_length(view: RoadWay3D, data: RoadData) -> float:
+	var mesh: ArrayMesh = view.get_road_mesh().mesh
+	if mesh == null:
+		return 0.0
+	var reach: float = 0.0
+	for point: Vector3 in mesh.surface_get_arrays(RoadMeshBuilder.ROADWAY_SURFACE)[Mesh.ARRAY_VERTEX]:
+		reach = maxf(reach, data.curve.get_closest_offset(point))
+	return reach
 
 ## The corner piece runs from one road's stop point to the other's, looking like the road.
 func test_corner_view() -> bool:
@@ -92,10 +98,12 @@ func test_corner_view() -> bool:
 	check(ends.has(corners[0].stop_point(corners[0].first)) and ends.has(corners[0].stop_point(corners[0].second)),
 		"The corner piece spans both stop points")
 	check(nearest(shown, CORNER) > 2.5, "The corner piece cuts the corner on the inside")
-	var tile: PathMesh3D = view.get_corner_mesh()
-	check(tile.path_3d == view.get_path_3d(), "The tile follows the rounded line")
-	check(tile.material_override == look.get_road_mesh().material_override and tile.collision_mode == look.get_road_mesh().collision_mode,
-		"The corner piece uses the road's material and collision")
+	var piece: MeshInstance3D = view.get_corner_mesh()
+	check(piece.mesh != null and piece.mesh.get_surface_count() == 2, "The corner piece has roadway and shoulders")
+	if piece.mesh != null and piece.mesh.get_surface_count() == 2:
+		check(piece.mesh.surface_get_material(RoadMeshBuilder.ROADWAY_SURFACE) == look.get_road_mesh().mesh.surface_get_material(RoadMeshBuilder.ROADWAY_SURFACE),
+			"The corner piece uses the road's material")
+	check((piece.get_node("Body/Shape") as CollisionShape3D).shape != null, "The corner piece has collision")
 	view.free()
 	free_views(fixture)
 	return true

@@ -197,7 +197,7 @@ func _create_driving_fixture(curve: Curve3D = null) -> DrivingFixture:
 
 ## A straight approach followed by a bend tests both acceleration and steering.
 func _add_fixture_road(roads: RoadsLoader, curve: Curve3D = null) -> void:
-	var road: RoadWay3D = load(RoadData.RURAL_ROAD_SCENE_PATH).instantiate()
+	var road := RoadWay3D.new()
 	var data := RoadData.of(9101, "rural_road")
 	if curve == null:
 		curve = Curve3D.new()

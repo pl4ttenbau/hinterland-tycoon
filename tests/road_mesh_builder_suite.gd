@@ -89,6 +89,13 @@ func test_shoulders() -> bool:
 		elif is_equal_approx(absf(side[index].x), 4.25):
 			from_edge = from_edge and is_equal_approx(side_uv[index].x, 1.0)
 	check(from_edge, "Shoulder u runs from 0 at the roadway edge to 1 outside, on both sides")
+	# Collision: roadway and shoulder top (3.25 m out), not the slope beyond.
+	var faces: PackedVector3Array = mesh.get_meta(RoadMeshBuilder.COLLISION_FACES_META, PackedVector3Array())
+	var widest: float = 0.0
+	for point: Vector3 in faces:
+		widest = maxf(widest, absf(point.x))
+	check(faces.size() == 10 * 3 * 6 and is_equal_approx(widest, 3.25),
+		"Collision covers roadway and shoulder top, 3.25 m out: %d points, %.2f m" % [faces.size(), widest])
 	return true
 
 ## Trimmed to 3..17 m: the mesh covers only that piece, and v keeps counting from the curve's start.

@@ -26,8 +26,12 @@
 ## the right; for shoulders 0 at the roadway edge, 1 at the outer edge), any other repeats every
 ## metres.x.
 ##
+## Collision covers only the roadway and the shoulders' top (COLLISION_FACES_META on the mesh), not
+## the slope: nothing should drive down it, and the lane ground probe (RoadVehicleRoute.is_road_under)
+## must not take the slope for road.
+##
 ## Pure geometry: no nodes, no scene tree. The view (RoadWay3D) puts the mesh into a MeshInstance3D and
-## builds its collision from it.
+## builds its collision from those faces.
 class_name RoadMeshBuilder extends RefCounted
 
 ## Distance between two cross-sections along the curve, in metres: close enough to follow curves.
@@ -41,6 +45,8 @@ const SLOPE_DEPTH: float = 0.6
 ## Surface indices in the built mesh.
 const ROADWAY_SURFACE: int = 0
 const SHOULDER_SURFACE: int = 1
+## Mesh metadata: the collision triangles (PackedVector3Array, three points each), see the class doc.
+const COLLISION_FACES_META: StringName = &"collision_faces"
 ## Shortest piece worth a mesh, in metres; a road trimmed to less gets an empty mesh.
 const MIN_LENGTH: float = 0.01
 
@@ -51,12 +57,19 @@ static var _materials: Dictionary[String, StandardMaterial3D] = {}
 ## cut off. Empty when the road type is unknown.
 static func for_road(road: RoadData) -> ArrayMesh:
 	var definition: RoadType = road.get_road_type()
-	if definition == null or definition.texture == null or definition.shoulder == null:
+	if definition == null:
 		return ArrayMesh.new()
 	var curve: Curve3D = road.ensure_curve()
-	var length: float = curve.get_baked_length()
-	var mesh: ArrayMesh = build(curve, road.start_corner_trim, length - road.end_corner_trim,
-		definition.drivable_width_metres, definition.mesh_height_metres, definition.texture, definition.shoulder)
+	return for_type(curve, road.start_corner_trim, curve.get_baked_length() - road.end_corner_trim, definition)
+
+## The mesh along `curve` between `from` and `to` for a road of type `definition`, with its materials.
+## Roads use it through for_road(); corner pieces along their own rounded line. Empty when the type
+## lacks textures.
+static func for_type(curve: Curve3D, from: float, to: float, definition: RoadType) -> ArrayMesh:
+	if definition.texture == null or definition.shoulder == null:
+		return ArrayMesh.new()
+	var mesh: ArrayMesh = build(curve, from, to, definition.drivable_width_metres, definition.mesh_height_metres,
+		definition.texture, definition.shoulder)
 	if mesh.get_surface_count() == 2:
 		mesh.surface_set_material(ROADWAY_SURFACE, material(definition.texture))
 		mesh.surface_set_material(SHOULDER_SURFACE, material(definition.shoulder))
@@ -92,7 +105,29 @@ static func build(curve: Curve3D, from: float, to: float, width: float, height: 
 	for index: int in range(right.size() - 1, -1, -1):
 		left.append(Vector2(-right[index].x, right[index].y))
 	_add_surface(mesh, frames, [left, right], [_across_u(left, shoulder, true), _across_u(right, shoulder, false)], shoulder)
+	# Collision: roadway plus the shoulders' top, from one shoulder's outer edge to the other's.
+	var reach: float = half + SHOULDER_WIDTH
+	mesh.set_meta(COLLISION_FACES_META, _faces(frames, [Vector2(-reach, height - SHOULDER_DROP), Vector2(-half, height),
+		Vector2(half, height), Vector2(reach, height - SHOULDER_DROP)]))
 	return mesh
+
+## Triangles (three points each) of `profile` swept along `frames`, in the same order as _add_surface().
+static func _faces(frames: Array[Dictionary], profile: Array[Vector2]) -> PackedVector3Array:
+	var rows: Array[PackedVector3Array] = []
+	for frame: Dictionary in frames:
+		var row := PackedVector3Array()
+		for point: Vector2 in profile:
+			row.append((frame.origin as Vector3) + (frame.side as Vector3) * point.x + Vector3.UP * point.y)
+		rows.append(row)
+	var faces := PackedVector3Array()
+	for row: int in rows.size() - 1:
+		for column: int in profile.size() - 1:
+			var a: Vector3 = rows[row][column]
+			var b: Vector3 = rows[row][column + 1]
+			var c: Vector3 = rows[row + 1][column]
+			var d: Vector3 = rows[row + 1][column + 1]
+			faces.append_array(PackedVector3Array([a, c, b, b, c, d]))
+	return faces
 
 ## Cross-sections from `from` to `to`, at most STEP apart and always including both ends:
 ## {origin: Vector3 on the curve, side: horizontal unit vector to the right, distance: float}.

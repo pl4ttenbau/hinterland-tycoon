@@ -51,8 +51,6 @@ func test_clean_t() -> bool:
 	check(is_equal_approx(row.min_angle, 90.0), "Arms 90° apart: %.1f" % row.min_angle)
 	check(absf(row.step) < 0.001 and absf(row.tilt) < 0.001, "Level: step %.3f, tilt %.3f" % [row.step, row.tilt])
 	check(absf(row.size - 6.0) < 0.05, "The patch is 6 m across: %.2f" % row.size)
-	# 6 m mapped onto the region that covers 5.5 m · 0.8 · 0.84 = 3.7 m of the road: 1.6 times larger.
-	check(absf(row.stretch - 6.0 / (5.5 * RoadJunctionReport.ASPHALT_SHARE)) < 0.02, "Stretch from size and width: %.2f" % row.stretch)
 	check((row.capped as Array).is_empty(), "No end hit its trim limit")
 	check((row.flags as Array).is_empty(), "Nothing flagged: %s" % [row.flags])
 	check((row.members as Array).size() == 3 and str(row.members[0]).begins_with("1 rural_road end"), "Members named: %s" % [row.members])
@@ -78,7 +76,7 @@ func test_slope() -> bool:
 	return true
 
 ## A road leaving 30° off the main road: an acute crossing whose slanted end stops 11.6 m out, so the
-## patch is large and its texture stretched.
+## patch is large.
 func test_acute() -> bool:
 	var slant := Vector3(cos(deg_to_rad(30.0)), 0, sin(deg_to_rad(30.0)))
 	var roads: Array[RoadData] = [
@@ -89,7 +87,7 @@ func test_acute() -> bool:
 	RoadJoints.align(roads)
 	var row: Dictionary = RoadJunctionReport.measure(RoadJoints.crossings(roads)[0])
 	check(absf(row.min_angle - 30.0) < 1.0, "Smallest angle 30°: %.1f" % row.min_angle)
-	check((row.flags as Array).has("acute") and (row.flags as Array).has("stretched"), "Flagged acute and stretched: %s" % [row.flags])
+	check((row.flags as Array).has("acute") and row.size > 10.0, "Flagged acute, with a large patch: %s, %.1f m" % [row.flags, row.size])
 	return true
 
 ## Neighbouring angles wrap around: arms at 350° and 10° are 20° apart.

@@ -12,7 +12,7 @@ func check(condition: bool, message: String) -> void:
 		push_error(message)
 
 func settle() -> void:
-	# PathMesh3D rebuilds in internal process; physics sees it the following tick.
+	# Rail meshes (PathMesh3D) rebuild in internal process; physics sees new collision the following tick.
 	for frame: int in range(4):
 		await tree.process_frame
 	await tree.physics_frame
@@ -29,29 +29,34 @@ func run(scene_tree: SceneTree) -> int:
 	print("Infrastructure collision tests: %d passed, %d failures" % [passed, failures])
 	return 0 if failures == 0 else 1
 
+## A curved, sloped road: its generated mesh has collision at the road surface along the whole curve,
+## and rebuilds it when the curve changes.
 func test_roads() -> bool:
-	for scene_path: String in [RoadData.RURAL_ROAD_SCENE_PATH, RoadData.DIRT_PATH_SCENE_PATH]:
-		var road: RoadWay3D = load(scene_path).instantiate()
-		road.position = Vector3(30, 20, 15)
-		road.rotation.y = 0.7
-		var curve := Curve3D.new()
-		curve.add_point(Vector3.ZERO, Vector3.ZERO, Vector3(0, 2, -10))
-		curve.add_point(Vector3(10, 4, -30), Vector3(-10, -1, 0), Vector3(10, 1, 0))
-		curve.add_point(Vector3(35, 6, -40), Vector3(-10, -1, 0))
-		road.get_path_3d().curve = curve
+	if GameTypes.ensure_initialized() != OK:
+		return false
+	for key: String in ["rural_road", "dirt_path"]:
+		var data := RoadData.of(1, key)
+		data.autosmooth = false
+		for pos: Vector3 in [Vector3(30, 20, 15), Vector3(40, 24, -15), Vector3(65, 26, -25)]:
+			data.add_node(RoadNode.of(data.nodes.size(), pos, data))
+		data.build_curve()
+		var road := RoadWay3D.of(data)
 		tree.root.add_child(road)
 		await settle()
-		check(road.get_road_mesh().collision_mode == PathMesh3D.COLLISION_MODE_TRIMESH, "Road collision is enabled at tree entry")
+		var shape: CollisionShape3D = road.get_road_mesh().get_node("Body/Shape")
+		check(shape.shape is ConcavePolygonShape3D, "%s has trimesh collision" % key)
+		var curve: Curve3D = data.curve
 		for fraction: float in [0.1, 0.3, 0.5, 0.7, 0.9]:
-			var pos: Vector3 = road.get_path_3d().to_global(curve.sample_baked(curve.get_baked_length() * fraction))
+			var pos: Vector3 = curve.sample_baked(curve.get_baked_length() * fraction)
 			var hit: Dictionary = ray_at(road, pos)
-			check(not hit.is_empty(), "Curved, sloped and transformed road has a physical surface at %.1f" % fraction)
+			check(not hit.is_empty(), "Curved and sloped %s has a physical surface at %.1f" % [key, fraction])
 			if not hit.is_empty():
 				check(absf(hit.position.y - pos.y) < 0.5, "Collision follows the rendered road height")
 		# Curve edits must replace collision, rather than retaining a baked snapshot.
-		curve.set_point_position(1, Vector3(10, 7, -30))
+		data.nodes[1].position = Vector3(40, 27, -15)
+		data.build_curve()
 		await settle()
-		var point: Vector3 = road.get_path_3d().to_global(curve.sample_baked(curve.get_baked_length() * 0.5))
+		var point: Vector3 = data.curve.sample_baked(data.curve.get_baked_length() * 0.5)
 		var edited_hit: Dictionary = ray_at(road, point)
 		check(not edited_hit.is_empty() and absf(edited_hit.position.y - point.y) < 0.5, "Collision rebuilds after editing a curve")
 		road.free()
@@ -120,16 +125,15 @@ func test_mud_and_cobbles() -> bool:
 			return false
 		tree.root.add_child(road)
 		await settle()
-		var material := road.get_road_mesh().material_override as StandardMaterial3D
+		var material := road.get_road_mesh().mesh.surface_get_material(RoadMeshBuilder.ROADWAY_SURFACE) as StandardMaterial3D
 		check(material != null and material.normal_enabled and material.normal_texture != null and material.roughness_texture != null,
 			"%s spawns with normal and roughness maps" % key)
 		var centre := ray_at(road, Vector3(0.0, 0.0, -10.0))
 		var wheel := ray_at(road, Vector3(0.99, 0.0, -10.0))
 		check(not centre.is_empty() and absf(centre.position.y - definition.mesh_height_metres) < 0.01,
 			"%s supports collision at the catalog height" % key)
+		# The generated roadway is flat; mud ruts are only in its texture now.
 		check(not wheel.is_empty(), "%s supports collision at the wheel track" % key)
-		if key == "mud_road" and not centre.is_empty() and not wheel.is_empty():
-			check(wheel.position.y < centre.position.y - 0.05, "Mud wheel tracks are recessed below the grassy centre")
 		road.free()
 	return true
 
@@ -179,8 +183,11 @@ func test_rails() -> bool:
 	return true
 
 func test_player() -> bool:
-	var road: RoadWay3D = load(RoadData.RURAL_ROAD_SCENE_PATH).instantiate()
-	road.position.y = 10.0
+	var data := RoadData.of(3, "rural_road")
+	data.add_node(RoadNode.of(0, Vector3(0, 10, 0), data))
+	data.add_node(RoadNode.of(1, Vector3(0, 10, -24), data))
+	data.build_curve()
+	var road := RoadWay3D.of(data)
 	tree.root.add_child(road)
 	await settle()
 	var outer: PlayerAvatar = load("res://scenes/subscenes/player.tscn").instantiate()

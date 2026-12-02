@@ -141,17 +141,18 @@ func test_patch_view() -> bool:
 			var a: Vector3 = corners[triangle * 3]
 			facing_up = facing_up and (corners[triangle * 3 + 1] - a).cross(corners[triangle * 3 + 2] - a).y < 0.0
 		check(facing_up, "Every triangle is clockwise seen from above, Godot's front face")
-		var region: Rect2 = RoadCrossing3D.asphalt_region(look)
+		# The texture in metres in plan view, at the road's own scale (rural asphalt: 5.5 x 11 m).
+		var metres: Vector2 = roads[0].get_road_type().texture.metres
 		var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
-		var inside: bool = true
-		for uv: Vector2 in uvs:
-			inside = inside and region.grow(0.001).has_point(uv)
-		check(inside, "All UVs lie in the asphalt region %s" % region)
-		check(region.size.x < 0.9, "The asphalt region is part of the atlas, not all of it: %s" % region)
-	var body: StaticBody3D = view.get_node("PatchBody")
+		var scaled: bool = uvs.size() == vertices.size()
+		for index: int in uvs.size():
+			scaled = scaled and uvs[index].is_equal_approx(Vector2(vertices[index].x / metres.x, vertices[index].z / metres.y))
+		check(scaled, "UVs are plan-view metres over the texture size %s" % metres)
+	var body: StaticBody3D = view.get_node("PatchMesh/Body")
 	check(body != null and (body.get_child(0) as CollisionShape3D).shape != null, "The patch has collision")
 	check(body.collision_layer & CollisionLayers.WORLD != 0, "The patch is on the World layer, like the roads")
-	check(view.get_patch_mesh().material_override == look.get_road_mesh().material_override, "The patch uses the road's material")
+	check(view.get_patch_mesh().mesh.surface_get_material(0) == look.get_road_mesh().mesh.surface_get_material(RoadMeshBuilder.ROADWAY_SURFACE),
+		"The patch uses the road's roadway material")
 	view.free()
 	look.free()
 	return true

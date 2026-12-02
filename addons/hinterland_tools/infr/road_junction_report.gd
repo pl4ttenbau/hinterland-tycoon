@@ -14,8 +14,8 @@
 ## - step: how far apart in height the roads' nodes are at the crossing. The patch has one centre
 ##   height, so roads arriving at different heights leave edges and gaps;
 ## - tilt: the height difference across the patch outline (a crossing on a slope);
-## - size: the patch's larger side in plan view, and stretch: how much larger the texture appears on
-##   the patch than on the widest road (1.0 = same scale, see stretch());
+## - size: the patch's larger side in plan view (the texture no longer stretches with it: patches lay
+##   it out in metres since the generated roads, so the old "stretched" flag is gone);
 ## - capped: road ends whose trim hit RoadCrossing.MAX_TRIM or MAX_ROAD_SHARE, so they still overlap
 ##   another road.
 ## Flags (see FLAG_* thresholds) mark what the generator must handle; flagged crossings come first.
@@ -36,17 +36,11 @@ const DEFAULT_RADIUS: float = 50.0
 const FLAG_STEP: float = 0.05
 ## A patch outline rising more than this (metres) is on a slope; one flat fan bends badly there.
 const FLAG_TILT: float = 0.3
-## Texture appearing more than this many times larger than on the road looks smeared.
-const FLAG_STRETCH: float = 2.5
 ## Neighbouring arms closer than this (degrees) make long, thin overlaps.
 const FLAG_ACUTE: float = 35.0
 ## A joint left with a seam shows a gap from this bend on (degrees).
 const FLAG_SEAM_BEND: float = 3.0
 
-## Share of the drivable width that the patch's texture region covers on the road itself: the asphalt
-## region is taken from the middle 80 % of the width (RoadCrossing3D.asphalt_region()), then inset on
-## both sides by REGION_INSET.
-const ASPHALT_SHARE: float = 0.8 * (1.0 - 2.0 * RoadCrossing3D.REGION_INSET)
 
 ## Runs the report for the user arguments after "--"; returns the process exit code.
 func run(args: PackedStringArray) -> int:
@@ -131,7 +125,7 @@ static func load_roads(map_key: String) -> Array[RoadData]:
 #region Measuring
 ## Everything the report knows about one crossing (call after RoadJoints.align()):
 ## {position: Vector3, members: Array[String], arms: int, min_angle: float (degrees), step: float,
-##  tilt: float, size: float, stretch: float, capped: Array[String], flags: Array[String]}.
+##  tilt: float, size: float, capped: Array[String], flags: Array[String]}.
 static func measure(crossing: RoadCrossing) -> Dictionary:
 	var meeting: RoadMeeting = crossing.meeting
 	var members: Array[String] = []
@@ -164,7 +158,6 @@ static func measure(crossing: RoadCrossing) -> Dictionary:
 		"step": heights.max() - heights.min() if not heights.is_empty() else 0.0,
 		"tilt": bounds.size.y,
 		"size": size,
-		"stretch": stretch(size, crossing.widest_road()),
 		"capped": capped,
 	}
 	row.flags = flags(row)
@@ -224,13 +217,6 @@ static func min_angle(directions: Array[Vector2]) -> float:
 		smallest = minf(smallest, angles[index] - angles[index - 1])
 	return rad_to_deg(smallest)
 
-## How many times larger the texture appears on a patch of `size` metres than on `road`. The patch maps
-## its larger side onto the asphalt region, which on the road covers ASPHALT_SHARE of the drivable
-## width; so a patch exactly that wide shows the texture at the road's own scale (1.0).
-static func stretch(size: float, road: RoadData) -> float:
-	var on_road: float = 2.0 * RoadJoints.half_width(road) * ASPHALT_SHARE
-	return size / on_road if on_road > 0.0 else 0.0
-
 ## Whether the end's trim reached its limit (RoadCrossing.end_trim()), so it may still overlap.
 static func is_capped(end: RoadEnd) -> bool:
 	var limit: float = minf(RoadCrossing.MAX_TRIM, end.road.length() * RoadCrossing.MAX_ROAD_SHARE)
@@ -243,8 +229,6 @@ static func flags(row: Dictionary) -> Array[String]:
 		found.append("step")
 	if float(row.tilt) > FLAG_TILT:
 		found.append("slope")
-	if float(row.stretch) > FLAG_STRETCH:
-		found.append("stretched")
 	if float(row.min_angle) < FLAG_ACUTE:
 		found.append("acute")
 	if not (row.capped as Array).is_empty():
@@ -272,8 +256,8 @@ static func format(row: Dictionary) -> String:
 		return "x %.0f z %.0f (y %.1f)  joint  bend %.0f°  %s  step %.2f  [%s]\n    %s" % [
 			pos.x, pos.z, pos.y, row.bend, row.outcome, row.step, flag_text, " | ".join(row.members)]
 	var capped_text: String = "" if (row.capped as Array).is_empty() else "  capped %s" % ", ".join(row.capped)
-	return "x %.0f z %.0f (y %.1f)  arms %d  min %.0f°  step %.2f  tilt %.2f  size %.1f m  stretch %.1f%s  [%s]\n    %s" % [
-		pos.x, pos.z, pos.y, row.arms, row.min_angle, row.step, row.tilt, row.size, row.stretch,
+	return "x %.0f z %.0f (y %.1f)  arms %d  min %.0f°  step %.2f  tilt %.2f  size %.1f m%s  [%s]\n    %s" % [
+		pos.x, pos.z, pos.y, row.arms, row.min_angle, row.step, row.tilt, row.size,
 		capped_text, flag_text, " | ".join(row.members)]
 
 ## Counts per flag over `rows`.

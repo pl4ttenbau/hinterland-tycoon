@@ -70,11 +70,11 @@ func _test_roads(roads: RoadsLoader, eraser: EraserManager) -> bool:
 	_check(tail.curve.get_point_in(1) == handle and tail.curve.get_point_position(0) == tail.nodes[0].position, "Right curve retains its handles and world positions")
 	var tail_view: RoadWay3D = roads.storage.get_container_by_num(tail.num)
 	_check(view.get_path_3d().curve == road.curve and tail_view.position == Vector3.ZERO, "Both road views use the new curves at the world origin")
-	# PathMesh3D rebuilds mesh and collision on the next idle frame; physics then needs a step to see it.
+	# Physics needs a step to see the rebuilt collision.
 	await get_tree().process_frame
 	await get_tree().physics_frame
 	await get_tree().physics_frame
-	_check(view.get_road_mesh().get_total_triangle_count() > 0 and tail_view.get_road_mesh().get_total_triangle_count() > 0, "Sub-tile road fragments keep their meshes")
+	_check(view.get_road_mesh().mesh != null and tail_view.get_road_mesh().mesh != null, "Short road fragments keep their meshes")
 	_check(_road_hit(5.0), "Left sub-tile fragment keeps collision")
 	_check(_road_hit(25.0), "Right sub-tile fragment keeps collision")
 	_check(not _road_hit(15.0), "The erased gap is clear of collision")

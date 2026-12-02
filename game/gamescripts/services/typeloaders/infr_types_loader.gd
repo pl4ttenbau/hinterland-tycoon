@@ -119,15 +119,7 @@ func _read_road_type(entry: Variant, textures: Dictionary[String, RoadTexture]) 
 		return null
 	if not _is_number(width) or width <= 0.0 or not _is_number(height):
 		return null
-	var preview: Node = _preview_scene(entry.get("scene"))
-	if preview == null:
-		return null
-	var road := preview as RoadWay3D
-	var valid_scene := road != null and road.has_mesh_profile()
-	preview.free()
-	if not valid_scene:
-		return null
-	# The surfaces of generated roads: the roadway's own texture and the shoulder band beside it.
+	# The surfaces of the generated road mesh (RoadMeshBuilder): the roadway's own texture and the shoulder band beside it.
 	var texture: RoadTexture = textures.get(entry.get("texture"))
 	var shoulder: RoadTexture = textures.get(entry.get("shoulder"))
 	if texture == null or shoulder == null:
@@ -135,7 +127,6 @@ func _read_road_type(entry: Variant, textures: Dictionary[String, RoadTexture]) 
 		return null
 	var definition := RoadType.new()
 	definition.key = key
-	definition.scene = load(entry["scene"])
 	definition.texture = texture
 	definition.shoulder = shoulder
 	definition.drivable_width_metres = width

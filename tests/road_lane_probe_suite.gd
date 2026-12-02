@@ -3,8 +3,8 @@ extends RefCounted
 ## lane in where there is no road under it, first to half the offset, then to the centre. It needs
 ## built road collision, so this suite waits for physics, unlike road_lane_suite.
 ##
-## Fixture: a straight rural road (5.5 m drivable; its mesh, shoulders included, is 7 m wide and
-## carries the collision) running 40 m east from the origin.
+## Fixture: a straight rural road (5.5 m drivable; its collision, the shoulders' top included, is
+## 6.5 m wide; the slopes beyond have none) running 40 m east from the origin.
 
 const BUS_HALF: float = 1.25
 const BUS_LANE: float = 1.375
@@ -39,7 +39,7 @@ func straight() -> RoadWay3D:
 	return view
 
 func settle() -> void:
-	# PathMesh3D rebuilds in internal process; physics sees it the following tick.
+	# Physics sees new collision the following tick.
 	for frame: int in range(4):
 		await tree.process_frame
 	await tree.physics_frame

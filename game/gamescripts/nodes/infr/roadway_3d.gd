@@ -1,117 +1,98 @@
 @icon("res://assets/icons/nodes_3d/icon_road.svg")
+## View of a road: its driving path and its generated mesh with collision.
+##
+## Child 0 is the Path3D with the road's whole curve (the same Curve3D object as RoadData.curve), which
+## routing and vehicles read. Child 1 is the mesh RoadMeshBuilder makes from the road type's width,
+## height and textures, with a StaticBody3D for collision (vehicles and the player stand on it). Both
+## are rebuilt whenever the road's curve is (RoadData.curve_built), which also covers changed corner
+## trims: where the road stops short of a corner (RoadData.start_corner_trim/end_corner_trim), only the
+## mesh is cut back and a RoadCorner3D or RoadCrossing3D draws the rest; the driving path stays whole.
+##
+## Built in code, no scene: road types used to name a scene with a hand-made tile mesh, which this
+## replaces (generated-roads plan, step 2b). In world coordinates, at the origin.
 class_name RoadWay3D extends InfrLine3D
 
-## Reference measurements of the source tile, before applying the road type.
-@export var source_drivable_width_metres: float = 0.0
-@export var source_mesh_height_metres: float = 0.0
+## Render layer of all road meshes (corners and crossings copy it): layer 5, which the cameras and
+## tools treat as infrastructure.
+const LAYERS: int = 16
+## Roads further away than this are not drawn, in metres, with a fade margin.
+const VISIBILITY_RANGE_END: float = 200.0
+const VISIBILITY_RANGE_END_MARGIN: float = 20.0
 
 @export var road: RoadData:
 	set(value): self.bind_line(value)
 	get(): return self.entity as RoadData
 
 #region Initialization
-## Builds the view from the road type's scene; null for an unknown road type.
+## The view of `road_data`; null for an unknown road type.
 static func of(road_data: RoadData) -> RoadWay3D:
-	var definition: RoadType = road_data.get_road_type()
-	if definition == null:
+	if road_data.get_road_type() == null:
 		return null
 	road_data.ensure_curve()
-	var view := definition.scene.instantiate() as RoadWay3D
+	var view := RoadWay3D.new()
 	view.road = road_data
-	view.apply_mesh_profile(definition)
 	return view
 
-func _enter_tree() -> void:
-	# Configure before the child's READY builds the warped mesh. The addon owns
-	# the static body and rebuilds it whenever the path/mesh changes.
-	get_road_mesh().collision_mode = PathMesh3D.COLLISION_MODE_TRIMESH
+func _init() -> void:
+	var path := Path3D.new()
+	path.name = "RoadPath"
+	self.add_child(path)
+	self.add_child(new_mesh_instance("RoadMesh"))
 
 func _name_prefix() -> String:
 	return "Road"
 
-#region Corner trims
-## Spacing of the points of the shortened mesh path, in metres: close enough to follow the curve.
-const SECTION_SPACING: float = 1.0
-## Name of the extra Path3D the mesh follows while the road stops short of a corner.
-const MESH_PATH_NAME: StringName = &"MeshPath"
-
-## Show `shown` on the road's Path3D, which routing and vehicles read (child 0, the whole curve, the
-## same object as the road's curve). The mesh normally follows that path too. Where the road stops
-## short of a sharp corner (RoadData.start_corner_trim/end_corner_trim) it follows a shortened copy
-## on a second Path3D instead, and a RoadCorner3D draws the rest: the road's data and its driving path
-## stay whole, only the drawing is cut back.
-func _show_curve(shown: Curve3D) -> void:
-	self.curve = shown
-	var mesh: PathMesh3D = self.get_road_mesh()
-	var road_data: RoadData = self.road
-	if road_data == null or not road_data.has_corner_trims() or shown == null:
-		InfrUtils.fit_short_path_mesh(mesh, shown)
-		mesh.path_3d = self.get_path_3d()
-		self._drop_mesh_path()
-		return
-	var length: float = shown.get_baked_length()
-	var section: Curve3D = trimmed_section(shown, road_data.start_corner_trim, length - road_data.end_corner_trim)
-	InfrUtils.fit_short_path_mesh(mesh, section)
-	var mesh_path: Path3D = self._mesh_path()
-	mesh_path.curve = section
-	mesh.path_3d = mesh_path
-
-## A copy of `source` between two distances, as points SECTION_SPACING apart. If the trims leave
-## (almost) nothing, a 1 cm piece in the middle, so the mesh shrinks to nothing instead of failing.
-static func trimmed_section(source: Curve3D, from: float, to: float) -> Curve3D:
-	if to - from < 0.01:
-		var middle: float = (from + to) / 2.0
-		from = middle - 0.005
-		to = middle + 0.005
-	var section := Curve3D.new()
-	var steps: int = maxi(1, ceili((to - from) / SECTION_SPACING))
-	for step: int in steps + 1:
-		section.add_point(source.sample_baked(lerpf(from, to, float(step) / steps), true))
-	return section
-
-## The Path3D the mesh follows while trimmed, made on first use. Not child 0: get_path_3d() stays the
-## driving path. Same transform as that one (both at the origin, curves in world coordinates).
-func _mesh_path() -> Path3D:
-	var existing: Path3D = self.get_node_or_null(NodePath(MESH_PATH_NAME)) as Path3D
-	if existing != null:
-		return existing
-	var mesh_path := Path3D.new()
-	mesh_path.name = MESH_PATH_NAME
-	self.add_child(mesh_path)
-	return mesh_path
-
-func _drop_mesh_path() -> void:
-	var existing: Node = self.get_node_or_null(NodePath(MESH_PATH_NAME))
-	if existing != null:
-		self.remove_child(existing)
-		existing.queue_free()
-
-## The trimmed mesh path, or null while the mesh follows the whole curve. For tests and debugging.
-func get_mesh_path() -> Path3D:
-	return self.get_node_or_null(NodePath(MESH_PATH_NAME)) as Path3D
-#endregion
-
 func _assign_mesh_names(prefix: String, num: int) -> void:
 	self.get_road_mesh().name = "%s_%d_Mesh" % [prefix, num]
+#endregion
 
-func has_mesh_profile() -> bool:
-	return source_drivable_width_metres > 0.0 and get_child_count() >= 2 \
-		and get_child(0) is Path3D and get_child(1) is PathMesh3D and get_road_mesh().mesh != null
+#region Mesh
+## Show `shown` on the driving path and rebuild the mesh and its collision.
+func _show_curve(shown: Curve3D) -> void:
+	self.curve = shown
+	var road_data: RoadData = self.road
+	show_mesh(self.get_road_mesh(), RoadMeshBuilder.for_road(road_data) if road_data != null and shown != null else null)
 
-## The path modifier works in road-local cross sections, including on bends.
-## The generated collision uses the same warped vertices as the visible road.
-func apply_mesh_profile(definition: RoadType) -> void:
-	var width_scale: float = definition.drivable_width_metres / source_drivable_width_metres
-	var height_offset: float = definition.mesh_height_metres - source_mesh_height_metres
-	if is_equal_approx(width_scale, 1.0) and is_zero_approx(height_offset):
+## A MeshInstance3D set up like every road mesh (layers, visibility range), with an empty
+## StaticBody3D child "Body" for its collision. Also used by RoadCorner3D and RoadCrossing3D.
+static func new_mesh_instance(node_name: String) -> MeshInstance3D:
+	var instance := MeshInstance3D.new()
+	instance.name = node_name
+	instance.layers = LAYERS
+	instance.visibility_range_end = VISIBILITY_RANGE_END
+	instance.visibility_range_end_margin = VISIBILITY_RANGE_END_MARGIN
+	# On the default layer, CollisionLayers.WORLD: road vehicles drive on it and ground probes find it.
+	var body := StaticBody3D.new()
+	body.name = "Body"
+	var shape := CollisionShape3D.new()
+	shape.name = "Shape"
+	body.add_child(shape)
+	instance.add_child(body)
+	return instance
+
+## Put `mesh` into `instance` (made by new_mesh_instance()) and give it collision: the faces the
+## builder chose (RoadMeshBuilder.COLLISION_FACES_META, roadway and shoulder top), or else all of the
+## mesh's triangles (crossing patches). null or an empty mesh clears both.
+static func show_mesh(instance: MeshInstance3D, mesh: ArrayMesh) -> void:
+	var shape: CollisionShape3D = instance.get_node("Body/Shape")
+	if mesh == null or mesh.get_surface_count() == 0:
+		instance.mesh = null
+		shape.shape = null
 		return
-	var profile := PathModifier3D.new()
-	profile.scale_modifier = Vector3(width_scale, 1.0, 1.0)
-	profile.position_modifier = Vector3(0.0, height_offset, 0.0)
-	get_road_mesh().add_child(profile)
+	instance.mesh = mesh
+	var surface: ConcavePolygonShape3D
+	if mesh.has_meta(RoadMeshBuilder.COLLISION_FACES_META):
+		surface = ConcavePolygonShape3D.new()
+		surface.set_faces(mesh.get_meta(RoadMeshBuilder.COLLISION_FACES_META))
+	else:
+		surface = mesh.create_trimesh_shape()
+	if surface != null:
+		# Hit from either side: wheels must not fall through whichever way a slope's faces turned out.
+		surface.backface_collision = true
+	shape.shape = surface
 #endregion
 
 #region Getters
-func get_road_mesh() -> PathMesh3D:
+func get_road_mesh() -> MeshInstance3D:
 	return self.get_child(1)
 #endregion

@@ -70,7 +70,7 @@ func _add_road(roads: RoadsLoader) -> void:
 		var node := RoadNode.of(index, data.curve.get_point_position(index), data)
 		data.add_node(node)
 	roads.storage.add(data)
-	var road: RoadWay3D = load(RoadData.RURAL_ROAD_SCENE_PATH).instantiate()
+	var road := RoadWay3D.new()
 	road.road = data
 	roads.add_child(road)
 	roads.storage.add_container(road)
