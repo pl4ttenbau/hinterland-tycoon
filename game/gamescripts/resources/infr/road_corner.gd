@@ -93,6 +93,16 @@ func curve_from(from: RoadEnd) -> Curve3D:
 		built.add_point(pos)
 	return built
 
+## Where the texture starts on the rounded line, in metres, drawn from the first road's stop point
+## (curve_from(first)): the first road's texture position there, so it carries on from that road
+## (RoadJoints.chain_textures() places the second road to carry on from the corner).
+func texture_offset() -> float:
+	return self.first.road.texture_at(self.first.stop_distance())
+
+## Whether the texture position shrinks along the rounded line (see texture_offset()).
+func texture_reversed() -> bool:
+	return self.first.texture_rate() < 0.0
+
 ## How far before the node the road at `end` stops: its own trim as stored on the road, which at
 ## a crossing differs per end, else this corner's trim.
 func trim_at(end: RoadEnd) -> float:

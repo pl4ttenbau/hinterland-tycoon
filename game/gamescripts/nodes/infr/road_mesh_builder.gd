@@ -21,7 +21,8 @@
 ## for now (bridges, which need no slope at all, are a later step).
 ##
 ## Texture coordinates: v runs along the road, the distance along the whole curve divided by the
-## texture's length in metres, so a trimmed road and its untrimmed neighbour line up. u runs across:
+## texture's length in metres, so a trimmed road lines up with its own corner piece; joined roads
+## also start where their neighbour stops (RoadData.texture_offset, RoadJoints.chain_textures()). u runs across:
 ## a directional texture (RoadTexture.directional) goes once across its strip (0 at the left edge, 1 at
 ## the right; for shoulders 0 at the roadway edge, 1 at the outer edge), any other repeats every
 ## metres.x.
@@ -62,16 +63,18 @@ static func for_road(road: RoadData) -> ArrayMesh:
 	if definition == null:
 		return ArrayMesh.new()
 	var curve: Curve3D = road.ensure_curve()
-	return for_type(curve, road.start_corner_trim, curve.get_baked_length() - road.end_corner_trim, definition)
+	return for_type(curve, road.start_corner_trim, curve.get_baked_length() - road.end_corner_trim, definition,
+		road.texture_offset, road.texture_reversed)
 
 ## The mesh along `curve` between `from` and `to` for a road of type `definition`, with its materials.
 ## Roads use it through for_road(); corner pieces along their own rounded line. Empty when the type
-## lacks textures.
-static func for_type(curve: Curve3D, from: float, to: float, definition: RoadType) -> ArrayMesh:
+## lacks textures. `texture_offset` and `texture_reversed`: see build().
+static func for_type(curve: Curve3D, from: float, to: float, definition: RoadType,
+		texture_offset: float = 0.0, texture_reversed: bool = false) -> ArrayMesh:
 	if definition.texture == null or definition.shoulder == null:
 		return ArrayMesh.new()
 	var mesh: ArrayMesh = build(curve, from, to, definition.drivable_width_metres, definition.mesh_height_metres,
-		definition.texture, definition.shoulder)
+		definition.texture, definition.shoulder, texture_offset, texture_reversed)
 	if mesh.get_surface_count() == 2:
 		mesh.surface_set_material(ROADWAY_SURFACE, material(definition.texture))
 		mesh.surface_set_material(SHOULDER_SURFACE, material(definition.shoulder))
@@ -80,8 +83,11 @@ static func for_type(curve: Curve3D, from: float, to: float, definition: RoadTyp
 ## The mesh along `curve` between the distances `from` and `to`: surface ROADWAY_SURFACE `width`
 ## wide at `height` above the curve, surface SHOULDER_SURFACE both shoulders. No materials; see
 ## for_road(). Empty when less than MIN_LENGTH remains.
+## The texture runs from `texture_offset` metres at the curve's start (RoadData.texture_offset), and
+## with `texture_reversed` against the curve, turned half round: v counts down and the roadway's u
+## runs from the right edge, so it lines up with a neighbour drawn the other way round.
 static func build(curve: Curve3D, from: float, to: float, width: float, height: float,
-		roadway: RoadTexture, shoulder: RoadTexture) -> ArrayMesh:
+		roadway: RoadTexture, shoulder: RoadTexture, texture_offset: float = 0.0, texture_reversed: bool = false) -> ArrayMesh:
 	var mesh := ArrayMesh.new()
 	if curve == null or curve.point_count < 2:
 		return mesh
@@ -91,10 +97,13 @@ static func build(curve: Curve3D, from: float, to: float, width: float, height: 
 	if to - from < MIN_LENGTH:
 		return mesh
 	var frames: Array[Dictionary] = sections(curve, from, to)
+	# From here on "distance" is the texture position, which v is made from.
+	for frame: Dictionary in frames:
+		frame.distance = texture_offset + (-float(frame.distance) if texture_reversed else float(frame.distance))
 	var half: float = width / 2.0
 	# Roadway: one row across, left edge to right edge.
 	var road_profile: Array[Vector2] = [Vector2(-half, height), Vector2(half, height)]
-	var road_u: Array[float] = _across_u(road_profile, roadway, false)
+	var road_u: Array[float] = _across_u(road_profile, roadway, texture_reversed)
 	_add_surface(mesh, [{"frames": frames, "profile": road_profile, "u": road_u}] as Array[Dictionary], roadway)
 	# Shoulders: the right one from the roadway edge outwards, the left one its mirror, also listed
 	# left to right so all triangles face up the same way.

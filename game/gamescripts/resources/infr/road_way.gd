@@ -37,6 +37,12 @@ var end_handle_length: float = 0.0
 ## offsets keep measuring along it. Set by RoadJoints; runtime only, never saved.
 var start_corner_trim: float = 0.0
 var end_corner_trim: float = 0.0
+## How the road's texture lies along it, so it carries on across joints into the neighbouring roads
+## instead of starting again at each road (RoadJoints.chain_textures()): the texture position, in
+## metres, at the curve's start, and whether it counts down along the curve (a neighbour drawn the
+## other way round). Runtime only, never saved; 0 and false for a road on its own.
+var texture_offset: float = 0.0
+var texture_reversed: bool = false
 
 #region Nodes & Curve
 func get_nodes() -> Array:
@@ -78,6 +84,10 @@ static func _end_handle(built: Curve3D, at: int, neighbour: int, heading: Vector
 ## Whether any end has a fixed heading (see RoadJoints).
 func has_headings() -> bool:
 	return self.start_heading != Vector3.ZERO or self.end_heading != Vector3.ZERO
+
+## The texture position, in metres, at `distance` along the curve (see texture_offset).
+func texture_at(distance: float) -> float:
+	return self.texture_offset + (-distance if self.texture_reversed else distance)
 
 ## The corner trim at one end (see start_corner_trim).
 func corner_trim(at_last: bool) -> float:

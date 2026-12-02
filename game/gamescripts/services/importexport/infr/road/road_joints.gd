@@ -55,8 +55,10 @@ static func align(roads: Array[RoadData]) -> int:
 	# Measure the roads' own directions, not ones a previous run imposed. Remember the old trims: a
 	# road whose trims change must redraw although its curve doesn't (see the end).
 	var old_trims: Dictionary = {}
+	var old_textures: Dictionary = {}
 	for road: RoadData in roads:
 		old_trims[road] = Vector2(road.start_corner_trim, road.end_corner_trim)
+		old_textures[road] = [road.texture_offset, road.texture_reversed]
 		road.start_corner_trim = 0.0
 		road.end_corner_trim = 0.0
 		if road.has_headings():
@@ -66,7 +68,8 @@ static func align(roads: Array[RoadData]) -> int:
 			road.end_handle_length = 0.0
 			road.build_curve()
 	var aligned: int = 0
-	for meeting: RoadMeeting in RoadMeeting.find_all(roads):
+	var meetings: Array[RoadMeeting] = RoadMeeting.find_all(roads)
+	for meeting: RoadMeeting in meetings:
 		if meeting.kind() == RoadMeeting.Kind.CROSSING:
 			_trim_crossing(meeting)
 			aligned += 1
@@ -88,13 +91,70 @@ static func align(roads: Array[RoadData]) -> int:
 			second.road.build_curve()
 			continue
 		aligned += 1
-	# Views redraw on curve_built and read the trims then. A road whose trims changed must redraw,
-	# and so must every trimmed road: a rebuild above (clearing a heading at its other end) may have
-	# drawn it while its trims were briefly cleared.
+	# With the curves and trims final, lay the textures along the chains.
+	chain_textures(roads, meetings)
+	# Views redraw on curve_built and read the trims then. A road whose trims or texture changed must
+	# redraw, and so must every trimmed road: a rebuild above (clearing a heading at its other end) may
+	# have drawn it while its trims were briefly cleared.
 	for road: RoadData in roads:
-		if road.has_corner_trims() or old_trims[road] != Vector2(road.start_corner_trim, road.end_corner_trim):
+		if road.has_corner_trims() or old_trims[road] != Vector2(road.start_corner_trim, road.end_corner_trim) \
+				or old_textures[road] != [road.texture_offset, road.texture_reversed]:
 			road.build_curve()
 	return aligned
+
+## Lay the texture along chains of roads joined end to end, so it carries on across every joint
+## instead of starting again: sets each road's texture_offset and texture_reversed. Without it the
+## pattern jumps where one road ends and the next begins, which shows as a seam across cobbles.
+##
+## Walks each group of joined roads from its first road in `roads` (texture from 0, along the curve):
+## the next road continues at the texture position where this one stops, plus the rounded corner's
+## length between them (RoadCorner3D draws that piece with the same running position), and runs the
+## same way, reversed if the next road is drawn the other way round. Crossings are not followed:
+## their patch covers the ends, so a jump there doesn't show. Closing a loop leaves one jump.
+## `meetings`: RoadMeeting.find_all(roads), passed in because align() has them already.
+static func chain_textures(roads: Array[RoadData], meetings: Array[RoadMeeting]) -> void:
+	# Each road's joints: [its own end, the other road's end].
+	var links: Dictionary = {}
+	for meeting: RoadMeeting in meetings:
+		if meeting.kind() != RoadMeeting.Kind.JOINT or meeting.ends[0].road == meeting.ends[1].road:
+			continue
+		(links.get_or_add(meeting.ends[0].road, []) as Array).append([meeting.ends[0], meeting.ends[1]])
+		(links.get_or_add(meeting.ends[1].road, []) as Array).append([meeting.ends[1], meeting.ends[0]])
+	for road: RoadData in roads:
+		road.texture_offset = 0.0
+		road.texture_reversed = false
+	var placed: Dictionary = {}
+	for first: RoadData in roads:
+		if placed.has(first):
+			continue
+		placed[first] = true
+		var queue: Array[RoadData] = [first]
+		while not queue.is_empty():
+			var road: RoadData = queue.pop_front()
+			for link: Array in links.get(road, []):
+				var other: RoadEnd = link[1]
+				if placed.has(other.road):
+					continue
+				_continue_texture(link[0], other)
+				placed[other.road] = true
+				queue.append(other.road)
+
+## Place the texture of `into`'s road so it carries on from `out_of`'s road (already placed) across
+## their joint, and across the rounded corner between them if there is one.
+static func _continue_texture(out_of: RoadEnd, into: RoadEnd) -> void:
+	var rate: float = out_of.texture_rate()
+	var gap: float = 0.0
+	var corner: RoadCorner = RoadCorner.between(out_of, into)
+	if corner != null:
+		gap = corner.curve_from(out_of).get_baked_length()
+	var arriving: float = out_of.road.texture_at(out_of.stop_distance()) + rate * gap
+	var road: RoadData = into.road
+	# Entering through the first node runs along the curve, through the last against it; the texture
+	# must keep growing (or shrinking) the same way as before the joint.
+	var entering: float = -1.0 if into.at_last else 1.0
+	road.texture_reversed = entering * rate < 0.0
+	var stop: float = into.stop_distance()
+	road.texture_offset = arriving - (-stop if road.texture_reversed else stop)
 
 ## Let both roads of a sharp corner stop short so a RoadCorner can round it. false, leaving the
 ## corner as it is, when the rounded line would turn tighter than the wider road allows.

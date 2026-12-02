@@ -16,7 +16,7 @@ func check(condition: bool, message: String) -> void:
 func run(_scene_tree: SceneTree) -> int:
 	GameTypes.ensure_initialized()
 	for test: Callable in [test_straight, test_shoulders, test_trims, test_curve, test_faces_up,
-			test_tiling_texture, test_for_road, test_ring]:
+			test_tiling_texture, test_for_road, test_ring, test_texture_offset]:
 		check(test.call() == true, "%s completed without runtime errors" % test.get_method())
 	print("Road mesh builder tests: %d failures" % failures)
 	return 1 if failures > 0 else 0
@@ -208,4 +208,18 @@ func test_ring() -> bool:
 		check(corner_ok and is_equal_approx(lowest, -0.65), "Round corner within 1.5 m, 0.65 m deep: %.3f" % lowest)
 		check(mesh.has_meta(RoadMeshBuilder.COLLISION_FACES_META), "The ring has collision faces")
 	check(RoadMeshBuilder.ring([] as Array[Dictionary], grass).get_surface_count() == 0, "No runs, no mesh")
+	return true
+
+## A texture offset of 22 m reversed: v counts down from 2 at the start (22 / 11), and the roadway's u
+## runs from the right edge, so it meets a neighbour drawn the other way round.
+func test_texture_offset() -> bool:
+	var mesh: ArrayMesh = RoadMeshBuilder.build(straight(11.0), 0.0, 11.0, WIDTH, HEIGHT, asphalt, grass, 22.0, true)
+	var road: PackedVector3Array = vertices(mesh, RoadMeshBuilder.ROADWAY_SURFACE)
+	var road_uv: PackedVector2Array = uvs(mesh, RoadMeshBuilder.ROADWAY_SURFACE)
+	var mismatch: String = ""
+	for index: int in road.size():
+		var expected := Vector2(1.0 if road[index].x < 0.0 else 0.0, (22.0 + road[index].z) / 11.0)
+		if mismatch.is_empty() and road_uv[index].distance_to(expected) > 0.001:
+			mismatch = "at %s: uv %s, expected %s" % [road[index], road_uv[index], expected]
+	check(mismatch.is_empty(), "Reversed from 22 m: %s" % mismatch)
 	return true

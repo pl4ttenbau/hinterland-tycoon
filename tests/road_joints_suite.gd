@@ -11,7 +11,7 @@ func check(condition: bool, message: String) -> void:
 		push_error(message)
 
 func run(_tree: SceneTree) -> int:
-	for test: Callable in [test_gentle_joint, test_straight_joint, test_sharp_corner, test_hairpin, test_crossing, test_realign, test_grade_kept, test_small_swing, test_fold_keeps_seam]:
+	for test: Callable in [test_gentle_joint, test_straight_joint, test_sharp_corner, test_hairpin, test_crossing, test_realign, test_grade_kept, test_small_swing, test_fold_keeps_seam, test_texture_chain]:
 		check(test.call() == true, "%s completed without runtime errors" % test.get_method())
 	print("Road joint tests: %d failures" % failures)
 	return 1 if failures > 0 else 0
@@ -167,4 +167,43 @@ func test_fold_keeps_seam() -> bool:
 	var roads: Array[RoadData] = [road(1, [Vector3.ZERO, Vector3(39, 0, 0), corner]), road(2, [corner, corner + bend * 40.0])]
 	check(RoadJoints.align(roads) == 0, "A joint without room to turn is not aligned")
 	check(not roads[0].has_headings() and not roads[1].has_headings(), "Both roads keep free ends")
+	return true
+
+## The texture carries on across joints: a straight continuation starts where the first road stops; a
+## road drawn the other way round runs reversed; past a rounded corner it continues after the corner's
+## length; a road on its own starts at 0.
+func test_texture_chain() -> bool:
+	# 1 east to (30,0,0); 2 drawn backwards from (60,0,0) to it; 3 on from 2's start, turning north.
+	var roads: Array[RoadData] = [
+		road(1, [Vector3.ZERO, Vector3(30, 0, 0)]),
+		road(2, [Vector3(60, 0, 0), Vector3(30, 0, 0)]),
+		road(3, [Vector3(60, 0, 0), Vector3(60, 0, -30)]),
+		road(4, [Vector3(200, 0, 0), Vector3(230, 0, 0)]),
+	]
+	RoadJoints.align(roads)
+	var one: RoadData = roads[0]
+	var two: RoadData = roads[1]
+	var three: RoadData = roads[2]
+	check(not one.texture_reversed and is_zero_approx(one.texture_offset), "The first road starts at 0 along its curve")
+	check(two.texture_reversed, "Road 2, drawn the other way round, runs reversed")
+	var at_joint: float = one.texture_at(one.length())
+	var on_two: float = two.texture_at(two.length())
+	check(absf(on_two - at_joint) < 0.01, "Road 2 carries on where road 1 stops: %.2f / %.2f" % [on_two, at_joint])
+	# Road 2's start, at (60,0,0), is about 60 m along the chain.
+	check(absf(two.texture_at(0.0) - (at_joint + two.length())) < 0.01, "and grows on along it: %.2f" % two.texture_at(0.0))
+	# Round the corner at (60,0,0): road 3 starts after road 2's stop plus the rounded piece.
+	var corners: Array[RoadCorner] = RoadJoints.corners(roads)
+	check(corners.size() == 1, "One rounded corner: %d" % corners.size())
+	if corners.size() == 1:
+		var corner: RoadCorner = corners[0]
+		var corner_end: RoadEnd = corner.second if corner.first.road == two else corner.first
+		var leaving: RoadEnd = corner.first if corner.first.road == two else corner.second
+		var gap: float = corner.curve_from(leaving).get_baked_length()
+		var expected: float = two.texture_at(leaving.stop_distance()) + gap
+		check(not three.texture_reversed and absf(three.texture_at(corner_end.stop_distance()) - expected) < 0.01,
+			"Road 3 carries on after the corner: %.2f / %.2f" % [three.texture_at(corner_end.stop_distance()), expected])
+		# The corner piece itself starts at its first road's stop and runs its way.
+		var start: float = corner.texture_offset()
+		check(absf(start - corner.first.road.texture_at(corner.first.stop_distance())) < 0.001, "The corner starts at its first road's stop")
+	check(is_zero_approx(roads[3].texture_offset) and not roads[3].texture_reversed, "A road on its own starts at 0")
 	return true
