@@ -355,11 +355,12 @@ func test_line_actions() -> bool:
 	var dialog := LinesDialog.create()
 	viewport.add_child(dialog)
 	var list: LineList = dialog.get_node("%LineList")
-	var rename: Button = dialog.get_node("%RenameLine")
-	var remove: Button = dialog.get_node("%RemoveLine")
-	check(rename.disabled and remove.disabled, "Nothing selected, no actions")
+	var menu: MenuButton = dialog.get_node("%LineMenu")
+	check(menu.disabled, "Nothing selected, no actions")
 	list.select_line(ring)
-	check(not rename.disabled and not remove.disabled, "A selected line can be renamed and removed")
+	check(not menu.disabled, "A selected line can be renamed and removed through the ⋯ menu")
+	check(menu.get_parent() is SectionHeader and (dialog.get_node("%NewLine") as Node).get_parent() == menu.get_parent(),
+		"The line actions sit on the Lines heading's row")
 	var input: TextInputDialog = dialog._on_rename_pressed()
 	(input.get_node("%TextField") as LineEdit).text = "Harbour"
 	input.confirm()
@@ -367,12 +368,13 @@ func test_line_actions() -> bool:
 	var row: TreeItem = (list.get_node("%LinesTable") as Tree).get_root().get_child(0)
 	check(ring.line_name == "Harbour" and row.get_text(0) == "Harbour", "Renaming shows in the open list")
 	check(list.selected_line() == ring, "The renamed line stays selected")
-	remove.pressed.emit()
-	check(lines.get_by_num(ring.num) != null and remove.text == LinesDialog.CONFIRM_TEXT, "The first press only asks")
-	remove.pressed.emit()
+	menu.get_popup().id_pressed.emit(LinesDialog.MENU_REMOVE)
+	check(lines.get_by_num(ring.num) != null and dialog.menu_text(LinesDialog.MENU_REMOVE) == LinesDialog.CONFIRM_TEXT, "The first pick only asks")
+	menu.get_popup().id_pressed.emit(LinesDialog.MENU_REMOVE)
 	check(lines.get_by_num(ring.num) == null and car.line_num == 0 and car.plan_execution.running,
-		"The second press removes the line; its car keeps driving")
-	check(remove.disabled, "With the line gone, the buttons are disabled again")
+		"The second pick removes the line; its car keeps driving")
+	check(menu.disabled and dialog.menu_text(LinesDialog.MENU_REMOVE) == LinesDialog.REMOVE_TEXT,
+		"With the line gone, the menu is disabled again and back to Remove line")
 	viewport.free()
 	car.free()
 	return true
@@ -533,7 +535,7 @@ func test_line_vehicles() -> bool:
 	check(add.disabled and take_off.disabled and rows.call() == 0, "Without a selected line the panel is empty")
 	(dialog.get_node("%LineList") as LineList).select_line(ring)
 	check(not add.disabled and take_off.disabled, "A selected line can get vehicles; none is selected to take off")
-	check((dialog.get_node("%VehiclesHeader") as Label).text == "Vehicles on Ring" and rows.call() == 1, "The panel lists Ring's car")
+	check((dialog.get_node("%VehiclesHeader") as SectionHeader).title == "Vehicles on Ring" and rows.call() == 1, "The panel lists Ring's car")
 
 	var candidates: Array[Node] = VehiclePickerDialog.candidates(ring)
 	check(candidates.has(own) and candidates.has(on_harbour) and not candidates.has(on_ring), "The picker offers the other road vehicles")

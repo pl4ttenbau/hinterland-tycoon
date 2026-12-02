@@ -1,6 +1,11 @@
 ## Every transit line of the company in one list (LineList). Opened with L, or with "Show lines" in
 ## the company dialog, on top of it. The Line Manager will grow from here.
 ##
+## Layout: two sections, each a SectionHeader with its actions on the heading's row, so a button
+## sits next to what it acts on. "Lines" carries New line…, Edit route…, the colour and a "⋯" menu
+## with the rarely used Rename… and Remove line; "Vehicles on <line>" carries Add vehicle… and Take
+## off line. The footer only closes the dialog.
+##
 ## "New line…" asks for a name and kind (NewLineDialog), makes the line, selects it and opens the
 ## route dialog on it, so its stops come next.
 ##
@@ -9,12 +14,12 @@
 ##   the new route to the line's vehicles (LineRouteUpdate).
 ## - The colour button shows its colour and opens a picker (LineStore.set_color()). The generated
 ##   line colours (LineColors) are its presets, so a readable one is a click away.
-## - "Rename…" asks for a new name in a TextInputDialog; LineStore.rename() checks it.
+## - "⋯ > Rename…" asks for a new name in a TextInputDialog; LineStore.rename() checks it.
 ## - Its vehicles are listed below (a VehicleList on LineAssignment.vehicles_of()), with their status.
 ##   "Add vehicle…" picks another one to put on the line (VehiclePickerDialog); "Take off line" takes
 ##   the selected one off (LineAssignment.release()): it keeps driving the route as its own.
-## - "Remove line" removes it with a confirming second press, like "Scrap vehicle" in the vehicle
-##   list. LineAssignment.remove_line() releases its vehicles first: they keep driving the line's
+## - "⋯ > Remove line" removes it with a confirming second pick: the first turns the entry into
+##   "Confirm removal" and says what happens in the status line (the menu closes after each pick). LineAssignment.remove_line() releases its vehicles first: they keep driving the line's
 ##   route as their own, so nothing stops.
 class_name LinesDialog extends ModalGameDialog
 
@@ -23,6 +28,9 @@ const REMOVE_TEXT := "Remove line"
 const CONFIRM_TEXT := "Confirm removal"
 ## How many generated line colours the colour picker offers as presets.
 const PRESET_COUNT: int = 12
+## The "⋯" menu's entries, by id.
+const MENU_RENAME: int = 0
+const MENU_REMOVE: int = 1
 
 ## Number of the line the first press of "Remove line" asked about; the next press removes it.
 var _confirming_num: int = 0
@@ -31,9 +39,8 @@ var _confirming_num: int = 0
 @onready var _new_line: Button = %NewLine
 @onready var _edit_route: Button = %EditRoute
 @onready var _color: ColorPickerButton = %LineColor
-@onready var _rename: Button = %RenameLine
-@onready var _remove: Button = %RemoveLine
-@onready var _vehicles_header: Label = %VehiclesHeader
+@onready var _menu: MenuButton = %LineMenu
+@onready var _vehicles_header: SectionHeader = %VehiclesHeader
 @onready var _vehicles: VehicleList = %LineVehicles
 @onready var _add_vehicle: Button = %AddVehicle
 @onready var _take_off: Button = %TakeOff
@@ -48,9 +55,8 @@ func _ready() -> void:
 	_new_line.pressed.connect(_on_new_line_pressed)
 	_new_line.disabled = _list.lines == null
 	_edit_route.pressed.connect(_on_edit_route_pressed)
-	_rename.pressed.connect(_on_rename_pressed)
+	_setup_menu()
 	_setup_color_picker()
-	_remove.pressed.connect(_on_remove_pressed)
 	_vehicles.source = _line_vehicles
 	_vehicles.vehicle_selected.connect(_on_vehicle_selected)
 	_add_vehicle.pressed.connect(_on_add_vehicle_pressed)
@@ -61,16 +67,14 @@ func _ready() -> void:
 
 ## A new selection (or none) cancels a pending removal.
 func _on_line_selected(line: TransitLine) -> void:
-	_confirming_num = 0
-	_remove.text = REMOVE_TEXT
+	_set_confirming(0)
 	_edit_route.disabled = line == null
-	_rename.disabled = line == null
-	_remove.disabled = line == null
+	_menu.disabled = line == null
 	_color.disabled = line == null
 	# Setting the colour directly doesn't emit color_changed, so this is no edit.
 	_color.color = line.color if line != null else Color(0.5, 0.5, 0.5)
 	_add_vehicle.disabled = line == null
-	_vehicles_header.text = "Vehicles on %s" % line.display_name() if line != null else "Vehicles"
+	_vehicles_header.title = "Vehicles on %s" % line.display_name() if line != null else "Vehicles"
 	_vehicles.refresh()
 	_on_vehicle_selected(_vehicles.selected_vehicle())
 	clear_status()
@@ -161,6 +165,31 @@ func _on_color_changed(colour: Color) -> void:
 		_list.lines.set_color(line.num, colour)
 
 
+## The "⋯" menu: Rename… and Remove line, both for the selected line.
+func _setup_menu() -> void:
+	var popup: PopupMenu = _menu.get_popup()
+	popup.add_item("Rename…", MENU_RENAME)
+	popup.set_item_tooltip(popup.get_item_index(MENU_RENAME), "Give the selected line another name.")
+	popup.add_item(REMOVE_TEXT, MENU_REMOVE)
+	popup.set_item_tooltip(popup.get_item_index(MENU_REMOVE), "Remove the selected line. Its vehicles keep driving its route on their own.")
+	popup.id_pressed.connect(choose_menu)
+
+
+## Pick entry `id` of the "⋯" menu, as a click would.
+func choose_menu(id: int) -> void:
+	match id:
+		MENU_RENAME:
+			_on_rename_pressed()
+		MENU_REMOVE:
+			_on_remove_pressed()
+
+
+## The "⋯" menu's text for entry `id`.
+func menu_text(id: int) -> String:
+	var popup: PopupMenu = _menu.get_popup()
+	return popup.get_item_text(popup.get_item_index(id))
+
+
 ## Ask for the new name on top; the store checks it, the list redraws on line_changed.
 func _on_rename_pressed() -> TextInputDialog:
 	var line: TransitLine = _list.selected_line()
@@ -178,13 +207,20 @@ func _on_remove_pressed() -> void:
 	if line == null:
 		return
 	if _confirming_num != line.num:
-		_confirming_num = line.num
-		_remove.text = CONFIRM_TEXT
+		_set_confirming(line.num)
 		var count: int = LineAssignment.vehicles_of(line).size()
 		var vehicles: String = "Its vehicle keeps driving the route on its own." if count == 1 \
 			else "Its %d vehicles keep driving the route on their own." % count if count > 1 else ""
 		show_status(("Remove %s? %s" % [line.display_name(), vehicles]).strip_edges(), StatusTone.ACCENT)
 		return
 	var label: String = line.display_name()
+	_set_confirming(0)
 	LineAssignment.remove_line(line.num, _list.lines)
 	show_status("%s was removed." % label)
+
+
+## Remember which line a first "Remove line" asked about (0: none) and name the menu entry to match.
+func _set_confirming(num: int) -> void:
+	_confirming_num = num
+	var popup: PopupMenu = _menu.get_popup()
+	popup.set_item_text(popup.get_item_index(MENU_REMOVE), CONFIRM_TEXT if num != 0 else REMOVE_TEXT)
