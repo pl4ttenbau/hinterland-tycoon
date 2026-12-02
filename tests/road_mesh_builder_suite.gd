@@ -1,0 +1,174 @@
+extends RefCounted
+## Road mesh builder (RoadMeshBuilder): cross-section, texture coordinates, trims, curves, face
+## direction and materials.
+##
+## Fixture: a 5.5 m wide road with its surface 0.18 m above the curve, like rural_road. The shoulder
+## reaches 0.5 + 1.0 m beyond the roadway edge (4.25 m from the centre) and 0.05 + 0.6 m below the
+## roadway (-0.47 m).
+
+var failures: int = 0
+
+func check(condition: bool, message: String) -> void:
+	if not condition:
+		failures += 1
+		push_error(message)
+
+func run(_scene_tree: SceneTree) -> int:
+	GameTypes.ensure_initialized()
+	for test: Callable in [test_straight, test_shoulders, test_trims, test_curve, test_faces_up,
+			test_tiling_texture, test_for_road]:
+		check(test.call() == true, "%s completed without runtime errors" % test.get_method())
+	print("Road mesh builder tests: %d failures" % failures)
+	return 1 if failures > 0 else 0
+
+#region Fixture
+const WIDTH: float = 5.5
+const HEIGHT: float = 0.18
+
+var asphalt := RoadTexture.of("asphalt", Vector2(5.5, 11.0), true)
+var grass := RoadTexture.of("grass", Vector2(1.5, 6.0), true)
+
+## A straight curve from the origin along -z.
+func straight(length: float) -> Curve3D:
+	var curve := Curve3D.new()
+	curve.add_point(Vector3.ZERO)
+	curve.add_point(Vector3(0, 0, -length))
+	return curve
+
+func vertices(mesh: ArrayMesh, surface: int) -> PackedVector3Array:
+	return mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+
+func uvs(mesh: ArrayMesh, surface: int) -> PackedVector2Array:
+	return mesh.surface_get_arrays(surface)[Mesh.ARRAY_TEX_UV]
+#endregion
+
+## A straight 20 m road: 21 cross-sections of two roadway points, all at road height and within the
+## width; u 0 at the left edge and 1 at the right, v the distance over 11 m.
+func test_straight() -> bool:
+	var mesh: ArrayMesh = RoadMeshBuilder.build(straight(20.0), 0.0, 20.0, WIDTH, HEIGHT, asphalt, grass)
+	check(mesh.get_surface_count() == 2, "Roadway and shoulder surfaces: %d" % mesh.get_surface_count())
+	if mesh.get_surface_count() != 2:
+		return true
+	var road: PackedVector3Array = vertices(mesh, RoadMeshBuilder.ROADWAY_SURFACE)
+	check(road.size() == 42, "21 sections of 2 points: %d" % road.size())
+	var level: bool = true
+	var inside: bool = true
+	for point: Vector3 in road:
+		level = level and is_equal_approx(point.y, HEIGHT)
+		inside = inside and absf(point.x) <= WIDTH / 2.0 + 0.001
+	check(level and inside, "The roadway lies at road height within its width")
+	var road_uv: PackedVector2Array = uvs(mesh, RoadMeshBuilder.ROADWAY_SURFACE)
+	var mismatch: String = ""
+	for index: int in road.size():
+		var expected := Vector2(0.0 if road[index].x < 0.0 else 1.0, -road[index].z / 11.0)
+		# Baked curve samples are only accurate to a few millimetres.
+		if mismatch.is_empty() and road_uv[index].distance_to(expected) > 0.001:
+			mismatch = "at %s: uv %s, expected %s" % [road[index], road_uv[index], expected]
+	check(mismatch.is_empty(), "u once across, v in 11 m steps along; %s" % mismatch)
+	return true
+
+## The shoulders reach 4.25 m from the centre and 0.47 m below the curve, on both sides.
+func test_shoulders() -> bool:
+	var mesh: ArrayMesh = RoadMeshBuilder.build(straight(10.0), 0.0, 10.0, WIDTH, HEIGHT, asphalt, grass)
+	var side: PackedVector3Array = vertices(mesh, RoadMeshBuilder.SHOULDER_SURFACE)
+	var lowest: float = INF
+	var left: float = 0.0
+	var right: float = 0.0
+	for point: Vector3 in side:
+		lowest = minf(lowest, point.y)
+		left = minf(left, point.x)
+		right = maxf(right, point.x)
+	check(is_equal_approx(lowest, HEIGHT - 0.65), "The slope ends 0.65 m below the roadway: %.3f" % lowest)
+	check(is_equal_approx(left, -4.25) and is_equal_approx(right, 4.25), "Both shoulders reach 4.25 m out: %.2f / %.2f" % [left, right])
+	# u 0 at the roadway edge on both sides.
+	var side_uv: PackedVector2Array = uvs(mesh, RoadMeshBuilder.SHOULDER_SURFACE)
+	var from_edge: bool = true
+	for index: int in side.size():
+		if is_equal_approx(absf(side[index].x), WIDTH / 2.0):
+			from_edge = from_edge and is_zero_approx(side_uv[index].x)
+		elif is_equal_approx(absf(side[index].x), 4.25):
+			from_edge = from_edge and is_equal_approx(side_uv[index].x, 1.0)
+	check(from_edge, "Shoulder u runs from 0 at the roadway edge to 1 outside, on both sides")
+	return true
+
+## Trimmed to 3..17 m: the mesh covers only that piece, and v keeps counting from the curve's start.
+func test_trims() -> bool:
+	var mesh: ArrayMesh = RoadMeshBuilder.build(straight(20.0), 3.0, 17.0, WIDTH, HEIGHT, asphalt, grass)
+	var road: PackedVector3Array = vertices(mesh, RoadMeshBuilder.ROADWAY_SURFACE)
+	var near: float = -INF
+	var far: float = INF
+	for point: Vector3 in road:
+		near = maxf(near, point.z)
+		far = minf(far, point.z)
+	check(absf(near + 3.0) < 0.01 and absf(far + 17.0) < 0.01, "Trimmed to 3..17 m: %.3f..%.3f" % [-near, -far])
+	var first_v: float = uvs(mesh, RoadMeshBuilder.ROADWAY_SURFACE)[0].y
+	check(is_equal_approx(first_v, 3.0 / 11.0), "v counts from the curve's start: %.3f" % first_v)
+	var nothing: ArrayMesh = RoadMeshBuilder.build(straight(20.0), 10.0, 10.0, WIDTH, HEIGHT, asphalt, grass)
+	check(nothing.get_surface_count() == 0, "Trimmed to nothing gives an empty mesh")
+	return true
+
+## A quarter circle of radius 30 m: the roadway edges stay 2.75 m to each side of the curve.
+func test_curve() -> bool:
+	var curve := Curve3D.new()
+	# 7.5° apart: the polyline between the points sags at most 6 cm inside the circle.
+	for step: int in 13:
+		var angle: float = PI / 2.0 * step / 12.0
+		curve.add_point(Vector3(30.0 * cos(angle), 0, 30.0 * sin(angle)))
+	var mesh: ArrayMesh = RoadMeshBuilder.build(curve, 0.0, curve.get_baked_length(), WIDTH, HEIGHT, asphalt, grass)
+	var radii_ok: bool = true
+	for point: Vector3 in vertices(mesh, RoadMeshBuilder.ROADWAY_SURFACE):
+		var radius: float = Vector2(point.x, point.z).length()
+		# The curve itself is a polyline through points on the circle, so allow a little.
+		radii_ok = radii_ok and (absf(radius - 27.25) < 0.15 or absf(radius - 32.75) < 0.15)
+	check(radii_ok, "Roadway edges 2.75 m inside and outside the 30 m curve")
+	return true
+
+## Generated normals point up on the roadway: the triangles face the sky, whichever way the road runs.
+func test_faces_up() -> bool:
+	for curve: Curve3D in [straight(10.0), _reversed(straight(10.0))]:
+		var mesh: ArrayMesh = RoadMeshBuilder.build(curve, 0.0, 10.0, WIDTH, HEIGHT, asphalt, grass)
+		var normals: PackedVector3Array = mesh.surface_get_arrays(RoadMeshBuilder.ROADWAY_SURFACE)[Mesh.ARRAY_NORMAL]
+		var up: bool = not normals.is_empty()
+		for normal: Vector3 in normals:
+			up = up and normal.y > 0.99
+		check(up, "Roadway normals point up")
+	return true
+
+func _reversed(curve: Curve3D) -> Curve3D:
+	var flipped := Curve3D.new()
+	for index: int in range(curve.point_count - 1, -1, -1):
+		flipped.add_point(curve.get_point_position(index))
+	return flipped
+
+## A texture that is not directional repeats across the road every metres.x: 2 m tiles on 5.5 m.
+func test_tiling_texture() -> bool:
+	var tiles := RoadTexture.of("tiles", Vector2(2.0, 2.0), false)
+	var mesh: ArrayMesh = RoadMeshBuilder.build(straight(4.0), 0.0, 4.0, WIDTH, HEIGHT, tiles, grass)
+	var widest: float = 0.0
+	for uv: Vector2 in uvs(mesh, RoadMeshBuilder.ROADWAY_SURFACE):
+		widest = maxf(widest, uv.x)
+	check(is_equal_approx(widest, 2.75), "5.5 m across 2 m tiles: u up to 2.75 (%.2f)" % widest)
+	return true
+
+## for_road() uses the road type: its width and textures, its trims, and the shared materials.
+func test_for_road() -> bool:
+	var data := RoadData.of(1, "rural_road")
+	data.add_node(RoadNode.of(0, Vector3.ZERO, data))
+	data.add_node(RoadNode.of(1, Vector3(0, 0, -30), data))
+	data.build_curve()
+	data.end_corner_trim = 5.0
+	var mesh: ArrayMesh = RoadMeshBuilder.for_road(data)
+	check(mesh.get_surface_count() == 2, "A rural road gets both surfaces")
+	if mesh.get_surface_count() != 2:
+		return true
+	var far: float = INF
+	for point: Vector3 in vertices(mesh, RoadMeshBuilder.ROADWAY_SURFACE):
+		far = minf(far, point.z)
+	check(absf(far + 25.0) < 0.01, "The end trim shortens the mesh to 25 m: %.2f" % -far)
+	var road_material := mesh.surface_get_material(RoadMeshBuilder.ROADWAY_SURFACE) as StandardMaterial3D
+	check(road_material != null and road_material.albedo_texture != null and road_material.normal_enabled
+		and road_material.ao_enabled, "The rural asphalt material has albedo, normal and AO")
+	var side_material := mesh.surface_get_material(RoadMeshBuilder.SHOULDER_SURFACE) as StandardMaterial3D
+	check(side_material != null and side_material.resource_name == "road_shoulder_rural", "The shoulder uses the rural shoulder texture")
+	check(RoadMeshBuilder.for_road(data).surface_get_material(0) == road_material, "Roads of a type share one material")
+	return true
