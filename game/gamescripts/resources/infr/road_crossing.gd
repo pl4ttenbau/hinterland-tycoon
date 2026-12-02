@@ -9,7 +9,9 @@
 ## - roads PASSING THROUGH stay whole: cutting a hole into the middle of a mesh would need two mesh
 ##   sections, and the patch can simply lie on top of them;
 ## - a patch covers the middle: the convex hull of each shortened end's two edge points and of edge
-##   points along the passing roads (outline()), drawn by RoadCrossing3D.
+##   points along the passing roads (outline()), drawn by RoadCrossing3D;
+## - a shoulder ring runs round the patch wherever no road continues beyond its edge
+##   (shoulder_runs()), so the patch does not end in a bare edge above the terrain.
 ##
 ## Every outline point carries the road surface height where it lies, so the patch follows a crossing
 ## on a slope instead of floating above or sinking into the roads at its edges. Everything is lifted
@@ -32,6 +34,9 @@ const MAX_ROAD_SHARE: float = 0.4
 const LIFT: float = 0.02
 ## Default surface height above the road curve, when a road type is unknown (see TramTrackData).
 const DEFAULT_SURFACE_HEIGHT: float = 0.18
+## How far beyond an outline edge shoulder_runs() looks for a road, in metres: just outside, so a
+## road that starts a little further out still leaves room for the ring.
+const EDGE_PROBE: float = 0.1
 
 ## The meeting this crossing covers.
 var meeting: RoadMeeting
@@ -98,6 +103,82 @@ static func _inside(point: Vector2, centre: Vector2, strip: Dictionary) -> bool:
 ## Uses the trims stored on the roads, so call it after RoadJoints.align().
 func outline() -> Array[Vector3]:
 	var points: Array[Vector3] = []
+	for source: Dictionary in self._outline_points():
+		points.append(source.point)
+	return convex_hull(points)
+
+## The stretches of the outline that need a shoulder (RoadMeshBuilder.ring()): every run of outline
+## edges with no road just outside it. Edges across a road's mouth, or along a passing road (whose own
+## shoulder lies there), are left out. Each run: {"points": Array[Vector3] in outline order, "start_side"
+## and "end_side": the outward side direction of the road its first and last point lie on (horizontal
+## unit vectors, ZERO when unknown)}, so the ring can turn to meet that road's shoulder face to face.
+## A crossing with no road beside any edge gives one closed run (first point repeated at the end).
+func shoulder_runs() -> Array[Dictionary]:
+	var sources: Array[Dictionary] = self._outline_points()
+	var hull: Array[Vector3] = outline()
+	var count: int = hull.size()
+	var runs: Array[Dictionary] = []
+	if count < 3:
+		return runs
+	var open: Array[bool] = []
+	for index: int in count:
+		open.append(not self._road_outside(hull[index], hull[(index + 1) % count]))
+	var first_closed: int = open.find(false)
+	if first_closed < 0:
+		var loop: Array[Vector3] = hull.duplicate()
+		loop.append(hull[0])
+		runs.append({"points": loop, "start_side": Vector3.ZERO, "end_side": Vector3.ZERO})
+		return runs
+	var current: Array[Vector3] = []
+	# Start after a closed edge, so no run is split at the end of the list.
+	for step: int in count:
+		var index: int = (first_closed + 1 + step) % count
+		if open[index]:
+			if current.is_empty():
+				current.append(hull[index])
+			current.append(hull[(index + 1) % count])
+		elif not current.is_empty():
+			runs.append(_run(current, sources))
+			current = []
+	if not current.is_empty():
+		runs.append(_run(current, sources))
+	return runs
+
+## A run of `points` with the road sides of its two ends, looked up in `sources`.
+static func _run(points: Array[Vector3], sources: Array[Dictionary]) -> Dictionary:
+	return {"points": points, "start_side": _side_of(points[0], sources), "end_side": _side_of(points[-1], sources)}
+
+static func _side_of(point: Vector3, sources: Array[Dictionary]) -> Vector3:
+	for source: Dictionary in sources:
+		if (source.point as Vector3).is_equal_approx(point):
+			return source.side
+	return Vector3.ZERO
+
+## Whether a road lies just outside the outline edge from `a` to `b` (EDGE_PROBE beyond its middle):
+## within a road's drivable width plus shoulder top, beyond where an ending road stops.
+func _road_outside(a: Vector3, b: Vector3) -> bool:
+	var along: Vector2 = _flat(b - a)
+	if along.is_zero_approx():
+		return true
+	# Outward is to the right of a counter-clockwise outline: (x, z) turned to (-z, x).
+	var outward := Vector2(-along.y, along.x).normalized()
+	var probe: Vector2 = (_flat(a) + _flat(b)) / 2.0 + outward * EDGE_PROBE
+	var offset: Vector2 = probe - _flat(self.meeting.position)
+	for end: RoadEnd in self.meeting.ends:
+		var dir: Vector2 = _flat(end.away()).normalized()
+		var reach: float = RoadJoints.half_width(end.road) + RoadMeshBuilder.SHOULDER_WIDTH
+		if absf(offset.cross(dir)) <= reach and offset.dot(dir) >= end.road.corner_trim(end.at_last):
+			return true
+	for node: RoadNode in self.meeting.through:
+		var reach: float = RoadJoints.half_width(node.parent_line as RoadData) + RoadMeshBuilder.SHOULDER_WIDTH
+		if absf(offset.cross(_flat(passing_direction(node)))) <= reach:
+			return true
+	return false
+
+## The points outline() takes the hull of, each with the outward side of its road:
+## {"point": Vector3, "side": Vector3 (horizontal unit vector away from the road's centreline)}.
+func _outline_points() -> Array[Dictionary]:
+	var points: Array[Dictionary] = []
 	var reach_out: float = 0.0
 	for end: RoadEnd in self.meeting.ends:
 		var trim: float = end.road.corner_trim(end.at_last)
@@ -106,21 +187,21 @@ func outline() -> Array[Vector3]:
 		var length: float = curve.get_baked_length()
 		var at: float = clampf(length - trim if end.at_last else trim, 0.0, length)
 		var stop: Vector3 = curve.sample_baked(at, true) + Vector3.UP * (surface_height(end.road) + LIFT)
-		var side: Vector3 = Vector3.UP.cross(end.away()).normalized() * RoadJoints.half_width(end.road)
-		points.append(stop + side)
-		points.append(stop - side)
+		var side: Vector3 = Vector3.UP.cross(end.away()).normalized()
+		points.append({"point": stop + side * RoadJoints.half_width(end.road), "side": side})
+		points.append({"point": stop - side * RoadJoints.half_width(end.road), "side": -side})
 	for node: RoadNode in self.meeting.through:
 		var road: RoadData = node.parent_line as RoadData
 		var curve: Curve3D = road.ensure_curve()
 		var length: float = curve.get_baked_length()
 		var reach: float = maxf(reach_out, RoadJoints.half_width(road) * 2.0)
+		var side: Vector3 = Vector3.UP.cross(passing_direction(node)).normalized()
 		for direction: float in [-1.0, 1.0]:
 			var at: float = clampf(node.offset() + direction * reach, 0.0, length)
 			var pos: Vector3 = curve.sample_baked(at, true) + Vector3.UP * (surface_height(road) + LIFT)
-			var side: Vector3 = Vector3.UP.cross(passing_direction(node)).normalized() * RoadJoints.half_width(road)
-			points.append(pos + side)
-			points.append(pos - side)
-	return convex_hull(points)
+			points.append({"point": pos + side * RoadJoints.half_width(road), "side": side})
+			points.append({"point": pos - side * RoadJoints.half_width(road), "side": -side})
+	return points
 
 ## The centre of the patch: the node, at the highest surface of the roads there plus LIFT. The patch
 ## is a fan of triangles from here to the outline.

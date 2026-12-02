@@ -47,6 +47,8 @@ const ROADWAY_SURFACE: int = 0
 const SHOULDER_SURFACE: int = 1
 ## Mesh metadata: the collision triangles (PackedVector3Array, three points each), see the class doc.
 const COLLISION_FACES_META: StringName = &"collision_faces"
+## Largest angle between two frames where a junction ring turns round a corner, in radians.
+const RING_TURN_STEP: float = PI / 12.0
 ## Shortest piece worth a mesh, in metres; a road trimmed to less gets an empty mesh.
 const MIN_LENGTH: float = 0.01
 
@@ -93,7 +95,7 @@ static func build(curve: Curve3D, from: float, to: float, width: float, height: 
 	# Roadway: one row across, left edge to right edge.
 	var road_profile: Array[Vector2] = [Vector2(-half, height), Vector2(half, height)]
 	var road_u: Array[float] = _across_u(road_profile, roadway, false)
-	_add_surface(mesh, frames, [road_profile], [road_u], roadway)
+	_add_surface(mesh, [{"frames": frames, "profile": road_profile, "u": road_u}] as Array[Dictionary], roadway)
 	# Shoulders: the right one from the roadway edge outwards, the left one its mirror, also listed
 	# left to right so all triangles face up the same way.
 	var right: Array[Vector2] = [
@@ -104,12 +106,92 @@ static func build(curve: Curve3D, from: float, to: float, width: float, height: 
 	var left: Array[Vector2] = []
 	for index: int in range(right.size() - 1, -1, -1):
 		left.append(Vector2(-right[index].x, right[index].y))
-	_add_surface(mesh, frames, [left, right], [_across_u(left, shoulder, true), _across_u(right, shoulder, false)], shoulder)
+	_add_surface(mesh, [{"frames": frames, "profile": left, "u": _across_u(left, shoulder, true)},
+		{"frames": frames, "profile": right, "u": _across_u(right, shoulder, false)}] as Array[Dictionary], shoulder)
 	# Collision: roadway plus the shoulders' top, from one shoulder's outer edge to the other's.
 	var reach: float = half + SHOULDER_WIDTH
 	mesh.set_meta(COLLISION_FACES_META, _faces(frames, [Vector2(-reach, height - SHOULDER_DROP), Vector2(-half, height),
 		Vector2(half, height), Vector2(reach, height - SHOULDER_DROP)]))
 	return mesh
+
+#region Junction ring
+## The shoulder round a junction patch: the same shoulder and slope as beside a road, swept along each
+## run of the patch outline (RoadCrossing.shoulder_runs(): points counter-clockwise seen from above, so
+## outward is to the right, like a road's right shoulder). At the outline's corners the shoulder turns
+## round the corner point in steps of at most RING_TURN_STEP; at a run's ends it turns on to meet the
+## road there (its "start_side"/"end_side"), but only outwards, never back over that road's shoulder.
+## One surface, the shoulder texture with v along the run; collision on the shoulder top like roads.
+## No material; the caller sets material(shoulder). Empty when there are no runs.
+static func ring(runs: Array[Dictionary], shoulder: RoadTexture) -> ArrayMesh:
+	var mesh := ArrayMesh.new()
+	var profile: Array[Vector2] = [Vector2.ZERO, Vector2(SHOULDER_WIDTH, -SHOULDER_DROP),
+		Vector2(SHOULDER_WIDTH + SLOPE_WIDTH, -SHOULDER_DROP - SLOPE_DEPTH)]
+	var u: Array[float] = _across_u(profile, shoulder, false)
+	var strips: Array[Dictionary] = []
+	var faces := PackedVector3Array()
+	for run: Dictionary in runs:
+		var frames: Array[Dictionary] = ring_frames(run.points, run.start_side, run.end_side)
+		if frames.size() < 2:
+			continue
+		strips.append({"frames": frames, "profile": profile, "u": u})
+		faces.append_array(_faces(frames, [profile[0], profile[1]]))
+	if strips.is_empty():
+		return mesh
+	_add_surface(mesh, strips, shoulder)
+	mesh.set_meta(COLLISION_FACES_META, faces)
+	return mesh
+
+## Frames along the outline `points` (see ring()): one per point with the outward side of the edge
+## before it, plus turning frames at the corners and run ends. "distance" runs along the shoulder's
+## middle, so the texture is not squeezed round the corners.
+static func ring_frames(points: Array[Vector3], start_side: Vector3, end_side: Vector3) -> Array[Dictionary]:
+	var frames: Array[Dictionary] = []
+	# Drop repeated points: an edge needs a direction.
+	var kept: Array[Vector3] = []
+	for point: Vector3 in points:
+		if kept.is_empty() or Vector2(point.x - kept[-1].x, point.z - kept[-1].z).length() > MIN_LENGTH:
+			kept.append(point)
+	if kept.size() < 2:
+		return frames
+	var outward: Array[Vector3] = []
+	for index: int in kept.size() - 1:
+		var along := Vector3(kept[index + 1].x - kept[index].x, 0.0, kept[index + 1].z - kept[index].z)
+		outward.append(along.normalized().cross(Vector3.UP).normalized())
+	var distance: float = 0.0
+	if _turns_out(start_side, outward[0]):
+		frames.append({"origin": kept[0], "side": start_side, "distance": distance})
+		distance = _turn(frames, kept[0], start_side, outward[0], distance)
+	else:
+		frames.append({"origin": kept[0], "side": outward[0], "distance": distance})
+	for index: int in range(1, kept.size()):
+		distance += Vector2(kept[index].x - kept[index - 1].x, kept[index].z - kept[index - 1].z).length()
+		frames.append({"origin": kept[index], "side": outward[index - 1], "distance": distance})
+		if index < kept.size() - 1:
+			distance = _turn(frames, kept[index], outward[index - 1], outward[index], distance)
+	if _turns_out(outward[-1], end_side):
+		_turn(frames, kept[-1], outward[-1], end_side, distance)
+	return frames
+
+## Whether going from side `from` to side `to` turns outwards round the corner (counter-clockwise seen
+## from above, like the outline). False when `to` is unknown (ZERO) or the turn is negligible.
+static func _turns_out(from: Vector3, to: Vector3) -> bool:
+	return not from.is_zero_approx() and not to.is_zero_approx() and from.signed_angle_to(to, Vector3.UP) > 0.01
+
+## Add frames at `origin` turning from side `from` (already added) to side `to`, and return the
+## distance after them. A turn back inwards (a dent in the outline) gets a single frame.
+static func _turn(frames: Array[Dictionary], origin: Vector3, from: Vector3, to: Vector3, distance: float) -> float:
+	var angle: float = from.signed_angle_to(to, Vector3.UP)
+	if angle <= 0.0:
+		frames.append({"origin": origin, "side": to, "distance": distance})
+		return distance
+	# Less a hair, so an exact multiple (90° in 15° steps) is not rounded up to one step more.
+	var steps: int = maxi(1, ceili(angle / RING_TURN_STEP - 0.0001))
+	var middle: float = (SHOULDER_WIDTH + SLOPE_WIDTH) / 2.0
+	for step: int in range(1, steps + 1):
+		distance += angle / steps * middle
+		frames.append({"origin": origin, "side": from.rotated(Vector3.UP, angle * step / steps), "distance": distance})
+	return distance
+#endregion
 
 ## Triangles (three points each) of `profile` swept along `frames`, in the same order as _add_surface().
 static func _faces(frames: Array[Dictionary], profile: Array[Vector2]) -> PackedVector3Array:
@@ -171,15 +253,17 @@ static func _across_u(profile: Array[Vector2], texture: RoadTexture, reversed: b
 			result.append(measured / texture.metres.x)
 	return result
 
-## One surface of strips: each profile (points left to right, x across and y up, relative to the
-## curve) swept along `frames`, with its u values. Normals and tangents generated, for the normal map.
-static func _add_surface(mesh: ArrayMesh, frames: Array[Dictionary], profiles: Array, us: Array, texture: RoadTexture) -> void:
+## One surface of strips, each {"frames", "profile", "u"}: the profile (points left to right, x across
+## and y up, relative to the frame's origin) swept along the frames, with its u values. Normals and
+## tangents generated, for the normal map.
+static func _add_surface(mesh: ArrayMesh, strips: Array[Dictionary], texture: RoadTexture) -> void:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var base: int = 0
-	for strip: int in profiles.size():
-		var profile: Array[Vector2] = profiles[strip]
-		var u: Array[float] = us[strip]
+	for strip: Dictionary in strips:
+		var frames: Array[Dictionary] = strip.frames
+		var profile: Array[Vector2] = strip.profile
+		var u: Array[float] = strip.u
 		var columns: int = profile.size()
 		for frame: Dictionary in frames:
 			var origin: Vector3 = frame.origin

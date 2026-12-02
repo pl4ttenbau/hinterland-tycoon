@@ -16,7 +16,7 @@ func check(condition: bool, message: String) -> void:
 func run(_scene_tree: SceneTree) -> int:
 	GameTypes.ensure_initialized()
 	for test: Callable in [test_straight, test_shoulders, test_trims, test_curve, test_faces_up,
-			test_tiling_texture, test_for_road]:
+			test_tiling_texture, test_for_road, test_ring]:
 		check(test.call() == true, "%s completed without runtime errors" % test.get_method())
 	print("Road mesh builder tests: %d failures" % failures)
 	return 1 if failures > 0 else 0
@@ -178,4 +178,34 @@ func test_for_road() -> bool:
 	var side_material := mesh.surface_get_material(RoadMeshBuilder.SHOULDER_SURFACE) as StandardMaterial3D
 	check(side_material != null and side_material.resource_name == "road_shoulder_rural", "The shoulder uses the rural shoulder texture")
 	check(RoadMeshBuilder.for_road(data).surface_get_material(0) == road_material, "Roads of a type share one material")
+	return true
+
+## A junction ring along two edges of a square, counter-clockwise seen from above (+x, then -z): one
+## frame per point, and six 15° steps turning outwards round the corner. A start side facing back over
+## the outline is ignored; one facing outwards turns too. v runs along the shoulder's middle.
+func test_ring() -> bool:
+	var points: Array[Vector3] = [Vector3.ZERO, Vector3(4, 0, 0), Vector3(4, 0, -4)]
+	var frames: Array[Dictionary] = RoadMeshBuilder.ring_frames(points, Vector3.ZERO, Vector3.ZERO)
+	check(frames.size() == 9, "3 points and 6 turning steps: %d frames" % frames.size())
+	if frames.size() == 9:
+		check((frames[0].side as Vector3).is_equal_approx(Vector3.BACK) and (frames[8].side as Vector3).is_equal_approx(Vector3.RIGHT),
+			"Outward is +z along the first edge, +x along the second: %s / %s" % [frames[0].side, frames[8].side])
+		var expected: float = 8.0 + PI / 2.0 * 0.75
+		check(absf(float(frames[8].distance) - expected) < 0.001, "Distance along the middle: %.3f, expected %.3f" % [frames[8].distance, expected])
+	check(RoadMeshBuilder.ring_frames(points, Vector3.RIGHT, Vector3.ZERO).size() == 9, "A start side facing back adds nothing")
+	check(RoadMeshBuilder.ring_frames(points, Vector3.LEFT, Vector3.ZERO).size() == 15, "A start side facing out turns 90° more")
+	var runs: Array[Dictionary] = [{"points": points, "start_side": Vector3.ZERO, "end_side": Vector3.ZERO}]
+	var mesh: ArrayMesh = RoadMeshBuilder.ring(runs, grass)
+	check(mesh.get_surface_count() == 1, "One shoulder surface")
+	if mesh.get_surface_count() == 1:
+		var corner_ok: bool = true
+		var lowest: float = INF
+		for point: Vector3 in vertices(mesh, 0):
+			lowest = minf(lowest, point.y)
+			# Round the corner the slope's foot keeps 1.5 m from the corner point.
+			if point.x > 4.01 and point.z > 0.01:
+				corner_ok = corner_ok and Vector2(point.x - 4.0, point.z).length() < 1.501
+		check(corner_ok and is_equal_approx(lowest, -0.65), "Round corner within 1.5 m, 0.65 m deep: %.3f" % lowest)
+		check(mesh.has_meta(RoadMeshBuilder.COLLISION_FACES_META), "The ring has collision faces")
+	check(RoadMeshBuilder.ring([] as Array[Dictionary], grass).get_surface_count() == 0, "No runs, no mesh")
 	return true

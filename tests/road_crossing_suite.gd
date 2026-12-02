@@ -17,7 +17,7 @@ func run(scene_tree: SceneTree) -> int:
 	tree = scene_tree
 	GameTypes.ensure_initialized()
 	for test: Callable in [test_t_at_ends, test_t_through_middle, test_acute, test_outline, test_hull,
-			test_patch_view, test_loader_spawns, test_turn_across]:
+			test_patch_view, test_shoulder_runs, test_shoulder_view, test_loader_spawns, test_turn_across]:
 		check(test.call() == true, "%s completed without runtime errors" % test.get_method())
 	print("Road crossing tests: %d failures" % failures)
 	return 1 if failures > 0 else 0
@@ -153,6 +153,65 @@ func test_patch_view() -> bool:
 	check(body.collision_layer & CollisionLayers.WORLD != 0, "The patch is on the World layer, like the roads")
 	check(view.get_patch_mesh().mesh.surface_get_material(0) == look.get_road_mesh().mesh.surface_get_material(RoadMeshBuilder.ROADWAY_SURFACE),
 		"The patch uses the road's roadway material")
+	view.free()
+	look.free()
+	return true
+
+## The ring runs where no road continues: along the T's far side between the two main road ends, and
+## the two small corner edges between the main road and the side road. Never across a road's mouth.
+## At a side road ending in the middle of a passing road, every edge has a road beyond it: no ring.
+func test_shoulder_runs() -> bool:
+	var roads := t_at_ends()
+	RoadJoints.align(roads)
+	var runs: Array[Dictionary] = RoadJoints.crossings(roads)[0].shoulder_runs()
+	check(runs.size() == 3, "Three runs: the far side and two corners: %s" % [runs])
+	var far: Dictionary = {}
+	for run: Dictionary in runs:
+		var points: Array[Vector3] = run.points
+		if points.size() == 2 and absf(points[0].z + 2.75) < 0.01 and absf(points[1].z + 2.75) < 0.01:
+			far = run
+	check(not far.is_empty(), "One run along the far side: %s" % [runs])
+	if not far.is_empty():
+		var ends: Array[float] = [far.points[0].x, far.points[1].x]
+		check(absf(ends[0] - 33.0) < 0.01 and absf(ends[1] - 27.0) < 0.01, "It runs from road 2's end to road 1's, counter-clockwise: %s" % [ends])
+		check((far.start_side as Vector3).is_equal_approx(Vector3.FORWARD) and (far.end_side as Vector3).is_equal_approx(Vector3.FORWARD),
+			"Both its ends meet a road's -z side: %s / %s" % [far.start_side, far.end_side])
+	var main := road(1, [Vector3.ZERO, Vector3(30, 0, 0), Vector3(60, 0, 0)])
+	var side := road(2, [Vector3(30, 0, 0), Vector3(30, 0, 30)])
+	var through: Array[RoadData] = [main, side]
+	RoadJoints.align(through)
+	check(RoadJoints.crossings(through)[0].shoulder_runs().is_empty(), "A T on a passing road needs no ring")
+	return true
+
+## The view's ring: the shoulder texture, 1.5 m out and 0.65 m down beyond the far side, with
+## collision, and nothing on the three roadways leading away.
+func test_shoulder_view() -> bool:
+	var roads := t_at_ends()
+	RoadJoints.align(roads)
+	var look: RoadWay3D = RoadWay3D.of(roads[0])
+	tree.root.add_child(look)
+	var view: RoadCrossing3D = RoadCrossing3D.of(RoadJoints.crossings(roads)[0], look)
+	tree.root.add_child(view)
+	var mesh: ArrayMesh = view.get_shoulder_mesh().mesh
+	check(mesh != null and mesh.get_surface_count() == 1, "The ring has a mesh")
+	if mesh != null and mesh.get_surface_count() == 1:
+		var material := mesh.surface_get_material(0) as StandardMaterial3D
+		check(material != null and material.resource_name == "road_shoulder_rural", "The ring uses the shoulder texture")
+		var furthest: float = 0.0
+		var lowest: float = INF
+		var on_roadway: Array[Vector3] = []
+		for point: Vector3 in mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			furthest = minf(furthest, point.z)
+			lowest = minf(lowest, point.y)
+			var on_main: bool = absf(point.z) < 2.74 and (point.x < 26.99 or point.x > 33.01)
+			var on_side: bool = point.z > 3.01 and absf(point.x - 30.0) < 2.74
+			if on_main or on_side:
+				on_roadway.append(point)
+		check(absf(furthest + 4.25) < 0.01, "The ring reaches 1.5 m beyond the far side: %.2f" % furthest)
+		check(absf(lowest - (0.2 - 0.65)) < 0.01, "It slopes 0.65 m down: %.2f" % lowest)
+		check(on_roadway.is_empty(), "Nothing on the roadways leading away: %s" % [on_roadway])
+	var body: StaticBody3D = view.get_node("ShoulderMesh/Body")
+	check(body != null and (body.get_child(0) as CollisionShape3D).shape != null, "The ring has collision")
 	view.free()
 	look.free()
 	return true
