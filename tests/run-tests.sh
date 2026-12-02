@@ -10,7 +10,12 @@ for arg in "$@"; do
             printf 'Usage: %s [-v|--verbose] [TEST...]\n' "$0"
             printf '%s\n' '  -v, --verbose  pass --verbose to Godot (e.g. to list leaked instances)' \
                 '  TEST           run only these tests, e.g. road_vehicle or road_vehicle_test' \
-                '                 (such a run keeps the other logs in tmp/)'
+                '                 (such a run keeps the other logs in tmp/)' \
+                '' \
+                'Resource limits (environment variables):' \
+                '  TEST_NICE=10        CPU priority of the Godot runs, 0-19 (default 10: the desktop stays responsive)' \
+                '  TEST_CPU=200%       hard CPU cap, 100% per core (needs systemd-run --user)' \
+                '  TEST_MEMORY=4G      hard RAM cap; a run above it is killed and FAILs (needs systemd-run --user)'
             exit 0
             ;;
         -*) printf 'Unknown option: %s\n' "$arg" >&2; exit 2 ;;
@@ -44,6 +49,18 @@ if ! command -v "$godot_bin" >/dev/null 2>&1; then
     exit 1
 fi
 
+# Resource limits for every Godot run (see --help). Godot uses all cores and as much memory as it
+# likes; with other programs open that can make the machine sluggish. nice only lowers the priority,
+# so the tests still use idle CPU at full speed. The hard caps put each run into a systemd scope.
+limit_prefix="nice -n ${TEST_NICE:-10}"
+if [ -n "${TEST_CPU:-}" ] || [ -n "${TEST_MEMORY:-}" ]; then
+    if ! command -v systemd-run >/dev/null 2>&1; then
+        printf '%s\n' 'TEST_CPU/TEST_MEMORY need systemd-run, which is not available.' >&2
+        exit 1
+    fi
+    limit_prefix="systemd-run --user --scope --quiet${TEST_CPU:+ -p CPUQuota=$TEST_CPU}${TEST_MEMORY:+ -p MemoryMax=$TEST_MEMORY -p MemorySwapMax=0} $limit_prefix"
+fi
+
 # Logs go to the project's git-ignored tmp/ folder, which every full run empties first.
 # A run of selected tests only replaces those tests' logs.
 logs="$project_dir/tmp"
@@ -58,7 +75,8 @@ printf 'Logs: %s\n' "$logs"
 # Headless runs do not rescan scripts, so new or renamed class_names stay unknown
 # until the editor updates its class cache. --import does that scan and quits.
 printf '%s\n' 'Refreshing script class cache...'
-if ! "$godot_bin" --headless --path . --import >"$logs/_import.log" 2>&1; then
+# shellcheck disable=SC2086 # limit_prefix is a command prefix and must split into words.
+if ! $limit_prefix "$godot_bin" --headless --path . --import >"$logs/_import.log" 2>&1; then
     printf '%s\n' "Class cache refresh reported errors, see $logs/_import.log" >&2
 fi
 
@@ -92,6 +110,8 @@ for test in tests/*_test.gd tests/*_test.tscn; do
     if command -v timeout >/dev/null 2>&1; then
         set -- timeout 120s "$@"
     fi
+    # shellcheck disable=SC2086 # see above
+    set -- $limit_prefix "$@"
     started=$(date +%s)
     status=0
     "$@" >"$logs/$name.log" 2>&1 || status=$?

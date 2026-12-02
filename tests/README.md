@@ -19,6 +19,11 @@ the editor first; its output goes to `_import.log`. The runner then starts each
 suite in a separate headless process. Logs go to the git-ignored `tmp/` folder
 in the project, which each full run empties first. For each suite it prints
 PASS, FAIL or TIMEOUT and the seconds taken.
+Every Godot run gets a lower CPU priority (`nice`, `TEST_NICE`, default 10), so the
+desktop stays responsive while tests use idle CPU at full speed. For hard caps, set
+`TEST_CPU` (e.g. `200%` = two cores) and/or `TEST_MEMORY` (e.g. `4G`; a run above it
+is killed and counts as FAIL); both use `systemd-run --user`:
+`TEST_CPU=200% TEST_MEMORY=4G sh tests/run-tests.sh`.
 TIMEOUT means the suite never quit and was stopped after 120 s, usually because
 a script error ended `_run()` before `quit()`. It exits with a nonzero status if
 any suite fails.
