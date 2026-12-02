@@ -4,7 +4,8 @@
     "Every output is _size [width, height] pixels (roadways 1024 x 2048), or the entry's own size; metres says how",
     "large it is on the road: [across, along]. Images are upright: the road runs up the image. Shoulder bands are",
     "256 x 1024, the square seamless cobblestone_large 1024 x 1024.",
-    "Map suffixes: d albedo, n normal, r roughness, ao ambient occlusion, ds displacement.",
+    "Map suffixes: d albedo, n normal, r roughness, ao ambient occlusion. Displacement (ds) is left out on purpose:",
+    "it shows the same relief as the normal map, and the generated roads are not subdivided enough to use it.",
     "atlas + uv: cut the roadway out of an old road atlas. uv is [u_min, u_max, v_min, v_max] as in the tile OBJ",
     "(v points up), measured from the tile meshes' top-surface UVs: u across the drivable width, v one full tile",
     "length, so the cut repeats seamlessly along the road. rotate: the atlas runs the road sideways; turn it upright.",
@@ -24,16 +25,16 @@
   "cobblestone_large": {
     "atlas": "res://assets/textures/roads/_source/cobblestone_large/",
     "maps": {"d": "cobblestone_road_d.png", "n": "cobblestone_road_n.png", "r": "cobblestone_road_r.png",
-      "ao": "cobblestone_road_ao.png", "ds": "cobblestone_road_ds.png"},
+      "ao": "cobblestone_road_ao.png"},
     "size": [1024, 1024],
     "metres": [2.0, 2.0],
     "directional": false
   },
   "rural_road": {
-    "atlas": "res://assets/meshes/infr/road/rural_road_1/",
-    "maps": {"d": "tex_rural_road_d.png", "n": "tex_rural_road_n.png", "r": "tex_rural_road_r.png"},
-    "uv": [0.143, 0.536, 0.22, 0.981],
-    "metres": [5.5, 14.14],
+    "atlas": "res://assets/textures/roads/_source/rural_road/",
+    "maps": {"d": "rural_asphalt_d.png", "n": "rural_asphalt_n.png", "r": "rural_asphalt_r.png",
+      "ao": "rural_asphalt_ao.png"},
+    "metres": [5.5, 11.0],
     "directional": true
   },
   "mud_road": {

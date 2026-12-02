@@ -10,7 +10,7 @@
 ## from the old tile mesh: exactly one tile length along the road, so the cut repeats seamlessly there.
 ##
 ## For every map it writes res://assets/textures/roads/<entry>/<entry>_<map>.png (d albedo, n normal,
-## r roughness, ao ambient occlusion, ds displacement), scaled to _size [width, height] (roadways
+## r roughness, ao ambient occlusion), scaled to _size [width, height] (roadways
 ## 1024 across x 2048 along), or to the entry's own "size" (the shoulder bands: 256 x 1024). The
 ## entry's "metres" keeps the real size on the road, so a non-square cut squeezed into the square is
 ## stretched back when laid on the road. Entries with "rotate" have the road running sideways in the
