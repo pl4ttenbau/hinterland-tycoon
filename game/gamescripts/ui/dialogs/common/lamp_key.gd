@@ -1,7 +1,7 @@
 ## An illuminated push key from a control board: a bakelite cap with icon and label, and a slim strip
 ## lamp along its bottom edge that glows amber while the key is on. One of several independent
 ## on/off choices, where a CheckBox would look like office software (the stop service dialog's goods,
-## StopTransferPanel). For one choice out of a few, use the LampSelector instead.
+## StopGoodsTable). For one choice out of a few, use the LampSelector instead.
 ##
 ## A plain Button in toggle mode, so ticking, focus, keyboard and `toggled` work as usual. The
 ## `LampKey` theme variation (hinterland_theme.tres) draws the cap, leaves room for the lamp at the

@@ -7,8 +7,11 @@
 ## - "Auto would do: …", always visible: the game's guess (StopServiceRules), so the player can
 ##   check it and needs Custom only where it is wrong. Switching an untouched stop to Custom starts
 ##   from that guess;
-## - for Custom: the passenger checkbox, then an Unload and a Load StopTransferPanel, stacked in the
-##   order they run.
+## - for Custom: the passenger checkbox, then a StopGoodsTable: one row per good with an Unload and a
+##   Load key, and the passengers' destinations under it.
+##
+## The dialog only puts these parts together: the LampSelector owns the mode, the table (with its
+## rows, columns and destination lines) owns what is ticked.
 ##
 ## Works on a copy of the route point and hands it back: closed(result) carries the edited
 ## RoutePoint on Save and null on Cancel or Escape. The caller puts it into its plan, so the dialog
@@ -20,7 +23,7 @@ const SCENE_PATH = "res://scenes/ui/dialogs/route/stop_service_dialog.tscn"
 ## The plan the point belongs to, read only: AUTO looks at the points after this one.
 var _plan: RoutePlan
 var _index: int
-## A copy of plan.points[index]; the panels' state is written into a further copy on Save.
+## A copy of plan.points[index]; the table's state is written into a further copy on Save.
 var _point: RoutePoint
 var _stops: Dictionary
 var _capacity: GoodsCapacity
@@ -29,8 +32,7 @@ var _capacity: GoodsCapacity
 var _custom_filled: bool = false
 
 @onready var _mode: LampSelector = %Mode
-@onready var _unload: StopTransferPanel = %Unload
-@onready var _load: StopTransferPanel = %Load
+@onready var _goods: StopGoodsTable = %Goods
 
 ## Lamp colour of Pass through: the green lamp, washed out to a pale white-blue, so each mode has its
 ## own light.
@@ -64,9 +66,8 @@ func _ready() -> void:
 	var available: Dictionary[int, InterchangeData] = RouteAction.available_destinations(_stops)
 	for id: int in available:
 		destinations[id] = available[id].display_name()
-	for panel: StopTransferPanel in [_unload, _load]:
-		panel.setup(_capacity, destinations)
-		panel.show_actions(_point.actions, _stops)
+	_goods.setup(_capacity, destinations)
+	_goods.show_actions(_point.actions, _stops)
 	# Automatic passenger service only makes sense for vehicles that may carry passengers.
 	%ServePassengers.visible = _capacity == null or _capacity.goods_cat == BaseGoodsType.ResourceCategory.PASSENGER
 	%ServePassengers.set_pressed_no_signal(_point.serve_passengers)
@@ -95,8 +96,7 @@ func _on_mode_selected() -> void:
 ## Start Custom from the Auto guess, so the player only changes what's wrong with it.
 func _fill_from_auto() -> void:
 	var guess: StopServiceRules.Service = _auto_service()
-	_unload.show_actions(guess.actions, _stops)
-	_load.show_actions(guess.actions, _stops)
+	_goods.show_actions(guess.actions, _stops)
 	%ServePassengers.set_pressed_no_signal(guess.serve_passengers)
 	_custom_filled = true
 
@@ -111,17 +111,12 @@ func _auto_service() -> StopServiceRules.Service:
 
 
 ## Save: the edited copy of the point, after checking the Custom setup the way the route checks it
-## on start (RoutePlan.validate_point_service()). The panels' state is kept in any mode, so
+## on start (RoutePlan.validate_point_service()). The table's state is kept in any mode, so
 ## switching back to Custom later finds it again.
 func submit() -> String:
 	var edited: RoutePoint = _point.duplicate(true)
 	edited.service = mode()
-	var actions: Array[RouteAction] = []
-	for panel: StopTransferPanel in [_unload, _load]:
-		var action: RouteAction = panel.to_action()
-		if action != null:
-			actions.append(action)
-	edited.actions = actions
+	edited.actions = _goods.to_actions()
 	edited.serve_passengers = %ServePassengers.button_pressed
 	var error: String = RoutePlan.validate_point_service(edited, _stops, GameTypes.resource_types, _capacity)
 	if not error.is_empty():

@@ -1,5 +1,6 @@
 extends RefCounted
-## The stop service dialog and its parts: StationChecklist, StopTransferPanel,
+## The stop service dialog and its parts: StationChecklist, StopGoodsTable (rows, columns,
+## destination lines),
 ## StopServicePresentation and StopServiceDialog.
 ##
 ## Fixture as in stop_service_rules_suite: stop 1 at a farm (no inputs), stop 2 at a bakery taking
@@ -11,7 +12,7 @@ const MILK := &"milk"
 const LUMBER := &"lumber"
 const PASSENGER := &"passenger"
 const CHECKLIST_SCENE := "res://scenes/ui/dialogs/common/station_checklist.tscn"
-const PANEL_SCENE := "res://scenes/ui/dialogs/route/stop_transfer_panel.tscn"
+const TABLE_SCENE := "res://scenes/ui/dialogs/route/stop_goods_table.tscn"
 
 var failures: int = 0
 var passed: int = 0
@@ -35,7 +36,7 @@ func run(scene_tree: SceneTree) -> int:
 	tree = scene_tree
 	GameTypes.ensure_initialized()
 	_setup()
-	for test: StringName in [&"test_checklist", &"test_panel_goods", &"test_panel_merge", &"test_panel_round_trip", &"test_targets_summary",
+	for test: StringName in [&"test_checklist", &"test_table_goods", &"test_column_merge", &"test_table_round_trip", &"test_targets_summary",
 			&"test_summary", &"test_dialog_auto", &"test_dialog_custom_from_auto", &"test_dialog_validation",
 			&"test_dialog_pass_through", &"test_dialog_keeps_custom", &"test_lamp_selector", &"test_check_theme", &"test_lamp_key"]:
 		if await call(test) != true:
@@ -100,11 +101,14 @@ func _action(kind: RouteAction.Kind, goods: Array[StringName], targets: Array[in
 	action.passenger_interchange_targets = targets
 	return action
 
-func _panel(kind: RouteAction.Kind) -> StopTransferPanel:
-	var panel: StopTransferPanel = (load(PANEL_SCENE) as PackedScene).instantiate()
-	panel.kind = kind
-	viewport.add_child(panel)
-	return panel
+func _table() -> StopGoodsTable:
+	var table: StopGoodsTable = (load(TABLE_SCENE) as PackedScene).instantiate()
+	viewport.add_child(table)
+	return table
+
+## The dialog's column of `kind`.
+func _column(dialog: StopServiceDialog, kind: RouteAction.Kind) -> StopTransferColumn:
+	return (dialog.get_node("%Goods") as StopGoodsTable).column(kind)
 
 ## Opens the dialog for point `index` and collects what it closes with into `results`.
 func _open(plan: RoutePlan, index: int, capacity: GoodsCapacity, results: Array) -> StopServiceDialog:
@@ -136,66 +140,86 @@ func test_checklist() -> bool:
 	checklist.free()
 	return true
 
-## Only goods the vehicle carries are offered.
-func test_panel_goods() -> bool:
-	var panel := _panel(RouteAction.Kind.UNLOAD)
-	panel.setup(GoodsCapacity.of(10, BaseGoodsType.ResourceCategory.AGGREGATE), {})
-	check(panel._chips.has(GRAINS) and not panel._chips.has(MILK) and not panel._chips.has(PASSENGER),
-		"A bulk vehicle sees bulk goods only: %s" % [panel._chips.keys()])
-	check((panel.get_node("%Title") as Label).text == "Unload", "The panel is titled by its kind")
-	panel.setup(null, {})
-	check(panel._chips.has(MILK) and panel._chips.has(PASSENGER), "An unknown vehicle sees every good")
-	panel.free()
+## Only goods the vehicle carries are offered, one row each with a key per direction.
+func test_table_goods() -> bool:
+	var table := _table()
+	table.setup(GoodsCapacity.of(10, BaseGoodsType.ResourceCategory.AGGREGATE), {})
+	var unload: StopTransferColumn = table.column(RouteAction.Kind.UNLOAD)
+	check(unload.has_good(GRAINS) and not unload.has_good(MILK) and not unload.has_good(PASSENGER),
+		"A bulk vehicle sees bulk goods only: %s" % [unload.offered()])
+	check(table.column(RouteAction.Kind.LOAD).offered() == unload.offered(), "Both directions offer the same goods")
+	var grains: StopGoodsRow = table.row(GRAINS)
+	check(grains != null and grains.key_for(RouteAction.Kind.UNLOAD) == unload.key_for(GRAINS)
+		and grains.key_for(RouteAction.Kind.LOAD) == table.column(RouteAction.Kind.LOAD).key_for(GRAINS),
+		"Each good is one row holding its Unload and Load key")
+	check(grains.unload_key.custom_minimum_size.x == (table.get_node("%UnloadHeading") as Control).custom_minimum_size.x,
+		"Keys are as wide as their heading, so the columns line up")
+	table.setup(null, {})
+	check(table.column(RouteAction.Kind.UNLOAD).has_good(MILK) and table.column(RouteAction.Kind.UNLOAD).has_good(PASSENGER)
+		and table.column(RouteAction.Kind.UNLOAD).has_good(&"tourist") and table.column(RouteAction.Kind.UNLOAD).has_good(&"soldier"),
+		"An unknown vehicle sees every good, all passenger kinds included")
+	check(not is_instance_valid(grains) and table.row(GRAINS) != null, "A new setup rebuilds the rows")
+	table.free()
 	return true
 
-func test_panel_merge() -> bool:
+func test_column_merge() -> bool:
 	var actions: Array[RouteAction] = [_action(RouteAction.Kind.UNLOAD, [GRAINS]), _action(RouteAction.Kind.LOAD, [MILK]),
 		_action(RouteAction.Kind.UNLOAD, [&"sugar", GRAINS], [20])]
-	var merged: Dictionary = StopTransferPanel.merge(actions, RouteAction.Kind.UNLOAD)
+	var merged: Dictionary = StopTransferColumn.merge(actions, RouteAction.Kind.UNLOAD)
 	check(merged.goods == [GRAINS, &"sugar"] and merged.targets == [20], "Unload actions merge into one: %s" % merged)
-	check(StopTransferPanel.merge(actions, RouteAction.Kind.LOAD).goods == [MILK], "Load actions stay apart")
+	check(StopTransferColumn.merge(actions, RouteAction.Kind.LOAD).goods == [MILK], "Load actions stay apart")
 	return true
 
-## Actions in, the same action out; passengers open their destination list.
-func test_panel_round_trip() -> bool:
-	var panel := _panel(RouteAction.Kind.LOAD)
+## Actions in, the same actions out; passengers open their direction's destination line.
+func test_table_round_trip() -> bool:
+	var table := _table()
 	var destinations: Dictionary[int, String] = {20: "Barth-Bakery", 21: "Anklam-HBF"}
-	panel.setup(null, destinations)
-	var passengers: Control = panel.get_node("%Passengers")
-	check(not passengers.visible, "No destination list while no passenger good is ticked")
-	panel.show_actions([_action(RouteAction.Kind.LOAD, [GRAINS, PASSENGER], [20]), _action(RouteAction.Kind.UNLOAD, [MILK])])
-	check(passengers.visible, "A ticked passenger good shows the destinations")
-	check(panel._chips[PASSENGER] is LampKey and panel._chips[PASSENGER].is_lit() and not panel._chips[MILK].is_lit(),
-		"Goods are lamp keys, lit while ticked")
-	var action: RouteAction = panel.to_action()
-	check(action != null and action.kind == RouteAction.Kind.LOAD and action.goods.has(GRAINS) and action.goods.has(PASSENGER)
-		and not action.goods.has(MILK) and action.passenger_interchange_targets == [20], "The panel hands back its own kind's action")
-	var summary: Label = panel.get_node("%TargetsSummary")
-	check(summary.text == "Going to: Barth-Bakery", "The summary line names the chosen destination: %s" % summary.text)
+	table.setup(null, destinations)
+	var column: StopTransferColumn = table.column(RouteAction.Kind.LOAD)
+	var line: StopTargetsLine = table.get_node("%LoadTargets")
+	var other_line: StopTargetsLine = table.get_node("%UnloadTargets")
+	check(not line.visible and not other_line.visible, "No destination line while no passenger good is ticked")
+	table.show_actions([_action(RouteAction.Kind.LOAD, [GRAINS, PASSENGER], [20]), _action(RouteAction.Kind.UNLOAD, [MILK])])
+	check(line.visible and not other_line.visible, "A ticked passenger good shows its own direction's destinations")
+	check(column.key_for(PASSENGER).is_lit() and not column.key_for(MILK).is_lit()
+		and table.column(RouteAction.Kind.UNLOAD).key_for(MILK).is_lit(), "Keys are lit while ticked, per direction")
+	var actions: Array[RouteAction] = table.to_actions()
+	check(actions.size() == 2 and actions[0].kind == RouteAction.Kind.UNLOAD and actions[0].goods == [MILK]
+		and actions[1].kind == RouteAction.Kind.LOAD and actions[1].goods.has(GRAINS) and actions[1].goods.has(PASSENGER)
+		and not actions[1].goods.has(MILK) and actions[1].passenger_interchange_targets == [20],
+		"The table hands back unloading first, then loading")
+	check(line.summary_text() == "↑ Going to: Barth-Bakery", "The line names the chosen destination: %s" % line.summary_text())
 	# The picker hands back its choice; Cancel (null) keeps the old one.
 	var changes: Array[int] = [0]
-	panel.changed.connect(func() -> void: changes[0] += 1)
-	var picker: StationPickerDialog = panel.choose_targets()
+	table.changed.connect(func() -> void: changes[0] += 1)
+	var picker: StationPickerDialog = column.choose_targets()
 	picker.close_with([21, 20])
 	await tree.process_frame
-	check(panel.targets() == [20, 21] and changes[0] == 1, "The picker's choice replaces the destinations, in list order: %s" % [panel.targets()])
-	check(summary.text == "Going to: all 2 stations", "All destinations are summed up: %s" % summary.text)
-	panel.choose_targets().close_all()
+	check(column.targets() == [20, 21] and changes[0] == 1, "The picker's choice replaces the destinations, in list order: %s" % [column.targets()])
+	check(line.summary_text() == "↑ Going to: all 2 stations", "All destinations are summed up: %s" % line.summary_text())
+	column.choose_targets().close_all()
 	await tree.process_frame
-	check(panel.targets() == [20, 21] and changes[0] == 1, "Cancelling the picker keeps the destinations")
-	panel._chips[PASSENGER].button_pressed = false
-	check(not passengers.visible and panel.to_action().passenger_interchange_targets.is_empty(), "Unticking passengers drops their destinations")
-	panel._chips[GRAINS].button_pressed = false
-	check(panel.to_action() == null, "Nothing ticked, no action")
-	panel.free()
+	check(column.targets() == [20, 21] and changes[0] == 1, "Cancelling the picker keeps the destinations")
+	(line.get_node("%Choose") as Button).pressed.emit()
+	var opened: Array[Node] = tree.root.get_children().filter(func(node: Node) -> bool:
+		return node is StationPickerDialog and not node.is_queued_for_deletion())
+	check(opened.size() == 1, "Choose… opens the station picker")
+	for picker_node: Node in opened:
+		(picker_node as StationPickerDialog).close_all()
+	await tree.process_frame
+	column.key_for(PASSENGER).button_pressed = false
+	check(not line.visible and column.to_action().passenger_interchange_targets.is_empty(), "Unticking passengers drops their destinations")
+	column.key_for(GRAINS).button_pressed = false
+	check(column.to_action() == null, "Nothing ticked, no action")
+	table.free()
 	return true
 
 func test_targets_summary() -> bool:
 	var names: Array[String] = ["Knieper", "Hauptbahnhof", "Triebseer", "Frankenvorstadt"]
-	check(StopTransferPanel.targets_summary([], 4) == "no station chosen yet", "No destination says so")
-	check(StopTransferPanel.targets_summary(names.slice(0, 1), 4) == "Knieper", "One destination is named")
-	check(StopTransferPanel.targets_summary(names.slice(0, 3), 4) == "Knieper, Hauptbahnhof +1", "More than two are cut off with +N")
-	check(StopTransferPanel.targets_summary(names, 4) == "all 4 stations", "All destinations are counted")
+	check(StopTransferColumn.targets_summary([], 4) == "no station chosen yet", "No destination says so")
+	check(StopTransferColumn.targets_summary(names.slice(0, 1), 4) == "Knieper", "One destination is named")
+	check(StopTransferColumn.targets_summary(names.slice(0, 3), 4) == "Knieper, Hauptbahnhof +1", "More than two are cut off with +N")
+	check(StopTransferColumn.targets_summary(names, 4) == "all 4 stations", "All destinations are counted")
 	return true
 
 func test_summary() -> bool:
@@ -229,10 +253,10 @@ func test_dialog_custom_from_auto() -> bool:
 	var results: Array = []
 	var dialog := _open(_auto_plan(), 0, null, results)
 	_choose_mode(dialog, EnumStopService.CUSTOM)
-	var load_panel: StopTransferPanel = dialog.get_node("%Load")
+	var load_panel: StopTransferColumn = _column(dialog, RouteAction.Kind.LOAD)
 	check((dialog.get_node("%Custom") as Control).visible, "Custom settings show on Custom")
 	check(load_panel.goods() == [GRAINS, MILK], "Custom starts from the guess: %s" % [load_panel.goods()])
-	load_panel._chips[MILK].button_pressed = false
+	load_panel.key_for(MILK).button_pressed = false
 	dialog.confirm()
 	var point: RoutePoint = results[0] if results.size() == 1 else null
 	check(point != null and point.service == EnumStopService.CUSTOM and point.actions.size() == 1
@@ -245,8 +269,8 @@ func test_dialog_validation() -> bool:
 	var results: Array = []
 	var dialog := _open(_auto_plan(), 0, null, results)
 	_choose_mode(dialog, EnumStopService.CUSTOM)
-	var load_panel: StopTransferPanel = dialog.get_node("%Load")
-	load_panel._chips[PASSENGER].button_pressed = true
+	var load_panel: StopTransferColumn = _column(dialog, RouteAction.Kind.LOAD)
+	load_panel.key_for(PASSENGER).button_pressed = true
 	dialog.confirm()
 	var status: Label = dialog.get_node("%Status")
 	check(results.is_empty() and not dialog.is_queued_for_deletion(), "An invalid setup is not saved")
@@ -275,7 +299,7 @@ func test_dialog_keeps_custom() -> bool:
 	point.actions = [_action(RouteAction.Kind.LOAD, [LUMBER]), _action(RouteAction.Kind.LOAD, [GRAINS])]
 	var results: Array = []
 	var dialog := _open(plan, 0, GoodsCapacity.of(10, BaseGoodsType.ResourceCategory.FREIGHT), results)
-	var load_panel: StopTransferPanel = dialog.get_node("%Load")
+	var load_panel: StopTransferColumn = _column(dialog, RouteAction.Kind.LOAD)
 	check(load_panel.goods() == [LUMBER], "A freight truck's panel shows the lumber it may carry: %s" % [load_panel.goods()])
 	_choose_mode(dialog, EnumStopService.AUTO)
 	_choose_mode(dialog, EnumStopService.CUSTOM)

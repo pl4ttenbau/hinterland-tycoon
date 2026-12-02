@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://debfh21jesa8u" path="res://scenes/ui/dialogs/default_dialog.tscn" id="1_frame"]
 [ext_resource type="Script" path="res://game/gamescripts/ui/dialogs/route/stop_service_dialog.gd" id="2_script"]
-[ext_resource type="PackedScene" path="res://scenes/ui/dialogs/route/stop_transfer_panel.tscn" id="3_panel"]
+[ext_resource type="PackedScene" path="res://scenes/ui/dialogs/route/stop_goods_table.tscn" id="3_table"]
 [ext_resource type="Script" path="res://game/gamescripts/ui/dialogs/common/lamp_selector.gd" id="4_selector"]
 
 [node name="StopServiceDialog" instance=ExtResource("1_frame")]
@@ -45,18 +45,9 @@ layout_mode = 2
 tooltip_text = "Passengers get off when they have arrived or should change here, and get on when this route brings them closer to their destination."
 text = "Board and alight passengers automatically"
 
-[node name="Unload" parent="Panel/Padding/Layout/Content/Custom" instance=ExtResource("3_panel")]
+[node name="Goods" parent="Panel/Padding/Layout/Content/Custom" instance=ExtResource("3_table")]
 unique_name_in_owner = true
 layout_mode = 2
-kind = 1
-
-[node name="Separator" type="HSeparator" parent="Panel/Padding/Layout/Content/Custom"]
-layout_mode = 2
-
-[node name="Load" parent="Panel/Padding/Layout/Content/Custom" instance=ExtResource("3_panel")]
-unique_name_in_owner = true
-layout_mode = 2
-kind = 0
 
 [node name="OkButton" parent="Panel/Padding/Layout/Buttons" index="0"]
 visible = true

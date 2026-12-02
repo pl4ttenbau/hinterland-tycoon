@@ -251,11 +251,11 @@ func _check_grain_action(viewport: SubViewport) -> void:
 		var service := UiState.current_diag as StopServiceDialog
 		check(service != null, "Double-clicking a stop opens its service dialog")
 		if service != null:
-			var load_panel: StopTransferPanel = service.get_node("%Load")
+			var load_panel: StopTransferColumn = (service.get_node("%Goods") as StopGoodsTable).column(RouteAction.Kind.LOAD)
 			if key == "gaz_aa_truck":
-				check(load_panel._chips.has(&"grains"), "The aggregate GAZ-AA is offered grain")
+				check(load_panel.has_good(&"grains"), "The aggregate GAZ-AA is offered grain")
 			else:
-				check(not load_panel._chips.has(&"grains") and load_panel._chips.has(&"lumber"), "The freight IFA is offered freight, not grain")
+				check(not load_panel.has_good(&"grains") and load_panel.has_good(&"lumber"), "The freight IFA is offered freight, not grain")
 			(service.get_node("%CancelButton") as Button).pressed.emit()
 			await tree.process_frame
 		check(dialog.plan.points.size() == 1, "Cancelling the service of an existing stop keeps it")
@@ -285,9 +285,9 @@ func _check_stop_service(dialog: GameDialog) -> void:
 	# Custom: load passengers for interchange 501, the only destination, ticked by Enter in the
 	# picker's search and confirmed with Done.
 	(service.get_node("%Mode") as LampSelector).option_button(EnumStopService.CUSTOM).button_pressed = true
-	var load_panel: StopTransferPanel = service.get_node("%Load")
-	for key: StringName in load_panel._chips:
-		load_panel._chips[key].button_pressed = key == &"passenger"
+	var load_panel: StopTransferColumn = (service.get_node("%Goods") as StopGoodsTable).column(RouteAction.Kind.LOAD)
+	for key: StringName in load_panel.offered():
+		load_panel.key_for(key).button_pressed = key == &"passenger"
 	var picker: StationPickerDialog = load_panel.choose_targets()
 	var search: LineEdit = picker.get_node("%Checklist").get_node("%Search")
 	search.text_submitted.emit(search.text)

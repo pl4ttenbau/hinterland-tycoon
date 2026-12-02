@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/gamescripts/ui/dialogs/route/stop_goods_table.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/ui/dialogs/route/stop_targets_line.tscn" id="2_line"]
+
+[node name="StopGoodsTable" type="VBoxContainer"]
+theme_override_constants/separation = 8
+script = ExtResource("1_script")
+
+[node name="Heading" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="GoodsHeading" type="Label" parent="Heading"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"AccentLabel"
+text = "Goods"
+
+[node name="UnloadHeading" type="Label" parent="Heading"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"AccentLabel"
+horizontal_alignment = 1
+text = "↓ Unload"
+
+[node name="LoadHeading" type="Label" parent="Heading"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"AccentLabel"
+horizontal_alignment = 1
+text = "↑ Load"
+
+[node name="Rows" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="NoGoods" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "This vehicle carries none of the known goods."
+
+[node name="UnloadTargets" parent="." instance=ExtResource("2_line")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="LoadTargets" parent="." instance=ExtResource("2_line")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
