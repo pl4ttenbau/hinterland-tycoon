@@ -13,10 +13,11 @@ layout_mode = 2
 theme_override_constants/separation = 8
 
 [node name="GoodsHeading" type="Label" parent="Heading"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"AccentLabel"
-text = "Goods"
+text = "For this stop"
 
 [node name="UnloadHeading" type="Label" parent="Heading"]
 unique_name_in_owner = true
@@ -32,8 +33,22 @@ theme_type_variation = &"AccentLabel"
 horizontal_alignment = 1
 text = "↑ Load"
 
-[node name="Rows" type="VBoxContainer" parent="."]
+[node name="RelevantRows" type="VBoxContainer" parent="."]
 unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="OtherToggle" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = true
+flat = true
+alignment = 0
+text = "▸ Other goods"
+
+[node name="OtherRows" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+visible = false
 layout_mode = 2
 theme_override_constants/separation = 4
 

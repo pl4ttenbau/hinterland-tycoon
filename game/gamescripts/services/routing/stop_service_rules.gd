@@ -118,23 +118,33 @@ static func points_after(plan: RoutePlan, index: int) -> Array[int]:
 ## The goods (not passengers) that the industries connected to `stop` take as inputs, sorted. A stop
 ## in an interchange shares the interchange's connections, as the station dialog shows them.
 static func wanted_goods(stop: AbstractStation, catalog: Dictionary = GameTypes.resource_types) -> Array[StringName]:
-	var wanted: Array[StringName] = []
+	return _industry_goods(stop, true, catalog)
+
+## The goods (not passengers) that the industries connected to `stop` produce, sorted; connections
+## as in wanted_goods(). AUTO doesn't load by them (it loads what someone further along takes), but
+## the stop service dialog lists them first, since they are what a vehicle can pick up here.
+static func produced_goods(stop: AbstractStation, catalog: Dictionary = GameTypes.resource_types) -> Array[StringName]:
+	return _industry_goods(stop, false, catalog)
+
+## The inputs (`inputs`) or outputs of the industries connected to `stop`, sorted, without passengers.
+static func _industry_goods(stop: AbstractStation, inputs: bool, catalog: Dictionary) -> Array[StringName]:
+	var found: Array[StringName] = []
 	if stop == null:
-		return wanted
+		return found
 	var connections: StationConnections = stop.interchange.connections if stop.interchange != null else stop.connections
 	if connections == null:
-		return wanted
+		return found
 	for connection: StationIndustryConnection in connections.industries:
 		var industry: IndustryData = connection.industry if connection != null else null
 		if industry == null or industry.ind_type == null:
 			continue
-		for input: TransformedGood in industry.ind_type.requires:
-			var key := StringName(input.res_key)
+		for transformed: TransformedGood in (industry.ind_type.requires if inputs else industry.ind_type.produces):
+			var key := StringName(transformed.res_key)
 			var good: BaseGoodsType = catalog.get(key)
-			if input.res_modifier > 0.0 and good != null and not good.is_passenger() and not wanted.has(key):
-				wanted.append(key)
-	_sort_keys(wanted)
-	return wanted
+			if transformed.res_modifier > 0.0 and good != null and not good.is_passenger() and not found.has(key):
+				found.append(key)
+	_sort_keys(found)
+	return found
 
 ## The goods (not passengers) named by `point`'s actions of `kind`, in order of first mention.
 static func _action_goods(point: RoutePoint, kind: RouteAction.Kind, catalog: Dictionary) -> Array[StringName]:

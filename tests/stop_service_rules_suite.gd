@@ -31,7 +31,7 @@ func run(scene_tree: SceneTree) -> int:
 	tree = scene_tree
 	GameTypes.ensure_initialized()
 	_setup()
-	for test: Callable in [test_wanted_goods, test_freight_route, test_route_without_repeat,
+	for test: Callable in [test_wanted_goods, test_produced_goods, test_freight_route, test_route_without_repeat,
 			test_capacity_filter, test_passengers, test_custom_points, test_pass_through,
 			test_no_load_of_own_goods, test_points_after, test_mode_keys, test_serves_passengers,
 			test_transit_route, test_station_names, test_point_labels]:
@@ -112,6 +112,14 @@ func test_wanted_goods() -> bool:
 	check(StopServiceRules.wanted_goods(stops[2]) == [GRAINS, MILK], "The bakery stop wants grains and milk, sorted: %s" % [StopServiceRules.wanted_goods(stops[2])])
 	check(StopServiceRules.wanted_goods(stops[3]) == [LUMBER], "The sawmill stop wants lumber")
 	check(StopServiceRules.wanted_goods(null).is_empty(), "A missing stop wants nothing")
+	return true
+
+## What a stop's industries produce, from the interchange's connections where it has one.
+func test_produced_goods() -> bool:
+	check(StopServiceRules.produced_goods(stops[1]) == [GRAINS], "The farm stop produces grains: %s" % [StopServiceRules.produced_goods(stops[1])])
+	check(StopServiceRules.produced_goods(stops[2]) == [&"bread"], "The bakery's interchange produces bread")
+	check(StopServiceRules.produced_goods(stops[3]) == [&"boards"], "The sawmill stop produces boards")
+	check(StopServiceRules.produced_goods(null).is_empty(), "A missing stop produces nothing")
 	return true
 
 ## Farm -> bakery and back: grains go on at the farm and come off at the bakery.

@@ -66,7 +66,7 @@ func _ready() -> void:
 	var available: Dictionary[int, InterchangeData] = RouteAction.available_destinations(_stops)
 	for id: int in available:
 		destinations[id] = available[id].display_name()
-	_goods.setup(_capacity, destinations)
+	_goods.setup(_capacity, destinations, StopGoodsRelevance.relevant(_stops.get(_point.target_num), _point, _auto_service()))
 	_goods.show_actions(_point.actions, _stops)
 	# Automatic passenger service only makes sense for vehicles that may carry passengers.
 	%ServePassengers.visible = _capacity == null or _capacity.goods_cat == BaseGoodsType.ResourceCategory.PASSENGER

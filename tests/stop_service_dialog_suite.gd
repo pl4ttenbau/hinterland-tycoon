@@ -36,7 +36,8 @@ func run(scene_tree: SceneTree) -> int:
 	tree = scene_tree
 	GameTypes.ensure_initialized()
 	_setup()
-	for test: StringName in [&"test_checklist", &"test_table_goods", &"test_column_merge", &"test_table_round_trip", &"test_targets_summary",
+	for test: StringName in [&"test_checklist", &"test_table_goods", &"test_column_merge", &"test_table_round_trip", &"test_relevance", &"test_table_sections",
+			&"test_dialog_sections", &"test_targets_summary",
 			&"test_summary", &"test_dialog_auto", &"test_dialog_custom_from_auto", &"test_dialog_validation",
 			&"test_dialog_pass_through", &"test_dialog_keeps_custom", &"test_lamp_selector", &"test_check_theme", &"test_lamp_key"]:
 		if await call(test) != true:
@@ -160,6 +161,65 @@ func test_table_goods() -> bool:
 		"An unknown vehicle sees every good, all passenger kinds included")
 	check(not is_instance_valid(grains) and table.row(GRAINS) != null, "A new setup rebuilds the rows")
 	table.free()
+	return true
+
+## The interchange decides what is listed first: its industries' inputs and outputs, its stock, the
+## Auto guess, the point's own actions, and travellers of every kind.
+func test_relevance() -> bool:
+	var bakery: RoadStationData = stops[2]
+	var found: Array[StringName] = StopGoodsRelevance.relevant(bakery, null, null)
+	check(found.has(GRAINS) and found.has(MILK) and found.has(&"bread"), "Inputs and outputs of the interchange's industries: %s" % [found])
+	check(found.has(PASSENGER) and found.has(&"tourist") and found.has(&"soldier"), "Every passenger kind counts")
+	check(not found.has(LUMBER), "Goods nobody here uses are not relevant")
+	interchange.inventory.add(LUMBER, 5.0)
+	check(StopGoodsRelevance.relevant(bakery, null, null).has(LUMBER), "Goods in the interchange's storage are relevant")
+	interchange.inventory.remove(LUMBER, 5.0)
+	var point := RoutePoint.new()
+	point.actions = [_action(RouteAction.Kind.LOAD, [&"sugar"])]
+	var guess := StopServiceRules.Service.new()
+	guess.actions = [_action(RouteAction.Kind.UNLOAD, [&"gravel"])]
+	var with_actions: Array[StringName] = StopGoodsRelevance.relevant(stops[3], point, guess)
+	check(with_actions.has(&"sugar") and with_actions.has(&"gravel"), "The point's own actions and the guess are relevant: %s" % [with_actions])
+	check(StopGoodsRelevance.relevant(null, null, null).has(PASSENGER), "A missing stop still lists travellers")
+	return true
+
+## Relevant goods first, the rest under a collapsed "Other goods"; ticked goods never stay hidden.
+func test_table_sections() -> bool:
+	var table := _table()
+	var relevant: Array[StringName] = [GRAINS]
+	table.setup(null, {}, relevant)
+	var toggle: Button = table.get_node("%OtherToggle")
+	var other_rows: Control = table.get_node("%OtherRows")
+	check(not table.is_other(GRAINS) and table.is_other(MILK), "Relevant goods come first, the rest under Other goods")
+	check(toggle.visible and toggle.text.begins_with("▸ Other goods (") and not other_rows.visible, "Other goods start collapsed with their count: %s" % toggle.text)
+	check((table.get_node("%GoodsHeading") as Label).text == "For this stop", "The first section is headed For this stop")
+	toggle.button_pressed = true
+	check(other_rows.visible and toggle.text.begins_with("▾"), "The toggle opens Other goods")
+	toggle.button_pressed = false
+	table.show_actions([_action(RouteAction.Kind.LOAD, [MILK])])
+	check(not table.is_other(MILK), "A ticked good moves up, so a saved setup is never hidden")
+	var first: VBoxContainer = table.get_node("%RelevantRows")
+	check((first.get_child(0) as StopGoodsRow).good == GRAINS and (first.get_child(1) as StopGoodsRow).good == MILK, "Moved rows keep name order")
+	table.column(RouteAction.Kind.LOAD).key_for(LUMBER).button_pressed = true
+	check(table.is_other(LUMBER), "A good ticked by hand stays where it is, no jumping rows")
+	var none: Array[StringName] = []
+	table.setup(null, {}, none)
+	check((table.get_node("%OtherRows") as Control).visible, "With nothing relevant, Other goods start open")
+	table.setup(null, {})
+	check(not toggle.visible and not table.is_other(MILK) and (table.get_node("%GoodsHeading") as Label).text == "Goods",
+		"Without a relevance list everything is one plain list")
+	table.free()
+	return true
+
+## The dialog asks StopGoodsRelevance: at the farm, grains (produced, and Auto loads them) come first.
+func test_dialog_sections() -> bool:
+	var results: Array = []
+	var dialog := _open(_auto_plan(), 0, null, results)
+	var table: StopGoodsTable = dialog.get_node("%Goods")
+	check(not table.is_other(GRAINS) and not table.is_other(PASSENGER), "The farm's grains and the travellers come first")
+	check(table.is_other(LUMBER), "Lumber, unused at the farm, waits under Other goods")
+	(dialog.get_node("%CancelButton") as Button).pressed.emit()
+	await tree.process_frame
 	return true
 
 func test_column_merge() -> bool:
