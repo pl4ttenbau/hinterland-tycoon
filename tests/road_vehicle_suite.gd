@@ -320,6 +320,30 @@ func test_corner_braking() -> bool:
 
 ## The global switch keeps the body on the centreline through the tight house bend
 ## that the physical driver has to steer through, then stops held at the route end.
+## A car nobody drives freezes once it stands still, so it can't fall through terrain whose
+## collision exists only near the camera; taking the wheel hands it back to wheel physics.
+func test_rest_freeze() -> bool:
+	var fixture: DrivingFixture = _create_driving_fixture()
+	for frame: int in range(4):
+		await tree.process_frame
+	var body: RoadVehicle3D = fixture.manager.spawn_road_vehicle("trabant_601_green", [9101])
+	check(body != null, "Production service spawns a road vehicle")
+	if body == null:
+		_free_driving_fixture(fixture)
+		return false
+	body.clear_route()
+	await frames(240)
+	check(body.freeze and body._at_rest, "A stopped car without a route freezes at rest")
+	var position_before: Vector3 = body.global_position
+	await frames(60)
+	check(body.global_position == position_before, "A car at rest stays where it stopped")
+	body.set_player_driving(true)
+	check(not body.freeze and not body._at_rest, "Taking the wheel unfreezes the car")
+	body.set_player_driving(false)
+	body.free()
+	_free_driving_fixture(fixture)
+	return true
+
 func test_fixed_path() -> bool:
 	var curve := Curve3D.new()
 	curve.add_point(Vector3.ZERO)
