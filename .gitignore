@@ -18,6 +18,9 @@ tools/__pycache__/
 # Backups the JSON writer keeps next to a saved file (tracks.json.bak-<timestamp>); git is the history.
 *.bak-*
 
+# Large source textures for tools/roads/textures.sh; kept out of git, to be shipped in an assets archive later.
+assets/textures/roads/_source/
+
 # Local test logs
 /tmp/
 **/insp

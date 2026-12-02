@@ -1,0 +1,71 @@
+{
+  "_comment": [
+    "Road textures for generated roads, made by tools/roads/textures.sh into assets/textures/roads/<entry>/<entry>_<map>.png.",
+    "Every output is _size [width, height] pixels (roadways 1024 x 2048), or the entry's own size; metres says how",
+    "large it is on the road: [across, along]. Images are upright: the road runs up the image. Shoulder bands are",
+    "256 x 1024, the square seamless cobblestone_large 1024 x 1024.",
+    "Map suffixes: d albedo, n normal, r roughness, ao ambient occlusion, ds displacement.",
+    "atlas + uv: cut the roadway out of an old road atlas. uv is [u_min, u_max, v_min, v_max] as in the tile OBJ",
+    "(v points up), measured from the tile meshes' top-surface UVs: u across the drivable width, v one full tile",
+    "length, so the cut repeats seamlessly along the road. rotate: the atlas runs the road sideways; turn it upright.",
+    "Without uv the whole image is used (seamless sources in assets/textures/roads/_source/, not imported by Godot).",
+    "directional: the texture has a direction along the road (wheel ruts, grass strips, cut stripes). It runs along",
+    "the road and goes once across it; junction patches align it to the main road. Not directional (cobbles) repeats",
+    "in both directions every metres, across the road too, and needs no alignment."
+  ],
+  "_size": [1024, 2048],
+  "cobblestone_road": {
+    "atlas": "res://assets/meshes/infr/road/cobblestone_road/",
+    "maps": {"d": "albedo.jpg", "n": "normal.png", "r": "roughness.png"},
+    "uv": [0.076, 0.924, 0.0, 1.0],
+    "metres": [4.8, 12.0],
+    "directional": true
+  },
+  "cobblestone_large": {
+    "atlas": "res://assets/textures/roads/_source/cobblestone_large/",
+    "maps": {"d": "cobblestone_road_d.png", "n": "cobblestone_road_n.png", "r": "cobblestone_road_r.png",
+      "ao": "cobblestone_road_ao.png", "ds": "cobblestone_road_ds.png"},
+    "size": [1024, 1024],
+    "metres": [2.0, 2.0],
+    "directional": false
+  },
+  "rural_road": {
+    "atlas": "res://assets/meshes/infr/road/rural_road_1/",
+    "maps": {"d": "tex_rural_road_d.png", "n": "tex_rural_road_n.png", "r": "tex_rural_road_r.png"},
+    "uv": [0.143, 0.536, 0.22, 0.981],
+    "metres": [5.5, 14.14],
+    "directional": true
+  },
+  "mud_road": {
+    "atlas": "res://assets/meshes/infr/road/mud_road/",
+    "maps": {"d": "albedo.jpg", "n": "normal.png", "r": "roughness.png"},
+    "uv": [0.133, 0.867, 0.0, 1.0],
+    "metres": [3.6, 12.0],
+    "directional": true
+  },
+  "dirt_path": {
+    "atlas": "res://assets/meshes/infr/road/dirt_path/",
+    "maps": {"d": "tex_dirt_path_d.png", "n": "tex_dirt_path_n.png", "r": "tex_dirt_path_r.png"},
+    "uv": [0.05, 0.971, 0.277, 0.738],
+    "rotate": true,
+    "metres": [3.34, 10.0],
+    "directional": true
+  },
+  "shoulder_rural": {
+    "atlas": "res://assets/meshes/infr/road/rural_road_1/",
+    "maps": {"d": "tex_rural_road_d.png", "n": "tex_rural_road_n.png", "r": "tex_rural_road_r.png"},
+    "uv": [0.02, 0.695, 0.0, 0.208],
+    "rotate": true,
+    "size": [256, 1024],
+    "metres": [1.5, 6.0],
+    "directional": true
+  },
+  "shoulder_city": {
+    "atlas": "res://assets/meshes/infr/road/rural_road_1/",
+    "maps": {"d": "tex_rural_road_d.png", "n": "tex_rural_road_n.png", "r": "tex_rural_road_r.png"},
+    "uv": [0.772, 0.962, 0.03, 0.47],
+    "size": [256, 1024],
+    "metres": [1.0, 2.3],
+    "directional": true
+  }
+}
