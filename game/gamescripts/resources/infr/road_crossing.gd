@@ -213,6 +213,24 @@ func centre() -> Vector3:
 		height = maxf(height, surface_height(node.parent_line as RoadData))
 	return self.meeting.position + Vector3.UP * (height + LIFT)
 
+## Where the patch's texture comes from: the widest road's own texture, continued over the crossing
+## as if that road ran on through it. {"road": RoadData, "origin": Vector3 (the meeting position),
+## "forward": Vector3 (horizontal unit vector, the road's curve direction there), "distance": float
+## (how far along the road's curve the origin is)}. Empty if the widest road is not found.
+func texture_frame() -> Dictionary:
+	var road: RoadData = self.widest_road()
+	for node: RoadNode in self.meeting.through:
+		if node.parent_line == road:
+			return {"road": road, "origin": self.meeting.position, "forward": passing_direction(node), "distance": node.offset()}
+	for end: RoadEnd in self.meeting.ends:
+		if end.road == road:
+			# away() points into the road: along the curve at its first node, against it at its last.
+			var forward: Vector3 = -end.away() if end.at_last else end.away()
+			forward.y = 0.0
+			return {"road": road, "origin": self.meeting.position, "forward": forward.normalized(),
+				"distance": road.length() if end.at_last else 0.0}
+	return {}
+
 ## The road whose look the patch takes: the widest one at the crossing (the main road, usually).
 func widest_road() -> RoadData:
 	var widest: RoadData = null

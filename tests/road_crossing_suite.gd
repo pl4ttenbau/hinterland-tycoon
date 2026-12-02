@@ -112,8 +112,8 @@ func test_hull() -> bool:
 	check(turns_ok, "The hull turns counter-clockwise seen from above (cross product up)")
 	return true
 
-## The patch: one triangle per outline edge, facing up for Godot (clockwise seen from above, so the
-## geometric cross product points down), UVs inside the asphalt region, with collision.
+## The patch: a fan over the outline, facing up for Godot (clockwise seen from above, so the
+## geometric cross product points down), the main road's texture continued over it, with collision.
 func test_patch_view() -> bool:
 	var roads := t_at_ends()
 	RoadJoints.align(roads)
@@ -135,19 +135,39 @@ func test_patch_view() -> bool:
 		else:
 			for index: int in indices:
 				corners.append(vertices[index])
-		check(corners.size() == 3 * crossing.outline().size(), "One triangle per outline edge: %d corners" % corners.size())
+		# Cut along the road edges the triangles are more, but they cover exactly the outline.
+		var covered: float = 0.0
+		for triangle: int in corners.size() / 3:
+			var a: Vector3 = corners[triangle * 3]
+			covered += absf((corners[triangle * 3 + 1] - a).cross(corners[triangle * 3 + 2] - a).y) / 2.0
+		var outline: Array[Vector3] = crossing.outline()
+		var area: float = 0.0
+		for index: int in outline.size():
+			var p: Vector3 = outline[index]
+			var q: Vector3 = outline[(index + 1) % outline.size()]
+			area += (p.x * q.z - q.x * p.z) / 2.0
+		check(absf(covered - absf(area)) < 0.01, "The triangles cover the outline: %.2f of %.2f m²" % [covered, absf(area)])
 		var facing_up: bool = true
 		for triangle: int in corners.size() / 3:
 			var a: Vector3 = corners[triangle * 3]
-			facing_up = facing_up and (corners[triangle * 3 + 1] - a).cross(corners[triangle * 3 + 2] - a).y < 0.0
+			facing_up = facing_up and (corners[triangle * 3 + 1] - a).cross(corners[triangle * 3 + 2] - a).y <= 0.0
 		check(facing_up, "Every triangle is clockwise seen from above, Godot's front face")
-		# The texture in metres in plan view, at the road's own scale (rural asphalt: 5.5 x 11 m).
-		var metres: Vector2 = roads[0].get_road_type().texture.metres
+		# The main road's texture continued: both main roads run +x from x 0 and x 30 (each starts its
+		# own texture, crossings don't chain), u across from z -2.75 (rural asphalt: 5.5 x 11 m,
+		# directional), mirrored beyond the edges.
+		var frame: Dictionary = crossing.texture_frame()
+		check(frame.road == roads[0] or frame.road == roads[1], "The texture comes from a main road: %s" % [frame.road])
+		var start_x: float = 0.0 if frame.road == roads[0] else 30.0
 		var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
-		var scaled: bool = uvs.size() == vertices.size()
+		var mismatch: String = ""
 		for index: int in uvs.size():
-			scaled = scaled and uvs[index].is_equal_approx(Vector2(vertices[index].x / metres.x, vertices[index].z / metres.y))
-		check(scaled, "UVs are plan-view metres over the texture size %s" % metres)
+			var point: Vector3 = vertices[index]
+			var u: float = (point.z + 2.75) / 5.5
+			u = -u if u < 0.0 else (2.0 - u if u > 1.0 else u)
+			var expected := Vector2(u, (point.x - start_x) / 11.0)
+			if mismatch.is_empty() and uvs[index].distance_to(expected) > 0.001:
+				mismatch = "at %s: uv %s, expected %s" % [point, uvs[index], expected]
+		check(uvs.size() == vertices.size() and mismatch.is_empty(), "UVs continue the main road, mirrored beyond its edges: %s" % mismatch)
 	var body: StaticBody3D = view.get_node("PatchMesh/Body")
 	check(body != null and (body.get_child(0) as CollisionShape3D).shape != null, "The patch has collision")
 	check(body.collision_layer & CollisionLayers.WORLD != 0, "The patch is on the World layer, like the roads")

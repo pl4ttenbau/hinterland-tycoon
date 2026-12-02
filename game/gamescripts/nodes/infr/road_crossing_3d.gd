@@ -3,9 +3,13 @@
 ## ends and the roads passing through would otherwise overlap. A fan of triangles from the centre to
 ## the outline, with collision so vehicles drive on it like on the roads.
 ##
-## Looks like the widest road there: its roadway material (RoadMeshBuilder.material()), with the
-## texture laid out in metres in plan view, so it shows at the same scale as on the road. Not yet
-## aligned to the main road (a later step of the generated-roads plan).
+## Looks like the widest road there: its roadway material (RoadMeshBuilder.material()), with that
+## road's texture continued over the crossing as if the road ran on through it
+## (RoadCrossing.texture_frame()): on a passing road the patch shows exactly the texture beneath it,
+## and at the main road's ends the texture carries straight on. Beyond that road's edges, where side
+## roads come in, a directional texture is mirrored rather than repeated, so its edge pattern doesn't
+## appear again in the middle of a side road; the fan's triangles are cut along both edge lines for
+## that. Side roads still meet the patch with a seam.
 ##
 ## Round the patch, wherever no road continues beyond its edge, a shoulder ring (RoadMeshBuilder.ring(),
 ## child "ShoulderMesh"): the same shoulder and slope as beside the roads, so the patch does not end in
@@ -30,7 +34,8 @@ static func of(covered: RoadCrossing, look: RoadWay3D) -> RoadCrossing3D:
 	var definition: RoadType = look.road.get_road_type() if look.road != null else null
 	if definition == null or definition.texture == null:
 		return view
-	var mesh: ArrayMesh = build_mesh(covered.centre(), covered.outline(), definition.texture.metres)
+	var mesh: ArrayMesh = build_mesh(covered.centre(), covered.outline(), covered.texture_frame(), definition.texture,
+		definition.drivable_width_metres)
 	if mesh.get_surface_count() > 0:
 		mesh.surface_set_material(0, RoadMeshBuilder.material(definition.texture))
 	RoadWay3D.show_mesh(patch, mesh)
@@ -48,19 +53,77 @@ func get_shoulder_mesh() -> MeshInstance3D:
 	return $ShoulderMesh
 
 ## The fan from `centre` to the closed `outline` (counter-clockwise seen from above, as
-## RoadCrossing.outline() gives it), normals up, UVs from plan view in units of `metres` (the texture's
-## size on the road), so the patch shows the texture at the road's scale.
-## Godot draws clockwise triangles as front faces, so each triangle runs centre, next, previous.
-static func build_mesh(centre: Vector3, outline: Array[Vector3], metres: Vector2) -> ArrayMesh:
+## RoadCrossing.outline() gives it), normals up, with `texture` laid out like on the road in `frame`
+## (RoadCrossing.texture_frame()), `width` its drivable width: see uv_at(). For a directional texture
+## each triangle is cut along the road's two edge lines, so the texture can be mirrored beyond them.
+## Godot draws clockwise triangles as front faces, so each triangle runs centre, next, previous; the
+## cut pieces keep that order.
+static func build_mesh(centre: Vector3, outline: Array[Vector3], frame: Dictionary, texture: RoadTexture, width: float) -> ArrayMesh:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	if outline.size() < 3:
+	if outline.size() < 3 or frame.is_empty():
 		return tool.commit()
+	var origin: Vector3 = frame.origin
+	var side: Vector3 = (frame.forward as Vector3).cross(Vector3.UP).normalized()
+	var half: float = width / 2.0
 	for index: int in outline.size():
-		var next: Vector3 = outline[(index + 1) % outline.size()]
-		for corner: Vector3 in [centre, next, outline[index]]:
-			tool.set_normal(Vector3.UP)
-			tool.set_uv(Vector2(corner.x / metres.x, corner.z / metres.y))
-			tool.add_vertex(corner)
+		var triangle: Array[Vector3] = [centre, outline[(index + 1) % outline.size()], outline[index]]
+		var pieces: Array = [triangle]
+		if texture.directional:
+			pieces = [
+				_clip(triangle, origin, side, -half, false),
+				_clip(_clip(triangle, origin, side, -half, true), origin, side, half, false),
+				_clip(triangle, origin, side, half, true),
+			]
+		for piece: Array[Vector3] in pieces:
+			# Each piece is convex: a fan from its first point, in the same turning order.
+			for corner: int in range(1, piece.size() - 1):
+				for point: Vector3 in [piece[0], piece[corner], piece[corner + 1]]:
+					tool.set_normal(Vector3.UP)
+					tool.set_uv(uv_at(point, frame, texture, width))
+					tool.add_vertex(point)
 	tool.generate_tangents()
 	return tool.commit()
+
+## The texture coordinate at `point` for the road in `frame` (RoadCrossing.texture_frame()), `width`
+## its drivable width: what RoadMeshBuilder.build() gives the road there, measured as if the road ran
+## straight on from the frame's origin. v from the road's texture position (RoadData.texture_at()); u
+## across from its left edge, from the right one if its texture runs reversed. A directional texture
+## (once across the roadway) is mirrored beyond the edges: u -0.3 becomes 0.3, u 1.3 becomes 0.7.
+static func uv_at(point: Vector3, frame: Dictionary, texture: RoadTexture, width: float) -> Vector2:
+	var road: RoadData = frame.road
+	var offset: Vector3 = point - (frame.origin as Vector3)
+	var forward: Vector3 = frame.forward
+	var side: Vector3 = forward.cross(Vector3.UP).normalized()
+	var along: float = float(frame.distance) + offset.dot(forward)
+	var measured: float = offset.dot(side) + width / 2.0
+	if road.texture_reversed:
+		measured = width - measured
+	var v: float = road.texture_at(along) / texture.metres.y
+	if not texture.directional:
+		return Vector2(measured / texture.metres.x, v)
+	var u: float = measured / width
+	if u < 0.0:
+		u = -u
+	elif u > 1.0:
+		u = 2.0 - u
+	return Vector2(u, v)
+
+## The part of the convex polygon `points` on one side of the line `limit` metres along `side` from
+## `origin` (in plan view): beyond it with `beyond`, else before it. Points keep their order; where an
+## edge crosses the line a point is put in, its height taken along the edge. Empty if nothing is left.
+static func _clip(points: Array[Vector3], origin: Vector3, side: Vector3, limit: float, beyond: bool) -> Array[Vector3]:
+	var kept: Array[Vector3] = []
+	for index: int in points.size():
+		var a: Vector3 = points[index]
+		var b: Vector3 = points[(index + 1) % points.size()]
+		var to_a: float = (a - origin).dot(side) - limit
+		var to_b: float = (b - origin).dot(side) - limit
+		if not beyond:
+			to_a = -to_a
+			to_b = -to_b
+		if to_a >= 0.0:
+			kept.append(a)
+		if (to_a >= 0.0) != (to_b >= 0.0):
+			kept.append(a.lerp(b, to_a / (to_a - to_b)))
+	return kept if kept.size() >= 3 else ([] as Array[Vector3])
