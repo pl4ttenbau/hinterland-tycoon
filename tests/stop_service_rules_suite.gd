@@ -206,7 +206,9 @@ func test_serves_passengers() -> bool:
 	var truck := freight(BaseGoodsType.ResourceCategory.FREIGHT)
 	check(StopServiceRules.serves_passengers(_point(2), stops, bus), "AUTO serves passengers at an interchange stop for a bus")
 	check(not StopServiceRules.serves_passengers(_point(2), stops, truck), "AUTO serves none for a truck")
-	check(not StopServiceRules.serves_passengers(_point(2), stops, null), "AUTO serves none for an unknown vehicle")
+	check(StopServiceRules.serves_passengers(_point(2), stops, null), "AUTO serves passengers for an unknown vehicle, as it keeps every good")
+	check(StopServicePresentation.summary(StopServiceRules.service_at(_plan([_point(1), _point(2)]), 1, stops, null)).ends_with("passengers"),
+		"A line without vehicles shows passengers at its interchange stops, not only cargo")
 	check(not StopServiceRules.serves_passengers(_point(1), stops, bus), "AUTO serves none outside an interchange")
 	check(not StopServiceRules.serves_passengers(_point(2, EnumStopService.PASS_THROUGH), stops, bus), "PASS_THROUGH serves none")
 	var ticked := _point(2, EnumStopService.CUSTOM)

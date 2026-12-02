@@ -57,6 +57,9 @@ static func service_at(plan: RoutePlan, index: int, stops: Dictionary, capacity:
 ## CUSTOM as its checkbox says (validated when the plan starts), AUTO wherever the stop belongs to an
 ## interchange and the vehicle carries passengers, PASS_THROUGH never. The one answer for the executor
 ## and for the passengers' route (RouteTransitBuilder), so both always agree on where a vehicle serves.
+## An unknown vehicle (null capacity, e.g. a line without vehicles yet) might carry passengers, just
+## as _carried() keeps every good for it: otherwise the route dialog would show a line's AUTO stops
+## loading cargo but never serving passengers, whatever buses the line gets later.
 static func serves_passengers(point: RoutePoint, stops: Dictionary, capacity: GoodsCapacity) -> bool:
 	if point == null:
 		return false
@@ -64,8 +67,7 @@ static func serves_passengers(point: RoutePoint, stops: Dictionary, capacity: Go
 		EnumStopService.PASS_THROUGH:
 			return false
 		EnumStopService.AUTO:
-			return capacity != null \
-				and capacity.goods_cat == BaseGoodsType.ResourceCategory.PASSENGER \
+			return (capacity == null or capacity.goods_cat == BaseGoodsType.ResourceCategory.PASSENGER) \
 				and RouteTransitBuilder.stop_interchange(point, stops) >= 0
 	return point.serve_passengers
 
