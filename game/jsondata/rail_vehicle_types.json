@@ -410,4 +410,23 @@
 		"motor_power_kw": null,
 		"mass_tonnes": 16.4
 	},
+	{
+		"key": "omm_open_wagon",
+		"purchase_price": 11400,
+		"display_name": "Ommu Klagenfurt",
+		"model_scene_path": "res://assets/meshes/vehicles/rail/omm_open_wagon/model_omm_open_wagon.tscn",
+		"max_speed_kmh": 65,
+		"usable_infr": {
+			"subtype": "NORMAL_GAUGE"
+		},
+		"has_motor": false,
+		"motor_type": "UNKNOWN",
+		"capacity": {
+			"cat": "FREIGHT",
+			"amount": 26
+		},
+		"length_metres": 10.0,
+		"motor_power_kw": null,
+		"mass_tonnes": 8.3
+	},
 ]

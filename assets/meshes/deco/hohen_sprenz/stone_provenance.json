@@ -1,0 +1,848 @@
+{
+  "author": "GFreihalter",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Hohen_Sprenz_Dorfkirche_907.jpg",
+  "method": "Original-photo wall assembled at facade size; full-wall AI edit removes mirrored groups and conspicuous repetitions. Generated replacement stones are photo-guided reconstruction. Image cropped once per facade at physical scale, without tiling.",
+  "donors": [
+    {
+      "file": "porch_stone.png",
+      "region": 2,
+      "bounds": [
+        50,
+        40,
+        75,
+        53
+      ]
+    },
+    {
+      "file": "porch_stone.png",
+      "region": 3,
+      "bounds": [
+        143,
+        36,
+        93,
+        62
+      ]
+    },
+    {
+      "file": "porch_stone.png",
+      "region": 4,
+      "bounds": [
+        240,
+        43,
+        74,
+        67
+      ]
+    },
+    {
+      "file": "porch_stone.png",
+      "region": 9,
+      "bounds": [
+        642,
+        50,
+        69,
+        40
+      ]
+    },
+    {
+      "file": "porch_stone.png",
+      "region": 11,
+      "bounds": [
+        801,
+        56,
+        119,
+        82
+      ]
+    },
+    {
+      "file": "porch_stone.png",
+      "region": 12,
+      "bounds": [
+        929,
+        73,
+        42,
+        53
+      ]
+    },
+    {
+      "file": "porch_stone.png",
+      "region": 13,
+      "bounds": [
+        74,
+        113,
+        79,
+        72
+      ]
+    },
+    {
+      "file": "porch_stone.png",
+      "region": 14,
+      "bounds": [
+        191,
+        118,
+        98,
+        83
+      ]
+    },
+    {
+      "file": "porch_stone.png",
+      "region": 16,
+      "bounds": [
+        404,
+        128,
+        63,
+        56
+      ]
+    },
+    {
+      "file": "porch_stone.png",
+      "region": 17,
+      "bounds": [
+        486,
+        100,
+        85,
+        74
+      ]
+    },
+    {
+      "file": "porch_stone.png",
+      "region": 19,
+      "bounds": [
+        659,
+        127,
+        56,
+        61
+      ]
+    },
+    {
+      "file": "porch_stone.png",
+      "region": 21,
+      "bounds": [
+        795,
+        146,
+        89,
+        101
+      ]
+    },
+    {
+      "file": "porch_stone.png",
+      "region": 23,
+      "bounds": [
+        1,
+        205,
+        99,
+        93
+      ]
+    },
+    {
+      "file": "porch_stone.png",
+      "region": 24,
+      "bounds": [
+        116,
+        209,
+        82,
+        116
+      ]
+    },
+    {
+      "file": "porch_stone.png",
+      "region": 25,
+      "bounds": [
+        272,
+        202,
+        110,
+        123
+      ]
+    },
+    {
+      "file": "porch_stone.png",
+      "region": 26,
+      "bounds": [
+        414,
+        263,
+        54,
+        36
+      ]
+    },
+    {
+      "file": "porch_stone.png",
+      "region": 27,
+      "bounds": [
+        541,
+        180,
+        65,
+        64
+      ]
+    },
+    {
+      "file": "porch_stone.png",
+      "region": 28,
+      "bounds": [
+        509,
+        249,
+        76,
+        75
+      ]
+    },
+    {
+      "file": "porch_stone.png",
+      "region": 29,
+      "bounds": [
+        597,
+        263,
+        63,
+        50
+      ]
+    },
+    {
+      "file": "porch_stone.png",
+      "region": 30,
+      "bounds": [
+        619,
+        206,
+        66,
+        62
+      ]
+    },
+    {
+      "file": "porch_stone.png",
+      "region": 32,
+      "bounds": [
+        736,
+        219,
+        36,
+        26
+      ]
+    },
+    {
+      "file": "porch_stone.png",
+      "region": 33,
+      "bounds": [
+        779,
+        257,
+        101,
+        98
+      ]
+    },
+    {
+      "file": "porch_stone.png",
+      "region": 34,
+      "bounds": [
+        885,
+        276,
+        80,
+        67
+      ]
+    },
+    {
+      "file": "porch_stone.png",
+      "region": 35,
+      "bounds": [
+        1,
+        335,
+        63,
+        84
+      ]
+    },
+    {
+      "file": "porch_stone.png",
+      "region": 36,
+      "bounds": [
+        73,
+        332,
+        104,
+        98
+      ]
+    },
+    {
+      "file": "porch_stone.png",
+      "region": 37,
+      "bounds": [
+        230,
+        343,
+        44,
+        86
+      ]
+    },
+    {
+      "file": "porch_stone.png",
+      "region": 38,
+      "bounds": [
+        293,
+        341,
+        72,
+        80
+      ]
+    },
+    {
+      "file": "porch_stone.png",
+      "region": 39,
+      "bounds": [
+        385,
+        327,
+        124,
+        70
+      ]
+    },
+    {
+      "file": "porch_stone.png",
+      "region": 41,
+      "bounds": [
+        521,
+        337,
+        61,
+        47
+      ]
+    },
+    {
+      "file": "porch_stone.png",
+      "region": 42,
+      "bounds": [
+        591,
+        324,
+        86,
+        43
+      ]
+    },
+    {
+      "file": "porch_stone.png",
+      "region": 44,
+      "bounds": [
+        703,
+        315,
+        70,
+        32
+      ]
+    },
+    {
+      "file": "porch_stone.png",
+      "region": 49,
+      "bounds": [
+        171,
+        439,
+        135,
+        141
+      ]
+    },
+    {
+      "file": "porch_stone.png",
+      "region": 51,
+      "bounds": [
+        562,
+        478,
+        71,
+        63
+      ]
+    },
+    {
+      "file": "porch_stone.png",
+      "region": 53,
+      "bounds": [
+        887,
+        491,
+        58,
+        58
+      ]
+    },
+    {
+      "file": "porch_stone.png",
+      "region": 54,
+      "bounds": [
+        658,
+        404,
+        62,
+        70
+      ]
+    },
+    {
+      "file": "porch_stone.png",
+      "region": 55,
+      "bounds": [
+        721,
+        417,
+        74,
+        52
+      ]
+    },
+    {
+      "file": "porch_stone.png",
+      "region": 56,
+      "bounds": [
+        798,
+        450,
+        42,
+        35
+      ]
+    },
+    {
+      "file": "porch_stone.png",
+      "region": 58,
+      "bounds": [
+        898,
+        448,
+        82,
+        66
+      ]
+    },
+    {
+      "file": "porch_stone.png",
+      "region": 67,
+      "bounds": [
+        153,
+        604,
+        55,
+        69
+      ]
+    },
+    {
+      "file": "choir_stone.png",
+      "region": 3,
+      "bounds": [
+        45,
+        1,
+        138,
+        92
+      ]
+    },
+    {
+      "file": "choir_stone.png",
+      "region": 4,
+      "bounds": [
+        203,
+        17,
+        99,
+        88
+      ]
+    },
+    {
+      "file": "choir_stone.png",
+      "region": 7,
+      "bounds": [
+        486,
+        15,
+        89,
+        117
+      ]
+    },
+    {
+      "file": "choir_stone.png",
+      "region": 8,
+      "bounds": [
+        597,
+        27,
+        114,
+        80
+      ]
+    },
+    {
+      "file": "choir_stone.png",
+      "region": 13,
+      "bounds": [
+        45,
+        133,
+        129,
+        63
+      ]
+    },
+    {
+      "file": "choir_stone.png",
+      "region": 17,
+      "bounds": [
+        633,
+        143,
+        115,
+        82
+      ]
+    },
+    {
+      "file": "choir_stone.png",
+      "region": 20,
+      "bounds": [
+        39,
+        222,
+        78,
+        58
+      ]
+    },
+    {
+      "file": "choir_stone.png",
+      "region": 21,
+      "bounds": [
+        192,
+        203,
+        38,
+        75
+      ]
+    },
+    {
+      "file": "choir_stone.png",
+      "region": 27,
+      "bounds": [
+        927,
+        214,
+        96,
+        101
+      ]
+    },
+    {
+      "file": "choir_stone.png",
+      "region": 29,
+      "bounds": [
+        111,
+        303,
+        78,
+        101
+      ]
+    },
+    {
+      "file": "choir_stone.png",
+      "region": 30,
+      "bounds": [
+        243,
+        333,
+        54,
+        62
+      ]
+    },
+    {
+      "file": "choir_stone.png",
+      "region": 32,
+      "bounds": [
+        421,
+        318,
+        137,
+        93
+      ]
+    },
+    {
+      "file": "choir_stone.png",
+      "region": 33,
+      "bounds": [
+        560,
+        325,
+        155,
+        85
+      ]
+    },
+    {
+      "file": "choir_stone.png",
+      "region": 36,
+      "bounds": [
+        1,
+        404,
+        102,
+        101
+      ]
+    },
+    {
+      "file": "choir_stone.png",
+      "region": 37,
+      "bounds": [
+        125,
+        418,
+        83,
+        83
+      ]
+    },
+    {
+      "file": "choir_stone.png",
+      "region": 43,
+      "bounds": [
+        874,
+        364,
+        149,
+        87
+      ]
+    },
+    {
+      "file": "choir_stone.png",
+      "region": 44,
+      "bounds": [
+        1,
+        530,
+        80,
+        79
+      ]
+    },
+    {
+      "file": "choir_stone.png",
+      "region": 45,
+      "bounds": [
+        111,
+        531,
+        74,
+        71
+      ]
+    },
+    {
+      "file": "choir_stone.png",
+      "region": 46,
+      "bounds": [
+        196,
+        534,
+        126,
+        87
+      ]
+    },
+    {
+      "file": "choir_stone.png",
+      "region": 48,
+      "bounds": [
+        450,
+        520,
+        146,
+        106
+      ]
+    },
+    {
+      "file": "choir_stone.png",
+      "region": 49,
+      "bounds": [
+        596,
+        539,
+        108,
+        92
+      ]
+    },
+    {
+      "file": "choir_stone.png",
+      "region": 51,
+      "bounds": [
+        928,
+        546,
+        88,
+        114
+      ]
+    },
+    {
+      "file": "choir_stone.png",
+      "region": 53,
+      "bounds": [
+        204,
+        656,
+        30,
+        48
+      ]
+    },
+    {
+      "file": "choir_stone.png",
+      "region": 55,
+      "bounds": [
+        441,
+        636,
+        111,
+        83
+      ]
+    },
+    {
+      "file": "choir_stone.png",
+      "region": 56,
+      "bounds": [
+        574,
+        636,
+        94,
+        65
+      ]
+    },
+    {
+      "file": "choir_stone.png",
+      "region": 57,
+      "bounds": [
+        731,
+        657,
+        54,
+        38
+      ]
+    }
+  ],
+  "walls": {
+    "Choir walls": {
+      "maps": {
+        "east": {
+          "file": "stone_0_east.png",
+          "dimensions_m": [
+            7.4,
+            6.85
+          ],
+          "source_crop_px": [
+            124,
+            0,
+            1367,
+            1151
+          ],
+          "source": "corrected_full_wall.png",
+          "mapping": "Single full-face crop; no repeat. Some stone features shared between different facades."
+        },
+        "north": {
+          "file": "stone_0_north.png",
+          "dimensions_m": [
+            8.14,
+            6.85
+          ],
+          "source_crop_px": [
+            0,
+            0,
+            1367,
+            1151
+          ],
+          "source": "corrected_full_wall.png",
+          "mapping": "Single full-face crop; no repeat. Some stone features shared between different facades."
+        },
+        "south": {
+          "file": "stone_0_south.png",
+          "dimensions_m": [
+            8.14,
+            6.85
+          ],
+          "source_crop_px": [
+            0,
+            0,
+            1367,
+            1151
+          ],
+          "source": "corrected_full_wall.png",
+          "mapping": "Single full-face crop; no repeat. Some stone features shared between different facades."
+        }
+      }
+    },
+    "North sacristy walls": {
+      "maps": {
+        "east": {
+          "file": "stone_1_east.png",
+          "dimensions_m": [
+            2.98,
+            2.45
+          ],
+          "source_crop_px": [
+            147,
+            214,
+            647,
+            626
+          ],
+          "source": "corrected_full_wall.png",
+          "mapping": "Single full-face crop; no repeat. Some stone features shared between different facades."
+        },
+        "west": {
+          "file": "stone_1_west.png",
+          "dimensions_m": [
+            2.98,
+            2.45
+          ],
+          "source_crop_px": [
+            468,
+            517,
+            968,
+            929
+          ],
+          "source": "corrected_full_wall.png",
+          "mapping": "Single full-face crop; no repeat. Some stone features shared between different facades."
+        },
+        "north": {
+          "file": "stone_1_north.png",
+          "dimensions_m": [
+            3.45,
+            2.45
+          ],
+          "source_crop_px": [
+            717,
+            81,
+            1296,
+            493
+          ],
+          "source": "corrected_full_wall.png",
+          "mapping": "Single full-face crop; no repeat. Some stone features shared between different facades."
+        }
+      }
+    },
+    "South porch walls": {
+      "maps": {
+        "east": {
+          "file": "stone_2_east.png",
+          "dimensions_m": [
+            3.78,
+            2.72
+          ],
+          "source_crop_px": [
+            249,
+            403,
+            884,
+            860
+          ],
+          "source": "corrected_full_wall.png",
+          "mapping": "Single full-face crop; no repeat. Some stone features shared between different facades."
+        },
+        "west": {
+          "file": "stone_2_west.png",
+          "dimensions_m": [
+            3.78,
+            2.72
+          ],
+          "source_crop_px": [
+            520,
+            687,
+            1155,
+            1144
+          ],
+          "source": "corrected_full_wall.png",
+          "mapping": "Single full-face crop; no repeat. Some stone features shared between different facades."
+        },
+        "south": {
+          "file": "stone_2_south.png",
+          "dimensions_m": [
+            4.18,
+            2.72
+          ],
+          "source_crop_px": [
+            53,
+            278,
+            755,
+            735
+          ],
+          "source": "corrected_full_wall.png",
+          "mapping": "Single full-face crop; no repeat. Some stone features shared between different facades."
+        }
+      }
+    }
+  },
+  "belfry": {
+    "file": "belfry_906.png",
+    "photo": "906",
+    "source": "https://commons.wikimedia.org/wiki/File:Hohen_Sprenz_Dorfkirche_906.jpg",
+    "crop_reference_600x900": [
+      75,
+      275,
+      430,
+      510
+    ],
+    "south_facade_corners": [
+      [
+        111,
+        289
+      ],
+      [
+        415,
+        280
+      ],
+      [
+        420,
+        492
+      ],
+      [
+        87,
+        502
+      ]
+    ],
+    "use": "Actual south photograph projected inside recessed belfry arches; other faces adapted, unverified."
+  },
+  "full_wall_edit": {
+    "file": "corrected_full_wall.png",
+    "provider": "OpenAI imagegen",
+    "input": "out/stone_layout_before_full_wall_correction.png",
+    "scope": "Remove recognizable repetitions across entire tiled photographic wall",
+    "not_original_photograph": true,
+    "physical_span_m": [
+      8.14,
+      6.85
+    ]
+  }
+}

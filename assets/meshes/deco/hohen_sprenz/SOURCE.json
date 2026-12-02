@@ -1,0 +1,51 @@
+{
+  "kind": "Baked derivative of the Hohen Sprenz editable model",
+  "source_blend": "source/hohen_sprenz_doors_glass_06.blend",
+  "source_sha256": "eae5d79a9afcd56eecc219d248a6f829ef1aa891f3ae2b6509c1fd62e98fa8df",
+  "atlas_resolution": [
+    4096,
+    4096
+  ],
+  "maps": {
+    "albedo": {
+      "file": "hohen_sprenz_albedo.png",
+      "color_space": "sRGB"
+    },
+    "normal": {
+      "file": "hohen_sprenz_normal.png",
+      "color_space": "Non-Color",
+      "convention": "Tangent-space +Y"
+    },
+    "surface": {
+      "file": "hohen_sprenz_surface.png",
+      "color_space": "Non-Color",
+      "channels": {
+        "R": "roughness",
+        "G": "metallic",
+        "B": "specular IOR level"
+      }
+    }
+  },
+  "photo_sources": [
+    {
+      "author": "GFreihalter",
+      "license": "CC BY-SA 4.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Hohen_Sprenz_Dorfkirche_906.jpg"
+    },
+    {
+      "author": "GFreihalter",
+      "license": "CC BY-SA 4.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Hohen_Sprenz_Dorfkirche_907.jpg"
+    },
+    {
+      "author": "GFreihalter",
+      "license": "CC BY-SA 4.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Hohen_Sprenz_Dorfkirche_909.jpg"
+    }
+  ],
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "provenance": "Photo-derived textures with full-wall repetition correction. Stonework includes photo-guided AI reconstruction. Editable sources and original crop/edit records retained in the authoring project. See stone_provenance.json.",
+  "baked_content": "Photo colour, accepted material grade, native damp/runoff/eave masks and chalk edge. Bump is baked into tangent normals. Glass uses the shared maps plus a separate dielectric response and faint original-sky mean tint.",
+  "limits": "Opaque exterior glazing; no interior. Separate native Godot materials use R roughness / G metallic from the surface map, and scalar specularity 0.5 for building, 0.65 for glazing. Blue specular variation and Blender-specific sky tint are approximated by these native material responses.",
+  "merged_blend_sha256": "277409b2bbb5cbe768f72f7096c975038dff9572925884fe38ffd53cfab7b20b"
+}

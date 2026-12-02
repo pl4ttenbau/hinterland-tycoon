@@ -48,6 +48,134 @@ the game project. Inspect the closest existing vehicle before implementing one.
    asked to make it. If asked, capture it in the Godot 3D editor with all gizmos
    hidden, environment enabled, and a well-framed three-quarter view, per AGENTS.
 
+## Existing vehicle implementation and default scene layout
+
+Inspected 2026-12-02 before deploying the standalone `omm_open_wagon`.
+These notes describe the checked-in scenes and code; no editor or gameplay
+verification was performed for this documentation pass. Godot MCP was disconnected.
+
+### Rail folder and scene structure
+
+The actual asset root is `assets/meshes/vehicles/rail/`, not `assets/vehicle/rail/`.
+For new vehicles follow the user's requested two-scene arrangement:
+
+```text
+assets/meshes/vehicles/rail/<key>/
+  mesh/
+    <export>.gltf
+    <export>.bin
+    tex/                         # or the export's existing relative image paths
+    mesh_<key>.tscn               # inherited scene based on the imported glTF
+  model_<key>.tscn                # RailVehicle3D gameplay scene
+  preview.png                    # created by the user unless explicitly requested
+```
+
+Copy the glTF together with every referenced buffer and image, preserving their
+relative paths. The inherited mesh scene retains the external imported scene as
+its base and overrides its actual mesh children for materials, render layers and
+visibility distances. Keep these adjustments in `mesh_<key>.tscn`. The outer scene
+instances that mesh scene and adds gameplay nodes:
+
+```text
+Vehicle root (Node3D with rail_vehicle_3d.gd / RailVehicle3D)
+  Mesh instance (mesh/mesh_<key>.tscn)
+  VehicleCollider (StaticBody3D with vehicle_collider.gd)
+    CollisionShape3D (BoxShape3D fitted to the vehicle body)
+  Camera3D (motor vehicles only)
+  DrivingParticles / exhaust controllers (when applicable)
+```
+
+`model_<key>.tscn` is the dominant existing filename; the important contract is
+the catalog's explicit `model_scene_path`. `RailVehicle3D` extends `GameEntity3D`,
+which extends `Node3D`; it is not a native physics vehicle body. Preserve existing
+scene UIDs and imported node names when modifying a vehicle.
+
+### Render layers, visibility and groups
+
+- Set every vehicle mesh's `layers = 64`: editor render layer 7, **Vehicles**,
+  matching `RenderLayers.VEHICLES` in `game/gamescripts/render_layers.gd` and the
+  project layer names. Exhaust particles also belong on Vehicles.
+- GHE covered and MPSB open wagon inherited meshes use
+  `visibility_range_end = 200.0` and `visibility_range_end_margin = 20.0`.
+  This is a useful wagon reference, not a universal value: FKB T2 uses 330/33,
+  and DR V100 uses 300/30. VZ20's inherited mesh has no explicit layer or range
+  override. Fit distances to the comparable vehicle.
+- `RailVehicle3D.of_vehicle_obj()` also sets all descendant GeometryInstance3D
+  layers to Vehicles at spawn time. Author the correct layers in the mesh scene
+  as well, so editor views and direct scene instances behave consistently.
+- No explicit node groups were found in the checked-in vehicle `.tscn` files,
+  or group registration in the inspected vehicle/common scripts. The project's
+  global groups are RailTracks, Towns, Stations and RoadWays; none is a vehicle
+  group. Do not invent a vehicle group as part of an import. Copy an applicable
+  group only if a concrete reference scene or consuming system requires one.
+- Render layers and physics collision layers are separate. The inspected rail
+  colliders generally retain default collision layer/mask settings.
+
+### Collider, camera and effects contracts
+
+`VehicleCollider` is a direct child of the rail vehicle root. Its script extends
+`ClickableCollider` and resolves `vehicle3d` from its parent; `get_click_ref()`
+returns a VEHICLE reference using `vehicle_obj.num`. The MPSB open scene also
+serializes `vehicle3d = NodePath("..")`; newer examples rely on the getter.
+Many wrappers set `visible = false` on the collider; this does not disable
+physics picking. Fit the box dimensions and offset from measured geometry.
+
+Motor vehicles have a driving camera named exactly `Camera3D`, positioned for
+the cab/driver view. `Train3D.get_cam()` searches the locomotive recursively by
+that name. FKB T2 and the tram scenes additionally set
+`metadata/cam_name = &"CAM_VEHICLE"`; follow that convention for new motor
+vehicles. Do not add a driving camera to an unpowered wagon.
+
+Locomotives may also instance `VehicleDrivingParticles`, with `locomotive`
+pointing to the root and `child_particles` listing its particle nodes. It binds
+to the owning train's movement speed outside the editor. Steam chimney effects
+have their own shared controller; copy a matching locomotive's wiring and
+measure outlet positions rather than applying a generic particle setup.
+
+### Catalog and runtime composition
+
+`game/jsondata/rail_vehicle_types.json` supplies the unique key, display name,
+explicit gameplay scene path, gauge, motor flag/type, length, speed, capacity,
+mass, power and price. `RailVehicleTypesLoader` maps entries through
+`VehicleMapper` into `RailVehicleTypeData`. Use the existing pricing resource's
+`price_for()` and retain unknown optional specifications as null where supported.
+
+`RailVehicle3D.of_vehicle_obj()` loads `vehicle_obj.veh_type.model_scene_path`,
+sets the visual layers and assigns the vehicle/train data. `Train3D` places the
+instances under `TrainVehicles`, tracks their order, and assigns the locomotive.
+Adjacent origins are spaced by half of each catalog length, so measured coupling
+centres and a centred coupling origin matter. Keep wheel treads at local Y=0;
+flanges may extend below it. Forward is local -Z for rail imports.
+
+There is a legacy mismatch worth knowing: `RailVehicleTypeData.get_mesh_path()`
+constructs `vehicle_<key>.tscn`, while current catalog entries mostly point to
+`model_<key>.tscn` and spawning uses `model_scene_path` directly. No call sites
+for the vehicle `get_mesh_path()` were found in the inspected game/scenes search.
+Do not rename assets based on that unused helper during an import.
+
+### Reference scenes and existing exceptions
+
+| Reference | What it demonstrates |
+| --- | --- |
+| `rail/mpsb_open_wagon/model_mpsb_open_wagon.tscn` and `mesh/mesh_mpsb_open_wagon.tscn` | Open wagon wrapper, inherited visual, hidden clickable box; legacy OBJ base with two mesh children. |
+| `rail/ghe_covered_wagon_1000mm/ghe_covered_wagon_1000mm.tscn` and `mesh/mesh_ghe_covered_wagon_1000_mm.tscn` | Wagon using an inherited glTF visual; glTF itself is in the parent folder and wrapper has a legacy filename. |
+| `rail/fkb_t2_137_532/model_fkb_t2_137_532.tscn` and `mesh/mesh_fkb_t_2.tscn` | Motor vehicle with inherited glTF, layer/range/material overrides and named driving camera. |
+| `rail/dr_v100/model_dr_v100.tscn` | Motor vehicle with camera and driving particle controllers; inherited visual uses OBJ. |
+| `rail/nwe_rollwagen_omm/model_nwe_rollwagen_omm.tscn` | Approved two-mesh/two-material assembly, currently instancing glTF directly. |
+| `rail/harz_rekowagen/model_harz_rekowagen.tscn` | Another direct glTF instance without a separate inherited mesh scene. |
+
+Reference paths above are relative to `assets/meshes/vehicles/`. Some existing
+vehicles skip the inherited mesh scene or use `mat/`, `gltf/`, or the vehicle root
+for visual assets. These are existing variations; new deployments should use
+the two-scene `mesh/` structure requested above.
+
+Trams use the same visual/collider/camera arrangement but a `TramVehicle3D` root,
+`assets/meshes/vehicles/tram/`, and `game/jsondata/tram_vehicle_types.json`.
+The inspected IFA W50 road scene instead uses `RoadVehicleModel3D`, a chassis
+collision shape and axle markers for the road factory. The inspected Barkasse
+water scene is a plain visual Node3D wrapper. Do not copy those domain-specific
+roots into a rail vehicle.
+
 ## Harz 99.23–24 / 99 7236-5
 
 - Source: `/home/cornelinux/Dokumente/Assets/3D/Vehicles/rail/harz_99.22/blend/harz_99.23-24_textured.blend`.
@@ -182,6 +310,53 @@ operating specifications or alter gameplay.
   through the production-controller integration test. User-owned `preview.png`
   was deliberately left for the user. Assembly review images are in its Blender
   project `views/assembled_omm_*.png`, not the game's preview slot.
+
+## Standalone Omm open wagon — 2026-12-02
+
+- Key `omm_open_wagon`, display name `Ommu Klagenfurt`; standard gauge,
+  unpowered. Wrapper:
+  `assets/meshes/vehicles/rail/omm_open_wagon/model_omm_open_wagon.tscn`.
+- Copied the existing vehicle-library export
+  `/home/cornelinux/Dokumente/Assets/3D/Vehicles/rail/omm_open_wagon/gltfexport/omm_klagenfurt_weathered_2k.gltf`
+  and its binary/texture dependencies unchanged into `mesh/`. No Blender export
+  was needed; the reusable exporter remains the default for future re-exports.
+  The original `omm_klagenfurt_weathered_2k.blend` remains untouched. Source and
+  dependency SHA-256 values are saved in the vehicle's `import_report.json`.
+- `mesh/mesh_omm_open_wagon.tscn` inherits the imported glTF, overriding its
+  **space-containing** child name `DR Ommu Klagenfurt`. One mesh, one material,
+  1,700 triangles, one UV set, 2048-square weathered colour atlas; imported
+  StandardMaterial3D retains roughness .79, metallic 0 and double-sided rendering.
+  Render layer 7/64; visibility range 200 m with 20 m margin. No vehicle groups
+  or driving cameras are needed for this wagon.
+- Width 2.887 m including fittings; body height 2.78 m above railhead, flanges
+  down to -.03 m. Buffer contact planes are at local Z +/-5 m and Y=1.055 m,
+  matching the source's buffer profile (Blender Y +/-5), so catalog length is
+  10 m. Origin and tread plane are unchanged. The hidden clickable collider is
+  2.887 x 2.78 x 8.71 m, centred at Y=1.39, covering the body rather than the
+  projecting buffers.
+- Catalog: 65 km/h, 8.3 t empty, 26 freight units rounded down from the historical
+  26.5 t load. Reference: [model manufacturer's Klagenfurt history](https://www.dm-toys.de/de/blogartikel/der-neue-klagenfurt-omm-34-von-modellbahn-union.html).
+  Formula-generated purchase price DM 11,400. No unverified braked mass assigned.
+- Verification: `type_catalog` and `rail_vehicle_pricing` passed. The dedicated
+  `omm_open_wagon` test passed after checking the actual inherited node name;
+  it covers texture/material/triangle parity, layer and range overrides, flange
+  bounds, clickable collider, absent wagon camera, depot filtering, a DR V100
+  with two wagons, exact buffer contact and movement using the production train
+  controller. `rail_physics`, `train_movement`, `train_path` and `train_audio`
+  also passed. Seven final test results passed in total.
+- Existing filtering caveat: `InfrType.rail_gauges_compatible()` treats all
+  non-metre gauges as compatible. The new wagon is declared NORMAL_GAUGE, and
+  the test checks standard-gauge inclusion and metre-gauge exclusion. Shared
+  gauge logic was not changed during this asset deployment.
+- Godot MCP was disconnected initially. Opened an editor, confirmed the actual
+  inherited scene properties through MCP, and visually inspected the real Godot
+  material on two simple rails at 1435 mm spacing in a temporary inspection
+  scene. Inspection capture: `tmp/omm_visual_check/render.png` (not a catalog
+  preview). Stopped that inspection run and left the gameplay wrapper open in
+  the editor. Interactive purchase and manual driving in a map were not exercised;
+  depot selection and movement were tested through the production code.
+- Reference checker: the same 15 existing errors and 24 warnings, none naming
+  this asset. No `preview.png` generated; that remains the user's task.
 
 ## Trams
 

@@ -1,0 +1,38 @@
+{
+  "source_blend": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/rail/omm_open_wagon/omm_klagenfurt_weathered_2k.blend",
+  "source_blend_sha256": "45e592053aecf9770f0fb49e16e371dd58e28d8bcf46a53da0c4863df3a44bdc",
+  "copied_export": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/rail/omm_open_wagon/gltfexport/omm_klagenfurt_weathered_2k.gltf",
+  "sha256": {
+    "omm_klagenfurt_weathered_2k.gltf": "71af7c6559566da657f336080d3e9c51a23336be8047cf145384f515f917fc6a",
+    "omm_klagenfurt_weathered_2k.bin": "c95f5dbe97d5d941afb0c08d80119f799bc4f8674946eb637963f5e74eeda613",
+    "tex/klagenfurt_weathered_2k.png": "0f19e7c2d4a29e96f1076ddab016b5c5760c46b03ef275b4560885d8f59bda76"
+  },
+  "triangles": 1700,
+  "meshes": 1,
+  "materials": 1,
+  "uv_sets": 1,
+  "bounds_godot": [
+    [
+      -1.4435,
+      -0.03,
+      -5
+    ],
+    [
+      1.4435,
+      2.78,
+      5
+    ]
+  ],
+  "buffer_contact_z_metres": [
+    -5,
+    5
+  ],
+  "buffer_height_metres": 1.055,
+  "tread_y_metres": 0,
+  "notes": [
+    "Existing approved glTF copied unchanged; no Blender re-export.",
+    "Buffer contact planes measured at Z +/-5 from source buffer profile; standard buffers define spacing, screw hook is recessed.",
+    "Original editable Blender master retained untouched at source path.",
+    "Operating data: 65 km/h, 8.3 t tare, 26 freight units rounded down from 26.5 t; source https://www.dm-toys.de/de/blogartikel/der-neue-klagenfurt-omm-34-von-modellbahn-union.html"
+  ]
+}

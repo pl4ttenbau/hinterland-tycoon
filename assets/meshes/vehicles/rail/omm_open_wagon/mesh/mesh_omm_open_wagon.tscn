@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/meshes/vehicles/rail/omm_open_wagon/mesh/omm_klagenfurt_weathered_2k.gltf" id="1_model"]
+
+[node name="MeshOmmOpenWagon" instance=ExtResource("1_model")]
+
+[node name="DR Ommu Klagenfurt" parent="." index="0"]
+layers = 64
+visibility_range_end = 200.0
+visibility_range_end_margin = 20.0
