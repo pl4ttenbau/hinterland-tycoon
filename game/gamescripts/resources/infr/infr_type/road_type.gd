@@ -7,5 +7,7 @@ var drivable_width_metres: float
 var mesh_height_metres: float
 ## The roadway's surface for generated roads, across the drivable width.
 var texture: RoadTexture
-## The band beside the roadway, down into the terrain: shoulder_rural or shoulder_city.
+## The flat shoulder top beside the roadway: shoulder_rural (grass) or shoulder_city.
 var shoulder: RoadTexture
+## The slope from the shoulder down into the terrain: grass for every type, so it blends in.
+var slope: RoadTexture

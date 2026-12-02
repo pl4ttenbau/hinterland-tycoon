@@ -61,7 +61,7 @@
     "rotate": true,
     "size": [256, 1024],
     "metres": [1.5, 6.0],
-    "directional": true
+    "directional": false
   },
   "shoulder_city": {
     "atlas": "res://assets/meshes/infr/road/rural_road_1/",
@@ -69,6 +69,6 @@
     "uv": [0.772, 0.962, 0.03, 0.47],
     "size": [256, 1024],
     "metres": [1.0, 2.3],
-    "directional": true
+    "directional": false
   }
 }

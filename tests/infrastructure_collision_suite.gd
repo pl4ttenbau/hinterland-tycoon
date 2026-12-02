@@ -76,8 +76,9 @@ func test_road_type_profile() -> bool:
 	check(rural.shoulder != null and rural.shoulder.key == "shoulder_rural", "Rural roads get the rural shoulder: %s" % rural.shoulder)
 	var cobbles := GameTypes.get_road_type("cobblestone_road")
 	check(cobbles != null and cobbles.shoulder != null and cobbles.shoulder.key == "shoulder_city", "Cobblestone roads get the city shoulder")
+	check(cobbles != null and cobbles.slope != null and cobbles.slope.key == "shoulder_rural", "Even in town the slope is grass")
 	for road_type: RoadType in GameTypes.road_types.values():
-		for surface: RoadTexture in [road_type.texture, road_type.shoulder]:
+		for surface: RoadTexture in [road_type.texture, road_type.shoulder, road_type.slope]:
 			check(surface != null and surface.has_map(RoadTexture.ALBEDO) and surface.has_map(RoadTexture.NORMAL)
 				and surface.has_map(RoadTexture.ROUGHNESS), "%s: albedo, normal and roughness exist for %s" % [road_type.key, surface])
 	check(rural.texture.map_path(RoadTexture.ALBEDO) == "res://assets/textures/roads/rural_road/rural_road_d.png", "Map paths follow the cutter's naming")

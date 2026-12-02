@@ -3,8 +3,8 @@ extends RefCounted
 ## direction and materials.
 ##
 ## Fixture: a 5.5 m wide road with its surface 0.18 m above the curve, like rural_road. The shoulder
-## reaches 0.5 + 1.0 m beyond the roadway edge (4.25 m from the centre) and 0.05 + 0.6 m below the
-## roadway (-0.47 m).
+## top reaches 0.5 m beyond the roadway edge (3.25 m from the centre), 0.05 m lower; the slope another
+## 1.0 m out (4.25 m) and 0.6 m down (-0.47 m).
 
 var failures: int = 0
 
@@ -45,9 +45,9 @@ func uvs(mesh: ArrayMesh, surface: int) -> PackedVector2Array:
 ## A straight 20 m road: 21 cross-sections of two roadway points, all at road height and within the
 ## width; u 0 at the left edge and 1 at the right, v the distance over 11 m.
 func test_straight() -> bool:
-	var mesh: ArrayMesh = RoadMeshBuilder.build(straight(20.0), 0.0, 20.0, WIDTH, HEIGHT, asphalt, grass)
-	check(mesh.get_surface_count() == 2, "Roadway and shoulder surfaces: %d" % mesh.get_surface_count())
-	if mesh.get_surface_count() != 2:
+	var mesh: ArrayMesh = RoadMeshBuilder.build(straight(20.0), 0.0, 20.0, WIDTH, HEIGHT, asphalt, grass, grass)
+	check(mesh.get_surface_count() == 3, "Roadway, shoulder and slope surfaces: %d" % mesh.get_surface_count())
+	if mesh.get_surface_count() != 3:
 		return true
 	var road: PackedVector3Array = vertices(mesh, RoadMeshBuilder.ROADWAY_SURFACE)
 	check(road.size() == 42, "21 sections of 2 points: %d" % road.size())
@@ -67,28 +67,31 @@ func test_straight() -> bool:
 	check(mismatch.is_empty(), "u once across, v in 11 m steps along; %s" % mismatch)
 	return true
 
-## The shoulders reach 4.25 m from the centre and 0.47 m below the curve, on both sides.
+## The shoulder tops reach 3.25 m from the centre, the slopes 4.25 m and 0.47 m below the curve, on
+## both sides, each its own surface so the slope can have its own texture.
 func test_shoulders() -> bool:
-	var mesh: ArrayMesh = RoadMeshBuilder.build(straight(10.0), 0.0, 10.0, WIDTH, HEIGHT, asphalt, grass)
-	var side: PackedVector3Array = vertices(mesh, RoadMeshBuilder.SHOULDER_SURFACE)
-	var lowest: float = INF
-	var left: float = 0.0
-	var right: float = 0.0
-	for point: Vector3 in side:
-		lowest = minf(lowest, point.y)
-		left = minf(left, point.x)
-		right = maxf(right, point.x)
-	check(is_equal_approx(lowest, HEIGHT - 0.65), "The slope ends 0.65 m below the roadway: %.3f" % lowest)
-	check(is_equal_approx(left, -4.25) and is_equal_approx(right, 4.25), "Both shoulders reach 4.25 m out: %.2f / %.2f" % [left, right])
-	# u 0 at the roadway edge on both sides.
-	var side_uv: PackedVector2Array = uvs(mesh, RoadMeshBuilder.SHOULDER_SURFACE)
-	var from_edge: bool = true
-	for index: int in side.size():
-		if is_equal_approx(absf(side[index].x), WIDTH / 2.0):
-			from_edge = from_edge and is_zero_approx(side_uv[index].x)
-		elif is_equal_approx(absf(side[index].x), 4.25):
-			from_edge = from_edge and is_equal_approx(side_uv[index].x, 1.0)
-	check(from_edge, "Shoulder u runs from 0 at the roadway edge to 1 outside, on both sides")
+	var mesh: ArrayMesh = RoadMeshBuilder.build(straight(10.0), 0.0, 10.0, WIDTH, HEIGHT, asphalt, grass, grass)
+	for part: Array in [[RoadMeshBuilder.SHOULDER_SURFACE, WIDTH / 2.0, 3.25, HEIGHT - 0.05, "shoulder top"],
+			[RoadMeshBuilder.SLOPE_SURFACE, 3.25, 4.25, HEIGHT - 0.65, "slope"]]:
+		var side: PackedVector3Array = vertices(mesh, part[0])
+		var lowest: float = INF
+		var left: float = 0.0
+		var right: float = 0.0
+		for point: Vector3 in side:
+			lowest = minf(lowest, point.y)
+			left = minf(left, point.x)
+			right = maxf(right, point.x)
+		check(is_equal_approx(lowest, part[3]), "The %s ends %.2f m below the curve: %.3f" % [part[4], part[3], lowest])
+		check(is_equal_approx(left, -part[2]) and is_equal_approx(right, part[2]), "Both %ss reach %.2f m out: %.2f / %.2f" % [part[4], part[2], left, right])
+		# u 0 at the inner edge on both sides, 1 at the outer (the fixture's grass is directional).
+		var side_uv: PackedVector2Array = uvs(mesh, part[0])
+		var from_edge: bool = true
+		for index: int in side.size():
+			if is_equal_approx(absf(side[index].x), part[1]):
+				from_edge = from_edge and is_zero_approx(side_uv[index].x)
+			elif is_equal_approx(absf(side[index].x), part[2]):
+				from_edge = from_edge and is_equal_approx(side_uv[index].x, 1.0)
+		check(from_edge, "The %s's u runs from 0 inside to 1 outside, on both sides" % part[4])
 	# Collision: roadway and shoulder top (3.25 m out), not the slope beyond.
 	var faces: PackedVector3Array = mesh.get_meta(RoadMeshBuilder.COLLISION_FACES_META, PackedVector3Array())
 	var widest: float = 0.0
@@ -100,7 +103,7 @@ func test_shoulders() -> bool:
 
 ## Trimmed to 3..17 m: the mesh covers only that piece, and v keeps counting from the curve's start.
 func test_trims() -> bool:
-	var mesh: ArrayMesh = RoadMeshBuilder.build(straight(20.0), 3.0, 17.0, WIDTH, HEIGHT, asphalt, grass)
+	var mesh: ArrayMesh = RoadMeshBuilder.build(straight(20.0), 3.0, 17.0, WIDTH, HEIGHT, asphalt, grass, grass)
 	var road: PackedVector3Array = vertices(mesh, RoadMeshBuilder.ROADWAY_SURFACE)
 	var near: float = -INF
 	var far: float = INF
@@ -110,7 +113,7 @@ func test_trims() -> bool:
 	check(absf(near + 3.0) < 0.01 and absf(far + 17.0) < 0.01, "Trimmed to 3..17 m: %.3f..%.3f" % [-near, -far])
 	var first_v: float = uvs(mesh, RoadMeshBuilder.ROADWAY_SURFACE)[0].y
 	check(is_equal_approx(first_v, 3.0 / 11.0), "v counts from the curve's start: %.3f" % first_v)
-	var nothing: ArrayMesh = RoadMeshBuilder.build(straight(20.0), 10.0, 10.0, WIDTH, HEIGHT, asphalt, grass)
+	var nothing: ArrayMesh = RoadMeshBuilder.build(straight(20.0), 10.0, 10.0, WIDTH, HEIGHT, asphalt, grass, grass)
 	check(nothing.get_surface_count() == 0, "Trimmed to nothing gives an empty mesh")
 	return true
 
@@ -121,7 +124,7 @@ func test_curve() -> bool:
 	for step: int in 13:
 		var angle: float = PI / 2.0 * step / 12.0
 		curve.add_point(Vector3(30.0 * cos(angle), 0, 30.0 * sin(angle)))
-	var mesh: ArrayMesh = RoadMeshBuilder.build(curve, 0.0, curve.get_baked_length(), WIDTH, HEIGHT, asphalt, grass)
+	var mesh: ArrayMesh = RoadMeshBuilder.build(curve, 0.0, curve.get_baked_length(), WIDTH, HEIGHT, asphalt, grass, grass)
 	var radii_ok: bool = true
 	for point: Vector3 in vertices(mesh, RoadMeshBuilder.ROADWAY_SURFACE):
 		var radius: float = Vector2(point.x, point.z).length()
@@ -133,7 +136,7 @@ func test_curve() -> bool:
 ## Generated normals point up on the roadway: the triangles face the sky, whichever way the road runs.
 func test_faces_up() -> bool:
 	for curve: Curve3D in [straight(10.0), _reversed(straight(10.0))]:
-		var mesh: ArrayMesh = RoadMeshBuilder.build(curve, 0.0, 10.0, WIDTH, HEIGHT, asphalt, grass)
+		var mesh: ArrayMesh = RoadMeshBuilder.build(curve, 0.0, 10.0, WIDTH, HEIGHT, asphalt, grass, grass)
 		var normals: PackedVector3Array = mesh.surface_get_arrays(RoadMeshBuilder.ROADWAY_SURFACE)[Mesh.ARRAY_NORMAL]
 		var up: bool = not normals.is_empty()
 		for normal: Vector3 in normals:
@@ -150,7 +153,7 @@ func _reversed(curve: Curve3D) -> Curve3D:
 ## A texture that is not directional repeats across the road every metres.x: 2 m tiles on 5.5 m.
 func test_tiling_texture() -> bool:
 	var tiles := RoadTexture.of("tiles", Vector2(2.0, 2.0), false)
-	var mesh: ArrayMesh = RoadMeshBuilder.build(straight(4.0), 0.0, 4.0, WIDTH, HEIGHT, tiles, grass)
+	var mesh: ArrayMesh = RoadMeshBuilder.build(straight(4.0), 0.0, 4.0, WIDTH, HEIGHT, tiles, grass, grass)
 	var widest: float = 0.0
 	for uv: Vector2 in uvs(mesh, RoadMeshBuilder.ROADWAY_SURFACE):
 		widest = maxf(widest, uv.x)
@@ -165,8 +168,8 @@ func test_for_road() -> bool:
 	data.build_curve()
 	data.end_corner_trim = 5.0
 	var mesh: ArrayMesh = RoadMeshBuilder.for_road(data)
-	check(mesh.get_surface_count() == 2, "A rural road gets both surfaces")
-	if mesh.get_surface_count() != 2:
+	check(mesh.get_surface_count() == 3, "A rural road gets all three surfaces")
+	if mesh.get_surface_count() != 3:
 		return true
 	var far: float = INF
 	for point: Vector3 in vertices(mesh, RoadMeshBuilder.ROADWAY_SURFACE):
@@ -177,6 +180,8 @@ func test_for_road() -> bool:
 		and road_material.ao_enabled, "The rural asphalt material has albedo, normal and AO")
 	var side_material := mesh.surface_get_material(RoadMeshBuilder.SHOULDER_SURFACE) as StandardMaterial3D
 	check(side_material != null and side_material.resource_name == "road_shoulder_rural", "The shoulder uses the rural shoulder texture")
+	var slope_material := mesh.surface_get_material(RoadMeshBuilder.SLOPE_SURFACE) as StandardMaterial3D
+	check(slope_material != null and slope_material.resource_name == "road_%s" % data.get_road_type().slope.key, "The slope uses the type's slope texture")
 	check(RoadMeshBuilder.for_road(data).surface_get_material(0) == road_material, "Roads of a type share one material")
 	return true
 
@@ -195,25 +200,27 @@ func test_ring() -> bool:
 	check(RoadMeshBuilder.ring_frames(points, Vector3.RIGHT, Vector3.ZERO).size() == 9, "A start side facing back adds nothing")
 	check(RoadMeshBuilder.ring_frames(points, Vector3.LEFT, Vector3.ZERO).size() == 15, "A start side facing out turns 90° more")
 	var runs: Array[Dictionary] = [{"points": points, "start_side": Vector3.ZERO, "end_side": Vector3.ZERO}]
-	var mesh: ArrayMesh = RoadMeshBuilder.ring(runs, grass)
-	check(mesh.get_surface_count() == 1, "One shoulder surface")
-	if mesh.get_surface_count() == 1:
+	var mesh: ArrayMesh = RoadMeshBuilder.ring(runs, grass, grass)
+	check(mesh.get_surface_count() == 2, "Shoulder top and slope surfaces")
+	if mesh.get_surface_count() == 2:
 		var corner_ok: bool = true
 		var lowest: float = INF
-		for point: Vector3 in vertices(mesh, 0):
+		var ring_points: PackedVector3Array = vertices(mesh, RoadMeshBuilder.RING_SHOULDER_SURFACE)
+		ring_points.append_array(vertices(mesh, RoadMeshBuilder.RING_SLOPE_SURFACE))
+		for point: Vector3 in ring_points:
 			lowest = minf(lowest, point.y)
 			# Round the corner the slope's foot keeps 1.5 m from the corner point.
 			if point.x > 4.01 and point.z > 0.01:
 				corner_ok = corner_ok and Vector2(point.x - 4.0, point.z).length() < 1.501
 		check(corner_ok and is_equal_approx(lowest, -0.65), "Round corner within 1.5 m, 0.65 m deep: %.3f" % lowest)
 		check(mesh.has_meta(RoadMeshBuilder.COLLISION_FACES_META), "The ring has collision faces")
-	check(RoadMeshBuilder.ring([] as Array[Dictionary], grass).get_surface_count() == 0, "No runs, no mesh")
+	check(RoadMeshBuilder.ring([] as Array[Dictionary], grass, grass).get_surface_count() == 0, "No runs, no mesh")
 	return true
 
 ## A texture offset of 22 m reversed: v counts down from 2 at the start (22 / 11), and the roadway's u
 ## runs from the right edge, so it meets a neighbour drawn the other way round.
 func test_texture_offset() -> bool:
-	var mesh: ArrayMesh = RoadMeshBuilder.build(straight(11.0), 0.0, 11.0, WIDTH, HEIGHT, asphalt, grass, 22.0, true)
+	var mesh: ArrayMesh = RoadMeshBuilder.build(straight(11.0), 0.0, 11.0, WIDTH, HEIGHT, asphalt, grass, grass, 22.0, true)
 	var road: PackedVector3Array = vertices(mesh, RoadMeshBuilder.ROADWAY_SURFACE)
 	var road_uv: PackedVector2Array = uvs(mesh, RoadMeshBuilder.ROADWAY_SURFACE)
 	var mismatch: String = ""

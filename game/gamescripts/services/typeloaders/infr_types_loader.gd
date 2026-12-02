@@ -119,16 +119,19 @@ func _read_road_type(entry: Variant, textures: Dictionary[String, RoadTexture]) 
 		return null
 	if not _is_number(width) or width <= 0.0 or not _is_number(height):
 		return null
-	# The surfaces of the generated road mesh (RoadMeshBuilder): the roadway's own texture and the shoulder band beside it.
+	# The surfaces of the generated road mesh (RoadMeshBuilder): the roadway's own texture, the shoulder
+	# top beside it and the slope down into the terrain.
 	var texture: RoadTexture = textures.get(entry.get("texture"))
 	var shoulder: RoadTexture = textures.get(entry.get("shoulder"))
-	if texture == null or shoulder == null:
-		push_error("Road type %s needs a texture and a shoulder from %s" % [key, ROAD_TEXTURES_PATH])
+	var slope: RoadTexture = textures.get(entry.get("slope"))
+	if texture == null or shoulder == null or slope == null:
+		push_error("Road type %s needs a texture, a shoulder and a slope from %s" % [key, ROAD_TEXTURES_PATH])
 		return null
 	var definition := RoadType.new()
 	definition.key = key
 	definition.texture = texture
 	definition.shoulder = shoulder
+	definition.slope = slope
 	definition.drivable_width_metres = width
 	definition.mesh_height_metres = height
 	return definition

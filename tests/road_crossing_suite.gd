@@ -213,14 +213,18 @@ func test_shoulder_view() -> bool:
 	var view: RoadCrossing3D = RoadCrossing3D.of(RoadJoints.crossings(roads)[0], look)
 	tree.root.add_child(view)
 	var mesh: ArrayMesh = view.get_shoulder_mesh().mesh
-	check(mesh != null and mesh.get_surface_count() == 1, "The ring has a mesh")
-	if mesh != null and mesh.get_surface_count() == 1:
-		var material := mesh.surface_get_material(0) as StandardMaterial3D
+	check(mesh != null and mesh.get_surface_count() == 2, "The ring has shoulder top and slope")
+	if mesh != null and mesh.get_surface_count() == 2:
+		var material := mesh.surface_get_material(RoadMeshBuilder.RING_SHOULDER_SURFACE) as StandardMaterial3D
 		check(material != null and material.resource_name == "road_shoulder_rural", "The ring uses the shoulder texture")
+		var slope := mesh.surface_get_material(RoadMeshBuilder.RING_SLOPE_SURFACE) as StandardMaterial3D
+		check(slope != null and slope.resource_name == "road_%s" % roads[0].get_road_type().slope.key, "and the slope texture")
+		var points: PackedVector3Array = mesh.surface_get_arrays(RoadMeshBuilder.RING_SHOULDER_SURFACE)[Mesh.ARRAY_VERTEX]
+		points.append_array(mesh.surface_get_arrays(RoadMeshBuilder.RING_SLOPE_SURFACE)[Mesh.ARRAY_VERTEX])
 		var furthest: float = 0.0
 		var lowest: float = INF
 		var on_roadway: Array[Vector3] = []
-		for point: Vector3 in mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		for point: Vector3 in points:
 			furthest = minf(furthest, point.z)
 			lowest = minf(lowest, point.y)
 			var on_main: bool = absf(point.z) < 2.74 and (point.x < 26.99 or point.x > 33.01)

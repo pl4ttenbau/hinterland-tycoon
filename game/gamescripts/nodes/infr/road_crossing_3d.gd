@@ -39,10 +39,11 @@ static func of(covered: RoadCrossing, look: RoadWay3D) -> RoadCrossing3D:
 	if mesh.get_surface_count() > 0:
 		mesh.surface_set_material(0, RoadMeshBuilder.material(definition.texture))
 	RoadWay3D.show_mesh(patch, mesh)
-	if definition.shoulder != null:
-		var ring: ArrayMesh = RoadMeshBuilder.ring(covered.shoulder_runs(), definition.shoulder)
-		if ring.get_surface_count() > 0:
-			ring.surface_set_material(0, RoadMeshBuilder.material(definition.shoulder))
+	if definition.shoulder != null and definition.slope != null:
+		var ring: ArrayMesh = RoadMeshBuilder.ring(covered.shoulder_runs(), definition.shoulder, definition.slope)
+		if ring.get_surface_count() == 2:
+			ring.surface_set_material(RoadMeshBuilder.RING_SHOULDER_SURFACE, RoadMeshBuilder.material(definition.shoulder))
+			ring.surface_set_material(RoadMeshBuilder.RING_SLOPE_SURFACE, RoadMeshBuilder.material(definition.slope))
 		RoadWay3D.show_mesh(shoulder, ring)
 	return view
 

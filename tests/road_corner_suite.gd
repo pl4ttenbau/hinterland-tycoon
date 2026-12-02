@@ -99,8 +99,8 @@ func test_corner_view() -> bool:
 		"The corner piece spans both stop points")
 	check(nearest(shown, CORNER) > 2.5, "The corner piece cuts the corner on the inside")
 	var piece: MeshInstance3D = view.get_corner_mesh()
-	check(piece.mesh != null and piece.mesh.get_surface_count() == 2, "The corner piece has roadway and shoulders")
-	if piece.mesh != null and piece.mesh.get_surface_count() == 2:
+	check(piece.mesh != null and piece.mesh.get_surface_count() == 3, "The corner piece has roadway, shoulders and slopes")
+	if piece.mesh != null and piece.mesh.get_surface_count() == 3:
 		check(piece.mesh.surface_get_material(RoadMeshBuilder.ROADWAY_SURFACE) == look.get_road_mesh().mesh.surface_get_material(RoadMeshBuilder.ROADWAY_SURFACE),
 			"The corner piece uses the road's material")
 	check((piece.get_node("Body/Shape") as CollisionShape3D).shape != null, "The corner piece has collision")

@@ -16,7 +16,9 @@
 ##                                       ●  SLOPE_WIDTH further out, SLOPE_DEPTH lower:
 ##                                          below the terrain, so no gap shows beside the road
 ##
-## The same fixed shape for every road type; only the width, height and textures differ. Where the
+## The same fixed shape for every road type; only the width, height and textures differ. The shoulder
+## top and the slope are separate surfaces: the top has the type's shoulder texture (grass on rural
+## roads, gravel or concrete in town), the slope is grass everywhere, so it blends into the terrain. Where the
 ## terrain falls away faster than the slope beside the road, the slope ends above it; that is accepted
 ## for now (bridges, which need no slope at all, are a later step).
 ##
@@ -43,11 +45,16 @@ const SHOULDER_DROP: float = 0.05
 ## Width and depth of the slope from the shoulder's outer edge down into the terrain, in metres.
 const SLOPE_WIDTH: float = 1.0
 const SLOPE_DEPTH: float = 0.6
-## Surface indices in the built mesh.
+## Surface indices in the built mesh: the roadway, both shoulder tops, both slopes. Separate so the
+## slope can be grass whatever the shoulder top is made of.
 const ROADWAY_SURFACE: int = 0
 const SHOULDER_SURFACE: int = 1
+const SLOPE_SURFACE: int = 2
 ## Mesh metadata: the collision triangles (PackedVector3Array, three points each), see the class doc.
 const COLLISION_FACES_META: StringName = &"collision_faces"
+## Surface indices in a junction ring (ring()).
+const RING_SHOULDER_SURFACE: int = 0
+const RING_SLOPE_SURFACE: int = 1
 ## Largest angle between two frames where a junction ring turns round a corner, in radians.
 const RING_TURN_STEP: float = PI / 12.0
 ## Shortest piece worth a mesh, in metres; a road trimmed to less gets an empty mesh.
@@ -71,23 +78,25 @@ static func for_road(road: RoadData) -> ArrayMesh:
 ## lacks textures. `texture_offset` and `texture_reversed`: see build().
 static func for_type(curve: Curve3D, from: float, to: float, definition: RoadType,
 		texture_offset: float = 0.0, texture_reversed: bool = false) -> ArrayMesh:
-	if definition.texture == null or definition.shoulder == null:
+	if definition.texture == null or definition.shoulder == null or definition.slope == null:
 		return ArrayMesh.new()
 	var mesh: ArrayMesh = build(curve, from, to, definition.drivable_width_metres, definition.mesh_height_metres,
-		definition.texture, definition.shoulder, texture_offset, texture_reversed)
-	if mesh.get_surface_count() == 2:
+		definition.texture, definition.shoulder, definition.slope, texture_offset, texture_reversed)
+	if mesh.get_surface_count() == 3:
 		mesh.surface_set_material(ROADWAY_SURFACE, material(definition.texture))
 		mesh.surface_set_material(SHOULDER_SURFACE, material(definition.shoulder))
+		mesh.surface_set_material(SLOPE_SURFACE, material(definition.slope))
 	return mesh
 
 ## The mesh along `curve` between the distances `from` and `to`: surface ROADWAY_SURFACE `width`
-## wide at `height` above the curve, surface SHOULDER_SURFACE both shoulders. No materials; see
-## for_road(). Empty when less than MIN_LENGTH remains.
+## wide at `height` above the curve, SHOULDER_SURFACE both shoulder tops, SLOPE_SURFACE both slopes.
+## No materials; see for_road(). Empty when less than MIN_LENGTH remains.
 ## The texture runs from `texture_offset` metres at the curve's start (RoadData.texture_offset), and
 ## with `texture_reversed` against the curve, turned half round: v counts down and the roadway's u
 ## runs from the right edge, so it lines up with a neighbour drawn the other way round.
 static func build(curve: Curve3D, from: float, to: float, width: float, height: float,
-		roadway: RoadTexture, shoulder: RoadTexture, texture_offset: float = 0.0, texture_reversed: bool = false) -> ArrayMesh:
+		roadway: RoadTexture, shoulder: RoadTexture, slope: RoadTexture, texture_offset: float = 0.0,
+		texture_reversed: bool = false) -> ArrayMesh:
 	var mesh := ArrayMesh.new()
 	if curve == null or curve.point_count < 2:
 		return mesh
@@ -105,18 +114,16 @@ static func build(curve: Curve3D, from: float, to: float, width: float, height: 
 	var road_profile: Array[Vector2] = [Vector2(-half, height), Vector2(half, height)]
 	var road_u: Array[float] = _across_u(road_profile, roadway, texture_reversed)
 	_add_surface(mesh, [{"frames": frames, "profile": road_profile, "u": road_u}] as Array[Dictionary], roadway)
-	# Shoulders: the right one from the roadway edge outwards, the left one its mirror, also listed
-	# left to right so all triangles face up the same way.
-	var right: Array[Vector2] = [
-		Vector2(half, height),
-		Vector2(half + SHOULDER_WIDTH, height - SHOULDER_DROP),
-		Vector2(half + SHOULDER_WIDTH + SLOPE_WIDTH, height - SHOULDER_DROP - SLOPE_DEPTH),
-	]
-	var left: Array[Vector2] = []
-	for index: int in range(right.size() - 1, -1, -1):
-		left.append(Vector2(-right[index].x, right[index].y))
-	_add_surface(mesh, [{"frames": frames, "profile": left, "u": _across_u(left, shoulder, true)},
-		{"frames": frames, "profile": right, "u": _across_u(right, shoulder, false)}] as Array[Dictionary], shoulder)
+	# Shoulder tops, then slopes: the right one from the roadway edge outwards, the left one its
+	# mirror, also listed left to right so all triangles face up the same way.
+	var top := Vector2(half + SHOULDER_WIDTH, height - SHOULDER_DROP)
+	var foot := Vector2(half + SHOULDER_WIDTH + SLOPE_WIDTH, height - SHOULDER_DROP - SLOPE_DEPTH)
+	for part: Array in [[[Vector2(half, height), top] as Array[Vector2], shoulder], [[top, foot] as Array[Vector2], slope]]:
+		var right: Array[Vector2] = part[0]
+		var texture: RoadTexture = part[1]
+		var left: Array[Vector2] = _mirrored(right)
+		_add_surface(mesh, [{"frames": frames, "profile": left, "u": _across_u(left, texture, true)},
+			{"frames": frames, "profile": right, "u": _across_u(right, texture, false)}] as Array[Dictionary], texture)
 	# Collision: roadway plus the shoulders' top, from one shoulder's outer edge to the other's.
 	var reach: float = half + SHOULDER_WIDTH
 	mesh.set_meta(COLLISION_FACES_META, _faces(frames, [Vector2(-reach, height - SHOULDER_DROP), Vector2(-half, height),
@@ -129,24 +136,29 @@ static func build(curve: Curve3D, from: float, to: float, width: float, height: 
 ## outward is to the right, like a road's right shoulder). At the outline's corners the shoulder turns
 ## round the corner point in steps of at most RING_TURN_STEP; at a run's ends it turns on to meet the
 ## road there (its "start_side"/"end_side"), but only outwards, never back over that road's shoulder.
-## One surface, the shoulder texture with v along the run; collision on the shoulder top like roads.
-## No material; the caller sets material(shoulder). Empty when there are no runs.
-static func ring(runs: Array[Dictionary], shoulder: RoadTexture) -> ArrayMesh:
+## Two surfaces like a road's: RING_SHOULDER_SURFACE the shoulder top, RING_SLOPE_SURFACE the slope,
+## v along the run; collision on the shoulder top like roads. No materials; the caller sets
+## material(shoulder) and material(slope). Empty when there are no runs.
+static func ring(runs: Array[Dictionary], shoulder: RoadTexture, slope: RoadTexture) -> ArrayMesh:
 	var mesh := ArrayMesh.new()
-	var profile: Array[Vector2] = [Vector2.ZERO, Vector2(SHOULDER_WIDTH, -SHOULDER_DROP),
-		Vector2(SHOULDER_WIDTH + SLOPE_WIDTH, -SHOULDER_DROP - SLOPE_DEPTH)]
-	var u: Array[float] = _across_u(profile, shoulder, false)
-	var strips: Array[Dictionary] = []
+	var top := Vector2(SHOULDER_WIDTH, -SHOULDER_DROP)
+	var foot := Vector2(SHOULDER_WIDTH + SLOPE_WIDTH, -SHOULDER_DROP - SLOPE_DEPTH)
+	var top_profile: Array[Vector2] = [Vector2.ZERO, top]
+	var slope_profile: Array[Vector2] = [top, foot]
+	var top_strips: Array[Dictionary] = []
+	var slope_strips: Array[Dictionary] = []
 	var faces := PackedVector3Array()
 	for run: Dictionary in runs:
 		var frames: Array[Dictionary] = ring_frames(run.points, run.start_side, run.end_side)
 		if frames.size() < 2:
 			continue
-		strips.append({"frames": frames, "profile": profile, "u": u})
-		faces.append_array(_faces(frames, [profile[0], profile[1]]))
-	if strips.is_empty():
+		top_strips.append({"frames": frames, "profile": top_profile, "u": _across_u(top_profile, shoulder, false)})
+		slope_strips.append({"frames": frames, "profile": slope_profile, "u": _across_u(slope_profile, slope, false)})
+		faces.append_array(_faces(frames, top_profile))
+	if top_strips.is_empty():
 		return mesh
-	_add_surface(mesh, strips, shoulder)
+	_add_surface(mesh, top_strips, shoulder)
+	_add_surface(mesh, slope_strips, slope)
 	mesh.set_meta(COLLISION_FACES_META, faces)
 	return mesh
 
@@ -201,6 +213,13 @@ static func _turn(frames: Array[Dictionary], origin: Vector3, from: Vector3, to:
 		frames.append({"origin": origin, "side": from.rotated(Vector3.UP, angle * step / steps), "distance": distance})
 	return distance
 #endregion
+
+## The left-side twin of a right-side `profile`: x negated, listed left to right again.
+static func _mirrored(profile: Array[Vector2]) -> Array[Vector2]:
+	var left: Array[Vector2] = []
+	for index: int in range(profile.size() - 1, -1, -1):
+		left.append(Vector2(-profile[index].x, profile[index].y))
+	return left
 
 ## Triangles (three points each) of `profile` swept along `frames`, in the same order as _add_surface().
 static func _faces(frames: Array[Dictionary], profile: Array[Vector2]) -> PackedVector3Array:

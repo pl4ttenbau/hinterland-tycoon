@@ -4,27 +4,31 @@
     "drivable_width_metres": 5.5,
     "mesh_height_metres": 0.18,
     "texture": "rural_road",
-    "shoulder": "shoulder_rural"
+    "shoulder": "shoulder_rural",
+    "slope": "shoulder_rural"
   },
   {
     "key": "dirt_path",
     "drivable_width_metres": 3.34,
     "mesh_height_metres": 0.18,
     "texture": "dirt_path",
-    "shoulder": "shoulder_rural"
+    "shoulder": "shoulder_rural",
+    "slope": "shoulder_rural"
   },
   {
     "key": "cobblestone_road",
     "drivable_width_metres": 4.8,
     "mesh_height_metres": 0.17,
     "texture": "cobblestone_road",
-    "shoulder": "shoulder_city"
+    "shoulder": "shoulder_city",
+    "slope": "shoulder_rural"
   },
   {
     "key": "mud_road",
     "drivable_width_metres": 3.6,
     "mesh_height_metres": 0.125,
     "texture": "mud_road",
-    "shoulder": "shoulder_rural"
+    "shoulder": "shoulder_rural",
+    "slope": "shoulder_rural"
   }
 ]
