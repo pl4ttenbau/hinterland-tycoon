@@ -1,6 +1,8 @@
 {
   "_comment": [
     "Road textures for generated roads, made by tools/roads/textures.sh into assets/textures/roads/<entry>/<entry>_<map>.png.",
+    "The game reads metres and directional (RoadTexture); road_types.json names one texture and one shoulder per type.",
+    "atlas, maps, uv, rotate and size are only for the tool.",
     "Every output is _size [width, height] pixels (roadways 1024 x 2048), or the entry's own size; metres says how",
     "large it is on the road: [across, along]. Images are upright: the road runs up the image. Shoulder bands are",
     "256 x 1024, the square seamless cobblestone_large 1024 x 1024.",

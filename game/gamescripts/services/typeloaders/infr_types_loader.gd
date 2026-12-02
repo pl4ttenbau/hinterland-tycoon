@@ -1,6 +1,8 @@
 class_name InfrTypesLoader extends AbstractGameTypeLoader
 
 const ROAD_CATALOG_PATH := "res://game/jsondata/road_types.json"
+## Roadway and shoulder textures the road types name; also the config of tools/roads/textures.sh.
+const ROAD_TEXTURES_PATH := "res://game/jsondata/road_textures.json"
 const DEFAULT_ROAD_TYPE := "rural_road"
 const RAIL_CATALOG_PATH := "res://game/jsondata/rail_types.json"
 ## Unknown gauges render and measure as standard gauge, as before the catalog existed.
@@ -63,11 +65,14 @@ static func _preview_scene(scene_path: Variant) -> Node:
 
 #region Roads
 func _load_road_types(definitions: Dictionary[String, RoadType]) -> Error:
+	var textures: Dictionary[String, RoadTexture] = _load_road_textures()
+	if textures.is_empty():
+		return ERR_INVALID_DATA
 	var entries: Variant = _read_catalog(ROAD_CATALOG_PATH, "road")
 	if entries == null:
 		return ERR_INVALID_DATA
 	for entry: Variant in entries:
-		var definition := _read_road_type(entry)
+		var definition := _read_road_type(entry, textures)
 		if definition == null or definitions.has(definition.key):
 			push_error("Invalid or duplicate road type: %s" % str(entry))
 			return ERR_INVALID_DATA
@@ -77,7 +82,34 @@ func _load_road_types(definitions: Dictionary[String, RoadType]) -> Error:
 		return ERR_INVALID_DATA
 	return OK
 
-func _read_road_type(entry: Variant) -> RoadType:
+## The texture entries of ROAD_TEXTURES_PATH, an object keyed by texture name (keys starting with "_"
+## are comments and tool settings). Empty, with the reason reported, when the file or an entry is
+## broken: a road type must never point at a texture that isn't there.
+static func _load_road_textures() -> Dictionary[String, RoadTexture]:
+	var textures: Dictionary[String, RoadTexture] = {}
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(ROAD_TEXTURES_PATH))
+	if not parsed is Dictionary:
+		push_error("Road texture catalog must be a JSON object: %s" % ROAD_TEXTURES_PATH)
+		return textures
+	for key: String in parsed:
+		if key.begins_with("_"):
+			continue
+		var entry: Variant = parsed[key]
+		var metres: Variant = entry.get("metres") if entry is Dictionary else null
+		if not metres is Array or metres.size() != 2 or not _is_number(metres[0]) or not _is_number(metres[1]) \
+				or metres[0] <= 0.0 or metres[1] <= 0.0:
+			push_error("Road texture %s needs metres [across, along] above zero" % key)
+			textures.clear()
+			return textures
+		var texture := RoadTexture.of(key, Vector2(metres[0], metres[1]), bool(entry.get("directional", false)))
+		if not texture.has_map(RoadTexture.ALBEDO):
+			push_error("Road texture %s has no image at %s; run tools/roads/textures.sh --write" % [key, texture.map_path(RoadTexture.ALBEDO)])
+			textures.clear()
+			return textures
+		textures[key] = texture
+	return textures
+
+func _read_road_type(entry: Variant, textures: Dictionary[String, RoadTexture]) -> RoadType:
 	if not entry is Dictionary:
 		return null
 	var key: Variant = entry.get("key")
@@ -95,9 +127,17 @@ func _read_road_type(entry: Variant) -> RoadType:
 	preview.free()
 	if not valid_scene:
 		return null
+	# The surfaces of generated roads: the roadway's own texture and the shoulder band beside it.
+	var texture: RoadTexture = textures.get(entry.get("texture"))
+	var shoulder: RoadTexture = textures.get(entry.get("shoulder"))
+	if texture == null or shoulder == null:
+		push_error("Road type %s needs a texture and a shoulder from %s" % [key, ROAD_TEXTURES_PATH])
+		return null
 	var definition := RoadType.new()
 	definition.key = key
 	definition.scene = load(entry["scene"])
+	definition.texture = texture
+	definition.shoulder = shoulder
 	definition.drivable_width_metres = width
 	definition.mesh_height_metres = height
 	return definition

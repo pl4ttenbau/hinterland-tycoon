@@ -65,6 +65,18 @@ func test_road_type_profile() -> bool:
 	check(rural != null and dirt != null and rural != dirt, "Road catalog loads both existing road types")
 	if rural == null:
 		return false
+	# Surfaces for generated roads, from game/jsondata/road_textures.json.
+	check(rural.texture != null and rural.texture.key == "rural_road" and rural.texture.metres.is_equal_approx(Vector2(5.5, 11.0))
+		and rural.texture.directional, "The rural road lies its asphalt once across, 11 m along: %s" % rural.texture)
+	check(rural.shoulder != null and rural.shoulder.key == "shoulder_rural", "Rural roads get the rural shoulder: %s" % rural.shoulder)
+	var cobbles := GameTypes.get_road_type("cobblestone_road")
+	check(cobbles != null and cobbles.shoulder != null and cobbles.shoulder.key == "shoulder_city", "Cobblestone roads get the city shoulder")
+	for road_type: RoadType in GameTypes.road_types.values():
+		for surface: RoadTexture in [road_type.texture, road_type.shoulder]:
+			check(surface != null and surface.has_map(RoadTexture.ALBEDO) and surface.has_map(RoadTexture.NORMAL)
+				and surface.has_map(RoadTexture.ROUGHNESS), "%s: albedo, normal and roughness exist for %s" % [road_type.key, surface])
+	check(rural.texture.map_path(RoadTexture.ALBEDO) == "res://assets/textures/roads/rural_road/rural_road_d.png", "Map paths follow the cutter's naming")
+	check(rural.texture.has_map(RoadTexture.OCCLUSION) and not dirt.texture.has_map(RoadTexture.OCCLUSION), "AO only where the source had it")
 	var data := RoadData.of(1, "legacy_road")
 	check(data.get_road_type() == rural, "Legacy road types fall back to the rural profile")
 	data.curve = Curve3D.new()

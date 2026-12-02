@@ -1,12 +1,12 @@
 ## Cuts the roadway (and shoulder) textures for generated roads out of the old road atlases.
 ##
 ##   tools/roads/textures.sh                      plan: print what would be cut, write nothing
-##   tools/roads/textures.sh --write              cut all entries of tools/roads/road_textures.json
+##   tools/roads/textures.sh --write              cut all entries of game/jsondata/road_textures.json
 ##   tools/roads/textures.sh --write mud_road     cut only these entries
 ##
 ## Why: generated roads lay one texture across the drivable width and repeat it along the road in
 ## metres. The old atlases hold the roadway next to grass edges, gravel and other pieces, so they can't
-## repeat. Each entry in road_textures.json names the UV rectangle of the roadway in its atlas, measured
+## repeat. Each entry in game/jsondata/road_textures.json names the UV rectangle of the roadway in its atlas, measured
 ## from the old tile mesh: exactly one tile length along the road, so the cut repeats seamlessly there.
 ##
 ## For every map it writes res://assets/textures/roads/<entry>/<entry>_<map>.png (d albedo, n normal,
@@ -21,7 +21,7 @@
 ## Self-contained on purpose (only Image and JSON), so it runs as a plain --script without autoloads.
 extends SceneTree
 
-const CONFIG_PATH := "res://tools/roads/road_textures.json"
+const CONFIG_PATH := "res://game/jsondata/road_textures.json"
 const OUTPUT_DIR := "res://assets/textures/roads"
 const DEFAULT_SIZE := Vector2i(1024, 2048)
 const WHOLE_IMAGE: Array = [0.0, 1.0, 0.0, 1.0]

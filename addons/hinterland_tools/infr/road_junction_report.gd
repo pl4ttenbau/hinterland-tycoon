@@ -139,14 +139,14 @@ static func measure(crossing: RoadCrossing) -> Dictionary:
 	var heights: Array[float] = []
 	var capped: Array[String] = []
 	for end: RoadEnd in meeting.ends:
-		members.append("%d %s end" % [end.road.num, end.road.infr_type_key])
+		members.append("%d %s end" % [end.road.num, type_label(end.road)])
 		directions.append(Vector2(end.away().x, end.away().z))
 		heights.append(end.position().y)
 		if is_capped(end):
 			capped.append(str(end.road.num))
 	for node: RoadNode in meeting.through:
 		var road: RoadData = node.parent_line as RoadData
-		members.append("%d %s through" % [road.num, road.infr_type_key])
+		members.append("%d %s through" % [road.num, type_label(road)])
 		var along: Vector3 = RoadCrossing.passing_direction(node)
 		directions.append(Vector2(along.x, along.z))
 		directions.append(Vector2(-along.x, -along.z))
@@ -181,7 +181,7 @@ static func measure_joint(meeting: RoadMeeting) -> Dictionary:
 	var trimmed: int = 0
 	var headed: int = 0
 	for end: RoadEnd in meeting.ends:
-		members.append("%d %s %s" % [end.road.num, end.road.infr_type_key, "end" if end.at_last else "start"])
+		members.append("%d %s %s" % [end.road.num, type_label(end.road), "end" if end.at_last else "start"])
 		heights.append(end.position().y)
 		trimmed += 1 if end.road.corner_trim(end.at_last) > 0.0 else 0
 		var heading: Vector3 = end.road.end_heading if end.at_last else end.road.start_heading
@@ -200,6 +200,15 @@ static func measure_joint(meeting: RoadMeeting) -> Dictionary:
 		found.append("seam")
 	row.flags = found
 	return row
+
+## The road type the game draws `road` with. Roads saved without a type (most of the older Harz roads)
+## get the default one; their key reads "<null>", so name the default instead.
+static func type_label(road: RoadData) -> String:
+	var definition: RoadType = road.get_road_type()
+	var known: bool = GameTypes.road_types.has(road.infr_type_key)
+	if definition == null:
+		return "%s (unknown)" % road.infr_type_key
+	return definition.key if known else "%s (default)" % definition.key
 
 ## The smallest angle between two neighbouring `directions` (plan view), in degrees; 360 for fewer
 ## than two.

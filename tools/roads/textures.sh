@@ -2,7 +2,7 @@
 # Cuts the roadway textures for generated roads out of the old road atlases.
 #
 #   tools/roads/textures.sh                     plan only, prints what would be cut
-#   tools/roads/textures.sh --write             cut every entry of tools/roads/road_textures.json
+#   tools/roads/textures.sh --write             cut every entry of game/jsondata/road_textures.json
 #   tools/roads/textures.sh --write mud_road    cut only these entries
 #
 # All arguments go to road_texture_cutter.gd unchanged; see there for details.
