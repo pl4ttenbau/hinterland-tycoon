@@ -26,7 +26,7 @@ theme_override_constants/separation = 20
 [node name="Headline" type="Label" parent="Panel/Padding/Content" unique_id=2144824474]
 layout_mode = 2
 theme_type_variation = &"HeadlineLabel"
-text = "Choose a railway"
+text = "Choose a scenario"
 
 [node name="VLayout" type="VBoxContainer" parent="Panel/Padding/Content" unique_id=1097297155]
 unique_name_in_owner = true

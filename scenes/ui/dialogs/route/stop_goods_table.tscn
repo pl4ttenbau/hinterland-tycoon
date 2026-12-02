@@ -33,12 +33,28 @@ theme_type_variation = &"AccentLabel"
 horizontal_alignment = 1
 text = "↑ Load"
 
-[node name="RelevantRows" type="VBoxContainer" parent="."]
+[node name="ScrollGap" type="Control" parent="Heading"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="GoodsScroll" type="ScrollContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 4
+
+[node name="GoodsBody" type="VBoxContainer" parent="GoodsScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="RelevantRows" type="VBoxContainer" parent="GoodsScroll/GoodsBody"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="OtherToggle" type="Button" parent="."]
+[node name="OtherToggle" type="Button" parent="GoodsScroll/GoodsBody"]
 unique_name_in_owner = true
 layout_mode = 2
 toggle_mode = true
@@ -46,7 +62,7 @@ flat = true
 alignment = 0
 text = "▸ Other goods"
 
-[node name="OtherRows" type="VBoxContainer" parent="."]
+[node name="OtherRows" type="VBoxContainer" parent="GoodsScroll/GoodsBody"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
@@ -58,6 +74,22 @@ visible = false
 layout_mode = 2
 theme_type_variation = &"MutedLabel"
 text = "This vehicle carries none of the known goods."
+
+[node name="TravellersHeading" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"AccentLabel"
+text = "Travellers"
+
+[node name="TravellersMargin" type="MarginContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="TravellerRows" type="VBoxContainer" parent="TravellersMargin"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 4
 
 [node name="UnloadTargets" parent="." instance=ExtResource("2_line")]
 unique_name_in_owner = true

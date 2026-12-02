@@ -37,6 +37,7 @@ func run(scene_tree: SceneTree) -> int:
 	GameTypes.ensure_initialized()
 	_setup()
 	for test: StringName in [&"test_checklist", &"test_table_goods", &"test_column_merge", &"test_table_round_trip", &"test_relevance", &"test_table_sections",
+			&"test_table_travellers", &"test_table_scroll",
 			&"test_dialog_sections", &"test_targets_summary",
 			&"test_summary", &"test_dialog_auto", &"test_dialog_custom_from_auto", &"test_dialog_validation",
 			&"test_dialog_pass_through", &"test_dialog_keeps_custom", &"test_lamp_selector", &"test_check_theme", &"test_lamp_key"]:
@@ -208,6 +209,48 @@ func test_table_sections() -> bool:
 	table.setup(null, {})
 	check(not toggle.visible and not table.is_other(MILK) and (table.get_node("%GoodsHeading") as Label).text == "Goods",
 		"Without a relevance list everything is one plain list")
+	table.free()
+	return true
+
+## Passenger, tourist and soldier get their own section, with the destination lines under them.
+func test_table_travellers() -> bool:
+	var table := _table()
+	var relevant: Array[StringName] = [GRAINS]
+	table.setup(null, {}, relevant)
+	var traveller_rows: Node = table.get_node("%TravellerRows")
+	for kind: StringName in [PASSENGER, &"tourist", &"soldier"]:
+		check(table.row(kind) != null and table.row(kind).get_parent() == traveller_rows, "%s is listed under Travellers" % kind)
+	check(table.row(GRAINS).get_parent() != traveller_rows, "Goods stay out of the Travellers section")
+	check((table.get_node("%TravellersHeading") as Control).visible and (table.get_node("%GoodsScroll") as Control).visible,
+		"Goods and travellers each show their section")
+	table.setup(GoodsCapacity.of(40, BaseGoodsType.ResourceCategory.PASSENGER), {}, relevant)
+	check(not (table.get_node("%GoodsScroll") as Control).visible and not (table.get_node("%TravellersHeading") as Control).visible
+		and (table.get_node("%GoodsHeading") as Label).text == "Travellers", "A bus shows only travellers, under the table heading")
+	table.setup(GoodsCapacity.of(10, BaseGoodsType.ResourceCategory.FREIGHT), {}, relevant)
+	check(traveller_rows.get_child_count() == 0 and not (table.get_node("%TravellersMargin") as Control).visible,
+		"A truck has no Travellers section")
+	var gap: float = (table.get_node("%GoodsScroll") as ScrollContainer).get_v_scroll_bar().get_combined_minimum_size().x
+	check((table.get_node("%TravellersMargin") as MarginContainer).get_theme_constant(&"margin_right") == int(gap),
+		"Travellers keep the scroll bar's gap, so their keys line up with the goods'")
+	table.free()
+	return true
+
+## Long goods lists scroll instead of growing the dialog; short ones take only their own height.
+func test_table_scroll() -> bool:
+	var table := _table()
+	var scroll: ScrollContainer = table.get_node("%GoodsScroll")
+	var none: Array[StringName] = []
+	table.setup(null, {}, none)
+	check(is_equal_approx(scroll.custom_minimum_size.y, StopGoodsTable.MAX_GOODS_HEIGHT),
+		"All goods open: the list is capped and scrolls (%.0f px)" % scroll.custom_minimum_size.y)
+	check(scroll.vertical_scroll_mode == ScrollContainer.SCROLL_MODE_RESERVE, "The scroll bar's room is always reserved")
+	var relevant: Array[StringName] = [GRAINS]
+	table.setup(null, {}, relevant)
+	check(scroll.custom_minimum_size.y > 0.0 and scroll.custom_minimum_size.y < StopGoodsTable.MAX_GOODS_HEIGHT,
+		"One good and a collapsed toggle take only their own height (%.0f px)" % scroll.custom_minimum_size.y)
+	var collapsed: float = scroll.custom_minimum_size.y
+	(table.get_node("%OtherToggle") as Button).button_pressed = true
+	check(scroll.custom_minimum_size.y > collapsed, "Opening Other goods grows the list, up to the cap")
 	table.free()
 	return true
 
