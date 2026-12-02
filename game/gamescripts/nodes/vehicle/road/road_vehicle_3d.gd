@@ -489,6 +489,11 @@ func _stand_still(delta: float) -> void:
 	angular_velocity = Vector3.ZERO
 	engine_force = 0.0
 
+## Whether the car stands frozen at rest (_stand_still()): stopped with nothing to do, no physics.
+## Its body is frozen then, but nothing holds it in a scripted pose; anything driving wakes it.
+func is_at_rest() -> bool:
+	return _at_rest
+
 ## Hand a car frozen at rest back to wheel physics. Safe to call when not at rest.
 func _wake() -> void:
 	if not _at_rest:

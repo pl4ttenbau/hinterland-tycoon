@@ -333,12 +333,12 @@ func test_rest_freeze() -> bool:
 		return false
 	body.clear_route()
 	await frames(240)
-	check(body.freeze and body._at_rest, "A stopped car without a route freezes at rest")
+	check(body.freeze and body.is_at_rest(), "A stopped car without a route freezes at rest")
 	var position_before: Vector3 = body.global_position
 	await frames(60)
 	check(body.global_position == position_before, "A car at rest stays where it stopped")
 	body.set_player_driving(true)
-	check(not body.freeze and not body._at_rest, "Taking the wheel unfreezes the car")
+	check(not body.freeze and not body.is_at_rest(), "Taking the wheel unfreezes the car")
 	body.set_player_driving(false)
 	body.free()
 	_free_driving_fixture(fixture)

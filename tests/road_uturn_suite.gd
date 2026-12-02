@@ -200,7 +200,10 @@ func _both_road_ends(fixed: bool) -> bool:
 			break
 	check(body.plan_execution.status == "Plan complete", "Both endpoint turns complete without manual intervention: " + body.plan_execution.status)
 	check(turns == 2 and farthest < -95, "Car visits the road end instead of turning in the middle")
-	check(not body.freeze and not body.is_automatic_uturning() and body.position.y > 0, "Wheel physics and support resume after the turns")
+	# Stopped at the plan's end, the car may freeze at rest (RoadVehicle3D._stand_still()); that is no
+	# scripted hold, so it counts as handed back to wheel physics.
+	check((not body.freeze or body.is_at_rest()) and not body.is_automatic_uturning() and body.position.y > 0,
+		"Wheel physics and support resume after the turns")
 	check(body.position.z < -25 and body.position.z > -31, "Returning car reaches the actual final visit")
 	if fixed:
 		check(not released_between, "Fixed-path driving stays held from each turn into the next segment")
