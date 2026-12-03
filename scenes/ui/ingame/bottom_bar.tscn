@@ -40,6 +40,22 @@ layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 
+[node name="ClockPanel" type="PanelContainer" parent="ButtomBarLaybout"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Margin" type="MarginContainer" parent="ButtomBarLaybout/ClockPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_right = 14
+
+[node name="Clock" type="Label" parent="ButtomBarLaybout/ClockPanel/Margin"]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+text = "Day 1, 12:00"
+horizontal_alignment = 1
+
 [node name="CashPanel" type="PanelContainer" parent="ButtomBarLaybout"]
 layout_mode = 2
 mouse_filter = 2

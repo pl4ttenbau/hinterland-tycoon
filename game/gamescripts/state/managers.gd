@@ -32,6 +32,11 @@ func are_world_services_initialized() -> bool:
 var lines: LineStore
 #endregion
 
+#region Time
+## The game clock: days and time of day (GameClock). Made by the world services per session.
+var clock: GameClock
+#endregion
+
 #region Locations
 @export var towns: TownPlacer
 @export var town_buildings: TownBuildingHolder

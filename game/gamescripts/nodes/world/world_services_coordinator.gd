@@ -11,6 +11,9 @@ var _registered_services: Dictionary = {}
 var _lines: LineStore
 ## Floating "+DM" texts where money is earned, made in _register_services().
 var _income_popups: IncomePopups
+## This session's game clock (economy plan 1), made in _register_services(), started in
+## _start_services().
+var _clock: GameClock
 var _connections: Array[Dictionary] = []
 
 @onready var towns: TownPlacer = $Towns
@@ -95,10 +98,20 @@ func _register_services() -> void:
 		self._income_popups = IncomePopups.new()
 		self._income_popups.name = "IncomePopups"
 		self.add_child(self._income_popups)
+	# A fresh clock per session: a new game starts at Day 1 again. It stands still until the services
+	# start, so loading the map takes no game time.
+	if is_instance_valid(self._clock):
+		self._clock.queue_free()
+	self._clock = GameClock.new()
+	self._clock.name = "GameClock"
+	self._clock.set_process(false)
+	self.add_child(self._clock)
+	Managers.clock = self._clock
 	self.town_buildings.has_res_bld_types_loaded = GameTypes.is_initialized
 
 func _start_services() -> void:
 	self.is_initialized = true
+	self._clock.set_process(true)
 	self.world_timer.start()
 	self.passenger_timer.start()
 	# Publish globally before the local signal lets GameSession announce readiness.
@@ -248,10 +261,14 @@ func _unregister_services() -> void:
 	if Managers.lines == self._lines:
 		Managers.lines = null
 	self._lines = null
+	if Managers.clock == self._clock:
+		Managers.clock = null
 	if Managers.world_services == self:
 		Managers.world_services = null
 
 func _stop_timers() -> void:
+	if is_instance_valid(self._clock):
+		self._clock.set_process(false)
 	if is_instance_valid(self.world_timer):
 		self.world_timer.stop()
 	if is_instance_valid(self.passenger_timer):
