@@ -66,6 +66,9 @@ textures need (VRAM compressed, mipmaps, normal maps as normal maps). Maps: `_d`
 roughness, `_ao` ambient occlusion.
 
 - `metres`: how much road one copy of the image covers, across and along.
+- `tint` (optional): multiplies the image's colour, to match the terrain without editing the
+  image. One number darkens or brightens (concrete 0.72), `[r, g, b]` also shifts the colour (the
+  pale slope grass made darker and greener). Works with and without the edge blend shader.
 - `directional`: the image is laid **once across** its strip (a road with edge lines, wheel ruts);
   otherwise it repeats every `metres` across (cobbles, grass, gravel).
 

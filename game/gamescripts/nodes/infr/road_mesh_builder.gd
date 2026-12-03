@@ -381,10 +381,12 @@ static func _edge_blend_material(definition: RoadType) -> ShaderMaterial:
 	made.set_shader_parameter("noise_metres", EDGE_NOISE_METRES)
 	return made
 
-## Hand `texture`'s maps to the shader parameters `<prefix>_albedo`, `_normal`, `_roughness`, `_ao`.
+## Hand `texture`'s maps to the shader parameters `<prefix>_albedo`, `_normal`, `_roughness`, `_ao`,
+## and its tint to `<prefix>_tint`.
 ## A missing map stays unset: the shader's defaults then mean "no effect".
 static func _set_maps(made: ShaderMaterial, prefix: String, texture: RoadTexture) -> void:
 	made.set_shader_parameter(prefix + "_albedo", load(texture.map_path(RoadTexture.ALBEDO)))
+	made.set_shader_parameter(prefix + "_tint", texture.tint)
 	for pair: Array in [[RoadTexture.NORMAL, "_normal"], [RoadTexture.ROUGHNESS, "_roughness"], [RoadTexture.OCCLUSION, "_ao"]]:
 		if texture.has_map(pair[0]):
 			made.set_shader_parameter(prefix + pair[1], load(texture.map_path(pair[0])))
@@ -415,6 +417,8 @@ static func material(texture: RoadTexture) -> StandardMaterial3D:
 	made.resource_name = "road_%s" % texture.key
 	made.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	made.albedo_texture = load(texture.map_path(RoadTexture.ALBEDO))
+	# The texture's tint (brightness and colour shift), multiplied onto the image.
+	made.albedo_color = texture.tint
 	if texture.has_map(RoadTexture.NORMAL):
 		made.normal_enabled = true
 		made.normal_texture = load(texture.map_path(RoadTexture.NORMAL))

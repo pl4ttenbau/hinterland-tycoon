@@ -35,6 +35,10 @@ uniform sampler2D road_ao : hint_default_white, filter_linear_mipmap_anisotropic
 // How many metres one whole UV unit covers on the road, across (x) and along (y). Turns UV back
 // into metres, so the edge texture and the noise can be laid out at their own real-world size.
 uniform vec2 road_metres = vec2(1.0);
+// A colour the road image is multiplied with (RoadTexture.tint): grey below white makes it darker,
+// a colour shifts it. source_color treats it like a StandardMaterial3D's albedo colour, so a road
+// looks the same with the blend switched off.
+uniform vec4 road_tint : source_color = vec4(1.0);
 
 // --- The edge texture -------------------------------------------------------------------------
 // The same four maps for what the road fades into at its edges.
@@ -44,6 +48,8 @@ uniform sampler2D edge_roughness : hint_default_white, filter_linear_mipmap_anis
 uniform sampler2D edge_ao : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 // How many metres one copy of the edge texture covers (across, along).
 uniform vec2 edge_metres = vec2(1.0);
+// The edge image's tint, like road_tint.
+uniform vec4 edge_tint : source_color = vec4(1.0);
 
 // --- The ragged line --------------------------------------------------------------------------
 // A cloudy greyscale noise image (made in code from FastNoiseLite, seamless so it repeats without a
@@ -88,8 +94,9 @@ void fragment() {
 	// Step 5: read both textures. The road uses its own UV, unchanged; the edge texture is laid
 	// out in metres at its own size.
 	vec2 edge_uv = metres / edge_metres;
-	vec3 road_colour = texture(road_albedo, UV).rgb;
-	vec3 edge_colour = texture(edge_albedo, edge_uv).rgb;
+	// Each multiplied with its tint, so both can be matched to the terrain separately.
+	vec3 road_colour = texture(road_albedo, UV).rgb * road_tint.rgb;
+	vec3 edge_colour = texture(edge_albedo, edge_uv).rgb * edge_tint.rgb;
 
 	// Step 6: mix every map by the same amount, so colour, bumps, shine and shading all change
 	// together and the edge looks like a different material, not just a different colour.

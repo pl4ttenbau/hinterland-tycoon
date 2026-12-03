@@ -22,6 +22,10 @@ var key: String
 var metres: Vector2
 ## Runs along the road and goes once across it (see above).
 var directional: bool
+## Multiplies the image's colour, to match the road to the terrain without editing the image: below 1
+## darker, per channel also a colour shift (a pale grass made greener). White leaves it as it is.
+## "tint" in the config: one number (grey) or [r, g, b].
+var tint: Color = Color.WHITE
 
 static func of(texture_key: String, size_metres: Vector2, is_directional: bool) -> RoadTexture:
 	var texture := RoadTexture.new()

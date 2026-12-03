@@ -251,6 +251,7 @@ func test_edge_blend() -> bool:
 	var blend := RoadMeshBuilder.roadway_material(rural) as ShaderMaterial
 	check(blend != null and (blend.get_shader_parameter("road_metres") as Vector2).is_equal_approx(Vector2(5.5, 11.0)),
 		"The shader knows the asphalt covers 5.5 x 11 m")
+	check(blend.get_shader_parameter("edge_tint") == rural.edge.tint, "The shader gets the edge texture's tint")
 	check(rural.edge != null and rural.edge.key == "edge_dirt" and (blend.get_shader_parameter("edge_metres") as Vector2).is_equal_approx(Vector2.ONE),
 		"The edge fades into the roadside dirt, 1 x 1 m")
 	ProjectSettings.set_setting(RoadMeshBuilder.EDGE_BLEND_SETTING, false)

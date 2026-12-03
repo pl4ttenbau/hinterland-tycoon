@@ -103,12 +103,29 @@ static func _load_road_textures(problems: Array[String]) -> Dictionary[String, R
 			textures.clear()
 			return textures
 		var texture := RoadTexture.of(key, Vector2(metres[0], metres[1]), bool(entry.get("directional", false)))
+		var tint: Variant = _tint_of(entry.get("tint", 1.0))
+		if tint == null:
+			problems.append("Road texture %s: tint must be a number or [r, g, b] from 0 to 2" % key)
+			textures.clear()
+			return textures
+		texture.tint = tint
 		if not texture.has_map(RoadTexture.ALBEDO):
 			problems.append("Road texture %s has no image at %s; run tools/roads/textures.sh --write %s" % [key, texture.map_path(RoadTexture.ALBEDO), key])
 			textures.clear()
 			return textures
 		textures[key] = texture
 	return textures
+
+## A road texture's "tint" as a Color: a number for all three channels, or [r, g, b]. null when
+## malformed or outside 0..2 (up to twice as bright is allowed, for a too dark image).
+static func _tint_of(value: Variant) -> Variant:
+	var channels: Array = [value, value, value] if _is_number(value) else (value as Array if value is Array else [])
+	if channels.size() != 3:
+		return null
+	for channel: Variant in channels:
+		if not _is_number(channel) or channel < 0.0 or channel > 2.0:
+			return null
+	return Color(channels[0], channels[1], channels[2])
 
 func _read_road_type(entry: Variant, textures: Dictionary[String, RoadTexture]) -> RoadType:
 	if not entry is Dictionary:
