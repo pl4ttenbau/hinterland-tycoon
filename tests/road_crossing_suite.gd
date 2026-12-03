@@ -168,6 +168,11 @@ func test_patch_view() -> bool:
 			if mismatch.is_empty() and uvs[index].distance_to(expected) > 0.001:
 				mismatch = "at %s: uv %s, expected %s" % [point, uvs[index], expected]
 		check(uvs.size() == vertices.size() and mismatch.is_empty(), "UVs continue the main road, mirrored beyond its edges: %s" % mismatch)
+		var uv2: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV2]
+		var no_edge: bool = uv2.size() == vertices.size()
+		for value: Vector2 in uv2:
+			no_edge = no_edge and value.x >= RoadMeshBuilder.NO_EDGE
+		check(no_edge, "The patch has no roadway edge, so the edge blend leaves it alone")
 	var body: StaticBody3D = view.get_node("PatchMesh/Body")
 	check(body != null and (body.get_child(0) as CollisionShape3D).shape != null, "The patch has collision")
 	check(body.collision_layer & CollisionLayers.WORLD != 0, "The patch is on the World layer, like the roads")

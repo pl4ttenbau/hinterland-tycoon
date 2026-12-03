@@ -124,7 +124,9 @@ func _read_road_type(entry: Variant, textures: Dictionary[String, RoadTexture]) 
 	var texture: RoadTexture = textures.get(entry.get("texture"))
 	var shoulder: RoadTexture = textures.get(entry.get("shoulder"))
 	var slope: RoadTexture = textures.get(entry.get("slope"))
-	if texture == null or shoulder == null or slope == null:
+	# Optional: what the roadway blends into at its edges; the shoulder top if not given.
+	var edge: RoadTexture = textures.get(entry.get("edge", entry.get("shoulder")))
+	if texture == null or shoulder == null or slope == null or edge == null:
 		push_error("Road type %s needs a texture, a shoulder and a slope from %s" % [key, ROAD_TEXTURES_PATH])
 		return null
 	var definition := RoadType.new()
@@ -132,6 +134,7 @@ func _read_road_type(entry: Variant, textures: Dictionary[String, RoadTexture]) 
 	definition.texture = texture
 	definition.shoulder = shoulder
 	definition.slope = slope
+	definition.edge = edge
 	definition.drivable_width_metres = width
 	definition.mesh_height_metres = height
 	return definition

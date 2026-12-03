@@ -126,8 +126,9 @@ func test_mud_and_cobbles() -> bool:
 			return false
 		tree.root.add_child(road)
 		await settle()
-		var material := road.get_road_mesh().mesh.surface_get_material(RoadMeshBuilder.ROADWAY_SURFACE) as StandardMaterial3D
-		check(material != null and material.normal_enabled and material.normal_texture != null and material.roughness_texture != null,
+		# The edge blend shader (on by default) gets the maps as shader parameters.
+		var material := road.get_road_mesh().mesh.surface_get_material(RoadMeshBuilder.ROADWAY_SURFACE) as ShaderMaterial
+		check(material != null and material.get_shader_parameter("road_normal") != null and material.get_shader_parameter("road_roughness") != null,
 			"%s spawns with normal and roughness maps" % key)
 		var centre := ray_at(road, Vector3(0.0, 0.0, -10.0))
 		var wheel := ray_at(road, Vector3(0.99, 0.0, -10.0))

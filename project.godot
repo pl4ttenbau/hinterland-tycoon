@@ -72,6 +72,10 @@ RoadWays=""
 
 theme/custom="res://assets/ui/theme/hinterland_theme.tres"
 
+[hinterland]
+
+roads/edge_blend=true
+
 [input]
 
 move_forward={

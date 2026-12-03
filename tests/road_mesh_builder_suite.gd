@@ -16,7 +16,7 @@ func check(condition: bool, message: String) -> void:
 func run(_scene_tree: SceneTree) -> int:
 	GameTypes.ensure_initialized()
 	for test: Callable in [test_straight, test_shoulders, test_trims, test_curve, test_faces_up,
-			test_tiling_texture, test_for_road, test_ring, test_texture_offset]:
+			test_tiling_texture, test_for_road, test_ring, test_texture_offset, test_edge_blend]:
 		check(test.call() == true, "%s completed without runtime errors" % test.get_method())
 	print("Road mesh builder tests: %d failures" % failures)
 	return 1 if failures > 0 else 0
@@ -175,9 +175,12 @@ func test_for_road() -> bool:
 	for point: Vector3 in vertices(mesh, RoadMeshBuilder.ROADWAY_SURFACE):
 		far = minf(far, point.z)
 	check(absf(far + 25.0) < 0.01, "The end trim shortens the mesh to 25 m: %.2f" % -far)
-	var road_material := mesh.surface_get_material(RoadMeshBuilder.ROADWAY_SURFACE) as StandardMaterial3D
-	check(road_material != null and road_material.albedo_texture != null and road_material.normal_enabled
-		and road_material.ao_enabled, "The rural asphalt material has albedo, normal and AO")
+	# The edge blend is on by default (project setting hinterland/roads/edge_blend).
+	var road_material := mesh.surface_get_material(RoadMeshBuilder.ROADWAY_SURFACE) as ShaderMaterial
+	check(road_material != null and road_material.get_shader_parameter("road_albedo") != null
+		and road_material.get_shader_parameter("road_normal") != null and road_material.get_shader_parameter("road_ao") != null
+		and road_material.get_shader_parameter("edge_albedo") != null and road_material.get_shader_parameter("blend_noise") != null,
+		"The rural roadway blends asphalt (albedo, normal, AO) into its edge texture")
 	var side_material := mesh.surface_get_material(RoadMeshBuilder.SHOULDER_SURFACE) as StandardMaterial3D
 	check(side_material != null and side_material.resource_name == "road_shoulder_rural", "The shoulder uses the rural shoulder texture")
 	var slope_material := mesh.surface_get_material(RoadMeshBuilder.SLOPE_SURFACE) as StandardMaterial3D
@@ -229,4 +232,30 @@ func test_texture_offset() -> bool:
 		if mismatch.is_empty() and road_uv[index].distance_to(expected) > 0.001:
 			mismatch = "at %s: uv %s, expected %s" % [road[index], road_uv[index], expected]
 	check(mismatch.is_empty(), "Reversed from 22 m: %s" % mismatch)
+	return true
+
+## The edge blend: UV2 holds the metres to the left and right roadway edge (0 and the width at the
+## left edge, the reverse at the right), whichever way the texture runs; the shader learns the road
+## texture's size in metres. With the project setting off, roadways fall back to the plain material.
+func test_edge_blend() -> bool:
+	for reversed: bool in [false, true]:
+		var mesh: ArrayMesh = RoadMeshBuilder.build(straight(4.0), 0.0, 4.0, WIDTH, HEIGHT, asphalt, grass, grass, 0.0, reversed)
+		var road: PackedVector3Array = vertices(mesh, RoadMeshBuilder.ROADWAY_SURFACE)
+		var uv2: PackedVector2Array = mesh.surface_get_arrays(RoadMeshBuilder.ROADWAY_SURFACE)[Mesh.ARRAY_TEX_UV2]
+		var edges_ok: bool = uv2.size() == road.size()
+		for index: int in mini(uv2.size(), road.size()):
+			var expected := Vector2(0.0, WIDTH) if road[index].x < 0.0 else Vector2(WIDTH, 0.0)
+			edges_ok = edges_ok and uv2[index].is_equal_approx(expected)
+		check(edges_ok, "UV2 is the distance to the left and right edge (reversed %s)" % reversed)
+	var rural: RoadType = GameTypes.get_road_type("rural_road")
+	var blend := RoadMeshBuilder.roadway_material(rural) as ShaderMaterial
+	check(blend != null and (blend.get_shader_parameter("road_metres") as Vector2).is_equal_approx(Vector2(5.5, 11.0)),
+		"The shader knows the asphalt covers 5.5 x 11 m")
+	check(rural.edge != null and rural.edge.key == rural.shoulder.key, "Without an edge texture the shoulder's is used")
+	ProjectSettings.set_setting(RoadMeshBuilder.EDGE_BLEND_SETTING, false)
+	RoadMeshBuilder.clear_materials()
+	var plain := RoadMeshBuilder.roadway_material(rural) as StandardMaterial3D
+	check(plain != null and plain == RoadMeshBuilder.material(rural.texture), "Switched off, the roadway uses the plain material")
+	ProjectSettings.set_setting(RoadMeshBuilder.EDGE_BLEND_SETTING, true)
+	RoadMeshBuilder.clear_materials()
 	return true

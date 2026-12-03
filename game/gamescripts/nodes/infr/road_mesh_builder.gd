@@ -60,8 +60,28 @@ const RING_TURN_STEP: float = PI / 12.0
 ## Shortest piece worth a mesh, in metres; a road trimmed to less gets an empty mesh.
 const MIN_LENGTH: float = 0.01
 
+## Project setting that switches the roadway's edge blend on (default) or off. Off, roadways use the
+## plain material() of their texture: no shader, no extra cost. Read when a roadway material is
+## first made, so a change shows after a restart (or clear_materials() and a respawn).
+const EDGE_BLEND_SETTING: String = "hinterland/roads/edge_blend"
+## The edge blend shader: the roadway's texture fading into its edge texture along a ragged line
+## near both edges. Explained in the shader itself and in doc/road-profiles.md.
+const EDGE_BLEND_SHADER_PATH: String = "res://assets/packed/shaders/road_edge_blend.gdshader"
+## UV2 of points with no roadway edge near (junction patches): both distances far beyond any blend.
+const NO_EDGE: float = 1000.0
+## Size of the blend noise image in pixels, and how many metres one copy covers on the road: 256 px
+## over 4 m is 1.6 cm a pixel, so the noise's blobs (FastNoiseLite at EDGE_NOISE_FREQUENCY, about
+## 20 px) are some 30 cm across, the scale at which asphalt crumbles.
+const EDGE_NOISE_SIZE: int = 256
+const EDGE_NOISE_METRES: float = 4.0
+const EDGE_NOISE_FREQUENCY: float = 0.05
+
 ## Materials per texture key, made once: every road of a type shares them.
 static var _materials: Dictionary[String, StandardMaterial3D] = {}
+## Roadway materials per road type key (edge blend or plain), made once.
+static var _roadway_materials: Dictionary[String, Material] = {}
+## The blend noise, made once for all road types.
+static var _edge_noise: NoiseTexture2D
 
 ## The mesh of `road`, from its type's width, height and textures, without the parts its corner trims
 ## cut off. Empty when the road type is unknown.
@@ -83,7 +103,7 @@ static func for_type(curve: Curve3D, from: float, to: float, definition: RoadTyp
 	var mesh: ArrayMesh = build(curve, from, to, definition.drivable_width_metres, definition.mesh_height_metres,
 		definition.texture, definition.shoulder, definition.slope, texture_offset, texture_reversed)
 	if mesh.get_surface_count() == 3:
-		mesh.surface_set_material(ROADWAY_SURFACE, material(definition.texture))
+		mesh.surface_set_material(ROADWAY_SURFACE, roadway_material(definition))
 		mesh.surface_set_material(SHOULDER_SURFACE, material(definition.shoulder))
 		mesh.surface_set_material(SLOPE_SURFACE, material(definition.slope))
 	return mesh
@@ -113,7 +133,10 @@ static func build(curve: Curve3D, from: float, to: float, width: float, height: 
 	# Roadway: one row across, left edge to right edge.
 	var road_profile: Array[Vector2] = [Vector2(-half, height), Vector2(half, height)]
 	var road_u: Array[float] = _across_u(road_profile, roadway, texture_reversed)
-	_add_surface(mesh, [{"frames": frames, "profile": road_profile, "u": road_u}] as Array[Dictionary], roadway)
+	# UV2: metres from the left edge and from the right edge, for the edge blend shader. Whichever way
+	# the texture runs, the blend only cares how near the nearer edge is.
+	var road_uv2: Array[Vector2] = [Vector2(0.0, width), Vector2(width, 0.0)]
+	_add_surface(mesh, [{"frames": frames, "profile": road_profile, "u": road_u, "uv2": road_uv2}] as Array[Dictionary], roadway)
 	# Shoulder tops, then slopes: the right one from the roadway edge outwards, the left one its
 	# mirror, also listed left to right so all triangles face up the same way.
 	var top := Vector2(half + SHOULDER_WIDTH, height - SHOULDER_DROP)
@@ -281,9 +304,10 @@ static func _across_u(profile: Array[Vector2], texture: RoadTexture, reversed: b
 			result.append(measured / texture.metres.x)
 	return result
 
-## One surface of strips, each {"frames", "profile", "u"}: the profile (points left to right, x across
-## and y up, relative to the frame's origin) swept along the frames, with its u values. Normals and
-## tangents generated, for the normal map.
+## One surface of strips, each {"frames", "profile", "u"} and optionally "uv2" (one Vector2 per
+## profile point, the same in every frame): the profile (points left to right, x across and y up,
+## relative to the frame's origin) swept along the frames, with its u values. Normals and tangents
+## generated, for the normal map.
 static func _add_surface(mesh: ArrayMesh, strips: Array[Dictionary], texture: RoadTexture) -> void:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -292,6 +316,7 @@ static func _add_surface(mesh: ArrayMesh, strips: Array[Dictionary], texture: Ro
 		var frames: Array[Dictionary] = strip.frames
 		var profile: Array[Vector2] = strip.profile
 		var u: Array[float] = strip.u
+		var uv2: Array = strip.get("uv2", [])
 		var columns: int = profile.size()
 		for frame: Dictionary in frames:
 			var origin: Vector3 = frame.origin
@@ -299,6 +324,8 @@ static func _add_surface(mesh: ArrayMesh, strips: Array[Dictionary], texture: Ro
 			var v: float = float(frame.distance) / texture.metres.y
 			for column: int in columns:
 				tool.set_uv(Vector2(u[column], v))
+				if not uv2.is_empty():
+					tool.set_uv2(uv2[column])
 				tool.add_vertex(origin + side * profile[column].x + Vector3.UP * profile[column].y)
 		# Godot draws clockwise triangles (seen from the front) as front faces. With a the left point of
 		# a row, b right of it and c, d the same one row further along, a → c → b turns clockwise seen
@@ -315,6 +342,69 @@ static func _add_surface(mesh: ArrayMesh, strips: Array[Dictionary], texture: Ro
 	tool.generate_normals()
 	tool.generate_tangents()
 	tool.commit(mesh)
+
+## The roadway material of road type `definition`: the edge blend shader with the type's roadway
+## texture fading into its edge texture (RoadType.edge), or, with EDGE_BLEND_SETTING off, the plain
+## material() of the roadway texture. Shared per road type. Junction patches use it too.
+static func roadway_material(definition: RoadType) -> Material:
+	if _roadway_materials.has(definition.key):
+		return _roadway_materials[definition.key]
+	var made: Material = material(definition.texture)
+	if edge_blend_enabled() and definition.edge != null:
+		made = _edge_blend_material(definition)
+	_roadway_materials[definition.key] = made
+	return made
+
+## Whether roadways get the edge blend shader (EDGE_BLEND_SETTING, on unless set to false).
+static func edge_blend_enabled() -> bool:
+	return bool(ProjectSettings.get_setting(EDGE_BLEND_SETTING, true))
+
+## Forget all made materials, so the next roads pick up a changed EDGE_BLEND_SETTING. Roads already
+## shown keep theirs until they are rebuilt.
+static func clear_materials() -> void:
+	_materials.clear()
+	_roadway_materials.clear()
+
+## The edge blend ShaderMaterial for `definition`, every shader parameter set (see the shader).
+static func _edge_blend_material(definition: RoadType) -> ShaderMaterial:
+	var made := ShaderMaterial.new()
+	made.resource_name = "road_blend_%s" % definition.key
+	made.shader = load(EDGE_BLEND_SHADER_PATH)
+	_set_maps(made, "road", definition.texture)
+	_set_maps(made, "edge", definition.edge)
+	# What one whole UV unit covers in metres: a directional roadway texture spans the road's width
+	# once (see _across_u()), any other texture repeats every metres.x.
+	var across: float = definition.drivable_width_metres if definition.texture.directional else definition.texture.metres.x
+	made.set_shader_parameter("road_metres", Vector2(across, definition.texture.metres.y))
+	made.set_shader_parameter("edge_metres", definition.edge.metres)
+	made.set_shader_parameter("blend_noise", _noise())
+	made.set_shader_parameter("noise_metres", EDGE_NOISE_METRES)
+	return made
+
+## Hand `texture`'s maps to the shader parameters `<prefix>_albedo`, `_normal`, `_roughness`, `_ao`.
+## A missing map stays unset: the shader's defaults then mean "no effect".
+static func _set_maps(made: ShaderMaterial, prefix: String, texture: RoadTexture) -> void:
+	made.set_shader_parameter(prefix + "_albedo", load(texture.map_path(RoadTexture.ALBEDO)))
+	for pair: Array in [[RoadTexture.NORMAL, "_normal"], [RoadTexture.ROUGHNESS, "_roughness"], [RoadTexture.OCCLUSION, "_ao"]]:
+		if texture.has_map(pair[0]):
+			made.set_shader_parameter(prefix + pair[1], load(texture.map_path(pair[0])))
+
+## The blend noise: cloudy, seamless (repeats without a border), with mipmaps so it doesn't flicker
+## in the distance. Generated by Godot, no image file. See EDGE_NOISE_SIZE.
+static func _noise() -> NoiseTexture2D:
+	if _edge_noise == null:
+		var noise := FastNoiseLite.new()
+		noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+		noise.frequency = EDGE_NOISE_FREQUENCY
+		# A few octaves: big blobs with smaller crumbs on their borders.
+		noise.fractal_octaves = 4
+		_edge_noise = NoiseTexture2D.new()
+		_edge_noise.width = EDGE_NOISE_SIZE
+		_edge_noise.height = EDGE_NOISE_SIZE
+		_edge_noise.seamless = true
+		_edge_noise.generate_mipmaps = true
+		_edge_noise.noise = noise
+	return _edge_noise
 
 ## The material for `texture`: its albedo, normal, roughness and (where it exists) AO maps, filtered
 ## with mipmaps so distant roads don't shimmer. Shared per texture key.

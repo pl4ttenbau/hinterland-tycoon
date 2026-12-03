@@ -3,7 +3,7 @@
 ## ends and the roads passing through would otherwise overlap. A fan of triangles from the centre to
 ## the outline, with collision so vehicles drive on it like on the roads.
 ##
-## Looks like the widest road there: its roadway material (RoadMeshBuilder.material()), with that
+## Looks like the widest road there: its roadway material (RoadMeshBuilder.roadway_material()), with that
 ## road's texture continued over the crossing as if the road ran on through it
 ## (RoadCrossing.texture_frame()): on a passing road the patch shows exactly the texture beneath it,
 ## and at the main road's ends the texture carries straight on. Beyond that road's edges, where side
@@ -37,7 +37,7 @@ static func of(covered: RoadCrossing, look: RoadWay3D) -> RoadCrossing3D:
 	var mesh: ArrayMesh = build_mesh(covered.centre(), covered.outline(), covered.texture_frame(), definition.texture,
 		definition.drivable_width_metres)
 	if mesh.get_surface_count() > 0:
-		mesh.surface_set_material(0, RoadMeshBuilder.material(definition.texture))
+		mesh.surface_set_material(0, RoadMeshBuilder.roadway_material(definition))
 	RoadWay3D.show_mesh(patch, mesh)
 	if definition.shoulder != null and definition.slope != null:
 		var ring: ArrayMesh = RoadMeshBuilder.ring(covered.shoulder_runs(), definition.shoulder, definition.slope)
@@ -82,6 +82,8 @@ static func build_mesh(centre: Vector3, outline: Array[Vector3], frame: Dictiona
 				for point: Vector3 in [piece[0], piece[corner], piece[corner + 1]]:
 					tool.set_normal(Vector3.UP)
 					tool.set_uv(uv_at(point, frame, texture, width))
+					# No roadway edge on a patch: the edge blend shader leaves it as plain road.
+					tool.set_uv2(Vector2(RoadMeshBuilder.NO_EDGE, RoadMeshBuilder.NO_EDGE))
 					tool.add_vertex(point)
 	tool.generate_tangents()
 	return tool.commit()
