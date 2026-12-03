@@ -3,8 +3,13 @@
 ##
 ## Why a clock of its own: vehicles drive at real speed, but an economy needs days (and later months)
 ## to book running costs and profits. So the calendar runs faster than real time, decoupled from how
-## fast things move: one game day takes REAL_SECONDS_PER_DAY real seconds (2 minutes), which makes
-## one game minute 1/12 of a real second. A bus lap of ten real minutes then takes five game days.
+## fast things move: one game day takes real_seconds_per_day real seconds, 2 minutes by default,
+## which makes one game minute 1/12 of a real second. A bus lap of ten real minutes then takes five
+## game days.
+##
+## The pace is the project setting DAY_LENGTH_SETTING (real minutes per game day), read when a
+## session's clock is made: change it in the Project Settings or an override.cfg before starting a
+## map. Changing it in a running game does nothing until the next map start.
 ##
 ## Time only counts while the world runs: the clock advances with _process()'s delta, which already
 ## follows Engine.time_scale. Pause and fast-forward (later steps) therefore act on the clock without
@@ -21,12 +26,16 @@ signal minute_changed(minutes: int)
 ## Later steps (monthly tick, costs) build on this.
 signal day_started(day: int)
 
-## Real seconds one game day takes at normal speed. User decision 2026-12-03: 1 day = 2 minutes.
-const REAL_SECONDS_PER_DAY: float = 120.0
+## Project setting: how many real minutes one game day takes at normal speed.
+const DAY_LENGTH_SETTING: String = "hinterland/clock/real_minutes_per_day"
+## Its default when the setting is missing or not above zero. User decision 2026-12-03: 1 day = 2 minutes.
+const DEFAULT_REAL_MINUTES_PER_DAY: float = 2.0
 const MINUTES_PER_DAY: int = 24 * 60
 ## Time of day a new game starts at, in minutes after midnight: 12:00, midday.
 const START_MINUTE: int = 12 * 60
 
+## Real seconds one game day takes at normal speed, from DAY_LENGTH_SETTING when the clock is made.
+var real_seconds_per_day: float = configured_minutes_per_day() * 60.0
 ## Game minutes since Day 1, 00:00, with the fraction of the current minute.
 var elapsed_minutes: float = START_MINUTE
 ## Real seconds the world has run this session (paused time not counted, fast-forward counted
@@ -45,7 +54,7 @@ func advance(seconds: float) -> void:
 		return
 	var before: int = whole_minutes()
 	world_seconds += seconds
-	elapsed_minutes += seconds * MINUTES_PER_DAY / REAL_SECONDS_PER_DAY
+	elapsed_minutes += seconds * MINUTES_PER_DAY / real_seconds_per_day
 	var after: int = whole_minutes()
 	if after == before:
 		return
@@ -53,6 +62,16 @@ func advance(seconds: float) -> void:
 	for day: int in range(day_of(before) + 1, day_of(after) + 1):
 		day_started.emit(day)
 	minute_changed.emit(after)
+
+
+## Real minutes per game day as DAY_LENGTH_SETTING sets it; DEFAULT_REAL_MINUTES_PER_DAY when it is
+## missing, not a number or not above zero (a day of no length would make time run infinitely fast).
+static func configured_minutes_per_day() -> float:
+	var value: Variant = ProjectSettings.get_setting(DAY_LENGTH_SETTING, DEFAULT_REAL_MINUTES_PER_DAY)
+	if (value is float or value is int) and float(value) > 0.0:
+		return float(value)
+	push_warning("%s must be a number above 0, got %s; using %s" % [DAY_LENGTH_SETTING, value, DEFAULT_REAL_MINUTES_PER_DAY])
+	return DEFAULT_REAL_MINUTES_PER_DAY
 
 
 ## Whole game minutes since Day 1, 00:00.

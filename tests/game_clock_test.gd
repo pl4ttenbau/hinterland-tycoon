@@ -13,6 +13,7 @@ func check(condition: bool, message: String) -> void:
 func _initialize() -> void:
 	test_format()
 	test_advance()
+	test_day_length_setting()
 	print("Game clock tests: %d failures" % failures)
 	quit(1 if failures > 0 else 0)
 
@@ -57,3 +58,21 @@ func test_advance() -> void:
 	check(clock.label() == "Day 4, 01:01" and days == [2, 3, 4], "Two days in one step announce Day 3 and 4: %s, %s" % [clock.label(), days])
 	check(is_equal_approx(clock.world_seconds, 305.1), "The world ran 305.1 s: %.2f" % clock.world_seconds)
 	clock.free()
+
+## The day length comes from the project setting, read when a clock is made; bad values fall back to
+## the default of 2 minutes.
+func test_day_length_setting() -> void:
+	var setting: String = GameClock.DAY_LENGTH_SETTING
+	var before: Variant = ProjectSettings.get_setting(setting, null)
+	check(is_equal_approx(GameClock.configured_minutes_per_day(), 2.0), "project.godot sets 2 real minutes a day: %s" % GameClock.configured_minutes_per_day())
+	ProjectSettings.set_setting(setting, 4.0)
+	var slow := GameClock.new()
+	ProjectSettings.set_setting(setting, 1.0)
+	slow.advance(60.0)
+	check(slow.label() == "Day 1, 18:00", "At 4 minutes a day, one real minute is 6 game hours: %s" % slow.label())
+	slow.free()
+	for bad: Variant in [0.0, -3.0, "fast"]:
+		ProjectSettings.set_setting(setting, bad)
+		check(is_equal_approx(GameClock.configured_minutes_per_day(), GameClock.DEFAULT_REAL_MINUTES_PER_DAY),
+			"%s falls back to the default" % [bad])
+	ProjectSettings.set_setting(setting, before)
