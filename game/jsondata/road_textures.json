@@ -64,11 +64,19 @@
     "directional": false
   },
   "shoulder_city": {
-    "atlas": "res://assets/meshes/infr/road/rural_road_1/",
-    "maps": {"d": "tex_rural_road_d.png", "n": "tex_rural_road_n.png", "r": "tex_rural_road_r.png"},
-    "uv": [0.772, 0.962, 0.03, 0.47],
+    "atlas": "res://assets/textures/roads/_source/shoulder_city/",
+    "maps": {"d": "concrete_shoulder_d.png", "n": "concrete_shoulder_n.png", "r": "concrete_shoulder_r.png",
+      "ao": "concrete_shoulder_ao.png"},
     "size": [256, 1024],
-    "metres": [1.0, 2.3],
+    "metres": [0.5, 2.0],
+    "directional": true
+  },
+  "edge_dirt": {
+    "atlas": "res://assets/textures/roads/_source/edge_dirt/",
+    "maps": {"d": "roadside_dirt_d.png", "n": "roadside_dirt_n.png", "r": "roadside_dirt_r.png",
+      "ao": "roadside_dirt_ao.png"},
+    "size": [512, 512],
+    "metres": [1.0, 1.0],
     "directional": false
   }
 }

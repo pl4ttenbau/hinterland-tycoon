@@ -44,11 +44,14 @@ Three surfaces, three textures, all from `game/jsondata/road_types.json`:
 | Surface      | Road type key | Today                                     |
 |--------------|---------------|-------------------------------------------|
 | roadway      | `texture`     | rural asphalt, cobbles, mud, dirt path    |
-| shoulder top | `shoulder`    | grass (rural), gravel (city; concrete next) |
+| shoulder top | `shoulder`    | grass (rural), concrete strip (city)      |
 | slope        | `slope`       | grass everywhere, so it blends in         |
 
-An optional fourth key, `edge`, names what the roadway fades into at its edges (see the edge blend
-shader). Without it the shoulder texture is used.
+A fourth key, `edge`, names what the roadway fades into at its edges (see the edge blend shader):
+`edge_dirt`, compacted roadside dirt, for every type today. Without it the shoulder texture is used.
+
+The city shoulder (`shoulder_city`, 256×1024 px for 0.5×2 m) is laid once across: its left side
+meets the road, its right side has a worn edge towards the grass, and a joint crosses it every 2 m.
 
 Collision covers the roadway and the shoulder top, not the slope: nothing should drive down it, and
 the lane ground probe must not take it for road.
@@ -58,7 +61,8 @@ the lane ground probe must not take it for road.
 All textures are tileable images laid out in metres, so roads, corners and junctions show them at
 the same scale. The catalog is `game/jsondata/road_textures.json`; `tools/roads/textures.sh` cuts
 and scales the sources in `assets/textures/roads/_source/` (kept locally, not in git) into
-`assets/textures/roads/<name>/<name>_<map>.png`. Maps: `_d` colour, `_n` normal (OpenGL), `_r`
+`assets/textures/roads/<name>/<name>_<map>.png`, and gives new outputs the import settings road
+textures need (VRAM compressed, mipmaps, normal maps as normal maps). Maps: `_d` colour, `_n` normal (OpenGL), `_r`
 roughness, `_ao` ambient occlusion.
 
 - `metres`: how much road one copy of the image covers, across and along.

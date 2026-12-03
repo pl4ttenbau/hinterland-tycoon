@@ -5,7 +5,8 @@
     "mesh_height_metres": 0.18,
     "texture": "rural_road",
     "shoulder": "shoulder_rural",
-    "slope": "shoulder_rural"
+    "slope": "shoulder_rural",
+    "edge": "edge_dirt"
   },
   {
     "key": "dirt_path",
@@ -13,7 +14,8 @@
     "mesh_height_metres": 0.18,
     "texture": "dirt_path",
     "shoulder": "shoulder_rural",
-    "slope": "shoulder_rural"
+    "slope": "shoulder_rural",
+    "edge": "edge_dirt"
   },
   {
     "key": "cobblestone_road",
@@ -21,7 +23,8 @@
     "mesh_height_metres": 0.17,
     "texture": "cobblestone_road",
     "shoulder": "shoulder_city",
-    "slope": "shoulder_rural"
+    "slope": "shoulder_rural",
+    "edge": "edge_dirt"
   },
   {
     "key": "mud_road",
@@ -29,6 +32,7 @@
     "mesh_height_metres": 0.125,
     "texture": "mud_road",
     "shoulder": "shoulder_rural",
-    "slope": "shoulder_rural"
+    "slope": "shoulder_rural",
+    "edge": "edge_dirt"
   }
 ]

@@ -92,7 +92,33 @@ func _cut_entry(name: String, entry: Dictionary, size: Vector2i, write: bool) ->
 			if error != OK:
 				printerr("  save failed: %s" % error_string(error))
 				failed += 1
+			else:
+				write_import_settings(target, map == "n")
 	return failed
+
+
+## Give a new output `path` the import settings road textures need, unless it already has a .import
+## (whose settings, uid and imported data are then kept as they are). Without this Godot imports a
+## new PNG with its 2D defaults: lossless, no mipmaps, so roads shimmer in the distance and use far
+## more video memory. Here: VRAM compressed, with mipmaps, and a `normal_map` read as a normal map.
+## Godot fills in the rest (uid, imported paths) on its next import.
+static func write_import_settings(path: String, normal_map: bool) -> void:
+	var settings: String = ProjectSettings.globalize_path(path + ".import")
+	if FileAccess.file_exists(settings):
+		return
+	var file := FileAccess.open(settings, FileAccess.WRITE)
+	if file == null:
+		printerr("  cannot write %s" % settings)
+		return
+	file.store_string("\n".join([
+		"[remap]", "", "importer=\"texture\"", "type=\"CompressedTexture2D\"", "",
+		"[params]", "",
+		"compress/mode=2",
+		"compress/normal_map=%d" % (1 if normal_map else 0),
+		"mipmaps/generate=true",
+		"detect_3d/compress_to=0", "",
+	]))
+	print("  import settings: %s" % settings.get_file())
 
 
 ## [width, height] from the config as pixels, or `fallback` when missing or malformed.
