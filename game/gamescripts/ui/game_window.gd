@@ -5,6 +5,9 @@ class_name GameWindow extends Control
 var _company: CompanyData
 ## The session's game clock the clock label follows (Managers.clock), null before a map runs.
 var _clock: GameClock
+## Redraws the clock label, taking (and ignoring) one argument: listens to _clock.minute_changed (kept
+## to leave that clock again) and SignalBus.world_pause_changed.
+var _on_minute: Callable = _update_clock.unbind(1)
 
 @onready var _cash_panel: PanelContainer = $OuterBottomBar/ButtomBarLaybout/CashPanel
 @onready var _cash_label: Label = _cash_panel.get_node("Margin/Cash")
@@ -16,6 +19,8 @@ func _enter_tree() -> void:
 	SignalBus.map_spawned.connect(Callable(self, "_on_scene_spawned"))
 	# Each session makes its own clock; follow the new one once the world services are up.
 	SignalBus.services_initialized.connect(_follow_clock)
+	if not SignalBus.world_pause_changed.is_connected(_on_minute):
+		SignalBus.world_pause_changed.connect(_on_minute)
 
 
 func _ready() -> void:
@@ -34,18 +39,23 @@ func _update_cash() -> void:
 ## Show the current session's clock (Managers.clock), leaving the last session's; hide the panel
 ## while there is none.
 func _follow_clock() -> void:
-	if is_instance_valid(_clock) and _clock.minute_changed.is_connected(_update_clock):
-		_clock.minute_changed.disconnect(_update_clock)
+	if is_instance_valid(_clock) and _clock.minute_changed.is_connected(_on_minute):
+		_clock.minute_changed.disconnect(_on_minute)
 	_clock = Managers.clock
 	_clock_panel.visible = is_instance_valid(_clock)
 	if not is_instance_valid(_clock):
 		return
-	_clock.minute_changed.connect(_update_clock)
-	_update_clock(_clock.whole_minutes())
+	_clock.minute_changed.connect(_on_minute)
+	_update_clock()
 
 
-func _update_clock(minutes: int) -> void:
-	_clock_label.text = GameClock.format(minutes)
+## The clock's time, and "paused" behind it while the world is paused.
+func _update_clock() -> void:
+	if not is_instance_valid(_clock) or not is_inside_tree():
+		return
+	_clock_label.text = _clock.label()
+	if WorldPause.is_paused(get_tree()):
+		_clock_label.text += "  ‖ paused"
 #endregion
 
 #region Callbacks

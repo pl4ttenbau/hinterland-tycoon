@@ -38,8 +38,15 @@ func _on_action_triggered(action_name: String) -> bool:
 
 ## C opens the company dialog, L the line list, V the vehicle list. Screens are reached by keys (later a Tab menu),
 ## not by new radial-menu entries: the ring is for what the player can do right here and now.
+## P pauses the world or lets it run (WorldPause), also with a dialog open.
 func _unhandled_key_input(event: InputEvent) -> void:
-	if UiState.current_diag != null or UiState.is_world_input_blocked():
+	if UiState.is_world_input_blocked():
+		return
+	if event.is_action_pressed(&"pause_world"):
+		WorldPause.toggle(get_tree())
+		get_viewport().set_input_as_handled()
+		return
+	if UiState.current_diag != null:
 		return
 	if event.is_action_pressed(&"company_info"):
 		_open_dialog(CompanyInfoDialog.SCENE_PATH)

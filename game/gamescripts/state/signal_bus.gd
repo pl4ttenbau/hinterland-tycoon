@@ -167,4 +167,8 @@ signal unhandled_collider_click(collider: Node3D)
 #region UI
 @warning_ignore("unused_signal")
 signal ui_update_tick()
+
+## The world was paused (true) or runs again (false); see WorldPause.
+@warning_ignore("unused_signal")
+signal world_pause_changed(paused: bool)
 #endregion

@@ -107,6 +107,10 @@ func _register_services() -> void:
 	self._clock.set_process(false)
 	self.add_child(self._clock)
 	Managers.clock = self._clock
+	# What stops while the world is paused (economy plan 1d); everything else keeps running, see
+	# WorldPause. Vehicles, trains, industries and depots' vehicles are children of these.
+	WorldPause.mark_simulation([self.vehicles, self.industries, self.passenger_spawner,
+		self.passenger_transit, self.world_timer, self._clock, self._income_popups] as Array[Node])
 	self.town_buildings.has_res_bld_types_loaded = GameTypes.is_initialized
 
 func _start_services() -> void:
@@ -243,6 +247,9 @@ func _exit_tree() -> void:
 	_disconnect_services()
 	_unregister_services()
 	_stop_timers()
+	# A session left while paused must not leave the next one (or the start menu) paused.
+	if is_inside_tree():
+		WorldPause.set_paused(get_tree(), false)
 
 func _disconnect_services() -> void:
 	for connection: Dictionary in self._connections:
