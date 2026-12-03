@@ -11,8 +11,9 @@
 ## The log lives on the TransitLine as runtime state (never saved, like the lines themselves). The
 ## leading vehicle never waits for the one behind, so holds can't lock each other.
 ##
-## Time is real time (Time.get_ticks_msec()), as the game has no clock of its own yet; tests set
-## test_now.
+## Time is the world's running time in seconds (GameClock.world_seconds): it stands still while the
+## world is paused and runs faster when fast-forwarded, like the vehicles. Without a session clock
+## (tools, some tests) it falls back to real time; tests set test_now.
 class_name LineSpacing extends RefCounted
 
 ## Gap in seconds between departures before a lap has been measured.
@@ -25,9 +26,15 @@ const LAP_SMOOTHING: float = 0.3
 static var test_now: float = -1.0
 
 
-## Seconds since the engine started, or test_now.
+## Seconds the world has run this session (Managers.clock), real seconds since the engine started
+## when there is no clock, or test_now.
 static func now() -> float:
-	return test_now if test_now >= 0.0 else Time.get_ticks_msec() / 1000.0
+	if test_now >= 0.0:
+		return test_now
+	var clock: GameClock = Managers.clock
+	if is_instance_valid(clock):
+		return clock.world_seconds
+	return Time.get_ticks_msec() / 1000.0
 
 
 ## The wanted gap between two vehicles of `line` in seconds, with `vehicles` on it: the lap time

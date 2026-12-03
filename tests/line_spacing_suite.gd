@@ -51,11 +51,30 @@ func check(condition: bool, message: String) -> void:
 func run(scene_tree: SceneTree) -> int:
 	tree = scene_tree
 	GameTypes.ensure_initialized()
-	for test: Callable in [test_gap, test_record_departure, test_staggered_start, test_holds_only_where_working, test_own_route]:
+	for test: Callable in [test_gap, test_record_departure, test_staggered_start, test_holds_only_where_working, test_own_route,
+			test_game_clock_time]:
 		check(test.call() == true, "%s completed without runtime errors" % test.get_method())
 	LineSpacing.test_now = -1.0
 	print("Line spacing tests: %d failures" % failures)
 	return 1 if failures > 0 else 0
+
+## Without test_now, spacing runs on the session's game clock (economy plan 1c): its world seconds,
+## which stand still while the world is paused; without a clock, on real time.
+func test_game_clock_time() -> bool:
+	LineSpacing.test_now = -1.0
+	var before: GameClock = Managers.clock
+	var clock := GameClock.new()
+	Managers.clock = clock
+	clock.advance(42.5)
+	check(is_equal_approx(LineSpacing.now(), 42.5), "Spacing time is the clock's world seconds: %.2f" % LineSpacing.now())
+	clock.advance(10.0)
+	check(is_equal_approx(LineSpacing.now(), 52.5), "and moves on with the clock: %.2f" % LineSpacing.now())
+	Managers.clock = null
+	var real: float = Time.get_ticks_msec() / 1000.0
+	check(absf(LineSpacing.now() - real) < 1.0, "Without a clock, real time: %.2f vs %.2f" % [LineSpacing.now(), real])
+	Managers.clock = before
+	clock.free()
+	return true
 
 #region Fixture
 ## A repeating plan of three node points.
