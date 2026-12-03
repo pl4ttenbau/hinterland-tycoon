@@ -65,9 +65,10 @@ static func _preview_scene(scene_path: Variant) -> Node:
 
 #region Roads
 func _load_road_types(definitions: Dictionary[String, RoadType]) -> Error:
-	var textures: Dictionary[String, RoadTexture] = _load_road_textures()
+	var problems: Array[String] = []
+	var textures: Dictionary[String, RoadTexture] = _load_road_textures(problems)
 	if textures.is_empty():
-		return ERR_INVALID_DATA
+		return self.fail(problems[0] if not problems.is_empty() else "No road textures in %s" % ROAD_TEXTURES_PATH)
 	var entries: Variant = _read_catalog(ROAD_CATALOG_PATH, "road")
 	if entries == null:
 		return ERR_INVALID_DATA
@@ -84,12 +85,12 @@ func _load_road_types(definitions: Dictionary[String, RoadType]) -> Error:
 
 ## The texture entries of ROAD_TEXTURES_PATH, an object keyed by texture name (keys starting with "_"
 ## are comments and tool settings). Empty, with the reason reported, when the file or an entry is
-## broken: a road type must never point at a texture that isn't there.
-static func _load_road_textures() -> Dictionary[String, RoadTexture]:
+## broken: a road type must never point at a texture that isn't there. The reason goes into `problems`.
+static func _load_road_textures(problems: Array[String]) -> Dictionary[String, RoadTexture]:
 	var textures: Dictionary[String, RoadTexture] = {}
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(ROAD_TEXTURES_PATH))
 	if not parsed is Dictionary:
-		push_error("Road texture catalog must be a JSON object: %s" % ROAD_TEXTURES_PATH)
+		problems.append("Road texture catalog must be a JSON object: %s" % ROAD_TEXTURES_PATH)
 		return textures
 	for key: String in parsed:
 		if key.begins_with("_"):
@@ -98,12 +99,12 @@ static func _load_road_textures() -> Dictionary[String, RoadTexture]:
 		var metres: Variant = entry.get("metres") if entry is Dictionary else null
 		if not metres is Array or metres.size() != 2 or not _is_number(metres[0]) or not _is_number(metres[1]) \
 				or metres[0] <= 0.0 or metres[1] <= 0.0:
-			push_error("Road texture %s needs metres [across, along] above zero" % key)
+			problems.append("Road texture %s needs metres [across, along] above zero" % key)
 			textures.clear()
 			return textures
 		var texture := RoadTexture.of(key, Vector2(metres[0], metres[1]), bool(entry.get("directional", false)))
 		if not texture.has_map(RoadTexture.ALBEDO):
-			push_error("Road texture %s has no image at %s; run tools/roads/textures.sh --write" % [key, texture.map_path(RoadTexture.ALBEDO)])
+			problems.append("Road texture %s has no image at %s; run tools/roads/textures.sh --write %s" % [key, texture.map_path(RoadTexture.ALBEDO), key])
 			textures.clear()
 			return textures
 		textures[key] = texture

@@ -39,6 +39,7 @@ func _run() -> void:
 	self.check(self.test_catalog_lifecycle(), "Catalog lifecycle test finished")
 	self.check(self.test_invalid_catalogs(), "Invalid catalog test finished")
 	self.check(self.test_road_catalogs(), "Road catalog test finished")
+	self.check(self.test_failure_reason(), "Failure reason test finished")
 	self.check(self.test_industry_catalogs(), "Industry catalogs test finished")
 	test_town_wealth_is_local_to_map()
 	self.check(self.test_residence_catalogs(), "Residence catalog test finished")
@@ -95,6 +96,17 @@ func test_catalog_lifecycle() -> bool:
 	self.check(GameTypes.get_veh_type(first_vehicle.key) == first_vehicle, "Scene changes preserve definition identity")
 	self.check(GameTypes.get_res_bld_type(first_residence.key) == first_residence, "Scene changes preserve residence definition identity")
 	later_session.free()
+	return true
+
+## A loader stopping with fail() keeps its message, so GameTypes can show the player why loading
+## failed; the road texture check names the missing image and the command that cuts it.
+func test_failure_reason() -> bool:
+	var loader := InfrTypesLoader.new()
+	self.check(loader.failure.is_empty(), "A fresh loader has no failure")
+	self.check(loader.fail("Road texture x has no image") == ERR_INVALID_DATA and loader.failure == "Road texture x has no image",
+		"fail() keeps the message and returns the error")
+	var problems: Array[String] = []
+	self.check(not InfrTypesLoader._load_road_textures(problems).is_empty() and problems.is_empty(), "The shipped road textures load without problems")
 	return true
 
 func _on_failed_loader_finished() -> void:

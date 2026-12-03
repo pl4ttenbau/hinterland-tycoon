@@ -14,6 +14,9 @@ var industry_buildings: Dictionary[String, IndustryBuildingType] = {}
 ## Definitions survive scene changes. Completion signals are emitted only once.
 var is_initialized: bool = false
 var is_initializing: bool = false
+## Why the last initialization failed, for the player: which catalog and what went wrong (the loader's
+## AbstractGameTypeLoader.failure). Empty while nothing failed.
+var failure_reason: String = ""
 
 func ensure_initialized() -> Error:
 	if self.is_initialized:
@@ -21,6 +24,7 @@ func ensure_initialized() -> Error:
 	if self.is_initializing:
 		return ERR_BUSY
 	self.is_initializing = true
+	self.failure_reason = ""
 	self._clear_catalogs()
 	# Goods must exist before industry recipes can be validated.
 	var loaders: Array[AbstractGameTypeLoader] = [
@@ -33,10 +37,11 @@ func ensure_initialized() -> Error:
 		loaders[index].loading_finished.connect(self._on_type_loaded.bind(names[index]), CONNECT_ONE_SHOT)
 		var error: Error = loaders[index].load_types()
 		if error != OK:
-			return self._fail_initialization(error)
+			var detail: String = loaders[index].failure if not loaders[index].failure.is_empty() else error_string(error)
+			return self._fail_initialization(error, "Loading the %s types failed: %s" % [names[index], detail])
 	var error: Error = self._validate_references()
 	if error != OK:
-		return self._fail_initialization(error)
+		return self._fail_initialization(error, "The game types refer to each other wrongly (%s); see the log" % error_string(error))
 	self.is_initialized = true
 	self.is_initializing = false
 	SignalBus.res_bld_types_loaded.emit()
@@ -46,7 +51,10 @@ func ensure_initialized() -> Error:
 func _on_type_loaded(type_name: StringName) -> void:
 	SignalBus.type_catalog_loaded.emit(type_name)
 
-func _fail_initialization(error: Error) -> Error:
+func _fail_initialization(error: Error, reason: String) -> Error:
+	self.failure_reason = reason
+	# Through Loggie too, so it shows in the game's own log next to what the player did.
+	Loggie.error(reason)
 	self._clear_catalogs()
 	self.is_initializing = false
 	SignalBus.types_initialization_failed.emit(error)
