@@ -255,8 +255,17 @@ func test_shoulder_view() -> bool:
 	var mesh: ArrayMesh = view.get_shoulder_mesh().mesh
 	check(mesh != null and mesh.get_surface_count() == 2, "The ring has shoulder top and slope")
 	if mesh != null and mesh.get_surface_count() == 2:
-		var material := mesh.surface_get_material(RoadMeshBuilder.RING_SHOULDER_SURFACE) as StandardMaterial3D
-		check(material != null and material.resource_name == "road_shoulder_rural", "The ring uses the shoulder texture")
+		var material := mesh.surface_get_material(RoadMeshBuilder.RING_SHOULDER_SURFACE)
+		check(material != null and material == RoadMeshBuilder.shoulder_material(roads[0].get_road_type()),
+			"The ring uses the shoulder top material")
+		var uv2: PackedVector2Array = mesh.surface_get_arrays(RoadMeshBuilder.RING_SHOULDER_SURFACE)[Mesh.ARRAY_TEX_UV2]
+		# Every point lies on the inner edge (0 m from it, the shoulder's width from the outer) or the
+		# outer one; in any order, as generating normals reorders the vertices.
+		var width: float = Vector2(RoadMeshBuilder.SHOULDER_WIDTH, RoadMeshBuilder.SHOULDER_DROP).length()
+		var edges_ok: bool = not uv2.is_empty()
+		for value: Vector2 in uv2:
+			edges_ok = edges_ok and (value.is_equal_approx(Vector2(0.0, width)) or value.is_equal_approx(Vector2(width, 0.0)))
+		check(edges_ok, "The ring's UV2 is the distance to its inner and outer edge")
 		var slope := mesh.surface_get_material(RoadMeshBuilder.RING_SLOPE_SURFACE) as StandardMaterial3D
 		check(slope != null and slope.resource_name == "road_%s" % roads[0].get_road_type().slope.key, "and the slope texture")
 		var points: PackedVector3Array = mesh.surface_get_arrays(RoadMeshBuilder.RING_SHOULDER_SURFACE)[Mesh.ARRAY_VERTEX]

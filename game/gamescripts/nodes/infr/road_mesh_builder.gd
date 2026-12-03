@@ -60,12 +60,13 @@ const RING_TURN_STEP: float = PI / 12.0
 ## Shortest piece worth a mesh, in metres; a road trimmed to less gets an empty mesh.
 const MIN_LENGTH: float = 0.01
 
-## Project setting that switches the roadway's edge blend on (default) or off. Off, roadways use the
-## plain material() of their texture: no shader, no extra cost. Read when a roadway material is
+## Project setting that switches the edge blend of roadways and shoulder tops on (default) or off.
+## Off, they use the plain material() of their texture: no shader, no extra cost. Read when a roadway material is
 ## first made, so a change shows after a restart (or clear_materials() and a respawn).
 const EDGE_BLEND_SETTING: String = "hinterland/roads/edge_blend"
-## The edge blend shader: the roadway's texture fading into its edge texture along a ragged line
-## near both edges. Explained in the shader itself and in doc/road-profiles.md.
+## The edge blend shader: a strip's texture (roadway or shoulder top) fading into another texture
+## along a ragged line near each of its two edges. Explained in the shader itself and in
+## doc/road-profiles.md.
 const EDGE_BLEND_SHADER_PATH: String = "res://assets/packed/shaders/road_edge_blend.gdshader"
 ## UV2 of points with no roadway edge near (junction patches): both distances far beyond any blend.
 const NO_EDGE: float = 1000.0
@@ -75,10 +76,19 @@ const NO_EDGE: float = 1000.0
 const EDGE_NOISE_SIZE: int = 256
 const EDGE_NOISE_METRES: float = 4.0
 const EDGE_NOISE_FREQUENCY: float = 0.05
+## How far the roadway's blend reaches in from each edge, in metres: the asphalt or cobbles
+## crumbling into the roadside dirt. (Per road type later, step 4g.)
+const ROADWAY_BLEND: float = 0.35
+## How far the shoulder top's blend reaches in from its inner edge (into the roadside dirt, which
+## carries on from the roadway's edge there) and from its outer edge (into the slope's grass), in
+## metres. The shoulder is only SHOULDER_WIDTH wide, so both stay well short of half of it.
+const SHOULDER_INNER_BLEND: float = 0.15
+const SHOULDER_OUTER_BLEND: float = 0.12
 
 ## Materials per texture key, made once: every road of a type shares them.
 static var _materials: Dictionary[String, StandardMaterial3D] = {}
-## Roadway materials per road type key (edge blend or plain), made once.
+## Roadway and shoulder top materials (edge blend or plain), made once: per road type key, the
+## shoulder ones as "shoulder:<key>".
 static var _roadway_materials: Dictionary[String, Material] = {}
 ## The blend noise, made once for all road types.
 static var _edge_noise: NoiseTexture2D
@@ -104,7 +114,7 @@ static func for_type(curve: Curve3D, from: float, to: float, definition: RoadTyp
 		definition.texture, definition.shoulder, definition.slope, texture_offset, texture_reversed)
 	if mesh.get_surface_count() == 3:
 		mesh.surface_set_material(ROADWAY_SURFACE, roadway_material(definition))
-		mesh.surface_set_material(SHOULDER_SURFACE, material(definition.shoulder))
+		mesh.surface_set_material(SHOULDER_SURFACE, shoulder_material(definition))
 		mesh.surface_set_material(SLOPE_SURFACE, material(definition.slope))
 	return mesh
 
@@ -145,8 +155,13 @@ static func build(curve: Curve3D, from: float, to: float, width: float, height: 
 		var right: Array[Vector2] = part[0]
 		var texture: RoadTexture = part[1]
 		var left: Array[Vector2] = _mirrored(right)
-		_add_surface(mesh, [{"frames": frames, "profile": left, "u": _across_u(left, texture, true)},
-			{"frames": frames, "profile": right, "u": _across_u(right, texture, false)}] as Array[Dictionary], texture)
+		# UV2 for the edge blend (shoulder tops only, the slope has no blend): metres from the inner
+		# edge and from the outer edge. The right strip runs inner → outer, the left one, listed left
+		# to right too, outer → inner.
+		var inner_outer: Array[Vector2] = _strip_uv2(right)
+		var outer_inner: Array[Vector2] = [inner_outer[1], inner_outer[0]]
+		_add_surface(mesh, [{"frames": frames, "profile": left, "u": _across_u(left, texture, true), "uv2": outer_inner},
+			{"frames": frames, "profile": right, "u": _across_u(right, texture, false), "uv2": inner_outer}] as Array[Dictionary], texture)
 	# Collision: roadway plus the shoulders' top, from one shoulder's outer edge to the other's.
 	var reach: float = half + SHOULDER_WIDTH
 	mesh.set_meta(COLLISION_FACES_META, _faces(frames, [Vector2(-reach, height - SHOULDER_DROP), Vector2(-half, height),
@@ -161,7 +176,7 @@ static func build(curve: Curve3D, from: float, to: float, width: float, height: 
 ## road there (its "start_side"/"end_side"), but only outwards, never back over that road's shoulder.
 ## Two surfaces like a road's: RING_SHOULDER_SURFACE the shoulder top, RING_SLOPE_SURFACE the slope,
 ## v along the run; collision on the shoulder top like roads. No materials; the caller sets
-## material(shoulder) and material(slope). Empty when there are no runs.
+## shoulder_material() and material(slope). Empty when there are no runs.
 static func ring(runs: Array[Dictionary], shoulder: RoadTexture, slope: RoadTexture) -> ArrayMesh:
 	var mesh := ArrayMesh.new()
 	var top := Vector2(SHOULDER_WIDTH, -SHOULDER_DROP)
@@ -175,7 +190,9 @@ static func ring(runs: Array[Dictionary], shoulder: RoadTexture, slope: RoadText
 		var frames: Array[Dictionary] = ring_frames(run.points, run.start_side, run.end_side)
 		if frames.size() < 2:
 			continue
-		top_strips.append({"frames": frames, "profile": top_profile, "u": _across_u(top_profile, shoulder, false)})
+		# UV2 like a road's right shoulder: metres from the inner edge (along the patch) and the outer.
+		top_strips.append({"frames": frames, "profile": top_profile, "u": _across_u(top_profile, shoulder, false),
+			"uv2": _strip_uv2(top_profile)})
 		slope_strips.append({"frames": frames, "profile": slope_profile, "u": _across_u(slope_profile, slope, false)})
 		faces.append_array(_faces(frames, top_profile))
 	if top_strips.is_empty():
@@ -243,6 +260,12 @@ static func _mirrored(profile: Array[Vector2]) -> Array[Vector2]:
 	for index: int in range(profile.size() - 1, -1, -1):
 		left.append(Vector2(-profile[index].x, profile[index].y))
 	return left
+
+## UV2 of a two-point strip `profile` for the edge blend: the first point 0 m from the first edge and
+## the strip's width from the second, the second point the reverse.
+static func _strip_uv2(profile: Array[Vector2]) -> Array[Vector2]:
+	var width: float = profile[0].distance_to(profile[1])
+	return [Vector2(0.0, width), Vector2(width, 0.0)]
 
 ## Triangles (three points each) of `profile` swept along `frames`, in the same order as _add_surface().
 static func _faces(frames: Array[Dictionary], profile: Array[Vector2]) -> PackedVector3Array:
@@ -346,18 +369,36 @@ static func _add_surface(mesh: ArrayMesh, strips: Array[Dictionary], texture: Ro
 	tool.commit(mesh)
 
 ## The roadway material of road type `definition`: the edge blend shader with the type's roadway
-## texture fading into its edge texture (RoadType.edge), or, with EDGE_BLEND_SETTING off, the plain
-## material() of the roadway texture. Shared per road type. Junction patches use it too.
+## texture fading into its edge texture (RoadType.edge) at both edges, or, with EDGE_BLEND_SETTING
+## off, the plain material() of the roadway texture. Shared per road type. Junction patches use it too.
 static func roadway_material(definition: RoadType) -> Material:
 	if _roadway_materials.has(definition.key):
 		return _roadway_materials[definition.key]
 	var made: Material = material(definition.texture)
 	if edge_blend_enabled() and definition.edge != null:
-		made = _edge_blend_material(definition)
+		made = _blend_material("road_blend_%s" % definition.key, definition.texture, definition.edge, ROADWAY_BLEND,
+			definition.edge, ROADWAY_BLEND)
 	_roadway_materials[definition.key] = made
 	return made
 
-## Whether roadways get the edge blend shader (EDGE_BLEND_SETTING, on unless set to false).
+## The shoulder top material of road type `definition`: the edge blend shader with the shoulder
+## texture fading into the type's edge texture at its inner edge (SHOULDER_INNER_BLEND), where the
+## roadway fades into the same, and into the slope texture at its outer edge (SHOULDER_OUTER_BLEND).
+## With EDGE_BLEND_SETTING off, or a type without an edge texture, the plain material() of the
+## shoulder texture. Shared per road type; the junction ring uses it too.
+static func shoulder_material(definition: RoadType) -> Material:
+	var key: String = "shoulder:" + definition.key
+	if _roadway_materials.has(key):
+		return _roadway_materials[key]
+	var made: Material = material(definition.shoulder)
+	if edge_blend_enabled() and definition.edge != null and definition.slope != null:
+		made = _blend_material("road_shoulder_blend_%s" % definition.key, definition.shoulder, definition.edge,
+			SHOULDER_INNER_BLEND, definition.slope, SHOULDER_OUTER_BLEND)
+	_roadway_materials[key] = made
+	return made
+
+## Whether roadways and shoulder tops get the edge blend shader (EDGE_BLEND_SETTING, on unless set to
+## false).
 static func edge_blend_enabled() -> bool:
 	return bool(ProjectSettings.get_setting(EDGE_BLEND_SETTING, true))
 
@@ -367,18 +408,22 @@ static func clear_materials() -> void:
 	_materials.clear()
 	_roadway_materials.clear()
 
-## The edge blend ShaderMaterial for `definition`, every shader parameter set (see the shader).
-static func _edge_blend_material(definition: RoadType) -> ShaderMaterial:
+## An edge blend ShaderMaterial named `name`, every shader parameter set (see the shader): `strip`'s
+## texture fading into `first` within `first_width` metres of the strip's first edge (UV2.x) and into
+## `second` within `second_width` metres of its second edge (UV2.y).
+static func _blend_material(name: String, strip: RoadTexture, first: RoadTexture, first_width: float,
+		second: RoadTexture, second_width: float) -> ShaderMaterial:
 	var made := ShaderMaterial.new()
-	made.resource_name = "road_blend_%s" % definition.key
+	made.resource_name = name
 	made.shader = load(EDGE_BLEND_SHADER_PATH)
-	_set_maps(made, "road", definition.texture)
-	_set_maps(made, "edge", definition.edge)
-	# What one whole UV unit covers in metres: a directional roadway texture spans the road's width
-	# once (see _across_u()), any other texture repeats every metres.x.
-	var across: float = definition.drivable_width_metres if definition.texture.directional else definition.texture.metres.x
-	made.set_shader_parameter("road_metres", Vector2(across, definition.texture.metres.y))
-	made.set_shader_parameter("edge_metres", definition.edge.metres)
+	_set_maps(made, "road", strip)
+	_set_maps(made, "edge", first)
+	_set_maps(made, "outer", second)
+	# Edge textures are laid out on the ground in metres (see the shader), at their own size.
+	made.set_shader_parameter("edge_metres", first.metres)
+	made.set_shader_parameter("outer_metres", second.metres)
+	made.set_shader_parameter("blend_width", first_width)
+	made.set_shader_parameter("outer_blend_width", second_width)
 	made.set_shader_parameter("blend_noise", _noise())
 	made.set_shader_parameter("noise_metres", EDGE_NOISE_METRES)
 	return made

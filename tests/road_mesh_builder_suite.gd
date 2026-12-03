@@ -181,8 +181,9 @@ func test_for_road() -> bool:
 		and road_material.get_shader_parameter("road_normal") != null and road_material.get_shader_parameter("road_ao") != null
 		and road_material.get_shader_parameter("edge_albedo") != null and road_material.get_shader_parameter("blend_noise") != null,
 		"The rural roadway blends asphalt (albedo, normal, AO) into its edge texture")
-	var side_material := mesh.surface_get_material(RoadMeshBuilder.SHOULDER_SURFACE) as StandardMaterial3D
-	check(side_material != null and side_material.resource_name == "road_shoulder_rural", "The shoulder uses the rural shoulder texture")
+	var side_material := mesh.surface_get_material(RoadMeshBuilder.SHOULDER_SURFACE) as ShaderMaterial
+	check(side_material != null and side_material.get_shader_parameter("road_albedo") == load(data.get_road_type().shoulder.map_path(RoadTexture.ALBEDO)),
+		"The shoulder top blends the type's shoulder texture")
 	var slope_material := mesh.surface_get_material(RoadMeshBuilder.SLOPE_SURFACE) as StandardMaterial3D
 	check(slope_material != null and slope_material.resource_name == "road_%s" % data.get_road_type().slope.key, "The slope uses the type's slope texture")
 	check(RoadMeshBuilder.for_road(data).surface_get_material(0) == road_material, "Roads of a type share one material")
@@ -235,8 +236,10 @@ func test_texture_offset() -> bool:
 	return true
 
 ## The edge blend: UV2 holds the metres to the left and right roadway edge (0 and the width at the
-## left edge, the reverse at the right), whichever way the texture runs; the shader learns the road
-## texture's size in metres. With the project setting off, roadways fall back to the plain material.
+## left edge, the reverse at the right), whichever way the texture runs, and on each shoulder top the
+## metres to its inner and outer edge. The roadway fades into the dirt at both edges; the shoulder top
+## into the dirt at its inner edge and the slope's grass at its outer one. With the project setting
+## off, both fall back to the plain material.
 func test_edge_blend() -> bool:
 	for reversed: bool in [false, true]:
 		var mesh: ArrayMesh = RoadMeshBuilder.build(straight(4.0), 0.0, 4.0, WIDTH, HEIGHT, asphalt, grass, grass, 0.0, reversed)
@@ -247,10 +250,29 @@ func test_edge_blend() -> bool:
 			var expected := Vector2(0.0, WIDTH) if road[index].x < 0.0 else Vector2(WIDTH, 0.0)
 			edges_ok = edges_ok and uv2[index].is_equal_approx(expected)
 		check(edges_ok, "UV2 is the distance to the left and right edge (reversed %s)" % reversed)
+		# Shoulder tops: the point nearer the road is 0 m from the inner edge, the other 0 m from the outer.
+		var top: PackedVector3Array = vertices(mesh, RoadMeshBuilder.SHOULDER_SURFACE)
+		var top_uv2: PackedVector2Array = mesh.surface_get_arrays(RoadMeshBuilder.SHOULDER_SURFACE)[Mesh.ARRAY_TEX_UV2]
+		var shoulder_ok: bool = top_uv2.size() == top.size() and not top.is_empty()
+		for index: int in mini(top_uv2.size(), top.size()):
+			var inner: bool = absf(absf(top[index].x) - WIDTH / 2.0) < 0.01
+			var across: float = Vector2(RoadMeshBuilder.SHOULDER_WIDTH, RoadMeshBuilder.SHOULDER_DROP).length()
+			var expected := Vector2(0.0, across) if inner else Vector2(across, 0.0)
+			shoulder_ok = shoulder_ok and top_uv2[index].is_equal_approx(expected)
+		check(shoulder_ok, "Shoulder UV2 is the distance to the inner and outer edge (reversed %s)" % reversed)
 	var rural: RoadType = GameTypes.get_road_type("rural_road")
 	var blend := RoadMeshBuilder.roadway_material(rural) as ShaderMaterial
-	check(blend != null and (blend.get_shader_parameter("road_metres") as Vector2).is_equal_approx(Vector2(5.5, 11.0)),
-		"The shader knows the asphalt covers 5.5 x 11 m")
+	check(blend != null and blend.get_shader_parameter("outer_albedo") == blend.get_shader_parameter("edge_albedo")
+		and is_equal_approx(blend.get_shader_parameter("blend_width"), RoadMeshBuilder.ROADWAY_BLEND)
+		and is_equal_approx(blend.get_shader_parameter("outer_blend_width"), RoadMeshBuilder.ROADWAY_BLEND),
+		"The roadway fades into the same edge texture at both edges, as wide")
+	var top_blend := RoadMeshBuilder.shoulder_material(rural) as ShaderMaterial
+	check(top_blend != null and top_blend.get_shader_parameter("edge_albedo") == blend.get_shader_parameter("edge_albedo")
+		and top_blend.get_shader_parameter("outer_albedo") == load(rural.slope.map_path(RoadTexture.ALBEDO))
+		and top_blend.get_shader_parameter("outer_tint") == rural.slope.tint
+		and is_equal_approx(top_blend.get_shader_parameter("blend_width"), RoadMeshBuilder.SHOULDER_INNER_BLEND)
+		and is_equal_approx(top_blend.get_shader_parameter("outer_blend_width"), RoadMeshBuilder.SHOULDER_OUTER_BLEND),
+		"The shoulder top fades into the dirt at its inner edge and the slope grass at its outer edge")
 	check(blend.get_shader_parameter("edge_tint") == rural.edge.tint, "The shader gets the edge texture's tint")
 	check(rural.edge != null and rural.edge.key == "edge_dirt" and (blend.get_shader_parameter("edge_metres") as Vector2).is_equal_approx(Vector2.ONE),
 		"The edge fades into the roadside dirt, 1 x 1 m")
@@ -258,6 +280,7 @@ func test_edge_blend() -> bool:
 	RoadMeshBuilder.clear_materials()
 	var plain := RoadMeshBuilder.roadway_material(rural) as StandardMaterial3D
 	check(plain != null and plain == RoadMeshBuilder.material(rural.texture), "Switched off, the roadway uses the plain material")
+	check(RoadMeshBuilder.shoulder_material(rural) == RoadMeshBuilder.material(rural.shoulder), "and so does the shoulder top")
 	ProjectSettings.set_setting(RoadMeshBuilder.EDGE_BLEND_SETTING, true)
 	RoadMeshBuilder.clear_materials()
 	return true
