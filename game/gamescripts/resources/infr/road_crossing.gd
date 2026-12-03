@@ -187,7 +187,11 @@ func _outline_points() -> Array[Dictionary]:
 		var length: float = curve.get_baked_length()
 		var at: float = clampf(length - trim if end.at_last else trim, 0.0, length)
 		var stop: Vector3 = curve.sample_baked(at, true) + Vector3.UP * (surface_height(end.road) + LIFT)
-		var side: Vector3 = Vector3.UP.cross(end.away()).normalized()
+		# Square to the curve right where the road stops, exactly like the road mesh's cut end
+		# (RoadMeshBuilder.side_at()); the direction over the last metres (end.away()) differs on a
+		# curving road and left a wedge-shaped gap between the road's end and the patch. Pointing to
+		# the road's left at its first node and its right at its last, as before.
+		var side: Vector3 = _square_side(curve, at, Vector3.UP.cross(end.away()))
 		points.append({"point": stop + side * RoadJoints.half_width(end.road), "side": side})
 		points.append({"point": stop - side * RoadJoints.half_width(end.road), "side": -side})
 	for node: RoadNode in self.meeting.through:
@@ -195,13 +199,24 @@ func _outline_points() -> Array[Dictionary]:
 		var curve: Curve3D = road.ensure_curve()
 		var length: float = curve.get_baked_length()
 		var reach: float = maxf(reach_out, RoadJoints.half_width(road) * 2.0)
-		var side: Vector3 = Vector3.UP.cross(passing_direction(node)).normalized()
+		var rough: Vector3 = Vector3.UP.cross(passing_direction(node))
 		for direction: float in [-1.0, 1.0]:
 			var at: float = clampf(node.offset() + direction * reach, 0.0, length)
 			var pos: Vector3 = curve.sample_baked(at, true) + Vector3.UP * (surface_height(road) + LIFT)
+			# The road's own edge there, also where it curves away from the node.
+			var side: Vector3 = _square_side(curve, at, rough)
 			points.append({"point": pos + side * RoadJoints.half_width(road), "side": side})
 			points.append({"point": pos - side * RoadJoints.half_width(road), "side": -side})
 	return points
+
+## Horizontal unit vector square to `curve` at `at`, as the road mesh's cross-section there
+## (RoadMeshBuilder.side_at()), turned to the same side as `rough`; `rough` itself (normalised) where
+## the curve has no horizontal direction.
+static func _square_side(curve: Curve3D, at: float, rough: Vector3) -> Vector3:
+	var exact: Vector3 = RoadMeshBuilder.side_at(curve, at)
+	if exact.is_zero_approx():
+		return rough.normalized()
+	return exact if exact.dot(rough) >= 0.0 else -exact
 
 ## The centre of the patch: the node, at the highest surface of the roads there plus LIFT. The patch
 ## is a fan of triangles from here to the outline.

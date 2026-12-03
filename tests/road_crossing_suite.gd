@@ -17,7 +17,7 @@ func run(scene_tree: SceneTree) -> int:
 	tree = scene_tree
 	GameTypes.ensure_initialized()
 	for test: Callable in [test_t_at_ends, test_t_through_middle, test_acute, test_outline, test_hull,
-			test_patch_view, test_shoulder_runs, test_shoulder_view, test_loader_spawns, test_turn_across]:
+			test_patch_view, test_curved_mouth, test_shoulder_runs, test_shoulder_view, test_loader_spawns, test_turn_across]:
 		check(test.call() == true, "%s completed without runtime errors" % test.get_method())
 	print("Road crossing tests: %d failures" % failures)
 	return 1 if failures > 0 else 0
@@ -180,6 +180,41 @@ func test_patch_view() -> bool:
 		"The patch uses the road's roadway material")
 	view.free()
 	look.free()
+	return true
+
+## A side road that curves just before the crossing: the road mesh's cut end lies on or inside the
+## patch outline, so there is no wedge-shaped gap between them. Measured over the last metres, the
+## road's direction differs from the one at its cut, which used to open that gap.
+func test_curved_mouth() -> bool:
+	var roads: Array[RoadData] = [
+		road(1, [Vector3.ZERO, Vector3(30, 0, 0)]),
+		road(2, [Vector3(30, 0, 0), Vector3(60, 0, 0)]),
+		road(3, [Vector3(30, 0, 0), Vector3(30, 0, 6), Vector3(42, 0, 18), Vector3(60, 0, 24)]),
+	]
+	RoadJoints.align(roads)
+	var crossings: Array[RoadCrossing] = RoadJoints.crossings(roads)
+	check(crossings.size() == 1, "One crossing")
+	if crossings.size() != 1:
+		return true
+	var outline: Array[Vector3] = crossings[0].outline()
+	# The road mesh's cut end: the roadway corners of its first cross-section, from the same
+	# RoadMeshBuilder.sections() the mesh is swept along. Not the mesh's first vertices: generating
+	# normals and tangents reorders them, so those can be two points on the same edge.
+	var curve: Curve3D = roads[2].ensure_curve()
+	var first: Dictionary = RoadMeshBuilder.sections(curve, roads[2].start_corner_trim,
+		curve.get_baked_length() - roads[2].end_corner_trim)[0]
+	var half: float = RoadJoints.half_width(roads[2])
+	var cut: Array[Vector3] = [first.origin - first.side * half, first.origin + first.side * half]
+	# No gap: the whole cut edge (both corners and its middle) lies on or inside the patch outline.
+	# A corner may lie inside rather than on it, where the convex outline reaches past the road.
+	for corner: Vector3 in [cut[0], cut[1], (cut[0] + cut[1]) / 2.0]:
+		var outside: float = 0.0
+		for index: int in outline.size():
+			var a: Vector3 = outline[index]
+			var b: Vector3 = outline[(index + 1) % outline.size()]
+			# How far the corner lies outside this edge (counter-clockwise outline: inside is left).
+			outside = maxf(outside, -RoadCrossing._turn(a, b, corner) / Vector2(b.x - a.x, b.z - a.z).length())
+		check(outside < 0.01, "The patch covers the curved road's cut at %s: %.3f m outside" % [corner, outside])
 	return true
 
 ## The ring runs where no road continues: along the T's far side between the two main road ends, and

@@ -270,7 +270,7 @@ static func sections(curve: Curve3D, from: float, to: float) -> Array[Dictionary
 	var last_side := Vector3.RIGHT
 	for step: int in count + 1:
 		var distance: float = lerpf(from, to, float(step) / count)
-		var side: Vector3 = _side_at(curve, distance)
+		var side: Vector3 = side_at(curve, distance)
 		# A vertical piece of curve has no horizontal direction; keep the previous one.
 		if side.is_zero_approx():
 			side = last_side
@@ -279,7 +279,9 @@ static func sections(curve: Curve3D, from: float, to: float) -> Array[Dictionary
 	return frames
 
 ## Horizontal unit vector to the right of the road at `distance` (looking along the curve), or ZERO.
-static func _side_at(curve: Curve3D, distance: float) -> Vector3:
+## Each cross-section is square to this, so anything meeting a road's cut end face to face (junction
+## patches, RoadCrossing) must use it too.
+static func side_at(curve: Curve3D, distance: float) -> Vector3:
 	var length: float = curve.get_baked_length()
 	var ahead: Vector3 = curve.sample_baked(minf(distance + 0.25, length), true)
 	var behind: Vector3 = curve.sample_baked(maxf(distance - 0.25, 0.0), true)
