@@ -8,7 +8,9 @@
 ## - the ride must make strict progress: get off at some later visit S' where the best remaining cost
 ##   is lower than here. This alone rules out riding in circles, whatever the slack;
 ## - boarding + ride to S' + best(S' -> T) must be within TransitCostModel.SLACK of best(S -> T), so
-##   any nearly-best ride is taken, not only the single best one.
+##   any nearly-best ride is taken, not only the single best one. Boarding is BOARDING_COST alone,
+##   without a wait: the vehicle is already here. best(S -> T) does include the wait for whatever is
+##   best on paper, so a good ride that is here is taken rather than waited out.
 ##
 ## Getting off, at visit v of route R, interchange S:
 ## - always at the target;

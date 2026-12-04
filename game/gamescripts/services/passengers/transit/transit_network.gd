@@ -2,7 +2,9 @@
 ##
 ## The network is a graph of interchanges. A route links every visit to every visit ahead of it: a
 ## passenger who boards at one can stay on to any later one. Riding costs the route's ride cost plus
-## TransitCostModel.BOARDING_COST for getting on, so every change adds a boarding.
+## TransitCostModel.boarding_cost() for getting on (the boarding penalty and the expected wait for that
+## route's next vehicle), so every change adds a boarding and a wait, and a frequent route is cheaper
+## to plan with than a rare one.
 ##
 ## best_cost(from, target) is the cost of the cheapest way, changes included. It is solved per target,
 ## backwards from the target (Dijkstra), the first time someone asks for that target, and cached until
@@ -58,7 +60,7 @@ func is_reachable(from: int, target: int) -> bool:
 
 ## Dijkstra backwards from the target. When an interchange X is settled with cost d, every visit at X
 ## is a place to get off, so every visit before it on the same route is a place to get on: its
-## interchange can reach the target for d + boarding + the ride from there to X.
+## interchange can reach the target for d + boarding (with the wait) + the ride from there to X.
 ## A plain O(n²) search: there are tens of interchanges, not thousands, and no heap is needed.
 func _solve(target: int) -> Dictionary:
 	var cost: Dictionary = {target: 0.0}
@@ -83,7 +85,7 @@ func _solve(target: int) -> Dictionary:
 				var ride: float = route.ride_cost(board, alight)
 				if ride == INF:
 					continue
-				var candidate: float = current_cost + TransitCostModel.BOARDING_COST + ride
+				var candidate: float = current_cost + TransitCostModel.boarding_cost(route) + ride
 				if candidate < cost.get(origin, INF):
 					cost[origin] = candidate
 	return cost

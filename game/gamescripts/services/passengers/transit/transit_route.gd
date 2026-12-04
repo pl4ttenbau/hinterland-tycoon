@@ -38,9 +38,10 @@ var line_num: int = 0
 ## Vehicles running it right now: 1 for a vehicle's own route, 0 or more for a line.
 var vehicles: int = 1
 ## Seconds of world time (GameClock.world_seconds) between two vehicles calling at a stop, so the
-## average wait is half of it. INF while no vehicle runs it: a line nobody serves yet. Set by
-## PassengerTransitManager when it builds the network (TransitHeadway); not priced yet (step 6c).
-var headway: float = INF
+## average wait is half of it. INF while no vehicle runs it: a line nobody serves yet. 0 means not
+## known, and waiting is then not priced (routes made by hand in tests). PassengerTransitManager sets
+## it when it builds the network (TransitHeadway); TransitCostModel.wait_cost() prices it (step 6c).
+var headway: float = 0.0
 
 static func of(route_mode: StringName, is_circular: bool) -> TransitRoute:
 	var route := TransitRoute.new()

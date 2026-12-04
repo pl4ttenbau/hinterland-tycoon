@@ -1,11 +1,12 @@
 ## Passengers on automatic routes, without a running world: one route (TransitRoute), the network
 ## of all routes and its best costs (TransitNetwork), get-on / get-off rules (PassengerBoardingPolicy),
 ## the bus plan adapter (RouteTransitBuilder), route registration (PassengerTransitManager), one route
-## per line (lines plan 6a) and how often a vehicle comes (TransitHeadway, 6b).
+## per line (lines plan 6a), how often a vehicle comes (TransitHeadway, 6b) and what waiting for it
+## costs (6c). Routes made by hand here have no headway (0), so their waits cost nothing.
 ## Serving real stops with real vehicles is tested in road_route_transfer_suite.gd.
 ##
 ## Costs below follow TransitCostModel: bus 1.0, tram 0.9, rail 0.8 per metre, 250 per boarding,
-## 15 % slack. If those numbers are retuned, the expected values here change with them.
+## 15 % slack, 10 per second of waiting (half the headway), an empty line waited for as if hourly. If those numbers are retuned, the expected values here change with them.
 extends RefCounted
 
 var tree: SceneTree
@@ -21,7 +22,7 @@ func check(condition: bool, message: String) -> void:
 
 func run(scene_tree: SceneTree) -> int:
 	tree = scene_tree
-	for test: Callable in [test_route, test_network, test_mode_priority, test_policy, test_policy_changes, test_builder, test_manager, test_headway, test_line_routes]:
+	for test: Callable in [test_route, test_network, test_mode_priority, test_policy, test_policy_changes, test_builder, test_manager, test_headway, test_line_routes, test_waiting]:
 		if test.call() != true:
 			check(false, "%s aborted" % test.get_method())
 	print("Passenger transit tests: %d passed, %d failures" % [passed, failures])
@@ -195,8 +196,12 @@ func test_manager() -> bool:
 	manager.register_route(first_bus, main_line)
 	check(manager.route_of(first_bus) == main_line and manager.is_reachable(1, 3) and changes[0] == 1,
 		"A registered route counts at once")
-	manager.register_route(second_bus, bus([3, 4], [100.0]))
-	check(manager.is_reachable(1, 4) and near(manager.best_cost(1, 4), 900.0), "Routes connect through shared interchanges")
+	var feeder := bus([3, 4], [100.0])
+	manager.register_route(second_bus, feeder)
+	# The manager gives each bus its own lap as headway, so on top of 250 + 300 + 250 + 100 come the
+	# waits for both: main line 300 m + 3 stops ≈ 88 s a lap, feeder 100 m + 2 stops ≈ 44 s.
+	var waits: float = TransitCostModel.wait_cost(TransitHeadway.estimate_lap(main_line)) + TransitCostModel.wait_cost(TransitHeadway.estimate_lap(feeder))
+	check(manager.is_reachable(1, 4) and near(manager.best_cost(1, 4), 900.0 + waits), "Routes connect through shared interchanges")
 	var hops: Array[Dictionary] = manager.next_hops(1, 3)
 	check(hops.size() == 1 and hops[0].route == main_line and hops[0].visit == 0 and hops[0].alight == 2,
 		"next_hops tells which route passengers take and where they get off")
@@ -316,4 +321,41 @@ func test_line_routes() -> bool:
 	for car: Node in [first, second, shuttle]:
 		car.free()
 	manager.free()
+	return true
+
+## A route with a headway set by hand, as the manager would set it.
+func timed(stops: Array[int], legs: Array[float], headway: float, mode: StringName = EnumInfrDomain.ROAD) -> TransitRoute:
+	var route := line(mode, false, stops, legs)
+	route.headway = headway
+	return route
+
+## Waiting (6c): planning adds half the headway at 10 per second; a vehicle already at the stop
+## costs no wait; an empty line is waited for as if it ran hourly.
+func test_waiting() -> bool:
+	check(near(TransitCostModel.wait_cost(60.0), 300.0) and near(TransitCostModel.wait_cost(1200.0), 6000.0),
+		"Every minute costs 300 of waiting, every 20 minutes 6000")
+	check(near(TransitCostModel.wait_cost(INF), 18000.0) and TransitCostModel.wait_cost(0.0) == 0.0,
+		"An empty line waits half an hour (18000); an unknown headway costs nothing")
+
+	# Same 1000 m, one bus every minute, one every 20: 250 + 300 + 1000 = 1550 against 7250.
+	var frequent := timed([1, 3], [1000.0], 60.0)
+	var rare := timed([1, 3], [1000.0], 1200.0)
+	var pair := TransitNetwork.of([rare, frequent])
+	check(near(pair.best_cost(1, 3), 1550.0), "The frequent bus is the way to plan with")
+	check(PassengerBoardingPolicy.boards(pair, rare, 0, 3),
+		"but the rare bus, already standing there, is taken (1250 with no wait, within 15 % of 1550)")
+	# A frequent bus with a long detour loses: 250 + 300 + 8000 = 8550 against the rare 7250.
+	var detour := timed([1, 3], [8000.0], 60.0)
+	check(near(TransitNetwork.of([rare, detour]).best_cost(1, 3), 7250.0), "A big enough detour still loses to the rare bus")
+
+	# Running beats empty, whatever the mode: an empty rail line of 1000 m (250 + 18000 + 800 = 19050)
+	# against a bus every 10 minutes on 5000 m (250 + 3000 + 5000 = 8250).
+	var empty_rail := timed([1, 3], [1000.0], INF, EnumInfrDomain.RAIL)
+	var slow_bus := timed([1, 3], [5000.0], 600.0)
+	check(near(TransitNetwork.of([empty_rail, slow_bus]).best_cost(1, 3), 8250.0), "A running bus beats an empty rail line")
+	# Where only an empty line connects, passengers still plan with it: 1 -> 3 by bus, 3 -> 4 empty.
+	var gap := TransitNetwork.of([slow_bus, timed([3, 4], [500.0], INF)])
+	check(near(gap.best_cost(1, 4), 8250.0 + 250.0 + 18000.0 + 500.0) and gap.is_reachable(1, 4),
+		"An empty line that fills a gap is still a way to the target")
+	check(PassengerBoardingPolicy.boards(gap, slow_bus, 0, 4), "and passengers set off towards it")
 	return true

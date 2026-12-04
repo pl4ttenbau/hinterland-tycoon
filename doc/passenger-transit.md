@@ -33,9 +33,19 @@ running now, which keeps them right when routes change.
 | Riding a tram | 0.9 per metre |
 | Riding a train | 0.8 per metre |
 | Every boarding | 250 |
+| Waiting for the route (when planning) | half its headway × 10 per second |
+| Waiting for an empty line | as if it ran hourly: 1800 s × 10 = 18000 |
 
 So rail beats tram beats bus when they are roughly as long, but a bus still beats a big train detour.
-Every change costs another boarding, so a direct ride beats a chain of changes of the same length.
+Every change costs another boarding and another wait, so a direct ride beats a chain of changes of
+the same length. A bus every minute adds 300 of waiting, one every 20 minutes 6000: the frequent line
+wins unless it is several kilometres longer. A running line always beats an empty one (rail's cheaper
+metres would only make up 18000 on a 90 km trip), but where only an empty line connects, passengers
+still plan with it.
+
+Waiting only counts **when planning**. A vehicle standing at the stop has no wait, so boarding it
+costs the 250 alone: passengers take a good ride that is here instead of waiting out the one that is
+best on paper.
 
 **Best cost.** `TransitNetwork` knows, for every interchange and target, the cheapest way over all
 running routes, changes included. It is solved per target the first time anyone asks (Dijkstra
@@ -45,8 +55,8 @@ backwards from the target) and cached until the routes change.
 
 1. The ride must make **strict progress**: some later stop S′ on this route has a lower best cost to T
    than S. This alone rules out riding in circles.
-2. Boarding + ride to the best S′ + best cost from S′ must be within **15 % slack** of the best cost
-   from S. So passengers take any nearly-best ride instead of waiting for the one perfect vehicle.
+2. Boarding (250, no wait: the vehicle is here) + ride to the best S′ + best cost from S′ must be
+   within **15 % slack** of the best cost from S. So passengers take any nearly-best ride instead of waiting for the one perfect vehicle.
 
 **Getting off** (`PassengerBoardingPolicy.alights`):
 
@@ -108,8 +118,7 @@ route of every running vehicle that is on no line (`PassengerTransitManager.netw
   vehicle starts or stops its plan, and when a vehicle leaves a line (`LineAssignment.release()`
   calls `invalidate()`).
 
-The headway is not priced yet (lines plan step 6c): then waiting costs half the headway, and an
-empty line a long fixed wait, so a line that is running always beats one that only might be.
+The headway is priced as waiting (step 6c, see *How passengers decide*).
 
 ## Adding a route type
 
@@ -124,8 +133,6 @@ network or the rules needs to change.
   shared stock (60 by default). If it is full, they stay on the vehicle and get off at a later stop.
 - **Passengers nobody can carry.** Spawning does not yet ask whether a target is reachable on running
   routes, so such passengers wait until a route appears (or forever).
-- **How often a route runs** is known (headway, see Lines) but not part of the cost yet (step 6c);
-  an hourly train and a bus every ten minutes still look the same. A new measured lap is only
-  picked up at the next rebuild (step 6d).
+- **Headway updates.** A newly measured lap is only picked up at the next network rebuild (step 6d).
 - **Manual takeover.** While the player drives a vehicle by hand, its plan keeps running in the
   background and its route keeps counting.
