@@ -15,7 +15,7 @@ place. 7d (the UI) is the next piece, put off on purpose ("we don't do the list 
 | 6h | Line Manager "Comes" column | ae39b70c |
 | 7a | `PassengerPatience` rule, `GameConstants.PASSENGER_PATIENCE_SECONDS` = 240 | 7dc7bf97 |
 | 7b | Waiting passengers give up on the spawner tick (`StationGoodsSpawner.send_home()`) | 374e0131 |
-| 7c | Per-town counters `TownData.picked_up` / `gave_up` / `satisfaction()` (`TownSatisfaction`) | see git log |
+| 7c | Per-town counters `TownData.picked_up` / `gave_up` / `satisfaction()` (`TownSatisfaction`) | 70397c7c |
 | **7d** | **Town list + minimal town screen** | open |
 
 How passengers decide, wait and give up is documented in `doc/passenger-transit.md`.
