@@ -6,6 +6,9 @@
     "Every output is _size [width, height] pixels (roadways 1024 x 2048), or the entry's own size; metres says how",
     "large it is on the road: [across, along]. Images are upright: the road runs up the image. Shoulder bands are",
     "256 x 1024, the square seamless cobblestone_large 1024 x 1024.",
+    "shoulder_rural and slope_grass are unpacked from the Terrain3D textures in assets/textures/terrain_new/packed",
+    "(dh = albedo + height, nr = normal + roughness): a map file ending in :rgb keeps only the colour, :a takes the",
+    "alpha as a grey map.",
     "Map suffixes: d albedo, n normal, r roughness, ao ambient occlusion. Displacement (ds) is left out on purpose:",
     "it shows the same relief as the normal map, and the generated roads are not subdivided enough to use it.",
     "atlas + uv: cut the roadway out of an old road atlas. uv is [u_min, u_max, v_min, v_max] as in the tile OBJ",
@@ -57,13 +60,17 @@
     "directional": true
   },
   "shoulder_rural": {
-    "atlas": "res://assets/meshes/infr/road/rural_road_1/",
-    "maps": {"d": "tex_rural_road_d.png", "n": "tex_rural_road_n.png", "r": "tex_rural_road_r.png"},
-    "uv": [0.02, 0.695, 0.0, 0.208],
-    "rotate": true,
-    "size": [256, 1024],
-    "tint": [0.7, 0.8, 0.55],
-    "metres": [1.5, 6.0],
+    "atlas": "res://assets/textures/terrain_new/packed/grassy_gravel/",
+    "maps": {"d": "grass_gravel_dh.png:rgb", "n": "grass_gravel_nr.png:rgb", "r": "grass_gravel_nr.png:a"},
+    "size": [1024, 1024],
+    "metres": [2.0, 2.0],
+    "directional": false
+  },
+  "slope_grass": {
+    "atlas": "res://assets/textures/terrain_new/packed/grass_default/",
+    "maps": {"d": "grass_default_dh_1024.png:rgb", "n": "grass_default_n.png:rgb", "r": "grass_default_n.png:a"},
+    "size": [1024, 1024],
+    "metres": [2.0, 2.0],
     "directional": false
   },
   "shoulder_city": {

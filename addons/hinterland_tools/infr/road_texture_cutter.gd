@@ -18,6 +18,11 @@
 ## right. Entries without "uv" use the whole image: seamless sources kept in _source/ (a .gdignore
 ## folder, so Godot doesn't import the large originals).
 ##
+## A map's file may end in a channel choice, for packed sources such as the Terrain3D textures in
+## assets/textures/terrain_new/packed (albedo + height in one file, normal + roughness in another):
+## "grass_dh.png:rgb" keeps only the colour (drops the height in alpha), "grass_nr.png:a" turns the
+## alpha into a grey map (the roughness). Without a suffix the file is used as it is.
+##
 ## Self-contained on purpose (only Image and JSON), so it runs as a plain --script without autoloads.
 extends SceneTree
 
@@ -74,12 +79,23 @@ func _cut_entry(name: String, entry: Dictionary, size: Vector2i, write: bool) ->
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out_dir))
 	var failed: int = 0
 	for map: String in entry.maps:
-		var source: String = str(entry.atlas).path_join(entry.maps[map])
+		var file: String = entry.maps[map]
+		var channels: String = ""
+		if file.contains(":"):
+			channels = file.get_slice(":", 1)
+			file = file.get_slice(":", 0)
+		var source: String = str(entry.atlas).path_join(file)
 		var atlas: Image = Image.load_from_file(ProjectSettings.globalize_path(source))
 		if atlas == null or atlas.is_empty():
 			printerr("  %s: cannot load %s" % [name, source])
 			failed += 1
 			continue
+		if not channels.is_empty():
+			atlas = pick_channels(atlas, channels)
+			if atlas == null:
+				printerr("  %s: unknown channel choice :%s for %s (use :rgb or :a)" % [name, channels, source])
+				failed += 1
+				continue
 		var rect: Rect2i = pixel_rect(uv, atlas.get_size())
 		var cut: Image = cut_map(atlas, rect, rotate, map == "n")
 		var cut_size: Vector2i = cut.get_size()
@@ -119,6 +135,30 @@ static func write_import_settings(path: String, normal_map: bool) -> void:
 		"detect_3d/compress_to=0", "",
 	]))
 	print("  import settings: %s" % settings.get_file())
+
+
+## `image` reduced to the `channels` named after the map's file: "rgb" drops the alpha (RGB8), "a"
+## makes the alpha a grey map (L8). null for any other choice.
+static func pick_channels(image: Image, channels: String) -> Image:
+	var picked: Image = image.duplicate()
+	if picked.is_compressed():
+		picked.decompress()
+	if picked.has_mipmaps():
+		picked.clear_mipmaps()
+	match channels:
+		"rgb":
+			picked.convert(Image.FORMAT_RGB8)
+		"a":
+			picked.convert(Image.FORMAT_RGBA8)
+			var grey := Image.create_empty(picked.get_width(), picked.get_height(), false, Image.FORMAT_L8)
+			for y: int in picked.get_height():
+				for x: int in picked.get_width():
+					var value: float = picked.get_pixel(x, y).a
+					grey.set_pixel(x, y, Color(value, value, value))
+			picked = grey
+		_:
+			return null
+	return picked
 
 
 ## [width, height] from the config as pixels, or `fallback` when missing or malformed.

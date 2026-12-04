@@ -44,7 +44,7 @@ Three surfaces, three textures, all from `game/jsondata/road_types.json`:
 | Surface      | Road type key | Today                                     |
 |--------------|---------------|-------------------------------------------|
 | roadway      | `texture`     | rural asphalt, cobbles, mud, dirt path    |
-| shoulder top | `shoulder`    | grass (rural), concrete strip (city)      |
+| shoulder top | `shoulder`    | grassy gravel (rural), concrete (city)    |
 | slope        | `slope`       | grass everywhere, so it blends in         |
 
 A fourth key, `edge`, names what the roadway fades into at its edges (see the edge blend shader):
@@ -64,6 +64,11 @@ and scales the sources in `assets/textures/roads/_source/` (kept locally, not in
 `assets/textures/roads/<name>/<name>_<map>.png`, and gives new outputs the import settings road
 textures need (VRAM compressed, mipmaps, normal maps as normal maps). Maps: `_d` colour, `_n` normal (OpenGL), `_r`
 roughness, `_ao` ambient occlusion.
+
+The rural shoulder (`shoulder_rural`, grassy gravel) and the slope (`slope_grass`) come from the
+terrain's own textures in `assets/textures/terrain_new/packed/`, so the roadside looks like the
+landscape it runs into. Terrain3D packs them two maps to a file (`_dh` colour + height, `_nr` normal
++ roughness); a map file ending in `:rgb` keeps only the colour, `:a` takes the alpha as a grey map.
 
 - `metres`: how much road one copy of the image covers, across and along.
 - `tint` (optional): multiplies the image's colour, to match the terrain without editing the

@@ -76,12 +76,13 @@ func test_road_type_profile() -> bool:
 	check(rural.shoulder != null and rural.shoulder.key == "shoulder_rural", "Rural roads get the rural shoulder: %s" % rural.shoulder)
 	var cobbles := GameTypes.get_road_type("cobblestone_road")
 	check(cobbles != null and cobbles.shoulder != null and cobbles.shoulder.key == "shoulder_city", "Cobblestone roads get the city shoulder")
-	check(cobbles != null and cobbles.slope != null and cobbles.slope.key == "shoulder_rural", "Even in town the slope is grass")
+	check(cobbles != null and cobbles.slope != null and cobbles.slope.key == "slope_grass", "Even in town the slope is grass")
 	check(cobbles != null and cobbles.shoulder.directional and cobbles.shoulder.metres.is_equal_approx(Vector2(0.5, 2.0)),
 		"The concrete shoulder lies once across its 0.5 m, 2 m along")
 	# Tints from the config: a number is grey, [r, g, b] a colour; none is white.
 	check(cobbles != null and cobbles.texture.tint.is_equal_approx(Color(0.8, 0.8, 0.8)), "Cobbles are darkened to 0.8: %s" % cobbles.texture.tint)
-	check(rural.slope.tint.g > rural.slope.tint.r and rural.slope.tint.b < rural.slope.tint.r, "The slope grass is tinted greener: %s" % rural.slope.tint)
+	# The slope grass is the terrain's own texture, so it stays as it is to match the landscape.
+	check(rural.slope.tint == Color.WHITE, "The slope grass is untinted, like the terrain: %s" % rural.slope.tint)
 	check(rural.texture.tint == Color.WHITE, "Untinted textures stay white")
 	check(RoadMeshBuilder.material(rural.slope).albedo_color == rural.slope.tint, "The plain material carries the tint")
 	check(InfrTypesLoader._tint_of(0.5) == Color(0.5, 0.5, 0.5) and InfrTypesLoader._tint_of([1, 0.5, 0]) == Color(1, 0.5, 0)
