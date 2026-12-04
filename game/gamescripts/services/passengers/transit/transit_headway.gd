@@ -61,6 +61,21 @@ static func drifted(before: float, now: float, fraction: float) -> bool:
 	return absf(now - before) > before * fraction
 
 
+## How often a vehicle comes, for the player (Line Manager, lines plan 6h): "every 45 s", "every 3 min",
+## with "≈" while the lap is only estimated (`measured` false), "no vehicles" for INF, "—" when not known.
+## In world time, the time the player watches the vehicles in, not in game-clock minutes: the clock runs
+## a whole day in two real minutes, so a bus every 30 s would read "every 6 h".
+static func label(headway: float, measured: bool) -> String:
+	if headway == INF:
+		return "no vehicles"
+	if is_nan(headway) or headway <= 0.0:
+		return "—"
+	var approx: String = "" if measured else "≈ "
+	if headway < 90.0:
+		return "every %s%d s" % [approx, roundi(headway)]
+	return "every %s%d min" % [approx, roundi(headway / 60.0)]
+
+
 ## Average lap speed in metres per second of vehicles of `domain` (LAP_SPEEDS).
 static func lap_speed(domain: StringName) -> float:
 	return LAP_SPEEDS.get(domain, LAP_SPEEDS[EnumInfrDomain.ROAD])

@@ -233,6 +233,11 @@ func test_headway() -> bool:
 	var nowhere := line(EnumInfrDomain.ROAD, false, [1, 2], [0.0])
 	check(TransitHeadway.estimate_lap(nowhere) == INF and TransitHeadway.of(nowhere, 3) == INF,
 		"A route without length has nothing to estimate from")
+	# For the player (Line Manager): seconds under 90, then minutes; ≈ while only estimated.
+	check(TransitHeadway.label(45.0, true) == "every 45 s" and TransitHeadway.label(29.3, false) == "every ≈ 29 s",
+		"Short headways in seconds, ≈ while estimated: %s" % TransitHeadway.label(29.3, false))
+	check(TransitHeadway.label(180.0, true) == "every 3 min" and TransitHeadway.label(INF, true) == "no vehicles"
+		and TransitHeadway.label(0.0, true) == "—", "Longer ones in minutes; empty lines say so")
 	return true
 
 ## A stand-in for a bus: all the network asks a vehicle is its line number.
@@ -383,12 +388,18 @@ func test_headway_drift() -> bool:
 		manager.register_route(car, line(EnumInfrDomain.ROAD, true, [100, 120], [100.0, 100.0]))
 	# Estimated lap 200 / 7 + 30 = 58.57 s, two buses: every 29.3 s.
 	var built: TransitNetwork = manager.network()
+	# The Line Manager reads the same headway (6h) from Managers.passenger_transit.
+	var old_transit: PassengerTransitManager = Managers.passenger_transit
+	Managers.passenger_transit = manager
+	check(LineList.frequency_of(ring) == "every ≈ 29 s", "The Line Manager shows the estimate: %s" % LineList.frequency_of(ring))
 	ring.lap_seconds = 62.0
 	check(manager.network() == built, "A measured lap close to the estimate (31 s, +6 %) keeps the network")
 	ring.lap_seconds = 120.0
 	var rebuilt: TransitNetwork = manager.network()
 	check(rebuilt != built and near(manager.line_route(ring.num).headway, 60.0),
 		"A clearly longer lap (60 s, about twice) rebuilds it with the new headway")
+	check(LineList.frequency_of(ring) == "every 60 s", "and the Line Manager shows the measured one: %s" % LineList.frequency_of(ring))
+	Managers.passenger_transit = old_transit
 	ring.lap_seconds = 130.0
 	check(manager.network() == rebuilt, "The next small step (65 s, +8 %) changes nothing again")
 	for car: FakeVehicle in cars:

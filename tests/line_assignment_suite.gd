@@ -229,6 +229,7 @@ func test_lines_dialog() -> bool:
 	store.remove(ring.num)
 	check(table.get_root().get_child_count() == 1, "A removed line drops out of the open dialog")
 	check(LineList.row(ring, 3)[2] == "0" and LineList.row(ring, 3)[3] == "3", "Node points are no stops; the vehicle count is shown")
+	check(LineList.row(ring, 3, "every 3 min")[4] == "every 3 min" and LineList.row(ring, 0)[4] == "—", "The last column tells how often one comes")
 	viewport.free()
 	car.free()
 	return true
