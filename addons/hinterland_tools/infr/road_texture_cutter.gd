@@ -8,6 +8,7 @@
 ## metres. The old atlases hold the roadway next to grass edges, gravel and other pieces, so they can't
 ## repeat. Each entry in game/jsondata/road_textures.json names the UV rectangle of the roadway in its atlas, measured
 ## from the old tile mesh: exactly one tile length along the road, so the cut repeats seamlessly there.
+## The tiles are gone; their atlases live on in assets/textures/roads/_source/ with the other sources.
 ##
 ## For every map it writes res://assets/textures/roads/<entry>/<entry>_<map>.png (d albedo, n normal,
 ## r roughness, ao ambient occlusion), scaled to _size [width, height] (roadways

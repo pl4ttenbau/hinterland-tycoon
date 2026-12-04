@@ -11,7 +11,7 @@
     "alpha as a grey map.",
     "Map suffixes: d albedo, n normal, r roughness, ao ambient occlusion. Displacement (ds) is left out on purpose:",
     "it shows the same relief as the normal map, and the generated roads are not subdivided enough to use it.",
-    "atlas + uv: cut the roadway out of an old road atlas. uv is [u_min, u_max, v_min, v_max] as in the tile OBJ",
+    "atlas + uv: cut the roadway out of an old road atlas (kept in _source/ since the tiles were removed). uv is [u_min, u_max, v_min, v_max] as in the tile OBJ",
     "(v points up), measured from the tile meshes' top-surface UVs: u across the drivable width, v one full tile",
     "length, so the cut repeats seamlessly along the road. rotate: the atlas runs the road sideways; turn it upright.",
     "Without uv the whole image is used (seamless sources in assets/textures/roads/_source/, not imported by Godot).",
@@ -21,7 +21,7 @@
   ],
   "_size": [1024, 2048],
   "cobblestone_road": {
-    "atlas": "res://assets/meshes/infr/road/cobblestone_road/",
+    "atlas": "res://assets/textures/roads/_source/cobblestone_road/",
     "maps": {"d": "albedo.jpg", "n": "normal.png", "r": "roughness.png"},
     "uv": [0.076, 0.924, 0.0, 1.0],
     "tint": 0.8,
@@ -45,14 +45,14 @@
     "directional": true
   },
   "mud_road": {
-    "atlas": "res://assets/meshes/infr/road/mud_road/",
+    "atlas": "res://assets/textures/roads/_source/mud_road/",
     "maps": {"d": "albedo.jpg", "n": "normal.png", "r": "roughness.png"},
     "uv": [0.133, 0.867, 0.0, 1.0],
     "metres": [3.6, 12.0],
     "directional": true
   },
   "dirt_path": {
-    "atlas": "res://assets/meshes/infr/road/dirt_path/",
+    "atlas": "res://assets/textures/roads/_source/dirt_path/",
     "maps": {"d": "tex_dirt_path_d.png", "n": "tex_dirt_path_n.png", "r": "tex_dirt_path_r.png"},
     "uv": [0.05, 0.971, 0.277, 0.738],
     "rotate": true,
