@@ -48,7 +48,7 @@ func run(scene_tree: SceneTree) -> int:
 	return 0 if failures == 0 else 1
 
 func test_names() -> Array[StringName]:
-	return [&"test_cargo", &"test_passengers", &"test_invalid_actions", &"test_ordered_execution", &"test_coincident_repeat", &"test_physical_passenger_route", &"test_auto_passengers", &"test_physical_auto_passengers", &"test_physical_auto_freight", &"test_hand_service", &"test_hand_leave_line"]
+	return [&"test_cargo", &"test_passengers", &"test_invalid_actions", &"test_ordered_execution", &"test_coincident_repeat", &"test_physical_passenger_route", &"test_auto_passengers", &"test_physical_auto_passengers", &"test_physical_auto_freight", &"test_hand_service", &"test_hand_leave_line", &"test_send_home"]
 
 func suite_name() -> String:
 	return "Road route transfer tests"
@@ -555,4 +555,52 @@ func test_hand_leave_line() -> bool:
 	body.global_position = road.nodes[1].position
 	check(HandStopService.leave_line(body).error.is_empty() and body.line_num == 0, "An empty car can leave the line anywhere")
 	body.free()
+	return true
+
+# Lines 7b: waiting passengers give up over time, except those whose only way is an empty line.
+func test_send_home() -> bool:
+	Managers.lines = LineStore.new()
+	var origin: RoadStationData = _stop(70, 0, 70)
+	_stop(71, 2, 71)
+	_stop(72, 3, 72)
+	var transit: PassengerTransitManager = Managers.passenger_transit
+	# A bus runs 70 -> 71; the line 71 -> 72 has no vehicle yet.
+	var bus := Node.new()
+	host.add_child(bus)
+	var bus_route := TransitRoute.of(EnumInfrDomain.ROAD, false)
+	bus_route.add_visit(70, 0.0)
+	bus_route.add_visit(71, 60.0)
+	bus_route.close(0.0)
+	transit.register_route(bus, bus_route)
+	var plan := RoutePlan.new()
+	plan.points = [_auto_point(71), _auto_point(72)]
+	Managers.lines.create(EnumInfrDomain.ROAD, plan, "Harbour")
+	check(transit.is_reachable(70, 72) and not transit.running_network().is_reachable(70, 72),
+		"72 is reachable only with the empty line")
+
+	var stock: GoodsInventory = origin.interchange.inventory
+	stock.change_stack(&"passenger", 71, 20)
+	stock.change_stack(&"passenger", 72, 20)
+	var heard: Array[Array] = []
+	var listener := func(interchange: InterchangeData, target: int, amount: int) -> void: heard.append([interchange.num, target, amount])
+	SignalBus.passengers_gave_up.connect(listener)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3
+	var interchanges: Array[InterchangeData] = [origin.interchange]
+
+	check(StationGoodsSpawner.send_home(interchanges, transit, 0.0, rng) == 0, "No time passed, nobody leaves")
+	# A very long wait: everybody with normal patience is gone.
+	var gone: int = StationGoodsSpawner.send_home(interchanges, transit, 1.0e6, rng)
+	check(gone == 20 and stock.stack_amount(&"passenger", 71) == 0, "All 20 for 71 gave up: %d" % gone)
+	check(stock.stack_amount(&"passenger", 72) == 20, "The 20 whose way needs the empty line keep waiting")
+	check(heard.size() == 1 and heard[0] == [70, 71, 20], "Giving up is announced per row: %s" % str(heard))
+
+	# Once the empty line is gone, the passengers for 72 have nothing to wait for either.
+	for line: TransitLine in Managers.lines.get_all():
+		Managers.lines.remove(line.num)
+	check(StationGoodsSpawner.send_home(interchanges, transit, 1.0e6, rng) == 20 and stock.stack_amount(&"passenger", 72) == 0,
+		"Without the promised line they give up too")
+	SignalBus.passengers_gave_up.disconnect(listener)
+	transit.unregister_route(bus)
+	bus.free()
 	return true

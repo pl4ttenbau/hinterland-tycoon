@@ -134,8 +134,13 @@ network or the rules needs to change.
 
 - **Room for changing passengers.** Passengers who get off to change wait in the interchange's
   shared stock (60 by default). If it is full, they stay on the vehicle and get off at a later stop.
-- **Passengers nobody can carry.** Spawning does not yet ask whether a target is reachable on running
-  routes, so such passengers wait until a route appears (or forever).
+- **Passengers nobody can carry.** Spawning does not ask whether a target is reachable on running
+  routes. Waiting passengers give up instead (lines 7, `PassengerPatience`, on the spawner's tick in
+  `StationGoodsSpawner.send_home()`): in world time each one leaves with chance 1 − e^(−t / 240 s)
+  (`GameConstants.PASSENGER_PATIENCE_SECONDS`), so on average after 4 real minutes. Passengers on
+  board never give up, and neither do those whose only way is a line without vehicles
+  (`PassengerTransitManager.running_network()` compared with `network()`). Every row that loses
+  someone is announced on `SignalBus.passengers_gave_up`.
 - **Manual takeover.** While the player drives a vehicle by hand, its plan keeps running in the
   background and its route keeps counting. On a line, the player serves its stops by hand
   (`HandStopService`, radial "Open Doors", with a note above the vehicle: "3 off · 5 on" or why not): passengers get off and on by the line's rules, and the

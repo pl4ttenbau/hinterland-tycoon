@@ -32,6 +32,8 @@ signal network_changed()
 var _routes: Dictionary[int, Dictionary] = {}
 ## Built from _routes and the lines on demand; null while dirty.
 var _network: TransitNetwork = null
+## The same without lines that have no vehicle (running_network()); null while dirty.
+var _running_network: TransitNetwork = null
 
 ## How far a line's headway may move from the one the network was built with before the network is
 ## rebuilt (lines plan 6d), as a fraction: 0.2 = 20 %. LineSpacing measures a new lap every round and
@@ -130,7 +132,21 @@ func network() -> TransitNetwork:
 		self._network = null
 	if self._network == null:
 		self._network = TransitNetwork.of(self.network_routes())
+		self._running_network = null
 	return self._network
+
+## The network without lines that have no vehicle: what is actually running now. Compared with
+## network() it tells which passengers depend on an empty line (PassengerPatience.protected()).
+## Rebuilt whenever network() is.
+func running_network() -> TransitNetwork:
+	var full: TransitNetwork = self.network()
+	if self._running_network == null:
+		var running: Array[TransitRoute] = []
+		for route: TransitRoute in full.routes:
+			if route.line_num <= 0 or route.vehicles > 0:
+				running.append(route)
+		self._running_network = TransitNetwork.of(running)
+	return self._running_network
 
 ## What passengers plan with: one route per line (shared by its vehicles, and counted with none),
 ## then the own route of every running vehicle that is on no line. Each carries its vehicle count and

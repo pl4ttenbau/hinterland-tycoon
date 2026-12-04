@@ -80,6 +80,11 @@ signal income_earned(amount: float, site: Node3D)
 ## they opened; `refused` when it says why something could not be done. IncomePopups shows it.
 @warning_ignore("unused_signal")
 signal place_note(note: String, site: Node3D, refused: bool)
+
+## `amount` passengers waiting at `interchange` for interchange `target_num` gave up and went home
+## (lines plan 7b, StationGoodsSpawner.send_home()). Town satisfaction counts them (7c).
+@warning_ignore("unused_signal")
+signal passengers_gave_up(interchange: InterchangeData, target_num: int, amount: int)
 #endregion
 
 #region Rails
