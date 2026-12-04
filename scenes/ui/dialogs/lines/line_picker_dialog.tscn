@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://debfh21jesa8u" path="res://scenes/ui/dialogs/default_dialog.tscn" id="1_frame"]
+[ext_resource type="Script" path="res://game/gamescripts/ui/dialogs/lines/line_picker_dialog.gd" id="2_script"]
+[ext_resource type="PackedScene" path="res://scenes/ui/dialogs/lines/line_list.tscn" id="3_list"]
+
+[node name="LinePickerDialog" instance=ExtResource("1_frame")]
+script = ExtResource("2_script")
+dialog_key = "LinePickerDialog"
+title_text = "Choose a line"
+
+[node name="Panel" parent="." index="0"]
+custom_minimum_size = Vector2(640, 380)
+
+[node name="Headline" parent="Panel/Padding/Layout" index="0"]
+text = "Choose a line"
+
+[node name="PickerList" parent="Panel/Padding/Layout/Content" index="0" instance=ExtResource("3_list")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="OkButton" parent="Panel/Padding/Layout/Buttons" index="0"]
+visible = true
+theme_type_variation = &"PrimaryButton"
+disabled = true
+text = "Put on line"
+
+[node name="CancelButton" parent="Panel/Padding/Layout/Buttons" index="1"]
+text = "Cancel"
+
+[node name="LeaveButton" type="Button" parent="Panel/Padding/Layout/Buttons"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "Take off line"

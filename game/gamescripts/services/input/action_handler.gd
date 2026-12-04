@@ -17,6 +17,10 @@ func _on_action_triggered(action_name: String) -> bool:
 			return _open_dialog(CompanyInfoDialog.SCENE_PATH)
 		"AutoRoute":
 			return _open_route_dialog()
+		"OpenDoors":
+			return _open_doors()
+		"SetLine":
+			return _open_line_picker()
 		"Coupling":
 			return _open_coupling_dialog()
 		"ScrapVehicle":
@@ -57,6 +61,32 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"show_vehicles"):
 		get_tree().root.add_child(VehiclesDialog.create())
 		get_viewport().set_input_as_handled()
+
+
+## Open the doors of the line vehicle the player drives (lines plan 6f): passengers get off and on at
+## the line stop in reach, and a note above the vehicle says how many, or why nobody could.
+func _open_doors() -> bool:
+	var player := GlobalState.player
+	if not is_instance_valid(player) or not player.control.is_in_vehicle():
+		return false
+	var vehicle: Node = player.control.current_route_vehicle()
+	if not is_instance_valid(vehicle):
+		return false
+	var result: PassengerServiceResult = HandStopService.serve(vehicle)
+	HandStopService.tell(vehicle, HandStopService.summary(result), not result.error.is_empty())
+	return true
+
+
+## Choose the line the vehicle the player drives runs on, or take it off its line (lines plan 6g).
+func _open_line_picker() -> bool:
+	var player := GlobalState.player
+	if not is_instance_valid(player):
+		return false
+	var vehicle: Node = player.control.current_route_vehicle()
+	if not is_instance_valid(vehicle):
+		return false
+	get_tree().root.add_child(LinePickerDialog.create(vehicle))
+	return true
 
 
 ## Ask before scrapping the vehicle the player sits in; VehicleScrapper puts them out first.

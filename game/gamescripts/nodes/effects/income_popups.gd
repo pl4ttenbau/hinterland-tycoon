@@ -6,6 +6,9 @@
 ## bus unloading twelve passengers shows "+DM 1,200" once. Payments farther from the camera than
 ## MAX_DISTANCE show nothing: nobody would read them, and a big network would fill the sky.
 ##
+## Short notes to the player at a place (SignalBus.place_note, PlaceNote3D) float up the same way; they
+## never merge.
+##
 ## Made by WorldServicesCoordinator, one per session. The popups are its children: a Node3D under the
 ## plain WorldServices node, so their positions are world positions.
 class_name IncomePopups extends Node3D
@@ -25,6 +28,7 @@ var _open: Dictionary = {}
 
 func _ready() -> void:
 	SignalBus.income_earned.connect(show_income)
+	SignalBus.place_note.connect(show_note)
 
 
 ## Show `amount` above `site`, joining a popup still young there. Returns the popup, or null when
@@ -44,6 +48,19 @@ func show_income(amount: float, site: Node3D) -> IncomePopup3D:
 	add_child(popup)
 	_open[key] = popup
 	popup.tree_exiting.connect(_forget.bind(key, popup), CONNECT_ONE_SHOT)
+	return popup
+
+
+## Show `note` above `site` (in the refusal colour when `refused`). Returns the note, or null when
+## nothing is shown (no text, no site, or too far away to see).
+func show_note(note: String, site: Node3D, refused: bool = false) -> PlaceNote3D:
+	if note.is_empty() or not is_instance_valid(site) or not site.is_inside_tree():
+		return null
+	if not _in_view(site.global_position):
+		return null
+	var popup: PlaceNote3D = PlaceNote3D.of_text(note, refused)
+	popup.position = site.global_position + Vector3.UP * height_above(site)
+	add_child(popup)
 	return popup
 
 

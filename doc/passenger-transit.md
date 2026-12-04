@@ -138,5 +138,8 @@ network or the rules needs to change.
   routes, so such passengers wait until a route appears (or forever).
 - **Manual takeover.** While the player drives a vehicle by hand, its plan keeps running in the
   background and its route keeps counting. On a line, the player serves its stops by hand
-  (`HandStopService`, radial "Serve stop"): passengers get off and on by the line's rules, and the
-  plan restarts from the next point, so the vehicle carries on from there when the player gets out.
+  (`HandStopService`, radial "Open Doors", with a note above the vehicle: "3 off · 5 on" or why not): passengers get off and on by the line's rules, and the
+  plan restarts from the next point, so the vehicle carries on from there when the player gets out. The radial "Set line"
+  (`LinePickerDialog`) puts the vehicle the player drives on a line, or takes it off: the doors open
+  one last time, everybody gets out at the line stop in reach, and the plan stops
+  (`HandStopService.leave_line()`).

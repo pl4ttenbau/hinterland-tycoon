@@ -1,5 +1,5 @@
 ## Serving a line's stop by hand (lines plan step 6e): the player drives a bus or tram that runs on a
-## line, stops at one of the line's stops and picks "Serve stop" in the radial menu (step 6f).
+## line, stops at one of the line's stops and picks "Open Doors" in the radial menu (step 6f).
 ## Passengers then get off and on exactly as for the line's automatic vehicles
 ## (PassengerTransitManager.serve_stop(), same rules, payment and reach check).
 ##
@@ -69,6 +69,70 @@ static func serve(vehicle: Node) -> PassengerServiceResult:
 	if result.error.is_empty():
 		_move_on(vehicle, found.point)
 	return result
+
+
+## Take `vehicle`, which the player drives, off its line (lines plan 6g, "Take off line"): the doors
+## open one last time and everybody gets out at the line stop in reach (those at their target
+## arrive and pay, the rest wait there for another way), then the vehicle leaves the line and its
+## plan stops, so it is the player's own vehicle again and does not drive off on the line's route
+## when they get out. A vehicle with nobody on board can leave anywhere; with passengers on board
+## it must stand at one of the line's stops, else this refuses and changes nothing. Passengers
+## who find no room at the stop stay on board, as cargo the player now unloads by hand.
+static func leave_line(vehicle: Node) -> PassengerServiceResult:
+	var result := PassengerServiceResult.new()
+	var line: TransitLine = LineAssignment.line_of(vehicle) if is_instance_valid(vehicle) else null
+	if line == null:
+		result.error = "This vehicle runs on no line."
+		return result
+	var vehicle_end: InventoryEndpoint = InventoryEndpoint.of_vehicle(vehicle)
+	if vehicle_end.available() and vehicle_end.inventory().storage.total_passengers > 0:
+		var found: Dictionary = find(vehicle)
+		if found.has("error"):
+			var moving: bool = found.error == "Stop the vehicle first."
+			result.error = found.error if moving else "Stop at a stop of %s first, so your passengers can get out." % line.display_name()
+			return result
+		result = _everybody_out(vehicle_end, found.stop)
+		if not result.error.is_empty():
+			return result
+	LineAssignment.release(vehicle)
+	vehicle.plan_execution.stop(vehicle, "Taken off %s" % line.display_name())
+	return result
+
+
+## Move every passenger from the vehicle to `stop`, as many as fit there.
+static func _everybody_out(vehicle_end: InventoryEndpoint, stop: AbstractStation) -> PassengerServiceResult:
+	var result := PassengerServiceResult.new()
+	var stop_end: InventoryEndpoint = InventoryEndpoint.from_node(stop.get_inventory_view())
+	for stack: InventoryStack in vehicle_end.inventory().stacks(true):
+		var off: InventoryTransferOutcome = InventoryTransferService.transfer_maximum(vehicle_end, stop_end, stack)
+		if off.completes_trip:
+			result.completed += roundi(off.moved)
+		else:
+			result.changing += roundi(off.moved)
+		result.error = off.error
+		if not result.error.is_empty():
+			return result
+	return result
+
+
+## Show `note` floating up above `vehicle` (over a tram's locomotive, the part the player sits in);
+## `refused` for a reason why something could not be done.
+static func tell(vehicle: Node, note: String, refused: bool = false) -> void:
+	if not is_instance_valid(vehicle):
+		return
+	var site: Node3D = InventoryEndpoint.access_point_of(vehicle)
+	SignalBus.place_note.emit(note, site if site != null else vehicle as Node3D, refused)
+
+
+## What the player is told after opening the doors: why nothing happened, else who got off and on
+## ("3 off · 5 on"; those changing to another line count as off).
+static func summary(result: PassengerServiceResult) -> String:
+	if not result.error.is_empty():
+		return result.error
+	var off: int = result.completed + result.changing
+	if off == 0 and result.boarded == 0:
+		return "Nobody gets on or off"
+	return "%d off · %d on" % [off, result.boarded]
 
 
 ## The plan carries on from the point after `served`: restarted there, so the way to it is planned

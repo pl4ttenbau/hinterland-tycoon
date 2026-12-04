@@ -17,6 +17,9 @@ const TITLES: Array[String] = ["Line", "Vehicles for", "Stops", "Running"]
 
 ## The store this page shows (Managers.lines unless a test gives another).
 var lines: LineStore
+## Which lines to show: called with each line, true keeps it. Unset shows all (the Lines dialog);
+## the LinePickerDialog shows only lines the vehicle can join.
+var filter: Callable
 ## Number of the selected line (0: none), kept across redraws.
 var _selected_num: int = 0
 ## A redraw reselects the same line; that is no new selection.
@@ -78,6 +81,8 @@ func refresh() -> void:
 	_table.clear()
 	var root: TreeItem = _table.create_item()
 	var all: Array[TransitLine] = lines.get_all() if lines != null else ([] as Array[TransitLine])
+	if filter.is_valid():
+		all = all.filter(filter)
 	for line: TransitLine in all:
 		var item: TreeItem = _table.create_item(root)
 		var cells: PackedStringArray = row(line, LineAssignment.vehicles_of(line).size())

@@ -27,7 +27,7 @@ func run(scene_tree: SceneTree) -> int:
 	var old_vehicles: VehiclePlacer = Managers.vehicles
 	var old_lines: LineStore = Managers.lines
 	await _setup()
-	for test: StringName in [&"test_assign", &"test_refused", &"test_release", &"test_remove_line", &"test_freed_vehicle", &"test_route_dialog", &"test_lines_dialog", &"test_vehicles_dialog", &"test_scrap", &"test_scrap_confirmation", &"test_scrap_from_list", &"test_line_actions", &"test_line_route_update", &"test_line_route_dialog", &"test_new_line", &"test_line_vehicles", &"test_line_color"]:
+	for test: StringName in [&"test_assign", &"test_refused", &"test_release", &"test_remove_line", &"test_freed_vehicle", &"test_route_dialog", &"test_lines_dialog", &"test_vehicles_dialog", &"test_scrap", &"test_scrap_confirmation", &"test_scrap_from_list", &"test_line_actions", &"test_line_route_update", &"test_line_route_dialog", &"test_new_line", &"test_line_vehicles", &"test_line_color", &"test_line_picker"]:
 		if await call(test) != true:
 			check(false, "%s aborted" % test)
 	manager.free()
@@ -590,4 +590,44 @@ func test_line_color() -> bool:
 	check(row.get_icon(LineList.Column.NAME) == LineColors.swatch(picked), "The list shows the new swatch")
 	check(list.selected_line() == ring, "Ring stays selected")
 	viewport.free()
+	return true
+
+
+## "Set line" from inside the vehicle (lines 6g): the picker lists the lines the car can join, puts it
+## on the picked one, and offers "Take off" once it runs on a line.
+func test_line_picker() -> bool:
+	lines = LineStore.new()
+	Managers.lines = lines
+	var ring: TransitLine = _road_line("Ring")
+	var harbour: TransitLine = _road_line("Harbour")
+	var trams: TransitLine = lines.create(EnumInfrDomain.TRAM, null, "Tram 1")
+	var car: RoadVehicle3D = _car()
+	check(LinePickerDialog.joinable(ring, EnumInfrDomain.ROAD, 0) and not LinePickerDialog.joinable(trams, EnumInfrDomain.ROAD, 0)
+		and not LinePickerDialog.joinable(ring, EnumInfrDomain.ROAD, ring.num), "A car may join road lines, not tram lines or its own line")
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(1280, 800)
+	tree.root.add_child(viewport)
+
+	var picker := LinePickerDialog.create(car)
+	viewport.add_child(picker)
+	var list: LineList = picker.get_node("%PickerList")
+	var rows: int = (list.get_node("%LinesTable") as Tree).get_root().get_child_count()
+	check(rows == 2, "The picker lists the two road lines, not the tram line: %d" % rows)
+	check(not (picker.get_node("%LeaveButton") as Button).visible, "A car on no line has nothing to take off")
+	check((picker.get_node("%OkButton") as Button).disabled, "Nothing picked, nothing to join")
+	list.select_line(ring)
+	picker.confirm()
+	await tree.process_frame
+	check(car.line_num == ring.num and car.plan_execution.running, "Put on line: the car runs on Ring")
+
+	var again := LinePickerDialog.create(car)
+	viewport.add_child(again)
+	var leave: Button = again.get_node("%LeaveButton")
+	rows = ((again.get_node("%PickerList") as LineList).get_node("%LinesTable") as Tree).get_root().get_child_count()
+	check(leave.visible and leave.text == "Take off Ring" and rows == 1, "On Ring, the picker offers Harbour and taking it off Ring")
+	leave.pressed.emit()
+	await tree.process_frame
+	check(car.line_num == 0 and not car.plan_execution.running, "Taken off: the empty car is the player's own again")
+	viewport.free()
+	car.free()
 	return true

@@ -75,6 +75,11 @@ signal vehicle_scrapped(vehicle: Node, line_num: int)
 ## passengers, or the industry that used delivered cargo; null when unknown. IncomePopups shows it.
 @warning_ignore("unused_signal")
 signal income_earned(amount: float, site: Node3D)
+
+## Show the player a short note floating up at `site`, e.g. "3 off · 5 on" above a bus whose doors
+## they opened; `refused` when it says why something could not be done. IncomePopups shows it.
+@warning_ignore("unused_signal")
+signal place_note(note: String, site: Node3D, refused: bool)
 #endregion
 
 #region Rails

@@ -48,7 +48,7 @@ func run(scene_tree: SceneTree) -> int:
 	return 0 if failures == 0 else 1
 
 func test_names() -> Array[StringName]:
-	return [&"test_cargo", &"test_passengers", &"test_invalid_actions", &"test_ordered_execution", &"test_coincident_repeat", &"test_physical_passenger_route", &"test_auto_passengers", &"test_physical_auto_passengers", &"test_physical_auto_freight", &"test_hand_service"]
+	return [&"test_cargo", &"test_passengers", &"test_invalid_actions", &"test_ordered_execution", &"test_coincident_repeat", &"test_physical_passenger_route", &"test_auto_passengers", &"test_physical_auto_passengers", &"test_physical_auto_freight", &"test_hand_service", &"test_hand_leave_line"]
 
 func suite_name() -> String:
 	return "Road route transfer tests"
@@ -476,20 +476,83 @@ func test_hand_service() -> bool:
 	check(found.get("stop") == first and found.get("point") == 0, "At stop 60 the car can serve it: %s" % found)
 	var result: PassengerServiceResult = HandStopService.serve(body)
 	check(result.error.is_empty() and result.boarded == 3, "The three passengers for 61 get on: %s" % result)
+	check(HandStopService.summary(result) == "0 off · 3 on", "The note tells who got on: %s" % HandStopService.summary(result))
 	check(stock.stack_amount(&"passenger", 88) == 2, "Passengers the line doesn't take keep waiting")
 	check(body.plan_execution.running and body.plan_execution.current_point == 1, "The plan moves on to the next stop")
 
 	# Between the stops nothing is in reach (stops sit at z 0 and z -60, the car at z -30).
 	body.global_position = road.nodes[1].position
-	check(HandStopService.serve(body).error.begins_with("No stop of Ring"), "Away from the line's stops there is nothing to serve")
+	var away: PassengerServiceResult = HandStopService.serve(body)
+	check(away.error.begins_with("No stop of Ring"), "Away from the line's stops there is nothing to serve")
+	check(HandStopService.summary(away) == away.error, "and the note says why")
 
 	body.global_position = second.position - Vector3(4, 0, 0)
 	result = HandStopService.serve(body)
 	check(result.error.is_empty() and result.completed == 3 and body.get_inventory().storage.total_passengers == 0,
 		"At 61 everyone arrives: %s" % result)
 	check(body.plan_execution.running and body.plan_execution.current_point == 0, "A repeating line starts over after its last stop")
+	check(HandStopService.summary(result) == "3 off · 0 on", "Arrivals count as off")
+	check(HandStopService.summary(PassengerServiceResult.new()) == "Nobody gets on or off", "An empty stop says so")
 
 	LineAssignment.release(body)
 	check(HandStopService.serve(body).error.contains("no line"), "Released from the line, the car serves no line stops")
+	body.free()
+	return true
+
+# Lines 6g: taking a hand-driven car off its line opens the doors one last time: everybody gets out
+# at the line stop in reach, then the car is the player's own again (off the line, plan stopped).
+func test_hand_leave_line() -> bool:
+	Managers.lines = LineStore.new()
+	var first: RoadStationData = _stop(62, 0, 62)
+	var second: RoadStationData = _stop(63, 2, 63)
+	var depot := RoadDepotData.new()
+	depot.road_num = road.num
+	depot.road_pos = "START"
+	var body: RoadVehicle3D = Managers.vehicles.spawn_road_vehicle_at_depot("trabant_601_green", depot)
+	check(body != null, "Passenger car spawns for leaving a line")
+	if body == null:
+		return false
+	var plan := RoutePlan.new()
+	plan.points = [_auto_point(62), _auto_point(63)]
+	plan.repeat_route = true
+	var ring: TransitLine = Managers.lines.create(EnumInfrDomain.ROAD, plan, "Ring")
+	LineAssignment.assign(body, ring)
+	body.set_player_driving(true)
+	body.freeze = true
+	first.get_inventory_view().get_inventory().change_stack(&"passenger", 63, 3)
+	body.global_position = first.position - Vector3(4, 0, 0)
+	check(HandStopService.serve(body).boarded == 3, "Three passengers for 63 board at 62")
+
+	# With people on board, the car can't leave the line between stops.
+	body.global_position = road.nodes[1].position
+	var refused: PassengerServiceResult = HandStopService.leave_line(body)
+	check(refused.error.begins_with("Stop at a stop of Ring") and body.line_num == ring.num and body.plan_execution.running,
+		"Between stops, leaving with passengers is refused and nothing changes: %s" % refused.error)
+
+	# At the next stop everyone gets out: here it is their target, so they arrive.
+	body.global_position = second.position - Vector3(4, 0, 0)
+	var result: PassengerServiceResult = HandStopService.leave_line(body)
+	check(result.error.is_empty() and result.completed == 3 and body.get_inventory().storage.total_passengers == 0,
+		"Everybody gets out at 63: %s" % result)
+	check(body.line_num == 0 and not body.plan_execution.running and body.plan_execution.status == "Taken off Ring",
+		"The car is off the line and its plan stopped, so it stays with the player")
+	check(Managers.passenger_transit.route_of(body) == null, "Its route no longer counts for passengers")
+	check(HandStopService.leave_line(body).error.contains("no line"), "A car on no line has nothing to leave")
+
+	# Passengers who are not at their target wait at the stop for another way.
+	LineAssignment.assign(body, ring)
+	body.set_player_driving(true)
+	body.global_position = first.position - Vector3(4, 0, 0)
+	first.get_inventory_view().get_inventory().change_stack(&"passenger", 63, 2)
+	HandStopService.serve(body)
+	result = HandStopService.leave_line(body)
+	check(result.error.is_empty() and result.changing == 2 and first.get_inventory_view().get_inventory().stack_amount(&"passenger", 63) == 2,
+		"Taken off right after boarding, the two get out again and keep waiting for 63: %s" % result)
+
+	# An empty car leaves anywhere.
+	LineAssignment.assign(body, ring)
+	body.set_player_driving(true)
+	body.global_position = road.nodes[1].position
+	check(HandStopService.leave_line(body).error.is_empty() and body.line_num == 0, "An empty car can leave the line anywhere")
 	body.free()
 	return true
