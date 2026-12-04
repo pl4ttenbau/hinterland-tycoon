@@ -11,6 +11,10 @@
 ## appear again in the middle of a side road; the fan's triangles are cut along both edge lines for
 ## that. Side roads still meet the patch with a seam.
 ##
+## The patch lies RoadCrossing.LIFT above the roads it meets. Along the edges where it meets them
+## (RoadCrossing.skirt_edges()) a skirt hangs down to below their surface, so the step doesn't show as
+## a dark slit from the road side. The skirt is drawn but left out of the collision.
+##
 ## Round the patch, wherever no road continues beyond its edge, a shoulder ring (RoadMeshBuilder.ring(),
 ## child "ShoulderMesh"): the same shoulder and slope as beside the roads, so the patch does not end in
 ## a bare edge above the terrain, and the shortened roads' shoulders carry on round it.
@@ -35,7 +39,7 @@ static func of(covered: RoadCrossing, look: RoadWay3D) -> RoadCrossing3D:
 	if definition == null or definition.texture == null:
 		return view
 	var mesh: ArrayMesh = build_mesh(covered.centre(), covered.outline(), covered.texture_frame(), definition.texture,
-		definition.drivable_width_metres)
+		definition.drivable_width_metres, covered.skirt_edges())
 	if mesh.get_surface_count() > 0:
 		mesh.surface_set_material(0, RoadMeshBuilder.roadway_material(definition))
 	RoadWay3D.show_mesh(patch, mesh)
@@ -59,11 +63,16 @@ func get_shoulder_mesh() -> MeshInstance3D:
 ## each triangle is cut along the road's two edge lines, so the texture can be mirrored beyond them.
 ## Godot draws clockwise triangles as front faces, so each triangle runs centre, next, previous; the
 ## cut pieces keep that order.
-static func build_mesh(centre: Vector3, outline: Array[Vector3], frame: Dictionary, texture: RoadTexture, width: float) -> ArrayMesh:
+## Along each of `skirt_edges` ([from, to] pairs, RoadCrossing.skirt_edges()) a vertical strip
+## SKIRT_DEPTH deep, facing outwards. The collision (RoadMeshBuilder.COLLISION_FACES_META) is the
+## fan only, so wheels rolling onto the patch don't bump into the skirt.
+static func build_mesh(centre: Vector3, outline: Array[Vector3], frame: Dictionary, texture: RoadTexture, width: float,
+		skirt_edges: Array[Array] = []) -> ArrayMesh:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	if outline.size() < 3 or frame.is_empty():
 		return tool.commit()
+	var fan := PackedVector3Array()
 	var origin: Vector3 = frame.origin
 	var side: Vector3 = (frame.forward as Vector3).cross(Vector3.UP).normalized()
 	var half: float = width / 2.0
@@ -85,8 +94,37 @@ static func build_mesh(centre: Vector3, outline: Array[Vector3], frame: Dictiona
 					# No roadway edge on a patch: the edge blend shader leaves it as plain road.
 					tool.set_uv2(Vector2(RoadMeshBuilder.NO_EDGE, RoadMeshBuilder.NO_EDGE))
 					tool.add_vertex(point)
+					fan.append(point)
+	for edge: Array in skirt_edges:
+		_add_skirt(tool, edge[0], edge[1], centre, frame, texture, width)
 	tool.generate_tangents()
-	return tool.commit()
+	var mesh: ArrayMesh = tool.commit()
+	mesh.set_meta(RoadMeshBuilder.COLLISION_FACES_META, fan)
+	return mesh
+
+## How far the skirt hangs below the patch edge, in metres: past the roads' surface (RoadCrossing.LIFT
+## below the edge), with some margin for the road meshes' sampling between their sections.
+const SKIRT_DEPTH: float = 0.08
+
+## Two triangles from the edge `a`→`b` straight down SKIRT_DEPTH, front face away from `centre`.
+## Normals point up like the patch, so the strip is lit like the road surface it continues and
+## doesn't stand out as a darker or brighter line; texture as on the patch right above.
+static func _add_skirt(tool: SurfaceTool, a: Vector3, b: Vector3, centre: Vector3, frame: Dictionary,
+		texture: RoadTexture, width: float) -> void:
+	var drop := Vector3.DOWN * SKIRT_DEPTH
+	var outward: Vector3 = (a + b) / 2.0 - centre
+	outward.y = 0.0
+	for triangle: Array in [[a, b, b + drop], [a, b + drop, a + drop]]:
+		# Godot's front face is clockwise seen from the front, where (q - p) × (r - p) points away
+		# from the viewer; turn the triangle round if it would face inwards.
+		if (triangle[1] - triangle[0]).cross(triangle[2] - triangle[0]).dot(outward) > 0.0:
+			triangle = [triangle[0], triangle[2], triangle[1]]
+		for point: Vector3 in triangle:
+			tool.set_normal(Vector3.UP)
+			# Straight below the edge: the same texture spot as the edge itself.
+			tool.set_uv(uv_at(point, frame, texture, width))
+			tool.set_uv2(Vector2(RoadMeshBuilder.NO_EDGE, RoadMeshBuilder.NO_EDGE))
+			tool.add_vertex(point)
 
 ## The texture coordinate at `point` for the road in `frame` (RoadCrossing.texture_frame()), `width`
 ## its drivable width: what RoadMeshBuilder.build() gives the road there, measured as if the road ran

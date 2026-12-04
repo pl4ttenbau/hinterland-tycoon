@@ -17,7 +17,7 @@ func run(scene_tree: SceneTree) -> int:
 	tree = scene_tree
 	GameTypes.ensure_initialized()
 	for test: Callable in [test_t_at_ends, test_t_through_middle, test_acute, test_outline, test_hull,
-			test_patch_view, test_curved_mouth, test_shoulder_runs, test_shoulder_view, test_loader_spawns, test_turn_across]:
+			test_patch_view, test_skirt, test_curved_mouth, test_shoulder_runs, test_shoulder_view, test_loader_spawns, test_turn_across]:
 		check(test.call() == true, "%s completed without runtime errors" % test.get_method())
 	print("Road crossing tests: %d failures" % failures)
 	return 1 if failures > 0 else 0
@@ -178,6 +178,50 @@ func test_patch_view() -> bool:
 	check(body.collision_layer & CollisionLayers.WORLD != 0, "The patch is on the World layer, like the roads")
 	check(view.get_patch_mesh().mesh.surface_get_material(0) == look.get_road_mesh().mesh.surface_get_material(RoadMeshBuilder.ROADWAY_SURFACE),
 		"The patch uses the road's roadway material")
+	view.free()
+	look.free()
+	return true
+
+## The T's patch lies LIFT above its three road ends; across each mouth a skirt hangs from the patch
+## edge to below the road surface (no dark slit seen from the road), facing away from the crossing,
+## and stays out of the collision. The open sides (where the shoulder ring goes) get none.
+func test_skirt() -> bool:
+	var roads := t_at_ends()
+	RoadJoints.align(roads)
+	var look: RoadWay3D = RoadWay3D.of(roads[0])
+	tree.root.add_child(look)
+	var crossing: RoadCrossing = RoadJoints.crossings(roads)[0]
+	var edges: Array[Array] = crossing.skirt_edges()
+	check(edges.size() == 3, "One skirt edge per road mouth: %d" % edges.size())
+	var view: RoadCrossing3D = RoadCrossing3D.of(crossing, look)
+	tree.root.add_child(view)
+	var mesh: ArrayMesh = view.get_patch_mesh().mesh
+	var vertices: PackedVector3Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var road_surface: float = RoadCrossing.surface_height(roads[0])
+	var lowest: float = INF
+	var outward_faces: bool = true
+	var skirt_triangles: int = 0
+	for triangle: int in vertices.size() / 3:
+		var a: Vector3 = vertices[triangle * 3]
+		var normal: Vector3 = (vertices[triangle * 3 + 1] - a).cross(vertices[triangle * 3 + 2] - a)
+		# Clipping the fan along the road edges leaves some zero-area slivers: neither fan nor skirt.
+		if normal.length() < 0.0001 or absf(normal.normalized().y) > 0.01:
+			continue
+		skirt_triangles += 1
+		var middle: Vector3 = (a + vertices[triangle * 3 + 1] + vertices[triangle * 3 + 2]) / 3.0 - crossing.centre()
+		middle.y = 0.0
+		# Front face clockwise: the cross product points away from the viewer, so inwards.
+		outward_faces = outward_faces and normal.dot(middle) < 0.0
+		for corner: int in 3:
+			lowest = minf(lowest, vertices[triangle * 3 + corner].y)
+	check(skirt_triangles == 6, "Two upright triangles per mouth: %d" % skirt_triangles)
+	check(outward_faces, "Every skirt triangle faces away from the crossing")
+	check(lowest < road_surface - 0.01, "The skirt reaches below the road surface: %.3f vs %.3f" % [lowest, road_surface])
+	var faces: PackedVector3Array = mesh.get_meta(RoadMeshBuilder.COLLISION_FACES_META, PackedVector3Array())
+	var flat_collision: bool = not faces.is_empty()
+	for point: Vector3 in faces:
+		flat_collision = flat_collision and point.y > road_surface
+	check(flat_collision, "The collision is the fan only, without the skirt")
 	view.free()
 	look.free()
 	return true

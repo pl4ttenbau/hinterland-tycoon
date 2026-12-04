@@ -120,9 +120,7 @@ func shoulder_runs() -> Array[Dictionary]:
 	var runs: Array[Dictionary] = []
 	if count < 3:
 		return runs
-	var open: Array[bool] = []
-	for index: int in count:
-		open.append(not self._road_outside(hull[index], hull[(index + 1) % count]))
+	var open: Array[bool] = self._open_edges(hull)
 	var first_closed: int = open.find(false)
 	if first_closed < 0:
 		var loop: Array[Vector3] = hull.duplicate()
@@ -143,6 +141,29 @@ func shoulder_runs() -> Array[Dictionary]:
 	if not current.is_empty():
 		runs.append(_run(current, sources))
 	return runs
+
+## The outline edges with a road just outside them (the road mouths and the cuts across passing
+## roads), each as [from, to] in outline order. The patch lies LIFT above those roads, so along these
+## edges it hangs a skirt down to them (RoadCrossing3D.build_mesh()); without it the 2 cm step shows
+## as a dark slit when seen from the lower road. The other edges get the shoulder ring instead.
+func skirt_edges() -> Array[Array]:
+	var hull: Array[Vector3] = outline()
+	var count: int = hull.size()
+	var edges: Array[Array] = []
+	if count < 3:
+		return edges
+	var open: Array[bool] = self._open_edges(hull)
+	for index: int in count:
+		if not open[index]:
+			edges.append([hull[index], hull[(index + 1) % count]])
+	return edges
+
+## For each edge of `hull` (from point i to i + 1): true when no road lies just outside it.
+func _open_edges(hull: Array[Vector3]) -> Array[bool]:
+	var open: Array[bool] = []
+	for index: int in hull.size():
+		open.append(not self._road_outside(hull[index], hull[(index + 1) % hull.size()]))
+	return open
 
 ## A run of `points` with the road sides of its two ends, looked up in `sources`.
 static func _run(points: Array[Vector3], sources: Array[Dictionary]) -> Dictionary:

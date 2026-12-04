@@ -87,6 +87,10 @@ Where three or more roads meet, the road ends stop short and a flat patch covers
   directional texture is mirrored instead of repeated.
 - A shoulder ring runs around the patch wherever no road continues beyond its edge, with the same
   shoulder top and slope as the roads.
+- The patch lies 2 cm (`RoadCrossing.LIFT`) above the roads so it never flickers against a road
+  passing beneath. Where its edge meets a road, a skirt hangs 8 cm down, lit and textured like the
+  patch, so the step does not show as a dark slit from the road side. The collision leaves the
+  skirt out.
 - Side roads still meet the patch with a visible seam.
 
 Sharp corners between two roads are rounded on the inside: both roads stop short and a corner piece
