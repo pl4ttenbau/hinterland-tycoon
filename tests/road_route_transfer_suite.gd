@@ -25,6 +25,7 @@ func run(scene_tree: SceneTree) -> int:
 	var old_catalog: InterchangesLoader = Managers.interchanges
 	var old_transit: PassengerTransitManager = Managers.passenger_transit
 	var old_industries: IndustrySpawner = Managers.industries
+	var old_lines: LineStore = Managers.lines
 	_setup()
 	# Tests may switch the global driving mode; each one starts from the game default.
 	var default_follow: bool = RoadVehicle3D.follow_road_path
@@ -40,13 +41,14 @@ func run(scene_tree: SceneTree) -> int:
 	Managers.interchanges = old_catalog
 	Managers.passenger_transit = old_transit
 	Managers.industries = old_industries
+	Managers.lines = old_lines
 	for industry: IndustryData in industries:
 		GlobalState.industries.erase(industry)
 	print("%s: %d passed, %d failures" % [suite_name(), passed, failures])
 	return 0 if failures == 0 else 1
 
 func test_names() -> Array[StringName]:
-	return [&"test_cargo", &"test_passengers", &"test_invalid_actions", &"test_ordered_execution", &"test_coincident_repeat", &"test_physical_passenger_route", &"test_auto_passengers", &"test_physical_auto_passengers", &"test_physical_auto_freight"]
+	return [&"test_cargo", &"test_passengers", &"test_invalid_actions", &"test_ordered_execution", &"test_coincident_repeat", &"test_physical_passenger_route", &"test_auto_passengers", &"test_physical_auto_passengers", &"test_physical_auto_freight", &"test_hand_service"]
 
 func suite_name() -> String:
 	return "Road route transfer tests"
@@ -440,3 +442,54 @@ func _auto_point(id: int) -> RoutePoint:
 	var point: RoutePoint = _point(id)
 	point.serve_passengers = true
 	return point
+
+# Lines 6e: the player drives a car that runs on a line and serves its stops by hand. Passengers get
+# off and on by the line's rules, and the plan moves on past each served stop, so the car would carry
+# on from there when the player gets out.
+func test_hand_service() -> bool:
+	Managers.lines = LineStore.new()
+	var first: RoadStationData = _stop(60, 0, 60)
+	var second: RoadStationData = _stop(61, 2, 61)
+	var depot := RoadDepotData.new()
+	depot.road_num = road.num
+	depot.road_pos = "START"
+	var body: RoadVehicle3D = Managers.vehicles.spawn_road_vehicle_at_depot("trabant_601_green", depot)
+	check(body != null, "Passenger car spawns for the hand-served line")
+	if body == null:
+		return false
+	check(HandStopService.serve(body).error.contains("no line"), "A car on no line has no line stops to serve")
+
+	var plan := RoutePlan.new()
+	plan.points = [_auto_point(60), _auto_point(61)]
+	plan.repeat_route = true
+	var ring: TransitLine = Managers.lines.create(EnumInfrDomain.ROAD, plan, "Ring")
+	check(LineAssignment.assign(body, ring).is_empty(), "The car goes on the line")
+	# The player takes over; frozen so the test car stands perfectly still where it is put.
+	body.set_player_driving(true)
+	body.freeze = true
+
+	var stock: GoodsInventory = first.get_inventory_view().get_inventory()
+	stock.change_stack(&"passenger", 61, 3)
+	stock.change_stack(&"passenger", 88, 2)
+	body.global_position = first.position - Vector3(4, 0, 0)
+	var found: Dictionary = HandStopService.find(body)
+	check(found.get("stop") == first and found.get("point") == 0, "At stop 60 the car can serve it: %s" % found)
+	var result: PassengerServiceResult = HandStopService.serve(body)
+	check(result.error.is_empty() and result.boarded == 3, "The three passengers for 61 get on: %s" % result)
+	check(stock.stack_amount(&"passenger", 88) == 2, "Passengers the line doesn't take keep waiting")
+	check(body.plan_execution.running and body.plan_execution.current_point == 1, "The plan moves on to the next stop")
+
+	# Between the stops nothing is in reach (stops sit at z 0 and z -60, the car at z -30).
+	body.global_position = road.nodes[1].position
+	check(HandStopService.serve(body).error.begins_with("No stop of Ring"), "Away from the line's stops there is nothing to serve")
+
+	body.global_position = second.position - Vector3(4, 0, 0)
+	result = HandStopService.serve(body)
+	check(result.error.is_empty() and result.completed == 3 and body.get_inventory().storage.total_passengers == 0,
+		"At 61 everyone arrives: %s" % result)
+	check(body.plan_execution.running and body.plan_execution.current_point == 0, "A repeating line starts over after its last stop")
+
+	LineAssignment.release(body)
+	check(HandStopService.serve(body).error.contains("no line"), "Released from the line, the car serves no line stops")
+	body.free()
+	return true

@@ -137,4 +137,6 @@ network or the rules needs to change.
 - **Passengers nobody can carry.** Spawning does not yet ask whether a target is reachable on running
   routes, so such passengers wait until a route appears (or forever).
 - **Manual takeover.** While the player drives a vehicle by hand, its plan keeps running in the
-  background and its route keeps counting.
+  background and its route keeps counting. On a line, the player serves its stops by hand
+  (`HandStopService`, radial "Serve stop"): passengers get off and on by the line's rules, and the
+  plan restarts from the next point, so the vehicle carries on from there when the player gets out.
