@@ -63,6 +63,7 @@
     "atlas": "res://assets/textures/terrain_new/packed/grassy_gravel/",
     "maps": {"d": "grass_gravel_dh.png:rgb", "n": "grass_gravel_nr.png:rgb", "r": "grass_gravel_nr.png:a"},
     "size": [1024, 1024],
+    "tint": 0.8,
     "metres": [2.0, 2.0],
     "directional": false
   },
@@ -70,6 +71,7 @@
     "atlas": "res://assets/textures/terrain_new/packed/grass_default/",
     "maps": {"d": "grass_default_dh_1024.png:rgb", "n": "grass_default_n.png:rgb", "r": "grass_default_n.png:a"},
     "size": [1024, 1024],
+    "tint": [0.72, 0.8, 0.6],
     "metres": [2.0, 2.0],
     "directional": false
   },
