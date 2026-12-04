@@ -33,6 +33,14 @@ var _routes: Dictionary[int, Dictionary] = {}
 ## Built from _routes and the lines on demand; null while dirty.
 var _network: TransitNetwork = null
 
+## How far a line's headway may move from the one the network was built with before the network is
+## rebuilt (lines plan 6d), as a fraction: 0.2 = 20 %. LineSpacing measures a new lap every round and
+## smooths it, so the headway creeps all the time; rebuilding for every small step would throw away
+## the cached best costs again and again and let passengers' choices flicker between near-equal
+## ways. A real change (a bus stuck behind a tractor for a while, or the first measured lap replacing
+## the estimate) is well beyond 20 %.
+const HEADWAY_DRIFT: float = 0.2
+
 ## The session's lines. Null means Managers.lines (the game); tests set their own store.
 var lines: LineStore = null
 ## Stops by number (stops_by_num) for building line routes. Null means Managers.interchanges; tests
@@ -115,6 +123,11 @@ func serve_plan_point(vehicle: Node, point_index: int, stop: AbstractStation) ->
 func network() -> TransitNetwork:
 	self._watch_lines()
 	self._drop_lost_owners()
+	# Laps are measured without telling anyone (LineSpacing), so look here whether a line now runs
+	# clearly more or less often than the network thinks. Rebuilt quietly, without network_changed,
+	# as in _watch_lines(): listeners may call network() again.
+	if self._network != null and self._headways_drifted():
+		self._network = null
 	if self._network == null:
 		self._network = TransitNetwork.of(self.network_routes())
 	return self._network
@@ -258,6 +271,24 @@ func _line_route(line: TransitLine, riders: Array) -> TransitRoute:
 	route.vehicles = riders.size()
 	route.headway = TransitHeadway.of(route, riders.size(), line.lap_seconds)
 	return route
+
+## Whether some line's headway, from its current lap time, is more than HEADWAY_DRIFT away from the
+## one its route in the network was built with. Lines are few (tens), so asking at every network()
+## call is cheap. A line that went away is no drift: its removal has already marked the network.
+func _headways_drifted() -> bool:
+	var store: LineStore = self._line_store()
+	if store == null:
+		return false
+	for route: TransitRoute in self._network.routes:
+		if route.line_num <= 0:
+			continue
+		var line: TransitLine = store.get_by_num(route.line_num)
+		if line == null:
+			continue
+		var now: float = TransitHeadway.of(route, route.vehicles, line.lap_seconds)
+		if TransitHeadway.drifted(route.headway, now, HEADWAY_DRIFT):
+			return true
+	return false
 
 ## How a line of `mode` finds where its non-stop points (depots, markers) are, for leg lengths. Road
 ## points resolve on the road network as the bus executor does it; tram plans only measure between

@@ -22,7 +22,7 @@ func check(condition: bool, message: String) -> void:
 
 func run(scene_tree: SceneTree) -> int:
 	tree = scene_tree
-	for test: Callable in [test_route, test_network, test_mode_priority, test_policy, test_policy_changes, test_builder, test_manager, test_headway, test_line_routes, test_waiting]:
+	for test: Callable in [test_route, test_network, test_mode_priority, test_policy, test_policy_changes, test_builder, test_manager, test_headway, test_line_routes, test_waiting, test_headway_drift]:
 		if test.call() != true:
 			check(false, "%s aborted" % test.get_method())
 	print("Passenger transit tests: %d passed, %d failures" % [passed, failures])
@@ -358,4 +358,40 @@ func test_waiting() -> bool:
 	check(near(gap.best_cost(1, 4), 8250.0 + 250.0 + 18000.0 + 500.0) and gap.is_reachable(1, 4),
 		"An empty line that fills a gap is still a way to the target")
 	check(PassengerBoardingPolicy.boards(gap, slow_bus, 0, 4), "and passengers set off towards it")
+	return true
+
+## Headway updates (6d): laps are measured quietly, so the network looks for itself whether a line's
+## headway moved more than 20 % and rebuilds; small creeping changes keep the network as it is.
+func test_headway_drift() -> bool:
+	check(not TransitHeadway.drifted(100.0, 110.0, 0.2) and TransitHeadway.drifted(100.0, 130.0, 0.2)
+		and TransitHeadway.drifted(100.0, 70.0, 0.2), "Drift is more than 20 % either way")
+	check(not TransitHeadway.drifted(INF, INF, 0.2) and TransitHeadway.drifted(INF, 50.0, 0.2) and TransitHeadway.drifted(50.0, INF, 0.2),
+		"Getting a first vehicle or losing the last always counts; still empty does not")
+
+	var manager := PassengerTransitManager.new()
+	tree.root.add_child(manager)
+	manager.lines = LineStore.new()
+	manager.stops = {10: station(10, 100, Vector3.ZERO), 12: station(12, 120, Vector3(0, 0, -100))}
+	var plan := RoutePlan.new()
+	plan.points = [stop_point(10, true), stop_point(12, true)]
+	plan.repeat_route = true
+	var ring: TransitLine = manager.lines.create(EnumInfrDomain.ROAD, plan)
+	var cars: Array[FakeVehicle] = [FakeVehicle.new(), FakeVehicle.new()]
+	for car: FakeVehicle in cars:
+		tree.root.add_child(car)
+		car.line_num = ring.num
+		manager.register_route(car, line(EnumInfrDomain.ROAD, true, [100, 120], [100.0, 100.0]))
+	# Estimated lap 200 / 7 + 30 = 58.57 s, two buses: every 29.3 s.
+	var built: TransitNetwork = manager.network()
+	ring.lap_seconds = 62.0
+	check(manager.network() == built, "A measured lap close to the estimate (31 s, +6 %) keeps the network")
+	ring.lap_seconds = 120.0
+	var rebuilt: TransitNetwork = manager.network()
+	check(rebuilt != built and near(manager.line_route(ring.num).headway, 60.0),
+		"A clearly longer lap (60 s, about twice) rebuilds it with the new headway")
+	ring.lap_seconds = 130.0
+	check(manager.network() == rebuilt, "The next small step (65 s, +8 %) changes nothing again")
+	for car: FakeVehicle in cars:
+		car.free()
+	manager.free()
 	return true

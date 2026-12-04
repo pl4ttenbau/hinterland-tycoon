@@ -116,7 +116,10 @@ route of every running vehicle that is on no line (`PassengerTransitManager.netw
   lap as headway.
 - The network is rebuilt when a line is added, removed or changed (`LineStore` signals), when a
   vehicle starts or stops its plan, and when a vehicle leaves a line (`LineAssignment.release()`
-  calls `invalidate()`).
+  calls `invalidate()`). Measured laps tell nobody, so `network()` itself checks whether a line's
+  headway moved more than 20 % (`HEADWAY_DRIFT`) from the one it was built with and rebuilds then.
+  Smaller steps are ignored: rebuilding for every lap would drop the cached costs each time and let
+  passengers flicker between near-equal ways.
 
 The headway is priced as waiting (step 6c, see *How passengers decide*).
 
@@ -133,6 +136,5 @@ network or the rules needs to change.
   shared stock (60 by default). If it is full, they stay on the vehicle and get off at a later stop.
 - **Passengers nobody can carry.** Spawning does not yet ask whether a target is reachable on running
   routes, so such passengers wait until a route appears (or forever).
-- **Headway updates.** A newly measured lap is only picked up at the next network rebuild (step 6d).
 - **Manual takeover.** While the player drives a vehicle by hand, its plan keeps running in the
   background and its route keeps counting.

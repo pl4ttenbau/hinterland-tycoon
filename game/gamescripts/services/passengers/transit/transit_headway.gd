@@ -51,6 +51,16 @@ static func estimate_lap(route: TransitRoute) -> float:
 	return metres / lap_speed(route.mode) + STOP_SECONDS * route.visit_count()
 
 
+## Whether headway `now` is more than `fraction` away from `before` (0.2 = 20 %). Going from or to
+## INF (a line losing its last vehicle, or getting its first) always counts; two INF don't.
+static func drifted(before: float, now: float, fraction: float) -> bool:
+	if before == now:
+		return false
+	if before == INF or now == INF or before <= 0.0:
+		return true
+	return absf(now - before) > before * fraction
+
+
 ## Average lap speed in metres per second of vehicles of `domain` (LAP_SPEEDS).
 static func lap_speed(domain: StringName) -> float:
 	return LAP_SPEEDS.get(domain, LAP_SPEEDS[EnumInfrDomain.ROAD])
