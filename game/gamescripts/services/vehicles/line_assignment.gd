@@ -56,6 +56,10 @@ static func assign(vehicle: Node, line: TransitLine) -> String:
 static func release(vehicle: Node) -> void:
 	if is_instance_valid(vehicle):
 		vehicle.line_num = 0
+		# Its route stops counting as the line's and counts as its own again, and the line has one
+		# vehicle less (headway): the passenger network can't see line_num change, so tell it.
+		if is_instance_valid(Managers.passenger_transit):
+			Managers.passenger_transit.invalidate()
 
 
 ## The line `vehicle` runs on, or null (own route, or its line was removed).

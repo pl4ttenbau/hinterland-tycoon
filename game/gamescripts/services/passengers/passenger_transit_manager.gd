@@ -12,9 +12,17 @@
 ## Only vehicles on automatic routes take part. Manual vehicles keep loading by explicit destination,
 ## because nobody knows where they will go next.
 ##
+## Lines (lines plan step 6a): passengers plan with one route per line of the session (LineStore),
+## built from the line's own plan, not one per vehicle on it. Three buses on a line are one way to
+## travel that comes three times as often (headway, step 6b), not three ways. A line counts even
+## while no vehicle runs on it: the player has promised that connection and may put a vehicle on it or
+## drive it by hand. Vehicles still register their own routes, which tell where they stand when they
+## serve a stop; for the network only the routes of vehicles on no line count.
+##
 ## The rules live in plain classes so they can be tested without a running world:
 ## TransitCostModel (the numbers), TransitRoute (one route), TransitNetwork (all routes and best
-## costs), PassengerBoardingPolicy (get on / get off), RouteTransitBuilder (bus or tram plan -> route).
+## costs), PassengerBoardingPolicy (get on / get off), RouteTransitBuilder (bus or tram plan -> route),
+## TransitHeadway (how often a vehicle comes).
 class_name PassengerTransitManager extends Node
 
 ## The set of running routes changed; costs and reachability may differ from now on.
@@ -22,8 +30,17 @@ signal network_changed()
 
 ## Registered routes: owner instance id -> {"owner": WeakRef, "route": TransitRoute}.
 var _routes: Dictionary[int, Dictionary] = {}
-## Built from _routes on demand; null while dirty.
+## Built from _routes and the lines on demand; null while dirty.
 var _network: TransitNetwork = null
+
+## The session's lines. Null means Managers.lines (the game); tests set their own store.
+var lines: LineStore = null
+## Stops by number (stops_by_num) for building line routes. Null means Managers.interchanges; tests
+## set their own Dictionary.
+var stops: Variant = null
+## The store whose signals this manager listens to, so a store swapped between sessions (or by a
+## test) is noticed and the old one let go.
+var _watched_lines: LineStore = null
 
 #region Routes
 ## Register the route `route_owner` (normally the vehicle) is driving now, replacing any earlier one.
@@ -50,13 +67,19 @@ func route_of(route_owner: Object) -> TransitRoute:
 	var entry: Dictionary = self._routes.get(route_owner.get_instance_id(), {})
 	return entry.get("route")
 
-## All routes currently counted, after dropping those whose owner is gone.
+## Every vehicle's registered own route, after dropping those whose owner is gone. Vehicles on a line
+## are included here; what passengers plan with is network_routes().
 func running_routes() -> Array[TransitRoute]:
 	self._drop_lost_owners()
 	var result: Array[TransitRoute] = []
 	for entry: Dictionary in self._routes.values():
 		result.append(entry.route)
 	return result
+
+## Something the network is built from changed where the manager can't see it, e.g. a vehicle joined
+## or left a line (LineAssignment): rebuild before the next question.
+func invalidate() -> void:
+	self._mark_changed()
 
 ## Forget every route, e.g. when a map is unloaded.
 func clear() -> void:
@@ -86,14 +109,54 @@ func serve_plan_point(vehicle: Node, point_index: int, stop: AbstractStation) ->
 #endregion
 
 #region Network queries
-## The network of all running routes, rebuilt first if routes changed or an owner was freed.
-## Building is cheap (no costs are solved until someone asks for a target), so callers may call
-## this as often as they like.
+## The network of all lines and running routes, rebuilt first if routes or lines changed or an owner
+## was freed. Building is cheap (no costs are solved until someone asks for a target), so callers may
+## call this as often as they like.
 func network() -> TransitNetwork:
+	self._watch_lines()
 	self._drop_lost_owners()
 	if self._network == null:
-		self._network = TransitNetwork.of(self.running_routes())
+		self._network = TransitNetwork.of(self.network_routes())
 	return self._network
+
+## What passengers plan with: one route per line (shared by its vehicles, and counted with none),
+## then the own route of every running vehicle that is on no line. Each carries its vehicle count and
+## headway (TransitHeadway). Built fresh on every call; network() keeps the result.
+func network_routes() -> Array[TransitRoute]:
+	self._drop_lost_owners()
+	var store: LineStore = self._line_store()
+	# Line number -> the running vehicles on it, collected from the registrations: a vehicle on a line
+	# that is not driving does not come, so it does not count for the headway.
+	var riders: Dictionary[int, Array] = {}
+	var own_routes: Array[TransitRoute] = []
+	for entry: Dictionary in self._routes.values():
+		var route_owner: Object = entry.owner.get_ref()
+		var num: int = self._line_num_of(route_owner, store)
+		if num > 0:
+			if not riders.has(num):
+				riders[num] = []
+			riders[num].append(route_owner)
+		else:
+			var route: TransitRoute = entry.route
+			route.vehicles = 1
+			route.headway = TransitHeadway.of(route, 1)
+			own_routes.append(route)
+	var result: Array[TransitRoute] = []
+	if store != null:
+		for line: TransitLine in store.get_all():
+			var line_route: TransitRoute = self._line_route(line, riders.get(line.num, []))
+			if line_route != null:
+				result.append(line_route)
+	result.append_array(own_routes)
+	return result
+
+## The network route of the line passengers waiting for it would take, or null (no such line, or its
+## plan has fewer than two passenger stops).
+func line_route(line_num: int) -> TransitRoute:
+	for route: TransitRoute in self.network().routes:
+		if route.line_num == line_num:
+			return route
+	return null
 
 ## Cost of the cheapest way from an interchange to a target over all running routes, changes
 ## included (TransitCostModel units). 0 at the target, INF when unreachable.
@@ -172,6 +235,73 @@ func serve_stop(vehicle: Node, stop: AbstractStation, route: TransitRoute, visit
 		if not result.error.is_empty():
 			return result
 	return result
+#endregion
+
+#region Lines
+## The route passengers see for `line`, run by `riders` (its running vehicles, may be empty): built
+## from the line's own plan, so it exists before any vehicle drives it. What counts as a passenger
+## stop depends on what the vehicles carry (StopServiceRules: AUTO points serve passengers only for
+## passenger vehicles), so a rider's capacity is used; a line without riders assumes passengers.
+func _line_route(line: TransitLine, riders: Array) -> TransitRoute:
+	if line == null or line.plan == null:
+		return null
+	var capacity: GoodsCapacity = null
+	for rider: Object in riders:
+		capacity = RouteTransferService.capacity_of(rider as Node)
+		if capacity != null:
+			break
+	var by_num: Dictionary = self._stops_by_num()
+	var route: TransitRoute = RouteTransitBuilder.build(line.plan, by_num, _position_resolver(line.mode, by_num), line.mode, capacity)
+	if route == null:
+		return null
+	route.line_num = line.num
+	route.vehicles = riders.size()
+	route.headway = TransitHeadway.of(route, riders.size(), line.lap_seconds)
+	return route
+
+## How a line of `mode` finds where its non-stop points (depots, markers) are, for leg lengths. Road
+## points resolve on the road network as the bus executor does it; tram plans only measure between
+## their stops, as the tram executor does.
+static func _position_resolver(mode: StringName, by_num: Dictionary) -> Callable:
+	if mode == EnumInfrDomain.ROAD:
+		return func(point: RoutePoint) -> Vector3: return RoadPlanExecutor.point_position(point, by_num)
+	return func(_point: RoutePoint) -> Vector3: return Vector3.INF
+
+## The number of the stored line `route_owner` runs on, or 0 (no line, a removed line, or no store).
+static func _line_num_of(route_owner: Object, store: LineStore) -> int:
+	if route_owner == null or store == null:
+		return 0
+	var num: Variant = route_owner.get("line_num")
+	return num if num is int and num > 0 and store.get_by_num(num) != null else 0
+
+func _line_store() -> LineStore:
+	return self.lines if self.lines != null else Managers.lines
+
+func _stops_by_num() -> Dictionary:
+	if self.stops is Dictionary:
+		return self.stops
+	return Managers.interchanges.stops_by_num if is_instance_valid(Managers.interchanges) else {}
+
+## Listen to the current line store: a line added, removed, renamed or given a new route changes the
+## network. A new session (or a test) brings a new store; the old one is let go and the network
+## rebuilt. No network_changed here: this runs inside network(), and listeners may call it again.
+func _watch_lines() -> void:
+	var store: LineStore = self._line_store()
+	if store == self._watched_lines:
+		return
+	if self._watched_lines != null:
+		for heard: Signal in [self._watched_lines.line_added, self._watched_lines.line_removed, self._watched_lines.line_changed]:
+			if heard.is_connected(self._on_line_changed):
+				heard.disconnect(self._on_line_changed)
+	self._watched_lines = store
+	if store != null:
+		store.line_added.connect(self._on_line_changed)
+		store.line_removed.connect(self._on_line_changed)
+		store.line_changed.connect(self._on_line_changed)
+	self._network = null
+
+func _on_line_changed(_line: TransitLine) -> void:
+	self._mark_changed()
 #endregion
 
 #region Change tracking

@@ -11,6 +11,11 @@
 ##
 ## A circular route (a plan that repeats) continues from its last visit to its first; passengers on
 ## it look ahead at most one full loop. A route that does not repeat ends at its last visit.
+##
+## Since lines step 6a a route stands either for one vehicle's own plan or for a whole line
+## (line_num > 0), shared by all its vehicles and counted even while no vehicle runs on it: the
+## player may still put one on, or drive it by hand. How often a vehicle comes is in `headway`
+## (step 6b, see TransitHeadway).
 class_name TransitRoute extends RefCounted
 
 ## Infrastructure domain of the vehicles driving it (EnumInfrDomain), for TransitCostModel.
@@ -27,6 +32,15 @@ var point_visits: Dictionary[int, int] = {}
 var _legs: Array[float] = []
 ## Metres driven before the first visit; on a circular route they belong to the closing leg.
 var _lead: float = 0.0
+
+## The line this route stands for (TransitLine.num), or 0 for one vehicle's own route.
+var line_num: int = 0
+## Vehicles running it right now: 1 for a vehicle's own route, 0 or more for a line.
+var vehicles: int = 1
+## Seconds of world time (GameClock.world_seconds) between two vehicles calling at a stop, so the
+## average wait is half of it. INF while no vehicle runs it: a line nobody serves yet. Set by
+## PassengerTransitManager when it builds the network (TransitHeadway); not priced yet (step 6c).
+var headway: float = INF
 
 static func of(route_mode: StringName, is_circular: bool) -> TransitRoute:
 	var route := TransitRoute.new()
@@ -99,7 +113,17 @@ func ride_metres(from: int, to: int) -> float:
 ## The cost of riding from one visit to a later one, without boarding (TransitCostModel).
 func ride_cost(from: int, to: int) -> float:
 	return self.ride_metres(from, to) * TransitCostModel.mode_factor(self.mode)
+
+## Metres of one pass over the route: every leg between visits, on a circular route including the
+## way back to the first visit (one full lap). Distance driven before the first visit of a route
+## that does not repeat is left out, as nobody rides it.
+func lap_metres() -> float:
+	var metres: float = 0.0
+	for leg: float in self._legs:
+		metres += leg
+	return metres
 #endregion
 
 func _to_string() -> String:
-	return "TransitRoute(%s%s %s)" % [self.mode, " circular" if self.circular else "", str(self.stops)]
+	var line_text: String = " line %d" % self.line_num if self.line_num > 0 else ""
+	return "TransitRoute(%s%s%s %s)" % [self.mode, line_text, " circular" if self.circular else "", str(self.stops)]

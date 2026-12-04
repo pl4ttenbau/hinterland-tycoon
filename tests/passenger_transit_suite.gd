@@ -1,6 +1,7 @@
 ## Passengers on automatic routes, without a running world: one route (TransitRoute), the network
 ## of all routes and its best costs (TransitNetwork), get-on / get-off rules (PassengerBoardingPolicy),
-## the bus plan adapter (RouteTransitBuilder) and route registration (PassengerTransitManager).
+## the bus plan adapter (RouteTransitBuilder), route registration (PassengerTransitManager), one route
+## per line (lines plan 6a) and how often a vehicle comes (TransitHeadway, 6b).
 ## Serving real stops with real vehicles is tested in road_route_transfer_suite.gd.
 ##
 ## Costs below follow TransitCostModel: bus 1.0, tram 0.9, rail 0.8 per metre, 250 per boarding,
@@ -20,7 +21,7 @@ func check(condition: bool, message: String) -> void:
 
 func run(scene_tree: SceneTree) -> int:
 	tree = scene_tree
-	for test: Callable in [test_route, test_network, test_mode_priority, test_policy, test_policy_changes, test_builder, test_manager]:
+	for test: Callable in [test_route, test_network, test_mode_priority, test_policy, test_policy_changes, test_builder, test_manager, test_headway, test_line_routes]:
 		if test.call() != true:
 			check(false, "%s aborted" % test.get_method())
 	print("Passenger transit tests: %d passed, %d failures" % [passed, failures])
@@ -54,6 +55,8 @@ func test_route() -> bool:
 	var rail := line(EnumInfrDomain.RAIL, false, [1, 2], [100.0])
 	check(near(rail.ride_cost(0, 1), 80.0) and near(open.ride_cost(0, 1), 100.0), "Riding cost is metres times the mode factor")
 	check(not bus([1], []).is_usable(), "A route with one visit carries nobody anywhere")
+	check(near(open.lap_metres(), 300.0) and near(loop.lap_metres(), 600.0),
+		"A lap is every leg, on a circular route including the way back")
 	return true
 
 func test_network() -> bool:
@@ -205,5 +208,112 @@ func test_manager() -> bool:
 	manager.unregister_route(first_bus)
 	check(manager.running_routes().is_empty() and not manager.is_reachable(1, 3), "A stopped route no longer counts")
 	first_bus.free()
+	manager.free()
+	return true
+
+
+## How often a vehicle comes. Estimate = lap metres / lap speed + 15 s per visit; bus lap speed 7 m/s.
+func test_headway() -> bool:
+	# A 700 m loop with two visits: 700 / 7 = 100 s driving + 2 × 15 s at the stops = 130 s a lap.
+	var loop := line(EnumInfrDomain.ROAD, true, [1, 2], [300.0, 400.0])
+	check(near(TransitHeadway.estimate_lap(loop), 130.0), "The lap estimate is driving time plus stop time")
+	check(near(TransitHeadway.of(loop, 1), 130.0) and near(TransitHeadway.of(loop, 2), 65.0),
+		"One vehicle comes once a lap; two share it (130 s, then every 65 s)")
+	check(near(TransitHeadway.of(loop, 2, 200.0), 100.0), "A measured lap replaces the estimate (200 s / 2)")
+	check(TransitHeadway.of(loop, 0) == INF and TransitHeadway.of(loop, 0, 200.0) == INF,
+		"Without vehicles nothing comes: no headway, whatever was measured")
+	# Trams estimate at 6 m/s: 600 / 6 = 100 s + 30 s.
+	var tram := line(EnumInfrDomain.TRAM, true, [1, 2], [300.0, 300.0])
+	check(near(TransitHeadway.estimate_lap(tram), 130.0), "Each mode estimates at its own lap speed")
+	var nowhere := line(EnumInfrDomain.ROAD, false, [1, 2], [0.0])
+	check(TransitHeadway.estimate_lap(nowhere) == INF and TransitHeadway.of(nowhere, 3) == INF,
+		"A route without length has nothing to estimate from")
+	return true
+
+## A stand-in for a bus: all the network asks a vehicle is its line number.
+class FakeVehicle extends Node:
+	var line_num: int = 0
+
+## Lines in the network (6a): one route per line from its own plan, counted even without vehicles;
+## vehicles on it share that route and set its headway (6b); vehicles on no line keep their own.
+func test_line_routes() -> bool:
+	var manager := PassengerTransitManager.new()
+	tree.root.add_child(manager)
+	var store := LineStore.new()
+	manager.lines = store
+	# Stop 10 at interchange 100 and stop 12 at 120, 100 m apart; stop 13 at 130.
+	manager.stops = {
+		10: station(10, 100, Vector3.ZERO),
+		12: station(12, 120, Vector3(0, 0, -100)),
+		13: station(13, 130, Vector3(30, 0, -100)),
+	}
+	var changes: Array[int] = [0]
+	manager.network_changed.connect(func(): changes[0] += 1)
+	check(manager.network().routes.is_empty(), "No lines, no vehicles: nothing to plan with")
+
+	# A circular line 100 -> 120 -> back: 200 m a lap, estimate 200 / 7 + 2 × 15 = 58.57 s.
+	var plan := RoutePlan.new()
+	plan.points = [stop_point(10, true), stop_point(12, true)]
+	plan.repeat_route = true
+	var ring: TransitLine = store.create(EnumInfrDomain.ROAD, plan, "Ring")
+	check(changes[0] == 1, "Adding a line changes the network")
+	var empty: TransitRoute = manager.line_route(ring.num)
+	check(empty != null and empty.line_num == ring.num and str(empty.stops) == "[100, 120]" and empty.circular,
+		"A line is a route of its own, built from its plan")
+	if empty == null:
+		return false
+	check(empty.vehicles == 0 and empty.headway == INF and manager.is_reachable(100, 120),
+		"An empty line still counts: passengers can plan with it, nothing comes yet (no headway)")
+
+	# Two buses on the line: still one route, now with two vehicles sharing the lap.
+	var first := FakeVehicle.new()
+	var second := FakeVehicle.new()
+	for car: FakeVehicle in [first, second]:
+		tree.root.add_child(car)
+		car.line_num = ring.num
+		manager.register_route(car, line(EnumInfrDomain.ROAD, true, [100, 120], [100.0, 100.0]))
+	var shared: TransitRoute = manager.line_route(ring.num)
+	check(manager.network().routes.size() == 1 and shared.vehicles == 2, "Two buses on a line are one route with two vehicles")
+	check(near(shared.headway, (200.0 / 7.0 + 30.0) / 2.0), "Until a lap is measured, the estimate is shared by both buses")
+	check(manager.route_of(first) != null and manager.route_of(first) != shared,
+		"Each bus keeps its own registered route for serving its stops")
+	ring.lap_seconds = 120.0
+	manager.invalidate()
+	check(near(manager.line_route(ring.num).headway, 60.0), "A measured lap sets the headway: 120 s / 2 buses")
+
+	# A bus on no line counts with its own route, as before lines.
+	var shuttle := FakeVehicle.new()
+	tree.root.add_child(shuttle)
+	manager.register_route(shuttle, bus([120, 130], [30.0]))
+	check(manager.network().routes.size() == 2 and manager.is_reachable(100, 130), "A bus on no line adds its own route")
+	var own: TransitRoute = manager.route_of(shuttle)
+	check(own.line_num == 0 and own.vehicles == 1 and near(own.headway, 30.0 / 7.0 + 30.0),
+		"Its headway is its own lap: 30 / 7 + 2 × 15 s")
+
+	# Taken off the line, a bus counts on its own route; the line keeps one vehicle.
+	first.line_num = 0
+	manager.invalidate()
+	check(manager.network().routes.size() == 3 and manager.line_route(ring.num).vehicles == 1,
+		"A released bus drives its own route again, and the line has one vehicle less")
+
+	# A removed line drops out; its remaining bus counts on its own route.
+	var before: int = changes[0]
+	store.remove(ring.num)
+	check(changes[0] > before and manager.line_route(ring.num) == null, "Removing a line changes the network and drops its route")
+	check(manager.network().routes.size() == 3 and manager.is_reachable(100, 120),
+		"The removed line's bus still counts, now with its own route")
+
+	# A line without a usable route (a new line has an empty plan) gives nothing to plan with.
+	var draft: TransitLine = store.create(EnumInfrDomain.ROAD)
+	check(manager.line_route(draft.num) == null and manager.network().routes.size() == 3, "A line without a route adds nothing")
+
+	# A new store (a new session) is noticed by itself.
+	manager.lines = LineStore.new()
+	check(manager.line_route(draft.num) == null and manager.network().routes.size() == 3, "A new line store replaces the old lines")
+	store.create(EnumInfrDomain.ROAD, plan)
+	check(manager.network().routes.size() == 3, "and the old store is no longer heard")
+
+	for car: Node in [first, second, shuttle]:
+		car.free()
 	manager.free()
 	return true

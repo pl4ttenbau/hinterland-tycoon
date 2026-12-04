@@ -61,7 +61,8 @@ backwards from the target) and cached until the routes change.
 | --- | --- | --- |
 | `PassengerTransitManager` | Node, `Managers.passenger_transit` | The central entry point: route registration (`register_route()`, `register_plan()`), best costs, reachability, `next_hops()`, serving stops (`serve_stop()`, `serve_plan_point()`). |
 | `TransitCostModel` | constants | Mode factors, boarding cost, slack. The tuning knobs. |
-| `TransitRoute` | data | One running route: interchanges in visiting order, leg lengths, mode, circular or not. |
+| `TransitRoute` | data | One route: interchanges in visiting order, leg lengths, mode, circular or not; the line it stands for, its vehicles and headway. |
+| `TransitHeadway` | pure numbers | How often a vehicle comes: measured or estimated lap time / vehicles. |
 | `TransitNetwork` | data | All running routes; best costs per target. |
 | `PassengerBoardingPolicy` | pure rules | Get on / get off. |
 | `RouteTransitBuilder` | adapter | Bus plan (`RoutePlan`) to `TransitRoute`. |
@@ -88,6 +89,28 @@ no world) and `tests/road_route_transfer_suite.gd` (`test_auto_passengers`,
 Leg lengths are straight lines between consecutive plan points, not road paths: cheap, and good
 enough to rank ways against each other.
 
+## Lines
+
+Passengers plan with one route per line (`LineStore`), built from the line's own plan, plus the own
+route of every running vehicle that is on no line (`PassengerTransitManager.network_routes()`).
+
+- **One line, one route.** Three buses on a line are one way to travel that comes three times as
+  often, not three ways. Each bus still registers its own route, which tells it where it stands
+  when it serves a stop; only the network counts the line instead.
+- **Empty lines count.** A line with no vehicle stays in the network: the player has promised that
+  connection and may put a vehicle on it or drive it by hand. Passengers can plan with it.
+- **Headway** (`TransitRoute.headway`, `TransitHeadway`): seconds of world time between two vehicles,
+  the line's lap time divided by its running vehicles. The lap is `TransitLine.lap_seconds` once
+  `LineSpacing` has measured one, and an estimate until then (lap metres at a per-mode lap speed,
+  plus 15 s per stop). No vehicles means INF: nothing is coming. A vehicle on no line has its own
+  lap as headway.
+- The network is rebuilt when a line is added, removed or changed (`LineStore` signals), when a
+  vehicle starts or stops its plan, and when a vehicle leaves a line (`LineAssignment.release()`
+  calls `invalidate()`).
+
+The headway is not priced yet (lines plan step 6c): then waiting costs half the headway, and an
+empty line a long fixed wait, so a line that is running always beats one that only might be.
+
 ## Adding a route type
 
 Write an adapter that turns the new plan type into a `TransitRoute` (with the right `mode`, e.g.
@@ -101,7 +124,8 @@ network or the rules needs to change.
   shared stock (60 by default). If it is full, they stay on the vehicle and get off at a later stop.
 - **Passengers nobody can carry.** Spawning does not yet ask whether a target is reachable on running
   routes, so such passengers wait until a route appears (or forever).
-- **How often a route runs** is not part of the cost yet; an hourly train and a bus every ten minutes
-  look the same.
+- **How often a route runs** is known (headway, see Lines) but not part of the cost yet (step 6c);
+  an hourly train and a bus every ten minutes still look the same. A new measured lap is only
+  picked up at the next rebuild (step 6d).
 - **Manual takeover.** While the player drives a vehicle by hand, its plan keeps running in the
   background and its route keeps counting.
