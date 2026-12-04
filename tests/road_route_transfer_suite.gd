@@ -48,7 +48,7 @@ func run(scene_tree: SceneTree) -> int:
 	return 0 if failures == 0 else 1
 
 func test_names() -> Array[StringName]:
-	return [&"test_cargo", &"test_passengers", &"test_invalid_actions", &"test_ordered_execution", &"test_coincident_repeat", &"test_physical_passenger_route", &"test_auto_passengers", &"test_physical_auto_passengers", &"test_physical_auto_freight", &"test_hand_service", &"test_hand_leave_line", &"test_send_home"]
+	return [&"test_cargo", &"test_passengers", &"test_invalid_actions", &"test_ordered_execution", &"test_coincident_repeat", &"test_physical_passenger_route", &"test_auto_passengers", &"test_physical_auto_passengers", &"test_physical_auto_freight", &"test_hand_service", &"test_hand_leave_line", &"test_send_home", &"test_town_satisfaction"]
 
 func suite_name() -> String:
 	return "Road route transfer tests"
@@ -603,4 +603,48 @@ func test_send_home() -> bool:
 	SignalBus.passengers_gave_up.disconnect(listener)
 	transit.unregister_route(bus)
 	bus.free()
+	return true
+
+# Lines 7c: a town counts the passengers picked up at its stops and those who gave up waiting there.
+func test_town_satisfaction() -> bool:
+	var origin: RoadStationData = _stop(80, 0, 80)
+	var destination: RoadStationData = _stop(81, 2, 81)
+	var town := TownData.new()
+	origin.interchange.connected_town = town
+	check(town.satisfaction() == -1.0, "No passengers yet, nothing to judge")
+	# The session wires these in WorldServicesCoordinator; the test listens itself.
+	SignalBus.passengers_boarded.connect(TownSatisfaction.count_boarded)
+	SignalBus.passengers_gave_up.connect(TownSatisfaction.count_gave_up)
+
+	var plan := RoutePlan.new()
+	plan.points = [_auto_point(80), _auto_point(81)]
+	var route: TransitRoute = RouteTransitBuilder.build(plan, stops, Callable())
+	var body: RoadVehicle3D = _vehicle("daimler_1911_bus")
+	var transit: PassengerTransitManager = Managers.passenger_transit
+	transit.register_route(body, route)
+	var stock: GoodsInventory = origin.interchange.inventory
+	stock.change_stack(&"passenger", 81, 3)
+	stock.change_stack(&"passenger", 99, 1)
+	body.global_position = origin.position - Vector3(4, 0, 0)
+	var result: PassengerServiceResult = transit.serve_stop(body, origin, route, 0)
+	check(result.boarded == 3 and town.picked_up == 3, "Three boarded at the town's stop: %d" % town.picked_up)
+
+	# The one for 99 (no route) waits a very long time and gives up.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	StationGoodsSpawner.send_home([origin.interchange] as Array[InterchangeData], transit, 1.0e6, rng)
+	check(town.gave_up == 1 and is_equal_approx(town.satisfaction(), 0.75), "One gave up: 3 of 4 served, 75 %%: %f" % town.satisfaction())
+
+	# Arriving at 81 is no pickup, and 81 belongs to no town: nothing more is counted.
+	body.global_position = destination.position - Vector3(4, 0, 0)
+	transit.serve_stop(body, destination, route, 1)
+	check(town.picked_up == 3 and town.gave_up == 1, "Arrivals count for nobody")
+	check(TownSatisfaction.town_of_stock(stock, Managers.interchanges.interchanges) == town
+		and TownSatisfaction.town_of_stock(GoodsInventory.new(), Managers.interchanges.interchanges) == null,
+		"A stop's stock leads to its interchange's town")
+
+	SignalBus.passengers_boarded.disconnect(TownSatisfaction.count_boarded)
+	SignalBus.passengers_gave_up.disconnect(TownSatisfaction.count_gave_up)
+	transit.unregister_route(body)
+	body.free()
 	return true

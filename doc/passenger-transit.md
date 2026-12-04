@@ -140,7 +140,9 @@ network or the rules needs to change.
   (`GameConstants.PASSENGER_PATIENCE_SECONDS`), so on average after 4 real minutes. Passengers on
   board never give up, and neither do those whose only way is a line without vehicles
   (`PassengerTransitManager.running_network()` compared with `network()`). Every row that loses
-  someone is announced on `SignalBus.passengers_gave_up`.
+  someone is announced on `SignalBus.passengers_gave_up`. Towns count passengers picked up at their
+  stops and those who gave up there (`TownSatisfaction`, `TownData.satisfaction()`); the town screen
+  that shows them is still to come (`doc/handoff-town-screen.md`).
 - **Manual takeover.** While the player drives a vehicle by hand, its plan keeps running in the
   background and its route keeps counting. On a line, the player serves its stops by hand
   (`HandStopService`, radial "Open Doors", with a note above the vehicle: "3 off · 5 on" or why not): passengers get off and on by the line's rules, and the

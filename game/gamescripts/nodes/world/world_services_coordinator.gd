@@ -147,6 +147,9 @@ func _wire_world_placement() -> void:
 	self._listen(SignalBus.map_spawned, self.industries._on_terrain_loaded)
 
 func _wire_towns() -> void:
+	# How each town's stops serve their passengers (lines 7c).
+	self._listen(SignalBus.passengers_boarded, TownSatisfaction.count_boarded)
+	self._listen(SignalBus.passengers_gave_up, TownSatisfaction.count_gave_up)
 	self._listen(SignalBus.res_bld_types_loaded, self.town_buildings._on_res_bld_types_loaded)
 	self._listen(self.towns.towns_registered, self.town_buildings._on_map_towns_loaded)
 

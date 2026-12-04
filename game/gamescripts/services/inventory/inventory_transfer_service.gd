@@ -136,6 +136,9 @@ static func transfer(source: InventoryEndpoint, target: InventoryEndpoint, stack
 			# Only what didn't come from this very place is delivered; the rest is just put back.
 			moved_delivery = maxf(0.0, amount - put_back)
 		to.deliveries.mark_delivered(key, moved_delivery)
+		# Passengers taken on from a stop count as picked up for its town (lines 7c, TownSatisfaction).
+		if good.is_passenger() and InventoryRoles.is_stop(source.entity_type) and InventoryRoles.is_carrier(target.entity_type):
+			SignalBus.passengers_boarded.emit(from, roundi(amount))
 	if transaction.transact(bookkeeping):
 		return ""
 	# Change 0 takes the stock out of the source, change 1 puts it into the target.

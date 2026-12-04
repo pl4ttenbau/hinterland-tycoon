@@ -85,6 +85,12 @@ signal place_note(note: String, site: Node3D, refused: bool)
 ## (lines plan 7b, StationGoodsSpawner.send_home()). Town satisfaction counts them (7c).
 @warning_ignore("unused_signal")
 signal passengers_gave_up(interchange: InterchangeData, target_num: int, amount: int)
+
+## `amount` passengers boarded a carrier (vehicle, train or the player) from the stop stock `stock`,
+## an interchange's shared inventory (InventoryTransferService.transfer()). Town satisfaction counts
+## them (lines plan 7c, TownSatisfaction).
+@warning_ignore("unused_signal")
+signal passengers_boarded(stock: GoodsInventory, amount: int)
 #endregion
 
 #region Rails

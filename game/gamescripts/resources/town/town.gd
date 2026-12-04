@@ -32,6 +32,19 @@ signal buildings_changed()
 @export_storage var stations: Array[AbstractStation] = []
 @export_storage var station_blds_assigned: bool = false
 
+## How this town's stops serve their passengers this session (lines plan 7c; not saved, like lines).
+## Counted by TownSatisfaction: passengers who boarded a vehicle at one of its stops, and passengers who
+## gave up waiting there (PassengerPatience). Both count everyone at those stops, people changing
+## there included: it measures the service at the town's stops, which is what the player can fix.
+var picked_up: int = 0
+var gave_up: int = 0
+
+## Share of passengers at this town's stops who were picked up rather than giving up, 0 to 1; -1 while
+## nobody has done either yet (no service to judge).
+func satisfaction() -> float:
+	var total: int = picked_up + gave_up
+	return float(picked_up) / total if total > 0 else -1.0
+
 @export_group("Town Center")
 ## Persistent road ID. -1 leaves the center unassigned.
 @export var center_road_num: int = -1
