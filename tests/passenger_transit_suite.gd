@@ -22,7 +22,7 @@ func check(condition: bool, message: String) -> void:
 
 func run(scene_tree: SceneTree) -> int:
 	tree = scene_tree
-	for test: Callable in [test_route, test_network, test_mode_priority, test_policy, test_policy_changes, test_builder, test_manager, test_headway, test_line_routes, test_waiting, test_headway_drift]:
+	for test: Callable in [test_route, test_network, test_mode_priority, test_policy, test_policy_changes, test_builder, test_manager, test_headway, test_line_routes, test_waiting, test_headway_drift, test_patience]:
 		if test.call() != true:
 			check(false, "%s aborted" % test.get_method())
 	print("Passenger transit tests: %d passed, %d failures" % [passed, failures])
@@ -405,4 +405,33 @@ func test_headway_drift() -> bool:
 	for car: FakeVehicle in cars:
 		car.free()
 	manager.free()
+	return true
+
+## Giving up (lines 7a): each waiting passenger leaves with chance 1 − e^(−t / 240 s); whole numbers
+## drawn one by one; those whose only way is an empty line are protected.
+func test_patience() -> bool:
+	check(PassengerPatience.PATIENCE_SECONDS == GameConstants.PASSENGER_PATIENCE_SECONDS, "Patience comes from GameConstants")
+	check(near(PassengerPatience.leave_chance(240.0, 240.0), 1.0 - exp(-1.0)) and PassengerPatience.leave_chance(0.0) == 0.0
+		and PassengerPatience.leave_chance(10.0, 0.0) == 0.0, "After one patience 63 % have left; no time or no limit, nobody")
+	# Splitting the time changes nothing: staying through two halves = staying through the whole.
+	var half: float = 1.0 - PassengerPatience.leave_chance(60.0, 240.0)
+	check(near((half * half) * 1000.0, (1.0 - PassengerPatience.leave_chance(120.0, 240.0)) * 1000.0), "Two short ticks equal one long one")
+
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	# 1000 waiting, 24 s: expected 1000 × (1 − e^(−0.1)) ≈ 95, standard deviation ≈ 9.
+	var left: int = PassengerPatience.leaving(1000, 24.0, rng, 240.0)
+	check(left > 60 and left < 130, "About a tenth give up in a tenth of the patience: %d" % left)
+	check(PassengerPatience.leaving(0, 24.0, rng) == 0 and PassengerPatience.leaving(5, 0.0, rng) == 0, "Nobody waiting or no time: nobody leaves")
+	check(PassengerPatience.leaving(5, 1.0e6, rng, 240.0) == 5, "Wait long enough and everybody goes")
+
+	# 1 -> 3 by a running bus, 3 -> 4 only by an empty line.
+	var bus_route := timed([1, 3], [500.0], 60.0)
+	var empty_line := timed([3, 4], [500.0], INF)
+	var full := TransitNetwork.of([bus_route, empty_line])
+	var running := TransitNetwork.of([bus_route])
+	check(PassengerPatience.protected(full, running, 1, 4) and PassengerPatience.protected(full, running, 3, 4),
+		"Passengers whose way needs the empty line keep waiting")
+	check(not PassengerPatience.protected(full, running, 1, 3), "Those a running line serves have normal patience")
+	check(not PassengerPatience.protected(full, running, 1, 9), "and so do those nothing reaches at all")
 	return true

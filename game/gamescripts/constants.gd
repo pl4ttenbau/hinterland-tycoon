@@ -61,3 +61,12 @@ const MAP_DISTANCE_SCALE: float = 0.66
 ## (BasicFpsPlayer.SPEED, 5 m/s). Speed in the air and jump height keep the addon's values.
 const PLAYER_WALK_SPEED: float = 4.0
 #endregion
+
+#region Passengers
+## Average time a waiting passenger stays at a stop before giving up and going home, in seconds of
+## world time (the time the player watches the world run; a game day is two real minutes, so this is
+## two game days). 4 real minutes (user, 2026-12-04). PassengerPatience turns it into a chance to
+## leave per tick; the waiting time is exponential with this mean, so with a vehicle every minute
+## about 12 % give up before it comes, every 3 minutes about 30 %. Station buildings may raise it later.
+const PASSENGER_PATIENCE_SECONDS: float = 240.0
+#endregion
