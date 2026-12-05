@@ -181,6 +181,10 @@ signal unhandled_collider_click(collider: Node3D)
 #endregion
 
 #region UI
+## Keyboard-controlled presentation mode; the radial menu remains available.
+@warning_ignore("unused_signal")
+signal cinematic_mode_changed(enabled: bool)
+
 @warning_ignore("unused_signal")
 signal ui_update_tick()
 

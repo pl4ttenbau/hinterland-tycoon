@@ -10,6 +10,9 @@ const ICONS := "res://assets/ui/icons/actions/"
 
 
 func _ready() -> void:
+	UiState.keep_in_cinematic_mode(self)
+	mouse_behavior_recursive = MOUSE_BEHAVIOR_ENABLED
+	focus_behavior_recursive = FOCUS_BEHAVIOR_ENABLED
 	_menu.set_items(available_actions())
 	_menu.item_selected.connect(_on_radial_action_selected)
 	_menu.item_hovered.connect(_on_radial_action_hovered)

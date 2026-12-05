@@ -7,6 +7,11 @@ signal scene_root_ready()
 @onready var world_interaction: WorldInteraction = get_node_or_null("Input/WorldInteraction")
 @onready var world_services: WorldServicesCoordinator = $WorldServices
 
+
+func _exit_tree() -> void:
+	UiState.set_cinematic_mode(false)
+
+
 func _ready() -> void:
 	# Pausing stops only the simulation (WorldPause): everything else keeps running by default.
 	WorldPause.keep_running_by_default(get_tree())

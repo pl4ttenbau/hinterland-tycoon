@@ -24,12 +24,22 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	# Canvas culling checks ancestors too. Only the wheel's branch shares this layer.
+	visibility_layer |= UiState.CINEMATIC_CANVAS_LAYER
+	SignalBus.cinematic_mode_changed.connect(_on_cinematic_mode_changed)
+	_on_cinematic_mode_changed(UiState.cinematic_mode)
 	_company = CompanyData.current()
 	_cash_panel.visible = _company != null
 	if _company != null:
 		_company.changed.connect(_update_cash)
 		_update_cash()
 	_follow_clock()
+
+
+func _on_cinematic_mode_changed(enabled: bool) -> void:
+	# Render culling alone does not stop invisible controls receiving clicks or focus.
+	mouse_behavior_recursive = MOUSE_BEHAVIOR_DISABLED if enabled else MOUSE_BEHAVIOR_INHERITED
+	focus_behavior_recursive = FOCUS_BEHAVIOR_DISABLED if enabled else FOCUS_BEHAVIOR_INHERITED
 
 
 func _update_cash() -> void:

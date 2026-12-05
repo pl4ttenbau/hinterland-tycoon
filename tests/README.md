@@ -4,6 +4,14 @@ Run all automated tests from the project root:
 sh tests/run-tests.sh
 ```
 
+Cinematic mode: **K** hides the HUD and FPS monitor while keeping the action wheel
+available. Press K again to restore the GUI. Opening a dialog restores the GUI;
+K is ignored in the main menu and while a dialog is open. **O** saves the current
+view, including visible UI, to `user://screenshots`. Use K and close the wheel
+before taking a clean screenshot. World pause uses **P**.
+Run `sh tests/run-tests.sh cinematic_mode` for shortcut,
+canvas visibility, dynamic wheel icon and dialog checks.
+
 Harz Brockenlok import and gameplay integration: `sh tests/run-tests.sh harz_99_23_24`.
 This checks the production catalog and gauge picker, imported mesh/material,
 metre scale, rail-head placement, coupler spacing with a GHE wagon, camera,
