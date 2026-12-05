@@ -109,9 +109,7 @@ func _create_junction_marker() -> MeshInstance3D:
 ## numbered enum (which stored nothing for RAIL, its index 0) keep loading as rails.
 @export var infr_domain: StringName = EnumInfrDomain.RAIL
 ## An empty value keeps the gauge already saved in the map's track record.
-@export_enum("600_MM", "750_MM", "1000_MM", "NORMAL_GAUGE") var rail_gauge: String = "":
-	set(value):
-		rail_gauge = InfrType.normalize_rail_gauge(value)
+@export_enum("600_MM", "750_MM", "1000_MM", "NORMAL_GAUGE") var rail_gauge: String = ""
 
 @export var color: Color:
 	get(): return self._get_color()

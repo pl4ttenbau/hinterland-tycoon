@@ -1,9 +1,11 @@
 [gd_scene format=3 uid="uid://bd5moia5feqpk"]
 
 [ext_resource type="PackedScene" uid="uid://bdt1dfcqh0o3v" path="res://assets/meshes/vehicles/road/trabant_601/orig/trabant_601.gltf" id="1_ri0ea"]
+[ext_resource type="Script" uid="uid://bi0j5magigg3g" path="res://game/gamescripts/nodes/vehicle/vehicle_mesh_3d.gd" id="2_hgwmo"]
 [ext_resource type="Material" uid="uid://dhubnyg0pqq3s" path="res://assets/meshes/vehicles/road/trabant_601/mesh/mat_trabant_601_green.tres" id="2_ri0ea"]
 
 [node name="MeshTrabant601Green" unique_id=2013987722 instance=ExtResource("1_ri0ea")]
+script = ExtResource("2_hgwmo")
 
 [node name="back_door" parent="." index="0" unique_id=1841373355]
 layers = 32

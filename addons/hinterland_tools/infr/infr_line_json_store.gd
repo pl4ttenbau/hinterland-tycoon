@@ -179,8 +179,6 @@ func _prepare_records_for_save(records: Dictionary, domain: StringName) -> Array
 	var output: Array = []
 	for num: int in ids:
 		var record: Dictionary = records[num]
-		if domain == EnumInfrDomain.RAIL and record.get("type") is String:
-			record["type"] = InfrType.normalize_rail_gauge(record["type"])
 		output.append(record)
 	return output
 

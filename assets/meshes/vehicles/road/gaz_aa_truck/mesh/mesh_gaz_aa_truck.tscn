@@ -1,17 +1,19 @@
 [gd_scene format=3 uid="uid://cm2ijd3q0hjxa"]
 
 [ext_resource type="PackedScene" uid="uid://c8lyp4qsnfdqk" path="res://assets/meshes/vehicles/road/gaz_aa_truck/mesh/gaz_aa_truck.obj" id="1_q5fyp"]
+[ext_resource type="Script" uid="uid://bi0j5magigg3g" path="res://game/gamescripts/nodes/vehicle/vehicle_mesh_3d.gd" id="2_cn2ac"]
 
 [node name="MeshGazAaTruck" unique_id=314079992 instance=ExtResource("1_q5fyp")]
+script = ExtResource("2_cn2ac")
 
-[node name="gaz_aa_truck" parent="." index="0" unique_id=1843428630]
-layers = 32
+[node name="gaz_aa_truck" parent="." index="0" unique_id=1272810756]
+layers = 64
 lod_bias = 0.5
 visibility_range_end = 90.0
 visibility_range_end_margin = 9.0
 
-[node name="gaz_aa_wheels" parent="." index="1" unique_id=1370713519]
-layers = 32
+[node name="gaz_aa_wheels" parent="." index="1" unique_id=1298868464]
+layers = 64
 lod_bias = 0.5
 visibility_range_end = 90.0
 visibility_range_end_margin = 9.0

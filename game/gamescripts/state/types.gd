@@ -93,9 +93,9 @@ func _validate_references() -> Error:
 func get_road_type(key: String) -> RoadType:
 	return self.road_types.get(key, self.road_types.get(InfrTypesLoader.DEFAULT_ROAD_TYPE))
 
-## Unknown or legacy gauge keys fall back to standard gauge.
+## Unknown gauge keys fall back to standard gauge.
 func get_rail_type(key: String) -> RailType:
-	return self.rail_types.get(InfrType.normalize_rail_gauge(key), self.rail_types.get(InfrTypesLoader.DEFAULT_RAIL_TYPE))
+	return self.rail_types.get(key, self.rail_types.get(InfrTypesLoader.DEFAULT_RAIL_TYPE))
 #endregion
 
 #region Residential Buildings

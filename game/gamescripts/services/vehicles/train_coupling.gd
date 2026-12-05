@@ -95,6 +95,8 @@ static func split_error(train: Train3D, ahead: RailVehicle3D, behind: RailVehicl
 	if not available(train) or not is_instance_valid(ahead) or not is_instance_valid(behind) \
 		or ahead.train3d != train or behind.train3d != train or behind.num_in_train != ahead.num_in_train + 1:
 		return "That joint is no longer available."
+	if required_tender_joint(ahead.vehicle_obj.veh_type, behind.vehicle_obj.veh_type):
+		return "The mandatory tender must stay coupled to its locomotive."
 	if not train.movement.is_parked():
 		return "Bring the train to a stop before uncoupling."
 	# The kept part takes the train's whole inventory with it, so it must be able to hold all the stock.
@@ -103,6 +105,10 @@ static func split_error(train: Train3D, ahead: RailVehicle3D, behind: RailVehicl
 		return "Unload some stock before uncoupling. The part with the cab keeps the train's inventory and can carry only %d." \
 			% int(keep_capacity)
 	return ""
+
+static func required_tender_joint(first: VehicleTypeData, second: VehicleTypeData) -> bool:
+	return (first is RailVehicleTypeData and first.mandatory_tender_key == second.key) \
+		or (second is RailVehicleTypeData and second.mandatory_tender_key == first.key)
 
 static func split(train: Train3D, ahead: RailVehicle3D, behind: RailVehicle3D) -> String:
 	var problem: String = split_error(train, ahead, behind)

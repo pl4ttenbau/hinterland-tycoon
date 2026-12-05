@@ -52,7 +52,7 @@ func spawn_train(spawn_dto: TrainVehicleListDto) -> String:
 	var price: int = spawn_dto.purchase_price()
 	if price < 0:
 		return "Choose a train with a known purchase price."
-	for row: TrainVehicleDto in spawn_dto.rows:
+	for row: TrainVehicleDto in spawn_dto.purchase_rows():
 		var type := GameTypes.get_veh_type(row.veh_type_key) as RailVehicleTypeData
 		if type.usable_infr == null or not InfrType.rail_gauges_compatible(depot.track.infr_type_key, type.usable_infr.subtype):
 			return "%s is incompatible with the depot track gauge." % type.display_name

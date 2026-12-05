@@ -157,7 +157,6 @@ func test_rails() -> bool:
 	for key: String in expected_gauges:
 		var definition: RailType = GameTypes.rail_types.get(key)
 		check(definition != null and definition.gauge_mm == expected_gauges[key] and definition.rail_head_height_metres > 0.0, "%s loads its gauge and rail height" % key)
-	check(GameTypes.get_rail_type("1067_MM").key == InfrType.GAUGE_1000_MM, "Legacy 1067 mm tracks use the metre-gauge definition")
 	check(GameTypes.get_rail_type("UNKNOWN").key == InfrTypesLoader.DEFAULT_RAIL_TYPE, "Unknown gauges fall back to standard gauge")
 	for key: String in ["NORMAL_GAUGE", "750_MM", "600_MM"]:
 		var rail: RailTrack3D = GameTypes.get_rail_type(key).scene.instantiate()

@@ -40,12 +40,25 @@ func _swap(index: int, neighbor: int) -> void:
 	updated.emit()
 
 
+## Resolve purchase/validation rows without making tenders independently editable in the draft.
+func purchase_rows() -> Array[TrainVehicleDto]:
+	var expanded: Array[TrainVehicleDto] = []
+	for row: TrainVehicleDto in rows:
+		var type := GameTypes.get_veh_type(row.veh_type_key) as RailVehicleTypeData
+		if type == null or not type.spawn_error().is_empty():
+			return []
+		expanded.append(row)
+		if not type.mandatory_tender_key.is_empty():
+			expanded.append(TrainVehicleDto.of(expanded.size(), type.mandatory_tender_key))
+	return expanded
+
 ## A draft with an empty composition or an unpriced row cannot be bought.
 func purchase_price() -> int:
-	if rows.is_empty():
+	var expanded := purchase_rows()
+	if expanded.is_empty():
 		return -1
 	var total: int = 0
-	for row: TrainVehicleDto in rows:
+	for row: TrainVehicleDto in expanded:
 		var type := GameTypes.get_veh_type(row.veh_type_key) as RailVehicleTypeData
 		var price: Variant = type.get_purchase_price() if type != null else null
 		if price == null:

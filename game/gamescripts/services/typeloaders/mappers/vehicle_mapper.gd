@@ -23,7 +23,15 @@ static func rail_type_dict_to_class(data: Dictionary) -> RailVehicleTypeData:
 		return null
 	var definition := RailVehicleTypeData.new()
 	_apply_fields(definition, rail_data)
-	definition.usable_infr.subtype = InfrType.normalize_rail_gauge(definition.usable_infr.subtype)
+	if not rail_data.get("mandatory_tender_key", "") is String or not rail_data.get("is_tender", false) is bool:
+		push_error("Rail vehicle %s has invalid tender fields" % definition.key)
+		return null
+	definition.mandatory_tender_key = rail_data.get("mandatory_tender_key", "")
+	definition.is_tender = rail_data.get("is_tender", false)
+	if (definition.is_tender and (definition.has_motor or not definition.mandatory_tender_key.is_empty())) \
+			or (not definition.mandatory_tender_key.is_empty() and not definition.has_motor):
+		push_error("Rail vehicle %s has conflicting tender fields" % definition.key)
+		return null
 	return definition
 
 ## Tram catalog entries name no domain (the catalog implies TRAM) and no gauge subtype:

@@ -128,3 +128,4 @@ func _on_roads_spawned() -> void:
 	spawn_road_depots()
 	# Tram track lies on roads; its depots spawn with the road depots.
 	spawn_tram_depots()
+#endregion

@@ -180,8 +180,7 @@ func _read_rail_type(entry: Variant) -> RailType:
 	var key: Variant = entry.get("key")
 	var gauge: Variant = entry.get("gauge_mm")
 	var head_height: Variant = entry.get("rail_head_height_metres")
-	# Keys must already be normalized; legacy aliases such as 1067_MM map onto them.
-	if not key is String or key.strip_edges().is_empty() or InfrType.normalize_rail_gauge(key) != key:
+	if not key is String or key.strip_edges().is_empty():
 		return null
 	if not _is_number(gauge) or gauge <= 0 or gauge != int(gauge):
 		return null

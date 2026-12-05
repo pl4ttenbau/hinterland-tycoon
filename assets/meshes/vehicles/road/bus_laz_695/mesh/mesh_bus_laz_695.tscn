@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://b2n382bfesv0e" path="res://assets/meshes/vehicles/road/bus_laz_695/mesh/bus_laz_695.obj" id="1_2bu53"]
 [ext_resource type="Texture2D" uid="uid://dav3nlj08ng8v" path="res://assets/meshes/vehicles/road/bus_laz_695/mesh/tex_bus_laz_695_roof.jpg" id="2_62s33"]
+[ext_resource type="Script" uid="uid://bi0j5magigg3g" path="res://game/gamescripts/nodes/vehicle/vehicle_mesh_3d.gd" id="2_gwok2"]
 [ext_resource type="Texture2D" uid="uid://d0pb0ckuu02ft" path="res://assets/meshes/vehicles/road/bus_laz_695/mesh/tex_bus_laz_695_bottom.jpg" id="3_gwok2"]
 [ext_resource type="Texture2D" uid="uid://bejc5q2wgl178" path="res://assets/meshes/vehicles/road/bus_laz_695/mesh/tex_bus_laz_695_orange_lights.jpg" id="4_aslh5"]
 [ext_resource type="Texture2D" uid="uid://dgbkv3jlic302" path="res://assets/meshes/vehicles/road/bus_laz_695/mesh/tex_bus_laz_695_back_window.jpg" id="5_fn2kp"]
@@ -31,8 +32,9 @@ cull_mode = 2
 albedo_texture = ExtResource("7_hp4uo")
 
 [node name="BusLAZ695Mesh" unique_id=327845051 instance=ExtResource("1_2bu53")]
+script = ExtResource("2_gwok2")
 
-[node name="bus_laz_695_n" parent="." index="0" unique_id=2079635871]
+[node name="bus_laz_695_n" parent="." index="0" unique_id=1646998818]
 visibility_range_end = 180.0
 visibility_range_end_margin = 18.0
 surface_material_override/0 = SubResource("StandardMaterial3D_h1n8p")

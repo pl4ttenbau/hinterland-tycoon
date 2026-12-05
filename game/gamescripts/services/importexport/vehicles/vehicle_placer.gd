@@ -175,6 +175,8 @@ func _reject_tram_spawn(message: String) -> Train3D:
 
 func spawn_train(veh_type_key: String, start_pos: VehicleStartPos) -> Train3D:
 	var train3d := Train3D.of(veh_type_key, start_pos)
+	if train3d == null:
+		return null
 	register_train(train3d)
 	return train3d
 

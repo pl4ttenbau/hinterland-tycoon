@@ -73,7 +73,7 @@ func _test_spawn() -> bool:
 	## Keep this route unconnected so no world or fork service is needed.
 	var track := RailTrackData.new()
 	track.num = 55
-	track.infr_type_key = "600_MM"
+	track.infr_type_key = "750_MM"
 	track.add_node(RailNodeData.of(0, Vector3.ZERO, track), false)
 	track.add_node(RailNodeData.of(1, Vector3(0.0, 0.0, -100.0), track), false)
 	track.build_curve()
@@ -90,7 +90,7 @@ func _test_spawn() -> bool:
 	var action := SpawnAction.new()
 	action.last_clicked_depot_num = depot.num
 	var composition := TrainVehicleListDto.new()
-	composition.append(TrainVehicleDto.of(0, "mpsb_12"))
+	composition.append(TrainVehicleDto.of(0, "loco_tu6a"))
 	composition.append(TrainVehicleDto.of(1, "mpsb_wismar_wagon"))
 	var player := PlayerAvatar.new()
 	GlobalState.player = player
@@ -100,7 +100,7 @@ func _test_spawn() -> bool:
 		and player.company.cash == price - 1, "Unaffordable train order leaves cash and the depot unchanged")
 	player.company.cash = CompanyData.STARTING_CASH
 	check(action.spawn_train(composition).is_empty(), "The full consist can be purchased")
-	check(price == 103_300 and player.company.cash == CompanyData.STARTING_CASH - price,
+	check(price == 106_300 and player.company.cash == CompanyData.STARTING_CASH - price,
 		"Train purchase charges both the locomotive and wagon")
 	GlobalState.player = null
 	player.free()
@@ -220,7 +220,7 @@ func _test_coupling(placer: VehiclePlacer, train: Train3D, track: RailTrackData)
 		"The absorbed consist leaves both train registries immediately")
 
 	var start_pos := VehicleStartPos.of(track.num, 0, movement.direction)
-	var facing: Train3D = placer.spawn_train("mpsb_12", start_pos)
+	var facing: Train3D = placer.spawn_train("loco_tu6a", start_pos)
 	facing.movement.is_reversed = true
 	facing.movement.m_passed_since_start = movement.m_passed_since_start \
 		+ (engine.vehicle_obj.veh_type.length_metres + 0.3) * (-1.0 if movement.is_reversed else 1.0)
@@ -243,7 +243,7 @@ func _test_coupling(placer: VehiclePlacer, train: Train3D, track: RailTrackData)
 	check(parts.keep.size() == 1 and parts.keep[0] == engine and parts.detach.size() == 1 and parts.detach[0] == wagon,
 		"Uncoupling behind the engine keeps the engine (the cab) and detaches the coach")
 	var rear_distance: float = movement.get_vehicle_distance(wagon)
-	var rear_train: Train3D = placer.spawn_train("mpsb_12", start_pos)
+	var rear_train: Train3D = placer.spawn_train("loco_tu6a", start_pos)
 	rear_train.movement.m_passed_since_start = rear_distance - (wagon.vehicle_obj.veh_type.length_metres \
 		+ rear_train.locomotive.vehicle_obj.veh_type.length_metres) * 0.5 - 0.4
 	rear_train.movement.update_segment_progress()

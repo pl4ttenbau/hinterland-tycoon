@@ -101,10 +101,32 @@
 		},
 		"has_motor": true,
 		"motor_type": "STEAM",
-		"length_metres": 7.367,
+		"mandatory_tender_key": "mpsb_12_tender",
+		"length_metres": 6.564,
 		"motor_power_kw": 147,
 		"mass_tonnes": 15.5,
 		"service_mass_tonnes": 16.5
+	},
+	{
+		"key": "mpsb_12_tender",
+		"purchase_price": 1900,
+		"display_name": "MPSB No 12 Tender",
+		"model_scene_path": "res://assets/meshes/vehicles/rail/mpsb_12_tender/model_mpsb_12_tender.tscn",
+		"max_speed_kmh": 25,
+		"usable_infr": {
+			"subtype": "750_MM"
+		},
+		"has_motor": false,
+		"motor_type": "UNKNOWN",
+		"is_tender": true,
+		"capacity": {
+			"cat": "FREIGHT",
+			"amount": 0
+		},
+		"length_metres": 4.231747,
+		"motor_power_kw": null,
+		"mass_tonnes": 3.0,
+		"service_mass_tonnes": 8.0
 	},
 	{
 		"key": "loco_tu6a",
@@ -428,5 +450,43 @@
 		"length_metres": 10.0,
 		"motor_power_kw": null,
 		"mass_tonnes": 8.3
+	},
+	{
+		"key": "karafuto_sakhalin_wagon",
+		"purchase_price": 22500,
+		"display_name": "Karafuto / Sakhalin Passenger Coach",
+		"model_scene_path": "res://assets/meshes/vehicles/rail/karafuto_sakhalin_wagon/model_karafuto_sakhalin_wagon.tscn",
+		"max_speed_kmh": 60,
+		"usable_infr": {
+			"subtype": "1000_MM"
+		},
+		"has_motor": false,
+		"motor_type": "UNKNOWN",
+		"capacity": {
+			"cat": "PASSENGER",
+			"amount": 60
+		},
+		"length_metres": 20.0,
+		"motor_power_kw": null,
+		"mass_tonnes": 30.0
+	},
+	{
+		"key": "soviet_41_boxcar",
+		"purchase_price": 8500,
+		"display_name": "Soviet Class 41 Covered Wagon",
+		"model_scene_path": "res://assets/meshes/vehicles/rail/soviet_41_boxcar/model_soviet_41_boxcar.tscn",
+		"max_speed_kmh": 50,
+		"usable_infr": {
+			"subtype": "750_MM"
+		},
+		"has_motor": false,
+		"motor_type": "UNKNOWN",
+		"capacity": {
+			"cat": "FREIGHT",
+			"amount": 20
+		},
+		"length_metres": 10.554915,
+		"motor_power_kw": null,
+		"mass_tonnes": 8.6
 	},
 ]

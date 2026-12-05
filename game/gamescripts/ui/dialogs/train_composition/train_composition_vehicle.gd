@@ -9,6 +9,9 @@ func _ready() -> void:
 	if train_veh == null or parent_list == null:
 		return
 	%VehicleTypeText.text = train_veh.veh_type_obj.display_name
+	var definition := train_veh.veh_type_obj as RailVehicleTypeData
+	if definition != null and not definition.mandatory_tender_key.is_empty():
+		%VehicleTypeText.text += " + tender"
 	%BtnUp.pressed.connect(_on_move_up)
 	%BtnDown.pressed.connect(_on_move_down)
 	%BtnRemove.pressed.connect(_on_remove)

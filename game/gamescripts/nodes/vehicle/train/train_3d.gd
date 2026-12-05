@@ -46,6 +46,9 @@ func _notification(what: int) -> void:
 		self.movement.configure(self)
 
 static func of(_veh_type_key: String, _start_pos: VehicleStartPos) -> Train3D:
+	var definition: VehicleTypeData = GameTypes.get_veh_type(_veh_type_key)
+	if definition is RailVehicleTypeData and not definition.spawn_error().is_empty():
+		return null
 	var inst: Train3D = load(EMPTY_SCENE_PATH).instantiate()
 	inst.spawn_locomotive(VehicleData.of(_veh_type_key), _start_pos)
 	inst.movement.init_segment_path()
@@ -73,16 +76,30 @@ func inventory_label() -> String:
 
 #region Vehicle Spawning
 func spawn_locomotive(veh_data: VehicleData, start_pos: VehicleStartPos):
+	if veh_data.veh_type is RailVehicleTypeData and not veh_data.veh_type.spawn_error().is_empty():
+		return
 	self.train_obj = TrainData.of(veh_data)
 	self.movement.direction = start_pos.dir
 	# load vehicle 
 	self.add_vehicle(RailVehicle3D.of_vehicle_obj(veh_data, self), true)
 	# set starting node
 	self.movement.last_node = start_pos.start_node()
+	_spawn_required_tender(veh_data)
 
 func spawn_wagon(veh_data: VehicleData):
+	if veh_data.veh_type is RailVehicleTypeData and not veh_data.veh_type.spawn_error().is_empty():
+		return
 	self.train_obj.append_vehicle(veh_data)
 	self.add_vehicle(RailVehicle3D.of_vehicle_obj(veh_data, self), false)
+	_spawn_required_tender(veh_data)
+
+func _spawn_required_tender(veh_data: VehicleData) -> void:
+	var definition := veh_data.veh_type as RailVehicleTypeData
+	if definition == null or definition.mandatory_tender_key.is_empty():
+		return
+	var tender := VehicleData.of(definition.mandatory_tender_key)
+	self.train_obj.append_vehicle(tender)
+	self.add_vehicle(RailVehicle3D.of_vehicle_obj(tender, self), false)
 
 func add_vehicle(veh3d: RailVehicle3D, is_locomotive: bool = false):
 	veh3d.train3d = self
