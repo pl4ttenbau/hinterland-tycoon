@@ -34,3 +34,6 @@ addons/godot_mcp/__mcp_snippet_*
 # Work-in-progress asset files (Blender sources, exports, checkpoints). Delete the whole folder once the
 # asset work in it is finished.
 /doc/asset-work/
+
+# Local scratch files: screenshots, downloads and working notes such as gameplayfixes.md
+/doc/tmp/
