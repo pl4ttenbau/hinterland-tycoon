@@ -40,7 +40,7 @@ How passengers decide, wait and give up is documented in `doc/passenger-transit.
 ## How to build it here (project conventions)
 
 - **Screens are opened by keys, not by radial entries.** The radial menu is only for "do it now"
-  actions. Existing keys: C company, L lines, V vehicles, P pause (`ActionHandler._unhandled_key_input`,
+  actions. Existing keys: C company, L lines, V vehicles, K cinematic mode, P pause (`ActionHandler._unhandled_key_input`,
   input actions in `project.godot`). A new action such as `show_towns` on T (not bound in project.godot as of 2026-12-04).
 - **Dialogs are scenes, signals are connected in GDScript**, never as `[connection]`s in the `.tscn`.
 - Copy the shape of the Lines/Vehicles dialogs: `VehiclesDialog` / `LinesDialog` with a list control

@@ -1885,7 +1885,8 @@
 			{
 				"pos": [2864.10, 11.80, 1717.60],
 				"fork": {
-					"connectiveTracks": [48, 49]
+					"connectiveTracks": [48, 49],
+					"static": true
 				}
 			},
 			{
@@ -1899,7 +1900,8 @@
 			{
 				"pos": [2820.40, 11.20, 1690.10],
 				"fork": {
-					"connectiveTracks": [73, 74]
+					"connectiveTracks": [73, 74],
+					"static": true
 				}
 			}
 		]

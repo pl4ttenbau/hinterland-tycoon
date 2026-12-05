@@ -4,11 +4,9 @@
 [ext_resource type="Script" uid="uid://bbivri4py26we" path="res://game/gamescripts/services/editor/infrastructure/editor_infr_container.gd" id="2_70atd"]
 [ext_resource type="Script" uid="uid://dvf4vwgtk252x" path="res://game/gamescripts/services/editor/infrastructure/editor_rails.gd" id="3_cxswi"]
 [ext_resource type="Script" uid="uid://c3s2otuv0xj5t" path="res://game/gamescripts/nodes/infr/editor/editor_infr_line_3d.gd" id="4_ivyy6"]
-[ext_resource type="Material" uid="uid://dhht3vcp2qam5" path="res://assets/packed/materials/line3d_rail_track_mat.tres" id="5_5ewr2"]
 [ext_resource type="Script" uid="uid://b157dhgx7ojrw" path="res://game/gamescripts/services/editor/infrastructure/editor_roads.gd" id="6_gkr5v"]
-[ext_resource type="Material" uid="uid://drhyjn8jb0c4k" path="res://assets/packed/materials/line3d_roadway_mat.tres" id="7_w6jj8"]
-[ext_resource type="Script" path="res://game/gamescripts/services/editor/vegetation/editor_vegetation.gd" id="vegetation_tool"]
-[ext_resource type="Script" path="res://game/gamescripts/services/editor/minerals/editor_resource_traces.gd" id="resource_traces_tool"]
+[ext_resource type="Script" uid="uid://diqt7rco8y58r" path="res://game/gamescripts/services/editor/minerals/editor_resource_traces.gd" id="resource_traces_tool"]
+[ext_resource type="Script" uid="uid://cpdgqt5cmjayq" path="res://game/gamescripts/services/editor/vegetation/editor_vegetation.gd" id="vegetation_tool"]
 
 [sub_resource type="Curve3D" id="Curve3D_okvmk"]
 _data = {
@@ -1436,10 +1434,10 @@ script = ExtResource("1_ub5hv")
 map_key = "sachalin"
 metadata/_custom_type_script = "uid://cr2oyr6h3rrlr"
 
-[node name="EditorVegetation" type="Node3D" parent="."]
+[node name="EditorVegetation" type="Node3D" parent="." unique_id=1063633344]
 script = ExtResource("vegetation_tool")
 
-[node name="EditorResourceTraces" type="Node" parent="."]
+[node name="EditorResourceTraces" type="Node" parent="." unique_id=1473272932]
 script = ExtResource("resource_traces_tool")
 
 [node name="EditorInfr" type="Node3D" parent="." unique_id=1401065680]
@@ -1457,9 +1455,7 @@ script = ExtResource("4_ivyy6")
 num = 1
 infr_name = "JS Zentralny"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(486, 31.4, 72.2, 2.7000122, 0, 10.900002)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_2" type="Path3D" parent="EditorInfr/EditorRails" unique_id=145650383]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 488.7, 31.5, 72.2)
@@ -1468,9 +1464,7 @@ script = ExtResource("4_ivyy6")
 num = 2
 infr_name = "JS Dalnee Branch"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(323.8, 31.5, 40.4, 167.90002, 0.70000076, 31.799995)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_3" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1657593045]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 488.7, 31.5, 72.2)
@@ -1479,9 +1473,7 @@ script = ExtResource("4_ivyy6")
 num = 3
 infr_name = "JS Zentralny-Industry Fork"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(488.7, 31.5, 23.4, 44.700012, 0, 48.799995)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_4" type="Path3D" parent="EditorInfr/EditorRails" unique_id=851272726]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 533.4, 31.5, 23.4)
@@ -1490,9 +1482,7 @@ script = ExtResource("4_ivyy6")
 num = 4
 infr_name = "JS Industry Fork-Novoalexandrovsk"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(533.4, 31.5, -35, 81.099976, 0, 58.4)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_5" type="Path3D" parent="EditorInfr/EditorRails" unique_id=748148749]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1388.4, 32.9, -245.2)
@@ -1501,9 +1491,7 @@ script = ExtResource("4_ivyy6")
 num = 5
 infr_name = "Cholmsk Zentralnij Platform 1"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(-1422.6, 32.9, -245.2, 34.19995, 0.19999695, 101.8)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_6" type="Path3D" parent="EditorInfr/EditorRails" unique_id=755356307]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1419.9, 33, -143.4)
@@ -1512,9 +1500,7 @@ script = ExtResource("4_ivyy6")
 num = 6
 infr_name = "Cholmsk Mountain Curve"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(-1419.9, 32.6, -143.4, 56.30005, 0.40000153, 0)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_7" type="Path3D" parent="EditorInfr/EditorRails" unique_id=890252428]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1388.4, 32.9, -245.2)
@@ -1523,9 +1509,7 @@ script = ExtResource("4_ivyy6")
 num = 7
 infr_name = "Cholmsk Zentralnij Platform 2"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(-1419.5, 32.9, -245.2, 31.099976, 0, 63.09999)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_9" type="Path3D" parent="EditorInfr/EditorRails" unique_id=2123592819]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1419.5, 32.9, -182.1)
@@ -1534,9 +1518,7 @@ script = ExtResource("4_ivyy6")
 num = 9
 infr_name = "Cholmsk Zentralnij Platform 2: Straight"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(-1430, 32.9, -182.1, 10.5, 0.099998474, 27.300003)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_11" type="Path3D" parent="EditorInfr/EditorRails" unique_id=2131771747]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1430, 33, -154.8)
@@ -1545,9 +1527,7 @@ script = ExtResource("4_ivyy6")
 num = 11
 infr_name = "Cholmsk Zentralnij Bridge Crossing"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(-1439.7, 33, -154.8, 9.699951, 0, 34.300003)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_12" type="Path3D" parent="EditorInfr/EditorRails" unique_id=698165554]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1439.7, 32.3, -120.5)
@@ -1556,9 +1536,7 @@ script = ExtResource("4_ivyy6")
 num = 12
 infr_name = "Cholmsk Zentralnij Bridge"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(-1439.7, 32.3, -120.5, 0.5999756, 0, 0)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_13" type="Path3D" parent="EditorInfr/EditorRails" unique_id=220850321]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1439.1, 32.3, -104.4)
@@ -1567,9 +1545,7 @@ script = ExtResource("4_ivyy6")
 num = 13
 infr_name = "Cholmsk Jushni Stretch"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(-1493.1, 32.3, -104.4, 54, 0, 176.4)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_14" type="Path3D" parent="EditorInfr/EditorRails" unique_id=491782668]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1493.1, 32.3, 72)
@@ -1578,9 +1554,7 @@ script = ExtResource("4_ivyy6")
 num = 14
 infr_name = "Pravda Magistral"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(-1516, 32.3, 72, 22.900024, 0.29999924, 126.2)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_15" type="Path3D" parent="EditorInfr/EditorRails" unique_id=464681552]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1377.2, 32.1, -307)
@@ -1589,9 +1563,7 @@ script = ExtResource("4_ivyy6")
 num = 15
 infr_name = "Cholmsk Northern Exit"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(-1388.4, 32.1, -307, 11.200073, 0.80000305, 28.799988)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_16" type="Path3D" parent="EditorInfr/EditorRails" unique_id=606663364]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1363.6, 32.6, -138.3)
@@ -1600,9 +1572,7 @@ script = ExtResource("4_ivyy6")
 num = 16
 infr_name = "Cholmsk Lakeside Curve"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(-1363.6, 32.3, -138.3, 136.90002, 0.29999924, 0)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_17" type="Path3D" parent="EditorInfr/EditorRails" unique_id=166419365]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1226.7, 32.9, 6.4)
@@ -1611,9 +1581,7 @@ script = ExtResource("4_ivyy6")
 num = 17
 infr_name = "Devils Bridge Stretch"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(-1226.7, 32.9, 6.4, 206.29993, 0, 0)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_18" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1422438427]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1020.4, 35.5, 83.9)
@@ -1622,9 +1590,7 @@ script = ExtResource("4_ivyy6")
 num = 18
 infr_name = "Chasovaya Valley Stretch"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(-1020.4, 32.9, 83.9, 174, 2.5999985, 0)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_19" type="Path3D" parent="EditorInfr/EditorRails" unique_id=642010823]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -846.4, 32.9, 178.9)
@@ -1633,9 +1599,7 @@ script = ExtResource("4_ivyy6")
 num = 19
 infr_name = "Chaplanovo Branch N"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(-846.4, 32.1, 178.9, 89.400024, 0.80000305, 0)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_20" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1539584341]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -757, 32.14, 236.4)
@@ -1644,9 +1608,7 @@ script = ExtResource("4_ivyy6")
 num = 20
 infr_name = "Chaplanovo Branch S"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(-757, 32.04, 236.4, 22.099976, 1.1599998, 86.30002)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_21" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1695846270]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -846.4, 32.9, 178.9)
@@ -1655,9 +1617,7 @@ script = ExtResource("4_ivyy6")
 num = 21
 infr_name = "Chaplanovka Stretch "
 rail_gauge = "1000_MM"
-abs_aabb = AABB(-884.2, 32.6, 7.8, 70.60004, 0.40000153, 171.09999)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_22" type="Path3D" parent="EditorInfr/EditorRails" unique_id=2044692694]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -813.6, 33.3, 7.8)
@@ -1666,9 +1626,7 @@ script = ExtResource("4_ivyy6")
 num = 22
 infr_name = "Pjatrechnje Stretch "
 rail_gauge = "1000_MM"
-abs_aabb = AABB(-813.6, 33.2, -113.9, 155.39996, 0.099998474, 121.700005)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_23" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1756904044]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -658.2, 34.3, -113.8)
@@ -1677,9 +1635,7 @@ script = ExtResource("4_ivyy6")
 num = 23
 infr_name = "Chistovodnoje Stretch "
 rail_gauge = "1000_MM"
-abs_aabb = AABB(-658.2, 34.1, -151.8, 215.6, 0.20000076, 38)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_24" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1348413482]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -442.6, 35.8, -151.8)
@@ -1688,9 +1644,7 @@ script = ExtResource("4_ivyy6")
 num = 24
 infr_name = "Ozhidaevo Valley"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(-442.6, 35.8, -241.3, 112, 0, 89.5)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_25" type="Path3D" parent="EditorInfr/EditorRails" unique_id=224135243]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -330.6, 38, -240.6)
@@ -1699,9 +1653,7 @@ script = ExtResource("4_ivyy6")
 num = 25
 infr_name = "Pochtovaja Climb"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(-330.6, 38, -356, 153, 0.70000076, 115.399994)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_26" type="Path3D" parent="EditorInfr/EditorRails" unique_id=391799891]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -177.6, 43.1, -349.9)
@@ -1710,9 +1662,7 @@ script = ExtResource("4_ivyy6")
 num = 26
 infr_name = "Stantsia Pereval Pass W"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(-177.6, 43.1, -359.9, 120.90001, 0, 10)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_27" type="Path3D" parent="EditorInfr/EditorRails" unique_id=2107884674]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -56.7, 49.8, -349.7)
@@ -1721,9 +1671,7 @@ script = ExtResource("4_ivyy6")
 num = 27
 infr_name = "Stantsia Pereval Pass W"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(-56.7, 39.3, -349.7, 89.100006, 10.5, 0)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_28" type="Path3D" parent="EditorInfr/EditorRails" unique_id=218444305]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.4, 39.3, -295.4)
@@ -1732,9 +1680,7 @@ script = ExtResource("4_ivyy6")
 num = 28
 infr_name = "Zabroshenij Climb"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(32.4, 33.7, -295.4, 156, 5.5999985, 0)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_29" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1205339188]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 188.4, 34, -187)
@@ -1743,9 +1689,7 @@ script = ExtResource("4_ivyy6")
 num = 29
 infr_name = "Elochki Valley"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(188.4, 32.5, -187, 107.5, 1.5, 0)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_30" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1918298232]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 295.9, 32.7, -67.4)
@@ -1754,9 +1698,7 @@ script = ExtResource("4_ivyy6")
 num = 30
 infr_name = "Dalnee Bridge"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(295.9, 32.2, -67.4, 27.899994, 0.5, 0)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_31" type="Path3D" parent="EditorInfr/EditorRails" unique_id=582386396]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1377, 32.1, -322.7)
@@ -1765,9 +1707,7 @@ script = ExtResource("4_ivyy6")
 num = 31
 infr_name = "Cholmsk Northern Bridge"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(-1377.2, 32.1, -322.7, 0.19995117, 0, 15.700012)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_32" type="Path3D" parent="EditorInfr/EditorRails" unique_id=188537226]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1377, 32.1, -322.7)
@@ -1776,9 +1716,7 @@ script = ExtResource("4_ivyy6")
 num = 32
 infr_name = "Cholmsk Depot Curve"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(-1377, 32.1, -371.9, 64.099976, 0, 49.19998)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_33" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1907283359]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 614.5, 31.8, -35)
@@ -1787,9 +1725,7 @@ script = ExtResource("4_ivyy6")
 num = 33
 infr_name = "Novoalexandr. Track 1"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(610.1, 31.7, -97.9, 5.700012, 0.099998474, 62.9)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_34" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1451613561]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 614.5, 31.8, -35)
@@ -1798,9 +1734,7 @@ script = ExtResource("4_ivyy6")
 num = 34
 infr_name = "Novoalexandr. Track 2"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(610.1, 31.7, -134.2, 14.100037, 0.099998474, 99.2)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_35" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1337467360]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 610.1, 31.7, -156.4)
@@ -1809,9 +1743,7 @@ script = ExtResource("4_ivyy6")
 num = 35
 infr_name = "Novoalexandr. Northern Stretch"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(607, 31.7, -156.4, 3.0999756, 0, 0)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_36" type="Path3D" parent="EditorInfr/EditorRails" unique_id=701111030]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 607, 31.7, -210.4)
@@ -1820,9 +1752,7 @@ script = ExtResource("4_ivyy6")
 num = 36
 infr_name = "Novoalexandr. Fork-Sokol"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(607, 31.6, -545.9, 9.799988, 0.19999886, 335.50003)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_37" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1974784939]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 610.6, 31.6, -545.9)
@@ -1831,9 +1761,7 @@ script = ExtResource("4_ivyy6")
 num = 37
 infr_name = "SokolTrack 1"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(595.9, 31.6, -564.7, 14.799988, 0, 18.799988)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_38" type="Path3D" parent="EditorInfr/EditorRails" unique_id=462895185]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 610.6, 31.6, -545.9)
@@ -1842,9 +1770,7 @@ script = ExtResource("4_ivyy6")
 num = 38
 infr_name = "Sokol Track 2"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(595.2, 31.6, -678.8, 15.399963, 0, 132.89996)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_39" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1140693804]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 595.9, 31.6, -678.8)
@@ -1853,9 +1779,7 @@ script = ExtResource("4_ivyy6")
 num = 39
 infr_name = "Sokol Station-Bridge"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(595.9, 31.5, -686.8, 2.6999512, 0.10000038, 8)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_40" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1537069586]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 598.6, 31.5, -703.6)
@@ -1864,9 +1788,7 @@ script = ExtResource("4_ivyy6")
 num = 40
 infr_name = "Sokol Bridge"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(598.6, 31.5, -721.6, 3.8000488, 0, 18)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_41" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1545759005]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 602.4, 31.5, -721.6)
@@ -1875,9 +1797,7 @@ script = ExtResource("4_ivyy6")
 num = 41
 infr_name = "Sokol Bridge-Northern Fork"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(602.4, 31.5, -883.1, 43.5, 0, 161.5)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_42" type="Path3D" parent="EditorInfr/EditorRails" unique_id=418862357]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 645.9, 31.5, -883.1)
@@ -1886,9 +1806,7 @@ script = ExtResource("4_ivyy6")
 num = 42
 infr_name = "Sokol Northern Fork-Dolinsk"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(645.9, 31.5, -1157, 60.69995, 0, 273.90002)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_43" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1744063139]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 706.6, 31.6, -1157)
@@ -1897,9 +1815,7 @@ script = ExtResource("4_ivyy6")
 num = 43
 infr_name = "Dolinsk Track 1"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(706.6, 31.4, -1294.8, 7, 0.20000076, 137.80005)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_44" type="Path3D" parent="EditorInfr/EditorRails" unique_id=962631711]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 706.6, 31.6, -1157)
@@ -1908,9 +1824,7 @@ script = ExtResource("4_ivyy6")
 num = 44
 infr_name = "Dolinsk Track 1"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(704.7, 31.4, -1298.3, 8.299988, 0.20000076, 141.30005)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_45" type="Path3D" parent="EditorInfr/EditorRails" unique_id=413366039]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 713, 31.4, -1307.6)
@@ -1919,9 +1833,7 @@ script = ExtResource("4_ivyy6")
 num = 45
 infr_name = "Dolinsk Station-Fork"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(695.6, 31.4, -1379.9, 26.800049, 0.10000038, 72.30005)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_46" type="Path3D" parent="EditorInfr/EditorRails" unique_id=401745997]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 695.6, 31.3, -1396.7)
@@ -1930,9 +1842,7 @@ script = ExtResource("4_ivyy6")
 num = 46
 infr_name = "Dolinsk Fork-Bridge"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(664.6, 31.3, -1396.7, 31, 0, 0)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_47" type="Path3D" parent="EditorInfr/EditorRails" unique_id=918661211]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 664.6, 31.3, -1429.6)
@@ -1941,9 +1851,7 @@ script = ExtResource("4_ivyy6")
 num = 47
 infr_name = "Dolinsk Bridge"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(648.4, 31.3, -1429.6, 16.199951, 0, 0)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_48" type="Path3D" parent="EditorInfr/EditorRails" unique_id=609188520]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 486, 31.4, 83.1)
@@ -1952,9 +1860,7 @@ script = ExtResource("4_ivyy6")
 num = 48
 infr_name = "J-S Station Track 2"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(478.4, 31.4, 83.1, 7.600006, 0, 129)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_49" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1090769021]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 486, 31.4, 83.1)
@@ -1963,9 +1869,7 @@ script = ExtResource("4_ivyy6")
 num = 49
 infr_name = "J-S Station Track 1"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(482, 31.4, 83.1, 5.600006, 0, 129)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_50" type="Path3D" parent="EditorInfr/EditorRails" unique_id=2140990569]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 486, 31.4, 83.1)
@@ -1974,9 +1878,7 @@ script = ExtResource("4_ivyy6")
 num = 50
 infr_name = "J-S Station Track 3"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(473.8, 31.4, 83.1, 12.200012, 0, 129)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_51" type="Path3D" parent="EditorInfr/EditorRails" unique_id=635056009]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 482, 31.4, 212.1)
@@ -1985,9 +1887,7 @@ script = ExtResource("4_ivyy6")
 num = 51
 infr_name = "J-S Station-Depot Fork"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(482, 31.3, 212.1, 42.599976, 0.10000038, 0)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_52" type="Path3D" parent="EditorInfr/EditorRails" unique_id=789819494]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 524.6, 31.3, 277.3)
@@ -1996,9 +1896,7 @@ script = ExtResource("4_ivyy6")
 num = 52
 infr_name = "J-S Depot Fork-Depot"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(524.6, 31.2, 277.3, 28.200012, 0.099998474, 0)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_53" type="Path3D" parent="EditorInfr/EditorRails" unique_id=543165042]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 524.6, 31.3, 277.3)
@@ -2007,9 +1905,7 @@ script = ExtResource("4_ivyy6")
 num = 53
 infr_name = "J-S Depot Fork-Southern"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(524.6, 31.3, 277.3, 60.400024, 0.10000038, 281.5)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_54" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1355731746]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 582.8, 31.4, 558.8)
@@ -2018,9 +1914,7 @@ script = ExtResource("4_ivyy6")
 num = 54
 infr_name = "Listvenichnoe Rail Bridge"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(582.8, 31.4, 558.8, 2.2000122, 0, 0)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_55" type="Path3D" parent="EditorInfr/EditorRails" unique_id=291117443]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 585, 31.4, 582.4)
@@ -2029,9 +1923,7 @@ script = ExtResource("4_ivyy6")
 num = 55
 infr_name = "Listvenichnoe-Dachnoe"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(585, 31.3, 582.4, 42.900024, 0.10000038, 202.69995)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_56" type="Path3D" parent="EditorInfr/EditorRails" unique_id=2109898177]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 627.9, 31.5, 947.6)
@@ -2040,9 +1932,7 @@ script = ExtResource("4_ivyy6")
 num = 56
 infr_name = "Dachnoe-Korsakov"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(602.4, 31.4, 947.6, 50.599976, 0.20000076, 331.40002)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_57" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1159164692]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 653, 31.5, 1333.3)
@@ -2051,9 +1941,7 @@ script = ExtResource("4_ivyy6")
 num = 57
 infr_name = "Korsakov Station Track 1"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(653, 31.4, 1333.3, 57.799988, 0.10000038, 0)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_58" type="Path3D" parent="EditorInfr/EditorRails" unique_id=750798637]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 653, 31.5, 1333.3)
@@ -2062,9 +1950,7 @@ script = ExtResource("4_ivyy6")
 num = 58
 infr_name = "Korsakov Station Track 2"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(653, 31.3, 1333.3, 57.799988, 0.20000076, 0)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_59" type="Path3D" parent="EditorInfr/EditorRails" unique_id=904242175]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 710.8, 31.9, 1484.1)
@@ -2073,9 +1959,7 @@ script = ExtResource("4_ivyy6")
 num = 59
 infr_name = "Korsakov Station-Bridge"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(710.8, 31.4, 1484.1, 31.200012, 0.5, 0)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_60" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1537180869]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 742, 31.4, 1508.3)
@@ -2084,9 +1968,7 @@ script = ExtResource("4_ivyy6")
 num = 60
 infr_name = "Korsakov Bridge"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(742, 31.4, 1508.3, 6.799988, 0, 0)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_61" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1337995941]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 748.8, 31.4, 1519.5)
@@ -2095,9 +1977,7 @@ script = ExtResource("4_ivyy6")
 num = 61
 infr_name = "Korsakov Bridge-Fork"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(748.8, 31.4, 1519.5, 11, 0, 0)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_62" type="Path3D" parent="EditorInfr/EditorRails" unique_id=713572258]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 759.8, 31.5, 1549.8)
@@ -2106,9 +1986,7 @@ script = ExtResource("4_ivyy6")
 num = 62
 infr_name = "Korsakov Fork-Southern St."
 rail_gauge = "1000_MM"
-abs_aabb = AABB(735.9, 31.5, 1549.8, 23.899963, 0.10000038, 56.19995)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_63" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1461831185]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 759.8, 31.5, 1549.8)
@@ -2117,9 +1995,7 @@ script = ExtResource("4_ivyy6")
 num = 63
 infr_name = "Korsakov Fork-Depot"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(759.8, 31.5, 1549.8, 52.900024, 0, 0)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_64" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1349778616]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1516, 32.6, 198.2)
@@ -2128,9 +2004,7 @@ script = ExtResource("4_ivyy6")
 num = 64
 infr_name = "Pravda Southern Bridge"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(-1525.4, 32.6, 198.2, 9.400024, 0, 22.90001)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_65" type="Path3D" parent="EditorInfr/EditorRails" unique_id=2110061186]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1525.4, 32.5, 221.1)
@@ -2139,9 +2013,7 @@ script = ExtResource("4_ivyy6")
 num = 65
 infr_name = "Pravda Between Bridges"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(-1541.7, 32.5, 221.1, 16.299927, 0.099998474, 57.399994)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_66" type="Path3D" parent="EditorInfr/EditorRails" unique_id=50481185]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1541.7, 32.5, 278.5)
@@ -2150,9 +2022,7 @@ script = ExtResource("4_ivyy6")
 num = 66
 infr_name = "Ljublino Bridge"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(-1547.8, 32.5, 278.5, 6.1000977, 0, 24.5)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_67" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1988947264]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1547.8, 32.6, 303)
@@ -2161,9 +2031,7 @@ script = ExtResource("4_ivyy6")
 num = 67
 infr_name = "Mt. Repovka Stretch"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(-1649.76, 32.6, 303, 101.95996, 0, 205.62)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_68" type="Path3D" parent="EditorInfr/EditorRails" unique_id=2092062965]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1649.76, 32.5, 508.62)
@@ -2172,9 +2040,7 @@ script = ExtResource("4_ivyy6")
 num = 68
 infr_name = "Kalinino Bridge"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(-1664.5, 32.5, 508.62, 14.73999, 0, 33.679993)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="RailTrack_69" type="Path3D" parent="EditorInfr/EditorRails" unique_id=174537003]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1664.5, 32.53, 542.3)
@@ -2183,13 +2049,10 @@ script = ExtResource("4_ivyy6")
 num = 69
 infr_name = "Mt. Jablonova Stretch"
 rail_gauge = "1000_MM"
-abs_aabb = AABB(-1774.48, 32.53, 542.3, 109.97998, 0.08000183, 280.25)
 autosmooth = true
-material = ExtResource("5_5ewr2")
 
 [node name="EditorRoads" type="Node3D" parent="EditorInfr" unique_id=2036745269]
 script = ExtResource("6_gkr5v")
-curr_max_road_num = 136
 metadata/_custom_type_script = "uid://b157dhgx7ojrw"
 
 [node name="0__49" type="Node3D" parent="EditorInfr/EditorRoads" unique_id=615207252]
@@ -2201,10 +2064,7 @@ script = ExtResource("4_ivyy6")
 num = 1
 infr_name = "JS Prospekt Mira Southern"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(548.9, 31.4, 237.4, 0.2999878, 0, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_2" type="Path3D" parent="EditorInfr/EditorRoads/0__49" unique_id=627696896]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 548.9, 31.4, 195.1)
@@ -2213,10 +2073,7 @@ script = ExtResource("4_ivyy6")
 num = 2
 infr_name = "JS Prospekt Mira Mid-Southern"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(548, 31.4, 182.3, 1, 0.10000038, 12.800003)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_3" type="Path3D" parent="EditorInfr/EditorRoads/0__49" unique_id=1961420660]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 548, 31.5, 167.5)
@@ -2225,10 +2082,7 @@ script = ExtResource("4_ivyy6")
 num = 3
 infr_name = "JS Prospekt Mira Mid-Northern"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(548, 31.5, 139.6, 0.5, 0, 27.899994)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_4" type="Path3D" parent="EditorInfr/EditorRoads/0__49" unique_id=948705142]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 548.1, 31.5, 139.6)
@@ -2237,10 +2091,7 @@ script = ExtResource("4_ivyy6")
 num = 4
 infr_name = "JS Prospekt Mira Northern"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(548.1, 31.5, 80.7, 1.7000122, 0, 58.90001)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_5" type="Path3D" parent="EditorInfr/EditorRoads/0__49" unique_id=1701878919]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 549.8, 31.5, 80.7)
@@ -2249,10 +2100,7 @@ script = ExtResource("4_ivyy6")
 num = 5
 infr_name = "JS Prospekt Mira Northernmost"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(549.8, 31.5, -34, 88.900024, 0, 114.7)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_6" type="Path3D" parent="EditorInfr/EditorRoads/0__49" unique_id=65624943]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 493, 31.4, 195.6)
@@ -2261,10 +2109,7 @@ script = ExtResource("4_ivyy6")
 num = 6
 infr_name = "JS Lenin Street S"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(493, 31.4, 166.5, 0.6000061, 0, 29.100006)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_7" type="Path3D" parent="EditorInfr/EditorRoads/0__49" unique_id=1133184496]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 493.5, 31.4, 166.5)
@@ -2273,10 +2118,7 @@ script = ExtResource("4_ivyy6")
 num = 7
 infr_name = "JS Lenin Street M"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(493.5, 31.4, 139.6, 1.2999878, 0, 26.899994)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_8" type="Path3D" parent="EditorInfr/EditorRoads/0__49" unique_id=1759317606]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 494.8, 31.4, 139.6)
@@ -2285,10 +2127,7 @@ script = ExtResource("4_ivyy6")
 num = 8
 infr_name = "JS Lenin Street N"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(494.8, 31.4, 80.4, 2.600006, 0, 59.200005)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_9" type="Path3D" parent="EditorInfr/EditorRoads/0__49" unique_id=457027742]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 497.4, 31.5, 80.4)
@@ -2297,10 +2136,7 @@ script = ExtResource("4_ivyy6")
 num = 9
 infr_name = "JS Railway Street"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(449.6, 31.5, 80.4, 47.799988, 0, 0.19999695)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_10" type="Path3D" parent="EditorInfr/EditorRoads/0__49" unique_id=858349822]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 493.5, 31.4, 166.5)
@@ -2309,10 +2145,7 @@ script = ExtResource("4_ivyy6")
 num = 10
 infr_name = "JS Cosmonaut Popovich Str. S"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(493.5, 31.4, 166.5, 54.5, 0, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_11" type="Path3D" parent="EditorInfr/EditorRoads/0__49" unique_id=1849206990]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 494.8, 31.4, 139.6)
@@ -2321,10 +2154,7 @@ script = ExtResource("4_ivyy6")
 num = 11
 infr_name = "JS Communist Alley W"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(494.8, 31.4, 139.6, 53.299988, 0, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_12" type="Path3D" parent="EditorInfr/EditorRoads/0__49" unique_id=1656723433]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 548.1, 31.5, 139.6)
@@ -2333,10 +2163,7 @@ script = ExtResource("4_ivyy6")
 num = 12
 infr_name = "JS Communist Alley M"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(548.1, 31.5, 139.6, 50.5, 0, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_13" type="Path3D" parent="EditorInfr/EditorRoads/0__49" unique_id=1660677848]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 598.6, 31.6, 139.7)
@@ -2345,10 +2172,7 @@ script = ExtResource("4_ivyy6")
 num = 13
 infr_name = "JS Communist Alley E"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(598.6, 31.6, 139.7, 45.30005, 0, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_14" type="Path3D" parent="EditorInfr/EditorRoads/0__49" unique_id=576282384]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 597.6, 31.5, 195.9)
@@ -2357,10 +2181,7 @@ script = ExtResource("4_ivyy6")
 num = 14
 infr_name = "JS Komsomolsk Str. S"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(597.6, 31.5, 139.7, 1, 0.10000038, 56.199997)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_15" type="Path3D" parent="EditorInfr/EditorRoads/0__49" unique_id=59256406]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 598.6, 31.6, 139.7)
@@ -2369,10 +2190,7 @@ script = ExtResource("4_ivyy6")
 num = 15
 infr_name = "JS Komsomolsk Str. N"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(598.6, 31.6, 81.2, 1.4000244, 0, 58.5)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_16" type="Path3D" parent="EditorInfr/EditorRoads/0__49" unique_id=1297987729]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 493, 31.4, 195.6)
@@ -2381,10 +2199,7 @@ script = ExtResource("4_ivyy6")
 num = 16
 infr_name = "JS Victory Alley W"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(493, 31.4, 195.1, 55.900024, 0, 0.5)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_17" type="Path3D" parent="EditorInfr/EditorRoads/0__49" unique_id=1362836126]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 548.9, 31.4, 195.1)
@@ -2393,10 +2208,7 @@ script = ExtResource("4_ivyy6")
 num = 17
 infr_name = "JS Victory Alley E"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(548.9, 31.4, 195.1, 48.69995, 0, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_18" type="Path3D" parent="EditorInfr/EditorRoads/0__49" unique_id=1576104118]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 497.4, 31.5, 80.4)
@@ -2405,10 +2217,7 @@ script = ExtResource("4_ivyy6")
 num = 18
 infr_name = "JS Bumachnaja Str."
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(497.4, 31.5, 80.4, 52.399994, 0, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_19" type="Path3D" parent="EditorInfr/EditorRoads/0__49" unique_id=1111968554]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 549.8, 31.5, 80.7)
@@ -2417,10 +2226,7 @@ script = ExtResource("4_ivyy6")
 num = 19
 infr_name = "JS Mountain Str. W"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(549.8, 31.5, 80.4, 50, 0, 0.29999542)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_20" type="Path3D" parent="EditorInfr/EditorRoads/0__49" unique_id=971004660]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 638.7, 32.2, -34)
@@ -2429,10 +2235,7 @@ script = ExtResource("4_ivyy6")
 num = 20
 infr_name = "JS-Ocha Main Street 1"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(631.1, 32.2, -87.2, 8.300049, 0, 53.199997)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_21" type="Path3D" parent="EditorInfr/EditorRoads/0__49" unique_id=1510842119]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 631.1, 31.9, -157)
@@ -2441,10 +2244,7 @@ script = ExtResource("4_ivyy6")
 num = 21
 infr_name = "JS-Ocha Main Street 2"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(620, 31.9, -157, 11.099976, 0, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_22" type="Path3D" parent="EditorInfr/EditorRoads/0__49" unique_id=1877163647]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 620, 31.8, -191.4)
@@ -2453,10 +2253,7 @@ script = ExtResource("4_ivyy6")
 num = 22
 infr_name = "JS-Ocha Main Street 3"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(619.5, 31.7, -320.9, 22.400024, 0.29999924, 129.5)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_23" type="Path3D" parent="EditorInfr/EditorRoads/0__49" unique_id=1685023093]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 641.7, 32, -320.9)
@@ -2465,10 +2262,7 @@ script = ExtResource("4_ivyy6")
 num = 23
 infr_name = "JS-Ocha Main Street 4"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(626.5, 31.9, -424, 15.200012, 0.10000038, 103.100006)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_24" type="Path3D" parent="EditorInfr/EditorRoads/0__49" unique_id=613815376]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 628, 31.9, -424)
@@ -2477,10 +2271,7 @@ script = ExtResource("4_ivyy6")
 num = 24
 infr_name = "JS-Ocha Main Street 8"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(627.5, 31.7, -556, 5.799988, 0.19999886, 132)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_25" type="Path3D" parent="EditorInfr/EditorRoads/0__49" unique_id=651117611]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 633.3, 31.7, -556)
@@ -2489,10 +2280,7 @@ script = ExtResource("4_ivyy6")
 num = 25
 infr_name = "Sokol Main Str. S"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(628.2, 31.7, -556, 5.0999756, 0, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_26" type="Path3D" parent="EditorInfr/EditorRoads/0__49" unique_id=1551370914]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 628.2, 31.7, -611.1)
@@ -2501,10 +2289,7 @@ script = ExtResource("4_ivyy6")
 num = 26
 infr_name = "Sokol Main Str. N"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(624.6, 31.6, -611.1, 3.6000366, 0.10000038, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_27" type="Path3D" parent="EditorInfr/EditorRoads/0__49" unique_id=1402307209]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 624.8, 31.6, -665.8)
@@ -2513,10 +2298,7 @@ script = ExtResource("4_ivyy6")
 num = 27
 infr_name = "JS-Ocha Main Street 9"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(624.8, 31.6, -704.9, 0.10003662, 0, 39.100037)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_28" type="Path3D" parent="EditorInfr/EditorRoads/0__49" unique_id=2141432013]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 624.9, 31.6, -704.9)
@@ -2525,10 +2307,7 @@ script = ExtResource("4_ivyy6")
 num = 28
 infr_name = "JS-Ocha Main Street 10: Bridge"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(624.8, 31.6, -704.9, 0.10003662, 0, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_29" type="Path3D" parent="EditorInfr/EditorRoads/0__49" unique_id=264628145]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 624.8, 31.6, -727.3)
@@ -2537,10 +2316,7 @@ script = ExtResource("4_ivyy6")
 num = 29
 infr_name = "JS-Ocha Main Street 11"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(624.8, 31.5, -968.7, 34.299988, 0.10000038, 241.40002)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_30" type="Path3D" parent="EditorInfr/EditorRoads/0__49" unique_id=571466221]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 658.9, 31.6, -968.7)
@@ -2549,10 +2325,7 @@ script = ExtResource("4_ivyy6")
 num = 30
 infr_name = "JS-Ocha Main Street 12"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(658.1, 31.5, -1173.3, 64.80005, 0.10000038, 204.60004)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_31" type="Path3D" parent="EditorInfr/EditorRoads/0__49" unique_id=949987983]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 722.9, 31.6, -1173.3)
@@ -2561,10 +2334,7 @@ script = ExtResource("4_ivyy6")
 num = 31
 infr_name = "Dolinsk Chabarovskaja Street S"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(722.9, 31.6, -1231.4, 32.399963, 0, 58.099976)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_32" type="Path3D" parent="EditorInfr/EditorRoads/0__49" unique_id=192775416]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 755.3, 31.8, -1231.4)
@@ -2573,10 +2343,7 @@ script = ExtResource("4_ivyy6")
 num = 32
 infr_name = "Dolinsk Chabarovskaja Street N"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(745.9, 31.8, -1231.4, 9.399963, 0, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_33" type="Path3D" parent="EditorInfr/EditorRoads/0__49" unique_id=2011609674]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 745.9, 31.6, -1266.8)
@@ -2585,10 +2352,7 @@ script = ExtResource("4_ivyy6")
 num = 33
 infr_name = "Dolinsk Red Army Street"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(724.1, 31.6, -1266.8, 21.800049, 0, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_34" type="Path3D" parent="EditorInfr/EditorRoads/0__49" unique_id=812522445]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 724.1, 31.5, -1289.1)
@@ -2597,10 +2361,7 @@ script = ExtResource("4_ivyy6")
 num = 34
 infr_name = "JS-Ocha Main Street 13"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(722.8, 31.3, -1483.8, 10.100037, 0.20000076, 194.70007)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_35" type="Path3D" parent="EditorInfr/EditorRoads/0__49" unique_id=186071362]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 723.6, 31.3, -1483.8)
@@ -2609,10 +2370,7 @@ script = ExtResource("4_ivyy6")
 num = 35
 infr_name = "JS-Ocha Main Street 14"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(723.6, 31.3, -1586.6, 69.60004, 0, 102.79993)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_36" type="Path3D" parent="EditorInfr/EditorRoads/0__49" unique_id=281737762]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 793.2, 31.5, -1586.6)
@@ -2621,10 +2379,7 @@ script = ExtResource("4_ivyy6")
 num = 36
 infr_name = "JS-Ocha Main Street 15"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(793.2, 31.5, -1758, 38.599976, 0.10000038, 171.40002)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_37" type="Path3D" parent="EditorInfr/EditorRoads/0__49" unique_id=597009590]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 829.8, 31.5, -1758)
@@ -2633,10 +2388,7 @@ script = ExtResource("4_ivyy6")
 num = 37
 infr_name = "Starodubskoje Soviet Street"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(829.8, 31.4, -1807.6, 7.200012, 0.10000038, 49.599976)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_38" type="Path3D" parent="EditorInfr/EditorRoads/0__49" unique_id=1547964352]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 837, 31.4, -1807.6)
@@ -2645,10 +2397,7 @@ script = ExtResource("4_ivyy6")
 num = 38
 infr_name = "Starodubskoje Embarkment Street"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(796.2, 31.4, -1807.6, 40.799988, 0, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_39" type="Path3D" parent="EditorInfr/EditorRoads/0__49" unique_id=1321537440]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 796.2, 31.3, -1819.2)
@@ -2657,10 +2406,7 @@ script = ExtResource("4_ivyy6")
 num = 39
 infr_name = "JS-Ocha Main Street 16"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(695.1, 31.3, -1819.2, 101.10004, 0, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_40" type="Path3D" parent="EditorInfr/EditorRoads/0__49" unique_id=1471676776]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 695.1, 31.3, -1878.4)
@@ -2669,10 +2415,7 @@ script = ExtResource("4_ivyy6")
 num = 40
 infr_name = "JS-Ocha Main Street 17: Bridge"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(669, 31.3, -1878.4, 26.099976, 0, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_41" type="Path3D" parent="EditorInfr/EditorRoads/0__49" unique_id=162322670]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 669, 31.3, -1891.1)
@@ -2681,10 +2424,7 @@ script = ExtResource("4_ivyy6")
 num = 41
 infr_name = "JS-Ocha Main Street 18"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(621.8, 31.3, -1891.1, 47.200012, 0, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_42" type="Path3D" parent="EditorInfr/EditorRoads/0__49" unique_id=250952611]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 621.8, 31.3, -1919.4)
@@ -2693,10 +2433,7 @@ script = ExtResource("4_ivyy6")
 num = 42
 infr_name = "JS-Ocha Main Street 19;  Bridge"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(621.6, 31.3, -1919.4, 0.2000122, 0, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_43" type="Path3D" parent="EditorInfr/EditorRoads/0__49" unique_id=1740120337]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 621.6, 31.3, -1945.9)
@@ -2705,10 +2442,7 @@ script = ExtResource("4_ivyy6")
 num = 43
 infr_name = "JS-Ocha Main Street 19:  Bridge"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(527.7, 31.3, -1945.9, 93.89996, 0, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_44" type="Path3D" parent="EditorInfr/EditorRoads/0__49" unique_id=84416064]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 449.6, 31.5, 80.6)
@@ -2717,10 +2451,7 @@ script = ExtResource("4_ivyy6")
 num = 44
 infr_name = "JS Holmsk Street Townwards"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(441.8, 31.5, 80.6, 7.8000183, 0, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_45" type="Path3D" parent="EditorInfr/EditorRoads/0__49" unique_id=1800685727]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 441.8, 31.5, 48.9)
@@ -2729,10 +2460,7 @@ script = ExtResource("4_ivyy6")
 num = 45
 infr_name = "JS Holmsk Street Outwards"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(424.1, 31.5, 48.9, 17.699982, 0.10000038, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_46" type="Path3D" parent="EditorInfr/EditorRoads/0__49" unique_id=1302927253]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 424.1, 31.6, 17.2)
@@ -2741,10 +2469,7 @@ script = ExtResource("4_ivyy6")
 num = 46
 infr_name = "JS Udarnaja Street Townwards"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(332.2, 31.6, 17.2, 91.899994, 0.39999962, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_47" type="Path3D" parent="EditorInfr/EditorRoads/0__49" unique_id=2063169656]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 332.2, 32, -39.6)
@@ -2753,10 +2478,7 @@ script = ExtResource("4_ivyy6")
 num = 47
 infr_name = "Vladimirovka Bridge"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(313.1, 32, -39.6, 19.100006, 0.099998474, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_48" type="Path3D" parent="EditorInfr/EditorRoads/0__49" unique_id=862992120]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 313.1, 32.1, -37.8)
@@ -2765,10 +2487,7 @@ script = ExtResource("4_ivyy6")
 num = 48
 infr_name = "JS Udarnaja Street Outwards"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(255, 32.1, -37.8, 58.100006, 0.40000153, 0.8999977)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_49" type="Path3D" parent="EditorInfr/EditorRoads/0__49" unique_id=63921404]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 255, 32.3, -40.2)
@@ -2777,10 +2496,7 @@ script = ExtResource("4_ivyy6")
 num = 49
 infr_name = "Old Holmsk Street By Dalee"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(139.4, 32.3, -40.2, 115.600006, 2.7000008, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="50__99" type="Node3D" parent="EditorInfr/EditorRoads" unique_id=1905229131]
 
@@ -2791,10 +2507,7 @@ script = ExtResource("4_ivyy6")
 num = 50
 infr_name = "Old Holmsk Street Mt. Kirov Climb 1"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(-12.6, 34.6, -186.3, 152, 10.5, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_51" type="Path3D" parent="EditorInfr/EditorRoads/50__99" unique_id=1794033021]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.6, 45.1, -313.9)
@@ -2803,10 +2516,7 @@ script = ExtResource("4_ivyy6")
 num = 51
 infr_name = "Old Holmsk Street Mt. Kirov Climb 1"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(-74.2, 45.1, -313.9, 61.6, 4.300003, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_52" type="Path3D" parent="EditorInfr/EditorRoads/50__99" unique_id=128163765]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -74.2, 49.4, -289.8)
@@ -2815,10 +2525,7 @@ script = ExtResource("4_ivyy6")
 num = 52
 infr_name = "Old Holmsk Street Mt. Seroshevskovo Pass"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(-153.8, 49.4, -289.8, 79.600006, 0.5999985, 58.69998)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_53" type="Path3D" parent="EditorInfr/EditorRoads/50__99" unique_id=1253279046]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -153.8, 44.8, -231.1)
@@ -2827,10 +2534,7 @@ script = ExtResource("4_ivyy6")
 num = 53
 infr_name = "Old Holmsk Street Mt. Pochtovaya"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(-283.5, 40.5, -231.1, 129.7, 4.299999, 39.90001)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_54" type="Path3D" parent="EditorInfr/EditorRoads/50__99" unique_id=998355614]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -283.5, 39.3, -191.2)
@@ -2839,10 +2543,7 @@ script = ExtResource("4_ivyy6")
 num = 54
 infr_name = "Old Holmsk Street Mt. Gorkovskaja"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(-296.7, 39.2, -191.2, 29.400024, 1.8999977, 144.4)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_55" type="Path3D" parent="EditorInfr/EditorRoads/50__99" unique_id=39167740]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -279.4, 39.2, -46.8)
@@ -2851,10 +2552,7 @@ script = ExtResource("4_ivyy6")
 num = 55
 infr_name = "Old Holmsk Street Mt. Chistovodnaja"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(-484.4, 39.2, -46.8, 205, 0, 21.8)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_56" type="Path3D" parent="EditorInfr/EditorRoads/50__99" unique_id=1351778531]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -484.4, 35.7, -76.5)
@@ -2863,10 +2561,7 @@ script = ExtResource("4_ivyy6")
 num = 56
 infr_name = "Old Holmsk Street Mt. Dekabrskaya"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(-671, 35.7, -76.5, 186.6, 0.099998474, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_57" type="Path3D" parent="EditorInfr/EditorRoads/50__99" unique_id=260832839]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -671, 35, -124.2)
@@ -2875,10 +2570,7 @@ script = ExtResource("4_ivyy6")
 num = 57
 infr_name = "Old Holmsk Street Pjatrechnje E"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(-803.2, 35, -124.2, 132.20001, 0, 3.7999954)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_58" type="Path3D" parent="EditorInfr/EditorRoads/50__99" unique_id=976892514]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -803.2, 33.2, -126.1)
@@ -2887,10 +2579,7 @@ script = ExtResource("4_ivyy6")
 num = 58
 infr_name = "Old Holmsk Street Mt. Vichristaja"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(-977.7, 33.2, -126.1, 174.5, 2.8999977, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_59" type="Path3D" parent="EditorInfr/EditorRoads/50__99" unique_id=2129920219]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -977.7, 36.1, -204.5)
@@ -2899,10 +2588,7 @@ script = ExtResource("4_ivyy6")
 num = 59
 infr_name = "Old Holmsk Street Mt. Cholmskij"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(-1114.8, 36.1, -204.5, 137.10004, 3.300003, 4.300003)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_60" type="Path3D" parent="EditorInfr/EditorRoads/50__99" unique_id=1414953001]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1114.8, 39.4, -190.3)
@@ -2911,10 +2597,7 @@ script = ExtResource("4_ivyy6")
 num = 60
 infr_name = "Old Holmsk Street Mt. Lagernaja"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(-1238.1, 39.4, -190.3, 123.29993, 1.2999992, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_61" type="Path3D" parent="EditorInfr/EditorRoads/50__99" unique_id=1760662704]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1238.1, 35.8, -198.2)
@@ -2923,10 +2606,7 @@ script = ExtResource("4_ivyy6")
 num = 61
 infr_name = "Cholmsk Railway Street (Upper)"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(-1336.5, 35.8, -198.2, 98.400024, 0, 23.199997)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_62" type="Path3D" parent="EditorInfr/EditorRoads/50__99" unique_id=619864993]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1336.5, 32.7, -180.1)
@@ -2935,10 +2615,7 @@ script = ExtResource("4_ivyy6")
 num = 62
 infr_name = "Cholmsk Railway Street (Lower)"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(-1371.2, 32.7, -180.1, 34.69995, 0.099998474, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_63" type="Path3D" parent="EditorInfr/EditorRoads/50__99" unique_id=984783657]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1371.2, 32.8, -204.1)
@@ -2947,10 +2624,7 @@ script = ExtResource("4_ivyy6")
 num = 63
 infr_name = "Cholmsk Admiral Makarov Street"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(-1375.7, 32.7, -204.1, 5.3999023, 0.29999924, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_64" type="Path3D" parent="EditorInfr/EditorRoads/50__99" unique_id=172865639]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1370.3, 32.7, -239.1)
@@ -2959,10 +2633,7 @@ script = ExtResource("4_ivyy6")
 num = 64
 infr_name = "Cholmsk Locomotive Street"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(-1394.8, 32.7, -239.1, 24.5, 0, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_65" type="Path3D" parent="EditorInfr/EditorRoads/50__99" unique_id=1117767379]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1394.8, 31.9, -263.6)
@@ -2971,10 +2642,7 @@ script = ExtResource("4_ivyy6")
 num = 65
 infr_name = "Cholmsk Soviet Street N"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(-1422.7, 31.9, -263.6, 27.899902, 0.19999886, 70.20001)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_66" type="Path3D" parent="EditorInfr/EditorRoads/50__99" unique_id=432218573]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1422.7, 32.1, -193.4)
@@ -2983,10 +2651,7 @@ script = ExtResource("4_ivyy6")
 num = 66
 infr_name = "Cholmsk Soviet Street S"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(-1436.4, 32.1, -193.4, 13.700073, 0.80000305, 71.49999)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_67" type="Path3D" parent="EditorInfr/EditorRoads/50__99" unique_id=257790776]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1430.5, 32.9, -121.9)
@@ -2995,10 +2660,7 @@ script = ExtResource("4_ivyy6")
 num = 67
 infr_name = "Cholmsk Soviet Street Bridge"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(-1430.5, 32.9, -121.9, 0.9000244, 0, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_68" type="Path3D" parent="EditorInfr/EditorRoads/50__99" unique_id=502214021]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1238.1, 35.8, -198.2)
@@ -3007,10 +2669,7 @@ script = ExtResource("4_ivyy6")
 num = 68
 infr_name = "Cholmsk First May Street"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(-1321.7, 35.8, -198.2, 83.599976, 0.20000076, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_69" type="Path3D" parent="EditorInfr/EditorRoads/50__99" unique_id=593166290]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1321.7, 33.1, -230.2)
@@ -3019,10 +2678,7 @@ script = ExtResource("4_ivyy6")
 num = 69
 infr_name = "Cholmsk Heroes Street"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(-1370.3, 33.1, -230.2, 48.600098, 0, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_70" type="Path3D" parent="EditorInfr/EditorRoads/50__99" unique_id=90203005]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1429.6, 32.9, -106.4)
@@ -3031,10 +2687,7 @@ script = ExtResource("4_ivyy6")
 num = 70
 infr_name = "Poljakovo Suburb Street"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(-1429.6, 32.4, -106.4, 11.900024, 0.5, 52.600002)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_71" type="Path3D" parent="EditorInfr/EditorRoads/50__99" unique_id=1929493186]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1417.8, 32.4, -53.8)
@@ -3043,10 +2696,7 @@ script = ExtResource("4_ivyy6")
 num = 71
 infr_name = "Cholmsk-Pravda Embankment Street"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(-1479, 32.4, -53.8, 61.19995, 0, 124.8)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_72" type="Path3D" parent="EditorInfr/EditorRoads/50__99" unique_id=1143884380]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1479, 32, 71)
@@ -3055,10 +2705,7 @@ script = ExtResource("4_ivyy6")
 num = 72
 infr_name = "Pravda Central Street"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(-1497.1, 32, 71, 18.099976, 2.2000008, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_73" type="Path3D" parent="EditorInfr/EditorRoads/50__99" unique_id=1441455626]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1497.1, 34.2, 125.8)
@@ -3067,10 +2714,7 @@ script = ExtResource("4_ivyy6")
 num = 73
 infr_name = "Pravda Station Street"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(-1502.8, 34.2, 125.8, 5.7000732, 0, 78.09999)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_74" type="Path3D" parent="EditorInfr/EditorRoads/50__99" unique_id=1912210448]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1502.8, 32.3, 203.9)
@@ -3079,10 +2723,7 @@ script = ExtResource("4_ivyy6")
 num = 74
 infr_name = "Pravda Station Street: Bridge"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(-1508, 32.3, 203.9, 5.199951, 0, 15.300003)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_75" type="Path3D" parent="EditorInfr/EditorRoads/50__99" unique_id=1187914779]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1336.5, 32.7, -180.1)
@@ -3091,10 +2732,7 @@ script = ExtResource("4_ivyy6")
 num = 75
 infr_name = "Plotinnaja Street"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(-1345.1, 32.5, -180.1, 120.099976, 0.5, 11.700012)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_76" type="Path3D" parent="EditorInfr/EditorRoads/50__99" unique_id=212149072]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -803.2, 33.2, -126.1)
@@ -3103,10 +2741,7 @@ script = ExtResource("4_ivyy6")
 num = 76
 infr_name = "Ptatiorechnje-Chaplanovo Street N"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(-889.8, 33, -126.1, 86.599976, 0.20000076, 209.9)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_77" type="Path3D" parent="EditorInfr/EditorRoads/50__99" unique_id=1996037628]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -889.8, 32.8, 83.8)
@@ -3115,10 +2750,7 @@ script = ExtResource("4_ivyy6")
 num = 77
 infr_name = "Ptatiorechnje-Chaplanovo Street S"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(-904.7, 32.2, 83.8, 132.10004, 0.5999985, 64.399994)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_78" type="Path3D" parent="EditorInfr/EditorRoads/50__99" unique_id=1681310781]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -772.6, 32.2, 205.6)
@@ -3127,10 +2759,7 @@ script = ExtResource("4_ivyy6")
 num = 78
 infr_name = "Chaplanovo Lumber Street"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(-813.3, 32.2, 205.6, 40.700012, 1.2000008, 31)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_79" type="Path3D" parent="EditorInfr/EditorRoads/50__99" unique_id=1966101977]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -772.6, 32.2, 205.6)
@@ -3139,10 +2768,7 @@ script = ExtResource("4_ivyy6")
 num = 79
 infr_name = "Chaplanovo Soviet Street"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(-772.6, 32, 205.6, 49.399963, 0.20000076, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_80" type="Path3D" parent="EditorInfr/EditorRoads/50__99" unique_id=1518434578]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 620, 31.8, -191.4)
@@ -3151,10 +2777,7 @@ script = ExtResource("4_ivyy6")
 num = 80
 infr_name = "Novoalexandr. Kluch Street"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(573.3, 31.8, -191.4, 46.700012, 0, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_81" type="Path3D" parent="EditorInfr/EditorRoads/50__99" unique_id=1447189977]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 573.3, 31.6, -217.2)
@@ -3163,10 +2786,7 @@ script = ExtResource("4_ivyy6")
 num = 81
 infr_name = "Highway Novoalexandr.-Kluch"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(443.2, 31.6, -217.2, 130.09998, 0.29999924, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_82" type="Path3D" parent="EditorInfr/EditorRoads/50__99" unique_id=474328768]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 443.2, 31.9, -426.2)
@@ -3175,10 +2795,7 @@ script = ExtResource("4_ivyy6")
 num = 82
 infr_name = "Kluch Soviet Street"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(378.6, 31.9, -426.2, 64.600006, 0.39999962, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_83" type="Path3D" parent="EditorInfr/EditorRoads/50__99" unique_id=369750077]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 378.6, 32.3, -487.9)
@@ -3187,10 +2804,7 @@ script = ExtResource("4_ivyy6")
 num = 83
 infr_name = "Kluch Soviet Street Extension"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(368, 32.3, -487.9, 10.600006, 0.29999924, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_84" type="Path3D" parent="EditorInfr/EditorRoads/50__99" unique_id=761761679]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 368, 32.6, -498.4)
@@ -3199,10 +2813,7 @@ script = ExtResource("4_ivyy6")
 num = 84
 infr_name = "Highway Kluch-Sinegorsk: Bridge"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(353.8, 32.6, -498.4, 14.200012, 1, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_85" type="Path3D" parent="EditorInfr/EditorRoads/50__99" unique_id=326470035]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 353.8, 33.6, -511.3)
@@ -3211,10 +2822,7 @@ script = ExtResource("4_ivyy6")
 num = 85
 infr_name = "Highway Kluch-Sinegorsk By Sanatornoje"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(275.6, 33.6, -511.3, 78.19998, 0.9000015, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_86" type="Path3D" parent="EditorInfr/EditorRoads/50__99" unique_id=1589494159]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 275.6, 34.5, -578.5)
@@ -3223,10 +2831,7 @@ script = ExtResource("4_ivyy6")
 num = 86
 infr_name = "Highway Kluch-Sinegorsk By Teplovodsk"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(177.8, 34.5, -578.5, 97.8, 1, 32.400024)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_87" type="Path3D" parent="EditorInfr/EditorRoads/50__99" unique_id=1943556470]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 177.8, 34.2, -559.1)
@@ -3235,10 +2840,7 @@ script = ExtResource("4_ivyy6")
 num = 87
 infr_name = "Highway Kluch-Sinegorsk By Sinegorsk"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(68, 34.2, -559.1, 109.8, 0, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_88" type="Path3D" parent="EditorInfr/EditorRoads/50__99" unique_id=1319715864]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68, 34, -666.8)
@@ -3247,10 +2849,7 @@ script = ExtResource("4_ivyy6")
 num = 88
 infr_name = "Sinegorsk Valley Street"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(11.3, 34, -666.8, 56.7, 3.7000008, 27.599976)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_89" type="Path3D" parent="EditorInfr/EditorRoads/50__99" unique_id=1803377944]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.2, 37.7, -639.2)
@@ -3259,10 +2858,7 @@ script = ExtResource("4_ivyy6")
 num = 89
 infr_name = "Sinegorsk Curve Street"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(12.2, 37.6, -639.2, 18.5, 0.10000229, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_90" type="Path3D" parent="EditorInfr/EditorRoads/50__99" unique_id=1607737552]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1394.8, 31.9, -263.6)
@@ -3271,10 +2867,7 @@ script = ExtResource("4_ivyy6")
 num = 90
 infr_name = "Colmsk Forestry Street S"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(-1394.8, 31.6, -289.2, 3.6000977, 0.29999924, 25.600006)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_91" type="Path3D" parent="EditorInfr/EditorRoads/50__99" unique_id=1090074741]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1391.2, 31.6, -306)
@@ -3283,10 +2876,7 @@ script = ExtResource("4_ivyy6")
 num = 91
 infr_name = "Colmsk Forestry Street Bridge"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(-1391.2, 31.6, -321.6, 1, 0, 15.600006)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_92" type="Path3D" parent="EditorInfr/EditorRoads/50__99" unique_id=316352119]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1390.2, 31.6, -321.6)
@@ -3295,10 +2885,7 @@ script = ExtResource("4_ivyy6")
 num = 92
 infr_name = "Colmsk Forestry Street S"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(-1390.2, 31.6, -391.6, 19.399902, 0, 70)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_93" type="Path3D" parent="EditorInfr/EditorRoads/50__99" unique_id=525361782]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1371.2, 32.8, -204.1)
@@ -3307,10 +2894,7 @@ script = ExtResource("4_ivyy6")
 num = 93
 infr_name = "Colmsk School Street"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(-1388.1, 32.8, -204.1, 16.900024, 0.6000023, 46.200012)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_94" type="Path3D" parent="EditorInfr/EditorRoads/50__99" unique_id=612671297]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1336.5, 32.7, -180.1)
@@ -3319,10 +2903,7 @@ script = ExtResource("4_ivyy6")
 num = 94
 infr_name = "Colmsk Victory Street"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(-1336.5, 32.7, -230.2, 14.800049, 0, 50.09999)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_95" type="Path3D" parent="EditorInfr/EditorRoads/50__99" unique_id=37135818]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 549.2, 31.4, 237.4)
@@ -3331,10 +2912,7 @@ script = ExtResource("4_ivyy6")
 num = 95
 infr_name = "Khomutovo Northwards"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(549.2, 31.4, 237.4, 75.099976, 0, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_96" type="Path3D" parent="EditorInfr/EditorRoads/50__99" unique_id=808421863]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 624.3, 31.5, 371.1)
@@ -3343,10 +2921,7 @@ script = ExtResource("4_ivyy6")
 num = 96
 infr_name = "Khomutovo-Listvenichnoe"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(624.3, 31.5, 371.1, 54.5, 0, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_97" type="Path3D" parent="EditorInfr/EditorRoads/50__99" unique_id=1264113052]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 678.8, 31.5, 516.4)
@@ -3355,10 +2930,7 @@ script = ExtResource("4_ivyy6")
 num = 97
 infr_name = "Listvenichnoe Bridge"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(678.8, 31.5, 516.4, 1.7999878, 0, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_98" type="Path3D" parent="EditorInfr/EditorRoads/50__99" unique_id=192100669]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 680.6, 31.5, 530.4)
@@ -3367,10 +2939,7 @@ script = ExtResource("4_ivyy6")
 num = 98
 infr_name = "Listvenichnoe-Dachnoe"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(662.8, 31.5, 530.4, 24.100037, 0.5, 219.69995)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_99" type="Path3D" parent="EditorInfr/EditorRoads/50__99" unique_id=264670499]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 662.8, 31.6, 750.1)
@@ -3379,10 +2948,7 @@ script = ExtResource("4_ivyy6")
 num = 99
 infr_name = "Dachnoe Northwards"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(645.3, 31.4, 750.1, 17.5, 0.39999962, 106.5)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="100__149" type="Node3D" parent="EditorInfr/EditorRoads" unique_id=1159956585]
 
@@ -3393,10 +2959,7 @@ script = ExtResource("4_ivyy6")
 num = 100
 infr_name = "Dachnoe Southwards"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(644.3, 31.4, 893.1, 2.4000244, 0.39999962, 98.80005)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_101" type="Path3D" parent="EditorInfr/EditorRoads/100__149" unique_id=978927914]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 644.3, 31.7, 991.9)
@@ -3405,10 +2968,7 @@ script = ExtResource("4_ivyy6")
 num = 101
 infr_name = "Dachnoe Southwards"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(638.7, 31.3, 991.9, 15.799988, 0.40000153, 213.59998)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_102" type="Path3D" parent="EditorInfr/EditorRoads/100__149" unique_id=1413249089]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 653.7, 31.6, 1205.5)
@@ -3417,10 +2977,7 @@ script = ExtResource("4_ivyy6")
 num = 102
 infr_name = "Korsakov Northwards"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(653.2, 31.4, 1205.5, 31.899963, 0.20000076, 40.400024)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_103" type="Path3D" parent="EditorInfr/EditorRoads/100__149" unique_id=855183401]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 685.1, 31.7, 1376.1)
@@ -3429,10 +2986,7 @@ script = ExtResource("4_ivyy6")
 num = 103
 infr_name = "Korsakov Station Str."
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(685.1, 31.5, 1376.1, 22.100037, 0.20000076, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_104" type="Path3D" parent="EditorInfr/EditorRoads/100__149" unique_id=703346877]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 707.2, 31.5, 1448.2)
@@ -3441,10 +2995,7 @@ script = ExtResource("4_ivyy6")
 num = 104
 infr_name = "Korsakov October Str."
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(707.2, 31.4, 1448.2, 38.299988, 0.10000038, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_105" type="Path3D" parent="EditorInfr/EditorRoads/100__149" unique_id=973786481]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 745.5, 31.6, 1485.1)
@@ -3453,10 +3004,7 @@ script = ExtResource("4_ivyy6")
 num = 105
 infr_name = "Korsakov 1st May Str."
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(745.5, 31.6, 1453.1, 33, 0, 32)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_106" type="Path3D" parent="EditorInfr/EditorRoads/100__149" unique_id=1129853231]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 778.5, 31.9, 1453.1)
@@ -3465,10 +3013,7 @@ script = ExtResource("4_ivyy6")
 num = 106
 infr_name = "Korsakov Brick Str."
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(778.5, 31.4, 1453.1, 38.599976, 0.5, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_107" type="Path3D" parent="EditorInfr/EditorRoads/100__149" unique_id=644143583]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 817.1, 31.4, 1454.9)
@@ -3477,10 +3022,7 @@ script = ExtResource("4_ivyy6")
 num = 107
 infr_name = "Korsakov-Prigorodnoe W"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(817.1, 31.4, 1454.9, 136.80005, 0, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_108" type="Path3D" parent="EditorInfr/EditorRoads/100__149" unique_id=1703106257]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 953.9, 31.7, 1472.7)
@@ -3489,10 +3031,7 @@ script = ExtResource("4_ivyy6")
 num = 108
 infr_name = "Korsakov-Prigorodnoe E"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(953.9, 31.3, 1455.9, 179.29993, 0.40000153, 16.799927)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_109" type="Path3D" parent="EditorInfr/EditorRoads/100__149" unique_id=135963710]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 707.2, 31.5, 1448.2)
@@ -3501,10 +3040,7 @@ script = ExtResource("4_ivyy6")
 num = 109
 infr_name = "Korsakov Red Fleet Str."
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(707.2, 31.5, 1425.3, 19.5, 0, 22.899902)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_110" type="Path3D" parent="EditorInfr/EditorRoads/100__149" unique_id=360958774]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 726.7, 31.8, 1425.3)
@@ -3513,10 +3049,7 @@ script = ExtResource("4_ivyy6")
 num = 110
 infr_name = "Korsakov Matrosova Str."
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(719.5, 31.8, 1425.3, 7.200012, 0.20000076, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_111" type="Path3D" parent="EditorInfr/EditorRoads/100__149" unique_id=2085899598]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 726.7, 31.8, 1425.3)
@@ -3525,10 +3058,7 @@ script = ExtResource("4_ivyy6")
 num = 111
 infr_name = "Korsakov Park Str."
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(726.7, 31.5, 1425.3, 51.799988, 0.29999924, 22.799927)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_112" type="Path3D" parent="EditorInfr/EditorRoads/100__149" unique_id=724062497]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 685.1, 31.7, 1376.1)
@@ -3537,10 +3067,7 @@ script = ExtResource("4_ivyy6")
 num = 112
 infr_name = "Korsakov Circle Str. S"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(685.1, 31.7, 1373.9, 34.400024, 0, 2.1999512)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_113" type="Path3D" parent="EditorInfr/EditorRoads/100__149" unique_id=1364190779]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 719.5, 32, 1375)
@@ -3549,10 +3076,7 @@ script = ExtResource("4_ivyy6")
 num = 113
 infr_name = "Korsakov Circle Str. N"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(719.5, 32, 1375, 53.5, 0, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_114" type="Path3D" parent="EditorInfr/EditorRoads/100__149" unique_id=2067584047]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 773, 32, 1401.2)
@@ -3561,10 +3085,7 @@ script = ExtResource("4_ivyy6")
 num = 114
 infr_name = "Korsakov Circle Str. E"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(773, 31.6, 1401.2, 7.299988, 0.39999962, 51.900024)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_115" type="Path3D" parent="EditorInfr/EditorRoads/100__149" unique_id=1216487674]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 817.1, 31.4, 1454.9)
@@ -3573,10 +3094,7 @@ script = ExtResource("4_ivyy6")
 num = 115
 infr_name = "Korsakov Red Army Str. N"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(796.5, 31.4, 1454.9, 20.599976, 0, 49.19995)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_116" type="Path3D" parent="EditorInfr/EditorRoads/100__149" unique_id=1679219917]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 796.5, 31.4, 1504.1)
@@ -3585,10 +3103,7 @@ script = ExtResource("4_ivyy6")
 num = 116
 infr_name = "Korsakov Red Army Str. S"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(767.1, 31.4, 1504.1, 29.400024, 0.10000038, 8.5)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_117" type="Path3D" parent="EditorInfr/EditorRoads/100__149" unique_id=1885743173]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 796.5, 31.4, 1504.1)
@@ -3597,10 +3112,7 @@ script = ExtResource("4_ivyy6")
 num = 117
 infr_name = "Korsakov Machines Str."
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(796.5, 31.4, 1504.1, 28.099976, 0, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_118" type="Path3D" parent="EditorInfr/EditorRoads/100__149" unique_id=1969705035]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 767.1, 31.5, 1520.8)
@@ -3609,10 +3121,7 @@ script = ExtResource("4_ivyy6")
 num = 118
 infr_name = "Korsakov Artillery Str."
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(736.4, 31.5, 1520.8, 30.699951, 0.10000038, 14.199951)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_119" type="Path3D" parent="EditorInfr/EditorRoads/100__149" unique_id=1633743314]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 767.1, 31.5, 1520.8)
@@ -3621,10 +3130,7 @@ script = ExtResource("4_ivyy6")
 num = 119
 infr_name = "Korsakov Nechaev Str."
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(767.1, 31.5, 1520.8, 10.800049, 0.5, 68.599976)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_120" type="Path3D" parent="EditorInfr/EditorRoads/100__149" unique_id=1729524254]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 646.6, 31.8, 893.1)
@@ -3633,10 +3139,7 @@ script = ExtResource("4_ivyy6")
 num = 120
 infr_name = "Dachnoe Eastwards"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(646.6, 31.8, 808, 106.20001, 0, 85.099976)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_121" type="Path3D" parent="EditorInfr/EditorRoads/100__149" unique_id=1547871236]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 752.8, 32, 808)
@@ -3645,10 +3148,7 @@ script = ExtResource("4_ivyy6")
 num = 121
 infr_name = "Osinovka Valley Road W"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(752.8, 31.9, 701.4, 243.90002, 0.10000038, 106.599976)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_122" type="Path3D" parent="EditorInfr/EditorRoads/100__149" unique_id=1341169327]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 996.7, 32.9, 701.4)
@@ -3657,10 +3157,7 @@ script = ExtResource("4_ivyy6")
 num = 122
 infr_name = "Osinovka Valley Road Tambovskoe Stretch"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(996.7, 32.6, 653.2, 152.70001, 0.30000305, 48.200012)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_123" type="Path3D" parent="EditorInfr/EditorRoads/100__149" unique_id=1549779757]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1149.4, 32.6, 653.2)
@@ -3669,10 +3166,7 @@ script = ExtResource("4_ivyy6")
 num = 123
 infr_name = "Podorovka Stream Road W"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(1149.4, 32, 540.3, 174, 0.5999985, 112.900024)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_124" type="Path3D" parent="EditorInfr/EditorRoads/100__149" unique_id=787074539]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1323.4, 32.3, 540.3)
@@ -3681,10 +3175,7 @@ script = ExtResource("4_ivyy6")
 num = 124
 infr_name = "Podorovka Stream Road E"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(1323.4, 31.7, 334.3, 93.29993, 0.5999985, 206)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_125" type="Path3D" parent="EditorInfr/EditorRoads/100__149" unique_id=2000221279]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 449.6, 31.5, 80.6)
@@ -3693,10 +3184,7 @@ script = ExtResource("4_ivyy6")
 num = 125
 infr_name = "J-S Eastern Street"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(436.5, 31.5, 80.6, 13.100006, 0, 15.900002)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_126" type="Path3D" parent="EditorInfr/EditorRoads/100__149" unique_id=137092406]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 436.5, 31.3, 96.5)
@@ -3705,10 +3193,7 @@ script = ExtResource("4_ivyy6")
 num = 126
 infr_name = "J-S Eastern Bridge"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(423.6, 31.3, 96.5, 12.899994, 0, 13.400002)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_127" type="Path3D" parent="EditorInfr/EditorRoads/100__149" unique_id=459756840]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 423.6, 31.3, 109.9)
@@ -3717,10 +3202,7 @@ script = ExtResource("4_ivyy6")
 num = 127
 infr_name = "Highway JS-Troitskoje"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(210.85, 31.3, 109.9, 212.75, 2.2999992, 185.44)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_128" type="Path3D" parent="EditorInfr/EditorRoads/100__149" unique_id=285626040]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 210.85, 33.6, 332.75)
@@ -3729,10 +3211,7 @@ script = ExtResource("4_ivyy6")
 num = 128
 infr_name = "Highway Troitskoje-Uspenskoje"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(37.8, 32.01, 332.75, 173.05, 1.5900002, 309.95)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_129" type="Path3D" parent="EditorInfr/EditorRoads/100__149" unique_id=705172219]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.28, 31.94, 642.7)
@@ -3741,10 +3220,7 @@ script = ExtResource("4_ivyy6")
 num = 129
 infr_name = "Highway Uspenskoje-Petropavlovskoe Bridge"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(-44.11, 31.89, 642.7, 83.490005, 0.050001144, 236.60999)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_130" type="Path3D" parent="EditorInfr/EditorRoads/100__149" unique_id=1983498639]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44.11, 31.27, 879.31)
@@ -3753,10 +3229,7 @@ script = ExtResource("4_ivyy6")
 num = 130
 infr_name = "Petropavlovskoe Bridge"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(-62.6, 31.27, 879.31, 18.489998, 0.02999878, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_131" type="Path3D" parent="EditorInfr/EditorRoads/100__149" unique_id=521994014]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62.6, 31.3, 888.6)
@@ -3765,10 +3238,7 @@ script = ExtResource("4_ivyy6")
 num = 131
 infr_name = "Petropavlovskoe Bridge-Crossing"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(-100.1, 31.3, 888.6, 37.5, 0, 17.800049)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_132" type="Path3D" parent="EditorInfr/EditorRoads/100__149" unique_id=157917343]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -100.1, 31.31, 906.4)
@@ -3777,10 +3247,7 @@ script = ExtResource("4_ivyy6")
 num = 132
 infr_name = "Petropavlovskoe Central Road"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(-158.4, 31.31, 906.4, 58.299995, 0.20000076, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_133" type="Path3D" parent="EditorInfr/EditorRoads/100__149" unique_id=1705101906]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -100.1, 31.31, 906.4)
@@ -3789,10 +3256,7 @@ script = ExtResource("4_ivyy6")
 num = 133
 infr_name = "Petropavlovskoe-Aniva"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(-100.1, 31.25, 906.4, 35.729996, 0.059999466, 144.92993)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_134" type="Path3D" parent="EditorInfr/EditorRoads/100__149" unique_id=1296321743]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -84.82, 31.28, 1051.33)
@@ -3801,10 +3265,7 @@ script = ExtResource("4_ivyy6")
 num = 134
 infr_name = "Aniva Kalinina Street"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(-84.82, 31.24, 1051.33, 96.99, 0.040000916, 0)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_135" type="Path3D" parent="EditorInfr/EditorRoads/100__149" unique_id=778926461]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -84.82, 31.28, 1051.33)
@@ -3813,10 +3274,7 @@ script = ExtResource("4_ivyy6")
 num = 135
 infr_name = "Aniva Zarechnaja Street N"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(-97.79, 31.28, 1051.33, 12.970001, 0, 53.730103)
 autosmooth = true
-material = ExtResource("7_w6jj8")
 
 [node name="RoadWay_136" type="Path3D" parent="EditorInfr/EditorRoads/100__149" unique_id=212231594]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -97.79, 31.25, 1105.06)
@@ -3825,7 +3283,4 @@ script = ExtResource("4_ivyy6")
 num = 136
 infr_name = "Aniva Zarechnaja Street S"
 infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(-140.05, 31.25, 1105.06, 42.260002, 0.010000229, 202.62988)
 autosmooth = true
-material = ExtResource("7_w6jj8")

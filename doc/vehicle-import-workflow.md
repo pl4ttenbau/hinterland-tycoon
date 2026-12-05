@@ -344,10 +344,11 @@ operating specifications or alter gameplay.
   with two wagons, exact buffer contact and movement using the production train
   controller. `rail_physics`, `train_movement`, `train_path` and `train_audio`
   also passed. Seven final test results passed in total.
-- Existing filtering caveat: `InfrType.rail_gauges_compatible()` treats all
+- Historical filtering caveat (fixed 2026-12-04): `InfrType.rail_gauges_compatible()` treated all
   non-metre gauges as compatible. The new wagon is declared NORMAL_GAUGE, and
   the test checks standard-gauge inclusion and metre-gauge exclusion. Shared
-  gauge logic was not changed during this asset deployment.
+  gauge logic was not changed during this asset deployment. It now requires
+  exact gauge equality; the obsolete gauge alias has been removed.
 - Godot MCP was disconnected initially. Opened an editor, confirmed the actual
   inherited scene properties through MCP, and visually inspected the real Godot
   material on two simple rails at 1435 mm spacing in a temporary inspection
@@ -357,6 +358,71 @@ operating specifications or alter gameplay.
   depot selection and movement were tested through the production code.
 - Reference checker: the same 15 existing errors and 24 warnings, none naming
   this asset. No `preview.png` generated; that remains the user's task.
+
+## Soviet class 41 covered wagon — WIP, 2026-12-04
+
+- Key `soviet_41_boxcar`; existing export retained unchanged in its `mesh/`
+  folder. Added inherited `mesh_soviet_41_boxcar.tscn` and outer
+  `model_soviet_41_boxcar.tscn` with RailVehicle3D and clickable collider.
+- One mesh, 2,991 triangles; separate 1024 px body and 512 px bogie materials.
+  Vehicles render layer, 200/20 m visibility range; no camera or preview generated.
+- Mesh offset Y=-.0400525 seats the measured treads; Z=-.0092055 centres the
+  coupling shoulders. Catalog length 10.554915 m excludes projecting fingers.
+- 750 mm gauge, 20 freight units, provisional 50 km/h and 8.6 t empty;
+  formula price DM 8,500. Exact subtype and operating details remain WIP.
+  Source hashes and measurements are in `import_report.json`.
+- Godot visual inspection and nine suites passed (42 checks in the dedicated
+  integration test). User requested quick WIP deployments with fewer checks
+  going forward; stop at proportionate import/scene validation unless requested.
+- With user approval, moved 58 duplicate Loggie files from the project root to
+  `/tmp/hinterland-loggie-duplicate-backup-20261204`, retaining `addons/loggie/`.
+
+## Mandatory tenders
+
+Rail catalog entries support two optional fields, stored on `RailVehicleTypeData`:
+
+```json
+"mandatory_tender_key": "my_locomotive_tender"
+```
+
+Put that field on the locomotive; it names the tender's catalog key. On the
+tender entry add:
+
+```json
+"is_tender": true
+```
+
+The tender otherwise has the normal vehicle fields, including its own scene,
+matching gauge, length, mass, `has_motor: false`, `motor_type: "UNKNOWN"`, and
+purchase price. A tender without freight capacity needs an explicit price.
+Omitted fields default to an empty tender key and `is_tender: false`.
+
+The depot picker hides tender entries. Selecting a locomotive shows the combined
+price and a single composition row marked `+ tender`; moving/removing that row
+moves/removes the whole purchase pair. Purchase validation includes both scenes
+and gauges, and payment includes both prices. The factory spawns the tender
+immediately behind its locomotive, including direct factory calls, and rejects
+standalone tender requests. The mandatory joint cannot be uncoupled.
+
+Existing vehicles are not assigned a tender until their updated locomotive and
+tender assets are deployed. Do not include tender mass twice in locomotive data.
+
+### MPSB No. 12 tender — linked 2026-12-05
+
+`mpsb_12` now requires `mpsb_12_tender`, using the user-prepared scene at
+`assets/meshes/vehicles/rail/mpsb_12_tender/model_mpsb_12_tender.tscn` unchanged.
+The tender entry is unpowered, hidden from depot selection, 750 mm gauge and
+25 km/h, with zero freight capacity. Its WIP length is 4.231747 m between the
+export's central end-coupling faces; the authored scene transform is retained.
+Mass is a user-authorized WIP estimate: 3.0 t empty and 8.0 t fully supplied.
+The empty mass is an engineering guess, not a sourced specification. The loaded
+mass adds the user-provided 3.5 m³ water (approximately 3.5 t) and 1.5 t coal.
+Replace the estimate when better information is available. Provisional formula
+price is DM 1,900, making the locomotive/tender pair DM 90,100.
+The actual-scene factory check confirms that the tender is spawned immediately
+behind No. 12, charged in the order and rejected as a standalone spawn.
+Generic movement/coupling tests use TU6A to retain a locomotive-with-one-wagon
+fixture independently of this mandatory pair.
 
 ## Trams
 
@@ -396,3 +462,33 @@ the same axis conventions as rail vehicles. Trams will move like rail vehicles
   the tractive effort is estimated from adhesion. Price DM 115,200 from the rail
   formula.
 - Test: `sh tests/run-tests.sh tram_vehicle type_catalog`.
+
+## Karafuto / Sakhalin passenger coach — WIP, 2026-12-05
+
+- Key `karafuto_sakhalin_wagon`, display name `Karafuto / Sakhalin Passenger Coach`.
+  Added `model_karafuto_sakhalin_wagon.tscn` around the user-authored
+  `mesh/mesh_karafuto_sakhalin_wagon.tscn`; preserved the imported mesh, scene UID,
+  textures, transforms, 220/22 m visibility and `VehicleMesh3D` root.
+- One mesh, 5,960 triangles, three intentionally separate body/glass/bogeys
+  materials; shared 4096 colour/roughness atlases use `TEXCOORD_1`. Keep both UV
+  sets and the approved material separation. Editable v06 Blender source remains
+  in the vehicle asset library; no re-export was needed.
+- Source drawing/build script and glTF agree on 20 m overall coupling length,
+  coupling head contact planes at Z +/-10 m and Y=.79 m, wheel treads at Y=0,
+  width 3.31 m including steps and height 4.005 m. No placement offset required.
+  Clickable box is 3.31 x 4.005 x 19.6 m, excluding coupling projections.
+- User approved provisional operating values: 60 km/h, 60 passengers, 30 t empty;
+  formula price DM 22,500. These are game-balance estimates, not historical facts.
+  Drawing gauge is 1067 mm; use the game's `1000_MM` category to match the
+  existing Sakhalin TG16, as approved by the user. No mesh gauge conversion.
+- `import_report.json` records source provenance, measurements, provisional data
+  and SHA-256 hashes of the existing exported geometry and textures.
+- Dedicated actual-scene integration test passed: depot inclusion/exclusion,
+  material textures and UV2, dimensions/layers, clickable collider, TG16 consist,
+  two-coach coupling alignment and production-controller movement. Type catalog
+  suite passed. Pricing suite has two unrelated failures for MPSB No. 12/tender
+  UI labels; this coach's stored price matches the production formula.
+- Reference checker: 16 unrelated errors and 23 warnings; none name this asset.
+  Godot MCP was already connected; rescanned files without changing the user's
+  running scene. No interactive purchase/manual driving or visual render review
+  performed in this deployment. No `preview.png` generated.
