@@ -81,6 +81,12 @@ func test_owning_map() -> bool:
 	world.add_child(middle)
 	check(WorldUtils.owning_map(line) == world, "A nested line finds its map scene")
 	check(WorldUtils.owning_map(world) == null, "A map scene is not its own owner")
+	## An EditorObjects instance inside the world is not a map of its own: its lines belong to the world.
+	var objects := WorldEditorObjects.new()
+	var reference: EditorInfrLine3D = EditorInfrLine3D.ofRoad(7, "Reference")
+	objects.add_child(reference)
+	world.add_child(objects)
+	check(WorldUtils.owning_map(reference) == world, "A reference line in an EditorObjects instance belongs to the world map")
 	var loose: EditorInfrLine3D = EditorInfrLine3D.ofRoad(6, "Loose")
 	check(WorldUtils.owning_map(loose) == null, "A line outside any map has no owner")
 	loose.free()

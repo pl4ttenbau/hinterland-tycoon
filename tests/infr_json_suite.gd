@@ -16,7 +16,7 @@ func write_text(path: String, text: String) -> void:
 	file.close()
 
 func run(tree: SceneTree) -> int:
-	for test: String in ["test_save", "test_rail_forks_on_save", "test_stops_follow_point_changes", "test_stops_on_road_saves", "test_stop_catalog_problems", "test_stop_anchors", "test_interchanges_text", "test_formatting", "test_load", "test_standalone_editorobjects", "test_cache_upgrade", "test_runtime_cache", "test_project_json"]:
+	for test: String in ["test_save", "test_rail_forks_on_save", "test_stops_follow_point_changes", "test_stops_on_road_saves", "test_stop_catalog_problems", "test_stop_anchors", "test_interchanges_text", "test_formatting", "test_load", "test_edit_in_cache_button", "test_standalone_editorobjects", "test_cache_upgrade", "test_runtime_cache", "test_project_json"]:
 		check(call(test, tree) == true, test + " completed")
 	print("Infrastructure JSON tests: %d checks, %d failures" % [checks, failures])
 	return 1 if failures else 0
@@ -406,6 +406,69 @@ func test_load(tree: SceneTree) -> bool:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(directory))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(directory.get_base_dir()))
 	MapPaths.use_default_root()
+	return true
+
+## Regression test for the "Edit In Cache" inspector button, pressed the way the editor does it: on a
+## reference line inside the instanced EditorObjects sub-scene of a world map. test_load calls the
+## world's connection service directly and uses a plain Node3D as EditorObjects, so it cannot notice
+## when the button resolves the wrong map. That happened once: the line stopped at the nested
+## WorldEditorObjects, used a service without cache or history, and only warned.
+func test_edit_in_cache_button(tree: SceneTree) -> bool:
+	var world := WorldMapScene.new()
+	world.name = "World"
+	tree.root.add_child(world)
+	# The real scene layout: World > EditorObjects (instanced WorldEditorObjects) > EditorInfr > EditorRoads.
+	var objects := WorldEditorObjects.new()
+	objects.name = "EditorObjects"
+	world.add_child(objects)
+	objects.owner = world
+	var infr := Node3D.new()
+	infr.name = "EditorInfr"
+	objects.add_child(infr)
+	infr.owner = objects
+	var roads := GeneratedRoadWays.new()
+	roads.name = "EditorRoads"
+	infr.add_child(roads)
+	roads.owner = objects
+	var source: EditorInfrLine3D = EditorInfrLine3D.ofRoad(61, "Reference")
+	source.curve = Curve3D.new()
+	source.curve.add_point(Vector3(0, 1, 0))
+	source.curve.add_point(Vector3(9, 2, 4))
+	roads.add_child(source)
+	source.owner = objects
+	# What the HinterlandTools plugin does when a world map becomes the edited scene.
+	var history := History.new()
+	var service: RoadEndpointConnection = RoadEndpointConnection.ensure(world)
+	service.edit_history = history
+	check(WorldUtils.owning_map(source) == world, "A reference line in the world's EditorObjects belongs to the world map")
+	source.do_edit_in_cache()
+	check(source._connection_service == service, "The button uses the world's connection service, not one on the EditorObjects instance")
+	check(objects.get_node_or_null(RoadEndpointConnection.SERVICE_NAME) == null, "No second connection service is created on the EditorObjects instance")
+	var cache: Node = EditorCache.find(world)
+	var copy: EditorInfrLine3D = null
+	if cache != null:
+		for child: Node in cache.get_children():
+			if child is EditorInfrLine3D and child.num == source.num:
+				copy = child
+	check(copy != null, "Edit In Cache from the inspector button puts a copy into the world's EditorCache")
+	if copy != null:
+		check(copy.owner == world and copy.curve != source.curve, "The button's copy is map-owned with its own curve")
+		check(not source.visible, "The reference line is hidden while its cache copy exists")
+		check(copy.to_global(copy.curve.get_point_position(1)).is_equal_approx(source.to_global(source.curve.get_point_position(1))), "The copy keeps the line's world position")
+	history.undo.clear_history()
+	history.undo.free()
+	world.free()
+	# Opened on its own, EditorObjects is edited directly: the button refuses and creates no cache.
+	var standalone := WorldEditorObjects.new()
+	tree.root.add_child(standalone)
+	var own_line: EditorInfrLine3D = EditorInfrLine3D.ofRoad(62, "Standalone")
+	own_line.curve = Curve3D.new()
+	own_line.curve.add_point(Vector3.ZERO)
+	own_line.curve.add_point(Vector3(5, 0, 0))
+	standalone.add_child(own_line)
+	own_line.do_edit_in_cache()
+	check(standalone.get_node_or_null(EditorCache.NODE_NAME) == null, "Standalone EditorObjects gets no EditorCache from the button")
+	standalone.free()
 	return true
 
 func test_standalone_editorobjects(tree: SceneTree) -> bool:
