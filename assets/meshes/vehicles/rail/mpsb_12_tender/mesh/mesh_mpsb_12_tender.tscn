@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://bllxi2uydpseq"]
+
+[ext_resource type="PackedScene" uid="uid://sldf8fum526q" path="res://assets/meshes/vehicles/rail/mpsb_12_tender/mesh/mpsb12_tender.gltf" id="1_a56n6"]
+[ext_resource type="Script" uid="uid://bi0j5magigg3g" path="res://game/gamescripts/nodes/vehicle/vehicle_mesh_3d.gd" id="2_myu8y"]
+
+[node name="MeshMpsb12Tender" unique_id=167296403 instance=ExtResource("1_a56n6")]
+script = ExtResource("2_myu8y")
+
+[node name="MPSB12Tender" parent="." index="0" unique_id=877748831]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 0, 0, 0)
+layers = 64
+visibility_range_end = 255.0
+visibility_range_end_margin = 25.0

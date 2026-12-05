@@ -1,23 +1,21 @@
 [gd_scene format=3 uid="uid://o8mlyh8q4d0i"]
 
 [ext_resource type="Script" uid="uid://bo44os5px2kcj" path="res://game/gamescripts/nodes/vehicle/rail_vehicle_3d.gd" id="1_sp4jc"]
-[ext_resource type="PackedScene" uid="uid://b66awn81lssav" path="res://assets/meshes/vehicles/rail/mpsb_12/mat/mesh_mpsb_12.tscn" id="2_qwih4"]
+[ext_resource type="PackedScene" uid="uid://b6x5rgfcyslol" path="res://assets/meshes/vehicles/rail/mpsb_12/mesh/mesh_mpsb_12.tscn" id="2_25ypk"]
 [ext_resource type="Script" uid="uid://bpv4u2x10mjwb" path="res://game/gamescripts/nodes/vehicle/vehicle_collider.gd" id="3_igccd"]
 [ext_resource type="Script" uid="uid://ikgxu2g2bmw6" path="res://game/gamescripts/nodes/vehicle/movement/vehicle_driving_particles.gd" id="4_c0lan"]
-[ext_resource type="Texture2D" uid="uid://6cutts1xcfx5" path="res://assets/textures/particles/smoke/smoke5.png" id="4_igccd"]
 [ext_resource type="Texture2D" uid="uid://boo7hugeeng6u" path="res://assets/textures/particles/smoke/smoke3.png" id="6_pbulp"]
-
 [ext_resource type="PackedScene" path="res://addons/steam_exhaust/steam_exhaust.tscn" id="7_main_exhaust"]
-[ext_resource type="Script" path="res://game/gamescripts/nodes/vehicle/movement/mpsb_12_chimney_exhaust.gd" id="8_main_exhaust_driver"]
+[ext_resource type="Script" uid="uid://dg4qw56elbav5" path="res://game/gamescripts/nodes/vehicle/movement/mpsb_12_chimney_exhaust.gd" id="8_main_exhaust_driver"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_c0lan"]
-size = Vector3(1.8076195, 2.8278077, 7.3666596)
+size = Vector3(1.8076195, 2.8278077, 6.563655)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_c0lan"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_25ypk"]
 transparency = 1
 shading_mode = 0
 vertex_color_use_as_albedo = true
-albedo_texture = ExtResource("4_igccd")
+albedo_texture = ExtResource("6_pbulp")
 billboard_mode = 3
 particles_anim_h_frames = 1
 particles_anim_v_frames = 1
@@ -36,60 +34,6 @@ colors = PackedColorArray(0.4045111, 0.40451115, 0.4045111, 1, 1, 1, 1, 1)
 
 [sub_resource type="GradientTexture1D" id="GradientTexture1D_8atry"]
 gradient = SubResource("Gradient_ibs5u")
-
-[sub_resource type="Curve" id="Curve_c0lan"]
-_data = [Vector2(0.0042016804, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
-point_count = 2
-
-[sub_resource type="Curve" id="Curve_pbulp"]
-_limits = [0.0, 2.0, 0.0, 1.0]
-_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(1, 1.8651686), 0.0, 0.0, 0, 0]
-point_count = 2
-
-[sub_resource type="CurveXYZTexture" id="CurveXYZTexture_pbulp"]
-curve_y = SubResource("Curve_c0lan")
-curve_z = SubResource("Curve_pbulp")
-
-[sub_resource type="Curve" id="Curve_25ypk"]
-_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
-point_count = 2
-
-[sub_resource type="CurveTexture" id="CurveTexture_0hjvt"]
-curve = SubResource("Curve_25ypk")
-
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_pbulp"]
-emission_shape_scale = Vector3(0.2, 0, 0.2)
-emission_shape = 1
-emission_sphere_radius = 1.0
-angle_min = -4.9999895
-angle_max = 5.000011
-direction = Vector3(0, 0, 1)
-spread = 22.0
-directional_velocity_min = -1.6093254e-05
-directional_velocity_max = 0.9999839
-directional_velocity_curve = SubResource("CurveXYZTexture_pbulp")
-gravity = Vector3(0, 0.25, 0)
-linear_accel_min = 0.99999774
-linear_accel_max = 0.99999774
-scale_min = 98.829994
-scale_max = 269.12
-scale_curve = SubResource("CurveTexture_0hjvt")
-color_ramp = SubResource("GradientTexture1D_8atry")
-alpha_curve = SubResource("CurveTexture_2g1eo")
-
-[sub_resource type="QuadMesh" id="QuadMesh_25ypk"]
-size = Vector2(0.6, 0.6)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_25ypk"]
-transparency = 1
-shading_mode = 0
-vertex_color_use_as_albedo = true
-albedo_texture = ExtResource("6_pbulp")
-billboard_mode = 3
-particles_anim_h_frames = 1
-particles_anim_v_frames = 1
-particles_anim_loop = false
-grow_amount = 8.235
 
 [sub_resource type="Curve" id="Curve_0hjvt"]
 _data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
@@ -111,6 +55,9 @@ scale_curve = SubResource("CurveTexture_4ore0")
 color_ramp = SubResource("GradientTexture1D_8atry")
 alpha_curve = SubResource("CurveTexture_2g1eo")
 
+[sub_resource type="QuadMesh" id="QuadMesh_25ypk"]
+size = Vector2(0.6, 0.6)
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0hjvt"]
 transparency = 1
 shading_mode = 0
@@ -126,12 +73,10 @@ grow_amount = 8.235
 script = ExtResource("1_sp4jc")
 metadata/_custom_type_script = "uid://bo44os5px2kcj"
 
-[node name="mpsb_12" parent="." unique_id=1189418842 instance=ExtResource("2_qwih4")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.4295814)
+[node name="MeshMpsb12" parent="." unique_id=886639009 instance=ExtResource("2_25ypk")]
 
 [node name="RailVehicleStaticBody" type="StaticBody3D" parent="." unique_id=206344739]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 1.5, 0)
-visible = false
 script = ExtResource("3_igccd")
 metadata/_custom_type_script = "uid://bjj02tduewuut"
 
@@ -144,23 +89,26 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.38366556, 2.1317174, -2.165
 metadata/cam_name = &"CAM_VEHICLE"
 
 [node name="Steam" type="Node3D" parent="." unique_id=434487089 node_paths=PackedStringArray("child_particles", "locomotive")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.2857623)
 script = ExtResource("4_c0lan")
 effect_strength = 0.575
 child_particles = [NodePath("SideSteamParticles3D_R"), NodePath("SideSteamParticles3D_L")]
 locomotive = NodePath("..")
 metadata/_custom_type_script = "uid://ikgxu2g2bmw6"
 
-[node name="ChimneyExhaust" parent="Steam" node_paths=PackedStringArray("locomotive") instance=ExtResource("7_main_exhaust")]
-position = Vector3(-0.002134, 2.925, -2.461572)
+[node name="ChimneyExhaust" parent="Steam" unique_id=1520963056 node_paths=PackedStringArray("locomotive") instance=ExtResource("7_main_exhaust")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.002134, 2.925, -2.461572)
 script = ExtResource("8_main_exhaust_driver")
 locomotive = NodePath("../..")
+idle_exhaust_strength = 0.4
+cruise_load = 0.45
+auto_velocity = false
 driving_wheel_diameter = 0.7
 outlet_radius = 0.12
 initial_size = 0.34
 final_size = 2.8
 particle_lifetime = 4.0
 opacity = 0.48
-lod_start_distance = 45.0
 cull_distance = 120.0
 
 [node name="SideSteamParticles3D_R" type="GPUParticles3D" parent="Steam" unique_id=1942219132]

@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://bqapu6fmcx8q3"]
+
+[ext_resource type="PackedScene" uid="uid://5tvb2t1s0m8r" path="res://assets/meshes/vehicles/rail/harz_99_23_24/mesh/harz_99_23_24.gltf" id="1_qkycf"]
+[ext_resource type="Script" uid="uid://bi0j5magigg3g" path="res://game/gamescripts/nodes/vehicle/vehicle_mesh_3d.gd" id="2_xmgce"]
+
+[node name="MeshBrockenlok" unique_id=1073865019 instance=ExtResource("1_qkycf")]
+script = ExtResource("2_xmgce")
+
+[node name="Brockenlok" parent="." index="0" unique_id=1047127364]
+layers = 64
+visibility_range_end = 250.0
+visibility_range_end_margin = 25.0

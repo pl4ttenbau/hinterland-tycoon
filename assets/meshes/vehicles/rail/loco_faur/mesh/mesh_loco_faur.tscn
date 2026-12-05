@@ -1,0 +1,26 @@
+[gd_scene format=3 uid="uid://bo5jnlggs6cnv"]
+
+[ext_resource type="PackedScene" uid="uid://irayfhj001w8" path="res://assets/meshes/vehicles/rail/loco_faur/mesh/faur.obj" id="1_clnvx"]
+[ext_resource type="Texture2D" uid="uid://bwyd71q583sk6" path="res://assets/meshes/vehicles/rail/loco_faur/mesh/tex/pkp_tex_faur_d.png" id="2_42pdo"]
+[ext_resource type="Script" uid="uid://bi0j5magigg3g" path="res://game/gamescripts/nodes/vehicle/vehicle_mesh_3d.gd" id="2_nv2fi"]
+[ext_resource type="Texture2D" uid="uid://b3v5mqcf71gyo" path="res://assets/meshes/vehicles/rail/loco_faur/mesh/tex/pkp_tex_faur_h.jpeg" id="3_nv2fi"]
+[ext_resource type="Texture2D" uid="uid://cv5fjytv1m66d" path="res://assets/meshes/vehicles/rail/loco_faur/mesh/tex/pkp_tex_faur_n.png" id="4_3k1a0"]
+[ext_resource type="Texture2D" uid="uid://cyhumgkjrxb0s" path="res://assets/meshes/vehicles/rail/loco_faur/mesh/tex/pkp_tex_faur_r.png" id="5_dobi0"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vef4o"]
+albedo_texture = ExtResource("2_42pdo")
+roughness_texture = ExtResource("5_dobi0")
+normal_enabled = true
+normal_texture = ExtResource("4_3k1a0")
+heightmap_enabled = true
+heightmap_scale = 1.0
+heightmap_texture = ExtResource("3_nv2fi")
+
+[node name="MeshLocoFaur" unique_id=111370775 instance=ExtResource("1_clnvx")]
+script = ExtResource("2_nv2fi")
+
+[node name="faur_body" parent="." index="0" unique_id=533012718]
+layers = 64
+visibility_range_end = 200.0
+visibility_range_end_margin = 20.0
+surface_material_override/0 = SubResource("StandardMaterial3D_vef4o")

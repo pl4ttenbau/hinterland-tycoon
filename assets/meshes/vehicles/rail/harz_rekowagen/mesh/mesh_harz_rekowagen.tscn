@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://cst5nfohtf673"]
+
+[ext_resource type="PackedScene" uid="uid://bfvc10s7icvgu" path="res://assets/meshes/vehicles/rail/harz_rekowagen/mesh/harz_rekowagen.gltf" id="1_fe4ut"]
+
+[node name="MeshHarzRekowagen" unique_id=384326901 instance=ExtResource("1_fe4ut")]
+
+[node name="Harz_Rekowagen" parent="." index="0" unique_id=2091308221]
+layers = 64
+visibility_range_end = 250.0
+visibility_range_end_margin = 25.0

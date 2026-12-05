@@ -12,6 +12,9 @@ albedo_texture = ExtResource("3_xts1f")
 
 [node name="mesh_soviet_vc_20_wagon" unique_id=1464396171 instance=ExtResource("1_8m1vu")]
 
-[node name="vz20" parent="." index="0" unique_id=91544614]
+[node name="vz20" parent="." index="0" unique_id=2005007963]
+layers = 64
+visibility_range_end = 250.0
+visibility_range_end_margin = 25.0
 surface_material_override/0 = SubResource("StandardMaterial3D_i44aw")
 surface_material_override/1 = SubResource("StandardMaterial3D_81mpg")

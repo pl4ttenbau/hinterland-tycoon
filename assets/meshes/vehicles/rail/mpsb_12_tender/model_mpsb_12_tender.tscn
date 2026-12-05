@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://bkt508evetrl5"]
+
+[ext_resource type="Script" uid="uid://bo44os5px2kcj" path="res://game/gamescripts/nodes/vehicle/rail_vehicle_3d.gd" id="1_6pfmj"]
+[ext_resource type="PackedScene" uid="uid://bllxi2uydpseq" path="res://assets/meshes/vehicles/rail/mpsb_12_tender/mesh/mesh_mpsb_12_tender.tscn" id="2_vgi6y"]
+[ext_resource type="Script" uid="uid://bpv4u2x10mjwb" path="res://game/gamescripts/nodes/vehicle/vehicle_collider.gd" id="3_rvcqb"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_qwrwv"]
+size = Vector3(1.7943726, 1.9949951, 4.083618)
+
+[node name="ModelMpsb12Tender" type="Node3D" unique_id=1725582488]
+script = ExtResource("1_6pfmj")
+metadata/_custom_type_script = "uid://bo44os5px2kcj"
+
+[node name="MeshMpsb12Tender" parent="." unique_id=167296403 instance=ExtResource("2_vgi6y")]
+
+[node name="VehicleCollider" type="StaticBody3D" parent="." unique_id=1285505814 node_paths=PackedStringArray("vehicle3d")]
+script = ExtResource("3_rvcqb")
+vehicle3d = NodePath("..")
+metadata/_custom_type_script = "uid://bpv4u2x10mjwb"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="VehicleCollider" unique_id=1764963585]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+shape = SubResource("BoxShape3D_qwrwv")

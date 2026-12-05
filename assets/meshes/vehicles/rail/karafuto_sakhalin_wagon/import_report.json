@@ -1,0 +1,40 @@
+{
+  "source_blend": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/rail/karafuto_sakhalin_wagon/blend/karafuto_sakhalin_wagon_v06_texture_wip.blend",
+  "source_preserved": true,
+  "existing_export_preserved": true,
+  "geometry": {
+    "meshes": 1,
+    "materials": [
+      "body",
+      "glass",
+      "bogeys"
+    ],
+    "triangles": 5960,
+    "atlas_uv": "TEXCOORD_1; preserve both UV sets",
+    "coupling_contact_planes_z": [
+      -10,
+      10
+    ],
+    "coupling_height_y": 0.79,
+    "wheel_tread_y": 0,
+    "dimensions_metres": [
+      3.31,
+      4.005,
+      20
+    ]
+  },
+  "measurement_basis": "Source build.py: coupling head centres +/-9.97m, length .06m; wheel centres .43m and tread radius .43m. glTF node rotates longitudinal X to -Z.",
+  "files_sha256": {
+    "mesh/karafuto_sakhalin_wagon.bin": "6558d955c7a3040c3a9b6a62d86a031540357058c8aae4c8ef072bcfa17c7132",
+    "mesh/karafuto_sakhalin_wagon.gltf": "10577dc510b0298e0732b31f7daaa1632b7ba7cf508f803e401f8602f92eb06e",
+    "mesh/tex/karafuto_sakhalin_wagon_v06_d.png": "cd371908fe2ba8e2a28220a510f21b10d5c4f5bc7ed6507a657b6f5f30d7dbba",
+    "mesh/tex/karafuto_sakhalin_wagon_v06_r.png": "1df243c5142dd9b5da0c7d0e175695606f0c6389567c561b58c5e8ce98f13183"
+  },
+  "provisional_gameplay": {
+    "gauge_category": "1000_MM, matching existing Sakhalin TG16; drawing is 1067 mm",
+    "max_speed_kmh": 60,
+    "passenger_capacity": 60,
+    "empty_mass_tonnes": 30,
+    "note": "Operating values are provisional game balance, not sourced historical specifications."
+  }
+}

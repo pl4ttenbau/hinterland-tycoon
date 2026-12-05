@@ -1,8 +1,10 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://assets/meshes/vehicles/rail/omm_open_wagon/mesh/omm_klagenfurt_weathered_2k.gltf" id="1_model"]
+[ext_resource type="Script" path="res://game/gamescripts/nodes/vehicle/vehicle_mesh_3d.gd" id="2_visual"]
 
 [node name="MeshOmmOpenWagon" instance=ExtResource("1_model")]
+script = ExtResource("2_visual")
 
 [node name="DR Ommu Klagenfurt" parent="." index="0"]
 layers = 64
