@@ -1,5 +1,7 @@
 doc/messtisch*
 **/bin/
+# PathMesh3D ships its compiled libraries in bin/; its build by-products are ignored further down.
+!/addons/PathMesh3D/bin/
 # Godot 4+ specific ignores
 .godot/
 /android/
