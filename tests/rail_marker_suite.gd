@@ -1,7 +1,8 @@
 extends RefCounted
 ## Train routing step 2: rail waypoints (RailMarkerData) and their session store (RailMarkerStore), that a
 ## marker keeps its track from being edited like a signal (2a), and placing and removing them in the game
-## through RailMarkerTool (2b). Straight test tracks along +x.
+## through RailMarkerTool (2b), and route points naming them, with where a train stands for a point (2c).
+## Straight test tracks along +x.
 
 const TOLERANCE: float = 0.05
 
@@ -19,7 +20,7 @@ var tree: SceneTree
 
 func run(scene_tree: SceneTree) -> int:
 	tree = scene_tree
-	for test: StringName in [&"test_store", &"test_places", &"test_names", &"test_blocks_track_edits", &"test_tool"]:
+	for test: StringName in [&"test_store", &"test_places", &"test_names", &"test_blocks_track_edits", &"test_tool", &"test_route_points"]:
 		if call(test) != true:
 			check(false, "%s aborted" % test)
 	print("Rail marker tests: %d passed, %d failures" % [passed, failures])
@@ -133,4 +134,46 @@ func test_tool() -> bool:
 	tree.root.remove_child(tool)
 	tool.free()
 	loader.free()
+	return true
+
+static func point(kind: RoutePoint.Kind, num: int) -> RoutePoint:
+	var result := RoutePoint.new()
+	result.kind = kind
+	result.target_num = num
+	return result
+
+func test_route_points() -> bool:
+	var tracks := RailTrackStore.new()
+	var track: RailTrackData = line(4, [0, 50, 100])
+	tracks.add(track)
+	var markers := RailMarkerStore.new()
+	markers.add(RailMarkerData.of(3, "Loop west", 4, 30.0))
+	markers.add(RailMarkerData.of(5, "", 4, 80.0))
+	var stop := RailStationData.new(7, "Town", -1)
+	stop.track_num = 4
+	stop.anchor = LineAnchor.new(1, 0.0)
+	var stops: Dictionary = {7: stop}
+
+	# Naming and identity.
+	var loop: RoutePoint = point(RoutePoint.Kind.RAIL_MARKER, 3)
+	check(loop.display_name({}, [], null, markers) == "Loop west", "A rail marker point shows the marker's name")
+	check(point(RoutePoint.Kind.RAIL_MARKER, 5).display_name({}, [], null, markers) == "Marker 5", "An unnamed one its number")
+	check(point(RoutePoint.Kind.RAIL_MARKER, 9).label({}, [], null, markers) == "Marker 9" and loop.describe() == "Marker 3",
+		"A missing marker, or none to look in, falls back to the number")
+	check(RoutePoint.same_place(loop, point(RoutePoint.Kind.RAIL_MARKER, 3)), "Two points naming rail marker 3 are the same place")
+	check(not RoutePoint.same_place(loop, point(RoutePoint.Kind.MARKER, 3)), "Rail marker 3 is not road marker 3")
+
+	# Where a train stands for each point.
+	var at_marker: Array[TrackStopPoint] = RailStopPlaces.for_point(loop, stops, tracks, markers)
+	check(at_marker.size() == 2 and near(at_marker[0].offset, 30.0) and at_marker[0].direction == Enums.PathDirection.TRACK_NODES_INCREASE
+		and at_marker[1].direction == Enums.PathDirection.TRACK_NODES_DECREASE, "A marker point: the marker's place, both ways")
+	var at_stop: Array[TrackStopPoint] = RailStopPlaces.for_point(point(RoutePoint.Kind.STOP, 7), stops, tracks, markers)
+	check(at_stop.size() == 2 and near(at_stop[0].offset, 50.0), "A stop point: the stop's centres")
+	check(RailStopPlaces.for_point(point(RoutePoint.Kind.RAIL_MARKER, 9), stops, tracks, markers).is_empty(), "No places for a missing marker")
+	check(RailStopPlaces.for_point(loop, stops, tracks, null).is_empty(), "Nor without a marker store")
+	check(RailStopPlaces.for_point(point(RoutePoint.Kind.STOP, 8), stops, tracks, markers).is_empty(), "Nor for a missing stop")
+	check(RailStopPlaces.for_point(point(RoutePoint.Kind.MARKER, 3), stops, tracks, markers).is_empty()
+		and RailStopPlaces.for_point(point(RoutePoint.Kind.DEPOT, 1), stops, tracks, markers).is_empty(),
+		"Nor for road markers and depots")
+	check(RailStopPlaces.for_point(null, stops, tracks, markers).is_empty(), "Nor without a point")
 	return true

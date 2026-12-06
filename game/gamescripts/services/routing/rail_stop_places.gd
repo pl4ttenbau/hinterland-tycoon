@@ -60,3 +60,22 @@ static func targets_for(train: Train3D, stop: RailStationData, tracks: AbstractI
 	for centre: TrackStopPoint in centres(stop, tracks):
 		places.append(lead_place(centre, ahead))
 	return places
+
+## Where a train can stand for a route point, once per direction of travel (node order first): a rail
+## stop's centres, or a rail marker's places (RailMarkerData.places()). Empty for other kinds (road
+## points), for a stop that is not a rail stop, and for a stop or marker that no longer exists.
+## Like centres(), the places are where the train's middle belongs; targets_for() turns a stop's into
+## its leading vehicle's targets. Markers are passed through rather than stopped at, unless the train
+## reverses there (step 3), so what a train does at one is the path's business, not this function's.
+static func for_point(point: RoutePoint, stops: Dictionary, tracks: AbstractInfrLineStore, markers: RailMarkerStore) -> Array[TrackStopPoint]:
+	var none: Array[TrackStopPoint] = []
+	if point == null:
+		return none
+	match point.kind:
+		RoutePoint.Kind.STOP:
+			var stop: RailStationData = stops.get(point.target_num) as RailStationData
+			return centres(stop, tracks) if stop != null else none
+		RoutePoint.Kind.RAIL_MARKER:
+			var marker: RailMarkerData = markers.get_by_num(point.target_num) if markers != null else null
+			return marker.places(tracks) if marker != null else none
+	return none
