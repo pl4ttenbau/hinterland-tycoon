@@ -37,11 +37,10 @@ func _collect_placements(world: WorldEditorObjects, catalog: InterchangesLoader,
 			return result
 	return EditorActionResult.success(placements.size())
 
-func _load_network(world: WorldEditorObjects, domain: String, networks: Dictionary) -> EditorActionResult:
+func _load_network(world: WorldEditorObjects, domain: StringName, networks: Dictionary) -> EditorActionResult:
 	if networks.has(domain):
 		return EditorActionResult.success()
-	var mode: Enums.InfrDomain = Enums.InfrDomain.RAIL if domain == "RAIL" else Enums.InfrDomain.ROAD
-	var source: InfrCatalogReadResult = InfrJsonStore.read_records(InfrJsonStore.path_for(world, mode))
+	var source: InfrCatalogReadResult = InfrJsonStore.read_records(InfrJsonStore.path_for(world, domain))
 	if not source.ok:
 		return EditorActionResult.failure(source.error)
 	var records: Dictionary = {}
@@ -52,11 +51,11 @@ func _load_network(world: WorldEditorObjects, domain: String, networks: Dictiona
 
 func _collect_stop_placement(world: WorldEditorObjects, stop: Dictionary, catalog: InterchangesLoader, networks: Dictionary,
 		lines: EditorStopAnchors.LineCache, placements: Array[EditorStopLabelPlacement]) -> EditorActionResult:
-	var domain: String = stop["domain"]
+	var domain: StringName = EnumInfrDomain.from_key(stop["domain"])
 	var result: EditorActionResult = _load_network(world, domain, networks)
 	if not result.ok:
 		return result
-	var anchor_key: String = "trackNum" if domain == "RAIL" else "roadNum"
+	var anchor_key: String = EnumInfrDomain.num_key(domain)
 	# nodeIndex plus the optional nodeOffset, resolved on the line as the game builds it.
 	var position: Vector3 = EditorStopAnchors.stop_position(stop, lines)
 	if not position.is_finite():
@@ -70,13 +69,13 @@ func _collect_stop_placement(world: WorldEditorObjects, stop: Dictionary, catalo
 
 func _create_stop_label(placement: EditorStopLabelPlacement, container: Node3D) -> StationSign3D:
 	var label: StationSign3D = load(SIGN_SCENE_PATH).instantiate()
-	label.name = "%sStop_%d" % [InfrDomains.title(placement.domain), placement.stop_num]
+	label.name = "%sStop_%d" % [EnumInfrDomain.title(placement.domain), placement.stop_num]
 	label.station_name = placement.station_name
 	label.position = container.to_local(placement.position + Vector3.UP * LABEL_HEIGHT)
 	label.visibility_range_end = 0.0
 	label.set_meta("stop_num", placement.stop_num)
 	label.set_meta("interchange_num", placement.interchange_num)
-	label.set_meta("domain", InfrDomains.key(placement.domain))
+	label.set_meta("domain", String(placement.domain))
 	label.set_meta("node_index", placement.node_index)
 	return label
 

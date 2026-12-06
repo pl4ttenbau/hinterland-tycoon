@@ -21,8 +21,8 @@ albedo_texture = ExtResource("3_5fcgv")
 [node name="church" parent="." index="0" unique_id=1203511877]
 layers = 32
 lod_bias = 0.1
-visibility_range_end = 250.0
-visibility_range_end_margin = 25.0
+visibility_range_end = 450.0
+visibility_range_end_margin = 45.0
 
 [node name="ivy" parent="." index="1" unique_id=465815693]
 material_override = SubResource("StandardMaterial3D_jbotk")

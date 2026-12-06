@@ -7,6 +7,13 @@ signal map_loading_failed(error: int)
 
 var is_initialized: bool = false
 var _registered_services: Dictionary = {}
+## This session's lines. Not a node like the services above, so not in _registered_services.
+var _lines: LineStore
+## Floating "+DM" texts where money is earned, made in _register_services().
+var _income_popups: IncomePopups
+## This session's game clock (economy plan 1), made in _register_services(), started in
+## _start_services().
+var _clock: GameClock
 var _connections: Array[Dictionary] = []
 
 @onready var towns: TownPlacer = $Towns
@@ -20,8 +27,10 @@ var _connections: Array[Dictionary] = []
 @onready var industry_connector: StationIndustriesConnector = $Infr/Stations/StationIndustryConnector
 @onready var residence_connector: StationResidencesConnector = $Infr/Stations/StationResidenceConnector
 @onready var passenger_spawner: StationGoodsSpawner = $Infr/Stations/StationGoodsSpawner
+@onready var passenger_transit: PassengerTransitManager = $Infr/PassengerTransit
 @onready var roads: RoadsLoader = $Infr/Roads
 @onready var road_exit_connector: RoadIndustryExitConnector = $Infr/Roads/RoadIndustryExitConnector
+@onready var tram_tracks: TramTracksLoader = $Infr/TramTracks
 @onready var vehicles: VehiclePlacer = $Vehicles
 @onready var industries: IndustrySpawner = $Industries
 @onready var eraser: EraserManager = $Eraser
@@ -58,7 +67,8 @@ func _collect_services() -> void:
 		&"towns": self.towns, &"town_buildings": self.town_buildings,
 		&"rails": self.rails, &"forks": self.forks, &"stations": self.stations,
 		&"interchanges": self.interchanges, &"road_stops": self.road_stops,
-		&"roads": self.roads, &"vehicles": self.vehicles,
+		&"passenger_transit": self.passenger_transit,
+		&"roads": self.roads, &"tram_tracks": self.tram_tracks, &"vehicles": self.vehicles,
 		&"industries": self.industries, &"eraser": self.eraser, &"construction": self.construction,
 		&"prospecting": self.prospecting, &"depots": self.depots,
 		&"map_spawner": self.map_spawner
@@ -80,10 +90,32 @@ func _register_services() -> void:
 	for service_name: StringName in self._registered_services:
 		Managers.set(service_name, self._registered_services[service_name])
 	Managers.world_services = self
+	# A fresh store per session, so a new game starts without the last game's lines.
+	self._lines = LineStore.new()
+	Managers.lines = self._lines
+	# Shows the money earned where it is earned (economy plan 3d); one per session.
+	if not is_instance_valid(self._income_popups):
+		self._income_popups = IncomePopups.new()
+		self._income_popups.name = "IncomePopups"
+		self.add_child(self._income_popups)
+	# A fresh clock per session: a new game starts at Day 1 again. It stands still until the services
+	# start, so loading the map takes no game time.
+	if is_instance_valid(self._clock):
+		self._clock.queue_free()
+	self._clock = GameClock.new()
+	self._clock.name = "GameClock"
+	self._clock.set_process(false)
+	self.add_child(self._clock)
+	Managers.clock = self._clock
+	# What stops while the world is paused (economy plan 1d); everything else keeps running, see
+	# WorldPause. Vehicles, trains, industries and depots' vehicles are children of these.
+	WorldPause.mark_simulation([self.vehicles, self.industries, self.passenger_spawner,
+		self.passenger_transit, self.world_timer, self._clock, self._income_popups] as Array[Node])
 	self.town_buildings.has_res_bld_types_loaded = GameTypes.is_initialized
 
 func _start_services() -> void:
 	self.is_initialized = true
+	self._clock.set_process(true)
 	self.world_timer.start()
 	self.passenger_timer.start()
 	# Publish globally before the local signal lets GameSession announce readiness.
@@ -115,6 +147,9 @@ func _wire_world_placement() -> void:
 	self._listen(SignalBus.map_spawned, self.industries._on_terrain_loaded)
 
 func _wire_towns() -> void:
+	# How each town's stops serve their passengers (lines 7c).
+	self._listen(SignalBus.passengers_boarded, TownSatisfaction.count_boarded)
+	self._listen(SignalBus.passengers_gave_up, TownSatisfaction.count_gave_up)
 	self._listen(SignalBus.res_bld_types_loaded, self.town_buildings._on_res_bld_types_loaded)
 	self._listen(self.towns.towns_registered, self.town_buildings._on_map_towns_loaded)
 
@@ -143,6 +178,7 @@ func _wire_roads() -> void:
 	self._listen(self.roads.network_changed, self.road_exit_connector.try_industry_exit_finding)
 	self._listen(SignalBus.roads_spawned, self.road_exit_connector._on_roads_spawned)
 	self._listen(SignalBus.roads_spawned, self.town_buildings._on_roads_spawned)
+	self._listen(SignalBus.roads_spawned, self.tram_tracks._on_roads_spawned)
 	self._listen(SignalBus.industries_spawned, self.road_exit_connector._on_industries_spawned)
 
 ## Depot definitions load after network data; their views spawn after road/rail views.
@@ -159,6 +195,8 @@ func load_map_data(map_key: String) -> Error:
 		return ERR_UNCONFIGURED
 	if self.stations.is_loaded or self.road_stops.is_loaded:
 		return ERR_ALREADY_IN_USE
+	# A reason left over from an earlier attempt must not be blamed on this one.
+	InterchangesLoader.last_problem = ""
 	# Stage 1: interchange parents must exist before either stop domain loads.
 	GlobalState.selected_map_name = map_key
 	var error: Error = self.interchanges.load_interchanges(map_key)
@@ -167,11 +205,16 @@ func load_map_data(map_key: String) -> Error:
 	# Stage 2: network data also triggers depot-definition loading.
 	self.rails.load_rail_tracks()
 	self.roads.load_roads()
+	# Tram track lies on roads, so it loads right after them.
+	error = self.tram_tracks.load_tram_tracks(self.roads.storage, map_key)
+	if error != OK:
+		return error
+	self.depots.load_tram_depots(map_key)
 	# Stage 3: validate references, then attach rail and road stops to their parents.
 	error = self.interchanges.validate_anchors(self.rails.track_storage, self.roads.storage)
 	if error != OK:
 		return error
-	error = self.stations.load_stations(self.interchanges)
+	error = self.stations.load_stops(self.interchanges)
 	if error != OK:
 		return error
 	error = self.road_stops.load_stops(self.interchanges)
@@ -183,7 +226,12 @@ func load_map_data(map_key: String) -> Error:
 func _on_map_selected(map_data: MapData) -> void:
 	var error: Error = self.load_map_data(map_data.key)
 	if error != OK:
-		push_error("Map loading stopped before spawning: %s" % error_string(error))
+		# Say which map and, where a loader knows it, why: the bare error code ("Invalid data") left the
+		# player in the empty placeholder world with no hint (2026-12-06). Other loaders log their own
+		# reason just before this line.
+		var reason: String = InterchangesLoader.last_problem
+		push_error("Map \"%s\" can't start, loading stopped before spawning (%s)%s" % [map_data.key, error_string(error),
+			": " + reason if not reason.is_empty() else "; see the error above"])
 		self.map_loading_failed.emit(error)
 		return
 	# Stage 4: only validated data may trigger terrain/world-view spawning.
@@ -209,6 +257,9 @@ func _exit_tree() -> void:
 	_disconnect_services()
 	_unregister_services()
 	_stop_timers()
+	# A session left while paused must not leave the next one (or the start menu) paused.
+	if is_inside_tree():
+		WorldPause.set_paused(get_tree(), false)
 
 func _disconnect_services() -> void:
 	for connection: Dictionary in self._connections:
@@ -224,10 +275,17 @@ func _unregister_services() -> void:
 		if Managers.get(service_name) == self._registered_services[service_name]:
 			Managers.set(service_name, null)
 	self._registered_services.clear()
+	if Managers.lines == self._lines:
+		Managers.lines = null
+	self._lines = null
+	if Managers.clock == self._clock:
+		Managers.clock = null
 	if Managers.world_services == self:
 		Managers.world_services = null
 
 func _stop_timers() -> void:
+	if is_instance_valid(self._clock):
+		self._clock.set_process(false)
 	if is_instance_valid(self.world_timer):
 		self.world_timer.stop()
 	if is_instance_valid(self.passenger_timer):

@@ -1,12 +1,19 @@
 @icon("res://assets/icons/icon_good_white.png")
+## Spawns passengers at stops on a timer and, on the same tick, clears those who arrived and lets
+## those who waited too long go home (lines plan 7b, PassengerPatience).
 class_name StationGoodsSpawner extends Node
 
 @export var has_map_selected: bool = false
 
 var passenger_planner := PassengerTripPlanner.new()
+## Random draws for who gives up; seeded from the clock, as giving up needs no repeatable game.
+var _patience_rng := RandomNumberGenerator.new()
+## World time (GameClock.world_seconds) of the last patience check; negative before the first.
+var _patience_checked: float = -1.0
 
 func _ready() -> void:
 	$SpawnPassengersTimer.timeout.connect(_on_passenger_spawn_tick)
+	_patience_rng.randomize()
 
 ## One attempt per existing timer tick. Failed plans create no passenger and are
 ## not retried, so unconnected destinations retain their intended discard chance.
@@ -43,7 +50,51 @@ func _has_live_stop(interchange: InterchangeData) -> bool:
 func _on_passenger_spawn_tick() -> void:
 	if has_map_selected and is_instance_valid(Managers.interchanges):
 		_remove_arrived_passengers()
+		_lose_patience()
 	spawn_rnd_passenger()
+
+## Let waiting passengers give up for the world time since the last check. Measured on the game
+## clock, not the timer's wait time: a paused world stops the timer anyway, but a faster clock later
+## (economy 1e) must make passengers give up faster as well. The first check only starts the count.
+func _lose_patience() -> void:
+	var now: float = LineSpacing.now()
+	var seconds: float = now - _patience_checked if _patience_checked >= 0.0 else 0.0
+	_patience_checked = now
+	if seconds > 0.0:
+		send_home(Managers.interchanges.interchanges, Managers.passenger_transit, seconds, _patience_rng)
+
+## Passengers waiting at `interchanges` give up over `seconds` of world time (PassengerPatience):
+## each row loses its share, drawn with `rng`, in one transaction per interchange. Exempt are those
+## whose only way to their target is a line without vehicles (PassengerPatience.protected(), needs
+## `transit`; without it nobody is exempt). Passengers on board are not in interchange stock, so they
+## never give up. Every row that loses someone is announced on SignalBus.passengers_gave_up.
+## Returns how many went home in all.
+static func send_home(interchanges: Array[InterchangeData], transit: PassengerTransitManager, seconds: float, rng: RandomNumberGenerator) -> int:
+	var full: TransitNetwork = transit.network() if is_instance_valid(transit) else null
+	var running: TransitNetwork = transit.running_network() if is_instance_valid(transit) else null
+	var total: int = 0
+	for interchange: InterchangeData in interchanges:
+		var stock: GoodsInventory = interchange.inventory if interchange != null else null
+		if stock == null:
+			continue
+		var gone: Array[Array] = []
+		var transaction := GoodsTransaction.new()
+		for row: InventoryStack in stock.stacks(true):
+			var target: int = row.destination_interchange
+			if target < 0 or target == interchange.num or PassengerPatience.protected(full, running, interchange.num, target):
+				continue
+			var leaving: int = PassengerPatience.leaving(roundi(row.amount), seconds, rng)
+			if leaving > 0:
+				transaction.change(stock, row.good_key, target, -leaving)
+				gone.append([target, leaving])
+		if gone.is_empty():
+			continue
+		if not transaction.transact():
+			continue # Nothing was changed; nobody counts as gone.
+		for entry: Array in gone:
+			total += entry[1]
+			SignalBus.passengers_gave_up.emit(interchange, entry[0], entry[1])
+	return total
 
 ## Older unloads and trips between stops in one interchange could leave
 ## passengers waiting at their destination. Clear those batches in place.
@@ -52,13 +103,12 @@ func _remove_arrived_passengers() -> void:
 		var stock: GoodsInventory = interchange.inventory
 		if stock == null:
 			continue
-		var changed: bool = false
+		# All batches cleared here in one transaction: one announcement, none when there were none.
+		var transaction := GoodsTransaction.new()
 		for batch: InventoryStack in stock.stacks(true):
 			if batch.destination_interchange == interchange.num:
-				if stock.change_stack(batch.good_key, interchange.num, -batch.amount, false):
-					changed = true
-		if changed:
-			stock.goods_change.emit()
+				transaction.change(stock, batch.good_key, interchange.num, -batch.amount)
+		transaction.transact()
 
 func _on_map_selected(_selected_map: MapData) -> void:
 	has_map_selected = true

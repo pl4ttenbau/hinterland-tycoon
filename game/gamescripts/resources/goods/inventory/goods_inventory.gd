@@ -1,85 +1,89 @@
+## The goods one place holds: a stop or interchange, an industry, a vehicle, the player's bag. Keeps
+## the stock and its capacity; two helpers keep what is known about it besides:
+## - passengers: where the passengers in it are going (PassengerGroups);
+## - deliveries: cargo delivered here and, for carriers, where cargo was loaded (DeliveryLedger).
+## change_stack() is the one way stock changes and keeps all three in step. Moves between inventories
+## go through InventoryTransferService. Split into these parts on 2026-12-01 (inventory cleanup).
 @icon("res://assets/icons/inventory/goods_inventory.svg")
 class_name GoodsInventory extends Resource
 
+## The stock changed. Fired once per change made on its own, or once per GoodsTransaction that changed
+## this inventory (after all its changes), so listeners only ever see a finished state: a transfer's
+## both sides done, a recipe's inputs and outputs both in, never the half-way picture in between.
 signal goods_change()
+## One stock row changed by `delta`: good `key` with passenger destination `destination` (-1: none).
+## For listeners that update just that row instead of redrawing everything. Fired with the same
+## timing as goods_change, just before it: at once for a change on its own, or at the end of a
+## GoodsTransaction, one per row with the row's net change (rows that net to zero, such as a
+## rolled-back move, aren't announced). absorb_stock() announces every row it brings in.
+signal stock_changed(key: StringName, destination: int, delta: float)
 
 @export var storage: BaseGoodsStorage
 
-@export var amount_used: float
+## How much the inventory holds at most, in units; the one capacity value (scenes author it). Until
+## 2026-12-01 BaseGoodsStorage.max_storage kept a copy that nothing read.
 @export var amount_max: float
-## Legacy serialized stop IDs, converted once the map stop registry is ready.
-@export var passenger_destinations: Dictionary = {}
-## Passenger good -> destination interchange ID -> amount.
-@export var passenger_interchange_destinations: Dictionary = {}
-## Cargo unloaded by the company and still waiting for a consumer.
-@export_storage var delivered_cargo: Dictionary[StringName, float] = {}
+## How much it holds now: read straight from the storage, never stored twice (until 2026-12-01 a copy
+## refreshed on every change).
+var amount_used: float:
+	get: return storage.current_storage if storage != null else 0.0
+## Where the passengers in the stock are going.
+@export var passengers: PassengerGroups
+## Cargo delivered here and, for carriers, where their cargo was loaded.
+@export_storage var deliveries: DeliveryLedger
+
+## How many hold_changes() are open; goods_change waits while above 0.
+var _holds: int = 0
+## Something changed while held, so release_changes() has to announce it.
+var _changed_while_held: bool = false
+## Net change per row while held: "key|destination" → [key, destination, delta], in first-change order.
+var _held_rows: Dictionary = {}
 
 func _init() -> void:
 	self.resource_local_to_scene = true
 	# create BaseStorage child if not already done
 	if !self.storage:
 		self.storage = BaseGoodsStorage.new()
-		if self.amount_max && self.amount_max > 0:
-			self.storage.max_storage = amount_max
-	# connect to change signal
-	self.goods_change.connect(Callable(self, "_on_goods_changed"))
+	if passengers == null:
+		passengers = PassengerGroups.new()
+	if deliveries == null:
+		deliveries = DeliveryLedger.new()
 
 #region Add Or Remove
-func add_good_of(res_type_key: StringName):
-	var amount_dto := GoodsAmount.new(res_type_key, 1)
-	self.add_goods_amount(amount_dto)
+## Add `amount` of `key` as stock without a destination (cargo, or passengers not yet bound for
+## anywhere). False when the amount isn't positive or the good is unknown; nothing changes then.
+## Passengers going somewhere, and moves between inventories, use change_stack() and the
+## InventoryTransferService. Until 2026-12-01 this took a GoodsAmount (add_goods_amount()).
+func add(key: StringName, amount: float) -> bool:
+	return amount > 0.0 and change_stack(key, -1, amount)
 
-func add_goods_amount(goods_amount: GoodsAmount) -> bool:
-	return goods_amount != null and goods_amount.amount > 0 and change_stack(goods_amount.res_key, -1, goods_amount.amount)
-
-func remove_goods_amount(goods_amount: GoodsAmount) -> bool:
-	# Legacy callers have no destination: they may only remove unassigned stock.
-	return goods_amount != null and goods_amount.amount > 0 and change_stack(goods_amount.res_key, -1, -goods_amount.amount)
+## Remove `amount` of `key` from the stock without a destination; passengers bound for somewhere
+## can't be taken this way. False (nothing changes) when there isn't that much.
+func remove(key: StringName, amount: float) -> bool:
+	return amount > 0.0 and change_stack(key, -1, -amount)
 #endregion
 
 #region Getters
-func as_goods_amount_list() -> Array[GoodsAmount]:
-	var amount_dto_list: Array[GoodsAmount] = []
-	for res_key: String in self.storage.get_res_key_list():
-		var amount_dto = GoodsAmount.new(res_key, self.get_amount(res_key))
-		amount_dto_list.append(amount_dto)
-	return amount_dto_list
-
 func get_amount(res_type_key: String) -> float:
 	return self.storage.get_amount(res_type_key)
-#endregion
 
-#region Amount Checking
 func has_any(res_type_key: String) -> bool:
 	return self.storage.has_any(res_type_key)
-	
-func has_enough(amount_dto: GoodsAmount) -> bool:
-	if ! amount_dto.res_key: return false
-	var amount_left: float = self.get_amount(amount_dto.res_key)
-	return amount_left >= amount_dto.amount
-
-func can_take(amount_dto: GoodsAmount):
-	var stored_after_added: float = self.storage.current_storage + amount_dto.amount
-	return is_finite(amount_dto.amount) and amount_dto.amount > 0 and stored_after_added <= self.amount_max
 #endregion
 
 ## Select a passenger batch without merging people with different destinations.
+## `destination` -1 means the stock without a destination: everything minus the passenger groups.
 func stack_amount(key: StringName, destination: int = -1) -> float:
-	_upgrade_passenger_destinations()
-	var total: float = storage.get_amount(key)
-	var groups: Dictionary = passenger_interchange_destinations.get(key, {})
 	if destination >= 0:
-		return float(groups.get(destination, 0))
-	for count: float in groups.values():
-		total -= count
-	var legacy_groups: Dictionary = passenger_destinations.get(key, {})
-	for count: float in legacy_groups.values():
-		total -= count
-	return maxf(0, total)
+		return passengers.amount(key, destination)
+	return maxf(0, storage.get_amount(key) - passengers.assigned_total(key))
 
-## Low-level stack mutation. TransferService validates both ends before calling it.
-## notify=false lets a transaction update both inventories before notifying observers.
-func change_stack(key: StringName, destination: int, delta: float, notify: bool = true) -> bool:
+## Low-level stack mutation: the one way stock changes, keeping passenger groups and delivery marks in
+## step. False (and nothing changed) when it can't be done: not enough stock in that group, a cargo
+## good with a destination, a fraction of a passenger. Announces the change with goods_change at once,
+## unless changes are held (a GoodsTransaction is running), then later, once.
+## Changes that belong together go through a GoodsTransaction rather than several calls of this.
+func change_stack(key: StringName, destination: int, delta: float) -> bool:
 	var good: BaseGoodsType = GameTypes.resource_types.get(key)
 	if good == null or not is_finite(delta) or destination < -1:
 		return false
@@ -90,33 +94,74 @@ func change_stack(key: StringName, destination: int, delta: float, notify: bool 
 	if delta < 0 and stack_amount(key, destination) < -delta:
 		return false
 	if good.is_passenger() and destination >= 0:
-		_upgrade_passenger_destinations()
-		var groups: Dictionary = passenger_interchange_destinations.get(key, {}).duplicate()
-		groups[destination] = float(groups.get(destination, 0)) + delta
-		if is_zero_approx(groups[destination]):
-			groups.erase(destination)
-		passenger_interchange_destinations[key] = groups
-	if delta < 0.0 and delivered_cargo.has(key):
-		var remaining: float = delivered_cargo[key] + delta
-		if remaining > 0.0:
-			delivered_cargo[key] = remaining
-		else:
-			delivered_cargo.erase(key)
+		passengers.change(key, destination, delta)
+	if delta < 0.0:
+		deliveries.on_removed(key, -delta)
 	storage.change_amount(key, delta)
-	if notify:
-		goods_change.emit()
+	_announce(key, destination, delta)
 	return true
 
+#region Holding changes
+## The machinery under GoodsTransaction; use a transaction rather than these directly.
+##
+## What holding means: while held, every change still happens at once (whoever reads the stock sees
+## the new amounts), only the announcement (goods_change) waits. On release, the inventory announces
+## once if anything changed in the meantime: one redraw for a whole transaction instead of one per
+## change, and never a half-finished state.
+##
+## Holds nest like brackets: hold, hold, release, release. Only the outermost release announces, so a
+## transaction running inside another one (or inside code that holds) can't announce too early. It is
+## a counter, not an on/off switch.
+##
+## Until 2026-12-01 callers passed notify = false to each change_stack() and fired goods_change by
+## hand at every exit of their code, error paths included.
+
+## Start holding announcements (or hold once more inside an open hold).
+func hold_changes() -> void:
+	_holds += 1
+
+## End one hold. When it was the last open one: announce once if something changed while held, and
+## nothing when nothing changed. `announce` false drops the announcement, for a transaction that
+## failed and put everything back, so the stock is as before and there is nothing to report.
+## An extra release (without a hold) does nothing.
+func release_changes(announce: bool = true) -> void:
+	_holds = maxi(0, _holds - 1)
+	if _holds > 0:
+		return
+	var changed: bool = _changed_while_held
+	var rows: Array = _held_rows.values()
+	_changed_while_held = false
+	_held_rows = {}
+	if not changed or not announce:
+		return
+	for row: Array in rows:
+		if not is_zero_approx(row[2]):
+			stock_changed.emit(row[0], row[1], row[2])
+	goods_change.emit()
+
+## A change of `delta` to row (`key`, `destination`) happened: announce it now (stock_changed, then
+## goods_change), or add it to the row's net change for the last release while held.
+func _announce(key: StringName, destination: int, delta: float) -> void:
+	if _holds > 0:
+		_changed_while_held = true
+		var row_key: String = "%s|%d" % [key, destination]
+		var row: Array = _held_rows.get(row_key, [key, destination, 0.0])
+		row[2] = float(row[2]) + delta
+		_held_rows[row_key] = row
+	else:
+		stock_changed.emit(key, destination, delta)
+		goods_change.emit()
+#endregion
+
 ## Generate passenger/cargo rows without changing existing aggregate consumers.
-func stacks(passengers: bool) -> Array[InventoryStack]:
-	_upgrade_passenger_destinations()
+func stacks(of_passengers: bool) -> Array[InventoryStack]:
 	var result: Array[InventoryStack] = []
 	for key: String in storage.get_res_key_list():
 		var good: BaseGoodsType = GameTypes.resource_types.get(key)
-		if good == null or good.is_passenger() != passengers:
+		if good == null or good.is_passenger() != of_passengers:
 			continue
-		if passengers:
-			var groups: Dictionary = passenger_interchange_destinations.get(key, {})
+		if of_passengers:
+			var groups: Dictionary = passengers.destinations(key)
 			for destination: int in groups:
 				if float(groups[destination]) > 0:
 					result.append(InventoryStack.new(key, groups[destination], destination))
@@ -131,48 +176,20 @@ func stacks(passengers: bool) -> Array[InventoryStack]:
 ## Joining trains folds the retiring inventory into the surviving one. Keep
 ## destination and delivery metadata, including legacy passenger groups.
 func absorb_stock(source: GoodsInventory) -> void:
+	# Joined as one held run: every row brought in is announced, then goods_change once.
+	hold_changes()
 	for key: String in source.storage.get_res_key_list():
 		var amount: float = source.storage.get_amount(key)
-		if amount > 0.0:
-			storage.change_amount(key, amount)
-	_merge_passenger_groups(passenger_destinations, source.passenger_destinations)
-	_merge_passenger_groups(passenger_interchange_destinations, source.passenger_interchange_destinations)
-	for key: StringName in source.delivered_cargo:
-		delivered_cargo[key] = delivered_cargo.get(key, 0.0) + source.delivered_cargo[key]
-	goods_change.emit()
-
-func _merge_passenger_groups(target: Dictionary, source: Dictionary) -> void:
-	for key: StringName in source:
-		var groups: Dictionary = target.get(key, {})
-		for destination: int in source[key]:
-			groups[destination] = groups.get(destination, 0.0) + source[key][destination]
-		target[key] = groups
-
-## Old stop IDs can overlap interchange IDs. Translate through the stop catalog
-## and merge destinations that now share one interchange. Passengers whose old
-## stop is missing remain in the aggregate as unassigned.
-func _upgrade_passenger_destinations() -> void:
-	if passenger_destinations.is_empty() or not is_instance_valid(Managers.interchanges):
-		return
-	var catalog: InterchangesLoader = Managers.interchanges
-	if not catalog.is_loaded or catalog.stops_by_num.size() < catalog.stop_definitions.size():
-		return
-	for key: StringName in passenger_destinations:
-		var old_groups: Dictionary = passenger_destinations[key]
-		var groups: Dictionary = passenger_interchange_destinations.get(key, {}).duplicate()
-		for stop_id: int in old_groups:
-			var stop: AbstractStation = catalog.stops_by_num.get(stop_id)
-			if stop == null or stop.interchange == null:
-				continue
-			var destination: int = stop.interchange.num
-			groups[destination] = float(groups.get(destination, 0.0)) + float(old_groups[stop_id])
-		passenger_interchange_destinations[key] = groups
-	passenger_destinations = {}
-
-#region Callbacks
-func _on_goods_changed():
-	if !self.storage:
-		Loggie.error("BaseResourceStorage not added as a child!")
-		return
-	self.amount_used = self.storage.current_storage
-#endregion
+		if amount <= 0.0:
+			continue
+		storage.change_amount(key, amount)
+		var unassigned: float = amount
+		var groups: Dictionary = source.passengers.destinations(key)
+		for destination: int in groups:
+			_announce(key, destination, float(groups[destination]))
+			unassigned -= float(groups[destination])
+		if unassigned > 0.0:
+			_announce(key, -1, unassigned)
+	passengers.merge(source.passengers)
+	deliveries.merge(source.deliveries)
+	release_changes()

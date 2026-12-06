@@ -1,4 +1,4 @@
-class_name ForkMapper extends Node
+class_name ForkMapper extends RefCounted
 
 ## A fork lists the tracks meeting at a track end (connectiveTracks). Junctions choose their own initial
 ## setting; maps no longer store one.

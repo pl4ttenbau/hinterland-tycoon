@@ -1,0 +1,46 @@
+{
+  "source_blend": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/rail/sakhalin_c12/blend/sakhalin_c12_v10.blend",
+  "source_sha256": "1f567a4b05d7b529cab5bff170e98dcdff23406b3fc49557b5ea3a7eb6c19de2",
+  "input_sha256": {
+    "assets/meshes/vehicles/rail/sakhalin_c12/mesh/sakhalin_c12_v10.gltf": "52bbb7c99fdaec0703359b749074b841aa3ee96c182e5dc14eaf1a8d382cafab",
+    "assets/meshes/vehicles/rail/sakhalin_c12/mesh/sakhalin_c12_v10.bin": "05b4d27cf75725e528bde8e74928a05091ea3f9adb9a81f51925419a921cfa53",
+    "assets/meshes/vehicles/rail/sakhalin_c12/mesh/tex/sakhalin_c12_v10_d.png": "f8cad130836aef46a3d58da31c771d7bcb3f5697765fab317de3793794e91b66",
+    "assets/meshes/vehicles/rail/sakhalin_c12/mesh/tex/sakhalin_c12_v10_m-sakhalin_c12_v10_r.png": "0e4d4edc225e2c2af80299af0b461c9b1f18c91993f90b464aeb06d96163d862",
+    "assets/meshes/vehicles/rail/sakhalin_c12/mesh/mesh_sakhalin_c_12.tscn": "29604cc2fbca7c7332bc132f85c04173fa03d7ea46dae16fc343aa370ac7f42f",
+    "assets/meshes/vehicles/rail/sakhalin_c12/preview.png": "ee3bf95883e1d367064cc87be0274e978578a2bb9eefd3b289858831bedb0bba"
+  },
+  "mesh_count": 1,
+  "material_count": 2,
+  "triangles": 6882,
+  "length_metres": 11.35,
+  "coupler_extremities_source_godot_z": [
+    -5.675,
+    5.675
+  ],
+  "tread_plane_y": 0,
+  "chimney_local": [
+    0,
+    3.8075,
+    -3.725
+  ],
+  "notes": [
+    "Existing glTF and inherited mesh scene reused unchanged, including separate emissive glazing material and user preview.",
+    "External mesh instance rotated 180 degrees about Y: source smokebox points +Z; gameplay forward is -Z.",
+    "No re-export, texture changes or geometry rescaling. Coupling spacing uses measured outer head extremities, not a fully solved interlocking Janney joint.",
+    "Historical 1067 mm model uses existing game 1000_MM category like TG16; historical gauge is not reintroduced.",
+    "75 km/h, 50.05 t working mass, 8290 kgf = 81.297 kN from Moskalev/Bochenkov/Dorozhkov 2021 p510; 39 t empty is C12 164 operator data used provisionally for 265.",
+    "Power 505 PS = 371.4 kW and adhesive mass 32.02 t from published C12 class specification; individual 265 performance not established.",
+    "Tank locomotive: no tender. Static wheels retained. Braked mass unknown."
+  ],
+  "sources": [
+    "https://djvu.online/file/LjI5O8eyONTvP",
+    "https://www.vehicle.city.hiroshima.jp/hyperbook_web/model/detail?id=32075",
+    "https://daitetsu.jp/archives/library/蒸気機関車c12164",
+    "https://c1269anjo.ie-yasu.com/c12/c12.htm"
+  ],
+  "verification": {
+    "actual_scene_spawn_material_camera_gauge_price_movement_brake_reverse": "PASS",
+    "godot_visual_inspection": "tmp/sakhalin_c12_check/inspection.png",
+    "reference_checker": "16 errors, 23 warnings elsewhere; no sakhalin_c12 findings"
+  }
+}

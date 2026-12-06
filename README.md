@@ -1,70 +1,114 @@
 # Hinterland Tycoon
 
-A narrow gauge (and a little road) simulator game that stands somewhere in the dusty garage, not being minded by anyone.
+**Build and drive historic narrow-gauge railways through rural Germany, Poland, and Sachalin.**
 
-Written in the Godot Engine
+Hinterland Tycoon is a transport simulation in development, built with Godot. Its heart is narrow-gauge railways: historic locomotives, village stations, freight sidings, and the countryside between them. Walk through the world, get behind the controls, and connect settlements and industries by rail and road.
 
-![Preview June 2025](https://github.com/pl4ttenbau/hinterland-tycoon/blob/main/doc/img/preview_track_and_village.png?raw=true)
+[Try the project](#try-it) · [Controls](#controls) · [Get involved](#get-involved) · [Development docs](#development)
 
-![Preview August 2025](https://github.com/pl4ttenbau/hinterland-tycoon/blob/main/doc/img/preview_wernigerode.png?raw=true)
+![Narrow-gauge track and village in Hinterland Tycoon, June 2025](doc/img/preview_track_and_village.png)
 
-### TODO
+*Track and village — June 2025 development screenshot.*
 
-#### Maps
+## What you can explore
 
-* [x] narrower fields
-* [ ] "Kopfweide" trees
-* [ ] settlements shields
-* [ ] no straw bales -> piles instead
+- **Historic railways:** drive trains, assemble consists, couple and split vehicles, and work with different track gauges.
+- **A world beyond the cab:** explore on foot, enter and leave vehicles, and use the action wheel for nearby tasks.
+- **Rail and road connections:** build track, place stops and signals, and drive road vehicles and trams.
+- **Passengers and freight:** transfer goods, supply industries, and set up road and tram route plans and lines. Automatic routes for railway trains are still to come.
+- **Regional landscapes:** maps inspired by real places, with villages, towns, fields, and industry.
 
-#### Editor & Ease Of Use
+This is a development prototype. Features and maps are at different stages of completion, and bugs and unfinished menus are expected. Save/load is not implemented yet.
 
-* [ ] place player marker on map
-* [ ] create HinterlandEditor tab in bottom bar
-* [ ] Export from InfrRailLine3D back to JSON-Track or -road
+![Wernigerode in Hinterland Tycoon, August 2025](doc/img/preview_wernigerode.png)
 
-#### Infrastructure
+*Wernigerode — August 2025 development screenshot. New captures are planned; these images show earlier builds.*
 
-* [x] make "connect" working
-  * [x] mark nearest track node with pin or circle
-	* [x] find closest infr node method
-  * [x] extend from said selected node
-  * extend from demo status
+## Maps
 
-#### Connectivity
+The repository contains these regional settings. Years below are the maps' configured starting years; scenery and vehicle coverage are works in progress.
 
-* [ ] refactor vehicle root class so it can accomodate roads vehicles -> AbstractVehicle
-  * [ ] make registry for road vehicles too
-* [x] make ways for player to enter and exit vehicle
-  * [x] with click at it
-	* [ ] new VehicleClickHandler manager
-* [x] allow inventory spawnning between train & station
-  *  [ ] duck typing for inventory-havers?
-  * [ ] train-wide goods capacity
-  * [x] signal when train enters & leaves station
-	* [ ] auto-spawning timer in train?
-* [ ] PossibleIndustryConnection class for where you could deliver between
-* [ ] think of a new inventory for rails or any targeted goods
+| Map | Starting year |
+| --- | --- |
+| MPSB | 1929 |
+| Franzburger Kreisbahn | 1955 |
+| Harz Mountains | 1958 |
+| Gdańskie Koleje Dojazdowe | 1968 |
+| Sachalin | 1970 |
 
-#### New Maps
+## Try it
 
-* [x] Sachalin 50ies
-* [ ] Gdanksk 70ies
+Run from source with **Godot 4.7.2**, the version used for development in this checkout.
 
-### Special Thanks 
+1. Clone or download this repository. For Git:
 
-* the one and only [Pitagoras991](https://steamcommunity.com/profiles/76561198141027079/myworkshopfiles/) for:
-	* Wismar Railbus Asset
-	* Umbauwagen Asset
-	* Laenderwagen Asset
-	* UV mapping and mental support :P
-* Reiner Prokein - reinerstilesets.de
-* [emzetgie](https://steamcommunity.com/profiles/76561198965772146/myworkshopfiles/?appid=784150) for his excellent polish houses models
-* Konrad for his village life enhancements
+   ```sh
+   git clone https://github.com/pl4ttenbau/hinterland-tycoon.git
+   ```
 
-### Used Addons
+2. Open `project.godot` in Godot and wait for the initial asset import to finish.
+3. Press **F5** to run the project.
+4. Choose **New Game**, select a map, and give the world time to load.
+5. Explore on foot and **right-click** to open the action wheel. It offers tasks for your current situation, including building, inventory, and vehicle interactions.
 
-* Terrain3D
-* PathMesh
-* Basic FPS Player
-* Loggie
+Start with a short journey or one local connection. If something fails, a report with the map, steps, and error output helps us fix it.
+
+## Controls
+
+| Key / input | Action |
+| --- | --- |
+| W / A / S / D or arrow keys | Move on foot; drive road vehicles |
+| Mouse | Look around on foot |
+| Right mouse button | Open the action wheel |
+| E | Enter or leave a vehicle |
+| H | Horn / whistle |
+| C | Company information |
+| L | Lines |
+| V | Vehicles |
+| P | Pause or resume the world |
+| K | Toggle cinematic mode: hide the HUD and FPS monitor; keep the action wheel available |
+| O | Save a PNG of the current view |
+| Escape | Close a dialog or cancel the current interaction |
+
+For a clean screenshot, press **K**, close the action wheel and any dialogs, frame the scene, then press **O**. Screenshot capture saves what is visible, including any open UI. Opening a dialog restores the GUI; K is ignored while a dialog or the main menu is open.
+
+Images are saved in `user://screenshots` inside the game's Godot user-data folder. On a typical Linux setup this is `~/.local/share/godot/app_userdata/HinterlandTycoon/screenshots/`. The log reports the full saved path.
+
+## Get involved
+
+Interested in small railways, historic vehicles, rural scenery, or transport simulation? There are useful ways to help at every scale:
+
+- **Playtest a local journey.** Tell us which map you tried, what you expected, and what happened. [Report a bug or suggest an improvement](https://github.com/pl4ttenbau/hinterland-tycoon/issues).
+- **Bring local knowledge.** Railway history, station layouts, period photographs with provenance, and details of village life can make these places more convincing.
+- **Contribute code or assets.** Pick a small change, include reproduction or verification steps, and credit the sources and permissions for any models, textures, or sounds. For larger changes, open an issue first so we can agree on the direction.
+- **Help show the game.** Capture a train at work, a village street, or a wider view of the network. Include the map and what the image shows. See the [presentation and screenshot notes](doc/project-presentation-notes.md) for ideas.
+
+Star or watch the repository if you want to follow development, and share the project with someone who would enjoy this kind of railway.
+
+## Development
+
+Gameplay code lives in `game/`, shared scenes in `scenes/`, regional content in `world/`, and models, textures, sounds, and UI assets in `assets/`.
+
+- [Automated tests and running individual suites](tests/README.md)
+- [World services](doc/world-services.md)
+- [Train movement and dynamics](doc/rail-movement.md)
+- [Passenger transit](doc/passenger-transit.md)
+- [Industry production](doc/industry-production.md)
+- [Vehicle import workflow](doc/vehicle-import-workflow.md)
+
+## Credits
+
+Special thanks to:
+
+- [Pitagoras991](https://steamcommunity.com/profiles/76561198141027079/myworkshopfiles/) for the Wismar railbus, Umbauwagen and Länderwagen assets, UV mapping, and moral support.
+- ComradeSpaceFix from the W&R Soviet Republic WO project. Some vehicle and generation pipeline
+  - "Caspar" for texture improvements!
+- Reiner Prokein — reinerstilesets.de.
+- [emzetgie](https://steamcommunity.com/profiles/76561198965772146/myworkshopfiles/?appid=784150) for the Polish house models.
+- Konrad for the village life enhancements.
+
+Built with Godot and addons including [Terrain3D](addons/terrain_3d/README.md), [PathMesh3D](addons/PathMesh3D/README.md), Basic FPS Player, and [Loggie](addons/loggie/). See each addon for its authors and licence.
+
+## Licence
+
+Code is licensed under **MIT**. The project's own models, textures, maps, sounds, and other media are **all rights reserved** unless stated otherwise. Third-party components retain their own licences. See [LICENSE.md](LICENSE.md) for details and asset attribution.

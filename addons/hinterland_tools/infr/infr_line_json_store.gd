@@ -1,16 +1,15 @@
 @tool
 class_name InfrJsonStore extends RefCounted
 
-const INFR_JSON_PATH_TEMPLATE = "res://world/%s/jsondata/%s.json"
 const JSON_LINE_WIDTH: int = 120
 
 # JSON is the saved source of truth. Only unsaved cached lines are merged into it;
 # removing an edit from the cache discards that edit, not the saved road.
 
-static func path_for(world: Node, domain: Enums.InfrDomain) -> String:
+static func path_for(world: Node, domain: StringName) -> String:
 	if world.map_key.is_empty() or world.map_key.get_file() != world.map_key or world.map_key in [".", ".."]:
 		return ""
-	return INFR_JSON_PATH_TEMPLATE % [world.map_key, InfrDomains.json_stem(domain)]
+	return MapPaths.json(world.map_key, EnumInfrDomain.json_stem(domain))
 
 static func failure(message: String) -> EditorActionResult:
 	return EditorActionResult.failure(message)
@@ -27,10 +26,10 @@ static func valid_vector(value: Variant) -> bool:
 static func vec_array(vector: Vector3) -> Array:
 	return [vector.x, vector.y, vector.z]
 
-static func container_for(world: WorldMapScene, domain: Enums.InfrDomain) -> Node3D:
+static func container_for(world: WorldMapScene, domain: StringName) -> Node3D:
 	return EditorCache.ensure_container(world, domain)
 
-static func next_number(world: WorldMapScene, domain: Enums.InfrDomain) -> int:
+static func next_number(world: WorldMapScene, domain: StringName) -> int:
 	var source: InfrCatalogReadResult = read_records(path_for(world, domain))
 	if not source.ok:
 		push_warning(source.error)
@@ -40,7 +39,7 @@ static func next_number(world: WorldMapScene, domain: Enums.InfrDomain) -> int:
 		number = maxi(number, int(record.num) + 1)
 	return number
 
-func save_world(world: WorldMapScene, domain: Enums.InfrDomain) -> EditorActionResult:
+func save_world(world: WorldMapScene, domain: StringName) -> EditorActionResult:
 	var container: Node3D = container_for(world, domain)
 	if container == null:
 		return failure("The open world has no matching infrastructure container.")
@@ -52,7 +51,7 @@ func save_world(world: WorldMapScene, domain: Enums.InfrDomain) -> EditorActionR
 			lines.append(node)
 	return save_lines(path_for(world, domain), lines, domain)
 
-func save_lines(path: String, lines: Array[EditorInfrLine3D], domain: Enums.InfrDomain) -> EditorActionResult:
+func save_lines(path: String, lines: Array[EditorInfrLine3D], domain: StringName) -> EditorActionResult:
 	var source: InfrCatalogReadResult = read_records(path)
 	if not source.ok:
 		return failure(source.error)
@@ -82,7 +81,7 @@ func save_lines(path: String, lines: Array[EditorInfrLine3D], domain: Enums.Infr
 ## points, later indices shift and a stop would silently jump to another node; so its stops are moved
 ## back to where they stood (EditorStopAnchors.reanchor_stops). Returns {} when nothing needs to change,
 ## {"path", "records"} with the updated catalog, or {"error"} when the catalog cannot be read.
-func _reanchor_stops(path: String, old_list: Array, new_records: Dictionary, domain: Enums.InfrDomain) -> Dictionary:
+func _reanchor_stops(path: String, old_list: Array, new_records: Dictionary, domain: StringName) -> Dictionary:
 	var old_records: Dictionary = {}
 	var changed: bool = false
 	for record: Dictionary in old_list:
@@ -96,14 +95,14 @@ func _reanchor_stops(path: String, old_list: Array, new_records: Dictionary, dom
 	var catalog: Variant = JSON.parse_string(FileAccess.get_file_as_string(catalog_path))
 	if InterchangesLoader.validate_definitions(catalog) != OK:
 		return {"error": "interchanges.json is invalid, so the stops on lines with added or removed points cannot be updated. Fix it first."}
-	var report: Array[String] = EditorStopAnchors.reanchor_stops(catalog, InfrDomains.key(domain), old_records, new_records)
+	var report: Array[String] = EditorStopAnchors.reanchor_stops(catalog, domain, old_records, new_records)
 	if report.is_empty():
 		return {}
 	for line: String in report:
 		print("Re-anchored " + line)
 	return {"path": catalog_path, "records": catalog}
 
-func _merge_line_record(line: EditorInfrLine3D, domain: Enums.InfrDomain, records: Dictionary, seen: Dictionary) -> EditorActionResult:
+func _merge_line_record(line: EditorInfrLine3D, domain: StringName, records: Dictionary, seen: Dictionary) -> EditorActionResult:
 	if line.num < 0 or seen.has(line.num) or line.curve == null or line.curve.point_count < 2:
 		return failure("Cannot save duplicate/negative IDs or curves with fewer than two points.")
 	seen[line.num] = true
@@ -119,16 +118,16 @@ func _merge_line_record(line: EditorInfrLine3D, domain: Enums.InfrDomain, record
 ## record being replaced: its other top-level fields are kept, and so is each point's metadata (forks,
 ## stations, ...) when the point count is unchanged. Callers check anchors first (see _merge_line_record).
 ## Static and side-effect free, so tests can round-trip lines through the real save conversion.
-static func line_to_record(line: EditorInfrLine3D, domain: Enums.InfrDomain, old_record: Dictionary = {}) -> Dictionary:
+static func line_to_record(line: EditorInfrLine3D, domain: StringName, old_record: Dictionary = {}) -> Dictionary:
 	var record: Dictionary = old_record.duplicate(true)
 	var old_points: Array = record.get("points", [])
 	record["num"] = line.num
 	record["name"] = line.infr_name
-	if domain == Enums.InfrDomain.RAIL and not line.rail_gauge.is_empty():
+	if domain == EnumInfrDomain.RAIL and not line.rail_gauge.is_empty():
 		record["type"] = line.rail_gauge
 	elif not record.has("type"):
-		record["type"] = InfrDomains.default_type(domain)
-	if domain == Enums.InfrDomain.ROAD:
+		record["type"] = EnumInfrDomain.default_type(domain)
+	if domain == EnumInfrDomain.ROAD:
 		record["autosmooth"] = line.autosmooth
 	var points: Array = []
 	for index: int in range(line.curve.point_count):
@@ -143,7 +142,7 @@ static func _validate_anchor_changes(line: EditorInfrLine3D, old_points: Array) 
 			for key: String in point:
 				if key in ["pos", "handleIn", "handleOut"]:
 					continue
-				if line.infr_domain == Enums.InfrDomain.RAIL and _is_generated_fork(point, key):
+				if line.infr_domain == EnumInfrDomain.RAIL and _is_generated_fork(point, key):
 					continue
 				return "Record %d has point metadata and a changed point count; preserve its anchors before saving." % line.num
 	return ""
@@ -163,12 +162,12 @@ static func _serialize_curve_point(line: EditorInfrLine3D, index: int, old_point
 	point["handleOut"] = vec_array(line.global_basis * line.curve.get_point_out(index))
 	return point
 
-func _prepare_records_for_save(records: Dictionary, domain: Enums.InfrDomain) -> Array:
+func _prepare_records_for_save(records: Dictionary, domain: StringName) -> Array:
 	# Resolve crossings against the rounded positions that JSON will contain.
 	round_positions(records.values())
-	if domain == Enums.InfrDomain.ROAD:
+	if domain == EnumInfrDomain.ROAD:
 		RoadEndpointConnection.update_json(records)
-	elif domain == Enums.InfrDomain.RAIL:
+	elif domain == EnumInfrDomain.RAIL:
 		# Rail switches likewise: every track end gets the tracks a train can continue into. This rewrites
 		# the forks of the whole map, not just the edited lines, so the file always matches the geometry
 		# (the same result as tools/rail/tracks.sh forks --write).
@@ -180,8 +179,6 @@ func _prepare_records_for_save(records: Dictionary, domain: Enums.InfrDomain) ->
 	var output: Array = []
 	for num: int in ids:
 		var record: Dictionary = records[num]
-		if domain == Enums.InfrDomain.RAIL and record.get("type") is String:
-			record["type"] = InfrType.normalize_rail_gauge(record["type"])
 		output.append(record)
 	return output
 
@@ -190,9 +187,6 @@ static func round_positions(records: Array) -> void:
 
 static func format_json(value: Variant, depth: int = 0, prefix_width: int = 0, position: bool = false) -> String:
 	return InfrJsonFormatter.format_json(value, depth, prefix_width, position)
-
-static func position_text(value: float) -> String:
-	return InfrJsonFormatter.position_text(value)
 
 static func write_with_backup(path: String, records: Array) -> EditorActionResult:
 	var problem: String = validate_records(records)
@@ -211,16 +205,16 @@ static func write_text_with_backup(path: String, contents: String) -> EditorActi
 		return failure(written.error)
 	return EditorActionResult.success(0, written.backup)
 
-static func reference_container_for(world: Node, domain: Enums.InfrDomain) -> Node3D:
+static func reference_container_for(world: Node, domain: StringName) -> Node3D:
 	var cache: Node = EditorCache.find(world)
 	for node: Node in world.find_children("*", "", true, false):
 		if cache != null and cache.is_ancestor_of(node):
 			continue
-		if InfrDomains.is_reference_container(node, domain):
+		if EnumInfrDomain.is_reference_container(node, domain):
 			return node as Node3D
 	return null
 
-func load_world(world: Node, domain: Enums.InfrDomain, history: Object = null) -> EditorActionResult:
+func load_world(world: Node, domain: StringName, history: Object = null) -> EditorActionResult:
 	var source: InfrCatalogReadResult = read_records(path_for(world, domain))
 	if not source.ok:
 		return failure(source.error)
@@ -239,7 +233,7 @@ func load_world(world: Node, domain: Enums.InfrDomain, history: Object = null) -
 	_commit_references(container, state, previous, history)
 	return EditorActionResult.success(roots.size())
 
-func _create_line_from_record(record: Dictionary, domain: Enums.InfrDomain, inverse: Transform3D) -> EditorInfrLine3D:
+func _create_line_from_record(record: Dictionary, domain: StringName, inverse: Transform3D) -> EditorInfrLine3D:
 	var line: EditorInfrLine3D = EditorInfrLine3D.of(domain, int(record.num), record.get("name", "unnamed"), record.get("autosmooth", true))
 	line.create_curve_from_dict(record)
 	line.position = inverse * WorldUtils.vec3_from_float_arr(record.points[0].pos)
@@ -272,7 +266,7 @@ func replace_references(container: Node3D, state: EditorSceneSnapshot) -> void:
 	state.restore_owners()
 	EditorCache.refresh_source_visibility(state.world, state.domain)
 
-static func domain_roots(cache: Node3D, domain: Enums.InfrDomain) -> Array[Node]:
+static func domain_roots(cache: Node3D, domain: StringName) -> Array[Node]:
 	var roots: Array[Node] = []
 	for node: Node in cache.get_children():
 		if node is EditorInfrLine3D and node.infr_domain == domain:
@@ -288,7 +282,7 @@ func replace_domain(cache: Node3D, state: EditorSceneSnapshot) -> void:
 
 	EditorCache.refresh_source_visibility(cache.get_parent(), state.domain)
 
-func flush_saved(world: WorldMapScene, domain: Enums.InfrDomain, history: Object) -> void:
+func flush_saved(world: WorldMapScene, domain: StringName, history: Object) -> void:
 	var cache: Node3D = container_for(world, domain)
 	var roots: Array[Node] = domain_roots(cache, domain)
 	var previous: EditorSceneSnapshot = EditorSceneSnapshot.for_nodes(roots, world, world, domain)

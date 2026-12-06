@@ -37,11 +37,11 @@ Run `godot --headless --path . --script res://tests/passenger_spawning_test.gd` 
 
 At each physical road stop, `RoadPlanExecutor` waits for automatic control and a speed of at most 0.5 m/s, then executes the configured load/unload actions in order. Starting a plan beside a stop while driving does not change inventory until the player releases control and the vehicle stops.
 
-`RoadRouteTransferService` selects matching cargo rows or passenger destination groups and uses `InventoryTransferService` transactions. Each action moves as much matching stock as available capacity allows. Competing resource rows use alphabetical resource order, then passenger destination interchange ID. Empty sources and full receiving inventories are successful zero moves; these actions do not wait until full or empty. Excess stock stays at its source.
+`RouteTransferService` selects matching cargo rows or passenger destination groups and uses `InventoryTransferService` transactions. Each action moves as much matching stock as available capacity allows. Competing resource rows use alphabetical resource order, then passenger destination interchange ID. Empty sources and full receiving inventories are successful zero moves; these actions do not wait until full or empty. Excess stock stays at its source.
 
 Passengers unloaded at any stop in their destination interchange finish their trip and leave the simulation. This does not consume waiting-room capacity. Unloading a selected passenger group at another stop preserves its original destination in the inventory accessible from that stop. Unassigned legacy passengers do not match destination-specific route actions.
 
-`RoadRouteTransferResult` reports the amount moved, completed passengers and any error. Missing inventories, deleted targets, unsupported goods and invalid access stop execution at the affected point/action, with an error. Earlier completed actions remain applied; execution does not retry automatically. Starting the plan again is a new run from its first point.
+`RouteTransferResult` reports the amount moved, completed passengers and any error. Missing inventories, deleted targets, unsupported goods and invalid access stop execution at the affected point/action, with an error. Earlier completed actions remain applied; execution does not retry automatically. Starting the plan again is a new run from its first point.
 
 For a simple passenger service, add Load passenger at the origin and Unload passenger at the destination, selecting the destination interchange in both actions. The route still runs once; looping services, wait conditions and map save-game integration remain separate work.
 

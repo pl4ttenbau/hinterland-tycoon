@@ -1,0 +1,25 @@
+{
+  "key": "karafuto_sakhalin_wagon",
+  "destination": "assets/meshes/vehicles/rail/karafuto_sakhalin_wagon/mesh",
+  "assembly_blend": "/home/cornelinux/Dokumente/Assets/3D/Generation/BlenderCodex/projects/karafuto_sakhalin_wagon/exports/karafuto_v10_export_assembly.blend",
+  "material_count": 3,
+  "coupler_y_metres": [
+    -10,
+    10
+  ],
+  "tread_z_metres": 0,
+  "components": [
+    {
+      "source": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/rail/karafuto_sakhalin_wagon/blend/karafuto_sakhalin_wagon_v10_gltf_ready.blend",
+      "object": "karafuto_sakhalin_wagon",
+      "name": "karafuto_sakhalin_wagon",
+      "triangles": 6204,
+      "material_count": 3,
+      "atlas_uv": "Wagon_Atlas_4096"
+    }
+  ],
+  "notes": [
+    "Corrected three-material wagon; textures in tex/. Coupler planes +/-10m, rail tread at 0. UV atlas only and baked tangent normal map."
+  ],
+  "texture_directory": "tex"
+}

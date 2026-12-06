@@ -37,7 +37,7 @@ static func visible_roads(world: Node) -> Array[Node3D]:
 	var by_id: Dictionary = {}
 	var cache: Node = EditorCache.find(world)
 	for node: Node in world.find_children("*", "", true, false):
-		if node is EditorInfrLine3D and node.infr_domain == Enums.InfrDomain.ROAD and node.is_visible_in_tree() and node.curve and node.curve.point_count >= 2:
+		if node is EditorInfrLine3D and node.infr_domain == EnumInfrDomain.ROAD and node.is_visible_in_tree() and node.curve and node.curve.point_count >= 2:
 			# An explicitly loaded cached road is the editable version of that ID.
 			if not by_id.has(node.num) or (cache != null and cache.is_ancestor_of(node)):
 				by_id[node.num] = node
@@ -198,6 +198,6 @@ func _stage_cache_copy(line: Node3D, cache: Node3D, world: Node) -> Node3D:
 	edit_history.commit_action()
 	return copy
 
-func refresh_source(domain: int) -> void:
+func refresh_source(domain: StringName) -> void:
 	EditorCache.refresh_source_visibility(get_parent(), domain)
 	request_update()

@@ -27,7 +27,9 @@ const ROAD_VEHICLES: int = 1 << 1
 const PLAYER: int = 1 << 3
 ## Layer 20, "ClickTargets": bodies that only exist to be clicked. The mouse picker's ray (WorldPicker)
 ## tests every layer and finds them; nothing collides with them, since no mask includes this layer.
-## Set in the inspector by: bus_stop_3d.tscn (ShelterClick), survey_marker_3d.tscn (mask 0 on both).
+## Set in the inspector by: bus_stop_3d.tscn (ShelterClick), survey_marker_3d.tscn, rail_fork_3d.tscn
+## (RailForkCollider; on World it was an invisible post that road vehicles and trams got stuck on).
+## All use mask 0.
 const CLICK_TARGETS: int = 1 << 19
 #endregion
 

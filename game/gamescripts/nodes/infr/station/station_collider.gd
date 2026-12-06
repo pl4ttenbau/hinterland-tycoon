@@ -15,4 +15,4 @@ func get_stop() -> AbstractStation:
 
 func get_click_ref() -> ClickRef:
 	var stop: AbstractStation = get_stop()
-	return ClickRef.new(Enums.EntityTypes.STATION, stop.num) if stop != null else null
+	return ClickRef.new(EnumEntityType.STOP, stop.num) if stop != null else null

@@ -1,0 +1,91 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://debfh21jesa8u" path="res://scenes/ui/dialogs/default_dialog.tscn" id="1_frame"]
+[ext_resource type="Script" path="res://game/gamescripts/ui/dialogs/lines/lines_dialog.gd" id="2_script"]
+[ext_resource type="PackedScene" path="res://scenes/ui/dialogs/lines/line_list.tscn" id="3_list"]
+[ext_resource type="PackedScene" path="res://scenes/ui/dialogs/lines/vehicle_list.tscn" id="4_vehicles"]
+[ext_resource type="Script" path="res://game/gamescripts/ui/dialogs/common/section_header.gd" id="5_header"]
+
+[node name="LinesDialog" instance=ExtResource("1_frame")]
+script = ExtResource("2_script")
+dialog_key = "LinesDialog"
+title_text = "Line Manager"
+
+[node name="Panel" parent="." index="0"]
+custom_minimum_size = Vector2(820, 620)
+
+[node name="Headline" parent="Panel/Padding/Layout" index="0"]
+text = "Line Manager"
+
+[node name="LinesHeader" type="HBoxContainer" parent="Panel/Padding/Layout/Content" index="0"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("5_header")
+title = "Lines"
+
+[node name="NewLine" type="Button" parent="Panel/Padding/Layout/Content/LinesHeader"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ManagementButton"
+tooltip_text = "Make a new line, then add its stops."
+text = "New line…"
+
+[node name="EditRoute" type="Button" parent="Panel/Padding/Layout/Content/LinesHeader"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ManagementButton"
+disabled = true
+tooltip_text = "Change the stops of the selected line. Its vehicles take the new route at once."
+text = "Edit route…"
+
+[node name="LineColor" type="ColorPickerButton" parent="Panel/Padding/Layout/Content/LinesHeader"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(44, 0)
+layout_mode = 2
+disabled = true
+tooltip_text = "The selected line's colour. Click to pick another."
+edit_alpha = false
+
+[node name="LineMenu" type="MenuButton" parent="Panel/Padding/Layout/Content/LinesHeader"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(44, 0)
+layout_mode = 2
+theme_type_variation = &"ManagementButton"
+disabled = true
+tooltip_text = "More for the selected line: rename or remove it."
+text = "⋯"
+flat = false
+
+[node name="LineList" parent="Panel/Padding/Layout/Content" index="1" instance=ExtResource("3_list")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="VehiclesHeader" type="HBoxContainer" parent="Panel/Padding/Layout/Content" index="2"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("5_header")
+title = "Vehicles"
+
+[node name="AddVehicle" type="Button" parent="Panel/Padding/Layout/Content/VehiclesHeader"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ManagementButton"
+disabled = true
+tooltip_text = "Put another vehicle on the selected line."
+text = "Add vehicle…"
+
+[node name="TakeOff" type="Button" parent="Panel/Padding/Layout/Content/VehiclesHeader"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ManagementButton"
+disabled = true
+tooltip_text = "Take the selected vehicle off the line. It keeps driving the route on its own."
+text = "Take off line"
+
+[node name="LineVehicles" parent="Panel/Padding/Layout/Content" index="3" instance=ExtResource("4_vehicles")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+empty_text = "No vehicles on this line yet. Press \"Add vehicle…\"."
+table_height = 160.0

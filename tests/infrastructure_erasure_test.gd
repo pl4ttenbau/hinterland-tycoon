@@ -46,7 +46,7 @@ func _test_roads(roads: RoadsLoader, eraser: EraserManager) -> bool:
 	Managers.vehicles.road_vehicles.append(vehicle)
 	_check(roads.erase_segment(road, 1) == ERR_BUSY, "An active vehicle route blocks cuts on its road")
 	vehicle.route._paths.clear()
-	var visit := RoadRoutePoint.new()
+	var visit := RoutePoint.new()
 	visit.road_num = road.num
 	visit.node_index = 2
 	vehicle.route_plan.points.append(visit)
@@ -70,11 +70,11 @@ func _test_roads(roads: RoadsLoader, eraser: EraserManager) -> bool:
 	_check(tail.curve.get_point_in(1) == handle and tail.curve.get_point_position(0) == tail.nodes[0].position, "Right curve retains its handles and world positions")
 	var tail_view: RoadWay3D = roads.storage.get_container_by_num(tail.num)
 	_check(view.get_path_3d().curve == road.curve and tail_view.position == Vector3.ZERO, "Both road views use the new curves at the world origin")
-	# PathMesh3D rebuilds mesh and collision on the next idle frame; physics then needs a step to see it.
+	# Physics needs a step to see the rebuilt collision.
 	await get_tree().process_frame
 	await get_tree().physics_frame
 	await get_tree().physics_frame
-	_check(view.get_road_mesh().get_total_triangle_count() > 0 and tail_view.get_road_mesh().get_total_triangle_count() > 0, "Sub-tile road fragments keep their meshes")
+	_check(view.get_road_mesh().mesh != null and tail_view.get_road_mesh().mesh != null, "Short road fragments keep their meshes")
 	_check(_road_hit(5.0), "Left sub-tile fragment keeps collision")
 	_check(_road_hit(25.0), "Right sub-tile fragment keeps collision")
 	_check(not _road_hit(15.0), "The erased gap is clear of collision")
@@ -87,7 +87,7 @@ func _test_roads(roads: RoadsLoader, eraser: EraserManager) -> bool:
 	_check(roads.erase_cross(tail, 1) == OK and end.cross == null and branch.nodes[0].cross == null, "Removing a cross clears both sides and leaves its geometry")
 	_cross(branch.nodes.front(), [tail.num])
 	_check(roads.erase_node(tail, 1) == OK, "Removing the endpoint of a two-node road removes the road")
-	_check(not roads.storage._by_id.has(tail.num) and not tail_view.is_inside_tree(), "Removed road leaves the store and scene immediately")
+	_check(roads.storage.find(tail.num) == null and not tail_view.is_inside_tree(), "Removed road leaves the store and scene immediately")
 	_check(branch.nodes[0].cross == null, "Deleting a road removes a one-way reference on a neighbor")
 	_check(roads.erase_segment(road, -1) == ERR_INVALID_PARAMETER, "Invalid segment is rejected")
 	# A node erase keeps the two outside spans and drops the node itself.
@@ -158,7 +158,6 @@ func _test_rails(rails: RailsLoader, forks: RailJunctionLoader, eraser: EraserMa
 
 func _road(roads: RoadsLoader, num: int, positions: Array[Vector3]) -> RoadData:
 	var road := RoadData.of(num, "rural_road")
-	road.start_pos = positions[0]
 	for pos: Vector3 in positions:
 		var node := RoadNode.of(road.nodes.size(), pos, road)
 		road.add_node(node)
@@ -174,7 +173,6 @@ func _rail(rails: RailsLoader, num: int, positions: Array[Vector3], fork_index: 
 	var track := RailTrackData.new()
 	track.num = num
 	track.infr_type_key = "750_MM"
-	track.start_pos = positions[0]
 	for pos: Vector3 in positions:
 		var node := RailNodeData.of(track.nodes.size(), pos, track)
 		track.add_node(node, false)
@@ -182,7 +180,6 @@ func _rail(rails: RailsLoader, num: int, positions: Array[Vector3], fork_index: 
 	leg.railNode = track.nodes[fork_index]
 	leg.railNode.fork = leg
 	leg.static_track = static_track
-	track.add_fork(leg)
 	rails.fork_storage.add(leg)
 	rails.track_storage.add(track)
 	return track

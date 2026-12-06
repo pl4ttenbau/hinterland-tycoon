@@ -1,4 +1,4 @@
-@icon("icon_infr_node_white")
+@icon("res://assets/icons/icon_infr_node_white.png")
 class_name RoadNode extends AbstractInfrNode
 
 @export var cross: RoadCross

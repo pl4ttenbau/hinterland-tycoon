@@ -1,0 +1,21 @@
+[gd_scene format=3 uid="uid://cnhi5hcixmsl5"]
+
+[ext_resource type="Script" uid="uid://bo44os5px2kcj" path="res://game/gamescripts/nodes/vehicle/rail_vehicle_3d.gd" id="1_vehicle"]
+[ext_resource type="PackedScene" path="res://assets/meshes/vehicles/rail/soviet_41_boxcar/mesh/mesh_soviet_41_boxcar.tscn" id="2_mesh"]
+[ext_resource type="Script" uid="uid://bpv4u2x10mjwb" path="res://game/gamescripts/nodes/vehicle/vehicle_collider.gd" id="3_collider"]
+
+[sub_resource type="BoxShape3D" id="Box_wagon"]
+size = Vector3(2.294, 3.151, 10.129)
+
+[node name="Soviet41Boxcar" type="Node3D" unique_id=1621239781]
+script = ExtResource("1_vehicle")
+
+[node name="MeshSoviet41Boxcar" parent="." unique_id=730139063 instance=ExtResource("2_mesh")]
+
+[node name="VehicleCollider" type="StaticBody3D" parent="." unique_id=726332468]
+visible = false
+script = ExtResource("3_collider")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="VehicleCollider" unique_id=1389763466]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.02031, 1.5755, -0.006016)
+shape = SubResource("Box_wagon")

@@ -21,6 +21,17 @@ func current_road_vehicle() -> RoadVehicle3D:
 	return _vehicle as RoadVehicle3D
 
 
+## The vehicle the player sits in, if it can drive a route plan: a road vehicle (RoadPlanExecutor)
+## or a tram (TramPlanExecutor). Railway trains have no automatic routes yet. Null otherwise.
+func current_route_vehicle() -> Node3D:
+	if is_instance_valid(current_road_vehicle()):
+		return current_road_vehicle()
+	var train := current_train()
+	if is_instance_valid(train) and train.locomotive is TramVehicle3D:
+		return train
+	return null
+
+
 func is_in_vehicle() -> bool:
 	return is_instance_valid(_vehicle)
 
@@ -77,7 +88,7 @@ func _board(vehicle: Node3D, camera: Camera3D) -> bool:
 	_vehicle = vehicle
 	_vehicle_camera = camera
 	vehicle.tree_exiting.connect(_on_vehicle_exiting)
-	if vehicle is RoadVehicle3D:
+	if vehicle is RoadVehicle3D or vehicle is Train3D:
 		vehicle.set_player_driving(true)
 	_activate_camera(camera)
 	UiState.set_gameplay_mouse_mode(Input.MOUSE_MODE_CONFINED)
@@ -122,7 +133,7 @@ func _on_vehicle_exiting() -> void:
 
 func _release_vehicle() -> void:
 	_vehicle.tree_exiting.disconnect(_on_vehicle_exiting)
-	if _vehicle is RoadVehicle3D:
+	if _vehicle is RoadVehicle3D or _vehicle is Train3D:
 		_vehicle.set_player_driving(false)
 	_vehicle = null
 	_vehicle_camera = null

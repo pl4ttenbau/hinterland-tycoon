@@ -23,10 +23,27 @@ signal buildings_changed()
 
 @export var autogenerate_houses: bool = false
 @export_storage var totalPops: int
+## Population by class, as the residences count it ([peasants, bourgeois]); set when the map gives
+## a town's pops (TownData.of()), else 0. totalPops is their sum.
+@export_storage var peasant_pops: int = 0
+@export_storage var bourgeois_pops: int = 0
 @export_storage var res_bld_containers: Array[Residence3D] = []
 
 @export_storage var stations: Array[AbstractStation] = []
 @export_storage var station_blds_assigned: bool = false
+
+## How this town's stops serve their passengers this session (lines plan 7c; not saved, like lines).
+## Counted by TownSatisfaction: passengers who boarded a vehicle at one of its stops, and passengers who
+## gave up waiting there (PassengerPatience). Both count everyone at those stops, people changing
+## there included: it measures the service at the town's stops, which is what the player can fix.
+var picked_up: int = 0
+var gave_up: int = 0
+
+## Share of passengers at this town's stops who were picked up rather than giving up, 0 to 1; -1 while
+## nobody has done either yet (no service to judge).
+func satisfaction() -> float:
+	var total: int = picked_up + gave_up
+	return float(picked_up) / total if total > 0 else -1.0
 
 @export_group("Town Center")
 ## Persistent road ID. -1 leaves the center unassigned.
@@ -38,7 +55,7 @@ signal buildings_changed()
 static var last_town_num: int = 0
 
 func _init():
-	super(Enums.EntityTypes.TOWN)
+	super(EnumEntityType.TOWN)
 	# A newly instantiated map starts with its own town data, including wealth.
 	resource_local_to_scene = true
 	# assign town num
@@ -54,8 +71,9 @@ static func of(_name: String, _pos2: Vector2, pops = null, _minor: bool = false,
 	instance.is_minor = _minor
 	instance.autogenerate_houses = _autogenerate_houses
 	if pops && typeof(pops) == TYPE_ARRAY && pops.size() == 2:
-		instance.peasantPops = pops.get(0)
-		instance.bourgiePops = pops.get(1)
+		instance.peasant_pops = int(pops[0])
+		instance.bourgeois_pops = int(pops[1])
+		instance.totalPops = instance.peasant_pops + instance.bourgeois_pops
 	return instance
 	
 static func with_num(_town_num: int) -> TownData:

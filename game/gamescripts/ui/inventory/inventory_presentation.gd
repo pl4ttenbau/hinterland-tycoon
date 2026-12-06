@@ -28,12 +28,9 @@ static func destination(interchange_id: int) -> String:
 			return interchange_label(interchange)
 	return "Interchange #%d" % interchange_id
 
+## The interchange's name as the GUI shows it, "Town-Station" (see StationNames).
 static func interchange_label(interchange: InterchangeData) -> String:
-	var title: String = interchange.interchange_name
-	var city: String = interchange.town_name
-	if not city.is_empty() and city.nocasecmp_to(title) != 0:
-		return "%s · %s" % [city, title]
-	return title
+	return interchange.display_name()
 
 static func icon(key: StringName) -> Texture2D:
 	if not _icons.has(key):

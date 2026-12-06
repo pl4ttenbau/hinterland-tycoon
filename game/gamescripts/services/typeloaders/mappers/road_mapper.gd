@@ -13,9 +13,6 @@ static func road_from_data_json(_road_dict: Dictionary) -> RoadData:
 	if _road_dict.has("autosmooth"):
 		# autosmooth for roads is now opt-out
 		road_instance.autosmooth = _road_dict.get("autosmooth", true)
-	# start pos
-	var start_pos_arr =  _road_dict.points[0].pos
-	road_instance.start_pos = WorldUtils.vec3_from_float_arr(start_pos_arr)
 	# create vertexes/curve
 	add_points_from_json(_road_dict, road_instance)
 	return road_instance

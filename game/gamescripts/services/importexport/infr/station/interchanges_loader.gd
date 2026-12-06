@@ -1,7 +1,6 @@
 @icon("res://assets/icons/icon_station_white.png")
 class_name InterchangesLoader extends Node
 
-const CATALOG_PATH_FORMAT := "res://world/%s/jsondata/interchanges.json"
 
 signal interchanges_loaded(interchanges: Array[InterchangeData])
 signal stops_linked()
@@ -12,17 +11,26 @@ var by_num: Dictionary = {}
 var stops_by_num: Dictionary = {}
 var stop_definitions: Array[Dictionary] = []
 var is_loaded: bool = false
+## The catalog file last loaded, named in error messages ("" for definitions given directly).
+var catalog_path: String = ""
+## Why the last load or validation failed, in words; "" when it didn't. Read by
+## WorldServicesCoordinator to say why a map can't start. Static because the catalog checks are.
+static var last_problem: String = ""
 
 func load_interchanges(map_key: String, catalog_path: String = "") -> Error:
-	var path: String = catalog_path if not catalog_path.is_empty() else CATALOG_PATH_FORMAT % map_key
+	var path: String = catalog_path if not catalog_path.is_empty() else MapPaths.json(map_key, "interchanges")
+	self.catalog_path = path
+	last_problem = ""
 	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null:
-		push_error("Cannot open interchange catalog: %s" % path)
+		last_problem = "Cannot open interchange catalog: %s" % path
+		push_error(last_problem)
 		return FileAccess.get_open_error()
 	var parser := JSON.new()
 	var error: Error = parser.parse(file.get_as_text())
 	if error != OK:
-		push_error("Invalid interchange JSON at line %d: %s" % [parser.get_error_line(), parser.get_error_message()])
+		last_problem = "Invalid interchange JSON in %s at line %d: %s" % [path, parser.get_error_line(), parser.get_error_message()]
+		push_error(last_problem)
 		return error
 	return self.load_definitions(parser.data)
 
@@ -82,7 +90,7 @@ static func _validate_stop_record(stop: Variant, stop_ids: Dictionary, rail_anch
 ## Same track, node and offset (to the centimetre): two platforms in one place. Road stops are not
 ## checked: two of them may share a place, e.g. one per direction.
 static func _validate_rail_place(stop: Dictionary, rail_anchors: Dictionary) -> Error:
-	if stop["domain"] != "RAIL":
+	if stop["domain"] != EnumInfrDomain.RAIL:
 		return OK
 	var place: LineAnchor = LineAnchor.from_dict(stop)
 	var key: String = "%d:%s" % [int(stop["trackNum"]), place]
@@ -103,17 +111,25 @@ func _create_interchange(record: Dictionary) -> void:
 		self.stop_definitions.append(definition)
 
 ## Infrastructure must be loaded before this pass. Fail before either stop loader
-## can register a partial rail/road network.
+## can register a partial rail/road network. Uses the stop loaders' own anchor check.
 func validate_anchors(rails: RailTrackStore, roads: RoadStore) -> Error:
 	if not self.is_loaded:
 		return ERR_UNCONFIGURED
 	for definition: Dictionary in self.stop_definitions:
-		var number_key: String = "trackNum" if definition["domain"] == "RAIL" else "roadNum"
-		var lookup: Dictionary = rails._by_id if definition["domain"] == "RAIL" else roads._by_id
-		var infrastructure: AbstractInfrLine = lookup.get(int(definition[number_key]))
-		if infrastructure == null or int(definition["nodeIndex"]) >= infrastructure.nodes.size():
-			return _invalid("Stop %d references missing infrastructure or node" % int(definition["num"]))
+		var lines: AbstractInfrLineStore = rails if definition["domain"] == EnumInfrDomain.RAIL else roads
+		var problem: String = AbstractStopLoader.anchor_problem(definition, lines)
+		if not problem.is_empty():
+			return _invalid("Stop %d of %s can't be placed: %s. Move or remove it in %s" % [int(definition["num"]),
+				_describe_interchange(self.by_num.get(int(definition["interchangeNum"]))), problem,
+				self.catalog_path if not self.catalog_path.is_empty() else "the interchange catalog"])
 	return OK
+
+## "interchange 6 \"Town\" (Chaplanovo)", for error messages.
+static func _describe_interchange(interchange: InterchangeData) -> String:
+	if interchange == null:
+		return "an unknown interchange"
+	var town: String = " (%s)" % interchange.town_name if not interchange.town_name.is_empty() else ""
+	return "interchange %d \"%s\"%s" % [interchange.num, interchange.interchange_name, town]
 
 func register_stop(stop: AbstractStation, interchange_num: int) -> Error:
 	if not self.is_loaded or not self.by_num.has(interchange_num):
@@ -124,6 +140,30 @@ func register_stop(stop: AbstractStation, interchange_num: int) -> Error:
 	stop.interchange.stops.append(stop)
 	self.stops_by_num[stop.num] = stop
 	return OK
+
+## Take an erased stop out of the catalog and out of its interchange and town. When it was the
+## interchange's last stop, the interchange goes too: out of the catalog, its connections and town
+## released explicitly (stops only hold it weakly, see AbstractStation.interchange). Returns whether
+## the interchange went.
+func unregister_stop(stop: AbstractStation) -> bool:
+	self.stops_by_num.erase(stop.num)
+	var town: TownData = stop.connected_town
+	if town != null:
+		town.stations.erase(stop)
+	stop.connected_town = null
+	stop.connections.clear_houses()
+	stop.connections.clear_industries()
+	var interchange: InterchangeData = stop.interchange
+	stop.interchange = null
+	if interchange == null:
+		return false
+	interchange.stops.erase(stop)
+	if not interchange.stops.is_empty():
+		return false
+	_disconnect_interchange(interchange)
+	self.interchanges.erase(interchange)
+	self.by_num.erase(interchange.num)
+	return true
 
 func next_interchange_num() -> int:
 	var result: int = 0
@@ -159,7 +199,7 @@ func find_access(position: Vector3, radius: float = 200.0) -> Dictionary:
 		var reachable: Array[AbstractStation] = interchange.reachable_stops(position, radius)
 		if reachable.is_empty():
 			continue
-		var distance: float = position.distance_squared_to(reachable[0].get("position"))
+		var distance: float = position.distance_squared_to(reachable[0].position)
 		if best.is_empty() or distance < best_distance or (is_equal_approx(distance, best_distance) and interchange.num < best.interchange.num):
 			best = {"interchange": interchange, "stops": reachable}
 			best_distance = distance
@@ -202,6 +242,7 @@ func _disconnect_interchange(interchange: InterchangeData) -> void:
 	interchange.connected_town = null
 
 static func _invalid(message: String) -> Error:
+	last_problem = message
 	push_error(message)
 	return ERR_INVALID_DATA
 

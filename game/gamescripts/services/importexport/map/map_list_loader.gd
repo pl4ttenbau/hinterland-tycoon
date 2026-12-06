@@ -11,7 +11,7 @@ func _init() -> void:
 	self.load_map_data()
 
 func load_map_data():
-	var map_folders := DirAccess.get_directories_at(MapData.WORLDS_FOLDER)
+	var map_folders := DirAccess.get_directories_at(MapPaths.root)
 	for map_folder_name: String in map_folders:
 		if map_folder_name == "default": continue
 		var map_data: MapData = MapData.parse(map_folder_name)

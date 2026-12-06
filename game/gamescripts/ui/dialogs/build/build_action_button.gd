@@ -1,7 +1,8 @@
 ## Opens one placement tool from the build picker. Hidden when the tool is unavailable here.
 class_name BuildActionButton extends BuildPickerOption
 
-@export var tool: Enums.BuildToolChoice = Enums.BuildToolChoice.NONE
+## One of EnumBuildTool (e.g. &"CREATE_STOP"); typed as text in the inspector.
+@export var tool: StringName = EnumBuildTool.NONE
 ## Optional image for the picker's preview panel.
 @export var preview_texture: Texture2D
 @export_multiline var description: String

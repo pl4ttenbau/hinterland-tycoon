@@ -14,11 +14,9 @@ class_name RoadDepotData extends GameEntityData
 	get(): return RoadData.get_by_num(self.road_num)
 #endregion
 
-static var _last_num: int = 0
-
 #region Constructor
 func _init():
-	super(Enums.EntityTypes.ROAD_DEPOT)
+	super(EnumEntityType.ROAD_DEPOT)
 	
 static func of_json(_dict: Dictionary) -> RoadDepotData:
 	var inst = RoadDepotData.new()
@@ -42,21 +40,9 @@ static func get_by_num(depot_num: int) -> RoadDepotData:
 		if depot.num == depot_num: return depot
 	Loggie.warn("Cannot find Depot with num %d" % depot_num)
 	return null
-	
-func get_depot_road_node() -> RoadNode:
-	if road == null or road.nodes.is_empty():
-		return null
-	if self.road_pos == "START":
-		return self.road.nodes[0]
-	elif self.road_pos == "END":
-		return self.road.nodes[-1]
-	return null
+
 
 func get_display_letter() -> String:
 	var depot_name_str: String = self.depot_name
 	if self.depot_name: return depot_name_str[0].to_upper()
 	return "?"
-
-static func next_depot_num() -> int:
-	RoadDepotData._last_num += 1
-	return RoadDepotData._last_num

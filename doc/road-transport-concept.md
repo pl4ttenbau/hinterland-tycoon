@@ -68,7 +68,7 @@ routing, one-sided stops, headings and a looping two-station bus.
 
 ## Separation of responsibilities
 
-- `RoadRoutePlan` owns ordered `RoadRoutePoint` visits and their `RoadRouteAction`
+- `RoutePlan` owns ordered `RoutePoint` visits and their `RouteAction`
   instructions. It does not hold physical driving progress.
 - `RoadPathfinder` chooses connected road-node paths between visit anchors.
 - The existing `RoadVehicleRoute` holds currently executed driving geometry and

@@ -6,4 +6,4 @@ var depot_obj: RoadDepotData:
 		return depot3d.depot
 
 func get_click_ref() -> ClickRef:
-	return ClickRef.new(Enums.EntityTypes.ROAD_DEPOT, self.depot_obj.num)
+	return ClickRef.new(EnumEntityType.ROAD_DEPOT, self.depot_obj.num)

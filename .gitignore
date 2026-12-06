@@ -1,5 +1,7 @@
 doc/messtisch*
 **/bin/
+# PathMesh3D ships its compiled libraries in bin/; its build by-products are ignored further down.
+!/addons/PathMesh3D/bin/
 # Godot 4+ specific ignores
 .godot/
 /android/
@@ -18,12 +20,40 @@ tools/__pycache__/
 # Backups the JSON writer keeps next to a saved file (tracks.json.bak-<timestamp>); git is the history.
 *.bak-*
 
+# Large source textures for tools/roads/textures.sh; kept out of git, to be shipped in an assets archive later.
+assets/textures/roads/_source/
+
 # Local test logs
 /tmp/
 **/insp
 
 # Local agent instructions (machine-specific paths)
 /AGENTS.md
+/world/AGENTS.md
+
+# Local research notes for the Sachalin map (sources, photo leads, placement ideas)
+/world/sachalin/source/*.json
 
 # Temporary scripts the Godot MCP plugin writes for each snippet it runs
 addons/godot_mcp/__mcp_snippet_*
+
+# Work-in-progress asset files (Blender sources, exports, checkpoints). Delete the whole folder once the
+# asset work in it is finished.
+/doc/asset-work/
+
+# Local scratch files: screenshots, downloads and working notes such as gameplayfixes.md
+/doc/tmp/
+
+# PathMesh3D build by-products. Only the finished libraries in addons/PathMesh3D/bin/ (.dll/.so/.dylib)
+# are needed to run and export the game; everything here is recreated by building the addon (SConstruct).
+# Compiler objects:
+/addons/PathMesh3D/src/**/*.obj
+/addons/PathMesh3D/src/**/*.os
+# Windows linker files and debug symbols (only useful for stepping through the C++ in a debugger):
+/addons/PathMesh3D/bin/*.pdb
+/addons/PathMesh3D/bin/*.ilk
+/addons/PathMesh3D/bin/*.exp
+/addons/PathMesh3D/bin/*.lib
+# "dev" builds (dev_build=yes, unoptimised, for addon development) and Godot's renamed copies on hot reload:
+/addons/PathMesh3D/bin/*.dev.*
+/addons/PathMesh3D/bin/~*

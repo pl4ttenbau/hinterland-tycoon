@@ -60,20 +60,22 @@ func get_next_track_from_track(from_track_num: int) -> int:
 		return self.current.connected
 	return self.current.root
 
-## gets next RailNode in the direction this fork is currently set to
-func get_connected_next_node() -> RailNodeData:
+## The first node on the set branch that lies at least `min_distance` (straight line) from the
+## junction, or the branch's far end if none does. The arrow aims at it: tram curves have nodes every
+## metre or so, and right at the junction both branches still run almost parallel, so aiming at the
+## very next node made the arrow point nearly the same way for every setting.
+func get_connected_node_at_distance(min_distance: float) -> RailNodeData:
 	var conn_fork_node: RailNodeData = null
-	var node_is_first: bool = true
 	for connected_node_fork: RailJunctionArm in self.parent.node_forks:
 		var fork_node: RailNodeData = connected_node_fork.railNode
 		if fork_node.parent_line.num == self.current.connected:
 			conn_fork_node = fork_node
-			if fork_node.index != 0: node_is_first = false
-	var next_node_i: int = 1
-	if ! node_is_first:
-		next_node_i = conn_fork_node.index -1
-	return conn_fork_node.parent_line.nodes[next_node_i]
-
-## returns whether there's even the possibility of changing for setting: at least 3 connected tracks
-func is_changable() -> bool:
-	return self.parent.is_changable()
+	var nodes: Array = conn_fork_node.parent_line.nodes
+	# Walk away from the junction: forwards from the first node, backwards from the last.
+	var step: int = 1 if conn_fork_node.index == 0 else -1
+	var i: int = conn_fork_node.index + step
+	while i + step >= 0 and i + step < nodes.size():
+		if nodes[i].position.distance_to(conn_fork_node.position) >= min_distance:
+			break
+		i += step
+	return nodes[i]

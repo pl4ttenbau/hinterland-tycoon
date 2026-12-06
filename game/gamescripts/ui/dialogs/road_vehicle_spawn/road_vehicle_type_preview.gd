@@ -1,4 +1,5 @@
-## Preview image, price and speed for one road vehicle type.
+## Preview image, price and speed for one vehicle type. Shared by the road and tram buy dialogs:
+## it only reads what every vehicle type has.
 class_name RoadVehicleTypePreview extends VBoxContainer
 
 @onready var image: TextureRect = %Image
@@ -6,7 +7,7 @@ class_name RoadVehicleTypePreview extends VBoxContainer
 @onready var details: Label = %Details
 
 ## A model-folder preview.png is optional; adding it requires no dialog changes.
-func show_type(type: RoadVehicleTypeData) -> void:
+func show_type(type: VehicleTypeData) -> void:
 	var path: String = type.get_preview_img_path()
 	image.texture = load(path) as Texture2D if ResourceLoader.exists(path) else null
 	placeholder.visible = image.texture == null

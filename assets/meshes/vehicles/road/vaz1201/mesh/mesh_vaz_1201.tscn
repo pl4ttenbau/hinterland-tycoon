@@ -1,8 +1,10 @@
 [gd_scene format=3 uid="uid://b0fdevfdrakks"]
 
 [ext_resource type="PackedScene" uid="uid://crj833uw1g5e7" path="res://assets/meshes/vehicles/road/vaz1201/mesh/vaz1201.gltf" id="1_xvseb"]
+[ext_resource type="Script" uid="uid://bi0j5magigg3g" path="res://game/gamescripts/nodes/vehicle/vehicle_mesh_3d.gd" id="2_i8wap"]
 
 [node name="MeshVaz1201" unique_id=403073515 instance=ExtResource("1_xvseb")]
+script = ExtResource("2_i8wap")
 
 [node name="vaz1201" parent="." index="0" unique_id=240947383]
 layers = 64

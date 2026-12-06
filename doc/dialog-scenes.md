@@ -19,4 +19,4 @@ func _on_ok_button_pressed() -> void:
 
 Instantiate the scene from your action handler, connect its `closed(result)` signal if you need the result, and add it to the game tree. The default result when the player cancels is `null`.
 
-See [RoadRouteDialog](../scenes/ui/dialogs/road_route/road_route_dialog.tscn) for a working example with tabs and extra footer buttons. For tabbed dialogs with wrapping text, leave **Use Hidden Tabs for Min Size** off so the active tab determines the panel height.
+See [RouteDialog](../scenes/ui/dialogs/route/route_dialog.tscn) for a working example with tabs and extra footer buttons. For tabbed dialogs with wrapping text, leave **Use Hidden Tabs for Min Size** off so the active tab determines the panel height.

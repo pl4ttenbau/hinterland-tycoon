@@ -17,7 +17,7 @@ func check(condition: bool, message: String) -> void:
 
 func run(context: SceneTree) -> int:
 	tree = context
-	for test: Callable in [_test_assets, _test_sound_choice, _test_car_horn, _test_blast, _test_departure_whistle]:
+	for test: Callable in [_test_assets, _test_sound_choice, _test_car_horn, _test_tram_bell, _test_blast, _test_departure_whistle]:
 		if await test.call() != true:
 			check(false, "%s aborted" % test.get_method())
 	print("Vehicle horn tests: %d passed, %d failures" % [passed, failed])
@@ -44,9 +44,9 @@ func _train(definition: VehicleTypeData) -> Train3D:
 	train.get_node("Horn").set_physics_process(false)
 	return train
 
-## The two recordings must be in the project (see LICENSE.md for where they come from).
+## The recordings must be in the project (see LICENSE.md for where they come from).
 func _test_assets() -> bool:
-	for path: String in [VehicleHorn.STEAM_WHISTLE_PATH, VehicleHorn.MAKROFON_PATH]:
+	for path: String in [VehicleHorn.STEAM_WHISTLE_PATH, VehicleHorn.MAKROFON_PATH, VehicleHorn.TRAM_BELL_PATH]:
 		check(ResourceLoader.exists(path) and load(path) is AudioStream, "Horn recording is imported: %s" % path)
 	return true
 
@@ -80,6 +80,39 @@ func _test_car_horn() -> bool:
 	check(peak > 16000 and peak < 32767, "Car horn is loud but does not clip (peak %d)" % peak)
 	check(absi(data.decode_s16(0)) < 200 and absi(data.decode_s16(data.size() - 2)) < 200, "Car horn starts and ends silent (no clicks)")
 	return true
+
+## Trams ring the recorded Prague tram bell instead of the Makrofon; the synthesized Tatra bell (checked
+## below) stands in if the recording is missing.
+func _test_tram_bell() -> bool:
+	var tram := TramVehicleTypeData.new()
+	tram.has_motor = true
+	tram.motor_type = GameEnums.MotorType.ELECTRIC
+	var bell: VehicleHorn.HornSound = VehicleHorn.sound_for(tram, true)
+	check(bell != null and bell.stream == load(VehicleHorn.TRAM_BELL_PATH) and is_equal_approx(bell.length, VehicleHorn.RECORDED_BELL_SECONDS)
+		and is_equal_approx(bell.volume_db, VehicleHorn.RECORDED_BELL_VOLUME_DB), "Trams ring the recorded bell, the whole clip")
+	var stream: AudioStreamWAV = VehicleHorn.tram_bell_stream()
+	check(stream == VehicleHorn.tram_bell_stream(), "The bell is built once and shared")
+	check(is_equal_approx(stream.get_length(), VehicleHorn.TRAM_BELL_SECONDS), "The bell has its intended length")
+	var data: PackedByteArray = stream.data
+	var peak: int = 0
+	for index: int in range(0, data.size(), 2):
+		peak = maxi(peak, absi(data.decode_s16(index)))
+	check(peak > 20000 and peak < 32767, "The bell is loud but does not clip (peak %d)" % peak)
+	check(absi(data.decode_s16(0)) < 200 and absi(data.decode_s16(data.size() - 2)) < 200, "The bell starts and ends silent (no clicks)")
+	# Rattling: the gong stays loud while the hammer beats, then rings out once it stops.
+	var early: int = _window_peak(data, 0.1, 0.2)
+	var late_ring: int = _window_peak(data, 0.7, 0.8)
+	var tail: int = _window_peak(data, 1.25, 1.3)
+	check(late_ring > early / 2, "The bell keeps ringing while the hammer beats (%d early, %d late)" % [early, late_ring])
+	check(tail < late_ring / 2, "The bell rings out after the hammer stops (%d while beating, %d at the end)" % [late_ring, tail])
+	return true
+
+## Peak sample of `data` between `from` and `to` seconds.
+func _window_peak(data: PackedByteArray, from: float, to: float) -> int:
+	var peak: int = 0
+	for index: int in range(roundi(from * VehicleHorn.SYNTH_MIX_RATE), roundi(to * VehicleHorn.SYNTH_MIX_RATE)):
+		peak = maxi(peak, absi(data.decode_s16(index * 2)))
+	return peak
 
 ## One blast: plays at the motorised vehicle, ignores presses inside MIN_INTERVAL, stops after its length.
 func _test_blast() -> bool:

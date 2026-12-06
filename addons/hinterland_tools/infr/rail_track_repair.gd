@@ -34,8 +34,8 @@ const MIN_KINK_DEGREES: float = 1.0
 ## plain continuation drawn slightly off; it needs a look by hand (a missing curve, a misplaced end, or
 ## two tracks that only happen to touch).
 const MAX_KINK_DEGREES: float = 60.0
-## Point keys that only describe geometry. A point with any other key carries meaning (fork, end, bridge,
-## station link, ...) and must not move or be merged away.
+## Point keys that only describe geometry. A point with any other key carries meaning (fork, end,
+## bridge, ...) and must not move or be merged away.
 const GEOMETRY_KEYS: Array[String] = ["pos", "handleIn", "handleOut"]
 
 ## Repair the given track records. The input stays untouched.

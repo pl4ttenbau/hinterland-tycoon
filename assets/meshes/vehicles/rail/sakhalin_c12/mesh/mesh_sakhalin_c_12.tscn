@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://bs7uhfvxjg3qi"]
+
+[ext_resource type="PackedScene" uid="uid://dvyqe25aefexu" path="res://assets/meshes/vehicles/rail/sakhalin_c12/mesh/sakhalin_c12_v10.gltf" id="1_21u3y"]
+[ext_resource type="Script" uid="uid://bi0j5magigg3g" path="res://game/gamescripts/nodes/vehicle/vehicle_mesh_3d.gd" id="2_b514t"]
+
+[node name="MeshSakhalinC12" unique_id=1822107606 instance=ExtResource("1_21u3y")]
+script = ExtResource("2_b514t")
+
+[node name="C12_265" parent="." index="0" unique_id=1537668154]
+layers = 64
+visibility_range_end = 220.0
+visibility_range_end_margin = 22.0

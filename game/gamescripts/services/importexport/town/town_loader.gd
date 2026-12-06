@@ -1,7 +1,6 @@
 @icon("res://assets/icons/icon_town_white.png")
 class_name TownPlacer extends Node
 
-const MAP_TOWNS_FILEPATH_FORMAT = "res://world/%s/jsondata/towns.json"
 const TOWN_ROOT_SCENE_PATH = "res://scenes/subscenes/town_root.tscn"
 const LOAD_FROM_JSON = false
 

@@ -20,8 +20,8 @@ func test_repeating_passenger_route() -> bool:
 	if body == null:
 		return false
 	body.route_plan.points = [
-		_point(80, [_action(RoadRouteAction.Kind.LOAD, [&"passenger"], [81])]),
-		_point(81, [_action(RoadRouteAction.Kind.UNLOAD, [&"passenger"], [81])])]
+		_point(80, [_action(RouteAction.Kind.LOAD, [&"passenger"], [81])]),
+		_point(81, [_action(RouteAction.Kind.UNLOAD, [&"passenger"], [81])])]
 	body.route_plan.repeat_route = true
 	var changes: Array[int] = [0]
 	body.get_inventory().goods_change.connect(func(): changes[0] += 1)
@@ -173,10 +173,10 @@ func _both_road_ends(fixed: bool) -> bool:
 	if body == null:
 		return false
 	body.position.z = -50
-	var first := RoadRoutePoint.new()
+	var first := RoutePoint.new()
 	first.road_num = road.num
 	first.node_index = 0
-	var last := RoadRoutePoint.new()
+	var last := RoutePoint.new()
 	last.road_num = road.num
 	last.node_index = 1
 	body.route_plan.points = [first, last]
@@ -200,7 +200,10 @@ func _both_road_ends(fixed: bool) -> bool:
 			break
 	check(body.plan_execution.status == "Plan complete", "Both endpoint turns complete without manual intervention: " + body.plan_execution.status)
 	check(turns == 2 and farthest < -95, "Car visits the road end instead of turning in the middle")
-	check(not body.freeze and not body.is_automatic_uturning() and body.position.y > 0, "Wheel physics and support resume after the turns")
+	# Stopped at the plan's end, the car may freeze at rest (RoadVehicle3D._stand_still()); that is no
+	# scripted hold, so it counts as handed back to wheel physics.
+	check((not body.freeze or body.is_at_rest()) and not body.is_automatic_uturning() and body.position.y > 0,
+		"Wheel physics and support resume after the turns")
 	check(body.position.z < -25 and body.position.z > -31, "Returning car reaches the actual final visit")
 	if fixed:
 		check(not released_between, "Fixed-path driving stays held from each turn into the next segment")
@@ -220,9 +223,9 @@ func test_returning_passengers() -> bool:
 	if body == null:
 		return false
 	body.route_plan.points = [
-		_point(70, [_action(RoadRouteAction.Kind.LOAD, [&"passenger"], [71])]),
-		_point(71, [_action(RoadRouteAction.Kind.UNLOAD, [&"passenger"], [71]), _action(RoadRouteAction.Kind.LOAD, [&"passenger"], [70])]),
-		_point(70, [_action(RoadRouteAction.Kind.UNLOAD, [&"passenger"], [70])])]
+		_point(70, [_action(RouteAction.Kind.LOAD, [&"passenger"], [71])]),
+		_point(71, [_action(RouteAction.Kind.UNLOAD, [&"passenger"], [71]), _action(RouteAction.Kind.LOAD, [&"passenger"], [70])]),
+		_point(70, [_action(RouteAction.Kind.UNLOAD, [&"passenger"], [70])])]
 	var changes: Array[int] = [0]
 	body.get_inventory().goods_change.connect(func(): changes[0] += 1)
 	check(body.plan_execution.start(body), "Passenger return service starts")

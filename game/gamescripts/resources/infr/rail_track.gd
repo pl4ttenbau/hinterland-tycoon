@@ -8,14 +8,34 @@ class_name RailTrackData extends AbstractInfrLine
 ## Travel direction into the junction from the approach track, for runtime builds.
 @export_storage var start_tangent: Vector3
 
-# child objects
-@export var forks: Array[RailJunctionArm] = []
+## Which network the track belongs to. RAIL for railway track (Managers.rails). TRAM for the running
+## tracks TramTrackNetwork builds on tram roads: the same rail data, so trams can use the rail movement,
+## but numbered and looked up separately (see find_in()). Runtime only, never saved.
+var infr_domain: StringName = EnumInfrDomain.RAIL
+
+## Height of the rail head above the curve. Negative: take it from the rail type (ballasted track).
+## Tram running tracks set it, because their curve already lies on the road surface and the rails sit
+## right on top of it.
+var rail_head_height_override: float = -1.0
 
 func _init():
-	super(Enums.EntityTypes.RAIL)
+	super(EnumEntityType.RAIL)
 
+## Railway track only (Managers.rails). For a track whose network isn't known to be RAIL, use find_in().
 static func get_by_num(_rail_num: int) -> RailTrackData:
 	return Managers.rails.track_storage.get_by_num(_rail_num)
+
+## A running track of any network: railway track, or a tram running track (TramTrackNetwork).
+## Track numbers repeat across networks (tram running tracks count from 0 like rails), so the domain
+## is part of the address: get_by_num() with a tram track's number would silently return the railway
+## track with that number. Null when that network isn't loaded or has no such track.
+static func find_in(domain: StringName, num: int) -> RailTrackData:
+	match domain:
+		EnumInfrDomain.TRAM:
+			var trams: TramTracksLoader = Managers.tram_tracks
+			return trams.network.find(num) if is_instance_valid(trams) and trams.network != null else null
+		_:
+			return RailTrackData.get_by_num(num) if is_instance_valid(Managers.rails) else null
 
 ## Gauge definition from the rail type catalog; null when the catalog cannot load.
 func get_rail_type() -> RailType:
@@ -25,6 +45,8 @@ func get_rail_type() -> RailType:
 
 ## Distance from the track curve to the top of the rail, in metres.
 func get_rail_head_height() -> float:
+	if self.rail_head_height_override >= 0.0:
+		return self.rail_head_height_override
 	var definition: RailType = self.get_rail_type()
 	return definition.rail_head_height_metres if definition != null else 0.0
 
@@ -35,9 +57,6 @@ func get_gauge_mm() -> int:
 #region Nodes & Forks
 func get_nodes() -> Array:
 	return self.nodes
-
-func add_fork(rail_fork: RailJunctionArm):
-	self.forks.append(rail_fork)
 #endregion
 
 #region Curve
@@ -73,6 +92,14 @@ func get_rail_node(_i: int) -> RailNodeData:
 	
 func get_end_node() -> RailNodeData:
 	return self.last_node()
+
+## The junction at the track's first node, or null if that end is open.
+func start_junction() -> RailJunctionData:
+	return self.get_rail_node(0).junction()
+
+## The junction at the track's last node, or null if that end is open.
+func end_junction() -> RailJunctionData:
+	return self.get_end_node().junction()
 
 func get_node_forks() -> Array[RailJunctionArm]:
 	var node_forks: Array[RailJunctionArm] = []

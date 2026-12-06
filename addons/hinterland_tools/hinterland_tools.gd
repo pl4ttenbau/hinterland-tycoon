@@ -79,8 +79,9 @@ func add_tool_buttons() -> void:
 	tool_buttons[Enums.EnumEditorTool.NONE].pressed.connect(_on_free_tool_pressed)
 	editor_signals.infrastructure_save_requested.connect(_on_cache_save_requested)
 	editor_signals.infrastructure_line_save_requested.connect(_on_line_save_requested)
-	tool_buttons[Enums.EnumEditorTool.CREATE_ROAD].toggled.connect(_on_draw_toggled.bind(Enums.InfrDomain.ROAD))
-	tool_buttons[Enums.EnumEditorTool.CREATE_RAIL].toggled.connect(_on_draw_toggled.bind(Enums.InfrDomain.RAIL))
+	editor_signals.tram_track_change_requested.connect(_on_tram_track_change_requested)
+	tool_buttons[Enums.EnumEditorTool.CREATE_ROAD].toggled.connect(_on_draw_toggled.bind(EnumInfrDomain.ROAD))
+	tool_buttons[Enums.EnumEditorTool.CREATE_RAIL].toggled.connect(_on_draw_toggled.bind(EnumInfrDomain.RAIL))
 	for tool: Enums.EnumEditorTool in tool_buttons:
 		if tool != Enums.EnumEditorTool.NONE:
 			# Defer until the shared ButtonGroup has released the previous tool.
@@ -213,7 +214,7 @@ func _on_terrain_clicked(position: Vector3) -> void:
 
 #endregion
 
-func _on_draw_toggled(enabled: bool, domain: Enums.InfrDomain) -> void:
+func _on_draw_toggled(enabled: bool, domain: StringName) -> void:
 	if enabled and is_instance_valid(self.active_world):
 		self.drawing.begin(self.active_world, domain)
 	elif self.drawing.domain == domain:
@@ -242,22 +243,51 @@ func _update_tool_status() -> void:
 	else:
 		self.tool_status.text = "No tool selected · Select Create Road or Create Rail to start drawing."
 
-func _on_cache_save_requested(cache: Node3D, domain: int) -> void:
+func _on_cache_save_requested(cache: Node3D, domain: StringName) -> void:
 	if not is_instance_valid(cache) or not is_instance_valid(self.active_world) or cache.get_parent() != self.active_world or cache != EditorCache.find(self.active_world):
 		push_warning("Open the cache's world map before saving its JSON.")
 		return
-	if domain not in [Enums.InfrDomain.ROAD, Enums.InfrDomain.RAIL]:
+	if domain not in [EnumInfrDomain.ROAD, EnumInfrDomain.RAIL]:
 		return
 	_on_json_save(domain)
 
 ## "Save Single" on one line: write only that line's record into its map's JSON, replacing the saved
 ## record with the same num or adding it. Unlike the full save this also accepts reference lines under
 ## EditorInfr (loaded from JSON), and it leaves the cache as it is: nothing else is flushed or reloaded.
+## Adds or removes the tram track on a saved road in tram_tracks.json, then refreshes an open tram preview.
+func _on_tram_track_change_requested(line: Node3D, add: bool) -> void:
+	if not line is EditorInfrLine3D or not is_instance_valid(line) or not line.is_inside_tree():
+		return
+	var road: EditorInfrLine3D = line
+	if road.infr_domain != EnumInfrDomain.ROAD:
+		return
+	var world: Node = WorldUtils.owning_map(road)
+	if world == null or InfrJsonStore.path_for(world, EnumInfrDomain.ROAD).is_empty():
+		_report_file_status("Tram track: the road is not inside a world map or EditorObjects scene with a map key.")
+		return
+	if road.num < 0:
+		_report_file_status("Tram track: save the road first, it has no number yet.")
+		return
+	var result: EditorActionResult = EditorTramTracksStore.add_on_road(world.map_key, road.num) if add \
+		else EditorTramTracksStore.remove_from_road(world.map_key, road.num)
+	if not result.ok:
+		_report_file_status("Tram track: " + result.error)
+		return
+	var message: String = "%s tram track %d on road %d in tram_tracks.json." % ["Added" if add else "Removed", result.count, road.num]
+	message += " Backup: " + result.backup if not result.backup.is_empty() else " New JSON file created."
+	_report_file_status(message, false)
+	EditorInterface.get_resource_filesystem().scan()
+	# Keep an already loaded preview in step with the file.
+	if world is WorldEditorObjects and world.has_node(EditorTramTracksStore.CONTAINER_NAME):
+		var preview: EditorActionResult = EditorTramTracksStore.new().load_world(world)
+		if not preview.ok:
+			push_warning(preview.error)
+
 func _on_line_save_requested(line: Node3D) -> void:
 	if not line is EditorInfrLine3D or not is_instance_valid(line) or not line.is_inside_tree():
 		return
 	var infr_line: EditorInfrLine3D = line
-	if infr_line.infr_domain not in [Enums.InfrDomain.ROAD, Enums.InfrDomain.RAIL]:
+	if infr_line.infr_domain not in [EnumInfrDomain.ROAD, EnumInfrDomain.RAIL]:
 		return
 	## A half-drawn draft would be missing from the file, and its endpoints may already snap to this line.
 	if not self.drawing.points.is_empty():
@@ -274,7 +304,7 @@ func _on_line_save_requested(line: Node3D) -> void:
 	if not result.ok:
 		_report_file_status("Save Single: " + result.error)
 		return
-	var kind: String = InfrDomains.singular(infr_line.infr_domain)
+	var kind: String = EnumInfrDomain.singular(infr_line.infr_domain)
 	var message: String = "%s %s %d (%s) in %s." % ["Overwrote" if existed else "Added", kind, infr_line.num, infr_line.infr_name, path.get_file()]
 	message += " Backup: " + result.backup if not result.backup.is_empty() else " New JSON file created."
 	_report_file_status(message, false)
@@ -350,7 +380,7 @@ func _selection_depth(camera: Camera3D, mouse: Vector2) -> float:
 			return (point - origin).dot(direction)
 	return INF
 
-func _on_json_save(domain: Enums.InfrDomain) -> void:
+func _on_json_save(domain: StringName) -> void:
 	if not is_instance_valid(self.active_world):
 		return
 	if not self.drawing.points.is_empty():
@@ -361,7 +391,7 @@ func _on_json_save(domain: Enums.InfrDomain) -> void:
 		self.file_status.text = result.error
 		push_warning(result.error)
 		return
-	var kind: String = InfrDomains.plural(domain)
+	var kind: String = EnumInfrDomain.plural(domain)
 	self.json_store.flush_saved(self.active_world, domain, self.get_undo_redo())
 	self.file_status.text = "Saved %d %s. Cache cleared; load JSON in the EditorObjects Inspector." % [result.count, kind]
 	self.file_status.text += " Backup: " + result.backup if not result.backup.is_empty() else " New JSON file created."
@@ -443,7 +473,7 @@ func _open_station_dialog(draft: Dictionary, adding_stop: bool) -> void:
 	form.custom_minimum_size.x = 340
 	dialog.add_child(form)
 	var location := Label.new()
-	location.text = "%s node %d" % ["Road" if draft.anchor.domain == "ROAD" else "Rail", draft.anchor.nodeIndex]
+	location.text = "%s node %d" % [EnumInfrDomain.title(draft.anchor.domain), draft.anchor.nodeIndex]
 	form.add_child(location)
 	var title_input: LineEdit
 	var parent_choice := OptionButton.new()
@@ -462,7 +492,7 @@ func _open_station_dialog(draft: Dictionary, adding_stop: bool) -> void:
 	var stop_choice: OptionButton
 	if adding_stop:
 		stop_choice = OptionButton.new()
-		if draft.anchor.domain == "ROAD":
+		if draft.anchor.domain == EnumInfrDomain.ROAD:
 			stop_choice.tooltip_text = "Choose the direction of travel served by this stop."
 			stop_choice.add_item("Increasing node order", Enums.RoadStopDirection.ROAD_NODES_INCREASE)
 			stop_choice.add_item("Decreasing node order", Enums.RoadStopDirection.ROAD_NODES_DECREASE)
@@ -484,7 +514,7 @@ func _open_station_dialog(draft: Dictionary, adding_stop: bool) -> void:
 			var parent_num: int = int(draft.candidates[parent_choice.selected].record.num)
 			var stop: Dictionary = draft.anchor.duplicate()
 			stop.num = draft.next_stop
-			if stop.domain == "ROAD":
+			if stop.domain == EnumInfrDomain.ROAD:
 				stop.roadStopDirection = Enums.RoadStopDirection.find_key(stop_choice.get_selected_id())
 			else:
 				stop.type = "STATION_PASS" if stop_choice.selected == 0 else "STATION_GOODS"

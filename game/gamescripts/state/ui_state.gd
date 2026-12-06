@@ -23,8 +23,53 @@ var _open_dialogs: Array[GameDialog] = []
 var _world_input_owners: Dictionary[Node, PlayerAvatar] = {}
 var _resume_mouse_mode: Input.MouseMode
 
+## Canvas layer 20 is reserved for the radial menu in cinematic mode.
+const CINEMATIC_CANVAS_LAYER: int = 1 << 19
+var cinematic_mode: bool = false
+var _normal_canvas_mask: int
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	# Screenshots work everywhere: main menu, open dialogs and cinematic mode.
+	if event.is_action_pressed(&"screenshot") and not event.is_echo():
+		Screenshot.capture(get_viewport())
+		get_viewport().set_input_as_handled()
+		return
+	if in_main_menu or current_diag != null:
+		return
+	if event.is_action_pressed(&"toggle_cinematic_mode") and not event.is_echo():
+		set_cinematic_mode(not cinematic_mode)
+		get_viewport().set_input_as_handled()
+
+
+## Cull the HUD rather than changing visible flags: timers and vehicle/building UI keep
+## their current state, and new overlays (including the FPS monitor) stay hidden too.
+func set_cinematic_mode(enabled: bool) -> void:
+	if cinematic_mode == enabled:
+		return
+	cinematic_mode = enabled
+	var viewport := get_viewport()
+	if enabled:
+		_normal_canvas_mask = viewport.canvas_cull_mask
+		viewport.canvas_cull_mask = CINEMATIC_CANVAS_LAYER
+	else:
+		viewport.canvas_cull_mask = _normal_canvas_mask
+	SignalBus.cinematic_mode_changed.emit(enabled)
+
+
+## Keep the wheel, its hover text and dynamically created icons on the exempt layer.
+func keep_in_cinematic_mode(branch: Node) -> void:
+	if branch is CanvasItem:
+		(branch as CanvasItem).visibility_layer = CINEMATIC_CANVAS_LAYER
+	if not branch.child_entered_tree.is_connected(keep_in_cinematic_mode):
+		branch.child_entered_tree.connect(keep_in_cinematic_mode)
+	for child: Node in branch.get_children():
+		keep_in_cinematic_mode(child)
+
 
 func register_dialog(dialog: GameDialog) -> void:
+	# A wheel action or shortcut may open a modal: reveal it before it captures input.
+	set_cinematic_mode(false)
 	_open_dialogs.append(dialog)
 
 

@@ -5,6 +5,13 @@ var _items: Array[InventoryEndpoint] = []
 var _seen: Dictionary = {}
 var _origin: Vector3
 
+## The inventories the player can trade with now, for the transfer dialog, in this order:
+## 1. what the player is in or carries: the occupied vehicle, the player's own bag, the rail station
+##    they stand in. Always offered, reach measured from the player, so the dialog opens on them;
+## 2. every other inventory access point within reach (the InventoryContainer.GROUP Godot group),
+##    nearest first. No list of entity kinds here: whatever has an InventoryContainer is found, and
+##    names and places itself (InventoryEndpoint.from_node()).
+## Several stops showing one interchange's shared stock make one row, at the nearest of them.
 func discover() -> Array[InventoryEndpoint]:
 	_items.clear()
 	_seen.clear()
@@ -13,49 +20,39 @@ func discover() -> Array[InventoryEndpoint]:
 	var player := GlobalState.player
 	var access := player.control.interaction_anchor()
 	_origin = access.global_position
-	# The occupied vehicle is the useful default; the player's own bag stays accessible.
+	# 1. What the player is in or carries.
 	var road_vehicle := player.control.current_road_vehicle()
 	if is_instance_valid(road_vehicle):
-		_offer(road_vehicle, road_vehicle.inventory_component.display_name, access, InventoryEndpoint.Kind.VEHICLE)
+		_offer(road_vehicle, access)
 	var occupied_train := player.control.current_train()
 	if is_instance_valid(occupied_train):
-		_offer(occupied_train, "Train %d" % occupied_train.num, access, InventoryEndpoint.Kind.VEHICLE)
-	_offer(player, "Player", access, InventoryEndpoint.Kind.PLAYER)
-	_offer_stops(player.current_station())
-	if is_instance_valid(Managers.vehicles):
-		for vehicle: RoadVehicle3D in Managers.vehicles.road_vehicles:
-			if is_instance_valid(vehicle) and is_instance_valid(vehicle.inventory_component):
-				_offer_nearby(vehicle, vehicle.inventory_component.display_name, null, InventoryEndpoint.Kind.VEHICLE)
-		for train: Train3D in Managers.vehicles.trains:
-			if is_instance_valid(train):
-				var anchor: Node3D = train.get_cam()
-				if anchor == null and not train.vehicles.is_empty():
-					anchor = train.vehicles.front()
-				_offer_nearby(train, "Train %d" % train.num, anchor, InventoryEndpoint.Kind.VEHICLE)
-	for industry: Industry3D in GlobalState.ind_bld_containers:
-		if is_instance_valid(industry):
-			_offer_nearby(industry, str(industry.name), null, InventoryEndpoint.Kind.INDUSTRY)
+		_offer(occupied_train, access)
+	_offer(player, access)
+	var current: RailStation3D = player.current_station()
+	if is_instance_valid(current):
+		_offer(current, null, "%s (rail stop)" % current.station.get_display_name())
+	# 2. Everything else with goods nearby, nearest first.
+	var nearby: Array[Array] = []
+	for component: Node in player.get_tree().get_nodes_in_group(InventoryContainer.GROUP):
+		var owner: Node = component.get_parent()
+		var point: Node3D = InventoryEndpoint.access_point_of(owner)
+		if point == null or not point.is_inside_tree():
+			continue
+		var distance: float = point.global_position.distance_to(_origin)
+		if distance <= InventoryTransferService.REACH_METRES:
+			nearby.append([distance, owner])
+	nearby.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	for entry: Array in nearby:
+		_offer(entry[1])
 	return _items
 
-func _offer_stops(current: RailStation3D) -> void:
-	if is_instance_valid(current):
-		_offer(current, "%s (rail stop)" % current.station.get_display_name(), null, InventoryEndpoint.Kind.STOP)
-	if is_instance_valid(Managers.interchanges):
-		for stop: AbstractStation in Managers.interchanges.stops_by_num.values():
-			var view: InventoryEntity3D = stop.get_inventory_view()
-			if is_instance_valid(view) and view.global_position.distance_to(_origin) <= InventoryTransferService.REACH_METRES:
-				_offer(view, "%s · stop %d" % [stop.get_display_name(), stop.num], null, InventoryEndpoint.Kind.STOP)
-
-func _offer_nearby(owner: Node3D, label: String, access: Node3D = null, kind: InventoryEndpoint.Kind = InventoryEndpoint.Kind.OTHER) -> void:
-	var anchor: Node3D = access if is_instance_valid(access) else owner
-	if is_instance_valid(owner) and anchor.global_position.distance_to(_origin) <= InventoryTransferService.REACH_METRES:
-		_offer(owner, label, anchor, kind)
-
-func _offer(owner: Node3D, label: String, access: Node3D = null, kind: InventoryEndpoint.Kind = InventoryEndpoint.Kind.OTHER) -> void:
-	var endpoint: InventoryEndpoint = InventoryEndpoint.from_node(owner, label, access)
+## Offer `owner`'s inventory, reached at `access` (null: where the owner says) and named `title` ("":
+## as the owner says). What it is (vehicle, stop, …) comes from the owner's own game entity
+## (InventoryEndpoint.entity_type), not from the caller.
+func _offer(owner: Node, access: Node3D = null, title: String = "") -> void:
+	var endpoint: InventoryEndpoint = InventoryEndpoint.from_node(owner, title, access)
 	if endpoint == null or not endpoint.available():
 		return
-	endpoint.kind = kind
 	var id: int = endpoint.inventory().get_instance_id()
 	if _seen.has(id):
 		# Several physical stops can expose the same stock. Use the closest one

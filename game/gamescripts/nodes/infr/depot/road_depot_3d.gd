@@ -1,5 +1,5 @@
 @icon("res://assets/icons/nodes_3d/icon_depot.svg")
-class_name RoadDepot3D extends GameEntity3D
+class_name RoadDepot3D extends AbstractDepot3D
 
 const SCENE_PATH = "uid://dgluh21b1xnjh"
 
@@ -30,11 +30,4 @@ func align_to_road(path: Path3D) -> bool:
 	var sample_distance: float = minf(0.5, length)
 	var endpoint: Vector3 = path.to_global(path.curve.sample_baked(0.0 if from_start else length))
 	var along_road: Vector3 = path.to_global(path.curve.sample_baked(sample_distance if from_start else length - sample_distance))
-	var heading: Vector3 = along_road - endpoint
-	heading.y = 0.0
-	if heading.is_zero_approx():
-		return false
-	var facing: Basis = Basis.looking_at(heading, Vector3.UP, true)
-	var entrance: Marker3D = $RoadEntrance
-	global_transform = Transform3D(facing, endpoint - facing * entrance.position)
-	return true
+	return place_entrance($RoadEntrance, endpoint, along_road - endpoint)

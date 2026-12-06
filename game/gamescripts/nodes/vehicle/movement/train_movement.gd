@@ -35,6 +35,10 @@ var running_msec: int = -1
 ## Distinguish this controller's own speed updates from external corrections.
 var _writing_speed: bool = false
 var _rollout_end_distance: float = INF
+## Where automatic driving wants the train to stand (a tram at a stop), or null. The leading vehicle's
+## centre comes to a stand there, braking on the normal service curve as for a red signal (see
+## get_stop_authority()). Manual driving never sets it.
+var stop_target: TrackStopPoint = null
 ## Share of full power the driver currently applies (0..1). Rises over NOTCH_UP_SECONDS while driving,
 ## drops to zero when braking or stopping. Makes starts gradual instead of an instant leap to full force.
 var _throttle: float = 0.0
@@ -44,6 +48,8 @@ var _brake_level: float = 0.0
 ## Time to open the throttle from idle to full power. Real drivers notch up over several seconds to avoid
 ## wheel slip and coupling snatch; this is a large part of why trains feel heavy when starting.
 const NOTCH_UP_SECONDS: float = 8.0
+## A stop target counts as reached within this distance of the leading vehicle's centre.
+const STOP_REACHED_METRES: float = 0.5
 ## Time for released brakes to stop dragging. Vacuum and air brakes refill and lift the blocks slowly.
 const BRAKE_RELEASE_SECONDS: float = 2.0
 ## Most acceleration the driver asks traction for. Physics says what a locomotive *can* do: a light
@@ -135,14 +141,68 @@ func get_stopping_distance() -> float:
 	return self.get_dynamics().stopping_distance(self.speed_mps) * GameConstants.MAP_DISTANCE_SCALE
 
 ## Distance the train may still travel before it must stand: the rollout limit, the end of the known route,
-## or the stopping point before the first signal ahead that shows stop.
+## the stopping point before the first signal ahead that shows stop, or the stop target.
 func get_movement_authority() -> float:
 	var remaining: float = self._rollout_end_distance - self.m_passed_since_start
 	var path: ActiveRailVehiclePath = self.get_active_path()
 	if path != null:
 		remaining = minf(remaining, path.curve.get_baked_length() - self.get_front_distance())
 	remaining = minf(remaining, self.get_signal_authority())
+	remaining = minf(remaining, self.get_stop_authority())
 	return maxf(remaining, 0.0)
+
+#region Stop target (automatic driving)
+## Stand with the leading vehicle's centre at `point`, as soon as the route reaches it. The point must
+## lie on the way ahead, so the switches on the way must already be set (RailRoutePath.apply_switches()).
+func set_stop_target(point: TrackStopPoint) -> void:
+	self.stop_target = point
+
+func clear_stop_target() -> void:
+	self.stop_target = null
+
+## Metres from the leading vehicle's centre to the stop target, or INF while the target is not on the
+## route known so far (the route ahead is only built as far as needed to stop; the target counts once
+## the route reaches it). Negative when the train has run past it by a little (within
+## STOP_REACHED_METRES), so an overshoot still reads as "here" and the authority holds the train.
+## Found like a signal: the first route segment on the target's track, travelled in its direction,
+## that reaches beyond the leading vehicle.
+func get_stop_authority() -> float:
+	var path: ActiveRailVehiclePath = self.get_active_path()
+	if self.stop_target == null or path == null:
+		return INF
+	var front: float = self.get_front_distance()
+	for segment_i: int in range(path.segments.size()):
+		var seg_start: float = 0.0 if segment_i == 0 else path.segment_end_distances[segment_i - 1]
+		var seg_end: float = path.segment_end_distances[segment_i]
+		var segment: VehiclePathSegment = path.segments[segment_i]
+		if seg_end < front - STOP_REACHED_METRES or segment.movement_dir != self.stop_target.direction:
+			continue
+		# Compare the track objects: tram and railway track numbers overlap.
+		if segment.as_rail_track() != self.stop_target.track:
+			continue
+		var distance: float = RailSignalBlocks.track_to_path_distance(segment, seg_start, seg_end, self.stop_target.offset)
+		if distance >= front - STOP_REACHED_METRES:
+			return distance - front
+	return INF
+
+## Where the leading vehicle's centre is now, as a place on its track with the direction of travel:
+## the start of a route to the next stop (RailRoutePath.find()). Null without a path.
+func front_point() -> TrackStopPoint:
+	var path: ActiveRailVehiclePath = self.get_active_path()
+	if path == null or path.segments.is_empty():
+		return null
+	var front: float = self.get_front_distance()
+	var segment_i: int = path.get_segment_index(front)
+	var seg_start: float = 0.0 if segment_i == 0 else path.segment_end_distances[segment_i - 1]
+	var segment: VehiclePathSegment = path.segments[segment_i]
+	var offset: float = RailSignalBlocks.path_to_track_offset(segment, seg_start, path.segment_end_distances[segment_i], front)
+	return TrackStopPoint.of(segment.as_rail_track(), offset, segment.movement_dir)
+
+## Whether the train stands at its stop target: within STOP_REACHED_METRES of it and at rest.
+func is_at_stop_target() -> bool:
+	return self.stop_target != null and absf(self.get_stop_authority()) <= STOP_REACHED_METRES \
+		and is_zero_approx(self.speed_mps)
+#endregion
 
 ## Distance to the stopping point before the first signal ahead on the known route that shows stop.
 ## A signal the leading vehicle's nose has already passed no longer applies.
@@ -163,6 +223,9 @@ func get_signal_authority() -> float:
 		if seg_end <= front:
 			continue
 		var segment: VehiclePathSegment = path.segments[segment_i]
+		# Rail signals stand on railway track; a tram segment with the same track number isn't theirs.
+		if not segment.is_rail():
+			continue
 		for rail_signal: RailSignalData in store.get_on_track(segment.track_num):
 			if not rail_signal.protects(segment.movement_dir):
 				continue

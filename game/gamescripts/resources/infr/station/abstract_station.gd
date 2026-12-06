@@ -28,7 +28,6 @@ var interchange_num: int:
 	get(): return self.interchange.town_num if self.interchange != null else town_num
 	set(value):
 		town_num = value
-		# self.connect_to_town(value)
 
 @export var station_type: String
 
@@ -40,37 +39,37 @@ var interchange_num: int:
 
 @export var connections: StationConnections = StationConnections.new(self)
 
-func _init():
-	super(Enums.EntityTypes.STATION)
+## The line (track or road, see domain()) the stop stands on, and where on it (node + offset, see
+## LineAnchor). Since 2026-11-23 the stop itself holds its place; lines no longer know about stops.
+## Subclasses offer a domain-named alias (RailStationData.track_num, RoadStationData.road_num).
+@export var line_num: int = -1
+@export var anchor: LineAnchor = LineAnchor.new()
 
-## Include the city when a station name such as HBF is ambiguous on its own.
+## World position of the stop, resolved from line_num + anchor when the stop is registered.
+## Views follow it through the `positioned` signal.
+@export var position: Vector3:
+	set(value):
+		position = value
+		self.positioned.emit(value)
+
+func _init():
+	super(EnumEntityType.STOP)
+
+## Which kind of line line_num refers to: EnumInfrDomain.RAIL or ROAD.
+@abstract func domain() -> StringName
+
+## The name the GUI shows, with the town: "Wernigerode-HBF" (see StationNames).
 func get_display_name() -> String:
-	var station_title: String = station_name.strip_edges()
-	var city: String = town_name.strip_edges()
-	if station_title.is_empty():
-		station_title = "Station"
-	if city.is_empty() or city.nocasecmp_to(station_title) == 0:
-		return station_title
-	return "%s · %s" % [city, station_title]
+	return StationNames.full(town_name, station_name)
 
 func get_interchange_inventory() -> GoodsInventory:
 	return interchange.inventory if interchange != null else null
 
-## Resolve the physical access point used for positioning and transfer reach.
+## Resolve the physical access point used for positioning and transfer reach, or null when the
+## stop has no view (yet). Each domain asks its own loader.
 func get_inventory_view() -> InventoryEntity3D:
-	if self is RailStationData and is_instance_valid(Managers.stations):
-		return Managers.stations.get_station_3d_with_num(self.num)
-	if self is RoadStationData and is_instance_valid(Managers.road_stops):
-		return Managers.road_stops.containers_by_num.get(self.num)
 	return null
 
-## fetches TownData via given town num & saves reference in connected_town
-func connect_to_town(_town_num):
-	# set town name if not manually done
-	if ! self.town_name:
-		self.town_name = TownData.get_town_by_num(self.town_num).town_name
-	# connect to town
-	var town := TownData.get_town_by_num(_town_num)
-	if town:
-		self.connected_town = town
-		town.connect_new_station(self)
+## Whether this stop stands on `line` (same domain and number).
+func is_on_line(line_domain: StringName, num: int) -> bool:
+	return self.domain() == line_domain and self.line_num == num

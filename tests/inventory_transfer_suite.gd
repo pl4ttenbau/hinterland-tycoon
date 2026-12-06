@@ -25,6 +25,17 @@ func run(scene_tree: SceneTree) -> int:
 		&"test_passengers",
 		&"test_manual_passenger_arrival",
 		&"test_cargo_income",
+		&"test_passenger_income_signal",
+		&"test_putting_back_is_no_delivery",
+		&"test_capacity_in_one_place",
+		&"test_owner_entity_types",
+		&"test_inventory_roles",
+		&"test_container_capacity_and_sharing",
+		&"test_inventory_parts",
+		&"test_held_changes",
+		&"test_goods_transaction",
+		&"test_access_group",
+		&"test_stock_changed",
 		&"test_vehicle_dialog",
 	]
 	for test: StringName in test_cases:
@@ -72,7 +83,7 @@ func test_warehouse_stock_isolation() -> bool:
 
 	# Compare against the authored starting amount so the scene can ship with stock.
 	var second_coal_before: float = second_inventory.get_amount("coal")
-	var stock_added: bool = first_inventory.add_goods_amount(GoodsAmount.new("coal", 7))
+	var stock_added: bool = first_inventory.add("coal", 7)
 
 	check(stock_added, "Adding stock to the first warehouse succeeds")
 	check(second_inventory.get_amount("coal") == second_coal_before, "Warehouse instances keep independent stock")
@@ -85,7 +96,7 @@ func test_warehouse_stock_isolation() -> bool:
 func test_transfers() -> bool:
 	var source: InventoryEndpoint = endpoint("Source")
 	var target: InventoryEndpoint = endpoint("Target", 2)
-	source.inventory().add_goods_amount(GoodsAmount.new("coal", 5))
+	source.inventory().add("coal", 5)
 	var stack := InventoryStack.new(&"coal", 5)
 	var notifications: Array[int] = [0]
 	source.inventory().goods_change.connect(func():
@@ -107,8 +118,22 @@ func test_transfers() -> bool:
 	check(InventoryTransferService.transfer(source, target, stack, 2).is_empty(), "Valid cargo transfer succeeds")
 	check(source.inventory().get_amount("coal") == 3 and target.inventory().get_amount("coal") == 2, "Cargo is conserved")
 	check(notifications[0] == 1 and target.inventory().amount_used == 2, "Successful transfer updates totals and emits once")
+
+	# transfer_maximum: whatever fits moves, a full target is no error, a refused good is.
+	var more: InventoryEndpoint = endpoint("More", 2)
+	var outcome: InventoryTransferOutcome = InventoryTransferService.transfer_maximum(source, more, stack)
+	check(outcome.error.is_empty() and outcome.moved == 2 and not outcome.completes_trip and more.inventory().get_amount("coal") == 2,
+		"transfer_maximum moves as much as fits")
+	outcome = InventoryTransferService.transfer_maximum(source, more, stack)
+	check(outcome.error.is_empty() and outcome.moved == 0 and source.inventory().get_amount("coal") == 1,
+		"A full target moves nothing and is no error")
+	var passengers_only: InventoryEndpoint = endpoint("PassengersOnly")
+	passengers_only.component().accepted_categories = [BaseGoodsType.ResourceCategory.PASSENGER]
+	check(not InventoryTransferService.transfer_maximum(source, passengers_only, stack).error.is_empty(),
+		"A target that never takes the good is an error")
 	(target._anchor.get_ref() as Node3D).free()
 	check(not target.available() and not InventoryTransferService.validate(source, target, stack, 1).is_empty(), "Freed components become unavailable")
+	check(not InventoryTransferService.transfer_maximum(source, target, stack).error.is_empty(), "No access is an error")
 	return true
 
 # Destinations are physical stop IDs; moving one batch must never merge other goals.
@@ -117,7 +142,7 @@ func test_passengers() -> bool:
 	var target: InventoryEndpoint = endpoint("Bus", 4)
 	source.inventory().change_stack(&"passenger", 201, 3)
 	source.inventory().change_stack(&"passenger", 202, 2)
-	source.inventory().add_good_of(&"passenger")
+	source.inventory().add(&"passenger", 1)
 	var batch := InventoryStack.new(&"passenger", 3, 201)
 	check(source.inventory().stacks(true).size() == 3 and source.inventory().stacks(false).is_empty(), "Passenger goals and unassigned counts form distinct rows")
 	check(not InventoryTransferService.transfer(source, target, batch, 0.5).is_empty(), "Fractional passengers are rejected")
@@ -125,7 +150,7 @@ func test_passengers() -> bool:
 	check(source.inventory().stack_amount(&"passenger", 201) == 1 and target.inventory().stack_amount(&"passenger", 201) == 2, "Destination follows the transferred batch")
 	check(source.inventory().stack_amount(&"passenger", 202) == 2 and source.inventory().stack_amount(&"passenger") == 1, "Other destinations and unassigned passengers stay untouched")
 	check(source.inventory().storage.total_passengers + target.inventory().storage.total_passengers == 6, "Aggregate passenger totals remain conserved")
-	check(not source.inventory().remove_goods_amount(GoodsAmount.new("passenger", 2)), "Legacy removal cannot consume assigned batches")
+	check(not source.inventory().remove("passenger", 2), "remove() cannot take passengers bound for somewhere")
 
 	var path := "/tmp/hinterland_inventory_transfer_roundtrip.tres"
 	check(ResourceSaver.save(source.inventory(), path) == OK, "Destination groups can be saved as resource data")
@@ -153,9 +178,9 @@ func test_manual_passenger_arrival() -> bool:
 	view.station = stop
 	host.add_child(view)
 	var station_access: InventoryEndpoint = InventoryEndpoint.from_node(view, "Stralsund HBF")
-	station_access.kind = InventoryEndpoint.Kind.STOP
+	station_access.entity_type = EnumEntityType.STOP
 	var bag: InventoryEndpoint = endpoint("Player bag")
-	bag.kind = InventoryEndpoint.Kind.PLAYER
+	bag.entity_type = EnumEntityType.PLAYER
 	bag.inventory().change_stack(&"passenger", destination.num, 2)
 
 	var dialog: InventoryTransferDialog = load("res://scenes/ui/dialogs/transfer_inventory/transfer_inventory_dialog.tscn").instantiate()
@@ -185,9 +210,9 @@ func test_cargo_income() -> bool:
 	GlobalState.player = player
 	var company: CompanyData = player.company
 	var truck: InventoryEndpoint = endpoint("Delivery truck")
-	truck.kind = InventoryEndpoint.Kind.VEHICLE
+	truck.entity_type = EnumEntityType.VEHICLE
 	var stop: InventoryEndpoint = endpoint("Goods stop")
-	stop.kind = InventoryEndpoint.Kind.STOP
+	stop.entity_type = EnumEntityType.STOP
 	var inventory: GoodsInventory = stop.inventory()
 	truck.inventory().change_stack(&"coal", -1, 2.5)
 	inventory.change_stack(&"coal", -1, 0.5)
@@ -195,10 +220,19 @@ func test_cargo_income() -> bool:
 	check(InventoryTransferService.transfer(truck, stop, stack, 2.5).is_empty(), "The truck unloads a fractional shipment")
 	check(company.cash == CompanyData.STARTING_CASH, "Unloading leaves payment pending")
 	var consumer := IndustryType.new("TEST", "Test power plant", null, 0, ["2xcoal"], [])
-	check(IndustryProduction.run_batch(consumer, inventory) == IndustryProduction.BatchResult.COMPLETED,
+	var plant := Node3D.new()
+	host.add_child(plant)
+	var heard: Array = []
+	var listener := func(amount: float, site: Node3D) -> void: heard.append([amount, site])
+	SignalBus.income_earned.connect(listener)
+	check(IndustryProduction.run_batch(consumer, inventory, [], 1.0, null, plant) == IndustryProduction.BatchResult.COMPLETED,
 		"An industry consumes the first part of the shipment")
+	SignalBus.income_earned.disconnect(listener)
 	check(company.cargo_delivered == 2.0 and company.transport_income == 500.0,
 		"The company is paid for the cargo consumed")
+	check(heard.size() == 1 and is_equal_approx(heard[0][0], 500.0) and heard[0][1] == plant,
+		"The payment is announced at the industry: %s" % [heard])
+	plant.free()
 	check(IndustryProduction.run_batch(consumer, inventory) == IndustryProduction.BatchResult.MISSING_INPUTS,
 		"An incomplete delivery cannot pay out")
 	var final_batch := IndustryType.new("TEST", "Test boiler", null, 0, ["1xcoal"], [])
@@ -209,6 +243,334 @@ func test_cargo_income() -> bool:
 	GlobalState.player = previous_player
 	player.free()
 	return true
+
+## A vehicle bringing passengers to their destination pays out at once, announced at the vehicle
+## (SignalBus.income_earned, for the income popups); a delivery worth nothing announces nothing.
+func test_passenger_income_signal() -> bool:
+	var player := PlayerAvatar.new()
+	var previous_player: PlayerAvatar = GlobalState.player
+	GlobalState.player = player
+	var previous_catalog: InterchangesLoader = Managers.interchanges
+	var catalog := InterchangesLoader.new()
+	Managers.interchanges = catalog
+	var destination := InterchangeData.new()
+	destination.num = 8
+	destination.inventory.amount_max = 0
+	catalog.by_num[8] = destination
+	var stop := RoadStationData.new(22)
+	stop.interchange = destination
+	var view: BusStop3D = load("res://scenes/subscenes/infr/station/bus_stop_3d.tscn").instantiate()
+	view.station = stop
+	host.add_child(view)
+	var station_access: InventoryEndpoint = InventoryEndpoint.from_node(view, "Destination")
+	station_access.entity_type = EnumEntityType.STOP
+	var bus: InventoryEndpoint = endpoint("Bus")
+	bus.entity_type = EnumEntityType.VEHICLE
+	bus.inventory().change_stack(&"passenger", destination.num, 3)
+	var heard: Array = []
+	var listener := func(amount: float, site: Node3D) -> void: heard.append([amount, site])
+	SignalBus.income_earned.connect(listener)
+	var error: String = InventoryTransferService.transfer(bus, station_access, InventoryStack.new(&"passenger", 3, destination.num), 3)
+	check(player.company.record_delivery(0.0, 0) == 0.0, "A delivery worth nothing pays nothing")
+	SignalBus.income_earned.disconnect(listener)
+	check(error.is_empty(), "The bus delivers its passengers: %s" % error)
+	check(heard.size() == 1 and is_equal_approx(heard[0][0], 3.0 * CompanyData.PASSENGER_REWARD) and heard[0][1] == bus.anchor(),
+		"The fare is announced once, at the bus: %s" % [heard])
+	view.free()
+	Managers.interchanges = previous_catalog
+	catalog.free()
+	GlobalState.player = previous_player
+	player.free()
+	return true
+
+## Cargo unloaded where it was loaded is put back, not delivered, also after a detour through the
+## player's bag; only cargo from elsewhere is paid (CargoOrigins). Until 2026-12-01 loading coal at a
+## stop and unloading it there again was paid as a delivery.
+func test_putting_back_is_no_delivery() -> bool:
+	var player := PlayerAvatar.new()
+	var previous_player: PlayerAvatar = GlobalState.player
+	GlobalState.player = player
+	var company: CompanyData = player.company
+	var mine_stop: InventoryEndpoint = endpoint("Mine stop", 20)
+	mine_stop.entity_type = EnumEntityType.STOP
+	var plant_stop: InventoryEndpoint = endpoint("Plant stop", 20)
+	plant_stop.entity_type = EnumEntityType.STOP
+	var truck: InventoryEndpoint = endpoint("Truck")
+	truck.entity_type = EnumEntityType.VEHICLE
+	var bag: InventoryEndpoint = endpoint("Bag")
+	bag.entity_type = EnumEntityType.PLAYER
+	mine_stop.inventory().change_stack(&"coal", -1, 6)
+	plant_stop.inventory().change_stack(&"coal", -1, 2)
+	var coal := func(amount: float) -> InventoryStack: return InventoryStack.new(&"coal", amount)
+	var mine_id: int = mine_stop.inventory().get_instance_id()
+
+	check(InventoryTransferService.transfer(mine_stop, truck, coal.call(4), 4).is_empty(), "The truck loads 4 coal at the mine stop")
+	check(is_equal_approx(truck.inventory().deliveries.origins.amount_from(&"coal", mine_id), 4.0), "The truck remembers where it loaded")
+	InventoryTransferService.transfer(truck, mine_stop, coal.call(2), 2)
+	check(mine_stop.inventory().deliveries.delivered_amount(&"coal") == 0.0, "Unloading at the same stop is no delivery")
+	InventoryTransferService.transfer(truck, plant_stop, coal.call(2), 2)
+	check(is_equal_approx(plant_stop.inventory().deliveries.delivered_amount(&"coal"), 2.0), "Unloading at another stop is a delivery")
+
+	# A detour through the player's bag doesn't hide where the coal came from.
+	InventoryTransferService.transfer(mine_stop, truck, coal.call(2), 2)
+	InventoryTransferService.transfer(truck, bag, coal.call(2), 2)
+	InventoryTransferService.transfer(bag, truck, coal.call(2), 2)
+	InventoryTransferService.transfer(truck, mine_stop, coal.call(2), 2)
+	check(mine_stop.inventory().deliveries.delivered_amount(&"coal") == 0.0, "Through the bag and back is still no delivery")
+
+	# Mixed loads: put-back coal is matched first, the rest is delivered.
+	InventoryTransferService.transfer(mine_stop, truck, coal.call(2), 2)
+	InventoryTransferService.transfer(plant_stop, truck, coal.call(2), 2)
+	InventoryTransferService.transfer(truck, mine_stop, coal.call(3), 3)
+	check(is_equal_approx(mine_stop.inventory().deliveries.delivered_amount(&"coal"), 1.0),
+		"Of 3 coal unloaded at the mine stop, only the 1 from the plant stop is delivered")
+
+	var burner := IndustryType.new("TEST", "Test burner", null, 0, ["1xcoal"], [])
+	var before: float = company.transport_income
+	IndustryProduction.run_batch(burner, mine_stop.inventory())
+	check(is_equal_approx(company.transport_income - before, CompanyData.CARGO_UNIT_REWARD), "Only the delivered coal pays: %.0f" % (company.transport_income - before))
+	GlobalState.player = previous_player
+	player.free()
+	return true
+
+## Capacity is GoodsInventory.amount_max alone; what is used is read from the storage, never kept
+## twice (inventory cleanup step 2). Until 2026-12-01 two copies were kept in step by hand.
+func test_capacity_in_one_place() -> bool:
+	var bin: InventoryEndpoint = endpoint("Coal bin", 12)
+	var inventory: GoodsInventory = bin.inventory()
+	check(inventory.amount_max == 12.0 and inventory.storage.get("max_storage") == null, "The capacity lives on the inventory only")
+	inventory.add(&"coal", 4)
+	check(inventory.amount_used == 4.0 and inventory.amount_used == inventory.storage.current_storage, "What is used is read from the storage")
+	check(is_equal_approx(bin.component().free_capacity(), 8.0), "Free capacity follows: %.1f" % bin.component().free_capacity())
+	inventory.remove(&"coal", 1)
+	check(inventory.amount_used == 3.0, "and changes with the stock, without a refresh")
+	return true
+
+## Every inventory owner answers get_entity_data() with its game entity, whose type says what it is:
+## the player too (inventory cleanup 5a), and road vehicles, which aren't GameEntity3D views.
+func test_owner_entity_types() -> bool:
+	var player := PlayerAvatar.new()
+	check(player.get_entity_data() != null and player.get_entity_data().type == EnumEntityType.PLAYER, "The player is a PLAYER entity")
+	player.free()
+	var car: RoadVehicle3D = RoadVehicle3D.of("trabant_601_green")
+	check(car != null and car.get_entity_data() == car.vehicle_obj and car.get_entity_data().type == EnumEntityType.VEHICLE,
+		"A road vehicle answers with its VehicleData")
+	if car != null:
+		car.free()
+	var view := GameEntity3D.new()
+	view.entity = GameEntityData.new(EnumEntityType.INDUSTRY)
+	check(view.get_entity_data() == view.entity and view.get_entity_data().type == EnumEntityType.INDUSTRY, "A view answers with the entity it shows")
+	view.free()
+	return true
+
+## What owners may do with goods is decided by their entity type alone (InventoryRoles), and an
+## endpoint reads that type from its owner (inventory cleanup 5b).
+func test_inventory_roles() -> bool:
+	check(InventoryRoles.is_carrier(EnumEntityType.VEHICLE) and InventoryRoles.is_carrier(EnumEntityType.TRAIN)
+		and InventoryRoles.is_carrier(EnumEntityType.PLAYER), "Vehicles, trains and the player carry goods")
+	check(not InventoryRoles.is_carrier(EnumEntityType.STOP) and not InventoryRoles.is_carrier(&""), "Stops and unknown owners don't")
+	check(InventoryRoles.counts_as_delivery(EnumEntityType.VEHICLE, EnumEntityType.STOP)
+		and InventoryRoles.counts_as_delivery(EnumEntityType.TRAIN, EnumEntityType.INDUSTRY), "A vehicle or train unloading at a stop or industry delivers")
+	check(not InventoryRoles.counts_as_delivery(EnumEntityType.PLAYER, EnumEntityType.STOP), "Goods carried by hand are no delivery")
+	check(not InventoryRoles.counts_as_delivery(EnumEntityType.VEHICLE, EnumEntityType.VEHICLE), "Vehicle to vehicle is no delivery")
+	check(InventoryRoles.is_stop(EnumEntityType.STOP) and not InventoryRoles.is_stop(EnumEntityType.INDUSTRY), "Only stops are stops, not industries")
+
+	var plant := GameEntity3D.new()
+	plant.entity = GameEntityData.new(EnumEntityType.INDUSTRY)
+	plant.add_child(InventoryContainer.new())
+	host.add_child(plant)
+	check(InventoryEndpoint.from_node(plant).entity_type == EnumEntityType.INDUSTRY, "An endpoint reads its owner's entity type")
+	plant.free()
+	check(endpoint("Plain node").entity_type == &"", "A plain node is no entity: the type stays empty")
+	return true
+
+## The container applies its capacity when it changes, never when read, and the entity alone decides
+## which stock it gives access to (inventory cleanup step 3).
+func test_container_capacity_and_sharing() -> bool:
+	var holder := Node3D.new()
+	var component := InventoryContainer.new()
+	component.capacity_override = 30
+	holder.add_child(component)
+	host.add_child(holder)
+	check(component.get_inventory().amount_max == 30.0, "A capacity set before the stock exists is applied when it is made")
+	component.capacity_override = 12
+	check(component.inventory.amount_max == 12.0, "Changing the capacity applies it at once, without reading the stock")
+	component.inventory.amount_max = 50
+	check(component.get_inventory().amount_max == 50.0, "Reading the stock no longer resets its capacity")
+	holder.free()
+
+	var stop := SharingStop.new()
+	var own := InventoryContainer.new()
+	stop.add_child(own)
+	host.add_child(stop)
+	check(stop.get_inventory() == own.inventory and own.get_inventory() == own.inventory, "Without sharing, entity and component give the own stock")
+	stop.shared = GoodsInventory.new()
+	check(stop.get_inventory() == stop.shared and own.get_inventory() == stop.shared, "With sharing, both give the shared stock")
+	check(own.own_inventory() != stop.shared, "The own stock stays apart for when the sharing ends")
+	stop.free()
+	return true
+
+
+## GoodsInventory keeps the stock; PassengerGroups and DeliveryLedger keep where passengers go and
+## what was delivered, and change_stack() keeps all three in step (inventory cleanup step 3).
+func test_inventory_parts() -> bool:
+	var stock := GoodsInventory.new()
+	check(stock.passengers is PassengerGroups and stock.deliveries is DeliveryLedger, "Every inventory has both helpers")
+	stock.change_stack(&"passenger", 7, 3)
+	stock.add(&"passenger", 2)
+	check(stock.passengers.amount(&"passenger", 7) == 3.0 and stock.passengers.assigned_total(&"passenger") == 3.0
+		and stock.stack_amount(&"passenger") == 2.0, "Passenger groups count the ones going somewhere; the rest are unassigned")
+	stock.change_stack(&"passenger", 7, -3)
+	check(stock.passengers.destinations(&"passenger").is_empty(), "An emptied group goes")
+	stock.add(&"coal", 5)
+	stock.deliveries.mark_delivered(&"coal", 3)
+	stock.remove(&"coal", 2)
+	check(stock.deliveries.delivered_amount(&"coal") == 1.0, "Removed stock takes the delivered mark with it first")
+
+	var other := GoodsInventory.new()
+	other.change_stack(&"passenger", 9, 4)
+	other.add(&"coal", 1)
+	other.deliveries.mark_delivered(&"coal", 1)
+	stock.absorb_stock(other)
+	check(stock.stack_amount(&"passenger", 9) == 4.0 and stock.deliveries.delivered_amount(&"coal") == 2.0,
+		"Joining stock merges passenger groups and delivery marks")
+	return true
+
+
+## The machinery under GoodsTransaction: changes made while held are announced once, at the last
+## release, and only if something changed and the caller wants it announced (inventory signals step 1).
+func test_held_changes() -> bool:
+	var stock := GoodsInventory.new()
+	var heard: Array[int] = [0]
+	stock.goods_change.connect(func() -> void: heard[0] += 1)
+	stock.add(&"coal", 1)
+	check(heard[0] == 1, "A change on its own is announced at once")
+	stock.hold_changes()
+	stock.add(&"coal", 1)
+	stock.hold_changes()
+	stock.add(&"coal", 1)
+	stock.release_changes()
+	check(heard[0] == 1, "Nested holds wait for the last release")
+	stock.release_changes()
+	check(heard[0] == 2 and stock.get_amount("coal") == 3.0, "The last release announces both changes once")
+	stock.hold_changes()
+	stock.release_changes()
+	check(heard[0] == 2, "Nothing changed, nothing announced")
+	stock.hold_changes()
+	stock.add(&"coal", 1)
+	stock.remove(&"coal", 1)
+	stock.release_changes(false)
+	check(heard[0] == 2, "A rolled-back run isn't announced")
+	stock.release_changes()
+	stock.add(&"coal", 1)
+	check(heard[0] == 3, "An extra release does no harm; later changes are announced again")
+	return true
+
+
+## A GoodsTransaction changes several inventories together or not at all: on success each announces
+## once, after `after` ran; on failure everything (delivered marks included) is put back, nothing is
+## announced, and failed_at names the refusing change.
+func test_goods_transaction() -> bool:
+	var truck := GoodsInventory.new()
+	var stop := GoodsInventory.new()
+	truck.add(&"coal", 4)
+	truck.deliveries.mark_delivered(&"coal", 3)
+	var heard: Array[int] = [0, 0]
+	truck.goods_change.connect(func() -> void: heard[0] += 1)
+	stop.goods_change.connect(func() -> void: heard[1] += 1)
+	var seen_in_after: Array = []
+
+	var move := GoodsTransaction.new()
+	move.change(truck, &"coal", -1, -2.0).change(stop, &"coal", -1, 2.0)
+	var after := func() -> void: seen_in_after.append([stop.get_amount("coal"), heard[1]])
+	check(move.transact(after) and move.failed_at == -1, "Both sides move together")
+	check(truck.get_amount("coal") == 2.0 and stop.get_amount("coal") == 2.0, "The stock moved")
+	check(heard == [1, 1], "Each side announces once: %s" % [heard])
+	check(seen_in_after == [[2.0, 0]], "`after` sees the finished move before anything is announced")
+	check(not move.transact(), "A transaction runs once")
+
+	var too_much := GoodsTransaction.new()
+	too_much.change(stop, &"coal", -1, 1.0).change(truck, &"coal", -1, -5.0)
+	var ran_after: Array[bool] = [false]
+	check(not too_much.transact(func() -> void: ran_after[0] = true) and too_much.failed_at == 1, "Taking more than there is fails at change 1")
+	check(stop.get_amount("coal") == 2.0 and truck.get_amount("coal") == 2.0, "The change already made is undone")
+	check(heard == [1, 1] and not ran_after[0], "A failed transaction announces nothing and skips `after`")
+
+	var marked := GoodsTransaction.new()
+	var before: float = truck.deliveries.delivered_amount(&"coal")
+	marked.change(truck, &"coal", -1, -1.0).change(truck, &"passenger", 5, 0.5)
+	check(not marked.transact() and truck.deliveries.delivered_amount(&"coal") == before,
+		"Undoing a removal restores the delivered mark it shrank: %.1f" % truck.deliveries.delivered_amount(&"coal"))
+	return true
+
+
+## Every inventory component is in the INVENTORY_ACCESS group while in the tree; an owner names itself
+## and says where it is reached (inventory signals step 2).
+func test_access_group() -> bool:
+	var bin: InventoryEndpoint = endpoint("Bin")
+	check(bin.component().is_in_group(InventoryContainer.GROUP) and InventoryContainer.GROUP == &"INVENTORY_ACCESS",
+		"A component in the tree is an access point")
+	var owner := DescribedOwner.new()
+	var hatch := Node3D.new()
+	owner.hatch = hatch
+	owner.add_child(hatch)
+	owner.add_child(InventoryContainer.new())
+	host.add_child(owner)
+	var found: InventoryEndpoint = InventoryEndpoint.from_node(owner)
+	check(found.label == "Barge 1" and found.anchor() == hatch, "The owner names itself and says where it is reached")
+	check(InventoryEndpoint.from_node(owner, "Named here").label == "Named here", "A given title wins")
+	var component: InventoryContainer = InventoryContainer.find_on(owner)
+	check(tree.get_nodes_in_group(InventoryContainer.GROUP).has(component), "In the tree, it is listed")
+	owner.remove_child(component)
+	# Godot keeps the membership on the node; the tree just doesn't list it any more.
+	check(not tree.get_nodes_in_group(InventoryContainer.GROUP).has(component), "Out of the tree, no longer listed")
+	component.free()
+	owner.free()
+	return true
+
+## Each changed row is announced with its net change, at once or at the end of a transaction, and a
+## rolled-back move announces nothing (inventory signals step 3).
+func test_stock_changed() -> bool:
+	var stock := GoodsInventory.new()
+	var rows: Array = []
+	stock.stock_changed.connect(func(key: StringName, destination: int, delta: float) -> void: rows.append([key, destination, delta]))
+	stock.add(&"coal", 2)
+	check(rows == [[&"coal", -1, 2.0]], "A change on its own is announced at once: %s" % [rows])
+	rows.clear()
+	var transaction := GoodsTransaction.new()
+	transaction.change(stock, &"coal", -1, 3.0).change(stock, &"coal", -1, -1.0).change(stock, &"passenger", 4, 2.0)
+	transaction.transact()
+	check(rows == [[&"coal", -1, 2.0], [&"passenger", 4, 2.0]], "A transaction announces each row once, with its net change: %s" % [rows])
+	rows.clear()
+	var failing := GoodsTransaction.new()
+	failing.change(stock, &"coal", -1, 1.0).change(stock, &"coal", -1, -50.0)
+	failing.transact()
+	check(rows.is_empty(), "A rolled-back transaction announces no rows")
+	var other := GoodsInventory.new()
+	other.change_stack(&"passenger", 9, 3)
+	other.add(&"passenger", 1)
+	stock.absorb_stock(other)
+	check(rows.has([&"passenger", 9, 3.0]) and rows.has([&"passenger", -1, 1.0]), "Joining announces every row brought in: %s" % [rows])
+	return true
+
+
+## An owner that names itself and is reached at a hatch, like a future barge.
+class DescribedOwner extends Node3D:
+	var hatch: Node3D
+
+	func inventory_label() -> String:
+		return "Barge 1"
+
+	func inventory_access_point() -> Node3D:
+		return hatch
+
+
+## An entity that shares another stock when told to, like a stop of an interchange.
+class SharingStop extends InventoryEntity3D:
+	var shared: GoodsInventory
+
+	func get_shared_inventory() -> GoodsInventory:
+		return shared
 
 
 # Exercise the actual GAZ picker, both transfer buttons, filters, tabs and modal cleanup.
@@ -232,8 +594,8 @@ func test_vehicle_dialog() -> bool:
 	check(truck.get_inventory().amount_max == 12 and not truck.inventory_component.accepts(&"passenger"), "IFA uses its freight-only catalog capacity")
 	check(_test_nearby_stops() == true, "Nearby stop discovery completes")
 	var stop: InventoryEndpoint = endpoint("DepotStock", 100)
-	stop.kind = InventoryEndpoint.Kind.STOP
-	stop.inventory().add_goods_amount(GoodsAmount.new("lumber", 16))
+	stop.entity_type = EnumEntityType.STOP
+	stop.inventory().add("lumber", 16)
 	stop.inventory().change_stack(&"passenger", 201, 3)
 	items.append(stop)
 
@@ -311,7 +673,8 @@ func _test_nearby_stops() -> bool:
 	var found: Array[InventoryEndpoint] = InventorySelectionService.new().discover()
 	var stop_count: int = 0
 	for item: InventoryEndpoint in found:
-		if item.kind == InventoryEndpoint.Kind.STOP:
+		# Nobody tells discovery what a stop is: its own entity data (RoadStationData) says STOP.
+		if item.entity_type == EnumEntityType.STOP:
 			stop_count += 1
 	check(stop_count == 2, "Discovery includes both nearby physical road stops and excludes distant stops")
 	check(InventoryPresentation.destination(201) != InventoryPresentation.destination(202), "Unknown interchange IDs retain distinct fallback labels")

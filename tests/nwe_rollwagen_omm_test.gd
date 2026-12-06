@@ -6,6 +6,7 @@ func _ready() -> void:
 func _run() -> void:
 	var passed := _check_consist()
 	print("Rollwagen freight consist: ", "PASS" if passed else "FAIL")
+	_release_loaders()
 	get_tree().quit(0 if passed else 1)
 
 func _check_consist() -> bool:
@@ -87,3 +88,12 @@ func _check_consist() -> bool:
 	ok = ok and wagon.position.distance_to(before) > 1.0
 	train.free()
 	return ok
+
+## The rail loaders this test installs never enter the tree, so nothing frees them; free them (which
+## also releases their track and junction cycles) before quitting, or the run ends with leaks.
+func _release_loaders() -> void:
+	for loader: Node in [Managers.rails, Managers.forks]:
+		if is_instance_valid(loader) and not loader.is_inside_tree():
+			loader.free()
+	Managers.rails = null
+	Managers.forks = null

@@ -12,7 +12,7 @@ func check(condition: bool, message: String) -> void:
 		push_error(message)
 
 func settle() -> void:
-	# PathMesh3D rebuilds in internal process; physics sees it the following tick.
+	# Rail meshes (PathMesh3D) rebuild in internal process; physics sees new collision the following tick.
 	for frame: int in range(4):
 		await tree.process_frame
 	await tree.physics_frame
@@ -29,29 +29,34 @@ func run(scene_tree: SceneTree) -> int:
 	print("Infrastructure collision tests: %d passed, %d failures" % [passed, failures])
 	return 0 if failures == 0 else 1
 
+## A curved, sloped road: its generated mesh has collision at the road surface along the whole curve,
+## and rebuilds it when the curve changes.
 func test_roads() -> bool:
-	for scene_path: String in [RoadData.RURAL_ROAD_SCENE_PATH, RoadData.DIRT_PATH_SCENE_PATH]:
-		var road: RoadWay3D = load(scene_path).instantiate()
-		road.position = Vector3(30, 20, 15)
-		road.rotation.y = 0.7
-		var curve := Curve3D.new()
-		curve.add_point(Vector3.ZERO, Vector3.ZERO, Vector3(0, 2, -10))
-		curve.add_point(Vector3(10, 4, -30), Vector3(-10, -1, 0), Vector3(10, 1, 0))
-		curve.add_point(Vector3(35, 6, -40), Vector3(-10, -1, 0))
-		road.get_path_3d().curve = curve
+	if GameTypes.ensure_initialized() != OK:
+		return false
+	for key: String in ["rural_road", "dirt_path"]:
+		var data := RoadData.of(1, key)
+		data.autosmooth = false
+		for pos: Vector3 in [Vector3(30, 20, 15), Vector3(40, 24, -15), Vector3(65, 26, -25)]:
+			data.add_node(RoadNode.of(data.nodes.size(), pos, data))
+		data.build_curve()
+		var road := RoadWay3D.of(data)
 		tree.root.add_child(road)
 		await settle()
-		check(road.get_road_mesh().collision_mode == PathMesh3D.COLLISION_MODE_TRIMESH, "Road collision is enabled at tree entry")
+		var shape: CollisionShape3D = road.get_road_mesh().get_node("Body/Shape")
+		check(shape.shape is ConcavePolygonShape3D, "%s has trimesh collision" % key)
+		var curve: Curve3D = data.curve
 		for fraction: float in [0.1, 0.3, 0.5, 0.7, 0.9]:
-			var pos: Vector3 = road.get_path_3d().to_global(curve.sample_baked(curve.get_baked_length() * fraction))
+			var pos: Vector3 = curve.sample_baked(curve.get_baked_length() * fraction)
 			var hit: Dictionary = ray_at(road, pos)
-			check(not hit.is_empty(), "Curved, sloped and transformed road has a physical surface at %.1f" % fraction)
+			check(not hit.is_empty(), "Curved and sloped %s has a physical surface at %.1f" % [key, fraction])
 			if not hit.is_empty():
 				check(absf(hit.position.y - pos.y) < 0.5, "Collision follows the rendered road height")
 		# Curve edits must replace collision, rather than retaining a baked snapshot.
-		curve.set_point_position(1, Vector3(10, 7, -30))
+		data.nodes[1].position = Vector3(40, 27, -15)
+		data.build_curve()
 		await settle()
-		var point: Vector3 = road.get_path_3d().to_global(curve.sample_baked(curve.get_baked_length() * 0.5))
+		var point: Vector3 = data.curve.sample_baked(data.curve.get_baked_length() * 0.5)
 		var edited_hit: Dictionary = ray_at(road, point)
 		check(not edited_hit.is_empty() and absf(edited_hit.position.y - point.y) < 0.5, "Collision rebuilds after editing a curve")
 		road.free()
@@ -65,6 +70,29 @@ func test_road_type_profile() -> bool:
 	check(rural != null and dirt != null and rural != dirt, "Road catalog loads both existing road types")
 	if rural == null:
 		return false
+	# Surfaces for generated roads, from game/jsondata/road_textures.json.
+	check(rural.texture != null and rural.texture.key == "rural_road" and rural.texture.metres.is_equal_approx(Vector2(5.5, 11.0))
+		and rural.texture.directional, "The rural road lies its asphalt once across, 11 m along: %s" % rural.texture)
+	check(rural.shoulder != null and rural.shoulder.key == "shoulder_rural", "Rural roads get the rural shoulder: %s" % rural.shoulder)
+	var cobbles := GameTypes.get_road_type("cobblestone_road")
+	check(cobbles != null and cobbles.shoulder != null and cobbles.shoulder.key == "shoulder_city", "Cobblestone roads get the city shoulder")
+	check(cobbles != null and cobbles.slope != null and cobbles.slope.key == "slope_grass", "Even in town the slope is grass")
+	check(cobbles != null and cobbles.shoulder.directional and cobbles.shoulder.metres.is_equal_approx(Vector2(0.5, 2.0)),
+		"The concrete shoulder lies once across its 0.5 m, 2 m along")
+	# Tints from the config: a number is grey, [r, g, b] a colour; none is white.
+	check(cobbles != null and cobbles.texture.tint.is_equal_approx(Color(0.8, 0.8, 0.8)), "Cobbles are darkened to 0.8: %s" % cobbles.texture.tint)
+	check(rural.slope.tint.g > rural.slope.tint.r and rural.slope.tint.b < rural.slope.tint.r, "The slope grass is tinted darker and greener: %s" % rural.slope.tint)
+	check(rural.texture.tint == Color.WHITE, "Untinted textures stay white")
+	check(RoadMeshBuilder.material(rural.slope).albedo_color == rural.slope.tint, "The plain material carries the tint")
+	check(InfrTypesLoader._tint_of(0.5) == Color(0.5, 0.5, 0.5) and InfrTypesLoader._tint_of([1, 0.5, 0]) == Color(1, 0.5, 0)
+		and InfrTypesLoader._tint_of("dark") == null and InfrTypesLoader._tint_of([1, 1]) == null and InfrTypesLoader._tint_of(3) == null,
+		"Tints are a number or [r, g, b] from 0 to 2")
+	for road_type: RoadType in GameTypes.road_types.values():
+		for surface: RoadTexture in [road_type.texture, road_type.shoulder, road_type.slope, road_type.edge]:
+			check(surface != null and surface.has_map(RoadTexture.ALBEDO) and surface.has_map(RoadTexture.NORMAL)
+				and surface.has_map(RoadTexture.ROUGHNESS), "%s: albedo, normal and roughness exist for %s" % [road_type.key, surface])
+	check(rural.texture.map_path(RoadTexture.ALBEDO) == "res://assets/textures/roads/rural_road/rural_road_d.png", "Map paths follow the cutter's naming")
+	check(rural.texture.has_map(RoadTexture.OCCLUSION) and not dirt.texture.has_map(RoadTexture.OCCLUSION), "AO only where the source had it")
 	var data := RoadData.of(1, "legacy_road")
 	check(data.get_road_type() == rural, "Legacy road types fall back to the rural profile")
 	data.curve = Curve3D.new()
@@ -108,16 +136,16 @@ func test_mud_and_cobbles() -> bool:
 			return false
 		tree.root.add_child(road)
 		await settle()
-		var material := road.get_road_mesh().material_override as StandardMaterial3D
-		check(material != null and material.normal_enabled and material.normal_texture != null and material.roughness_texture != null,
+		# The edge blend shader (on by default) gets the maps as shader parameters.
+		var material := road.get_road_mesh().mesh.surface_get_material(RoadMeshBuilder.ROADWAY_SURFACE) as ShaderMaterial
+		check(material != null and material.get_shader_parameter("road_normal") != null and material.get_shader_parameter("road_roughness") != null,
 			"%s spawns with normal and roughness maps" % key)
 		var centre := ray_at(road, Vector3(0.0, 0.0, -10.0))
 		var wheel := ray_at(road, Vector3(0.99, 0.0, -10.0))
 		check(not centre.is_empty() and absf(centre.position.y - definition.mesh_height_metres) < 0.01,
 			"%s supports collision at the catalog height" % key)
+		# The generated roadway is flat; mud ruts are only in its texture now.
 		check(not wheel.is_empty(), "%s supports collision at the wheel track" % key)
-		if key == "mud_road" and not centre.is_empty() and not wheel.is_empty():
-			check(wheel.position.y < centre.position.y - 0.05, "Mud wheel tracks are recessed below the grassy centre")
 		road.free()
 	return true
 
@@ -129,7 +157,6 @@ func test_rails() -> bool:
 	for key: String in expected_gauges:
 		var definition: RailType = GameTypes.rail_types.get(key)
 		check(definition != null and definition.gauge_mm == expected_gauges[key] and definition.rail_head_height_metres > 0.0, "%s loads its gauge and rail height" % key)
-	check(GameTypes.get_rail_type("1067_MM").key == InfrType.GAUGE_1000_MM, "Legacy 1067 mm tracks use the metre-gauge definition")
 	check(GameTypes.get_rail_type("UNKNOWN").key == InfrTypesLoader.DEFAULT_RAIL_TYPE, "Unknown gauges fall back to standard gauge")
 	for key: String in ["NORMAL_GAUGE", "750_MM", "600_MM"]:
 		var rail: RailTrack3D = GameTypes.get_rail_type(key).scene.instantiate()
@@ -167,8 +194,11 @@ func test_rails() -> bool:
 	return true
 
 func test_player() -> bool:
-	var road: RoadWay3D = load(RoadData.RURAL_ROAD_SCENE_PATH).instantiate()
-	road.position.y = 10.0
+	var data := RoadData.of(3, "rural_road")
+	data.add_node(RoadNode.of(0, Vector3(0, 10, 0), data))
+	data.add_node(RoadNode.of(1, Vector3(0, 10, -24), data))
+	data.build_curve()
+	var road := RoadWay3D.of(data)
 	tree.root.add_child(road)
 	await settle()
 	var outer: PlayerAvatar = load("res://scenes/subscenes/player.tscn").instantiate()

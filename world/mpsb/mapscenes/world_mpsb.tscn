@@ -51,6 +51,7 @@
 [ext_resource type="Script" uid="uid://b3731raomqh8x" path="res://addons/hinterland_tools/editor_cache.gd" id="58_3yyxn"]
 [ext_resource type="PackedScene" uid="uid://6r7as6v5u5xq" path="res://assets/meshes/deco/tractor/tractor.tscn" id="58_c4uv5"]
 [ext_resource type="PackedScene" uid="uid://ccsdn65orkxqs" path="res://assets/meshes/deco/church1/church1.tscn" id="59_51ymi"]
+[ext_resource type="Script" uid="uid://c3s2otuv0xj5t" path="res://game/gamescripts/nodes/infr/editor/editor_infr_line_3d.gd" id="59_noqu6"]
 [ext_resource type="PackedScene" uid="uid://bvjmkuicpsgx7" path="res://assets/meshes/industry/industrial_silo/industrial_silo_static.tscn" id="60_vybcg"]
 [ext_resource type="PackedScene" uid="uid://csvwuyf7fewuy" path="res://assets/meshes/deco/bauwagen/bauwagen.tscn" id="62_0o4a4"]
 [ext_resource type="PackedScene" uid="uid://bijjccja3y731" path="res://assets/meshes/industry/warehouse_wooden/warehouse_wooden_static.tscn" id="63_ea3s5"]
@@ -58,6 +59,41 @@
 [ext_resource type="PackedScene" uid="uid://bj13sfxqf2aaf" path="res://assets/meshes/vehicles/road/uaz_jeep/uaz_jeep.tscn" id="64_7r2i1"]
 [ext_resource type="PackedScene" uid="uid://chv80r6ig8cjd" path="res://assets/meshes/vehicles/road/car_beetle/static_car_beetle.tscn" id="65_c4uv5"]
 [ext_resource type="Script" uid="uid://byq8dj7pajain" path="res://game/gamescripts/nodes/marker/world_cursor.gd" id="67_ovu55"]
+
+[sub_resource type="Curve3D" id="Curve3D_vybcg"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 2.7672527, -0.015399933, -1.1624349, 0, 0, 0, -3.0478485, 0.005695879, 1.3230577, 3.7787342, -0.007061772, -1.6403319, 8.301758, -0.0461998, -3.4873047, -3.3259783, -0.123822786, 2.2591004, 2.6442337, 0.09844213, -1.7960397, 20.931885, -0.022636414, -9.148987, -1.4603053, -0.20695429, 2.630658, 1.7133418, 0.24281459, -3.0864887, 27.188232, 0.49258804, -15.242249, -0.8606222, -0.30853292, 3.7978523, 0.8156318, 0.29240385, -3.5993135, 29.746582, 1.3664513, -26.977783, -0.87487894, -0.31368962, 3.667217, 0.9655463, 0.34619856, -4.0472655, 32.2146, 2.2901306, -37.468567, -1.3185447, -0.32975164, 4.080334, 1.2721158, 0.31814036, -3.9366562, 35.302002, 3.349907, -50.232605, -1.7813954, -0.16020018, 2.777808, 1.2431916, 0.11179972, -1.938563, 39.926514, 4.2386856, -61.555725, -1.6870686, 0.10341817, 1.3480515, 2.0624824, -0.12643121, -1.6480256, 44.00659, 4.37529, -65.915344, -2.670041, 0.24750687, 0.9455664, 2.530073, -0.23453213, -0.8959982, 51.6604, 3.3281364, -70.38794, -2.6367188, 0.14335506, 0.40637207, 0, 0, 0, 59.570557, 2.8980713, -71.607056),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 11
+
+[sub_resource type="Curve3D" id="Curve3D_0o4a4"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 4.3496094, -0.20928065, -0.72892255, 0, 0, 0, -4.676477, 0.34444118, 0.7140291, 5.431957, -0.4000852, -0.8293796, 13.048828, -0.62784195, -2.1867676, -5.536946, 0.3785782, 0.19849803, 4.884729, -0.33398405, -0.17511623, 30.667725, -2.3751717, -4.614624, -4.742515, 0.16558811, -0.6380163, 5.088638, -0.1776732, 0.68458056, 44.537354, -2.9011269, -3.7138672, -5.247173, 0.1377207, -0.57328343, 5.1804457, -0.13596936, 0.56599313, 60.215332, -3.4005394, -0.49353027, -5.026889, 0.10957977, 1.3380464, 5.436495, -0.11850867, -1.4470744, 75.8186, -3.7243767, -0.25811768, -5.0177207, 0.12606433, 3.8495085, 5.5114594, -0.13846894, -4.2282963, 91.516846, -4.085636, -9.569641, -4.6048675, 0.14062451, 4.9929624, 3.9753084, -0.12139887, -4.310344, 107.27295, -4.521473, -24.95343, -2.6969397, -0.039599843, 4.224005, 2.3136513, 0.033971924, -3.6236906, 117.75195, -4.875263, -37.582703, -1.1336731, -0.14259966, 3.6649687, 1.0533756, 0.1324994, -3.405381, 122.9353, -4.425541, -48.48523, -0.540446, -0.12619019, 3.431966, 0, 0, 0, 124.55664, -4.0469704, -58.781128),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 11
+
+[sub_resource type="Curve3D" id="Curve3D_ea3s5"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, -3.7781575, 0.2109731, -3.3809204, 0, 0, 0, 4.3087454, -0.3243557, 2.5531633, -4.381645, 0.3298435, -2.5963607, -11.334473, 0.6329193, -10.142761, 4.635691, -0.2983723, 2.3094087, -4.6028214, 0.29625663, -2.2930334, -26.125488, 1.974205, -15.363831, 3.5721924, -0.15108939, 3.3008516, -3.251211, 0.13751315, -3.0042512, -39.0625, 2.423111, -23.925964, 1.8184892, -0.2473687, 3.939575, -1.9783392, 0.26911303, -4.285874, -46.976807, 2.839264, -34.049072, 0.9907722, -0.16669667, 4.899508, -0.96554035, 0.16245143, -4.774733, -50.00171, 4.032379, -48.913513, 1.7180268, 0.09633181, 4.5239925, -1.7832536, -0.09998915, -4.6957507, -52.84839, 3.861557, -63.08014, 2.8021157, 0.20688702, 4.4265766, -2.8646708, -0.21150564, -4.525397, -60.684082, 3.4342728, -76.52673, 2.738407, 0.027037041, 4.483712, -2.5842617, -0.025515126, -4.2313237, -69.87451, 2.5976486, -89.92853, 2.294759, -0.19876862, 4.2459717, 0, 0, 0, -76.75879, 3.1939545, -102.66644),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 10
+
+[sub_resource type="Curve3D" id="Curve3D_speqn"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, -3.2019043, 0.13405354, -4.971476, 0, 0, 0, 3.3819358, -0.1621784, 5.4562664, -4.016787, 0.19262224, -6.480507, -9.605713, 0.40216064, -14.914429, 4.2806826, -0.2730752, 6.915542, -4.075472, 0.25998428, -6.584019, -22.417969, 1.0990524, -36.407593, 3.889884, -0.41967735, 6.039001, -3.5305812, 0.38091233, -5.4811873, -34.671387, 1.989891, -55.48297, 3.2287686, -0.43172553, 4.6793237, -2.7257736, 0.36446896, -3.9503534, -44.782227, 3.4359436, -71.137024, 2.7385776, -0.150465, 3.5848706, -2.8361838, 0.15582776, -3.7126398, -52.656982, 4.4218216, -81.8363, 2.958089, 0.035259247, 3.7324219, 0, 0, 0, -61.53125, 4.316044, -93.03357),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 7
+
+[sub_resource type="Curve3D" id="Curve3D_7r2i1"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.87040204, -0.08444977, -5.9075317, 0, 0, 0, -0.72640365, -0.08834367, 6.4027076, 0.8529671, 0.10373605, -7.5182705, 2.611206, -0.2533493, -17.722595, -0.70567006, -0.25091022, 8.051553, 0.6808831, 0.24209689, -7.768738, 4.574463, 0.7726135, -42.325684, -0.48795447, -0.1818189, 6.9901586, 0.4112425, 0.15323493, -5.8912272, 6.760254, 1.2445297, -65.21442, -0.00522182, -0.13819759, 4.6811724, 0.0039464054, 0.10444322, -3.5378091, 7.481201, 1.7564697, -81.52557, -0.025752915, 0.03368294, 3.4046953, 0.031282973, -0.040915858, -4.1358037, 7.09021, 2.0141983, -90.84381, -0.14998724, 0.1642481, 3.974641, 0.11492515, -0.1258523, -3.045501, 7.875, 1.3620453, -104.57312, -0.049397785, 0.09465536, 2.6921794, 0, 0, 0, 8.023193, 1.0780792, -112.64966),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 8
 
 [node name="WorldMapScene" type="Node" unique_id=864843967 node_paths=PackedStringArray("terrain")]
 script = ExtResource("1_6w6pc")
@@ -2062,3 +2098,48 @@ metadata/_custom_type_script = "uid://byq8dj7pajain"
 script = ExtResource("58_3yyxn")
 metadata/initialized_roads = true
 metadata/initialized_roads_visible_sources = true
+
+[node name="RoadWay_289" type="Path3D" parent="EditorCache" unique_id=608819366]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2446.3, 19.5, 784)
+curve = SubResource("Curve3D_vybcg")
+script = ExtResource("59_noqu6")
+num = 289
+infr_name = "Drawn road"
+infr_domain = &"ROAD"
+autosmooth = true
+
+[node name="RoadWay_290" type="Path3D" parent="EditorCache" unique_id=7164062]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2505.8706, 22.398071, 712.39294)
+curve = SubResource("Curve3D_0o4a4")
+script = ExtResource("59_noqu6")
+num = 290
+infr_name = "Drawn road"
+infr_domain = &"ROAD"
+autosmooth = true
+
+[node name="RoadWay_291" type="Path3D" parent="EditorCache" unique_id=1853276834]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2386.1, 20.7, 739.2)
+curve = SubResource("Curve3D_ea3s5")
+script = ExtResource("59_noqu6")
+num = 291
+infr_name = "Drawn road"
+infr_domain = &"ROAD"
+autosmooth = true
+
+[node name="RoadWay_292" type="Path3D" parent="EditorCache" unique_id=470993672]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2309.3413, 23.893955, 636.53357)
+curve = SubResource("Curve3D_speqn")
+script = ExtResource("59_noqu6")
+num = 292
+infr_name = "Drawn road"
+infr_domain = &"ROAD"
+autosmooth = true
+
+[node name="RoadWay_293" type="Path3D" parent="EditorCache" unique_id=1132786194]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2007.5, 26.2, 630.9)
+curve = SubResource("Curve3D_7r2i1")
+script = ExtResource("59_noqu6")
+num = 293
+infr_name = "Drawn road"
+infr_domain = &"ROAD"
+autosmooth = true

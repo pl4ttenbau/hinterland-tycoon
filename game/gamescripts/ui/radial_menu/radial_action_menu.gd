@@ -10,6 +10,9 @@ const ICONS := "res://assets/ui/icons/actions/"
 
 
 func _ready() -> void:
+	UiState.keep_in_cinematic_mode(self)
+	mouse_behavior_recursive = MOUSE_BEHAVIOR_ENABLED
+	focus_behavior_recursive = FOCUS_BEHAVIOR_ENABLED
 	_menu.set_items(available_actions())
 	_menu.item_selected.connect(_on_radial_action_selected)
 	_menu.item_hovered.connect(_on_radial_action_hovered)
@@ -20,13 +23,25 @@ func available_actions() -> Array[Dictionary]:
 	var items: Array[Dictionary] = []
 	var player := GlobalState.player
 	var in_vehicle := is_instance_valid(player) and player.control.is_in_vehicle()
-	var in_road_vehicle := in_vehicle and is_instance_valid(player.control.current_road_vehicle())
+	# Buses and trams can drive route plans; railway trains cannot yet.
+	var in_route_vehicle := in_vehicle and is_instance_valid(player.control.current_route_vehicle())
 	if in_vehicle:
 		items.append(_item("Leave vehicle", "Enter", "exit_vehicle"))
 	elif not GlobalState.trains.filter(is_instance_valid).is_empty():
 		items.append(_item("Enter train", "Enter", "enter_vehicle"))
-	if in_road_vehicle:
+	if in_route_vehicle:
 		items.append(_item("Auto-routing", "AutoRoute", "auto_route"))
+	# On a line, the player serves its stops by hand (lines plan 6f, HandStopService). Shown whenever
+	# the vehicle runs on a line, not only at a stop: the note then says why nothing happened, which
+	# teaches where the doors can be opened.
+	if in_route_vehicle and LineAssignment.line_of(player.control.current_route_vehicle()) != null:
+		items.append(_item("Open Doors", "OpenDoors", "open_doors"))
+	# Put the vehicle the player drives on a line, change it, or take it off (6g, LinePickerDialog).
+	if in_route_vehicle:
+		items.append(_item("Set line", "SetLine", "set_line"))
+	# The vehicle the player sits in, e.g. one that ended up in a river: a do-it-now action.
+	if in_vehicle:
+		items.append(_item("Scrap vehicle", "ScrapVehicle", "scrap_vehicle"))
 	# Placing things (stops, markers, signals, tracks) lives in the Build picker.
 	if not in_vehicle and is_instance_valid(Managers.rails):
 		var signal_tool: RailSignalTool = Managers.rails.get_node_or_null("RailSignalTool")

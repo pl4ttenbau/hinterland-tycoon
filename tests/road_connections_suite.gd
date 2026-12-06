@@ -16,7 +16,7 @@ func run(tree: SceneTree) -> int:
 	print("Road connection tests: %d checks, %d failures" % [checks, failures])
 	return 1 if failures else 0
 
-func line(parent: Node, id: int, points: Array[Vector3], domain: Enums.InfrDomain = Enums.InfrDomain.ROAD) -> EditorInfrLine3D:
+func line(parent: Node, id: int, points: Array[Vector3], domain: StringName = EnumInfrDomain.ROAD) -> EditorInfrLine3D:
 	var road: EditorInfrLine3D = EditorInfrLine3D.of(domain, id)
 	road.curve = Curve3D.new()
 	for point: Vector3 in points:
@@ -31,7 +31,7 @@ func test_visible_connections(tree: SceneTree) -> bool:
 	var source := GeneratedRoadWays.new()
 	world.add_child(source)
 	var a: EditorInfrLine3D = line(source, 1, [Vector3(-10, 0, 0), Vector3.ZERO])
-	var cache: Node3D = InfrJsonStore.container_for(world, Enums.InfrDomain.ROAD)
+	var cache: Node3D = InfrJsonStore.container_for(world, EnumInfrDomain.ROAD)
 	cache.show()
 	var b: EditorInfrLine3D = line(cache, 2, [Vector3.ZERO, Vector3(10, 0, 0)])
 	var c: EditorInfrLine3D = line(cache, 3, [Vector3.ZERO, Vector3(0, 0, 10)])
@@ -39,7 +39,7 @@ func test_visible_connections(tree: SceneTree) -> bool:
 	line(cache, 5, [Vector3(0, 0, -5), Vector3.ZERO, Vector3(0, 0, 5)])
 	var hidden: EditorInfrLine3D = line(source, 6, [Vector3.ZERO, Vector3.ONE])
 	hidden.hide()
-	line(cache, 7, [Vector3.ZERO, Vector3.ONE], Enums.InfrDomain.RAIL)
+	line(cache, 7, [Vector3.ZERO, Vector3.ONE], EnumInfrDomain.RAIL)
 	var service: Node = RoadEndpointConnection.ensure(world)
 	for road: Node3D in RoadEndpointConnection.visible_roads(world):
 		road._register_connections()
@@ -89,10 +89,10 @@ func test_visible_connections(tree: SceneTree) -> bool:
 	service.rebuild()
 	# A cached copy temporarily suppresses only the same source ID, not all roads.
 	var duplicate: EditorInfrLine3D = line(cache, 1, [Vector3(-10, 0, 0), Vector3.ZERO])
-	preload("res://addons/hinterland_tools/editor_cache.gd").refresh_source_visibility(world, Enums.InfrDomain.ROAD)
+	preload("res://addons/hinterland_tools/editor_cache.gd").refresh_source_visibility(world, EnumInfrDomain.ROAD)
 	check(not a.visible and source.visible, "Cached duplicate does not hide the entire source container")
 	duplicate.free()
-	preload("res://addons/hinterland_tools/editor_cache.gd").refresh_source_visibility(world, Enums.InfrDomain.ROAD)
+	preload("res://addons/hinterland_tools/editor_cache.gd").refresh_source_visibility(world, EnumInfrDomain.ROAD)
 	check(a.visible and not hidden.visible, "Flushing restores only cache-suppressed source roads")
 	# Pointer candidates are cached at activation, but a later hide must also
 	# release an already latched target (and must never snap to JSON-only roads).
@@ -101,7 +101,7 @@ func test_visible_connections(tree: SceneTree) -> bool:
 	camera.position = Vector3(0, 20, 20)
 	camera.look_at(Vector3(-10, 0, 0))
 	var drawing = InfrDrawingTool.new()
-	drawing.begin(world, Enums.InfrDomain.ROAD)
+	drawing.begin(world, EnumInfrDomain.ROAD)
 	var mouse: Vector2 = camera.unproject_position(Vector3(-10, 0, 0))
 	drawing.update_pointer(camera, mouse, Vector3(-10, 0, 0), true)
 	check(drawing.candidate == a, "Visible source endpoint can be snapped")
@@ -162,7 +162,7 @@ func test_saved_connections(tree: SceneTree) -> bool:
 	var road: EditorInfrLine3D = line(tree.root, 2, [Vector3.ZERO, Vector3(10, 0, 0)])
 	var store := InfrJsonStore.new()
 	var roads: Array[EditorInfrLine3D] = [road]
-	var saved: EditorActionResult = store.save_lines(path, roads, Enums.InfrDomain.ROAD)
+	var saved: EditorActionResult = store.save_lines(path, roads, EnumInfrDomain.ROAD)
 	check(saved.ok and FileAccess.get_file_as_string(saved.backup) == original, "Crossing save retains an exact backup")
 	var saved_text: String = FileAccess.get_file_as_string(path)
 	check(saved_text.contains('"autoConnectiveRoads": [2]') and not saved_text.contains('"connectiveRoads"'), "JSON writes each generated ID once using integer notation")

@@ -58,9 +58,9 @@ static func _exit_node(track: RailTrackData, direction: Enums.PathDirection) -> 
 func _transitions(track: RailTrackData, direction: Enums.PathDirection) -> Array[int]:
 	var result: Array[int] = []
 	var exit: RailNodeData = _exit_node(track, direction)
-	if exit.fork == null or exit.fork.junction == null:
+	var junction: RailJunctionData = exit.junction()
+	if junction == null:
 		return result
-	var junction: RailJunctionData = exit.fork.junction
 	for next_num: int in junction.get_exit_track_nums(track.num):
 		var next_track: RailTrackData = _tracks.get(next_num)
 		var leg: RailJunctionArm = junction.get_node_fork(next_num)
@@ -74,6 +74,10 @@ func _transitions(track: RailTrackData, direction: Enums.PathDirection) -> Array
 	return result
 
 #region Queries
+## The track with this number, as the graph was built from it, or null.
+func get_track(track_num: int) -> RailTrackData:
+	return _tracks.get(track_num)
+
 func has_vertex(id: int) -> bool:
 	return _graph.has_point(id)
 

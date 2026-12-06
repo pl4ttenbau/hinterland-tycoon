@@ -42,12 +42,17 @@ func spend(cost: int) -> bool:
 	return true
 
 
-func record_delivery(cargo: float, passengers: int) -> void:
+## Pay for a delivery and return the reward. `site` is where it happened: the vehicle that brought
+## the passengers, or the industry that used the delivered cargo (null when unknown). The payment is
+## announced with SignalBus.income_earned, so the world can show it there (IncomePopups).
+func record_delivery(cargo: float, passengers: int, site: Node3D = null) -> float:
 	if cargo <= 0.0 and passengers <= 0:
-		return
+		return 0.0
 	cargo_delivered += cargo
 	passengers_delivered += passengers
 	var reward: float = cargo * CARGO_UNIT_REWARD + passengers * PASSENGER_REWARD
 	cash += reward
 	transport_income += reward
 	emit_changed()
+	SignalBus.income_earned.emit(reward, site)
+	return reward

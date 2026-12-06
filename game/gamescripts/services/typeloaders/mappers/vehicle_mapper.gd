@@ -15,15 +15,45 @@ static func rail_type_dict_to_class(data: Dictionary) -> RailVehicleTypeData:
 	if not infrastructure is Dictionary:
 		push_error("Rail vehicle requires an infrastructure definition")
 		return null
-	if infrastructure.has("domain") and infrastructure["domain"] != "RAIL":
+	if infrastructure.has("domain") and infrastructure["domain"] != EnumInfrDomain.RAIL:
 		push_error("Rail vehicle catalog contains a non-rail definition")
 		return null
-	infrastructure["domain"] = "RAIL"
+	infrastructure["domain"] = String(EnumInfrDomain.RAIL)
 	if not _is_valid(rail_data):
 		return null
 	var definition := RailVehicleTypeData.new()
 	_apply_fields(definition, rail_data)
-	definition.usable_infr.subtype = InfrType.normalize_rail_gauge(definition.usable_infr.subtype)
+	if not rail_data.get("mandatory_tender_key", "") is String or not rail_data.get("is_tender", false) is bool:
+		push_error("Rail vehicle %s has invalid tender fields" % definition.key)
+		return null
+	definition.mandatory_tender_key = rail_data.get("mandatory_tender_key", "")
+	definition.is_tender = rail_data.get("is_tender", false)
+	if (definition.is_tender and (definition.has_motor or not definition.mandatory_tender_key.is_empty())) \
+			or (not definition.mandatory_tender_key.is_empty() and not definition.has_motor):
+		push_error("Rail vehicle %s has conflicting tender fields" % definition.key)
+		return null
+	return definition
+
+## Tram catalog entries name no domain (the catalog implies TRAM) and no gauge subtype:
+## all tram track is 1000 mm, so a subtype could only ever be wrong.
+static func tram_type_dict_to_class(data: Dictionary) -> TramVehicleTypeData:
+	var tram_data: Dictionary = data.duplicate(true)
+	var infrastructure: Variant = tram_data.get("usable_infr", {})
+	if not infrastructure is Dictionary:
+		push_error("Tram vehicle %s has an invalid infrastructure definition" % tram_data.get("key", ""))
+		return null
+	if infrastructure.has("domain") and infrastructure["domain"] != EnumInfrDomain.TRAM:
+		push_error("Tram vehicle catalog contains a non-tram definition")
+		return null
+	if not String(infrastructure.get("subtype", "")).is_empty():
+		push_error("Tram vehicle %s names a gauge, but all tram track is 1000 mm" % tram_data.get("key", ""))
+		return null
+	infrastructure["domain"] = String(EnumInfrDomain.TRAM)
+	tram_data["usable_infr"] = infrastructure
+	if not _is_valid(tram_data):
+		return null
+	var definition := TramVehicleTypeData.new()
+	_apply_fields(definition, tram_data)
 	return definition
 
 static func road_type_dict_to_class(data: Dictionary) -> RoadVehicleTypeData:
@@ -32,10 +62,10 @@ static func road_type_dict_to_class(data: Dictionary) -> RoadVehicleTypeData:
 	if not infrastructure is Dictionary:
 		push_error("Road vehicle requires an infrastructure definition")
 		return null
-	if infrastructure.has("domain") and infrastructure["domain"] != "ROAD":
+	if infrastructure.has("domain") and infrastructure["domain"] != EnumInfrDomain.ROAD:
 		push_error("Road vehicle catalog contains a non-road definition")
 		return null
-	infrastructure["domain"] = "ROAD"
+	infrastructure["domain"] = String(EnumInfrDomain.ROAD)
 	# Unknown capacity is different from a vehicle with an explicitly empty capacity.
 	if road_data.get("capacity") == null:
 		road_data.erase("capacity")
@@ -128,7 +158,7 @@ static func _is_valid(data: Dictionary, road_vehicle: bool = false) -> bool:
 		return false
 	var infrastructure: Variant = data.get("usable_infr")
 	if not infrastructure is Dictionary or not infrastructure.get("domain") is String \
-			or not Enums.InfrDomain.has(infrastructure["domain"]) \
+			or not EnumInfrDomain.is_valid(infrastructure["domain"]) \
 			or not infrastructure.get("subtype", "") is String:
 		push_error("Vehicle %s has an invalid infrastructure definition" % data["key"])
 		return false

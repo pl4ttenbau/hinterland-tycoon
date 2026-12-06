@@ -46,6 +46,8 @@ func load_vehicles():
 func filter():
 	self.filtered = []
 	for veh_type: VehicleTypeData in self.all_vehicle_types:
+		if veh_type is RailVehicleTypeData and veh_type.is_tender:
+			continue
 		if depot_track != null and not InfrType.rail_gauges_compatible(depot_track.infr_type_key, veh_type.usable_infr.subtype):
 			continue
 		if !self.hide_wagons || veh_type.has_motor:

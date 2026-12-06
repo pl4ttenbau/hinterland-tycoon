@@ -11,6 +11,7 @@ import json
 import math
 from pathlib import Path
 import sys
+from urllib.parse import unquote
 import bpy
 from mathutils import Vector
 
@@ -50,12 +51,13 @@ def export(config_path):
         bpy.context.view_layer.update()
         mesh=obj.data;mesh.calc_loop_triangles()
         assert len(mesh.loop_triangles)==c['triangles']
-        assert len(mesh.materials)==1
+        assert len(mesh.materials)==c.get('material_count',1)
         atlas=c['atlas_uv'];assert atlas in mesh.uv_layers
         # Explicit UV nodes must reference the same atlas as the export channel.
-        for n in mesh.materials[0].node_tree.nodes:
-            if n.type=='UVMAP':assert n.uv_map==atlas
-            if n.type=='TEX_IMAGE':assert n.image and n.image.packed_file
+        for material in mesh.materials:
+            for n in material.node_tree.nodes:
+                if n.type=='UVMAP':assert n.uv_map==atlas
+                if n.type=='TEX_IMAGE':assert n.image and n.image.packed_file
         components.append(dict(c,sha256=sha,geometry_uv_normals_sha256=geometry(obj),bounds_xyz=bounds([obj])))
         objects.append(obj)
     assert len({m for o in objects for m in o.data.materials})==cfg['material_count']
@@ -83,6 +85,7 @@ def export(config_path):
     bpy.context.view_layer.objects.active=objects[0]
     target=dest/(cfg['key']+'.gltf')
     bpy.ops.export_scene.gltf(filepath=str(target),export_format='GLTF_SEPARATE',use_selection=True,
+        export_texture_dir=cfg.get('texture_directory','tex'),
         export_yup=True,export_apply=True,export_materials='EXPORT',export_texcoords=True,export_normals=True,
         export_tangents=True,export_animations=False,export_cameras=False,export_lights=False,
         export_skins=False,export_morph=False)
@@ -95,7 +98,7 @@ def export(config_path):
             assert 'TEXCOORD_0' in p['attributes'] and 'TEXCOORD_1' not in p['attributes']
             assert 'NORMAL' in p['attributes'] and 'TANGENT' in p['attributes']
     for resource in doc.get('buffers',[])+doc.get('images',[]):
-        if 'uri' in resource:assert (dest/resource['uri']).is_file()
+        if 'uri' in resource:assert (dest/unquote(resource['uri'])).is_file()
     # Re-import the actual staged glTF, then verify mesh/material/UV counts.
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=str(target))

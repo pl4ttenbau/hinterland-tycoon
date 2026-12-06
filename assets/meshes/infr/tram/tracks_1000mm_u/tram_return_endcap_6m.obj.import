@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://3jk4ygdj1i6m"
+path="res://.godot/imported/tram_return_endcap_6m.obj-855f3c00047ed509e0b26ebf4d04d41e.mesh"
+
+[deps]
+
+files=["res://.godot/imported/tram_return_endcap_6m.obj-855f3c00047ed509e0b26ebf4d04d41e.mesh"]
+
+source_file="res://assets/meshes/infr/tram/tracks_1000mm_u/tram_return_endcap_6m.obj"
+dest_files=["res://.godot/imported/tram_return_endcap_6m.obj-855f3c00047ed509e0b26ebf4d04d41e.mesh", "res://.godot/imported/tram_return_endcap_6m.obj-855f3c00047ed509e0b26ebf4d04d41e.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

@@ -1,5 +1,5 @@
 extends RefCounted
-## Shared editor helpers: the InfrDomains table, EditorCache.find, WorldUtils.owning_map, and which
+## Shared editor helpers: the EnumInfrDomain table, EditorCache.find, WorldUtils.owning_map, and which
 ## EditorInfrLine3D properties are kept out of saved scenes.
 
 var failures: int = 0
@@ -13,34 +13,50 @@ func check(condition: bool, message: String) -> void:
 ## Loaded by editor_helpers_test.gd once autoloads exist; returns the exit code.
 func run(scene_tree: SceneTree) -> int:
 	root = scene_tree.root
-	for test: Callable in [test_infr_domains, test_cache_lookup, test_owning_map, test_line_storage]:
+	for test: Callable in [test_infr_domains, test_map_paths, test_cache_lookup, test_owning_map, test_line_storage]:
 		check(test.call() == true, "%s completed without runtime errors" % test.get_method())
 	print("Editor helper tests: %d failures" % failures)
 	return 1 if failures > 0 else 0
 
+## Every loader builds its paths from MapPaths, so tests can move all of them to tmp/ at once.
+func test_map_paths() -> bool:
+	check(MapPaths.json("mpsb", "tracks") == "res://world/mpsb/jsondata/tracks.json", "Map JSON paths keep the authored layout")
+	check(MapData.build_scene_file_path("mpsb") == "res://world/mpsb/mapscenes/world_mpsb.tscn", "Map scenes resolve through the same root")
+	MapPaths.use_test_root()
+	var moved: String = MapPaths.json("x", "roads")
+	MapPaths.use_default_root()
+	check(moved == "res://tmp/test_worlds/x/jsondata/roads.json" and MapPaths.root == MapPaths.DEFAULT_ROOT,
+		"The test root moves every map path into tmp/ and switches back")
+	var world := WorldMapScene.new()
+	world.map_key = "mpsb"
+	check(InfrJsonStore.path_for(world, EnumInfrDomain.ROAD) == MapPaths.json("mpsb", "roads"), "The editor JSON store uses MapPaths")
+	world.free()
+	return true
+
 func test_infr_domains() -> bool:
-	var rail: Enums.InfrDomain = Enums.InfrDomain.RAIL
-	var road: Enums.InfrDomain = Enums.InfrDomain.ROAD
+	var rail: StringName = EnumInfrDomain.RAIL
+	var road: StringName = EnumInfrDomain.ROAD
 	## File names are what the loaders and the JSON store read; changing them would orphan every map.
-	check(InfrDomains.json_stem(rail) == "tracks" and InfrDomains.json_stem(road) == "roads", "Catalog file stems match the map JSON files")
-	## The JSON key must stay the enum's name: interchanges.json and stop labels store it as text.
-	for domain: Enums.InfrDomain in [rail, road]:
-		check(InfrDomains.key(domain) == Enums.InfrDomain.find_key(domain), "JSON key equals the enum name for %s" % InfrDomains.title(domain))
-	check(InfrDomains.stop_id_key(rail) == "trackNum" and InfrDomains.stop_id_key(road) == "roadNum", "Stop anchors use the interchange field names")
-	check(InfrDomains.default_type(rail) == "NORMAL_GAUGE" and InfrDomains.default_type(road) == "rural_road", "New lines get the default rail gauge and road type")
-	check(InfrDomains.singular(road) == "road" and InfrDomains.plural(rail) == "rails" and InfrDomains.title(rail) == "Rail", "Labels read naturally")
+	check(EnumInfrDomain.json_stem(rail) == "tracks" and EnumInfrDomain.json_stem(road) == "roads", "Catalog file stems match the map JSON files")
+	## The values are the JSON keys: interchanges.json, vehicle catalogs and stop labels store them as text.
+	check(String(rail) == "RAIL" and String(road) == "ROAD", "Domain values equal their JSON keys")
+	check(EnumInfrDomain.from_key("RAIL") == rail and EnumInfrDomain.from_key("ROAD") == road
+		and EnumInfrDomain.from_key("MONORAIL") == &"" and EnumInfrDomain.from_key(3) == &"", "JSON keys read back as domains; unknown values are rejected")
+	check(EnumInfrDomain.num_key(rail) == "trackNum" and EnumInfrDomain.num_key(road) == "roadNum", "Stop anchors use the interchange field names")
+	check(EnumInfrDomain.default_type(rail) == "NORMAL_GAUGE" and EnumInfrDomain.default_type(road) == "rural_road", "New lines get the default rail gauge and road type")
+	check(EnumInfrDomain.singular(road) == "road" and EnumInfrDomain.plural(rail) == "rails" and EnumInfrDomain.title(rail) == "Rail", "Labels read naturally")
 	## Node names must match the runtime nodes (RoadWay.get_node_name / RailTrack), which pickers rely on.
-	check(InfrDomains.node_name(rail, 7) == "RailTrack_7" and InfrDomains.node_name(road, 12) == "RoadWay_12", "Line node names follow the runtime naming")
-	check(InfrDomains.editor_color(rail) != InfrDomains.editor_color(road), "Rails and roads are told apart by colour")
-	check(InfrDomains.preview_color(road) != InfrDomains.editor_color(road), "A line being drawn stands out from saved lines")
-	check(InfrDomains.line_material(rail) != null and InfrDomains.line_material(road) != null
-		and InfrDomains.line_material(rail) != InfrDomains.line_material(road), "Each domain has its own line material")
+	check(EnumInfrDomain.node_name(rail, 7) == "RailTrack_7" and EnumInfrDomain.node_name(road, 12) == "RoadWay_12", "Line node names follow the runtime naming")
+	check(EnumInfrDomain.editor_color(rail) != EnumInfrDomain.editor_color(road), "Rails and roads are told apart by colour")
+	check(EnumInfrDomain.preview_color(road) != EnumInfrDomain.editor_color(road), "A line being drawn stands out from saved lines")
+	check(EnumInfrDomain.line_material(rail) != null and EnumInfrDomain.line_material(road) != null
+		and EnumInfrDomain.line_material(rail) != EnumInfrDomain.line_material(road), "Each domain has its own line material")
 	var rails := GeneratedRailLines.new()
 	var roads := GeneratedRoadWays.new()
 	var plain := Node3D.new()
-	check(InfrDomains.is_reference_container(rails, rail) and not InfrDomains.is_reference_container(rails, road),
+	check(EnumInfrDomain.is_reference_container(rails, rail) and not EnumInfrDomain.is_reference_container(rails, road),
 		"Rail reference lines live in GeneratedRailLines only")
-	check(InfrDomains.is_reference_container(roads, road) and not InfrDomains.is_reference_container(plain, road),
+	check(EnumInfrDomain.is_reference_container(roads, road) and not EnumInfrDomain.is_reference_container(plain, road),
 		"Road reference lines live in GeneratedRoadWays only")
 	for node: Node in [rails, roads, plain]:
 		node.free()
@@ -50,9 +66,9 @@ func test_cache_lookup() -> bool:
 	var world := WorldMapScene.new()
 	root.add_child(world)
 	check(EditorCache.find(world) == null, "A map without a cache has none to find")
-	var cache: Node3D = EditorCache.ensure_container(world, Enums.InfrDomain.ROAD)
+	var cache: Node3D = EditorCache.ensure_container(world, EnumInfrDomain.ROAD)
 	check(cache.name == EditorCache.NODE_NAME and EditorCache.find(world) == cache, "The created cache is found by its name")
-	check(EditorCache.ensure_container(world, Enums.InfrDomain.RAIL) == cache, "Both domains share one cache per map")
+	check(EditorCache.ensure_container(world, EnumInfrDomain.RAIL) == cache, "Both domains share one cache per map")
 	check(cache.has_meta("initialized_roads") and cache.has_meta("initialized_rails"), "Cache upgrade keys keep their names per domain")
 	world.free()
 	return true
@@ -65,6 +81,12 @@ func test_owning_map() -> bool:
 	world.add_child(middle)
 	check(WorldUtils.owning_map(line) == world, "A nested line finds its map scene")
 	check(WorldUtils.owning_map(world) == null, "A map scene is not its own owner")
+	## An EditorObjects instance inside the world is not a map of its own: its lines belong to the world.
+	var objects := WorldEditorObjects.new()
+	var reference: EditorInfrLine3D = EditorInfrLine3D.ofRoad(7, "Reference")
+	objects.add_child(reference)
+	world.add_child(objects)
+	check(WorldUtils.owning_map(reference) == world, "A reference line in an EditorObjects instance belongs to the world map")
 	var loose: EditorInfrLine3D = EditorInfrLine3D.ofRoad(6, "Loose")
 	check(WorldUtils.owning_map(loose) == null, "A line outside any map has no owner")
 	loose.free()

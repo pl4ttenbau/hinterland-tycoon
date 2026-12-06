@@ -4,11 +4,20 @@ class_name WorldUtils extends RefCounted
 ## The map scene a node belongs to: the WorldMapScene of an open map, or the standalone EditorObjects
 ## scene (WorldEditorObjects). Both carry the map_key naming the map's JSON files. Null outside both.
 ## Starts at the parent, so a map scene itself is not its own owner.
+## Inside a world map the EditorObjects scene is only an instanced child, so a reference line there
+## belongs to the world map, not to that instance: otherwise its editor tools (Edit In Cache, Place On
+## Ground, road connections) would act on the sub-scene, which has no cache, terrain or editor history.
+## The EditorObjects scene counts as the map only when it is opened on its own.
 static func owning_map(node: Node) -> Node:
+	var nearest_objects: Node = null
 	var current: Node = node.get_parent()
-	while current != null and not (current is WorldMapScene or current is WorldEditorObjects):
+	while current != null:
+		if current is WorldMapScene:
+			return current
+		if current is WorldEditorObjects and nearest_objects == null:
+			nearest_objects = current
 		current = current.get_parent()
-	return current
+	return nearest_objects
 
 #region FloatArr <> Vector3
 static func vec3_from_float_arr(float_arr: Array):

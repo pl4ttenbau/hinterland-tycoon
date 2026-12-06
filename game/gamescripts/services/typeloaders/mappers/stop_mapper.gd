@@ -15,18 +15,19 @@ class_name StopMapper extends RefCounted
 
 ## Rail stops without a "type" are passenger stations; rail records always write it.
 const DEFAULT_RAIL_TYPE: String = "STATION_PASS"
-const DOMAINS: Array[String] = ["RAIL", "ROAD"]
+## Domains that have stops; water and air have none yet.
+const DOMAINS: Array[StringName] = [EnumInfrDomain.RAIL, EnumInfrDomain.ROAD]
 
 #region Reading
 ## The stop for a record of either domain, or null (with the reason pushed as an error).
 static func stop_from_dict(data: Dictionary) -> AbstractStation:
-	if data.get("domain") == "ROAD":
+	if data.get("domain") == EnumInfrDomain.ROAD:
 		return road_stop_from_dict(data)
 	return rail_stop_from_dict(data)
 
 ## A rail stop. "domain" may be left out (it is implied), but must say RAIL when present.
 static func rail_stop_from_dict(data: Dictionary) -> RailStationData:
-	var problem: String = validation_error(data, "RAIL")
+	var problem: String = validation_error(data, EnumInfrDomain.RAIL)
 	if not problem.is_empty():
 		push_error(problem)
 		return null
@@ -39,7 +40,7 @@ static func rail_stop_from_dict(data: Dictionary) -> RailStationData:
 
 ## A road stop. "domain" may be left out (it is implied), but must say ROAD when present.
 static func road_stop_from_dict(data: Dictionary) -> RoadStationData:
-	var problem: String = validation_error(data, "ROAD")
+	var problem: String = validation_error(data, EnumInfrDomain.ROAD)
 	if not problem.is_empty():
 		push_error(problem)
 		return null
@@ -64,7 +65,7 @@ static func _read_shared(stop: AbstractStation, data: Dictionary, default_type: 
 static func stop_to_dict(stop: AbstractStation) -> Dictionary:
 	var rail: RailStationData = stop as RailStationData
 	var road: RoadStationData = stop as RoadStationData
-	var record: Dictionary = {"num": stop.num, "domain": "RAIL" if rail != null else "ROAD"}
+	var record: Dictionary = {"num": stop.num, "domain": String(EnumInfrDomain.RAIL if rail != null else EnumInfrDomain.ROAD)}
 	if rail != null:
 		record["trackNum"] = rail.track_num
 		rail.anchor.write_to(record)
@@ -83,17 +84,18 @@ static func stop_to_dict(stop: AbstractStation) -> Dictionary:
 #endregion
 
 #region Validation
-## Why `data` is not a valid stop record, or "" when it is. `domain` ("RAIL"/"ROAD") is the expected
-## domain; empty takes it from the record, which must then name one.
-static func validation_error(data: Variant, domain: String = "") -> String:
+## Why `data` is not a valid stop record, or "" when it is. `domain` (EnumInfrDomain.RAIL/ROAD) is the
+## expected domain; empty takes it from the record, which must then name one.
+static func validation_error(data: Variant, domain: StringName = &"") -> String:
 	if not data is Dictionary or not InterchangeData.is_valid_num(data.get("num")):
 		return "Stop requires a nonnegative integer num"
 	var num: int = int(data["num"])
-	if domain.is_empty():
-		domain = str(data.get("domain", ""))
+	if domain == &"":
+		# StringName, so the `in DOMAINS` check below compares like with like.
+		domain = StringName(str(data.get("domain", "")))
 	if domain not in DOMAINS or (data.has("domain") and data["domain"] != domain):
-		return "Stop %d requires domain RAIL or ROAD%s" % [num, "" if domain.is_empty() else " (expected %s)" % domain]
-	var key: String = line_key(domain)
+		return "Stop %d requires domain RAIL or ROAD%s" % [num, "" if domain == &"" else " (expected %s)" % domain]
+	var key: String = EnumInfrDomain.num_key(domain)
 	if not InterchangeData.is_valid_num(data.get(key)):
 		return "Stop %d requires a nonnegative integer %s" % [num, key]
 	if LineAnchor.from_dict(data) == null:
@@ -105,14 +107,10 @@ static func validation_error(data: Variant, domain: String = "") -> String:
 		return "Stop %d townNum must be a nonnegative integer" % num
 	if data.has("hideBuilding") and not data["hideBuilding"] is bool:
 		return "Stop %d hideBuilding must be a boolean" % num
-	if domain == "RAIL":
+	if domain == EnumInfrDomain.RAIL:
 		if data.has("platformSide") and not (data["platformSide"] is String and RailStationData.PlatformSide.has(data["platformSide"])):
 			return "Rail stop %d platformSide must be RIGHT or LEFT" % num
 	elif not (data.get("roadStopDirection") is String and Enums.RoadStopDirection.has(data["roadStopDirection"])):
 		return "Road stop %d requires roadStopDirection ROAD_NODES_INCREASE, ROAD_NODES_DECREASE or BOTH_DIRECTIONS" % num
 	return ""
-
-## The record field naming the stop's line: "trackNum" (RAIL) or "roadNum" (ROAD).
-static func line_key(domain: String) -> String:
-	return "trackNum" if domain == "RAIL" else "roadNum"
 #endregion

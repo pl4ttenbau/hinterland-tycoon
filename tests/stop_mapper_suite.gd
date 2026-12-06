@@ -72,6 +72,13 @@ func test_all_fields() -> bool:
 	check(text(StopMapper.stop_to_dict(road_stop)) == text(road), "Every road field is written back, in order")
 	check(StopMapper.stop_from_dict(road) is RoadStationData and StopMapper.stop_from_dict(rail) is RailStationData,
 		"The domain picks the stop class")
+	## Both kinds share line_num, anchor and position in AbstractStation; track_num/road_num are aliases.
+	check(rail_stop.domain() == EnumInfrDomain.RAIL and rail_stop.line_num == 9
+		and road_stop.domain() == EnumInfrDomain.ROAD and road_stop.line_num == 2, "Stops name their domain and line")
+	check(rail_stop.is_on_line(EnumInfrDomain.RAIL, 9) and not rail_stop.is_on_line(EnumInfrDomain.ROAD, 9)
+		and road_stop.is_on_line(EnumInfrDomain.ROAD, 2), "A stop is only on its own domain's line")
+	road_stop.road_num = 7
+	check(road_stop.line_num == 7, "The domain alias writes the shared line number")
 
 	## A whole interchange: its own fields, then its stops in their order.
 	var interchange: Dictionary = {"num": 4, "name": "Hafen", "townNum": 2, "townName": "Stadt", "stops": [rail, road]}

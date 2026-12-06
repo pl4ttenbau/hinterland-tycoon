@@ -95,7 +95,9 @@ func write_fixture(folder: String, filename: String, data: Variant) -> bool:
 
 func test_mixed_loading() -> bool:
 	var key: String = "__interchange_test_%d" % OS.get_process_id()
-	var folder: String = "res://world/%s/jsondata" % key
+	# A throwaway map under tmp/, so a crash here never leaves a fake map in world/.
+	MapPaths.use_test_root()
+	var folder: String = MapPaths.json_dir(key)
 	DirAccess.make_dir_recursive_absolute(folder)
 	self.check(write_fixture(folder, "interchanges.json", self.definitions()), "Fixture catalog saved")
 	self.check(write_fixture(folder, "tracks.json", [{"num": 4, "type": "750_MM", "points": [
@@ -113,7 +115,7 @@ func test_mixed_loading() -> bool:
 	self.check(coordinator.load_map_data(key) == OK, "Explicit map data pipeline loads mixed stops")
 	self.check(self.phases == ["parents", "stops"], "Parents and stops publish in dependency order")
 	var interchange: InterchangeData = coordinator.interchanges.by_num[7]
-	var rail: RailStationData = coordinator.stations.stations_by_num[12]
+	var rail: RailStationData = coordinator.stations.find(12)
 	var road: RoadStationData = coordinator.road_stops.by_num[13]
 	self.check(interchange.stops.size() == 2 and rail.interchange_num == 7 and road.interchange_num == 7, "Nested membership is bidirectional")
 	interchange.interchange_name = "Renamed interchange"
@@ -144,13 +146,13 @@ func test_mixed_loading() -> bool:
 	var bus_sign: StationSign3D = bus.get_node("StationSign3D")
 	var inventory: GoodsInventory = interchange.inventory
 	inventory.change_stack(&"passenger", rail.num, 2)
-	inventory.add_goods_amount(GoodsAmount.new("lumber", 4))
+	inventory.add("lumber", 4)
 	for sign_3d: StationSign3D in [rail_sign, bus_sign]:
 		self.check(sign_3d.visibility_range_end == 200.0 and sign_3d.visibility_range_end_margin == 0.0, "Runtime stop signs have a 200 m visibility cutoff")
 		self.check(sign_3d.station_inventory == inventory and sign_3d.station_sign_ui.passengers_amount == 2 \
 			and sign_3d.station_sign_ui.cargo_amount == 4, "Rail and bus signs update from the same interchange inventory")
 	inventory.change_stack(&"passenger", rail.num, -2)
-	inventory.remove_goods_amount(GoodsAmount.new("lumber", 4))
+	inventory.remove("lumber", 4)
 	check(test_shared_stock(rail_view, bus), "Shared-stock test completed")
 	check(test_station_dialogs(rail.platform_view, bus), "Station dialogs test completed")
 	test_town_wealth_from_shared_stock(bus, town)
@@ -165,15 +167,16 @@ func test_mixed_loading() -> bool:
 	for filename: String in ["interchanges.json", "tracks.json", "roads.json", "vehicles_depots.json"]:
 		DirAccess.remove_absolute(folder.path_join(filename))
 	DirAccess.remove_absolute(folder)
-	DirAccess.remove_absolute("res://world/" + key)
+	DirAccess.remove_absolute(MapPaths.map_dir(key))
+	MapPaths.use_default_root()
 	GlobalState.station_objs.clear()
 	return true
 
 func test_legacy_passenger_destinations(interchange: InterchangeData) -> void:
 	var stock := GoodsInventory.new()
-	stock.add_goods_amount(GoodsAmount.new("passenger", 4))
+	stock.add("passenger", 4)
 	# Stops 12 and 13 share interchange 7. Stop 999 was deleted from the map.
-	stock.passenger_destinations = {&"passenger": {12: 1.0, 13: 2.0, 999: 1.0}}
+	stock.passengers.legacy_by_stop = {&"passenger": {12: 1.0, 13: 2.0, 999: 1.0}}
 	check(stock.stack_amount(&"passenger", interchange.num) == 3, "Old stop targets merge into the destination interchange")
 	check(stock.stack_amount(&"passenger") == 1 and stock.get_amount("passenger") == 4, "A deleted legacy target becomes unassigned without losing stock")
 
@@ -202,7 +205,7 @@ func test_shared_stock(rail_view: RailStation3D, bus: BusStop3D) -> bool:
 	add_child(delivery)
 	delivery.global_position = bus.global_position
 	var cargo: InventoryEndpoint = InventoryEndpoint.from_node(delivery)
-	cargo.inventory().add_goods_amount(GoodsAmount.new("lumber", 9))
+	cargo.inventory().add("lumber", 9)
 	var lumber := InventoryStack.new(&"lumber", 9)
 	check(InventoryTransferService.transfer(cargo, road_access, lumber, 9).is_empty(), "Road access accepts a delivery of sawmill input")
 
@@ -236,7 +239,7 @@ func test_town_wealth_from_shared_stock(bus: BusStop3D, station_town: TownData) 
 		"The placed industry remembers the closest town by horizontal distance")
 	var stock: GoodsInventory = bus.station.interchange.inventory
 	check(building.get_inventory() == stock, "The plant draws from its connected interchange")
-	stock.add_goods_amount(GoodsAmount.new("coal", 4))
+	stock.add("coal", 4)
 
 	var production: IndustryProduction = building.get_node("Production")
 	check(production.run_cycle() == IndustryProduction.BatchResult.COMPLETED, "The plant consumes the shared coal")
@@ -301,8 +304,8 @@ func test_station_dialogs(rail_link: RailStop3D, bus: BusStop3D) -> bool:
 		var stops: ItemList = dialog.get_node("%Stops")
 		var coverage: ItemList = dialog.get_node("%Coverage")
 		var goods: ItemList = dialog.get_node("%Inventory/%InventoryList")
-		check(headline.text == bus.station.station_name, "Station dialog shows the interchange name")
-		check(city.visible and city.text == bus.station.town_name, "The station name has a city heading")
+		check(headline.text == bus.station.get_display_name(), "Station dialog shows the full name: %s" % headline.text)
+		check(not city.visible, "The town is part of the title, not a heading of its own")
 		check(tabs.get_tab_title(0) == "Stops" and tabs.get_tab_title(1) == "Coverage"
 			and tabs.get_tab_title(2) == "Inventory", "The dialog keeps stops, coverage, and stock in separate tabs")
 		check(stops.item_count == 2, "Station dialog lists both physical stops")
@@ -317,12 +320,12 @@ func test_station_dialogs(rail_link: RailStop3D, bus: BusStop3D) -> bool:
 
 		# Stock changes while the dialog is open should refresh its inventory list.
 		var inventory: GoodsInventory = bus.get_inventory()
-		inventory.add_goods_amount(GoodsAmount.new("milk", 1.5))
+		inventory.add("milk", 1.5)
 		check(goods.item_count == 2 and goods.get_item_text(1).contains("Milk"), "The dialog refreshes when milk arrives")
-		inventory.remove_goods_amount(GoodsAmount.new("milk", 1.5))
+		inventory.remove("milk", 1.5)
 		inventory.change_stack(&"passenger", bus.station.interchange.num, 1)
 		var passenger_row: String = goods.get_item_text(goods.item_count - 1)
-		check(passenger_row.contains(city.text) and passenger_row.contains(headline.text), "Passenger destinations show both city and station")
+		check(passenger_row.contains(bus.station.get_display_name()), "Passenger destinations show the full name, town included: %s" % passenger_row)
 		inventory.change_stack(&"passenger", bus.station.interchange.num, -1)
 		dialog.get_node("%CloseButton").pressed.emit()
 		check(dialog.is_queued_for_deletion(), "Close button dismisses the station dialog")
@@ -373,6 +376,12 @@ func test_missing_anchors(rails: RailTrackStore, roads: RoadStore) -> bool:
 			stop["nodeIndex" if field == "index" else ("trackNum" if domain == "RAIL" else "roadNum")] = 999
 			self.check(loader.load_definitions(source) == OK, "Anchor shape is valid before network resolution")
 			self.check(loader.validate_anchors(rails, roads) != OK and loader.stops_by_num.is_empty(), "Missing infrastructure/index publishes no partial stops")
+			# The error names the stop, its station and town, and what is missing.
+			var line_word: String = "track" if domain == "RAIL" else "road"
+			var expected: String = ("%s 999 does not exist" % line_word) if field == "number" else ("node 999 is not on %s" % line_word)
+			var problem: String = InterchangesLoader.last_problem
+			self.check(problem.begins_with("Stop %d of interchange 7 \"Shared station\" (Town) can't be placed: " % int(stop["num"]))
+				and expected in problem, "The %s %s error says what is wrong: %s" % [domain, field, problem])
 	loader.free()
 	return true
 

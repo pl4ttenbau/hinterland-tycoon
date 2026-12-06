@@ -2,23 +2,23 @@
 ## from the player's current spot, its caption, and starting it.
 class_name BuildTools extends RefCounted
 
-static func available(tool: Enums.BuildToolChoice) -> bool:
+static func available(tool: StringName) -> bool:
 	var player := GlobalState.player
 	if is_instance_valid(player) and player.control.is_in_vehicle():
 		return false
 	match tool:
-		Enums.BuildToolChoice.ROAD_MARKER:
+		EnumBuildTool.ROAD_MARKER:
 			return is_instance_valid(Managers.roads)
-		Enums.BuildToolChoice.CONNECT_TRACKS, Enums.BuildToolChoice.RAIL_SIGNAL:
+		EnumBuildTool.CONNECT_TRACKS, EnumBuildTool.RAIL_SIGNAL:
 			return is_instance_valid(Managers.rails)
-		Enums.BuildToolChoice.CREATE_STOP:
+		EnumBuildTool.CREATE_STOP:
 			var creator := _station_creator()
 			return is_instance_valid(creator) and creator.is_available()
 	return false
 
 ## A caption that depends on where the player stands, or "" to keep the scene's text.
-static func title(tool: Enums.BuildToolChoice) -> String:
-	if tool == Enums.BuildToolChoice.CREATE_STOP:
+static func title(tool: StringName) -> String:
+	if tool == EnumBuildTool.CREATE_STOP:
 		var creator := _station_creator()
 		if is_instance_valid(creator):
 			var player := GlobalState.player
@@ -27,19 +27,19 @@ static func title(tool: Enums.BuildToolChoice) -> String:
 
 ## Opens the tool. Rechecks availability, since the player may have moved or
 ## boarded a vehicle since the picker was built.
-static func start(tool: Enums.BuildToolChoice) -> bool:
+static func start(tool: StringName) -> bool:
 	if UiState.current_diag != null or UiState.movement_blocked or not available(tool):
 		return false
 	match tool:
-		Enums.BuildToolChoice.CREATE_STOP:
+		EnumBuildTool.CREATE_STOP:
 			return _station_creator().open_placement_dialog()
-		Enums.BuildToolChoice.ROAD_MARKER:
+		EnumBuildTool.ROAD_MARKER:
 			var marker_tool := _road_marker_tool()
 			return is_instance_valid(marker_tool) and marker_tool.open_placement_dialog()
-		Enums.BuildToolChoice.RAIL_SIGNAL:
+		EnumBuildTool.RAIL_SIGNAL:
 			var signal_tool := _rail_signal_tool()
 			return is_instance_valid(signal_tool) and signal_tool.open_placement_dialog()
-		Enums.BuildToolChoice.CONNECT_TRACKS:
+		EnumBuildTool.CONNECT_TRACKS:
 			return ConnectTracksTool.start()
 	return false
 

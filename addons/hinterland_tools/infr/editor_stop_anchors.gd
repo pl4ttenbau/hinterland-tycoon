@@ -7,8 +7,8 @@
 ## anchor is resolved on that: the editor and the game always agree on where a stop is.
 class_name EditorStopAnchors extends RefCounted
 
-## The game line for one JSON record of the given domain ("RAIL"/"ROAD"), or null for too few points.
-static func line_from_record(domain_key: String, record: Dictionary) -> AbstractInfrLine:
+## The game line for one JSON record of the given EnumInfrDomain, or null for too few points.
+static func line_from_record(domain: StringName, record: Dictionary) -> AbstractInfrLine:
 	if not record.get("points") is Array or record.points.size() < 2:
 		return null
 	# Geometry only: the curve depends on nothing else, and point metadata such as forks would make the
@@ -22,31 +22,33 @@ static func line_from_record(domain_key: String, record: Dictionary) -> Abstract
 			if point.has(key):
 				copy[key] = point[key]
 		geometry.points.append(copy)
-	var line: AbstractInfrLine = RailMapper.rail_track_from_dict(geometry) if domain_key == "RAIL" \
+	var line: AbstractInfrLine = RailMapper.rail_track_from_dict(geometry) if domain == EnumInfrDomain.RAIL \
 		else RoadMapper.road_from_data_json(geometry)
 	line.build_curve()
 	return line
 
-## Lines by number, built on first use: {"RAIL": {num: AbstractInfrLine}, "ROAD": {...}}.
-## `records` is {"RAIL": {num: record}, "ROAD": {num: record}}.
+## Lines by number, built on first use: {EnumInfrDomain.RAIL: {num: AbstractInfrLine}, EnumInfrDomain.ROAD: {...}}.
+## `records` is {EnumInfrDomain.RAIL: {num: record}, EnumInfrDomain.ROAD: {num: record}}; keys must be the
+## StringName constants, since a String "RAIL" is a different Dictionary key.
 class LineCache extends RefCounted:
 	var records: Dictionary
-	var _lines: Dictionary = {"RAIL": {}, "ROAD": {}}
+	var _lines: Dictionary = {EnumInfrDomain.RAIL: {}, EnumInfrDomain.ROAD: {}}
 
 	func _init(_records: Dictionary) -> void:
 		self.records = _records
 
-	func get_line(domain_key: String, num: int) -> AbstractInfrLine:
-		var built: Dictionary = self._lines[domain_key]
+	## `domain` may come straight from JSON as a String; the typed parameter turns it into the StringName key.
+	func get_line(domain: StringName, num: int) -> AbstractInfrLine:
+		var built: Dictionary = self._lines[domain]
 		if not built.has(num):
-			var record: Dictionary = self.records.get(domain_key, {}).get(num, {})
-			built[num] = EditorStopAnchors.line_from_record(domain_key, record) if not record.is_empty() else null
+			var record: Dictionary = self.records.get(domain, {}).get(num, {})
+			built[num] = EditorStopAnchors.line_from_record(domain, record) if not record.is_empty() else null
 		return built[num]
 
 ## World position of a stop record, or Vector3.INF when its line, node or anchor is invalid.
 static func stop_position(stop: Dictionary, lines: LineCache) -> Vector3:
 	var place: LineAnchor = LineAnchor.from_dict(stop)
-	var line: AbstractInfrLine = lines.get_line(stop.domain, int(stop.get(_line_key(stop.domain), -1)))
+	var line: AbstractInfrLine = lines.get_line(stop.domain, int(stop.get(EnumInfrDomain.num_key(stop.domain), -1)))
 	if place == null or line == null or not place.is_valid_on(line):
 		return Vector3.INF
 	return place.position_on(line)
@@ -56,20 +58,20 @@ static func stop_position(stop: Dictionary, lines: LineCache) -> Vector3:
 ## node, so each stop is moved back to where it stood: its old position, projected onto the new curve.
 ## Stops on lines with an unchanged point count keep their anchor (node + offset follows the geometry).
 ## Changes `interchanges` (the interchanges.json records) in place; returns one line per moved anchor.
-static func reanchor_stops(interchanges: Array, domain_key: String, old_records: Dictionary, new_records: Dictionary) -> Array[String]:
+static func reanchor_stops(interchanges: Array, domain: StringName, old_records: Dictionary, new_records: Dictionary) -> Array[String]:
 	var report: Array[String] = []
-	var key: String = _line_key(domain_key)
+	var key: String = EnumInfrDomain.num_key(domain)
 	for interchange: Dictionary in interchanges:
 		for stop: Dictionary in interchange.get("stops", []):
-			if stop.get("domain") != domain_key:
+			if stop.get("domain") != domain:
 				continue
 			var num: int = int(stop.get(key, -1))
 			var old_record: Dictionary = old_records.get(num, {})
 			var new_record: Dictionary = new_records.get(num, {})
 			if old_record.is_empty() or new_record.is_empty() or old_record.points.size() == new_record.points.size():
 				continue
-			var old_line: AbstractInfrLine = line_from_record(domain_key, old_record)
-			var new_line: AbstractInfrLine = line_from_record(domain_key, new_record)
+			var old_line: AbstractInfrLine = line_from_record(domain, old_record)
+			var new_line: AbstractInfrLine = line_from_record(domain, new_record)
 			var place: LineAnchor = LineAnchor.from_dict(stop)
 			if old_line == null or new_line == null or place == null or not place.is_valid_on(old_line):
 				continue
@@ -78,9 +80,6 @@ static func reanchor_stops(interchanges: Array, domain_key: String, old_records:
 			if moved.same_place(place):
 				continue
 			moved.write_to(stop)
-			report.append("Stop %d on %s %d: %s -> %s" % [int(stop.num), InfrDomains.singular(
-				Enums.InfrDomain.RAIL if domain_key == "RAIL" else Enums.InfrDomain.ROAD), num, place, moved])
+			report.append("Stop %d on %s %d: %s -> %s" % [int(stop.num), EnumInfrDomain.singular(domain),
+				num, place, moved])
 	return report
-
-static func _line_key(domain_key: String) -> String:
-	return "trackNum" if domain_key == "RAIL" else "roadNum"

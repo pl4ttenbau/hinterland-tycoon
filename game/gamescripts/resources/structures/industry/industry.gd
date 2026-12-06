@@ -22,7 +22,7 @@ static var _last_ind_num: int = 0
 
 #region Scene Callbacks
 func _init(_ind_type_str: String, _pos: Vector3, site_recipe: IndustryType = null):
-	super(Enums.EntityTypes.INDUSTRY)
+	super(EnumEntityType.INDUSTRY)
 	self.ind_type = site_recipe if site_recipe != null else self._get_ind_type_by_str(_ind_type_str)
 	if self.ind_type != null:
 		self.ind_name = self.ind_type.name

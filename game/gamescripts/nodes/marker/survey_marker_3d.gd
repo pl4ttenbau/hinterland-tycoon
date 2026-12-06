@@ -6,4 +6,4 @@ var readings: Dictionary[String, float]
 
 
 func get_click_ref() -> ClickRef:
-	return ClickRef.new(Enums.EntityTypes.MARKER, marker_num)
+	return ClickRef.new(EnumEntityType.MARKER, marker_num)

@@ -2,6 +2,7 @@ class_name SpawnAction extends BaseAction
 
 const COMPOSE_TRAIN_DIAG_SCENE = "res://scenes/ui/dialogs/train_composition/train_composition_dialog.tscn"
 const ROAD_SPAWN_DIALOG = preload("res://game/gamescripts/ui/dialogs/road_vehicle_spawn/road_vehicle_spawn_dialog.gd")
+const TRAM_SPAWN_DIALOG = preload("res://game/gamescripts/ui/dialogs/tram_vehicle_spawn/tram_vehicle_spawn_dialog.gd")
 const TRAIN_DEPOT_CLEARANCE_METRES: float = 10.0
 
 @export var last_clicked_depot_num: int = -1
@@ -9,12 +10,20 @@ const TRAIN_DEPOT_CLEARANCE_METRES: float = 10.0
 func _enter_tree() -> void:
 	SignalBus.request_spawn_action.connect(Callable(self, "_on_spawn_action_request"))
 	SignalBus.request_road_vehicle_spawn.connect(_on_road_vehicle_spawn_requested)
+	SignalBus.request_tram_vehicle_spawn.connect(_on_tram_vehicle_spawn_requested)
 
 ## Road depots use a separate request so rail and road IDs may safely overlap.
 func _on_road_vehicle_spawn_requested(depot: RoadDepotData) -> void:
 	if UiState.current_diag != null:
 		return
 	var dialog: GameDialog = ROAD_SPAWN_DIALOG.create(depot)
+	get_tree().root.add_child(dialog)
+
+## Tram depots have their own numbers and their own buy dialog, like road depots.
+func _on_tram_vehicle_spawn_requested(depot: TramDepotData) -> void:
+	if UiState.current_diag != null:
+		return
+	var dialog: GameDialog = TRAM_SPAWN_DIALOG.create(depot)
 	get_tree().root.add_child(dialog)
 
 func on_trigger():
@@ -43,7 +52,7 @@ func spawn_train(spawn_dto: TrainVehicleListDto) -> String:
 	var price: int = spawn_dto.purchase_price()
 	if price < 0:
 		return "Choose a train with a known purchase price."
-	for row: TrainVehicleDto in spawn_dto.rows:
+	for row: TrainVehicleDto in spawn_dto.purchase_rows():
 		var type := GameTypes.get_veh_type(row.veh_type_key) as RailVehicleTypeData
 		if type.usable_infr == null or not InfrType.rail_gauges_compatible(depot.track.infr_type_key, type.usable_infr.subtype):
 			return "%s is incompatible with the depot track gauge." % type.display_name

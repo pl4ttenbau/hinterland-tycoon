@@ -28,6 +28,10 @@ var _sign: StationSign3D
 		self._apply_station()
 		self.station_assigned.emit(value)
 
+## The stop's name in inventory lists: "Market · stop 201".
+func inventory_label() -> String:
+	return "%s · stop %d" % [station.get_display_name(), station.num] if station != null else ""
+
 func get_shared_inventory() -> GoodsInventory:
 	return station.get_interchange_inventory() if station != null else null
 
@@ -120,4 +124,3 @@ func _exit_tree() -> void:
 	if Engine.is_editor_hint():
 		return
 	self._disconnect_station()
-	super()

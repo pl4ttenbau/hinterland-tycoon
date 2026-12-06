@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://3mwmjvasya8h"]
 
 [ext_resource type="PackedScene" uid="uid://cin00t5s6gsl6" path="res://assets/meshes/vehicles/road/uaz_jeep/mesh/uaz_jeep.obj" id="1_feuj8"]
+[ext_resource type="Script" uid="uid://bi0j5magigg3g" path="res://game/gamescripts/nodes/vehicle/vehicle_mesh_3d.gd" id="2_4a8a2"]
 [ext_resource type="Texture2D" uid="uid://bfy6futrs3kx" path="res://assets/meshes/vehicles/road/uaz_jeep/mesh/uaz_jeep_body_d.png" id="2_sn8w1"]
 [ext_resource type="Shader" uid="uid://gfg2iq6g7n0w" path="res://assets/packed/shaders/glass.gdshader" id="3_feuj8"]
 [ext_resource type="Texture2D" uid="uid://bfldvstcfabv0" path="res://assets/meshes/vehicles/road/uaz_jeep/mesh/uaz_jeep_interiour_d.png" id="4_kgi3b"]
@@ -24,8 +25,9 @@ albedo_texture = ExtResource("4_kgi3b")
 albedo_texture = ExtResource("5_v1aal")
 
 [node name="MeshUazJeep" unique_id=1925366496 instance=ExtResource("1_feuj8")]
+script = ExtResource("2_4a8a2")
 
-[node name="uaz_jeep" parent="." index="0" unique_id=1365304266]
+[node name="uaz_jeep" parent="." index="0" unique_id=199890314]
 layers = 32
 lod_bias = 0.15
 visibility_range_end = 90.0

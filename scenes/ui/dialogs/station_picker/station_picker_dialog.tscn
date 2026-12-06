@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://debfh21jesa8u" path="res://scenes/ui/dialogs/default_dialog.tscn" id="1_frame"]
+[ext_resource type="Script" path="res://game/gamescripts/ui/dialogs/station_picker/station_picker_dialog.gd" id="2_script"]
+[ext_resource type="PackedScene" path="res://scenes/ui/dialogs/common/station_checklist.tscn" id="3_checklist"]
+
+[node name="StationPickerDialog" instance=ExtResource("1_frame")]
+script = ExtResource("2_script")
+title_text = "Choose stations"
+success_btn_text = "Done"
+
+[node name="Panel" parent="." index="0"]
+custom_minimum_size = Vector2(520, 560)
+
+[node name="Checklist" parent="Panel/Padding/Layout/Content" index="0" instance=ExtResource("3_checklist")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="OkButton" parent="Panel/Padding/Layout/Buttons" index="0"]
+visible = true
+size_flags_horizontal = 3
+text = "Done"
+
+[node name="CancelButton" parent="Panel/Padding/Layout/Buttons" index="1"]
+size_flags_horizontal = 3
+text = "Cancel"

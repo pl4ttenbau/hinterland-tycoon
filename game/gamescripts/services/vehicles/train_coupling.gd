@@ -26,6 +26,23 @@ class JoinPlan:
 	var ordered: Array[RailVehicle3D]
 	var placement: Placement
 
+## The two parts a consist falls into when it is uncoupled in front of `behind`. The part with the cab
+## stays this train (with its inventory, number and driver); the other part leaves as a new train.
+## A consist without a cab keeps its front part. split_error() and split() both use this, so the
+## check and the actual split always agree on which part keeps the stock.
+class SplitParts:
+	var keep: Array[RailVehicle3D] = []
+	var detach: Array[RailVehicle3D] = []
+
+	static func at(train: Train3D, behind: RailVehicle3D) -> SplitParts:
+		var parts := SplitParts.new()
+		var front: Array[RailVehicle3D] = train.vehicles.slice(0, behind.num_in_train)
+		var rear: Array[RailVehicle3D] = train.vehicles.slice(behind.num_in_train)
+		var keep_front: bool = train.locomotive == null or train.locomotive in front
+		parts.keep = front if keep_front else rear
+		parts.detach = rear if keep_front else front
+		return parts
+
 static func available(train: Train3D) -> bool:
 	return is_instance_valid(train) and train.is_inside_tree() and not train.is_queued_for_deletion() \
 		and train.train_obj != null and not train.vehicles.is_empty() \
@@ -47,7 +64,7 @@ static func nearby(train: Train3D, at_front: bool) -> Connection:
 			continue
 		for other_front: bool in [true, false]:
 			var facing: RailVehicle3D = other.vehicles.front() if other_front else other.vehicles.back()
-			if other.movement.get_vehicle_segment(facing).track_num != segment.track_num:
+			if not other.movement.get_vehicle_segment(facing).same_track(segment):
 				continue
 			var facing_sign: float = _outward_sign(other, facing, other_front)
 			if facing_sign == sign_out:
@@ -78,21 +95,29 @@ static func split_error(train: Train3D, ahead: RailVehicle3D, behind: RailVehicl
 	if not available(train) or not is_instance_valid(ahead) or not is_instance_valid(behind) \
 		or ahead.train3d != train or behind.train3d != train or behind.num_in_train != ahead.num_in_train + 1:
 		return "That joint is no longer available."
+	if required_tender_joint(ahead.vehicle_obj.veh_type, behind.vehicle_obj.veh_type):
+		return "The mandatory tender must stay coupled to its locomotive."
 	if not train.movement.is_parked():
 		return "Bring the train to a stop before uncoupling."
+	# The kept part takes the train's whole inventory with it, so it must be able to hold all the stock.
+	var keep_capacity: float = Train3D.capacity_of(SplitParts.at(train, behind).keep)
+	if train.get_inventory().storage.current_storage > keep_capacity + 0.00001:
+		return "Unload some stock before uncoupling. The part with the cab keeps the train's inventory and can carry only %d." \
+			% int(keep_capacity)
 	return ""
+
+static func required_tender_joint(first: VehicleTypeData, second: VehicleTypeData) -> bool:
+	return (first is RailVehicleTypeData and first.mandatory_tender_key == second.key) \
+		or (second is RailVehicleTypeData and second.mandatory_tender_key == first.key)
 
 static func split(train: Train3D, ahead: RailVehicle3D, behind: RailVehicle3D) -> String:
 	var problem: String = split_error(train, ahead, behind)
 	if not problem.is_empty():
 		return problem
-	var cut: int = behind.num_in_train
-	var front: Array[RailVehicle3D] = train.vehicles.slice(0, cut)
-	var rear: Array[RailVehicle3D] = train.vehicles.slice(cut)
-	## The cab and its train-level inventory stay together.
-	var keep_front: bool = train.locomotive == null or train.locomotive in front
-	var keep: Array[RailVehicle3D] = front if keep_front else rear
-	var detach: Array[RailVehicle3D] = rear if keep_front else front
+	## The cab and its train-level inventory stay together (SplitParts).
+	var parts: SplitParts = SplitParts.at(train, behind)
+	var keep: Array[RailVehicle3D] = parts.keep
+	var detach: Array[RailVehicle3D] = parts.detach
 	var detached: Train3D = load(Train3D.EMPTY_SCENE_PATH).instantiate()
 	detached.train_obj = TrainData.new()
 	var parked := detached.movement
@@ -149,16 +174,17 @@ static func plan_join(train: Train3D, at_front: bool, expected: Connection = nul
 		at_front = connection.at_front == connection.reverse_order
 	var target: GoodsInventory = plan.surviving.get_inventory()
 	var source: GoodsInventory = plan.retiring.get_inventory()
-	if source.storage.current_storage > 0.0 \
-		and target.storage.current_storage + source.storage.current_storage > target.amount_max + 0.00001:
-		plan.error = "Unload some of the trains' stock before coupling. The joined train has one inventory."
-		return plan
 
 	var attached: Array[RailVehicle3D] = plan.retiring.vehicles.duplicate()
 	if connection.reverse_order:
 		attached.reverse()
 	var retained: Array[RailVehicle3D] = plan.surviving.vehicles
 	plan.ordered = attached + retained if at_front else retained + attached
+	# The joined train has one inventory, sized for the whole joined consist (Train3D.refresh_capacity).
+	if source.storage.current_storage > 0.0 \
+		and target.storage.current_storage + source.storage.current_storage > Train3D.capacity_of(plan.ordered) + 0.00001:
+		plan.error = "Unload some of the trains' stock before coupling. The joined train has one inventory."
+		return plan
 	plan.placement = _plan_placement(plan.surviving.movement, retained.front(), plan.ordered)
 	if plan.placement == null:
 		## The other route may hold track history that the selected train has never traversed.
@@ -222,7 +248,7 @@ static func _plan_placement(controller: TrainMovement, anchor: RailVehicle3D, or
 			return null
 		var vehicle: RailVehicle3D = ordered[index]
 		var segment: VehiclePathSegment = route.segments[route.get_segment_index(distance)]
-		if segment.track_num != vehicle.train3d.movement.get_vehicle_segment(vehicle).track_num:
+		if not segment.same_track(vehicle.train3d.movement.get_vehicle_segment(vehicle)):
 			return null
 		if controller.get_rail_transform(distance).origin.distance_to(vehicle.global_position) > PLACEMENT_TOLERANCE_METRES:
 			return null

@@ -18,12 +18,23 @@ func are_world_services_initialized() -> bool:
 @export var rails: RailsLoader
 @export var forks: RailJunctionLoader
 @export var roads: RoadsLoader
+@export var tram_tracks: TramTracksLoader
 @export var stations: StationsHolder
 @export var interchanges: InterchangesLoader
 @export var road_stops: RoadStopsLoader
+## Passengers on automatic routes: running routes, best ways and boarding (PassengerTransitManager).
+@export var passenger_transit: PassengerTransitManager
 
 @export var depots: DepotLoader
 @export var vehicles: VehiclePlacer
+## Transit lines: routes several vehicles share (LineStore). Data only, so no scene node: the world
+## services create a fresh store per session.
+var lines: LineStore
+#endregion
+
+#region Time
+## The game clock: days and time of day (GameClock). Made by the world services per session.
+var clock: GameClock
 #endregion
 
 #region Locations

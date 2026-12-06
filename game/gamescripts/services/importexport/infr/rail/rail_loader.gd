@@ -1,9 +1,6 @@
 @icon("res://assets/icons/icon_rail_track_white.png")
 class_name RailsLoader extends AbstractInfrLineLoader
 
-const MAP_RAILS_FILEPATH_FORMAT := "res://world/%s/jsondata/tracks.json"
-const RAILS_INFR_GROUP := "Rails"
-const MAX_VISIBLE_DIST := 300
 const BUFFER_PATH = "res://assets/meshes/infr/rail/rail_buffer_750mm/rail_buffer_750mm.tscn"
 
 @export var track_storage: RailTrackStore = RailTrackStore.new()
@@ -28,7 +25,7 @@ func _ready() -> void:
 	tool.rails = self
 	add_child(tool)
 
-## Track data links both ways: track ↔ nodes, node ↔ fork leg and station link, leg ↔ junction.
+## Track data links both ways: track ↔ nodes, node ↔ fork leg, leg ↔ junction.
 ## Reference counting cannot free such cycles, so break them when the loader goes away.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
@@ -45,7 +42,6 @@ func release_network() -> void:
 				node.fork.railNode = null
 				node.fork = null
 		track.nodes.clear()
-		track.forks.clear()
 
 ## Directed track graph shared by route finding and, later, signal blocks.
 func get_network_graph() -> RailNetworkGraph:
@@ -60,7 +56,7 @@ func _invalidate_network_graph() -> void:
 #region Initialization
 func load_rail_tracks() -> void:
 	Loggie.info("Loading rail track from json..")
-	var rail_file_path := MAP_RAILS_FILEPATH_FORMAT % GlobalState.selected_map_name
+	var rail_file_path := MapPaths.json(GlobalState.selected_map_name, "tracks")
 	var rails_arr_str: String = FileAccess.get_file_as_string(rail_file_path)
 	for json_track in JSON.parse_string(rails_arr_str):
 		var rail_track: RailTrackData = RailMapper.rail_track_from_dict(json_track)
@@ -82,9 +78,7 @@ func spawn_rails():
 	SignalBus.rails_spawned.emit(self.track_storage.get_containers())
 
 func instanciate_rail_track(rail_track: RailTrackData) -> RailTrack3D:
-	var outer_track := RailTrack3D.of(rail_track)
-	GlobalState.outer_tracks.append(outer_track)
-	return outer_track
+	return RailTrack3D.of(rail_track)
 
 func spawn_rail_track(track_obj: RailTrackData) -> RailTrack3D:
 	var outer_track := self.instanciate_rail_track(track_obj)
@@ -170,10 +164,6 @@ func _init_fragment(fragment: AbstractInfrLine, cut_start: bool, cut_end: bool) 
 	var rail := fragment as RailTrackData
 	if cut_start:
 		rail.start_tangent = Vector3.ZERO
-	rail.forks.clear()
-	for node: RailNodeData in rail.nodes:
-		if node.fork != null:
-			rail.forks.append(node.fork)
 	if cut_start and rail.nodes.front().fork == null:
 		rail.nodes.front().is_end = true
 	if cut_end and rail.nodes.back().fork == null:
@@ -205,8 +195,9 @@ func _on_fragment_shown(fragment: AbstractInfrLine, has_view: bool) -> void:
 func _junctions_of(nodes: Array) -> Array[RailJunctionData]:
 	var junctions: Array[RailJunctionData] = []
 	for node: RailNodeData in nodes:
-		if node.fork != null and node.fork.junction != null and node.fork.junction not in junctions:
-			junctions.append(node.fork.junction)
+		var junction: RailJunctionData = node.junction()
+		if junction != null and junction not in junctions:
+			junctions.append(junction)
 	return junctions
 
 
@@ -220,12 +211,10 @@ func _fork_loader() -> RailJunctionLoader:
 func _remove_fork_leg(leg: RailJunctionArm, removing_node: bool) -> void:
 	var node: RailNodeData = leg.railNode
 	var track := node.parent_line as RailTrackData
-	track.forks.erase(leg)
 	fork_storage.remove(leg)
 	node.fork = null
 	leg.connective_tracks.clear()
 	leg.junction = null
-	leg.container = null
 	if not removing_node and (node.is_first() or node.is_last()):
 		node.is_end = true
 		if track_storage.find_container(track.num) != null:
@@ -321,7 +310,7 @@ func _track_has_active_train(track: RailTrackData) -> bool:
 		if not is_instance_valid(train) or train.movement == null or not is_instance_valid(train.movement.active_path):
 			continue
 		for segment: VehiclePathSegment in train.movement.active_path.segments:
-			if segment.track_num == track.num:
+			if segment.is_rail() and segment.track_num == track.num:
 				return true
 	return false
 

@@ -6,4 +6,4 @@ var depot_obj: RailDepotData:
 		return depot3d.depot
 
 func get_click_ref() -> ClickRef:
-	return ClickRef.new(Enums.EntityTypes.RAIL_DEPOT, self.depot_obj.num)
+	return ClickRef.new(EnumEntityType.RAIL_DEPOT, self.depot_obj.num)

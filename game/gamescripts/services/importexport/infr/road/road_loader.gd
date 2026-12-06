@@ -1,9 +1,6 @@
 @icon("res://assets/icons/icon_road_white.png")
 class_name RoadsLoader extends AbstractInfrLineLoader
 
-const JSON_PATH_FORMAT = "res://world/%s/jsondata/roads.json"
-const NODES_GROUP = "Roads"
-const MAX_VISIBLE_DIST := 200
 
 @export var storage: RoadStore = RoadStore.new()
 @export var markers: RoadMarkerStore = RoadMarkerStore.new()
@@ -12,29 +9,78 @@ func _ready() -> void:
 	var tool: Node = load("res://game/gamescripts/nodes/marker/road_marker_tool.gd").new()
 	tool.roads = self
 	add_child(tool)
+	# Splits and erased crosses change which road ends meet; re-align the joints so the changed
+	# roads still join without seams. Their views redraw on curve_built.
+	network_changed.connect(_align_joints)
 
 var network_revision: int = 0
 
-signal roads_loaded(_roads: Array[RoadData])
-signal roads_spawned(_roads: Array[RoadWay3D])
-
 #region Road Loading
 func load_roads() -> void:
-	var full_json_path := JSON_PATH_FORMAT % GlobalState.selected_map_name
+	var full_json_path := MapPaths.json(GlobalState.selected_map_name, "roads")
 	var roads_arr_str: String = FileAccess.get_file_as_string(full_json_path)
 	for json_road in JSON.parse_string(roads_arr_str):
 		self.storage.add(RoadMapper.road_from_data_json(json_road))
-	self.roads_loaded.emit(self.storage.get_all())
+	# Before anyone copies or draws the curves: tram tracks copy them, views warp meshes along them.
+	self._align_joints()
 	SignalBus.roads_loaded.emit(self.storage.get_all())
+
+## Give roads meeting at joints seamless ends, see RoadJoints: a shared end direction at gentle
+## joints, a rounded corner piece at sharp ones. After a network change the roads are already
+## spawned, so the corner pieces are replaced too; at load time spawn_roads() makes them.
+func _align_joints() -> void:
+	RoadJoints.align(self.storage.get_all())
+	if not self._corners.is_empty() or not self._crossings.is_empty() or not self.storage.get_containers().is_empty():
+		self._spawn_corners()
 #endregion
 
 #region Road Spawning
+## The rounded corner pieces (RoadCorner3D) currently shown, replaced as a whole by _spawn_corners().
+var _corners: Array[RoadCorner3D] = []
+## The crossing patches (RoadCrossing3D) currently shown, replaced with the corners.
+var _crossings: Array[RoadCrossing3D] = []
+
 func spawn_roads():
 	for road in self.storage.get_all():
 		spawn_road(road)
+	self._spawn_corners()
 	# emit signals
-	self.roads_spawned.emit(self.storage.get_containers())
 	SignalBus.roads_spawned.emit()
+
+## Replace all corner pieces and crossing patches with fresh ones from the roads' current trims.
+## A corner looks like the view of its first road, a patch like the widest road at its crossing;
+## one whose road has no view (unknown road type) is skipped.
+func _spawn_corners() -> void:
+	for old: RoadCorner3D in self._corners:
+		if is_instance_valid(old):
+			old.queue_free()
+	for old: RoadCrossing3D in self._crossings:
+		if is_instance_valid(old):
+			old.queue_free()
+	self._corners.clear()
+	self._crossings.clear()
+	for crossing: RoadCrossing in RoadJoints.crossings(self.storage.get_all()):
+		var widest: RoadWay3D = self.storage.find_container(crossing.widest_road().num)
+		if widest == null:
+			continue
+		var patch: RoadCrossing3D = RoadCrossing3D.of(crossing, widest)
+		add_child(patch, true)
+		self._crossings.append(patch)
+	for corner: RoadCorner in RoadJoints.corners(self.storage.get_all()):
+		var look: RoadWay3D = self.storage.find_container(corner.first.road.num)
+		if look == null:
+			continue
+		var view: RoadCorner3D = RoadCorner3D.of(corner, look)
+		add_child(view, true)
+		self._corners.append(view)
+
+## The corner pieces currently shown. For tests and debugging.
+func get_corner_views() -> Array[RoadCorner3D]:
+	return self._corners
+
+## The crossing patches currently shown. For tests and debugging.
+func get_crossing_views() -> Array[RoadCrossing3D]:
+	return self._crossings
 
 func spawn_road(road: RoadData):
 	var instanciated: RoadWay3D = RoadWay3D.of(road)

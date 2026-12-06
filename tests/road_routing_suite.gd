@@ -35,7 +35,7 @@ func _setup_network() -> void:
 	_add_road(10, [[0, 0, 0], [30, 0, 0], [60, 0, 0]])
 	_add_road(20, [[30, 0, 0], [30, 0, -30], [30, 0, -60]])
 	_add_road(30, [[30, 5, 0], [30, 5, -30]])
-	RoadCross.of(roads._by_id[10].nodes[1], [20, 30])
+	RoadCross.of(roads.find(10).nodes[1], [20, 30])
 	var stop := RoadStationData.new(201, "Destination")
 	stop_interchanges.append(InterchangeData.new())
 	stop.interchange = stop_interchanges.back()
@@ -63,28 +63,28 @@ func _add_road(id: int, positions: Array) -> void:
 
 ## Route from intermediate nodes, reverse along roads and cross only authored junctions.
 func test_pathfinding() -> bool:
-	var path: Array[RoadNode] = network.find_path(roads._by_id[10].nodes[2], roads._by_id[20].nodes[1])
+	var path: Array[RoadNode] = network.find_path(roads.find(10).nodes[2], roads.find(20).nodes[1])
 	check(path.size() == 4, "Intermediate-node junction produces a connected four-node path")
 	check(is_equal_approx(network.path_length(path), 60.0), "Graph measures road distance")
-	check(network.find_path(roads._by_id[20].nodes[1], roads._by_id[10].nodes[2]).size() == 4, "Road travel supports both directions")
-	check(network.find_path(roads._by_id[10].nodes[1], roads._by_id[30].nodes[0]).is_empty(), "Height-separated crossing cannot join despite its road reference")
+	check(network.find_path(roads.find(20).nodes[1], roads.find(10).nodes[2]).size() == 4, "Road travel supports both directions")
+	check(network.find_path(roads.find(10).nodes[1], roads.find(30).nodes[0]).is_empty(), "Height-separated crossing cannot join despite its road reference")
 
 	# Rebuilding must clear old topology rather than leaving stale paths.
-	RoadCross.of(roads._by_id[10].nodes[1], [])
+	RoadCross.of(roads.find(10).nodes[1], [])
 	network.build(roads.get_all())
-	check(network.find_path(roads._by_id[10].nodes[0], roads._by_id[20].nodes[2]).is_empty(), "Missing authored connection is unreachable")
-	RoadCross.of(roads._by_id[10].nodes[1], [20])
+	check(network.find_path(roads.find(10).nodes[0], roads.find(20).nodes[2]).is_empty(), "Missing authored connection is unreachable")
+	RoadCross.of(roads.find(10).nodes[1], [20])
 	network.build(roads.get_all())
 	return true
 
-func _node_point(road: int, index: int) -> RoadRoutePoint:
-	var point := RoadRoutePoint.new()
+func _node_point(road: int, index: int) -> RoutePoint:
+	var point := RoutePoint.new()
 	point.road_num = road
 	point.node_index = index
 	return point
 
 func test_stop_directions() -> bool:
-	var road: RoadData = roads._by_id[20]
+	var road: RoadData = roads.find(20)
 	var pathfinder := RoadPathfinder.new()
 	pathfinder.build([road])
 	var stop := RoadStationData.new()
@@ -114,33 +114,33 @@ func test_stop_directions() -> bool:
 func test_curved_cost() -> bool:
 	# Add a long bowed alternative between the same source/destination anchors.
 	_add_road(40, [[0, 0, 0], [30, 0, -60]])
-	var alternative: RoadData = roads._by_id[40]
+	var alternative: RoadData = roads.find(40)
 	alternative.curve.set_point_out(0, Vector3(-200, 0, 0))
 	alternative.curve.set_point_in(1, Vector3(200, 0, 0))
-	RoadCross.of(roads._by_id[10].nodes[0], [40])
+	RoadCross.of(roads.find(10).nodes[0], [40])
 	RoadCross.of(alternative.nodes[1], [20])
 	network.build(roads.get_all())
 
 	# Compare physical travel distance, rather than endpoint chord distance.
-	var path: Array[RoadNode] = network.find_path(roads._by_id[10].nodes[0], roads._by_id[20].nodes[2])
+	var path: Array[RoadNode] = network.find_path(roads.find(10).nodes[0], roads.find(20).nodes[2])
 	check(is_equal_approx(network.path_length(path), 90.0), "Shortest path uses curve arc distances")
 	return true
 
 ## Node/stop/depot references stay distinct; passenger selectors use interchange IDs.
 func test_route_data() -> bool:
-	var plan := RoadRoutePlan.new()
+	var plan := RoutePlan.new()
 	check(not plan.repeat_route, "Existing itineraries finish after one run by default")
 	plan.points.append(_node_point(10, 0))
-	var stop := RoadRoutePoint.new()
-	stop.kind = RoadRoutePoint.Kind.STOP
+	var stop := RoutePoint.new()
+	stop.kind = RoutePoint.Kind.STOP
 	stop.target_num = 201
 	plan.points.append(stop)
-	var depot := RoadRoutePoint.new()
-	depot.kind = RoadRoutePoint.Kind.DEPOT
+	var depot := RoutePoint.new()
+	depot.kind = RoutePoint.Kind.DEPOT
 	depot.target_num = 301
 	plan.points.append(depot)
-	check(depot.resolve(roads, stops, depots) == roads._by_id[10].nodes[2], "END depot resolves to its road endpoint")
-	var action := RoadRouteAction.new()
+	check(depot.resolve(roads, stops, depots) == roads.find(10).nodes[2], "END depot resolves to its road endpoint")
+	var action := RouteAction.new()
 	action.goods.append(&"passenger")
 	stop.actions.append(action)
 	check(not _validate(plan).is_empty(), "Passengers require an explicit destination interchange")
@@ -149,7 +149,7 @@ func test_route_data() -> bool:
 	var good: BaseGoodsType = GameTypes.resource_types["passenger"]
 	var destinations: Array[int] = action.destination_ids(stops)
 	check(action.matches(good, 501, destinations) and not action.matches(good, 201, destinations), "Passenger targets are separate from waypoint stop IDs")
-	var legacy := RoadRouteAction.new()
+	var legacy := RouteAction.new()
 	legacy.goods.assign([&"passenger"])
 	legacy.passenger_targets.assign([201])
 	check(legacy.validate(GameTypes.resource_types, stops, null).is_empty() and legacy.destination_ids(stops) == [501], "Saved stop targets resolve to the parent interchange")
@@ -157,20 +157,20 @@ func test_route_data() -> bool:
 	# Editing copies and resource round trips preserve action data without sharing it.
 	plan.repeat_route = true
 	check(_validate(plan).is_empty(), "Repeating itinerary includes a reachable return to its first point")
-	var copy: RoadRoutePlan = plan.duplicate(true)
+	var copy: RoutePlan = plan.duplicate(true)
 	copy.repeat_route = false
 	check(plan.repeat_route, "Draft repeat setting does not mutate the saved plan")
 	copy.points[1].actions[0].passenger_interchange_targets.append(502)
 	check(action.passenger_interchange_targets == [501], "Draft action edits do not mutate the saved plan")
 	check(ResourceSaver.save(plan, "/tmp/road-routing-plan.tres") == OK, "Itinerary can be serialized")
-	var loaded: RoadRoutePlan = ResourceLoader.load("/tmp/road-routing-plan.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
+	var loaded: RoutePlan = ResourceLoader.load("/tmp/road-routing-plan.tres", "", ResourceLoader.CACHE_MODE_IGNORE)
 	check(loaded.points[1].actions[0].passenger_interchange_targets == [501], "Round trip retains destination interchanges")
 	check(loaded.repeat_route, "Resource round trip retains the repeat setting")
 	stop.target_num = 999
 	check(not _validate(plan).is_empty(), "Deleted stop is rejected without retargeting")
 	return true
 
-func _validate(plan: RoadRoutePlan) -> String:
+func _validate(plan: RoutePlan) -> String:
 	return plan.validate(network, roads, stops, depots, GameTypes.resource_types, GameTypes.get_veh_type("oldtimer_car").capacity)
 
 ## Save/cancel exercise real controls and preserve the vehicle's driving state.
@@ -189,15 +189,14 @@ func test_dialog() -> bool:
 	var viewport := SubViewport.new()
 	viewport.size = Vector2i(1280, 720)
 	tree.root.add_child(viewport)
-	var dialog := RoadRouteDialog.create(vehicle)
+	var dialog := RouteDialog.create(vehicle)
 	viewport.add_child(dialog)
 	check(not (dialog.get_node("%RepeatRoute") as CheckBox).button_pressed, "Repeat checkbox starts unchecked for a new route")
 	(dialog.get_node("%RepeatRoute") as CheckBox).button_pressed = true
 	check(dialog.plan.repeat_route and not vehicle.route_plan.repeat_route, "Checkbox updates only the route draft")
 	await _check_dialog_layout(dialog, "Route points")
 	dialog.plan.points.assign([_node_point(10, 0)])
-	_check_action_editing(dialog)
-	await _check_dialog_layout(dialog, "Load and unload")
+	await _check_stop_service(dialog)
 	(dialog.get_node("%OkButton") as Button).pressed.emit()
 	check(vehicle.route_plan.points.size() == 2, "Save assigns the connected draft to the vehicle")
 	check(vehicle.route_plan.repeat_route, "Save keeps the selected repeat setting")
@@ -206,7 +205,7 @@ func test_dialog() -> bool:
 	check(UiState.current_diag == null, "Route dialog releases modal state")
 
 	# Cancelling an edited copy must retain the previously saved itinerary.
-	dialog = RoadRouteDialog.create(vehicle)
+	dialog = RouteDialog.create(vehicle)
 	viewport.add_child(dialog)
 	check((dialog.get_node("%RepeatRoute") as CheckBox).button_pressed, "Reopened route shows its saved repeat setting")
 	(dialog.get_node("%RepeatRoute") as CheckBox).button_pressed = false
@@ -226,7 +225,7 @@ func test_dialog() -> bool:
 	return true
 
 ## Wrapped text needs a layout pass at the panel's actual width after a tab switch.
-func _check_dialog_layout(dialog: RoadRouteDialog, tab_name: String) -> void:
+func _check_dialog_layout(dialog: RouteDialog, tab_name: String) -> void:
 	for frame: int in range(3):
 		await tree.process_frame
 	var panel: PanelContainer = dialog.get_node("Panel")
@@ -235,74 +234,88 @@ func _check_dialog_layout(dialog: RoadRouteDialog, tab_name: String) -> void:
 	check(bounds.encloses(panel_rect) and panel_rect.get_center().distance_to(bounds.get_center()) <= 1.0,
 		"%s fits in the viewport and stays centered" % tab_name)
 
-## Exercise the same grain instruction with the catalog's freight and aggregate trucks.
+## The stop service dialog offers grain to the catalog's aggregate truck, not to its freight truck:
+## goods a vehicle can't carry aren't offered at all.
 func _check_grain_action(viewport: SubViewport) -> void:
 	for key: String in ["ifa_w50_covered", "gaz_aa_truck"]:
 		var truck := RoadVehicle3D.of(key)
-		var point := RoadRoutePoint.new()
-		point.kind = RoadRoutePoint.Kind.STOP
+		var point := RoutePoint.new()
+		point.kind = RoutePoint.Kind.STOP
 		point.target_num = 201
 		truck.route_plan.points.append(point)
-		var dialog := RoadRouteDialog.create(truck)
+		var dialog := RouteDialog.create(truck)
 		viewport.add_child(dialog)
-		(dialog.get_node("%Tabs") as TabContainer).current_tab = 1
-		var editor: RoadRouteActionsEditor = dialog.get_node("%Load and unload")
-		var goods: ItemList = editor.get_node("%Goods")
-		var actions: ItemList = editor.get_node("%Actions")
-		var status: Label = dialog.get_node("%Status")
-		for index: int in range(goods.item_count):
-			if goods.get_item_metadata(index) == &"grains":
-				goods.select(index)
-				break
-		(editor.get_node("%AddAction") as Button).pressed.emit()
-		if key == "gaz_aa_truck":
-			check(dialog.plan.points[0].actions.size() == 1 and actions.item_count == 1
-				and actions.get_item_text(0) == "Load grains" and actions.is_selected(0),
-				"The aggregate GAZ-AA visibly adds the grain loading action")
-		else:
-			check(dialog.plan.points[0].actions.is_empty() and actions.item_count == 0,
-				"The freight IFA rejects the grain loading action")
-			check(status.visible and status.text.contains("Aggregate") and status.text.contains("Freight"),
-				"The rejected grain loading action explains the cargo mismatch")
-			await _check_dialog_layout(dialog, "Grain capacity warning")
+		var list: ItemList = dialog.get_node("%Route points").get_node("%Points")
+		list.select(0)
+		list.item_activated.emit(0)
+		var service := UiState.current_diag as StopServiceDialog
+		check(service != null, "Double-clicking a stop opens its service dialog")
+		if service != null:
+			var load_panel: StopTransferColumn = (service.get_node("%Goods") as StopGoodsTable).column(RouteAction.Kind.LOAD)
+			if key == "gaz_aa_truck":
+				check(load_panel.has_good(&"grains"), "The aggregate GAZ-AA is offered grain")
+			else:
+				check(not load_panel.has_good(&"grains") and load_panel.has_good(&"lumber"), "The freight IFA is offered freight, not grain")
+			(service.get_node("%CancelButton") as Button).pressed.emit()
+			await tree.process_frame
+		check(dialog.plan.points.size() == 1, "Cancelling the service of an existing stop keeps it")
 		dialog.free()
 		truck.free()
 
-## Exercise actual selector metadata, append order and action reordering in the draft.
-func _check_action_editing(dialog: GameDialog) -> void:
-	var draft: RoadRoutePlan = dialog.get("plan")
+## Adding a stop opens its service dialog: Save keeps it with the chosen service, the list shows what
+## it does, "Edit stop" reopens it, and cancelling a stop just added takes it out again.
+func _check_stop_service(dialog: GameDialog) -> void:
+	var draft: RoutePlan = dialog.get("plan")
 	var points: Node = dialog.get_node("%Route points")
+	var list: ItemList = points.get_node("%Points")
 	var kind: OptionButton = points.get_node("%PointKind")
-	var stop_index: int = kind.get_item_index(RoadRoutePoint.Kind.STOP)
+	var stop_index: int = kind.get_item_index(RoutePoint.Kind.STOP)
 	kind.select(stop_index)
 	kind.item_selected.emit(stop_index)
 	var targets: OptionButton = points.get_node("%Targets")
 	# Stop 201 is first in the fixture's road-stop catalog.
 	targets.select(0)
 	(points.get_node("%AddPoint") as Button).pressed.emit()
-	check(draft.points.size() == 2 and draft.points[1].target_num == 201, "Point editor adds the selected physical stop")
-	if draft.points.size() != 2:
+	check(draft.points.size() == 2 and draft.points[1].target_num == 201 and draft.points[1].service == EnumStopService.AUTO,
+		"Adding a stop adds it on Auto")
+	var service := UiState.current_diag as StopServiceDialog
+	check(service != null, "Adding a stop opens its service dialog on top")
+	if service == null or draft.points.size() != 2:
 		return
-	var stop: RoadRoutePoint = draft.points[1]
+	# Custom: load passengers for interchange 501, the only destination, ticked by Enter in the
+	# picker's search and confirmed with Done.
+	(service.get_node("%Mode") as LampSelector).option_button(EnumStopService.CUSTOM).button_pressed = true
+	var load_panel: StopTransferColumn = (service.get_node("%Goods") as StopGoodsTable).column(RouteAction.Kind.LOAD)
+	for key: StringName in load_panel.offered():
+		load_panel.key_for(key).button_pressed = key == &"passenger"
+	var picker: StationPickerDialog = load_panel.choose_targets()
+	var search: LineEdit = picker.get_node("%Checklist").get_node("%Search")
+	search.text_submitted.emit(search.text)
+	picker.confirm()
+	await tree.process_frame
+	service.confirm()
+	await tree.process_frame
+	var stop: RoutePoint = draft.points[1]
+	check(stop.service == EnumStopService.CUSTOM and stop.actions.size() == 1 and stop.actions[0].kind == RouteAction.Kind.LOAD
+		and stop.actions[0].passenger_interchange_targets == [501], "Save puts the custom service into the draft")
+	check(list.get_item_text(1).contains("custom: ↑ passenger (to 1 station)"), "The list shows what the stop does: %s" % list.get_item_text(1))
 
-	# Both scene tabs share the same draft and selection.
-	(dialog.get_node("%Tabs") as TabContainer).current_tab = 1
-	var actions: Node = dialog.get_node("%Load and unload")
-	var goods: ItemList = actions.get_node("%Goods")
-	for index: int in range(goods.item_count):
-		if goods.get_item_metadata(index) == &"passenger":
-			goods.select(index)
-	(actions.get_node("%PassengerTargets") as ItemList).select(0)
-	var add_action: Button = actions.get_node("%AddAction")
-	add_action.pressed.emit()
-	(actions.get_node("%ActionKind") as OptionButton).select(1)
-	add_action.pressed.emit()
-	check(stop.actions.size() == 2 and stop.actions[0].passenger_interchange_targets == [501], "Dialog adds load/unload actions with interchange targets")
-	if stop.actions.size() != 2:
-		return
-	(actions.get_node("%Actions") as ItemList).select(1)
-	(actions.get_node("%MoveUp") as Button).pressed.emit()
-	check(stop.actions[0].kind == RoadRouteAction.Kind.UNLOAD, "Transfer actions can be reordered")
+	list.select(1)
+	list.item_selected.emit(1)
+	(points.get_node("%EditStop") as Button).pressed.emit()
+	service = UiState.current_diag as StopServiceDialog
+	check(service != null, "Edit stop reopens the service dialog")
+	if service != null:
+		(service.get_node("%CancelButton") as Button).pressed.emit()
+		await tree.process_frame
+	check(draft.points.size() == 2 and draft.points[1] == stop, "Cancelling an edit keeps the stop as it was")
+
+	(points.get_node("%AddPoint") as Button).pressed.emit()
+	service = UiState.current_diag as StopServiceDialog
+	if service != null:
+		(service.get_node("%CancelButton") as Button).pressed.emit()
+		await tree.process_frame
+	check(draft.points.size() == 2, "Cancelling the service of a stop just added takes it out again")
 
 ## Drive actual physics through multiple visits, then prove transfer instructions pause.
 func test_execution() -> bool:
@@ -347,10 +360,10 @@ func test_execution() -> bool:
 	stop.anchor = LineAnchor.new(2)
 	catalog.stops_by_num[401] = stop
 	body = manager.spawn_road_vehicle_at_depot("trabant_601_green", depot)
-	var point := RoadRoutePoint.new()
-	point.kind = RoadRoutePoint.Kind.STOP
+	var point := RoutePoint.new()
+	point.kind = RoutePoint.Kind.STOP
 	point.target_num = 401
-	var action := RoadRouteAction.new()
+	var action := RouteAction.new()
 	action.goods.append(&"passenger")
 	action.passenger_interchange_targets.append(601)
 	point.actions.append(action)
@@ -404,7 +417,7 @@ func _check_transfer_pause_and_offroad_start(body: RoadVehicle3D) -> void:
 func _check_marker_execution(manager: VehiclePlacer, loader: RoadsLoader, depot: RoadDepotData) -> RoadVehicle3D:
 	# Marker execution must stop at arbitrary offsets, not snap to authored road nodes.
 	var body: RoadVehicle3D = manager.spawn_road_vehicle_at_depot("trabant_601_green", depot)
-	var marker_points: Array[RoadRoutePoint] = []
+	var marker_points: Array[RoutePoint] = []
 	for offset: float in [37.0, 73.0]:
 		var marker := RoadMarkerData.new()
 		marker.num = loader.markers.next_num()
@@ -412,8 +425,8 @@ func _check_marker_execution(manager: VehiclePlacer, loader: RoadsLoader, depot:
 		marker.offset = offset
 		marker.side = Enums.RoadSide.RIGHT
 		loader.markers.markers.append(marker)
-		var target := RoadRoutePoint.new()
-		target.kind = RoadRoutePoint.Kind.MARKER
+		var target := RoutePoint.new()
+		target.kind = RoutePoint.Kind.MARKER
 		target.target_num = marker.num
 		marker_points.append(target)
 	body.route_plan.points = marker_points
@@ -492,14 +505,14 @@ func _check_marker_routing(loader: RoadsLoader, road: RoadData) -> void:
 
 	# Route picker exposes named markers, stops and depots, never raw nodes.
 	var vehicle := RoadVehicle3D.of("oldtimer_car")
-	var script: GDScript = load("res://game/gamescripts/ui/dialogs/road_route/road_route_dialog.gd")
+	var script: GDScript = load("res://game/gamescripts/ui/dialogs/route/route_dialog.gd")
 	var dialog: GameDialog = script.create(vehicle)
 	tree.root.add_child(dialog)
 	var editor: Node = dialog.get_node("%Route points")
 	var kinds: OptionButton = editor.get_node("%PointKind")
 	var targets: OptionButton = editor.get_node("%Targets")
-	check(kinds.get_selected_id() == RoadRoutePoint.Kind.MARKER and targets.item_count == 2, "Route picker defaults to the two named markers")
+	check(kinds.get_selected_id() == RoutePoint.Kind.MARKER and targets.item_count == 2, "Route picker defaults to the two named markers")
 	for index: int in range(kinds.item_count):
-		check(kinds.get_item_id(index) != RoadRoutePoint.Kind.NODE, "Raw nodes cannot be selected as route targets")
+		check(kinds.get_item_id(index) != RoutePoint.Kind.NODE, "Raw nodes cannot be selected as route targets")
 	dialog.free()
 	vehicle.free()

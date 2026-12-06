@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://c73dpo7iw1gcm"]
+
+[ext_resource type="PackedScene" uid="uid://d1y8qikpgtvhe" path="res://assets/meshes/vehicles/rail/karafuto_sakhalin_wagon/mesh/karafuto_sakhalin_wagon.gltf" id="1_b8e7v"]
+[ext_resource type="Script" uid="uid://bi0j5magigg3g" path="res://game/gamescripts/nodes/vehicle/vehicle_mesh_3d.gd" id="2_s8a5w"]
+
+[node name="MeshKarafutoSakhalinWagon" unique_id=713892586 instance=ExtResource("1_b8e7v")]
+script = ExtResource("2_s8a5w")
+
+[node name="karafuto_sakhalin_wagon" parent="." index="0" unique_id=967266255]
+layers = 64
+visibility_range_end = 220.0
+visibility_range_end_margin = 22.0

@@ -28,7 +28,7 @@ func _refresh() -> void:
 	var caption: String = "Shared stock" if _stop.interchange != null else "Stop stock"
 	_capacity.text = "%s · %s / %s units" % [
 		caption,
-		InventoryPresentation.quantity(_inventory.storage.current_storage),
+		InventoryPresentation.quantity(_inventory.amount_used),
 		InventoryPresentation.quantity(_inventory.amount_max),
 	]
 	for passengers: bool in [false, true]:

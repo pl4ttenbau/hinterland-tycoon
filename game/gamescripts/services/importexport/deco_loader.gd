@@ -1,7 +1,6 @@
 @icon("res://assets/icons/icon_deco_white.png")
 class_name DecoSpawner extends Node
 
-const DECO_FILEPATH_FORMAT := "res://world/%s/jsondata/decoration.json"
 
 @export var splines: Array[DecoSplineData] = []
 @export var static_objs: Array[DecoObjectData] = []
@@ -22,7 +21,7 @@ func load_static_deco():
 
 #region Deco Splines
 func load_deco_splines():
-	var json_path = DECO_FILEPATH_FORMAT % GlobalState.selected_map_name
+	var json_path = MapPaths.json(GlobalState.selected_map_name, "decoration")
 	if ! FileAccess.file_exists(json_path):
 		Loggie.warn("Deco.Json doesnt exist at \"%s\"" % json_path)
 		return

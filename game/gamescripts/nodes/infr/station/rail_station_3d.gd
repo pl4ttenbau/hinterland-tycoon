@@ -21,6 +21,10 @@ const STATION_NAME_FORMAT = "Station3D_%s-%s"
 		self.position = value
 		self.station_placed.emit(value)
 
+## The stop's name in inventory lists: "Market · stop 201".
+func inventory_label() -> String:
+	return "%s · stop %d" % [station.get_display_name(), station.num] if station != null else ""
+
 func get_shared_inventory() -> GoodsInventory:
 	return station.get_interchange_inventory() if station != null else null
 

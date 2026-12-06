@@ -1,0 +1,96 @@
+{
+  "_comment": [
+    "Road textures for generated roads, made by tools/roads/textures.sh into assets/textures/roads/<entry>/<entry>_<map>.png.",
+    "The game reads metres and directional (RoadTexture); road_types.json names one texture and one shoulder per type.",
+    "atlas, maps, uv, rotate and size are only for the tool.",
+    "Every output is _size [width, height] pixels (roadways 1024 x 2048), or the entry's own size; metres says how",
+    "large it is on the road: [across, along]. Images are upright: the road runs up the image. Shoulder bands are",
+    "256 x 1024, the square seamless cobblestone_large 1024 x 1024.",
+    "shoulder_rural and slope_grass are unpacked from the Terrain3D textures in assets/textures/terrain_new/packed",
+    "(dh = albedo + height, nr = normal + roughness): a map file ending in :rgb keeps only the colour, :a takes the",
+    "alpha as a grey map.",
+    "Map suffixes: d albedo, n normal, r roughness, ao ambient occlusion. Displacement (ds) is left out on purpose:",
+    "it shows the same relief as the normal map, and the generated roads are not subdivided enough to use it.",
+    "atlas + uv: cut the roadway out of an old road atlas (kept in _source/ since the tiles were removed). uv is [u_min, u_max, v_min, v_max] as in the tile OBJ",
+    "(v points up), measured from the tile meshes' top-surface UVs: u across the drivable width, v one full tile",
+    "length, so the cut repeats seamlessly along the road. rotate: the atlas runs the road sideways; turn it upright.",
+    "Without uv the whole image is used (seamless sources in assets/textures/roads/_source/, not imported by Godot).",
+    "directional: the texture has a direction along the road (wheel ruts, grass strips, cut stripes). It runs along",
+    "the road and goes once across it; junction patches align it to the main road. Not directional (cobbles) repeats",
+    "in both directions every metres, across the road too, and needs no alignment."
+  ],
+  "_size": [1024, 2048],
+  "cobblestone_road": {
+    "atlas": "res://assets/textures/roads/_source/cobblestone_road/",
+    "maps": {"d": "albedo.jpg", "n": "normal.png", "r": "roughness.png"},
+    "uv": [0.076, 0.924, 0.0, 1.0],
+    "tint": 0.8,
+    "metres": [4.8, 12.0],
+    "directional": true
+  },
+  "cobblestone_large": {
+    "atlas": "res://assets/textures/roads/_source/cobblestone_large/",
+    "maps": {"d": "cobblestone_road_d.png", "n": "cobblestone_road_n.png", "r": "cobblestone_road_r.png",
+      "ao": "cobblestone_road_ao.png"},
+    "size": [1024, 1024],
+    "tint": 0.8,
+    "metres": [2.0, 2.0],
+    "directional": false
+  },
+  "rural_road": {
+    "atlas": "res://assets/textures/roads/_source/rural_road/",
+    "maps": {"d": "rural_asphalt_d.png", "n": "rural_asphalt_n.png", "r": "rural_asphalt_r.png",
+      "ao": "rural_asphalt_ao.png"},
+    "metres": [5.5, 11.0],
+    "directional": true
+  },
+  "mud_road": {
+    "atlas": "res://assets/textures/roads/_source/mud_road/",
+    "maps": {"d": "albedo.jpg", "n": "normal.png", "r": "roughness.png"},
+    "uv": [0.133, 0.867, 0.0, 1.0],
+    "metres": [3.6, 12.0],
+    "directional": true
+  },
+  "dirt_path": {
+    "atlas": "res://assets/textures/roads/_source/dirt_path/",
+    "maps": {"d": "tex_dirt_path_d.png", "n": "tex_dirt_path_n.png", "r": "tex_dirt_path_r.png"},
+    "uv": [0.05, 0.971, 0.277, 0.738],
+    "rotate": true,
+    "metres": [3.34, 10.0],
+    "directional": true
+  },
+  "shoulder_rural": {
+    "atlas": "res://assets/textures/terrain_new/packed/grassy_gravel/",
+    "maps": {"d": "grass_gravel_dh.png:rgb", "n": "grass_gravel_nr.png:rgb", "r": "grass_gravel_nr.png:a"},
+    "size": [1024, 1024],
+    "tint": 0.8,
+    "metres": [2.0, 2.0],
+    "directional": false
+  },
+  "slope_grass": {
+    "atlas": "res://assets/textures/terrain_new/packed/grass_default/",
+    "maps": {"d": "grass_default_dh_1024.png:rgb", "n": "grass_default_n.png:rgb", "r": "grass_default_n.png:a"},
+    "size": [1024, 1024],
+    "tint": [0.72, 0.8, 0.6],
+    "metres": [2.0, 2.0],
+    "directional": false
+  },
+  "shoulder_city": {
+    "atlas": "res://assets/textures/roads/_source/shoulder_city/",
+    "maps": {"d": "concrete_shoulder_d.png", "n": "concrete_shoulder_n.png", "r": "concrete_shoulder_r.png",
+      "ao": "concrete_shoulder_ao.png"},
+    "size": [256, 1024],
+    "tint": 0.72,
+    "metres": [0.5, 2.0],
+    "directional": true
+  },
+  "edge_dirt": {
+    "atlas": "res://assets/textures/roads/_source/edge_dirt/",
+    "maps": {"d": "roadside_dirt_d.png", "n": "roadside_dirt_n.png", "r": "roadside_dirt_r.png",
+      "ao": "roadside_dirt_ao.png"},
+    "size": [512, 512],
+    "tint": 0.9,
+    "metres": [1.0, 1.0],
+    "directional": false
+  }
+}

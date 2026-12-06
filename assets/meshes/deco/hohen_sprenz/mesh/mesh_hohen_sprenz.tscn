@@ -1,0 +1,17 @@
+[gd_scene load_steps=4 format=3 uid="uid://bd40p5f2duf8m"]
+
+[ext_resource type="PackedScene" path="res://assets/meshes/deco/hohen_sprenz/mesh/hohen_sprenz.glb" id="1_model"]
+[ext_resource type="Material" path="res://assets/meshes/deco/hohen_sprenz/mesh/building.tres" id="building"]
+[ext_resource type="Material" path="res://assets/meshes/deco/hohen_sprenz/mesh/glazing.tres" id="glazing"]
+
+[node name="MeshHohenSprenz" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Main" parent="Model" index="0"]
+layers = 32
+lod_bias = 0.1
+visibility_range_end = 450.0
+visibility_range_end_margin = 45.0
+surface_material_override/0 = ExtResource("building")
+surface_material_override/1 = ExtResource("glazing")

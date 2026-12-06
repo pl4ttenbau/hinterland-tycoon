@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://debfh21jesa8u" path="res://scenes/ui/dialogs/default_dialog.tscn" id="4_frame"]
+[ext_resource type="Script" path="res://game/gamescripts/ui/dialogs/route/route_dialog.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/ui/dialogs/route/route_points_editor.tscn" id="2"]
+
+[node name="RouteDialog" instance=ExtResource("4_frame")]
+script = ExtResource("1")
+dialog_key = "RouteDialog"
+title_text = "Route"
+success_btn_text = "Save plan"
+
+[node name="Panel" parent="." index="0"]
+custom_minimum_size = Vector2(600, 0)
+
+[node name="Headline" parent="Panel/Padding/Layout" index="0"]
+text = "Route"
+
+[node name="LineRow" type="HBoxContainer" parent="Panel/Padding/Layout/Content" index="0"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="LineLabel" type="Label" parent="Panel/Padding/Layout/Content/LineRow"]
+layout_mode = 2
+text = "Runs on"
+
+[node name="Line" type="OptionButton" parent="Panel/Padding/Layout/Content/LineRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Its own route, or a line it shares with other vehicles."
+
+[node name="Route points" parent="Panel/Padding/Layout/Content" index="1" instance=ExtResource("2")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="RepeatRoute" type="CheckBox" parent="Panel/Padding/Layout/Buttons" index="0"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "After the last point, return to the first and repeat all visits and actions."
+text = "Repeat route"
+
+[node name="OkButton" parent="Panel/Padding/Layout/Buttons" index="1"]
+visible = true
+size_flags_horizontal = 3
+theme_type_variation = &"ManagementButton"
+text = "Save plan"
+
+[node name="StartButton" type="Button" parent="Panel/Padding/Layout/Buttons" index="2"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"PrimaryButton"
+text = "Start plan"
+
+[node name="CancelButton" parent="Panel/Padding/Layout/Buttons" index="3"]
+size_flags_horizontal = 3
+text = "Cancel"

@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://b2lealkl115gn"]
+
+[ext_resource type="PackedScene" uid="uid://v1yilt3icvos" path="res://assets/meshes/vehicles/rail/soviet_41_boxcar/mesh/soviet_41_boxcar.gltf" id="1_model"]
+[ext_resource type="Script" uid="uid://bi0j5magigg3g" path="res://game/gamescripts/nodes/vehicle/vehicle_mesh_3d.gd" id="2_uo7co"]
+
+[node name="MeshSoviet41Boxcar" unique_id=1249032785 instance=ExtResource("1_model")]
+script = ExtResource("2_uo7co")
+
+[node name="body" parent="." index="0" unique_id=1580545437]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0400525, -0.0092055)
+layers = 64
+visibility_range_end = 200.0
+visibility_range_end_margin = 20.0

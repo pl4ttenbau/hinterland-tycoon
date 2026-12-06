@@ -2,8 +2,6 @@ class_name CurrentJunctionSetting extends Resource
 
 signal setting_changed()
 
-signal setting_initialized()
-
 ## static part of the fork, which is always connected
 @export var root: int
 
@@ -17,4 +15,3 @@ signal setting_initialized()
 func _init(_root: int, _connected: int):
 	self.root = _root
 	self.connected = _connected
-	self.setting_initialized.emit()

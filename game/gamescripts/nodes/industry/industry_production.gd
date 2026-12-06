@@ -23,17 +23,18 @@ func run_cycle() -> BatchResult:
 	var industry: IndustryData = industry3d.industry
 	var inventory: GoodsInventory = industry3d.get_inventory()
 	if industry.mine_reserves.is_empty():
-		return run_batch(industry.ind_type, inventory, [], 1.0, industry.closest_town)
+		return run_batch(industry.ind_type, inventory, [], 1.0, industry.closest_town, industry3d)
 	var manager: ProspectingManager = Managers.prospecting
 	if not is_instance_valid(manager):
 		return BatchResult.UNAVAILABLE
-	return run_batch(industry.ind_type, inventory, industry.mine_reserves, manager.depletion_factor)
+	return run_batch(industry.ind_type, inventory, industry.mine_reserves, manager.depletion_factor, null, industry3d)
 
 ## A batch succeeds as a whole. Inputs free space for this batch's outputs, and
 ## a recipe with only inputs is a consumer that simply removes those goods.
+## `site` is the industry, named with the payment for delivered cargo so it can be shown there.
 static func run_batch(recipe: IndustryType, inventory: GoodsInventory,
 		reserves: Array[MineralReserve] = [], depletion_factor: float = 1.0,
-		closest_town: TownData = null) -> BatchResult:
+		closest_town: TownData = null, site: Node3D = null) -> BatchResult:
 	if recipe == null or inventory == null or inventory.storage == null:
 		return BatchResult.UNAVAILABLE
 
@@ -63,7 +64,7 @@ static func run_batch(recipe: IndustryType, inventory: GoodsInventory,
 			return BatchResult.MISSING_INPUTS
 
 	var change_in_used_space: float = _total_amount(outputs) - _total_amount(inputs)
-	var final_used_space: float = inventory.storage.current_storage + change_in_used_space
+	var final_used_space: float = inventory.amount_used + change_in_used_space
 	if not is_finite(final_used_space) or not is_finite(inventory.amount_max):
 		return BatchResult.INVALID_RECIPE
 	# Previously overfilled inventories can still run batches that drain stock.
@@ -71,19 +72,31 @@ static func run_batch(recipe: IndustryType, inventory: GoodsInventory,
 			or final_used_space > inventory.amount_max + CAPACITY_EPSILON):
 		return BatchResult.STORAGE_FULL
 
-	var delivered: float = _apply_batch(inventory, inputs, outputs)
-	# Commit reserves before notifying inventory listeners. Any following batch
-	# sees both the delivered cargo and the updated shared cells.
-	if reserve_cost > 0.0:
-		MineralReserve.draw_down(reserves, reserve_cost, available)
-	var company := CompanyData.current()
-	if company != null:
-		company.record_delivery(delivered, 0)
-	# A good reaches the end of its chain when the recipe consumes it without
-	# producing anything. Commit wealth with the stock before notifying listeners.
-	if closest_town != null and outputs.is_empty():
-		closest_town.wealth += _total_amount(inputs) * WEALTH_PER_CONSUMED_UNIT
-	inventory.goods_change.emit()
+	# Delivered inputs are paid for; read before the batch, whose removals shrink the marks.
+	var delivered: float = 0.0
+	for key: StringName in inputs:
+		delivered += minf(inputs[key], inventory.deliveries.delivered_amount(key))
+	# Inputs out, outputs in, as one transaction. Removals come first, so a recipe that uses and makes
+	# the same good settles the delivered input before the new stock arrives.
+	var transaction := GoodsTransaction.new()
+	for key: StringName in inputs:
+		transaction.change(inventory, key, -1, -inputs[key])
+	for key: StringName in outputs:
+		transaction.change(inventory, key, -1, outputs[key])
+	# Runs inside the transaction, so listeners see the batch fully committed: stock, a mine's
+	# reserves (a following batch sees the updated cells), the payment and the town's wealth.
+	var commit := func() -> void:
+		if reserve_cost > 0.0:
+			MineralReserve.draw_down(reserves, reserve_cost, available)
+		var company := CompanyData.current()
+		if company != null:
+			company.record_delivery(delivered, 0, site)
+		# A good reaches the end of its chain when the recipe consumes it without producing anything.
+		if closest_town != null and outputs.is_empty():
+			closest_town.wealth += _total_amount(inputs) * WEALTH_PER_CONSUMED_UNIT
+	if not transaction.transact(commit):
+		# Can't happen after the stock and capacity checks above; nothing changed if it does.
+		return BatchResult.INVALID_RECIPE
 	return BatchResult.COMPLETED
 
 ## Combine repeated lines before checking stock or capacity.
@@ -106,15 +119,3 @@ static func _total_amount(amounts: Dictionary[StringName, float]) -> float:
 	for amount: float in amounts.values():
 		total += amount
 	return total
-
-## The preflight validates every key and the full input requirement before any
-## mutation. Settle delivered inputs even when the recipe produces the same good.
-static func _apply_batch(inventory: GoodsInventory, inputs: Dictionary[StringName, float],
-		outputs: Dictionary[StringName, float]) -> float:
-	var delivered: float = 0.0
-	for key: StringName in inputs:
-		delivered += minf(inputs[key], inventory.delivered_cargo.get(key, 0.0))
-		inventory.change_stack(key, -1, -inputs[key], false)
-	for key: StringName in outputs:
-		inventory.change_stack(key, -1, outputs[key], false)
-	return delivered

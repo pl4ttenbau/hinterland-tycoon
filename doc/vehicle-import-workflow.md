@@ -48,6 +48,134 @@ the game project. Inspect the closest existing vehicle before implementing one.
    asked to make it. If asked, capture it in the Godot 3D editor with all gizmos
    hidden, environment enabled, and a well-framed three-quarter view, per AGENTS.
 
+## Existing vehicle implementation and default scene layout
+
+Inspected 2026-12-02 before deploying the standalone `omm_open_wagon`.
+These notes describe the checked-in scenes and code; no editor or gameplay
+verification was performed for this documentation pass. Godot MCP was disconnected.
+
+### Rail folder and scene structure
+
+The actual asset root is `assets/meshes/vehicles/rail/`, not `assets/vehicle/rail/`.
+For new vehicles follow the user's requested two-scene arrangement:
+
+```text
+assets/meshes/vehicles/rail/<key>/
+  mesh/
+    <export>.gltf
+    <export>.bin
+    tex/                         # or the export's existing relative image paths
+    mesh_<key>.tscn               # inherited scene based on the imported glTF
+  model_<key>.tscn                # RailVehicle3D gameplay scene
+  preview.png                    # created by the user unless explicitly requested
+```
+
+Copy the glTF together with every referenced buffer and image, preserving their
+relative paths. The inherited mesh scene retains the external imported scene as
+its base and overrides its actual mesh children for materials, render layers and
+visibility distances. Keep these adjustments in `mesh_<key>.tscn`. The outer scene
+instances that mesh scene and adds gameplay nodes:
+
+```text
+Vehicle root (Node3D with rail_vehicle_3d.gd / RailVehicle3D)
+  Mesh instance (mesh/mesh_<key>.tscn)
+  VehicleCollider (StaticBody3D with vehicle_collider.gd)
+    CollisionShape3D (BoxShape3D fitted to the vehicle body)
+  Camera3D (motor vehicles only)
+  DrivingParticles / exhaust controllers (when applicable)
+```
+
+`model_<key>.tscn` is the dominant existing filename; the important contract is
+the catalog's explicit `model_scene_path`. `RailVehicle3D` extends `GameEntity3D`,
+which extends `Node3D`; it is not a native physics vehicle body. Preserve existing
+scene UIDs and imported node names when modifying a vehicle.
+
+### Render layers, visibility and groups
+
+- Set every vehicle mesh's `layers = 64`: editor render layer 7, **Vehicles**,
+  matching `RenderLayers.VEHICLES` in `game/gamescripts/render_layers.gd` and the
+  project layer names. Exhaust particles also belong on Vehicles.
+- GHE covered and MPSB open wagon inherited meshes use
+  `visibility_range_end = 200.0` and `visibility_range_end_margin = 20.0`.
+  This is a useful wagon reference, not a universal value: FKB T2 uses 330/33,
+  and DR V100 uses 300/30. VZ20's inherited mesh has no explicit layer or range
+  override. Fit distances to the comparable vehicle.
+- `RailVehicle3D.of_vehicle_obj()` also sets all descendant GeometryInstance3D
+  layers to Vehicles at spawn time. Author the correct layers in the mesh scene
+  as well, so editor views and direct scene instances behave consistently.
+- No explicit node groups were found in the checked-in vehicle `.tscn` files,
+  or group registration in the inspected vehicle/common scripts. The project's
+  global groups are RailTracks, Towns, Stations and RoadWays; none is a vehicle
+  group. Do not invent a vehicle group as part of an import. Copy an applicable
+  group only if a concrete reference scene or consuming system requires one.
+- Render layers and physics collision layers are separate. The inspected rail
+  colliders generally retain default collision layer/mask settings.
+
+### Collider, camera and effects contracts
+
+`VehicleCollider` is a direct child of the rail vehicle root. Its script extends
+`ClickableCollider` and resolves `vehicle3d` from its parent; `get_click_ref()`
+returns a VEHICLE reference using `vehicle_obj.num`. The MPSB open scene also
+serializes `vehicle3d = NodePath("..")`; newer examples rely on the getter.
+Many wrappers set `visible = false` on the collider; this does not disable
+physics picking. Fit the box dimensions and offset from measured geometry.
+
+Motor vehicles have a driving camera named exactly `Camera3D`, positioned for
+the cab/driver view. `Train3D.get_cam()` searches the locomotive recursively by
+that name. FKB T2 and the tram scenes additionally set
+`metadata/cam_name = &"CAM_VEHICLE"`; follow that convention for new motor
+vehicles. Do not add a driving camera to an unpowered wagon.
+
+Locomotives may also instance `VehicleDrivingParticles`, with `locomotive`
+pointing to the root and `child_particles` listing its particle nodes. It binds
+to the owning train's movement speed outside the editor. Steam chimney effects
+have their own shared controller; copy a matching locomotive's wiring and
+measure outlet positions rather than applying a generic particle setup.
+
+### Catalog and runtime composition
+
+`game/jsondata/rail_vehicle_types.json` supplies the unique key, display name,
+explicit gameplay scene path, gauge, motor flag/type, length, speed, capacity,
+mass, power and price. `RailVehicleTypesLoader` maps entries through
+`VehicleMapper` into `RailVehicleTypeData`. Use the existing pricing resource's
+`price_for()` and retain unknown optional specifications as null where supported.
+
+`RailVehicle3D.of_vehicle_obj()` loads `vehicle_obj.veh_type.model_scene_path`,
+sets the visual layers and assigns the vehicle/train data. `Train3D` places the
+instances under `TrainVehicles`, tracks their order, and assigns the locomotive.
+Adjacent origins are spaced by half of each catalog length, so measured coupling
+centres and a centred coupling origin matter. Keep wheel treads at local Y=0;
+flanges may extend below it. Forward is local -Z for rail imports.
+
+There is a legacy mismatch worth knowing: `RailVehicleTypeData.get_mesh_path()`
+constructs `vehicle_<key>.tscn`, while current catalog entries mostly point to
+`model_<key>.tscn` and spawning uses `model_scene_path` directly. No call sites
+for the vehicle `get_mesh_path()` were found in the inspected game/scenes search.
+Do not rename assets based on that unused helper during an import.
+
+### Reference scenes and existing exceptions
+
+| Reference | What it demonstrates |
+| --- | --- |
+| `rail/mpsb_open_wagon/model_mpsb_open_wagon.tscn` and `mesh/mesh_mpsb_open_wagon.tscn` | Open wagon wrapper, inherited visual, hidden clickable box; legacy OBJ base with two mesh children. |
+| `rail/ghe_covered_wagon_1000mm/ghe_covered_wagon_1000mm.tscn` and `mesh/mesh_ghe_covered_wagon_1000_mm.tscn` | Wagon using an inherited glTF visual; glTF itself is in the parent folder and wrapper has a legacy filename. |
+| `rail/fkb_t2_137_532/model_fkb_t2_137_532.tscn` and `mesh/mesh_fkb_t_2.tscn` | Motor vehicle with inherited glTF, layer/range/material overrides and named driving camera. |
+| `rail/dr_v100/model_dr_v100.tscn` | Motor vehicle with camera and driving particle controllers; inherited visual uses OBJ. |
+| `rail/nwe_rollwagen_omm/model_nwe_rollwagen_omm.tscn` | Approved two-mesh/two-material assembly, currently instancing glTF directly. |
+| `rail/harz_rekowagen/model_harz_rekowagen.tscn` | Another direct glTF instance without a separate inherited mesh scene. |
+
+Reference paths above are relative to `assets/meshes/vehicles/`. Some existing
+vehicles skip the inherited mesh scene or use `mat/`, `gltf/`, or the vehicle root
+for visual assets. These are existing variations; new deployments should use
+the two-scene `mesh/` structure requested above.
+
+Trams use the same visual/collider/camera arrangement but a `TramVehicle3D` root,
+`assets/meshes/vehicles/tram/`, and `game/jsondata/tram_vehicle_types.json`.
+The inspected IFA W50 road scene instead uses `RoadVehicleModel3D`, a chassis
+collision shape and axle markers for the road factory. The inspected Barkasse
+water scene is a plain visual Node3D wrapper. Do not copy those domain-specific
+roots into a rail vehicle.
+
 ## Harz 99.23–24 / 99 7236-5
 
 - Source: `/home/cornelinux/Dokumente/Assets/3D/Vehicles/rail/harz_99.22/blend/harz_99.23-24_textured.blend`.
@@ -120,11 +248,12 @@ From the game project root:
 Copy the config for the next asset and specify:
 
 - `key`, game-relative `destination`, absolute `assembly_blend`, and total
-  `material_count`.
+  `material_count`. Use `texture_directory` for the image subfolder
+  (defaults to `tex`); glTF image URIs are written accordingly.
 - Each component's approved absolute `source`, exact source `object`, destination
   `name`, verified `triangles`, material `atlas_uv`, and optional assembly
-  `offset_xyz` in Blender metres. One material per component is currently checked;
-  extend the validation explicitly if a future approved mesh needs multiple slots.
+  `offset_xyz` in Blender metres. Components default to one material; set their
+  `material_count` explicitly when retaining multiple approved material slots.
 - Two measured coupling attachment centres as `coupler_y_metres` and the measured
   wheel-tread plane as `tread_z_metres`. **Never infer a coupling centre from an
   asymmetric visual bounding box, rod tip, or wheel flange bottom.** Blender +Y
@@ -182,3 +311,225 @@ operating specifications or alter gameplay.
   through the production-controller integration test. User-owned `preview.png`
   was deliberately left for the user. Assembly review images are in its Blender
   project `views/assembled_omm_*.png`, not the game's preview slot.
+
+## Standalone Omm open wagon — 2026-12-02
+
+- Key `omm_open_wagon`, display name `Ommu Klagenfurt`; standard gauge,
+  unpowered. Wrapper:
+  `assets/meshes/vehicles/rail/omm_open_wagon/model_omm_open_wagon.tscn`.
+- Copied the existing vehicle-library export
+  `/home/cornelinux/Dokumente/Assets/3D/Vehicles/rail/omm_open_wagon/gltfexport/omm_klagenfurt_weathered_2k.gltf`
+  and its binary/texture dependencies unchanged into `mesh/`. No Blender export
+  was needed; the reusable exporter remains the default for future re-exports.
+  The original `omm_klagenfurt_weathered_2k.blend` remains untouched. Source and
+  dependency SHA-256 values are saved in the vehicle's `import_report.json`.
+- `mesh/mesh_omm_open_wagon.tscn` inherits the imported glTF, overriding its
+  **space-containing** child name `DR Ommu Klagenfurt`. One mesh, one material,
+  1,700 triangles, one UV set, 2048-square weathered colour atlas; imported
+  StandardMaterial3D retains roughness .79, metallic 0 and double-sided rendering.
+  Render layer 7/64; visibility range 200 m with 20 m margin. No vehicle groups
+  or driving cameras are needed for this wagon.
+- Width 2.887 m including fittings; body height 2.78 m above railhead, flanges
+  down to -.03 m. Buffer contact planes are at local Z +/-5 m and Y=1.055 m,
+  matching the source's buffer profile (Blender Y +/-5), so catalog length is
+  10 m. Origin and tread plane are unchanged. The hidden clickable collider is
+  2.887 x 2.78 x 8.71 m, centred at Y=1.39, covering the body rather than the
+  projecting buffers.
+- Catalog: 65 km/h, 8.3 t empty, 26 freight units rounded down from the historical
+  26.5 t load. Reference: [model manufacturer's Klagenfurt history](https://www.dm-toys.de/de/blogartikel/der-neue-klagenfurt-omm-34-von-modellbahn-union.html).
+  Formula-generated purchase price DM 11,400. No unverified braked mass assigned.
+- Verification: `type_catalog` and `rail_vehicle_pricing` passed. The dedicated
+  `omm_open_wagon` test passed after checking the actual inherited node name;
+  it covers texture/material/triangle parity, layer and range overrides, flange
+  bounds, clickable collider, absent wagon camera, depot filtering, a DR V100
+  with two wagons, exact buffer contact and movement using the production train
+  controller. `rail_physics`, `train_movement`, `train_path` and `train_audio`
+  also passed. Seven final test results passed in total.
+- Historical filtering caveat (fixed 2026-12-04): `InfrType.rail_gauges_compatible()` treated all
+  non-metre gauges as compatible. The new wagon is declared NORMAL_GAUGE, and
+  the test checks standard-gauge inclusion and metre-gauge exclusion. Shared
+  gauge logic was not changed during this asset deployment. It now requires
+  exact gauge equality; the obsolete gauge alias has been removed.
+- Godot MCP was disconnected initially. Opened an editor, confirmed the actual
+  inherited scene properties through MCP, and visually inspected the real Godot
+  material on two simple rails at 1435 mm spacing in a temporary inspection
+  scene. Inspection capture: `tmp/omm_visual_check/render.png` (not a catalog
+  preview). Stopped that inspection run and left the gameplay wrapper open in
+  the editor. Interactive purchase and manual driving in a map were not exercised;
+  depot selection and movement were tested through the production code.
+- Reference checker: the same 15 existing errors and 24 warnings, none naming
+  this asset. No `preview.png` generated; that remains the user's task.
+
+## Soviet class 41 covered wagon — WIP, 2026-12-04
+
+- Key `soviet_41_boxcar`; existing export retained unchanged in its `mesh/`
+  folder. Added inherited `mesh_soviet_41_boxcar.tscn` and outer
+  `model_soviet_41_boxcar.tscn` with RailVehicle3D and clickable collider.
+- One mesh, 2,991 triangles; separate 1024 px body and 512 px bogie materials.
+  Vehicles render layer, 200/20 m visibility range; no camera or preview generated.
+- Mesh offset Y=-.0400525 seats the measured treads; Z=-.0092055 centres the
+  coupling shoulders. Catalog length 10.554915 m excludes projecting fingers.
+- 750 mm gauge, 20 freight units, provisional 50 km/h and 8.6 t empty;
+  formula price DM 8,500. Exact subtype and operating details remain WIP.
+  Source hashes and measurements are in `import_report.json`.
+- Godot visual inspection and nine suites passed (42 checks in the dedicated
+  integration test). User requested quick WIP deployments with fewer checks
+  going forward; stop at proportionate import/scene validation unless requested.
+- With user approval, moved 58 duplicate Loggie files from the project root to
+  `/tmp/hinterland-loggie-duplicate-backup-20261204`, retaining `addons/loggie/`.
+
+## Mandatory tenders
+
+Rail catalog entries support two optional fields, stored on `RailVehicleTypeData`:
+
+```json
+"mandatory_tender_key": "my_locomotive_tender"
+```
+
+Put that field on the locomotive; it names the tender's catalog key. On the
+tender entry add:
+
+```json
+"is_tender": true
+```
+
+The tender otherwise has the normal vehicle fields, including its own scene,
+matching gauge, length, mass, `has_motor: false`, `motor_type: "UNKNOWN"`, and
+purchase price. A tender without freight capacity needs an explicit price.
+Omitted fields default to an empty tender key and `is_tender: false`.
+
+The depot picker hides tender entries. Selecting a locomotive shows the combined
+price and a single composition row marked `+ tender`; moving/removing that row
+moves/removes the whole purchase pair. Purchase validation includes both scenes
+and gauges, and payment includes both prices. The factory spawns the tender
+immediately behind its locomotive, including direct factory calls, and rejects
+standalone tender requests. The mandatory joint cannot be uncoupled.
+
+Existing vehicles are not assigned a tender until their updated locomotive and
+tender assets are deployed. Do not include tender mass twice in locomotive data.
+
+### MPSB No. 12 tender — linked 2026-12-05
+
+`mpsb_12` now requires `mpsb_12_tender`, using the user-prepared scene at
+`assets/meshes/vehicles/rail/mpsb_12_tender/model_mpsb_12_tender.tscn` unchanged.
+The tender entry is unpowered, hidden from depot selection, 750 mm gauge and
+25 km/h, with zero freight capacity. Its WIP length is 4.231747 m between the
+export's central end-coupling faces; the authored scene transform is retained.
+Mass is a user-authorized WIP estimate: 3.0 t empty and 8.0 t fully supplied.
+The empty mass is an engineering guess, not a sourced specification. The loaded
+mass adds the user-provided 3.5 m³ water (approximately 3.5 t) and 1.5 t coal.
+Replace the estimate when better information is available. Provisional formula
+price is DM 1,900, making the locomotive/tender pair DM 90,100.
+The actual-scene factory check confirms that the tender is spawned immediately
+behind No. 12, charged in the order and rejected as a standalone spawn.
+Generic movement/coupling tests use TU6A to retain a locomotive-with-one-wagon
+fixture independently of this mandatory pair.
+
+## Sakhalin C12 265 — 2026-12-06
+
+- Catalog key `sakhalin_c12`, steam tank locomotive (no tender), wrapper
+  `assets/meshes/vehicles/rail/sakhalin_c12/model_sakhalin_c12.tscn`.
+  Instances the user's `mesh/mesh_sakhalin_c_12.tscn` unchanged. The instance is
+  rotated 180 degrees around Y because the source smokebox points +Z; gameplay
+  forward is -Z. Existing mesh, textures, materials and `preview.png` retained.
+- One merged mesh, two material surfaces (body and emissive glazing), 6,882
+  triangles; 4096² albedo and packed metallic/roughness map. Godot material check
+  confirmed both surfaces, roughness texture and enabled glazing emission.
+  Source Blender/export/mesh/preview hashes are recorded in `import_report.json`.
+- Historical gauge is 1067 mm; use the game's existing `1000_MM` category, as
+  with Sakhalin TG16. No new gauge or mesh rescaling introduced. The authored
+  wheels remain at their original 1067 mm spacing, a WIP visual approximation
+  on the game's metre-gauge rails. Geometry is 2.83 x 3.90 x 11.35 m, treads at
+  local Y=0. Spacing uses the measured central coupling-head extremities
+  Z=+/-5.675 m; interlocking Janney contact is not simulated.
+- Source-backed class speed 75 km/h; working mass 50.05 t; calculated indicator
+  effort 8290 kgf, converted to 81.3 kN as the game's nominal starting effort.
+  Authority: Moskalev / Bochenkov / Dorozhkov, *Узкоколейные паровозы СССР*
+  (2021), §4.2.18, pp.508–511,
+  https://djvu.online/file/LjI5O8eyONTvP . The same section identifies C12 265 as
+  Hitachi 1411/1941, transferred to Soviet MPS in 1945 and withdrawn in 1963.
+- Empty mass 39.0 t is **provisional for 265**, using the operator's published
+  C12 164 data: https://daitetsu.jp/archives/library/蒸気機関車c12164 .
+  Nominal class power 505 PS (371.4 kW) and adhesive mass 32.02 t use
+  https://c1269anjo.ie-yasu.com/c12/c12.htm ; individual 265 values unverified.
+  No invented braked mass. Pricing formula gives DM 236,700.
+- Shared chimney bridge at local (0,3.8075,-3.725), measured from the exported
+  chimney lip. Driver diameter 1.4 m. Side steam at X=+/-0.99, Y=.78, Z=-2.825;
+  cab camera at (-.7,3.1,1.8). Steam follows the existing movement controller;
+  wheels/rods remain static.
+- Quick actual-scene check passed: catalog/price, matching depot gauge, mesh and
+  materials, camera and exhaust wiring, forward orientation, rail height and
+  production movement/braking/reversal with a metre-gauge GHE wagon. Visually
+  inspected in a temporary Godot scene (`tmp/sakhalin_c12_check/inspection.png`),
+  then stopped that run and opened the gameplay wrapper in the connected editor.
+  Reference checker reports 16 errors/23 warnings elsewhere, none for C12.
+  No map purchase session or large test suite run for this WIP deployment.
+
+## Trams
+
+Tram vehicles have their own catalog, `game/jsondata/tram_vehicle_types.json`
+(`TramVehicleTypesLoader` → `TramVehicleTypeData`). Entries name neither a domain
+nor a gauge: the catalog implies `TRAM`, and all tram track is 1000 mm. Prices use
+the rail formula (`TramVehicleTypeData.PRICING`). The wrapper scene
+`assets/meshes/vehicles/tram/<key>/model_<key>.tscn` has a `TramVehicle3D` root,
+the external `mesh/mesh_<key>.tscn` instance and a hidden `VehicleCollider`, with
+the same axis conventions as rail vehicles. Trams will move like rail vehicles
+(Train3D) on tram track; until then they can't be bought in the game.
+
+### Königsberg tram
+
+- Mesh: one merged mesh with one baked atlas material (base, normal and
+  metallic/roughness, 2048² each), 3,166 triangles; the route sign (line 4) is
+  baked in. Mesh node `koenigsberg_tram`.
+- Measured: 10.32 m end to end, 2.16 m wide, roof 3.47 m, bow collector up to
+  4.89 m; centred at Z = ±5.16, wheel treads at Y = 0, lifeguard to −0.025 m;
+  wheel diameter 0.72 m.
+- Catalog key `koenigsberg_tram`. **Operating data is provisional, not
+  source-backed:** 30 km/h, 50 kW, 10.5 t empty, 40 passengers; the tractive
+  effort is estimated from adhesion. Price DM 65,900 from the rail formula.
+- Test: `sh tests/run-tests.sh tram_vehicle type_catalog`.
+
+### LOWA ET50
+
+- Mesh: one mesh `et50` with two materials, 4,434 triangles: the body atlas
+  (`tex/et50_diffuse_4096.png`, base colour only) and the route sign
+  (`tex/et50_signs_512.png`, alpha blended) on its **own second UV set**, kept
+  separate so the sign stays easy to change. Keep `TEXCOORD_1` in future exports.
+- Measured from the glTF bounds: 11.38 m end to end, 2.19 m wide, pantograph up to
+  4.82 m; centred at Z = ±5.69, wheel treads at Y = 0. Driving camera at Z = −5.30,
+  like the Königsberg tram's 0.39 m behind the front.
+- Catalog key `et50`, display name `LOWA ET50`. **Operating data is provisional,
+  not source-backed:** 50 km/h, 2 × 60 kW = 120 kW, 14 t empty, 80 passengers;
+  the tractive effort is estimated from adhesion. Price DM 115,200 from the rail
+  formula.
+- Test: `sh tests/run-tests.sh tram_vehicle type_catalog`.
+
+## Karafuto / Sakhalin passenger coach — WIP, 2026-12-05
+
+- Key `karafuto_sakhalin_wagon`, display name `Karafuto / Sakhalin Passenger Coach`.
+  Added `model_karafuto_sakhalin_wagon.tscn` around the user-authored
+  `mesh/mesh_karafuto_sakhalin_wagon.tscn`; preserved the imported mesh, scene UID,
+  textures, transforms, 220/22 m visibility and `VehicleMesh3D` root.
+- One mesh, 5,960 triangles, three intentionally separate body/glass/bogeys
+  materials; shared 4096 colour/roughness atlases use `TEXCOORD_1`. Keep both UV
+  sets and the approved material separation. Editable v06 Blender source remains
+  in the vehicle asset library; no re-export was needed.
+- Source drawing/build script and glTF agree on 20 m overall coupling length,
+  coupling head contact planes at Z +/-10 m and Y=.79 m, wheel treads at Y=0,
+  width 3.31 m including steps and height 4.005 m. No placement offset required.
+  Clickable box is 3.31 x 4.005 x 19.6 m, excluding coupling projections.
+- User approved provisional operating values: 60 km/h, 60 passengers, 30 t empty;
+  formula price DM 22,500. These are game-balance estimates, not historical facts.
+  Drawing gauge is 1067 mm; use the game's `1000_MM` category to match the
+  existing Sakhalin TG16, as approved by the user. No mesh gauge conversion.
+- `import_report.json` records source provenance, measurements, provisional data
+  and SHA-256 hashes of the existing exported geometry and textures.
+- Dedicated actual-scene integration test passed: depot inclusion/exclusion,
+  material textures and UV2, dimensions/layers, clickable collider, TG16 consist,
+  two-coach coupling alignment and production-controller movement. Type catalog
+  suite passed. Pricing suite has two unrelated failures for MPSB No. 12/tender
+  UI labels; this coach's stored price matches the production formula.
+- Reference checker: 16 unrelated errors and 23 warnings; none name this asset.
+  Godot MCP was already connected; rescanned files without changing the user's
+  running scene. No interactive purchase/manual driving or visual render review
+  performed in this deployment. No `preview.png` generated.

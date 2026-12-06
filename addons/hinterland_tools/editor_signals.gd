@@ -5,9 +5,11 @@ class_name HinterlandEditorSignals extends Node
 static var instance: Node
 
 ## Cache Inspector actions request persistence; the plugin owns the handler.
-signal infrastructure_save_requested(cache: Node3D, domain: int)
+signal infrastructure_save_requested(cache: Node3D, domain: StringName)
 ## A single line's "Save Single" button: write just that line's record, adding or replacing it.
 signal infrastructure_line_save_requested(line: Node3D)
+## A road line's "Add Tram Track" / "Remove Tram Track" button: change that road's entry in tram_tracks.json.
+signal tram_track_change_requested(line: Node3D, add: bool)
 
 func _enter_tree() -> void:
 	instance = self

@@ -3,7 +3,7 @@
 class_name BuildChoice extends RefCounted
 
 ## The placement tool to start; NONE for a building.
-var tool: Enums.BuildToolChoice = Enums.BuildToolChoice.NONE
+var tool: StringName = EnumBuildTool.NONE
 var definition: IndustryBuildingType
 var building: PackedScene
 var preview: PackedScene
@@ -21,11 +21,11 @@ static func of_building(building_type: IndustryBuildingType, building_scene: Pac
 	return choice
 
 
-static func of_tool(build_tool: Enums.BuildToolChoice) -> BuildChoice:
+static func of_tool(build_tool: StringName) -> BuildChoice:
 	var choice := BuildChoice.new()
 	choice.tool = build_tool
 	return choice
 
 
 func is_tool() -> bool:
-	return tool != Enums.BuildToolChoice.NONE
+	return tool != EnumBuildTool.NONE

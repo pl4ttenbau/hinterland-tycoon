@@ -2,8 +2,10 @@
 
 [ext_resource type="PackedScene" uid="uid://bdt1dfcqh0o3v" path="res://assets/meshes/vehicles/road/trabant_601/orig/trabant_601.gltf" id="1_oxe6m"]
 [ext_resource type="Material" uid="uid://b6cmuppgra3tt" path="res://assets/meshes/vehicles/road/trabant_601/mesh/mat_trabant_601_beige.tres" id="2_1g7rj"]
+[ext_resource type="Script" uid="uid://bi0j5magigg3g" path="res://game/gamescripts/nodes/vehicle/vehicle_mesh_3d.gd" id="2_7knyk"]
 
 [node name="MeshTrabant601Beige" unique_id=2013987722 instance=ExtResource("1_oxe6m")]
+script = ExtResource("2_7knyk")
 
 [node name="back_door" parent="." index="0" unique_id=1841373355]
 layers = 32

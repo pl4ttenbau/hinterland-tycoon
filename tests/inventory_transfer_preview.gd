@@ -11,7 +11,7 @@ func _preview() -> void:
 	var truck := RoadVehicle3D.of("ifa_w50_covered")
 	truck.freeze = true
 	add_child(truck)
-	truck.get_inventory().add_goods_amount(GoodsAmount.new("lumber", 2))
+	truck.get_inventory().add("lumber", 2)
 	var station := Node3D.new()
 	station.name = "Sawmill loading station"
 	var inventory := InventoryContainer.new()
@@ -20,7 +20,7 @@ func _preview() -> void:
 	add_child(station)
 	for key: String in ["lumber", "coal", "iron", "mail", "tourist", "soldier"]:
 		if GameTypes.resource_types.has(key):
-			inventory.get_inventory().add_goods_amount(GoodsAmount.new(key, 4))
+			inventory.get_inventory().add(key, 4)
 	inventory.get_inventory().change_stack(&"passenger", 17, 12)
 	inventory.get_inventory().change_stack(&"passenger", 26, 7)
 	var dialog: InventoryTransferDialog = load("res://scenes/ui/dialogs/transfer_inventory/transfer_inventory_dialog.tscn").instantiate()

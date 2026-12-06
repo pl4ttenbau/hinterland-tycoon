@@ -46,16 +46,17 @@ func remove(line: AbstractInfrLine) -> void:
 	self._containers_by_id.erase(line.num)
 	if is_instance_valid(view):
 		self._views().erase(view)
-		self._on_view_removed(view)
 		if view.get_parent() != null:
 			view.get_parent().remove_child(view)
 		view.queue_free()
 
-## For subclasses that also list their views elsewhere.
-func _on_view_removed(_view: InfrLine3D) -> void:
-	pass
-
 #region Lookup
+## The line with this number, or null; never logs. For callers that handle a missing line themselves
+## (instead of reaching into _by_id).
+func find(num: int) -> AbstractInfrLine:
+	return self._by_id.get(num)
+
+## Like find(), but logs an error when the line is missing.
 func get_by_num(num: int) -> AbstractInfrLine:
 	var found: AbstractInfrLine = self._by_id.get(num)
 	if found == null:

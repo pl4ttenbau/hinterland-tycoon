@@ -145,7 +145,7 @@ func test_round_trip() -> bool:
 	## Through the real save path and file format: InfrJsonStore builds the record, rounds it (positions to
 	## cm, handles to mm) and formats it, exactly as an editor save writes tracks.json / roads.json. Reloading
 	## that text catches missing endpoint handles and accidentally mirrored outgoing handles.
-	var records: Array = [InfrJsonStore.line_to_record(line, Enums.InfrDomain.ROAD)]
+	var records: Array = [InfrJsonStore.line_to_record(line, EnumInfrDomain.ROAD)]
 	InfrJsonStore.round_positions(records)
 	var json: String = InfrJsonStore.format_json(records)
 	var data: Dictionary = JSON.parse_string(json)[0]
@@ -200,7 +200,7 @@ func test_runtime_options() -> bool:
 	var line: EditorInfrLine3D = EditorInfrLine3D.ofRoad(93, "Unsmoothed", false)
 	tree.root.add_child(line)
 	line.curve = make_curve([Vector3.ZERO, Vector3(5, 1, 2), Vector3(10, 2, 5)])
-	check(InfrJsonStore.line_to_record(line, Enums.InfrDomain.ROAD).autosmooth == false, "Saving preserves the road's smoothing option")
+	check(InfrJsonStore.line_to_record(line, EnumInfrDomain.ROAD).autosmooth == false, "Saving preserves the road's smoothing option")
 	line.free()
 	return true
 
@@ -219,7 +219,7 @@ func test_aabb() -> bool:
 ## The old filter measured from the midpoint between a line's two ends, which misses most of a bent line.
 func test_line_bounds() -> bool:
 	## A U-shaped road without smoothing: ends at x = 0 and x = 20, the bend 100 m away at z = -100.
-	var road := RoadData.of(1, InfrDomains.default_type(Enums.InfrDomain.ROAD))
+	var road := RoadData.of(1, EnumInfrDomain.default_type(EnumInfrDomain.ROAD))
 	road.autosmooth = false
 	for point: Vector3 in [Vector3(0, 0, 0), Vector3(0, 0, -100), Vector3(20, 0, -100), Vector3(20, 0, 0)]:
 		road.add_node(RoadNode.of(road.nodes.size(), point, road), false)
@@ -247,7 +247,7 @@ func test_line_bounds() -> bool:
 	check(road.is_near(Vector3(505, 0, 505), 10.0) and not road.is_near(Vector3(10, 0, -40), 10.0), "Bounds follow a replaced curve")
 
 	## The curve, not just its nodes: handles bulge it 7.5 m out to the side between two nodes on the x axis.
-	var bulge := RoadData.of(2, InfrDomains.default_type(Enums.InfrDomain.ROAD))
+	var bulge := RoadData.of(2, EnumInfrDomain.default_type(EnumInfrDomain.ROAD))
 	bulge.autosmooth = false
 	var start := RoadNode.of(0, Vector3.ZERO, bulge)
 	start.handle_out = Vector3(0, 0, 10)

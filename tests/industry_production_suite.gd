@@ -16,6 +16,7 @@ func run() -> int:
 		test_invalid_output,
 		test_tagged_passengers,
 		test_milk,
+		test_town_pops,
 	]
 	for test: Callable in cases:
 		check(test.call() == true, "%s completed" % test.get_method())
@@ -35,7 +36,7 @@ func make_inventory(capacity: float) -> GoodsInventory:
 
 func test_missing_inputs() -> bool:
 	var inventory: GoodsInventory = make_inventory(20)
-	inventory.add_goods_amount(GoodsAmount.new("lumber", 5))
+	inventory.add("lumber", 5)
 	var recipe := IndustryType.new("TEST", "Test sawmill", null, 0, ["3xlumber", "3xlumber"], ["2xboards"])
 
 	# Each input line fits alone. The whole batch needs six lumber.
@@ -45,7 +46,7 @@ func test_missing_inputs() -> bool:
 
 func test_output_capacity() -> bool:
 	var inventory: GoodsInventory = make_inventory(5)
-	inventory.add_goods_amount(GoodsAmount.new("coal", 5))
+	inventory.add("coal", 5)
 	var recipe := IndustryType.new("TEST", "Test converter", null, 0, ["1xcoal"], ["2xboards"])
 	var observed_stock: Array[Vector2] = []
 	var observe_stock: Callable = func() -> void:
@@ -56,7 +57,7 @@ func test_output_capacity() -> bool:
 	check(inventory.get_amount("coal") == 5 and observed_stock.is_empty(), "A full store keeps the inputs and emits no change")
 
 	# With four coal in stock, the output fits only after consuming the input.
-	inventory.remove_goods_amount(GoodsAmount.new("coal", 1))
+	inventory.remove("coal", 1)
 	observed_stock.clear()
 	check(IndustryProduction.run_batch(recipe, inventory) == Result.COMPLETED, "Inputs free space for the same batch")
 	check(observed_stock == [Vector2(3, 2)] and inventory.amount_used == 5, "Observers receive one complete inventory update")
@@ -80,8 +81,8 @@ func test_consumer_wealth() -> bool:
 	var inventory: GoodsInventory = make_inventory(20)
 	var sawmill: IndustryType = GameTypes.get_ind_type("SAWMILL")
 	var plant: IndustryType = GameTypes.get_ind_type("COAL_PLANT")
-	inventory.add_goods_amount(GoodsAmount.new("lumber", 9))
-	inventory.add_goods_amount(GoodsAmount.new("coal", 4))
+	inventory.add("lumber", 9)
+	inventory.add("coal", 4)
 
 	check(IndustryProduction.run_batch(sawmill, inventory, [], 1.0, town) == Result.COMPLETED,
 		"The sawmill completes an intermediate batch")
@@ -110,7 +111,10 @@ func test_mine_depletion() -> bool:
 	check(IndustryProduction.run_batch(recipe, inventory, cells, 2.0) == Result.STORAGE_FULL, "Full stock spends no reserves")
 	check(is_equal_approx(MineralReserve.total(cells), 6.0) and observed.is_empty(), "A rejected batch publishes no reserve change")
 
-	inventory.change_stack(&"coal", -1, -3.0, false)
+	# Make room without telling the observer, which only watches the batch.
+	inventory.goods_change.disconnect(record)
+	inventory.change_stack(&"coal", -1, -3.0)
+	inventory.goods_change.connect(record)
 	check(IndustryProduction.run_batch(recipe, inventory, cells, 2.0) == Result.COMPLETED, "Mine produces with a depletion factor")
 	check(is_equal_approx(first.remaining, 4.0 / 3.0) and is_equal_approx(second.remaining, 2.0 / 3.0), "Each cell spends the same fraction of its reserves")
 	check(observed.size() == 1 and is_equal_approx(observed[0], 2.0), "Listeners see reserves after the batch commits")
@@ -123,7 +127,7 @@ func test_mine_depletion() -> bool:
 
 func test_invalid_output() -> bool:
 	var inventory: GoodsInventory = make_inventory(10)
-	inventory.add_goods_amount(GoodsAmount.new("lumber", 2))
+	inventory.add("lumber", 2)
 	var invalid := IndustryType.new("TEST", "Invalid converter", null, 0, ["2xlumber"], ["1xboards", "1xunknown"])
 	check(IndustryProduction.run_batch(invalid, inventory) == Result.INVALID_RECIPE, "Unknown output rejects the whole recipe")
 	check(inventory.get_amount("lumber") == 2 and inventory.get_amount("boards") == 0, "Invalid output leaves inputs and other outputs untouched")
@@ -145,4 +149,14 @@ func test_milk() -> bool:
 	var recipe := IndustryType.new("TEST", "Test dairy", null, 0, [], ["1.5xmilk"])
 	check(IndustryProduction.run_batch(recipe, inventory) == Result.COMPLETED, "Liquid recipes support fractional quantities")
 	check(inventory.get_amount("milk") == 1.5, "The batch preserves the fractional output")
+	return true
+
+
+## A town's pops from the map ([peasants, bourgeois]) are stored by class and summed; without them all
+## stay 0. Until 2026-12-01 TownData.of() set two fields the class never declared.
+func test_town_pops() -> bool:
+	var town: TownData = TownData.of("Pops town", Vector2.ZERO, [12, 3])
+	check(town.peasant_pops == 12 and town.bourgeois_pops == 3 and town.totalPops == 15, "Pops are stored by class and summed")
+	var empty: TownData = TownData.of("No pops", Vector2.ZERO)
+	check(empty.peasant_pops == 0 and empty.bourgeois_pops == 0 and empty.totalPops == 0, "Without pops everything is 0")
 	return true

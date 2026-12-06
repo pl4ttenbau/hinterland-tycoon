@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://debfh21jesa8u" path="res://scenes/ui/dialogs/default_dialog.tscn" id="1_frame"]
+[ext_resource type="Script" path="res://game/gamescripts/ui/dialogs/common/text_input_dialog.gd" id="2_script"]
+
+[node name="TextInputDialog" instance=ExtResource("1_frame")]
+script = ExtResource("2_script")
+dialog_key = "TextInputDialog"
+title_text = "Enter a name"
+
+[node name="Panel" parent="." index="0"]
+custom_minimum_size = Vector2(420, 0)
+
+[node name="TextField" type="LineEdit" parent="Panel/Padding/Layout/Content" index="0"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="OkButton" parent="Panel/Padding/Layout/Buttons" index="0"]
+visible = true
+size_flags_horizontal = 3
+theme_type_variation = &"PrimaryButton"
+text = "OK"
+
+[node name="CancelButton" parent="Panel/Padding/Layout/Buttons" index="1"]
+size_flags_horizontal = 3
+text = "Cancel"

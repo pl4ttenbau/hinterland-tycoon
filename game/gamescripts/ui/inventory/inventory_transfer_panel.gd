@@ -113,8 +113,8 @@ func _refresh_capacity() -> void:
 		_meter.value = 0
 		return
 	var data: GoodsInventory = endpoint.inventory()
-	_capacity.text = "%s / %s units used" % [InventoryPresentation.quantity(data.storage.current_storage), InventoryPresentation.quantity(data.amount_max)]
-	_meter.value = 100.0 * data.storage.current_storage / data.amount_max if data.amount_max > 0 else 0
+	_capacity.text = "%s / %s units used" % [InventoryPresentation.quantity(data.amount_used), InventoryPresentation.quantity(data.amount_max)]
+	_meter.value = 100.0 * data.amount_used / data.amount_max if data.amount_max > 0 else 0
 
 func _on_row_selected() -> void:
 	var row: TreeItem = _table.get_selected()

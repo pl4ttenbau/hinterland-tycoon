@@ -73,10 +73,12 @@ func _show_marker(marker: RoadMarkerData, path: Path3D) -> void:
 	var sides: Array[int] = []
 	sides.assign([-1, 1] if marker.side == Enums.RoadSide.BOTH else [-1 if marker.side == Enums.RoadSide.LEFT else 1])
 	for side: int in sides:
-		_add_sign(root, marker, right * 4.0 * side)
+		_add_sign(root, marker, right * 4.0 * side, direction * -side)
 	_views[marker.num] = root
 
-func _add_sign(root: Node3D, marker: RoadMarkerData, offset: Vector3) -> void:
+## `facing`: where the sign's face points. Right-hand traffic meets the right sign (side 1) driving
+## along the road and the left one (side -1) driving against it, so each faces its oncoming lane.
+func _add_sign(root: Node3D, marker: RoadMarkerData, offset: Vector3, facing: Vector3) -> void:
 	# Set the post on the shoulder/terrain instead of floating at centreline height.
 	var position: Vector3 = root.global_position + offset
 	var query := PhysicsRayQueryParameters3D.create(position + Vector3.UP * 3.0, position - Vector3.UP * 10.0, CollisionLayers.WORLD)
@@ -88,8 +90,9 @@ func _add_sign(root: Node3D, marker: RoadMarkerData, offset: Vector3) -> void:
 	if post is GeometryInstance3D:
 		post.layers = RenderLayers.INFRS
 	root.add_child(post)
-	# Face the road horizontally; sloping shoulders must not tilt the signpost.
-	post.look_at(post.global_position + Vector3(-offset.x, 0, -offset.z))
+	# Face the oncoming traffic horizontally, along the road, not across it toward the centre line;
+	# sloping shoulders and gradients must not tilt the signpost.
+	post.look_at(post.global_position + Vector3(facing.x, 0, facing.z))
 	var label := Label3D.new()
 	label.text = marker.marker_name
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED

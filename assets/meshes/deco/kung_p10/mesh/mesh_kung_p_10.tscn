@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://do3fvkwnmp52u"]
+
+[ext_resource type="PackedScene" uid="uid://bt6h8qufn07ft" path="res://assets/meshes/deco/kung_p10/mesh/kung_p10_merged.gltf" id="1_b2j80"]
+
+[node name="MeshKungP10" unique_id=2078203061 instance=ExtResource("1_b2j80")]
+
+[node name="kung_p10" parent="." index="0" unique_id=1322970972]
+layers = 32
+visibility_range_end = 200.0
+visibility_range_end_margin = 20.0

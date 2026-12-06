@@ -1,10 +1,7 @@
 [gd_scene format=3 uid="uid://5piu344r7j1w"]
 
-[ext_resource type="ArrayMesh" uid="uid://b11ju28m1b6st" path="res://assets/meshes/vehicles/rail/pv40_soviet_wagon/pv40.obj" id="1_ty6af"]
+[ext_resource type="PackedScene" uid="uid://b56u1fo01sr7o" path="res://assets/meshes/vehicles/rail/pv40_soviet_wagon/mesh/mesh_pv_40.tscn" id="1_ty6af"]
 
-[node name="Pv40SovietWagon" type="Node3D"]
+[node name="Pv40SovietWagon" type="Node3D" unique_id=1101564352]
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
-visibility_range_end = 330.0
-visibility_range_end_margin = 33.0
-mesh = ExtResource("1_ty6af")
+[node name="MeshPV40" parent="." unique_id=2071672343 instance=ExtResource("1_ty6af")]

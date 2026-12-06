@@ -51,8 +51,11 @@ var vehicle_obj: VehicleData
 var inventory_component: InventoryContainer
 
 ## Editable itinerary data, separate from the currently executed driving geometry.
-@export var route_plan: RoadRoutePlan = RoadRoutePlan.new()
+@export var route_plan: RoutePlan = RoutePlan.new()
 var plan_execution := preload("res://game/gamescripts/services/routing/road_plan_executor.gd").new()
+## The transit line this vehicle runs on (TransitLine.num), 0 for its own route. Set and cleared by
+## LineAssignment only, which also gives the vehicle a copy of the line's plan.
+@export var line_num: int = 0
 
 ## Temporary driving geometry and progress, not a service itinerary or pathfinder.
 var route := RoadVehicleRoute.new()
@@ -71,6 +74,11 @@ var _scripted_velocity: Vector3
 var _pre_script_freeze: bool
 var _pre_script_freeze_mode: RigidBody3D.FreezeMode
 
+# Frozen at rest (_stand_still()): a stopped car nobody drives needs no physics. Terrain3D builds
+# ground collision only around the camera, so an unfrozen car left on grass falls through the
+# terrain once the player walks away. Roads keep their collision, but freezing is the same there.
+var _at_rest: bool = false
+
 # Fixed-path following progress; route.progress remains the position on the curve.
 var _path_active: bool = false
 var _path_curve: Curve3D
@@ -83,6 +91,11 @@ var _path_entry_progress: float = 0.0
 ## Construct before tree insertion so callers can assign a path and spawn pose.
 static func of(type_key: String) -> RoadVehicle3D:
 	return RoadVehicleFactory.create(type_key)
+
+## The vehicle's game entity (type VEHICLE), like GameEntity3D.get_entity_data(): a VehicleBody3D
+## can't extend GameEntity3D, so it answers the same method.
+func get_entity_data() -> GameEntityData:
+	return vehicle_obj
 
 func get_inventory() -> GoodsInventory:
 	return inventory_component.get_inventory() if is_instance_valid(inventory_component) else null
@@ -107,7 +120,10 @@ func set_route(paths: Array[Path3D], backwards: bool = false) -> bool:
 ## Replace the driving path with partial-road segments chosen by the itinerary
 ## executor, and start driving it. The arrival latch is reset for the new path.
 ## Returns false, keeping the current path, if the segments do not form one.
+## The path keeps to the right-hand lane where the road is wide enough for this vehicle
+## (RoadVehicleRoute.lane_offset), so vehicles driving a road both ways pass each other.
 func assign_path_segments(segments: Array[Dictionary], end_trim: float = 0.0) -> bool:
+	route.vehicle_half_width = dimensions_metres.x * 0.5
 	if not route.assign_segments(segments, end_trim):
 		return false
 	_arrived = false
@@ -152,6 +168,7 @@ func mark_arrived() -> void:
 ## Change only the input source; retain pose, velocity and automatic path progress.
 func set_player_driving(enabled: bool) -> void:
 	player_driving = enabled
+	_wake()
 	if enabled:
 		# The player takes over mid-manoeuvre: drop the turn and hand the body
 		# back to wheel physics with its current scripted velocity.
@@ -230,6 +247,8 @@ func _available_engine_force(speed: float) -> float:
 func _hold_scripted() -> void:
 	if _scripted:
 		return
+	# Record the freeze the body has when moving, not the at-rest freeze.
+	_wake()
 	_pre_script_freeze = freeze
 	_pre_script_freeze_mode = freeze_mode
 	_scripted = true
@@ -305,7 +324,9 @@ func begin_automatic_uturn(path: Path3D, endpoint: float) -> bool:
 	var end: Vector3 = path.to_global(path.curve.sample_baked(endpoint))
 	if global_position.distance_to(end) > dimensions_metres.z * 0.55 + 1.5:
 		return false
-	if not _uturn.build(global_transform, path, endpoint, automatic_uturn_radius):
+	# From the right-hand lane into the opposite one, where the road has lanes for this vehicle.
+	var lane: float = RoadVehicleRoute.lane_on(path, dimensions_metres.x * 0.5)
+	if not _uturn.build(global_transform, path, endpoint, automatic_uturn_radius, lane):
 		return false
 	_hold_scripted()
 	_reset_path_follow()
@@ -344,7 +365,7 @@ func _drive_route_fixed(delta: float) -> void:
 		if _scripted:
 			_scripted_velocity = Vector3.ZERO
 		else:
-			apply_driver_input(0.0, 0.0, 1.0, delta)
+			_stand_still(delta)
 		return
 	# A new curve (replanned segment, legacy set_route) restarts the entry blend.
 	if (not _path_active or _path_curve != route.curve) and not _begin_path_follow():
@@ -403,7 +424,10 @@ func _route_pose(offset: float) -> Transform3D:
 	return _path_entry.interpolate_with(target, blend)
 
 ## Wheels resting on the road; a freshly spawned or bouncing body settles first.
+## A body frozen at rest settled before it was frozen.
 func _is_settled() -> bool:
+	if _at_rest:
+		return true
 	var contacts: int = 0
 	for child: Node in get_children():
 		if child is VehicleWheel3D and child.is_in_contact():
@@ -423,13 +447,13 @@ func _drive_route(delta: float) -> void:
 	# Turning fixed-path following off at runtime hands the body back to physics.
 	_release_scripted(true)
 	if not route.is_valid():
-		apply_driver_input(0.0, 0.0, 1.0, delta)
+		_stand_still(delta)
 		return
 	route.update_progress(global_position)
 	if not _is_near_route():
 		if plan_execution.running:
 			plan_execution.status = "Off route: drive back near the assigned path to resume."
-		apply_driver_input(0.0, 0.0, 1.0, delta)
+		_stand_still(delta)
 		return
 	var speed: float = signed_speed_mps()
 	# A long wheelbase needs to start steering earlier, even at corner speed.
@@ -441,12 +465,42 @@ func _drive_route(delta: float) -> void:
 	if absf(angle) > PI * 0.65 and distance_left > 1.0:
 		if plan_execution.running:
 			plan_execution.status = "Turn the vehicle toward the route manually to resume."
-		apply_driver_input(0.0, 0.0, 1.0, delta)
+		_stand_still(delta)
 		return
+	_wake()
 	if plan_execution.running:
 		plan_execution.status = plan_execution.driving_status()
 	var turn: float = atan2(2.0 * wheelbase * sin(angle), lookahead) / steering_limit
 	_apply_route_speed(turn, _desired_route_speed(angle, distance_left), speed, delta)
+
+## Automatic driving has nothing to do (no route, off it, facing away): hold the brakes, and once
+## the car rests on its wheels, freeze it in place (see _at_rest). A body someone else froze (a
+## scripted hold, a test) is left alone. _wake() undoes it before anything moves the car again.
+func _stand_still(delta: float) -> void:
+	if _at_rest:
+		return
+	apply_driver_input(0.0, 0.0, 1.0, delta)
+	if freeze or not _is_settled() or linear_velocity.length() > 0.2:
+		return
+	_at_rest = true
+	freeze_mode = RigidBody3D.FREEZE_MODE_STATIC
+	freeze = true
+	linear_velocity = Vector3.ZERO
+	angular_velocity = Vector3.ZERO
+	engine_force = 0.0
+
+## Whether the car stands frozen at rest (_stand_still()): stopped with nothing to do, no physics.
+## Its body is frozen then, but nothing holds it in a scripted pose; anything driving wakes it.
+func is_at_rest() -> bool:
+	return _at_rest
+
+## Hand a car frozen at rest back to wheel physics. Safe to call when not at rest.
+func _wake() -> void:
+	if not _at_rest:
+		return
+	_at_rest = false
+	freeze = false
+	sleeping = false
 
 ## Recovery uses horizontal distance because suspension determines the body's height.
 func _is_near_route() -> bool:

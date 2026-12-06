@@ -1,0 +1,17 @@
+[gd_scene load_steps=3 format=3 uid="uid://doerf3tyi56l5"]
+
+[ext_resource type="PackedScene" path="res://assets/meshes/deco/hohen_sprenz/mesh/mesh_hohen_sprenz.tscn" id="1_visual"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_church"]
+size = Vector3(26.5499992370605, 26.0550003051758, 13.7199993133545)
+
+[node name="HohenSprenzChurch" type="Node3D"]
+
+[node name="MeshHohenSprenz" parent="." instance=ExtResource("1_visual")]
+
+[node name="StaticBody3D" type="StaticBody3D" parent="."]
+visible = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D"]
+position = Vector3(0.0, 13.0275001525879, 0.0)
+shape = SubResource("BoxShape3D_church")

@@ -7,25 +7,24 @@ const JOIN_RADIUS_METRES: float = 50.0
 func prepare(world: WorldMapScene, line: EditorInfrLine3D, index: int, adding_stop: bool) -> Dictionary:
 	if InfrJsonStore.path_for(world, line.infr_domain).is_empty():
 		return {"error": "The world needs a valid map key."}
-	var path: String = InterchangesLoader.CATALOG_PATH_FORMAT % world.map_key
+	var path: String = MapPaths.json(world.map_key, "interchanges")
 	var exists: bool = FileAccess.file_exists(path)
 	var original: String = FileAccess.get_file_as_string(path) if exists else ""
 	var records: Variant = JSON.parse_string(original) if exists else []
 	if InterchangesLoader.validate_definitions(records) != OK:
 		return {"error": "Invalid interchange catalog. Check the editor output."}
 	var network: Dictionary = {}
-	for domain: Enums.InfrDomain in [Enums.InfrDomain.ROAD, Enums.InfrDomain.RAIL]:
+	for domain: StringName in [EnumInfrDomain.ROAD, EnumInfrDomain.RAIL]:
 		var source: InfrCatalogReadResult = InfrJsonStore.read_records(InfrJsonStore.path_for(world, domain))
 		if not source.ok:
 			return {"error": source.error}
 		var by_num: Dictionary = {}
 		for record: Dictionary in source.records:
 			by_num[int(record.num)] = record
-		network[InfrDomains.key(domain)] = by_num
+		network[domain] = by_num
 	var lines := EditorStopAnchors.LineCache.new(network)
-	var domain_key: String = InfrDomains.key(line.infr_domain)
-	var id_key: String = InfrDomains.stop_id_key(line.infr_domain)
-	var anchor: Dictionary = {"domain": domain_key, "nodeIndex": index}
+	var id_key: String = EnumInfrDomain.num_key(line.infr_domain)
+	var anchor: Dictionary = {"domain": String(line.infr_domain), "nodeIndex": index}
 	anchor[id_key] = line.num
 	var position: Vector3 = EditorStopAnchors.stop_position(anchor, lines)
 	if not position.is_finite() or not position.is_equal_approx(line.to_global(line.curve.get_point_position(index))):
@@ -47,7 +46,7 @@ func prepare(world: WorldMapScene, line: EditorInfrLine3D, index: int, adding_st
 				if stop_position.is_finite():
 					distance = minf(distance, position.distance_to(stop_position))
 			# New stops are placed on a node (offset 0); a stop elsewhere along the same segment is another place.
-			if adding_stop and stop.domain == domain_key and int(stop[id_key]) == line.num \
+			if adding_stop and stop.domain == line.infr_domain and int(stop[id_key]) == line.num \
 					and LineAnchor.new(index).same_place(LineAnchor.from_dict(stop)):
 				return {"error": "A stop already exists at this infrastructure node."}
 		if distance <= JOIN_RADIUS_METRES:

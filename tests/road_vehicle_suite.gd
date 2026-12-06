@@ -197,7 +197,7 @@ func _create_driving_fixture(curve: Curve3D = null) -> DrivingFixture:
 
 ## A straight approach followed by a bend tests both acceleration and steering.
 func _add_fixture_road(roads: RoadsLoader, curve: Curve3D = null) -> void:
-	var road: RoadWay3D = load(RoadData.RURAL_ROAD_SCENE_PATH).instantiate()
+	var road := RoadWay3D.new()
 	var data := RoadData.of(9101, "rural_road")
 	if curve == null:
 		curve = Curve3D.new()
@@ -320,6 +320,30 @@ func test_corner_braking() -> bool:
 
 ## The global switch keeps the body on the centreline through the tight house bend
 ## that the physical driver has to steer through, then stops held at the route end.
+## A car nobody drives freezes once it stands still, so it can't fall through terrain whose
+## collision exists only near the camera; taking the wheel hands it back to wheel physics.
+func test_rest_freeze() -> bool:
+	var fixture: DrivingFixture = _create_driving_fixture()
+	for frame: int in range(4):
+		await tree.process_frame
+	var body: RoadVehicle3D = fixture.manager.spawn_road_vehicle("trabant_601_green", [9101])
+	check(body != null, "Production service spawns a road vehicle")
+	if body == null:
+		_free_driving_fixture(fixture)
+		return false
+	body.clear_route()
+	await frames(240)
+	check(body.freeze and body.is_at_rest(), "A stopped car without a route freezes at rest")
+	var position_before: Vector3 = body.global_position
+	await frames(60)
+	check(body.global_position == position_before, "A car at rest stays where it stopped")
+	body.set_player_driving(true)
+	check(not body.freeze and not body.is_at_rest(), "Taking the wheel unfreezes the car")
+	body.set_player_driving(false)
+	body.free()
+	_free_driving_fixture(fixture)
+	return true
+
 func test_fixed_path() -> bool:
 	var curve := Curve3D.new()
 	curve.add_point(Vector3.ZERO)
@@ -459,11 +483,15 @@ func test_depot_spawning() -> bool:
 		var offset: float = 10.0 / 1.5
 		if endpoint == "END":
 			offset = path.curve.get_baked_length() - offset
-		var expected: Vector3 = path.to_global(path.curve.sample_baked(offset))
-		check((body.global_position - Vector3.UP * 0.8).distance_to(expected) < 0.05, "Spawn is 10 world metres along the road from %s" % endpoint)
 		var tangent: Vector3 = path.to_global(path.curve.sample_baked(offset + 0.1)) - path.to_global(path.curve.sample_baked(offset - 0.1))
 		if endpoint == "END":
 			tangent = -tangent
+		# Beside the centre line, in the right-hand lane of the way the bus leaves.
+		var lane: float = RoadVehicleRoute.lane_on(path, body.dimensions_metres.x * 0.5)
+		check(lane > 0.5, "The bus has a lane on the rural road: %.2f m" % lane)
+		var right: Vector3 = Vector3(tangent.x, 0.0, tangent.z).normalized().cross(Vector3.UP)
+		var expected: Vector3 = path.to_global(path.curve.sample_baked(offset)) + right * lane
+		check((body.global_position - Vector3.UP * 0.8).distance_to(expected) < 0.05, "Spawn is 10 world metres along the road from %s, in the lane" % endpoint)
 		check(body.global_basis.z.dot(tangent.normalized()) > 0.999, "Vehicle faces away from the %s depot" % endpoint)
 		# The imported bus nose points along the mesh scene's local +X axis.
 		var mesh: Node3D = body.get_node_or_null("StaticDaimler1911Bus/MeshDaimler1911Bus")

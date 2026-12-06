@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://hqyu8d4qhm7y"]
+
+[ext_resource type="PackedScene" uid="uid://mn71yv25fvx3" path="res://assets/meshes/vehicles/road/car_beetle/mesh/car_beetle.obj" id="1_wpqoe"]
+[ext_resource type="Texture2D" uid="uid://c7x1bdodrlg7i" path="res://assets/meshes/vehicles/road/car_beetle/mesh/tex_car_beetle_window.png" id="2_fa6mf"]
+[ext_resource type="Texture2D" uid="uid://bynwtef6rbcs2" path="res://assets/meshes/vehicles/road/car_beetle/mesh/tex_car_beetle_body.png" id="3_ov47p"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1qlov"]
+albedo_texture = ExtResource("2_fa6mf")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kwf40"]
+albedo_texture = ExtResource("3_ov47p")
+
+[node name="MeshCarBeetle" unique_id=1117891677 instance=ExtResource("1_wpqoe")]
+
+[node name="car_beetle" parent="." index="0" unique_id=1916995159]
+layers = 64
+visibility_range_end = 200.0
+visibility_range_end_margin = 20.0
+surface_material_override/0 = SubResource("StandardMaterial3D_1qlov")
+surface_material_override/1 = SubResource("StandardMaterial3D_kwf40")

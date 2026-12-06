@@ -16,7 +16,7 @@ func write_text(path: String, text: String) -> void:
 	file.close()
 
 func run(tree: SceneTree) -> int:
-	for test: String in ["test_save", "test_rail_forks_on_save", "test_stops_follow_point_changes", "test_stops_on_road_saves", "test_stop_catalog_problems", "test_stop_anchors", "test_interchanges_text", "test_formatting", "test_load", "test_standalone_editorobjects", "test_cache_upgrade", "test_runtime_cache", "test_project_json"]:
+	for test: String in ["test_save", "test_rail_forks_on_save", "test_stops_follow_point_changes", "test_stops_on_road_saves", "test_stop_catalog_problems", "test_stop_anchors", "test_interchanges_text", "test_formatting", "test_load", "test_edit_in_cache_button", "test_standalone_editorobjects", "test_cache_upgrade", "test_runtime_cache", "test_project_json"]:
 		check(call(test, tree) == true, test + " completed")
 	print("Infrastructure JSON tests: %d checks, %d failures" % [checks, failures])
 	return 1 if failures else 0
@@ -60,7 +60,7 @@ func test_rail_forks_on_save(tree: SceneTree) -> bool:
 	for x: float in [0.0, 5.0, 10.0]:
 		line.curve.add_point(Vector3(x, 0, 0))
 	var lines: Array[EditorInfrLine3D] = [line]
-	check(store.save_lines(path, lines, Enums.InfrDomain.RAIL).ok, "A generated fork does not block a changed point count")
+	check(store.save_lines(path, lines, EnumInfrDomain.RAIL).ok, "A generated fork does not block a changed point count")
 	var data: Array = InfrJsonStore.read_records(path).records
 	check(not data[0].points[1].has("fork"), "The fork does not stay on what is now a middle point")
 	check(data[0].points[2].fork.connectiveTracks.map(func(n: Variant) -> int: return int(n)) == [2], "The fork is rebuilt on the new end")
@@ -71,7 +71,7 @@ func test_rail_forks_on_save(tree: SceneTree) -> bool:
 	records[0].points[2].fork["static"] = true
 	write_text(path, JSON.stringify(records) + "\n")
 	line.curve.add_point(Vector3(15, 0, 0))
-	check(not store.save_lines(path, lines, Enums.InfrDomain.RAIL).ok, "A fork with extra keys still blocks a changed point count")
+	check(not store.save_lines(path, lines, EnumInfrDomain.RAIL).ok, "A fork with extra keys still blocks a changed point count")
 	line.queue_free()
 	for file: String in DirAccess.get_files_at(directory):
 		DirAccess.remove_absolute(directory.path_join(file))
@@ -100,7 +100,7 @@ func test_stops_follow_point_changes(tree: SceneTree) -> bool:
 	for x: float in [0.0, 5.0, 10.0, 20.0]:
 		line.curve.add_point(Vector3(x, 0, 0))
 	var lines: Array[EditorInfrLine3D] = [line]
-	check(store.save_lines(path, lines, Enums.InfrDomain.RAIL).ok, "Adding a point to a track with stops saves")
+	check(store.save_lines(path, lines, EnumInfrDomain.RAIL).ok, "Adding a point to a track with stops saves")
 	var text: String = FileAccess.get_file_as_string(catalog_path)
 	var stops: Array = JSON.parse_string(text)[0].stops
 	check(int(stops[0].nodeIndex) == 2 and absf(float(stops[0].get("nodeOffset", 0.0)) - 4.0) < 0.05,
@@ -111,7 +111,7 @@ func test_stops_follow_point_changes(tree: SceneTree) -> bool:
 	## Moving points without changing their count leaves the anchors alone: node + offset follows the geometry.
 	var before: String = text
 	line.curve.set_point_position(3, Vector3(25, 0, 0))
-	check(store.save_lines(path, lines, Enums.InfrDomain.RAIL).ok and FileAccess.get_file_as_string(catalog_path) == before,
+	check(store.save_lines(path, lines, EnumInfrDomain.RAIL).ok and FileAccess.get_file_as_string(catalog_path) == before,
 		"Saves that keep the point count do not touch interchanges.json")
 	line.queue_free()
 	for file: String in DirAccess.get_files_at(directory):
@@ -126,8 +126,8 @@ func remove_directory(directory: String) -> void:
 	DirAccess.remove_absolute(directory)
 
 ## A straight line of the given domain along +x (curve distance == x), as the editor would save it.
-func straight_line(tree: SceneTree, domain: Enums.InfrDomain, num: int, xs: Array) -> EditorInfrLine3D:
-	var line: EditorInfrLine3D = EditorInfrLine3D.ofRail(num, "Line") if domain == Enums.InfrDomain.RAIL \
+func straight_line(tree: SceneTree, domain: StringName, num: int, xs: Array) -> EditorInfrLine3D:
+	var line: EditorInfrLine3D = EditorInfrLine3D.ofRail(num, "Line") if domain == EnumInfrDomain.RAIL \
 		else EditorInfrLine3D.ofRoad(num, "Road", false)
 	tree.root.add_child(line)
 	line.curve = Curve3D.new()
@@ -142,16 +142,16 @@ func test_stops_on_road_saves(tree: SceneTree) -> bool:
 	DirAccess.make_dir_recursive_absolute(directory)
 	var path: String = directory.path_join("roads.json")
 	var catalog_path: String = directory.path_join("interchanges.json")
-	write_text(path, JSON.stringify([{"num": 3, "name": "Road", "type": InfrDomains.default_type(Enums.InfrDomain.ROAD),
+	write_text(path, JSON.stringify([{"num": 3, "name": "Road", "type": EnumInfrDomain.default_type(EnumInfrDomain.ROAD),
 		"autosmooth": false, "points": [{"pos": [0, 0, 0]}, {"pos": [10, 0, 0]}, {"pos": [20, 0, 0]}, {"pos": [30, 0, 0]}]}]) + "\n")
 	## The bus stop stands 2 m past node 2 (x = 22); the rail stop names track 3, not road 3.
 	write_text(catalog_path, JSON.stringify([{"num": 1, "name": "Square", "townNum": 1, "stops": [
 		{"num": 1, "domain": "ROAD", "roadNum": 3, "nodeIndex": 2, "nodeOffset": 2, "roadStopDirection": "BOTH_DIRECTIONS"},
 		{"num": 2, "domain": "RAIL", "trackNum": 3, "nodeIndex": 2}]}], "\t", false) + "\n")
 	## The editor removes the point at x = 10: node 2 (x = 20) becomes node 1.
-	var line: EditorInfrLine3D = straight_line(tree, Enums.InfrDomain.ROAD, 3, [0.0, 20.0, 30.0])
+	var line: EditorInfrLine3D = straight_line(tree, EnumInfrDomain.ROAD, 3, [0.0, 20.0, 30.0])
 	var lines: Array[EditorInfrLine3D] = [line]
-	check(store_save(path, lines, Enums.InfrDomain.ROAD), "Removing a point from a road with a stop saves")
+	check(store_save(path, lines, EnumInfrDomain.ROAD), "Removing a point from a road with a stop saves")
 	var stops: Array = JSON.parse_string(FileAccess.get_file_as_string(catalog_path))[0].stops
 	check(int(stops[0].nodeIndex) == 1 and absf(float(stops[0].get("nodeOffset", 0.0)) - 2.0) < 0.05,
 		"The bus stop keeps its place, now counted from the node that moved down")
@@ -161,7 +161,7 @@ func test_stops_on_road_saves(tree: SceneTree) -> bool:
 	remove_directory(directory)
 	return true
 
-func store_save(path: String, lines: Array[EditorInfrLine3D], domain: Enums.InfrDomain) -> bool:
+func store_save(path: String, lines: Array[EditorInfrLine3D], domain: StringName) -> bool:
 	return InfrJsonStore.new().save_lines(path, lines, domain).ok
 
 ## The stop catalog only matters when a point count changes; then a broken catalog blocks the save, so
@@ -174,18 +174,18 @@ func test_stop_catalog_problems(tree: SceneTree) -> bool:
 	var original: String = JSON.stringify([{"num": 1, "name": "Line", "type": "750_MM",
 		"points": [{"pos": [0, 0, 0]}, {"pos": [10, 0, 0]}, {"pos": [20, 0, 0]}]}]) + "\n"
 	write_text(path, original)
-	var line: EditorInfrLine3D = straight_line(tree, Enums.InfrDomain.RAIL, 1, [0.0, 5.0, 10.0, 20.0])
+	var line: EditorInfrLine3D = straight_line(tree, EnumInfrDomain.RAIL, 1, [0.0, 5.0, 10.0, 20.0])
 	var lines: Array[EditorInfrLine3D] = [line]
 	write_text(catalog_path, "{broken")
-	check(not store_save(path, lines, Enums.InfrDomain.RAIL) and FileAccess.get_file_as_string(path) == original,
+	check(not store_save(path, lines, EnumInfrDomain.RAIL) and FileAccess.get_file_as_string(path) == original,
 		"A broken stop catalog blocks a save that changes a point count, and the track file stays as it was")
 	check(FileAccess.get_file_as_string(catalog_path) == "{broken", "The broken catalog itself is not overwritten")
 	## Same point count as the saved track: the catalog is not needed, so it does not block.
-	var same_count: EditorInfrLine3D = straight_line(tree, Enums.InfrDomain.RAIL, 1, [0.0, 10.0, 25.0])
+	var same_count: EditorInfrLine3D = straight_line(tree, EnumInfrDomain.RAIL, 1, [0.0, 10.0, 25.0])
 	var unchanged: Array[EditorInfrLine3D] = [same_count]
-	check(store_save(path, unchanged, Enums.InfrDomain.RAIL), "A broken catalog does not block saves that keep the point count")
+	check(store_save(path, unchanged, EnumInfrDomain.RAIL), "A broken catalog does not block saves that keep the point count")
 	DirAccess.remove_absolute(catalog_path)
-	check(store_save(path, lines, Enums.InfrDomain.RAIL) and not FileAccess.file_exists(catalog_path),
+	check(store_save(path, lines, EnumInfrDomain.RAIL) and not FileAccess.file_exists(catalog_path),
 		"Without a stop catalog, point count changes save and no catalog is created")
 	line.queue_free()
 	same_count.queue_free()
@@ -199,7 +199,7 @@ func test_stop_anchors(_tree: SceneTree) -> bool:
 		for x: float in xs:
 			points.append({"pos": [x, 0, 0]})
 		return {"num": num, "name": "T%d" % num, "type": "750_MM", "points": points}
-	var lines := EditorStopAnchors.LineCache.new({"RAIL": {1: track.call(1, [0, 10, 20])}, "ROAD": {}})
+	var lines := EditorStopAnchors.LineCache.new({EnumInfrDomain.RAIL: {1: track.call(1, [0, 10, 20])}, EnumInfrDomain.ROAD: {}})
 	var position: Vector3 = EditorStopAnchors.stop_position(
 		{"domain": "RAIL", "trackNum": 1, "nodeIndex": 1, "nodeOffset": -2.0}, lines)
 	check(position.distance_to(Vector3(8, 0, 0)) < 0.05, "A label stands at node + offset (2 m before node 1)")
@@ -208,7 +208,7 @@ func test_stop_anchors(_tree: SceneTree) -> bool:
 	for bad: Dictionary in [{"domain": "RAIL", "trackNum": 1, "nodeIndex": 9}, {"domain": "RAIL", "trackNum": 5, "nodeIndex": 0},
 			{"domain": "RAIL", "trackNum": 1}, {"domain": "ROAD", "roadNum": 1, "nodeIndex": 0}]:
 		check(EditorStopAnchors.stop_position(bad, lines) == Vector3.INF, "A stop that cannot be placed has no position: %s" % str(bad))
-	check(lines.get_line("RAIL", 1) == lines.get_line("RAIL", 1), "The cache builds each line once")
+	check(lines.get_line(EnumInfrDomain.RAIL, 1) == lines.get_line(EnumInfrDomain.RAIL, 1), "The cache builds each line once")
 
 	## Track 1 loses its point at x = 10; track 2 keeps its point count but changes its geometry.
 	var old_records: Dictionary = {1: track.call(1, [0, 10, 20, 30]), 2: track.call(2, [0, 10])}
@@ -218,7 +218,7 @@ func test_stop_anchors(_tree: SceneTree) -> bool:
 		{"num": 2, "domain": "RAIL", "trackNum": 1, "nodeIndex": 1, "nodeOffset": 1.0},
 		{"num": 3, "domain": "RAIL", "trackNum": 2, "nodeIndex": 1},
 		{"num": 4, "domain": "ROAD", "roadNum": 1, "nodeIndex": 2}]}]
-	var report: Array[String] = EditorStopAnchors.reanchor_stops(catalog, "RAIL", old_records, new_records)
+	var report: Array[String] = EditorStopAnchors.reanchor_stops(catalog, EnumInfrDomain.RAIL, old_records, new_records)
 	var stops: Array = catalog[0].stops
 	## x = 23 on the new curve: 3 m past node 1 (x = 20), nearer than node 2 (x = 30).
 	check(int(stops[0].nodeIndex) == 1 and absf(stops[0].nodeOffset - 3.0) < 0.05, "A stop after the removed point keeps its place")
@@ -228,7 +228,7 @@ func test_stop_anchors(_tree: SceneTree) -> bool:
 	check(int(stops[2].nodeIndex) == 1 and not stops[2].has("nodeOffset"), "Stops on lines with an unchanged point count are not touched")
 	check(int(stops[3].nodeIndex) == 2, "Stops of the other domain are not touched")
 	check(report.size() == 2 and report[0].begins_with("Stop 1 on "), "Each moved stop is reported once: %s" % str(report))
-	check(EditorStopAnchors.reanchor_stops(catalog, "RAIL", new_records, new_records).is_empty(), "Nothing to do reports nothing")
+	check(EditorStopAnchors.reanchor_stops(catalog, EnumInfrDomain.RAIL, new_records, new_records).is_empty(), "Nothing to do reports nothing")
 	return true
 
 ## interchanges.json is written through JSON.stringify, which knows no integers once the file was parsed.
@@ -255,7 +255,7 @@ func test_save(tree: SceneTree) -> bool:
 	var store: InfrJsonStore = InfrJsonStore.new()
 	var line: EditorInfrLine3D = make_line(tree)
 	var lines: Array[EditorInfrLine3D] = [line]
-	var saved: EditorActionResult = store.save_lines(path, lines, Enums.InfrDomain.RAIL)
+	var saved: EditorActionResult = store.save_lines(path, lines, EnumInfrDomain.RAIL)
 	check(saved.ok, "Save succeeds")
 	check(FileAccess.get_file_as_string(saved.backup) == original, "Backup preserves the exact original bytes")
 	var data: Array = InfrJsonStore.read_records(path).records
@@ -266,27 +266,27 @@ func test_save(tree: SceneTree) -> bool:
 	check(WorldUtils.vec3_from_float_arr(data[0].points[1].pos) == Vector3(18, 8, -3), "Positions are saved in world coordinates")
 	check(WorldUtils.vec3_from_float_arr(data[0].points[0].handleOut) == Vector3(2, 6, 12), "Handle offsets include parent scale without translation")
 	line.rail_gauge = InfrType.GAUGE_1000_MM
-	var again: EditorActionResult = store.save_lines(path, lines, Enums.InfrDomain.RAIL)
+	var again: EditorActionResult = store.save_lines(path, lines, EnumInfrDomain.RAIL)
 	check(again.ok and again.backup != saved.backup and FileAccess.file_exists(again.backup), "Each save makes a fresh backup")
 	check(not FileAccess.file_exists(saved.backup), "Older backups of the file are removed, keeping only the newest")
 	check(InfrJsonStore.read_records(path).records[0].type == InfrType.GAUGE_1000_MM, "A track gauge selected in the editor is saved")
 	var before: String = FileAccess.get_file_as_string(path)
 	line.curve.add_point(Vector3(9, 0, 0))
-	check(not store.save_lines(path, lines, Enums.InfrDomain.RAIL).ok and FileAccess.get_file_as_string(path) == before, "Changed point counts cannot silently move station/fork metadata")
+	check(not store.save_lines(path, lines, EnumInfrDomain.RAIL).ok and FileAccess.get_file_as_string(path) == before, "Changed point counts cannot silently move station/fork metadata")
 	line.curve.remove_point(2)
 	lines.append(line)
-	check(not store.save_lines(path, lines, Enums.InfrDomain.RAIL).ok, "Duplicate editor IDs are rejected")
+	check(not store.save_lines(path, lines, EnumInfrDomain.RAIL).ok, "Duplicate editor IDs are rejected")
 	lines.pop_back()
 	write_text(path, "{broken")
-	check(not store.save_lines(path, lines, Enums.InfrDomain.RAIL).ok and FileAccess.get_file_as_string(path) == "{broken", "Invalid source JSON is never overwritten")
+	check(not store.save_lines(path, lines, EnumInfrDomain.RAIL).ok and FileAccess.get_file_as_string(path) == "{broken", "Invalid source JSON is never overwritten")
 	var new_path: String = directory.path_join("roads.json")
-	check(store.save_lines(new_path, lines, Enums.InfrDomain.ROAD).ok, "First save can create a missing JSON file")
+	check(store.save_lines(new_path, lines, EnumInfrDomain.ROAD).ok, "First save can create a missing JSON file")
 	# A directory at the destination forces replacement failure, without touching it.
 	var blocked: String = directory.path_join("blocked")
 	DirAccess.make_dir_absolute(blocked)
 	check(not InfrJsonStore.write_with_backup(blocked, fixture()).ok and DirAccess.dir_exists_absolute(blocked), "Failed replacement leaves the original destination intact")
 	DirAccess.remove_absolute(blocked)
-	check(not store.save_lines(directory.path_join("missing/roads.json"), lines, Enums.InfrDomain.ROAD).ok, "A failed temporary write does not report success")
+	check(not store.save_lines(directory.path_join("missing/roads.json"), lines, EnumInfrDomain.ROAD).ok, "A failed temporary write does not report success")
 	line.free()
 	for name: String in DirAccess.get_files_at(directory):
 		DirAccess.remove_absolute(directory.path_join(name))
@@ -322,7 +322,9 @@ func test_formatting(_tree: SceneTree) -> bool:
 func test_load(tree: SceneTree) -> bool:
 	var world := WorldMapScene.new()
 	world.map_key = "__infr_json_test_%d" % OS.get_process_id()
-	var directory: String = "res://world/%s/jsondata" % world.map_key
+	# A throwaway map under tmp/, so a crash here never leaves a fake map in world/.
+	MapPaths.use_test_root()
+	var directory: String = MapPaths.json_dir(world.map_key)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(directory))
 	var rail_path: String = directory.path_join("tracks.json")
 	var road_path: String = directory.path_join("roads.json")
@@ -341,7 +343,7 @@ func test_load(tree: SceneTree) -> bool:
 	rails.owner = references
 	rails.position = Vector3(10, 5, -3)
 	rails.scale = Vector3(2, 3, 4)
-	var cache: Node3D = InfrJsonStore.container_for(world, Enums.InfrDomain.ROAD)
+	var cache: Node3D = InfrJsonStore.container_for(world, EnumInfrDomain.ROAD)
 	cache.show()
 	var unsaved: EditorInfrLine3D = EditorInfrLine3D.ofRoad(70, "Unsaved")
 	unsaved.curve = Curve3D.new()
@@ -353,7 +355,7 @@ func test_load(tree: SceneTree) -> bool:
 	var history := History.new()
 	var service: Node = RoadEndpointConnection.ensure(world)
 	service.edit_history = history
-	check(store.load_world(world, Enums.InfrDomain.ROAD).ok, "Load generates saved reference roads")
+	check(store.load_world(world, EnumInfrDomain.ROAD).ok, "Load generates saved reference roads")
 	check(roads.has_node("RoadWay_51") and not cache.has_node("RoadWay_51"), "Load puts saved roads in EditorObjects, not cache")
 	check(unsaved.get_parent() == cache, "Loading preserves unsaved cache contents")
 	var source: EditorInfrLine3D = roads.get_node("RoadWay_51")
@@ -368,24 +370,24 @@ func test_load(tree: SceneTree) -> bool:
 	check(copy.get_parent() == null and source.visible, "Undo discards the edit copy and restores the reference")
 	history.undo.redo()
 	check(copy.get_parent() == cache and not source.visible, "Redo restores the working copy")
-	check(store.load_world(world, Enums.InfrDomain.ROAD).ok and copy.get_parent() == cache, "Reloading references leaves edited copies untouched")
+	check(store.load_world(world, EnumInfrDomain.ROAD).ok and copy.get_parent() == cache, "Reloading references leaves edited copies untouched")
 	check(roads.get_child_count() == 1, "Repeated Load does not duplicate references")
 	copy.hide()
-	var saved: EditorActionResult = store.save_world(world, Enums.InfrDomain.ROAD)
+	var saved: EditorActionResult = store.save_world(world, EnumInfrDomain.ROAD)
 	check(saved.ok and saved.count == 2, "Save merges hidden cached edits and new roads")
 	var data: Array = InfrJsonStore.read_records(road_path).records
 	check(data[0].type == "dirt_path", "Editing an existing road preserves its saved type")
 	check(WorldUtils.vec3_from_float_arr(data[0].points[1].pos) == Vector3(8, 3, 4), "Saved JSON contains working-copy geometry")
-	check(store.load_world(world, Enums.InfrDomain.ROAD).ok, "Successful Save can refresh the reference view")
-	store.flush_saved(world, Enums.InfrDomain.ROAD, history)
-	check(InfrJsonStore.domain_roots(cache, Enums.InfrDomain.ROAD).is_empty(), "Only unsaved working copies are flushed")
+	check(store.load_world(world, EnumInfrDomain.ROAD).ok, "Successful Save can refresh the reference view")
+	store.flush_saved(world, EnumInfrDomain.ROAD, history)
+	check(InfrJsonStore.domain_roots(cache, EnumInfrDomain.ROAD).is_empty(), "Only unsaved working copies are flushed")
 	check(roads.get_child_count() == 2 and roads.get_node("RoadWay_51").visible, "Saved roads remain visible in EditorObjects after flushing")
-	check(store.save_world(world, Enums.InfrDomain.ROAD).ok and InfrJsonStore.read_records(road_path).records.size() == 2, "Saving an empty cache preserves saved roads")
+	check(store.save_world(world, EnumInfrDomain.ROAD).ok and InfrJsonStore.read_records(road_path).records.size() == 2, "Saving an empty cache preserves saved roads")
 	# An external JSON deletion must not be resurrected from stale reference nodes.
 	write_text(road_path, JSON.stringify([data[0]]))
-	check(store.save_world(world, Enums.InfrDomain.ROAD).ok and InfrJsonStore.read_records(road_path).records.size() == 1, "Reference geometry cannot write back an externally deleted road")
-	check(store.load_world(world, Enums.InfrDomain.ROAD).ok and roads.get_child_count() == 1, "Load reflects external deletions in EditorObjects")
-	check(store.load_world(world, Enums.InfrDomain.RAIL).ok and rails.get_child_count() == 2, "Rail JSON also loads into EditorObjects")
+	check(store.save_world(world, EnumInfrDomain.ROAD).ok and InfrJsonStore.read_records(road_path).records.size() == 1, "Reference geometry cannot write back an externally deleted road")
+	check(store.load_world(world, EnumInfrDomain.ROAD).ok and roads.get_child_count() == 1, "Load reflects external deletions in EditorObjects")
+	check(store.load_world(world, EnumInfrDomain.RAIL).ok and rails.get_child_count() == 2, "Rail JSON also loads into EditorObjects")
 	var rail: EditorInfrLine3D = rails.get_node("RailTrack_7")
 	var expected: Vector3 = rail.to_global(rail.curve.get_point_position(0))
 	check(expected.is_equal_approx(Vector3(1, 2, 3)), "Reference load respects transformed containers")
@@ -394,8 +396,8 @@ func test_load(tree: SceneTree) -> bool:
 	check(rail_edit.to_global(rail_edit.curve.get_point_position(1)).is_equal_approx(rail.to_global(rail.curve.get_point_position(1))), "Editing copy also preserves the far endpoint under scale")
 	check((rail_edit.global_basis * rail_edit.curve.get_point_out(0)).is_equal_approx(rail.global_basis * rail.curve.get_point_out(0)), "Editing copy preserves world-space curve handles")
 	write_text(rail_path, "{}")
-	check(not store.load_world(world, Enums.InfrDomain.RAIL).ok and rail_edit.get_parent() == cache and rail.get_parent() == rails, "Malformed Load preserves both references and unsaved edits")
-	check(not store.save_world(world, Enums.InfrDomain.RAIL).ok and rail_edit.get_parent() == cache, "Failed Save retains unsaved cache")
+	check(not store.load_world(world, EnumInfrDomain.RAIL).ok and rail_edit.get_parent() == cache and rail.get_parent() == rails, "Malformed Load preserves both references and unsaved edits")
+	check(not store.save_world(world, EnumInfrDomain.RAIL).ok and rail_edit.get_parent() == cache, "Failed Save retains unsaved cache")
 	history.undo.clear_history()
 	history.undo.free()
 	world.free()
@@ -403,13 +405,78 @@ func test_load(tree: SceneTree) -> bool:
 		DirAccess.remove_absolute(directory.path_join(name))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(directory))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(directory.get_base_dir()))
+	MapPaths.use_default_root()
+	return true
+
+## Regression test for the "Edit In Cache" inspector button, pressed the way the editor does it: on a
+## reference line inside the instanced EditorObjects sub-scene of a world map. test_load calls the
+## world's connection service directly and uses a plain Node3D as EditorObjects, so it cannot notice
+## when the button resolves the wrong map. That happened once: the line stopped at the nested
+## WorldEditorObjects, used a service without cache or history, and only warned.
+func test_edit_in_cache_button(tree: SceneTree) -> bool:
+	var world := WorldMapScene.new()
+	world.name = "World"
+	tree.root.add_child(world)
+	# The real scene layout: World > EditorObjects (instanced WorldEditorObjects) > EditorInfr > EditorRoads.
+	var objects := WorldEditorObjects.new()
+	objects.name = "EditorObjects"
+	world.add_child(objects)
+	objects.owner = world
+	var infr := Node3D.new()
+	infr.name = "EditorInfr"
+	objects.add_child(infr)
+	infr.owner = objects
+	var roads := GeneratedRoadWays.new()
+	roads.name = "EditorRoads"
+	infr.add_child(roads)
+	roads.owner = objects
+	var source: EditorInfrLine3D = EditorInfrLine3D.ofRoad(61, "Reference")
+	source.curve = Curve3D.new()
+	source.curve.add_point(Vector3(0, 1, 0))
+	source.curve.add_point(Vector3(9, 2, 4))
+	roads.add_child(source)
+	source.owner = objects
+	# What the HinterlandTools plugin does when a world map becomes the edited scene.
+	var history := History.new()
+	var service: RoadEndpointConnection = RoadEndpointConnection.ensure(world)
+	service.edit_history = history
+	check(WorldUtils.owning_map(source) == world, "A reference line in the world's EditorObjects belongs to the world map")
+	source.do_edit_in_cache()
+	check(source._connection_service == service, "The button uses the world's connection service, not one on the EditorObjects instance")
+	check(objects.get_node_or_null(RoadEndpointConnection.SERVICE_NAME) == null, "No second connection service is created on the EditorObjects instance")
+	var cache: Node = EditorCache.find(world)
+	var copy: EditorInfrLine3D = null
+	if cache != null:
+		for child: Node in cache.get_children():
+			if child is EditorInfrLine3D and child.num == source.num:
+				copy = child
+	check(copy != null, "Edit In Cache from the inspector button puts a copy into the world's EditorCache")
+	if copy != null:
+		check(copy.owner == world and copy.curve != source.curve, "The button's copy is map-owned with its own curve")
+		check(not source.visible, "The reference line is hidden while its cache copy exists")
+		check(copy.to_global(copy.curve.get_point_position(1)).is_equal_approx(source.to_global(source.curve.get_point_position(1))), "The copy keeps the line's world position")
+	history.undo.clear_history()
+	history.undo.free()
+	world.free()
+	# Opened on its own, EditorObjects is edited directly: the button refuses and creates no cache.
+	var standalone := WorldEditorObjects.new()
+	tree.root.add_child(standalone)
+	var own_line: EditorInfrLine3D = EditorInfrLine3D.ofRoad(62, "Standalone")
+	own_line.curve = Curve3D.new()
+	own_line.curve.add_point(Vector3.ZERO)
+	own_line.curve.add_point(Vector3(5, 0, 0))
+	standalone.add_child(own_line)
+	own_line.do_edit_in_cache()
+	check(standalone.get_node_or_null(EditorCache.NODE_NAME) == null, "Standalone EditorObjects gets no EditorCache from the button")
+	standalone.free()
 	return true
 
 func test_standalone_editorobjects(tree: SceneTree) -> bool:
 	var source := WorldEditorObjects.new()
 	source.name = "EditorObjects"
 	source.map_key = "__editorobjects_json_%d" % OS.get_process_id()
-	var directory: String = "res://world/%s/jsondata" % source.map_key
+	MapPaths.use_test_root()
+	var directory: String = MapPaths.json_dir(source.map_key)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(directory))
 	var path: String = directory.path_join("roads.json")
 	write_text(path, JSON.stringify([{"num": 15, "points": [{"pos": [1, 2, 3]}, {"pos": [4, 5, 6]}]}]))
@@ -428,7 +495,7 @@ func test_standalone_editorobjects(tree: SceneTree) -> bool:
 	old.owner = source
 	var store := InfrJsonStore.new()
 	var history := History.new()
-	check(store.load_world(source, Enums.InfrDomain.ROAD, history).ok, "JSON loads with EditorObjects as the edited scene root")
+	check(store.load_world(source, EnumInfrDomain.ROAD, history).ok, "JSON loads with EditorObjects as the edited scene root")
 	var loaded: EditorInfrLine3D = roads.get_node("RoadWay_15")
 	check(loaded.owner == source and not source.has_node("EditorCache"), "Standalone load creates source-owned selectable nodes and no cache")
 	var packed := PackedScene.new()
@@ -441,7 +508,7 @@ func test_standalone_editorobjects(tree: SceneTree) -> bool:
 	check(old.get_parent() == roads and old.owner == source and loaded.get_parent() == null, "Undo restores the previous source view with its ownership")
 	history.undo.redo()
 	check(loaded.get_parent() == roads and loaded.owner == source, "Redo restores source-owned JSON lines")
-	check(store.load_world(source, Enums.InfrDomain.ROAD, history).ok and roads.get_child_count() == 1, "Repeated Inspector loading replaces source lines without duplicates")
+	check(store.load_world(source, EnumInfrDomain.ROAD, history).ok and roads.get_child_count() == 1, "Repeated Inspector loading replaces source lines without duplicates")
 	history.undo.undo()
 	check(loaded.get_parent() == roads and loaded.owner == source, "Undo of repeated load restores lines after their renderer children rebuild")
 	history.undo.clear_history()
@@ -450,12 +517,13 @@ func test_standalone_editorobjects(tree: SceneTree) -> bool:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(directory))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(directory.get_base_dir()))
+	MapPaths.use_default_root()
 	return true
 
 func test_cache_upgrade(tree: SceneTree) -> bool:
 	var world := WorldMapScene.new()
 	tree.root.add_child(world)
-	var cache: Node3D = InfrJsonStore.container_for(world, Enums.InfrDomain.ROAD)
+	var cache: Node3D = InfrJsonStore.container_for(world, EnumInfrDomain.ROAD)
 	var wrapper := GeneratedRoadWays.new()
 	wrapper.name = "EditorRoads"
 	cache.add_child(wrapper)
@@ -469,7 +537,7 @@ func test_cache_upgrade(tree: SceneTree) -> bool:
 	line.curve.add_point(Vector3.ONE)
 	group.add_child(line)
 	var before: Vector3 = line.global_position
-	InfrJsonStore.container_for(world, Enums.InfrDomain.ROAD)
+	InfrJsonStore.container_for(world, EnumInfrDomain.ROAD)
 	check(line.get_parent() == cache and line.owner == world, "Old grouped caches upgrade to flat map-owned lines")
 	check(line.global_position.is_equal_approx(before), "Flattening preserves world transforms")
 	check(not cache.has_node("EditorRoads"), "Legacy wrapper and number groups are removed from cache")

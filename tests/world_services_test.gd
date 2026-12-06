@@ -30,6 +30,12 @@ func _on_local_initialized(coordinator: WorldServicesCoordinator) -> void:
 	self.check(Managers.prospecting == coordinator.prospecting, "Prospecting is registered with the session")
 	self.check(coordinator.town_buildings.has_res_bld_types_loaded, "Late subscribers use persistent type readiness")
 	self.check(not coordinator.world_timer.is_stopped() and not coordinator.passenger_timer.is_stopped(), "Timers start after wiring")
+	# World pause (economy plan 1d): the simulation stops, the tools keep running.
+	for node: Node in [coordinator.vehicles, coordinator.industries, coordinator.passenger_spawner,
+			coordinator.passenger_transit, coordinator.world_timer, Managers.clock]:
+		self.check(node != null and node.process_mode == Node.PROCESS_MODE_PAUSABLE, "%s stops while the world is paused" % node)
+	for node: Node in [coordinator.construction, coordinator.eraser, coordinator.rail_builder, coordinator.roads]:
+		self.check(node.process_mode == Node.PROCESS_MODE_INHERIT, "%s keeps the session's mode (runs while paused)" % node)
 
 func _run() -> void:
 	self.check(self.test_service_lifecycle(), "Service lifecycle test finished")
@@ -37,6 +43,7 @@ func _run() -> void:
 	self.check(self.test_residence_conversion(), "Residence conversion test finished")
 	self.check(self.test_all_residence_variants(), "All residence variants test finished")
 	self.test_world_input_wiring()
+	self.test_world_pause()
 	print("World services tests: %d failures" % self.failures)
 	get_tree().quit(1 if self.failures > 0 else 0)
 
@@ -52,6 +59,27 @@ func test_world_input_wiring() -> void:
 	check(picker.picked.is_connected(interaction._on_world_picked), "Session routes picks back to world interaction")
 	check(interaction.terrain_clicked.is_connected(session.world_services.rail_builder._on_terrain_click), "Session routes terrain clicks to the rail builder")
 	session.free()
+
+
+## WorldPause: a session makes the root keep running; pausing pauses the tree and announces it once,
+## pausing again changes nothing, toggling lets it run again.
+func test_world_pause() -> void:
+	var session: GameSession = load("res://scenes/game_session.tscn").instantiate()
+	add_child(session)
+	check(get_tree().root.process_mode == Node.PROCESS_MODE_ALWAYS, "A session keeps everything running unless marked as simulation")
+	var announced: Array = []
+	var listener := func(paused: bool) -> void: announced.append(paused)
+	SignalBus.world_pause_changed.connect(listener)
+	WorldPause.set_paused(get_tree(), true)
+	WorldPause.set_paused(get_tree(), true)
+	check(get_tree().paused and WorldPause.is_paused(get_tree()) and announced == [true], "Pausing pauses the tree, announced once: %s" % [announced])
+	WorldPause.toggle(get_tree())
+	check(not get_tree().paused and announced == [true, false], "Toggling lets the world run again: %s" % [announced])
+	WorldPause.set_paused(get_tree(), true)
+	session.free()
+	check(not get_tree().paused, "Leaving a session while paused unpauses")
+	SignalBus.world_pause_changed.disconnect(listener)
+	get_tree().root.process_mode = Node.PROCESS_MODE_INHERIT
 
 
 ## Exercise the real road-loaded/spawned signal chain without terrain or rail views.
@@ -180,10 +208,10 @@ func test_residence_conversion() -> bool:
 	var road := RoadData.of(77, "rural_road")
 	var door_script: Script = load("res://game/gamescripts/nodes/structures/residence_door.gd")
 	self.check(door.get_script() == door_script, "Runtime door retains the exit helper")
-	road.start_pos = door.get_exit_position() - Vector3(20, 0, 0)
+	var road_start: Vector3 = door.get_exit_position() - Vector3(20, 0, 0)
 	road.curve = Curve3D.new()
-	road.curve.add_point(road.start_pos)
-	road.curve.add_point(road.start_pos + Vector3(100, 0, 0))
+	road.curve.add_point(road_start)
+	road.curve.add_point(road_start + Vector3(100, 0, 0))
 	roads.storage.add(road)
 	holder._on_roads_spawned()
 	self.check(runtime.res_bld_obj.road_connection != null and is_equal_approx(runtime.res_bld_obj.road_connection.dist_from_zero, 20), "Runtime loading connects using the door tail")

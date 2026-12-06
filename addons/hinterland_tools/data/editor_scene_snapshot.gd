@@ -5,9 +5,9 @@ class_name EditorSceneSnapshot extends RefCounted
 var roots: Array[Node] = []
 var owners: Dictionary[Node, Node] = {}
 var world: Node
-var domain: Enums.InfrDomain
+var domain: StringName
 
-static func for_nodes(nodes: Array[Node], owner: Node, scene: Node = null, mode: Enums.InfrDomain = Enums.InfrDomain.ROAD) -> EditorSceneSnapshot:
+static func for_nodes(nodes: Array[Node], owner: Node, scene: Node = null, mode: StringName = EnumInfrDomain.ROAD) -> EditorSceneSnapshot:
 	var snapshot := EditorSceneSnapshot.new()
 	snapshot.roots.assign(nodes)
 	snapshot.world = scene
@@ -16,7 +16,7 @@ static func for_nodes(nodes: Array[Node], owner: Node, scene: Node = null, mode:
 		snapshot.owners[node] = owner
 	return snapshot
 
-static func capture(container: Node, scene: Node = null, mode: Enums.InfrDomain = Enums.InfrDomain.ROAD) -> EditorSceneSnapshot:
+static func capture(container: Node, scene: Node = null, mode: StringName = EnumInfrDomain.ROAD) -> EditorSceneSnapshot:
 	var snapshot: EditorSceneSnapshot = for_nodes(container.get_children(), null, scene, mode)
 	for node: Node in container.find_children("*", "", true, false):
 		if node.owner != null:

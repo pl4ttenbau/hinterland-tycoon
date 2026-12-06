@@ -82,13 +82,6 @@ static func get_aabb(points: Array[Vector3]) -> AABB:
 		bounds = bounds.expand(point)
 	return bounds
 
-static func infr_domain_str_2_enum(infr_domain_str: String) -> Enums.InfrDomain:
-	if infr_domain_str == "RAIL": return Enums.InfrDomain.RAIL
-	elif infr_domain_str == "ROAD": return Enums.InfrDomain.ROAD
-	elif infr_domain_str == "WATER": return Enums.InfrDomain.WATER
-	elif infr_domain_str == "AIR": return Enums.InfrDomain.AIR
-	else: return Enums.InfrDomain.STATIONARY
-
 
 ## Metadata key holding the authored tile of a PathMesh3D before any fitting.
 const SOURCE_TILE_META := &"source_tile_mesh"
@@ -123,3 +116,17 @@ static func fit_short_path_mesh(path_mesh: PathMesh3D, curve: Curve3D) -> void:
 		surface.set_material(source.surface_get_material(index))
 		surface.commit(fitted)
 	path_mesh.mesh = fitted
+
+## Unit direction pointing from one end of a curve into the curve, measured over `span` metres:
+## long enough that the smoothing right at an end cannot tip it, short enough to follow the end's
+## own heading. `flat` drops the vertical part (for headings on a map, not for 3D placement).
+## Several tram pieces must agree on this frame: the U-turn track and its endcap mesh both use it,
+## so they always line up. Vector3.FORWARD when the curve has no usable length.
+static func direction_into(curve: Curve3D, at_last: bool, span: float = 1.0, flat: bool = false) -> Vector3:
+	var length: float = curve.get_baked_length()
+	var at: float = length if at_last else 0.0
+	var inside: float = clampf(at + (-span if at_last else span), 0.0, length)
+	var into: Vector3 = curve.sample_baked(inside, true) - curve.sample_baked(at, true)
+	if flat:
+		into.y = 0.0
+	return into.normalized() if not into.is_zero_approx() else Vector3.FORWARD

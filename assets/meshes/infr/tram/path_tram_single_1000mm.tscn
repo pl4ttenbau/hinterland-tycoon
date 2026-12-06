@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/gamescripts/nodes/infr/tram_connector_3d.gd" id="1_script"]
+[ext_resource type="Mesh" path="res://assets/meshes/infr/tram/tracks_1000mm_single/tram_single_12m.obj" id="2_single"]
+[ext_resource type="Material" path="res://assets/meshes/infr/tram/tram_rails_material.tres" id="3_rails"]
+
+[sub_resource type="Curve3D" id="Curve3D_single"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -12),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+up_vector_enabled = false
+
+[node name="TramConnector" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="TramPath" type="Path3D" parent="."]
+rotation_edit_mode = 1
+curve = SubResource("Curve3D_single")
+
+[node name="PathMesh3D" type="PathMesh3D" parent="." node_paths=PackedStringArray("path_3d")]
+material_override = ExtResource("3_rails")
+path_3d = NodePath("../TramPath")
+mesh = ExtResource("2_single")
+surface_0/tile_rotation = Vector3(0, 0, 0)
+surface_0/tile_rotation_order = 2
+surface_0/distribution = 0
+surface_0/alignment = 0
+surface_0/warp_along_curve = true
+surface_0/sample_cubic = false
+surface_0/tilt = true
+surface_0/offset = Vector2(0, 0)
+layers = 16
+visibility_range_end = 200.0
+visibility_range_end_margin = 20.0

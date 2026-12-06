@@ -101,6 +101,21 @@ func test_catalog_and_ui() -> bool:
 		var price: Variant = definition.get_purchase_price()
 		check(definition.purchase_price == RailVehicleTypeData.PRICING.price_for(definition), "%s stored rail price matches the generator (%s vs %s)" % [definition.key, definition.purchase_price, RailVehicleTypeData.PRICING.price_for(definition)])
 		check(price is int and price > 0 and price % 100 == 0, "%s has a positive rounded price" % definition.key)
+		var rail := definition as RailVehicleTypeData
+		if rail.is_tender:
+			var picker := VehicleListUi.new()
+			picker.all_vehicle_types = [rail]
+			picker.filter()
+			check(picker.filtered.is_empty(), "%s has no standalone purchase row" % rail.key)
+			picker.free()
+			continue
+		var purchase_price: int = price
+		if not rail.mandatory_tender_key.is_empty():
+			var tender := rail.required_tender()
+			check(tender != null, "%s has its required tender" % rail.key)
+			if tender == null:
+				continue
+			purchase_price += int(tender.get_purchase_price())
 		var item: VehicleListItemUi = item_scene.instantiate()
 		item.veh_type_key = definition.key
 		item.headline_text = definition.display_name
@@ -111,8 +126,10 @@ func test_catalog_and_ui() -> bool:
 		await tree.process_frame
 		var label: Label = item.get_node("%PurchasePriceLabel")
 		var estimated: bool = definition.has_motor and definition.tractive_effort_kn == null
-		var expected: String = "%sDM %d" % ["~" if estimated else "", price]
-		check(label.text == expected, "%s displays its computed price and estimate marker" % definition.key)
+		var expected: String = "%sDM %d" % ["~" if estimated else "", purchase_price]
+		check(label.text == expected, "%s displays its purchase total and estimate marker (%s vs %s)" % [definition.key, label.text, expected])
+		if not rail.mandatory_tender_key.is_empty():
+			check(label.tooltip_text.contains("Includes the required tender."), "%s explains the included tender" % rail.key)
 		var country: Label = item.get_node("HMargin/VehicleListHLayout/VBoxContainer/Control/VehicleTypeCountryLabel")
 		check(country.get_global_rect().end.x <= label.get_global_rect().position.x, "Price does not overlap the country label")
 		check(label.get_global_rect().end.x <= item.get_global_rect().end.x - 12.0, "Price fits inside the vehicle row")

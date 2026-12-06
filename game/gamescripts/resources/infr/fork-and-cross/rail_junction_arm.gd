@@ -22,15 +22,13 @@ var junction: RailJunctionData
 @export var position: Vector3:
 	get(): return railNode.position
 
-@export_storage var container: RailJunction3D
-
 @export_storage var track: RailTrackData:
 	get(): return self.railNode.parent_line
 	set(value): pass
 
 #region Initialization
 func _init():
-	super(Enums.EntityTypes.FORK)
+	super(EnumEntityType.FORK)
 	self.num = RailJunctionArm._next_fork_num()
 
 static func _next_fork_num() -> int:

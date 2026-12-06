@@ -11,7 +11,9 @@ WorldServices
 ├── Infr
 │   ├── Rails (fork loader and rail builder)
 │   ├── Stations (connectors and passenger spawning)
-│   └── Roads (industry exit connector)
+│   ├── Roads (industry exit connector)
+│   ├── TramTracks
+│   └── PassengerTransit (routes and boarding, see passenger-transit.md)
 ├── Vehicles
 ├── Industries
 ├── Depots

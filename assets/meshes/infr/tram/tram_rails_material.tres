@@ -1,0 +1,10 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" uid="uid://cg0ppuouoybm2" path="res://assets/meshes/infr/tram/tex/tex_tram_rails_d.png" id="1_albedo"]
+
+[resource]
+albedo_texture = ExtResource("1_albedo")
+metallic = 0.6
+metallic_specular = 0.5
+roughness = 0.45
+texture_filter = 5

@@ -10,10 +10,10 @@ func setup(nearby: Array[InterchangeData]) -> void:
 	_nearby = nearby
 	_station.visible = nearby.size() > 1
 	if nearby.size() == 1:
-		_label.text = "%s · %s" % [nearby[0].interchange_name, nearby[0].town_name]
+		_label.text = nearby[0].display_name()
 		return
 	for interchange: InterchangeData in nearby:
-		_station.add_item("%s — %s" % [interchange.interchange_name, interchange.town_name])
+		_station.add_item(interchange.display_name())
 
 func selected_interchange() -> InterchangeData:
 	return _nearby[_station.selected if _station.visible else 0]

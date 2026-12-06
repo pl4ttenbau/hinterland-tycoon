@@ -37,14 +37,83 @@ func _on_session_ready() -> void:
 
 func _run() -> void:
 	self.check(self.test_catalog_lifecycle(), "Catalog lifecycle test finished")
+	self.check(self.test_depot_gauges(), "Depot gauge filtering test finished")
+	self.check(self.test_mandatory_tenders(), "Mandatory tender test finished")
 	self.check(self.test_invalid_catalogs(), "Invalid catalog test finished")
 	self.check(self.test_road_catalogs(), "Road catalog test finished")
+	self.check(self.test_failure_reason(), "Failure reason test finished")
 	self.check(self.test_industry_catalogs(), "Industry catalogs test finished")
 	test_town_wealth_is_local_to_map()
 	self.check(self.test_residence_catalogs(), "Residence catalog test finished")
 	self.check(self.test_map_locations(), "Map location test finished")
 	print("Type catalog tests: %d failures" % self.failures)
 	get_tree().quit(1 if self.failures > 0 else 0)
+
+func test_mandatory_tenders() -> bool:
+	var catalog: Array = JSON.parse_string(FileAccess.get_file_as_string(RailVehicleTypesLoader.CATALOG_PATH))
+	var engine_data: Dictionary = catalog.filter(func(row: Dictionary) -> bool: return row.key == "mpsb_12")[0].duplicate(true)
+	var tender_data: Dictionary = catalog.filter(func(row: Dictionary) -> bool: return row.key == "mpsb_wismar_wagon")[0].duplicate(true)
+	engine_data.key = "test_tender_engine"
+	engine_data.mandatory_tender_key = "test_tender"
+	tender_data.key = "test_tender"
+	tender_data.is_tender = true
+	var engine := VehicleMapper.rail_type_dict_to_class(engine_data)
+	var tender := VehicleMapper.rail_type_dict_to_class(tender_data)
+	if engine == null or tender == null:
+		return false
+	GameTypes.vehicle_types_dict[engine.key] = engine
+	GameTypes.vehicle_types_dict[tender.key] = tender
+	check(engine.mandatory_tender_key == tender.key and tender.is_tender, "JSON tender fields reach rail vehicle data")
+	var picker := VehicleListUi.new()
+	picker.all_vehicle_types = [engine, tender]
+	picker.filter()
+	check(picker.filtered == [engine], "Tender is hidden even when wagons are listed")
+	picker.free()
+	var order := TrainVehicleListDto.new()
+	order.append(TrainVehicleDto.of(0, engine.key))
+	check(order.purchase_rows().size() == 2 and order.purchase_rows()[1].veh_type_key == tender.key, "Purchase expands the engine into its required pair")
+	check(order.purchase_price() == int(engine.get_purchase_price()) + int(tender.get_purchase_price()) \
+		and order.purchase_price() == engine.purchase_bundle_price(), "Displayed bundle and actual purchase both include the tender price")
+	var forbidden := TrainVehicleListDto.new()
+	forbidden.append(TrainVehicleDto.of(0, tender.key))
+	check(forbidden.purchase_price() == -1 and Train3D.of(tender.key, null) == null, "Tender cannot be purchased or spawned alone")
+	check(TrainCoupling.required_tender_joint(engine, tender) and TrainCoupling.required_tender_joint(tender, engine), "Mandatory joint is protected in either consist order")
+	var previous_rails: RailsLoader = Managers.rails
+	Managers.rails = RailsLoader.new()
+	var track := RailTrackData.new()
+	track.num = 142
+	track.infr_type_key = "750_MM"
+	track.add_node(RailNodeData.of(0, Vector3.ZERO, track), false)
+	track.add_node(RailNodeData.of(1, Vector3(0, 0, -100), track), false)
+	track.build_curve()
+	Managers.rails.track_storage.add(track)
+	var train := Train3D.of(engine.key, VehicleStartPos.of(142, 0, Enums.PathDirection.TRACK_NODES_INCREASE))
+	check(train.vehicles.size() == 2 and train.vehicles[1].vehicle_obj.veh_type == tender, "Factory automatically spawns the tender immediately behind its engine")
+	train.spawn_wagon(VehicleData.of(tender.key))
+	check(train.vehicles.size() == 2, "Direct wagon spawning cannot add a standalone tender")
+	train.free()
+	Managers.rails.free()
+	Managers.rails = previous_rails
+	GameTypes.vehicle_types_dict.erase(engine.key)
+	GameTypes.vehicle_types_dict.erase(tender.key)
+	return true
+
+func test_depot_gauges() -> bool:
+	var picker := VehicleListUi.new()
+	var track := RailTrackData.new()
+	picker.depot_track = track
+	for definition: VehicleTypeData in GameTypes.vehicle_types_dict.values():
+		if definition is RailVehicleTypeData:
+			picker.all_vehicle_types.append(definition)
+	for gauge: String in ["750_MM", "NORMAL_GAUGE"]:
+		track.infr_type_key = gauge
+		picker.filter()
+		check(not picker.filtered.is_empty(), "%s depot has matching vehicles" % gauge)
+		for definition: VehicleTypeData in picker.all_vehicle_types:
+			check(picker.filtered.has(definition) == (definition.usable_infr.subtype == gauge and not definition.is_tender),
+				"%s depot filters %s by exact gauge" % [gauge, definition.key])
+	picker.free()
+	return true
 
 func test_catalog_lifecycle() -> bool:
 	self.check(not GameTypes.is_initialized, "Catalog initialization is explicit")
@@ -58,17 +127,19 @@ func test_catalog_lifecycle() -> bool:
 	first_session.scene_root_ready.connect(self._on_session_ready)
 	self.add_child(first_session)
 	self.check(self.completion_had_all_types, "Completion includes vehicles and every other catalog")
-	self.check(self.categories == [&"goods", &"infrastructure", &"industries", &"residences", &"rail_vehicles", &"road_vehicles"], "All categories load in dependency order")
+	self.check(self.categories == [&"goods", &"infrastructure", &"industries", &"residences", &"rail_vehicles", &"road_vehicles", &"tram_vehicles"], "All categories load in dependency order")
 	self.check(self.session_ready_count == 1, "First session starts after loading")
 	var source_catalog: Array = JSON.parse_string(FileAccess.get_file_as_string(RailVehicleTypesLoader.CATALOG_PATH))
 	var road_catalog: Array = JSON.parse_string(FileAccess.get_file_as_string(RoadVehicleTypesLoader.CATALOG_PATH))
-	self.check(not source_catalog.is_empty() and GameTypes.vehicle_types.size() == source_catalog.size() + road_catalog.size(), "Rail and road catalogs load together")
+	var tram_catalog: Array = JSON.parse_string(FileAccess.get_file_as_string(TramVehicleTypesLoader.CATALOG_PATH))
+	self.check(not source_catalog.is_empty() and GameTypes.vehicle_types.size() == source_catalog.size() + road_catalog.size() + tram_catalog.size(),
+		"Rail, road and tram catalogs load together")
 	for index: int in range(source_catalog.size()):
 		var vehicle: VehicleTypeData = GameTypes.vehicle_types[index]
 		self.check(vehicle is RailVehicleTypeData, "Rail catalog creates rail definitions")
 		self.check(vehicle.motor_type == GameEnums.MotorType[source_catalog[index].get("motor_type", "UNKNOWN")], "Catalog motor types load through the shared enum")
 		self.check(vehicle.mass_tonnes == source_catalog[index].get("mass_tonnes") and vehicle.motor_power_kw == source_catalog[index].get("motor_power_kw"), "Catalog mass and power values are preserved")
-		self.check(vehicle.usable_infr.domain == Enums.InfrDomain.RAIL, "Rail loader supplies the runtime domain")
+		self.check(vehicle.usable_infr.domain == EnumInfrDomain.RAIL, "Rail loader supplies the runtime domain")
 	self.check(GameTypes.get_veh_type("loco_faur").max_speed_kmh == 40, "Current FAUR speed (L45H, 40 km/h) survives migration")
 	self.check(is_equal_approx(GameTypes.get_veh_type("loco_faur").length_metres, 9.5), "Vehicle length survives migration")
 	self.check(GameTypes.get_veh_type("wismar_railbus").capacity.amount == 65, "Current railbus capacity survives migration")
@@ -88,11 +159,22 @@ func test_catalog_lifecycle() -> bool:
 	later_session.scene_root_ready.connect(self._on_session_ready)
 	self.add_child(later_session)
 	self.check(GameTypes.ensure_initialized() == OK, "Repeated initialization succeeds")
-	self.check(self.completion_count == 1 and self.categories.size() == 6, "Scene changes do not reload or repeat completion events")
+	self.check(self.completion_count == 1 and self.categories.size() == 7, "Scene changes do not reload or repeat completion events")
 	self.check(self.session_ready_count == 2, "Late session starts using persistent readiness")
 	self.check(GameTypes.get_veh_type(first_vehicle.key) == first_vehicle, "Scene changes preserve definition identity")
 	self.check(GameTypes.get_res_bld_type(first_residence.key) == first_residence, "Scene changes preserve residence definition identity")
 	later_session.free()
+	return true
+
+## A loader stopping with fail() keeps its message, so GameTypes can show the player why loading
+## failed; the road texture check names the missing image and the command that cuts it.
+func test_failure_reason() -> bool:
+	var loader := InfrTypesLoader.new()
+	self.check(loader.failure.is_empty(), "A fresh loader has no failure")
+	self.check(loader.fail("Road texture x has no image") == ERR_INVALID_DATA and loader.failure == "Road texture x has no image",
+		"fail() keeps the message and returns the error")
+	var problems: Array[String] = []
+	self.check(not InfrTypesLoader._load_road_textures(problems).is_empty() and problems.is_empty(), "The shipped road textures load without problems")
 	return true
 
 func _on_failed_loader_finished() -> void:
@@ -172,7 +254,7 @@ func test_road_catalogs() -> bool:
 		self.check(definition is RoadVehicleTypeData, "Road catalog creates road definitions")
 		if not definition is RoadVehicleTypeData:
 			continue
-		self.check(definition.usable_infr.domain == Enums.InfrDomain.ROAD, "Road domain is supplied by its catalog")
+		self.check(definition.usable_infr.domain == EnumInfrDomain.ROAD, "Road domain is supplied by its catalog")
 		self.check(definition.max_speed_kmh == entry.get("max_speed_kmh") \
 			and definition.mass_tonnes == entry.get("mass_tonnes") \
 			and definition.motor_power_kw == entry.get("motor_power_kw"), "Known specifications load and unknown specifications remain null")

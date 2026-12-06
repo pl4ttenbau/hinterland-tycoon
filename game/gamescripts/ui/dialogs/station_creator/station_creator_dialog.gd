@@ -12,7 +12,7 @@ const SCENE_PATH := "res://scenes/ui/dialogs/station_creator/station_creator_dia
 
 var tool: StationCreator
 ## Where and how the stop is built, as captured by StationCreator.placement_at():
-## domain ("ROAD" or "RAIL"), origin, and per domain the stop direction (road)
+## domain (EnumInfrDomain.ROAD or RAIL), origin, and per domain the stop direction (road)
 ## or platform side and visibility (rail). The form writes the player's choices
 ## back into it, and create_stop() receives it on confirm.
 var placement: Dictionary
@@ -35,7 +35,7 @@ static func create(source: StationCreator, location: Dictionary) -> StationCreat
 	frame.tool = source
 	frame.placement = location.duplicate(true)
 	frame.nearby = source.nearby_interchanges(location.origin)
-	frame._preview = source.make_rail_preview(location) if location.domain == "RAIL" else source.make_road_preview(location)
+	frame._preview = source.make_rail_preview(location) if location.domain == EnumInfrDomain.RAIL else source.make_road_preview(location)
 	if frame._preview == null:
 		frame.free()
 		return null
@@ -46,7 +46,7 @@ static func create(source: StationCreator, location: Dictionary) -> StationCreat
 
 func _ready() -> void:
 	var adding: bool = not nearby.is_empty()
-	var rail_placement: bool = placement.domain == "RAIL"
+	var rail_placement: bool = placement.domain == EnumInfrDomain.RAIL
 	# 1. Identity: the title and key depend on what is being built.
 	title_text = "Build platform" if rail_placement else ("Add stop to station" if adding else "Create station")
 	dialog_key = "AddStationStopDialog" if adding else "CreateStationDialog"
@@ -139,7 +139,7 @@ func submit() -> String:
 		town_num = _new_station.town_num()
 	var station_type: String = ""
 	var direction := Enums.RoadStopDirection.ROAD_NODES_INCREASE
-	if placement.domain == "ROAD":
+	if placement.domain == EnumInfrDomain.ROAD:
 		direction = _road_options.direction()
 	else:
 		station_type = _rail_options.station_type()

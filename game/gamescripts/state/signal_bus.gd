@@ -22,6 +22,9 @@ signal request_spawn_action(depot_num: int)
 
 @warning_ignore("unused_signal")
 signal request_road_vehicle_spawn(depot: RoadDepotData)
+
+@warning_ignore("unused_signal")
+signal request_tram_vehicle_spawn(depot: TramDepotData)
 #endregion
 
 #region UI
@@ -61,6 +64,33 @@ signal player_entered_road_vehicle(vehicle: RoadVehicle3D)
 
 @warning_ignore("unused_signal")
 signal player_exited_road_vehicle()
+
+## A vehicle is being scrapped (VehicleScrapper): emitted after it left its route and line, just
+## before it is freed, so `vehicle` is still valid during the call. `line_num` is the line it ran
+## on (0: own route), for whatever keeps a line's vehicles in step, e.g. spacing them out.
+@warning_ignore("unused_signal")
+signal vehicle_scrapped(vehicle: Node, line_num: int)
+
+## The company earned `amount` DM (CompanyData.record_delivery) at `site`: the vehicle that delivered
+## passengers, or the industry that used delivered cargo; null when unknown. IncomePopups shows it.
+@warning_ignore("unused_signal")
+signal income_earned(amount: float, site: Node3D)
+
+## Show the player a short note floating up at `site`, e.g. "3 off · 5 on" above a bus whose doors
+## they opened; `refused` when it says why something could not be done. IncomePopups shows it.
+@warning_ignore("unused_signal")
+signal place_note(note: String, site: Node3D, refused: bool)
+
+## `amount` passengers waiting at `interchange` for interchange `target_num` gave up and went home
+## (lines plan 7b, StationGoodsSpawner.send_home()). Town satisfaction counts them (7c).
+@warning_ignore("unused_signal")
+signal passengers_gave_up(interchange: InterchangeData, target_num: int, amount: int)
+
+## `amount` passengers boarded a carrier (vehicle, train or the player) from the stop stock `stock`,
+## an interchange's shared inventory (InventoryTransferService.transfer()). Town satisfaction counts
+## them (lines plan 7c, TownSatisfaction).
+@warning_ignore("unused_signal")
+signal passengers_boarded(stock: GoodsInventory, amount: int)
 #endregion
 
 #region Rails
@@ -151,6 +181,14 @@ signal unhandled_collider_click(collider: Node3D)
 #endregion
 
 #region UI
+## Keyboard-controlled presentation mode; the radial menu remains available.
+@warning_ignore("unused_signal")
+signal cinematic_mode_changed(enabled: bool)
+
 @warning_ignore("unused_signal")
 signal ui_update_tick()
+
+## The world was paused (true) or runs again (false); see WorldPause.
+@warning_ignore("unused_signal")
+signal world_pause_changed(paused: bool)
 #endregion

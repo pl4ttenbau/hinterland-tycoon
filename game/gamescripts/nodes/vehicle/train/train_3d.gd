@@ -22,6 +22,18 @@ static var _last_train_num: int = 0
 
 @export var current_station: StationCatchmentArea
 
+## Automatic route for trams (tram routes step 4): the editable plan, and the executor driving a frozen
+## copy of it. A railway train has both too, but TramPlanExecutor refuses to start off tram track;
+## railway routes come later.
+@export var route_plan: RoutePlan = RoutePlan.new()
+var plan_execution: TramPlanExecutor = TramPlanExecutor.new()
+## The transit line this vehicle runs on (TransitLine.num), 0 for its own route. Set and cleared by
+## LineAssignment only, which also gives the vehicle a copy of the line's plan.
+@export var line_num: int = 0
+## The player sits in the train and drives it by hand (PlayerControl). Automatic route driving pauses
+## meanwhile and resumes from wherever the player leaves the train.
+var player_driving: bool = false
+
 static func _next_train_num() -> int:
 	Train3D._last_train_num += 1
 	return Train3D._last_train_num
@@ -34,6 +46,9 @@ func _notification(what: int) -> void:
 		self.movement.configure(self)
 
 static func of(_veh_type_key: String, _start_pos: VehicleStartPos) -> Train3D:
+	var definition: VehicleTypeData = GameTypes.get_veh_type(_veh_type_key)
+	if definition is RailVehicleTypeData and not definition.spawn_error().is_empty():
+		return null
 	var inst: Train3D = load(EMPTY_SCENE_PATH).instantiate()
 	inst.spawn_locomotive(VehicleData.of(_veh_type_key), _start_pos)
 	inst.movement.init_segment_path()
@@ -41,18 +56,50 @@ static func of(_veh_type_key: String, _start_pos: VehicleStartPos) -> Train3D:
 
 #endregion
 
+func set_player_driving(enabled: bool) -> void:
+	self.player_driving = enabled
+
+## Movement runs first (its physics priority is one lower), so the executor sees this tick's position.
+func _physics_process(_delta: float) -> void:
+	self.plan_execution.tick(self)
+
+#region Inventory access
+## Where the train's inventory is reached (InventoryEndpoint.access_point_of()): its leading vehicle.
+## The Train3D root stays at the world origin while the vehicles move.
+func inventory_access_point() -> Node3D:
+	return locomotive if is_instance_valid(locomotive) else self
+
+## The train's name in inventory lists.
+func inventory_label() -> String:
+	return "Train %d" % num
+#endregion
+
 #region Vehicle Spawning
 func spawn_locomotive(veh_data: VehicleData, start_pos: VehicleStartPos):
+	if veh_data.veh_type is RailVehicleTypeData and not veh_data.veh_type.spawn_error().is_empty():
+		return
 	self.train_obj = TrainData.of(veh_data)
 	self.movement.direction = start_pos.dir
 	# load vehicle 
 	self.add_vehicle(RailVehicle3D.of_vehicle_obj(veh_data, self), true)
 	# set starting node
-	self.movement.last_node = start_pos.track_obj.get_rail_node(start_pos.node_index)
+	self.movement.last_node = start_pos.start_node()
+	_spawn_required_tender(veh_data)
 
 func spawn_wagon(veh_data: VehicleData):
+	if veh_data.veh_type is RailVehicleTypeData and not veh_data.veh_type.spawn_error().is_empty():
+		return
 	self.train_obj.append_vehicle(veh_data)
 	self.add_vehicle(RailVehicle3D.of_vehicle_obj(veh_data, self), false)
+	_spawn_required_tender(veh_data)
+
+func _spawn_required_tender(veh_data: VehicleData) -> void:
+	var definition := veh_data.veh_type as RailVehicleTypeData
+	if definition == null or definition.mandatory_tender_key.is_empty():
+		return
+	var tender := VehicleData.of(definition.mandatory_tender_key)
+	self.train_obj.append_vehicle(tender)
+	self.add_vehicle(RailVehicle3D.of_vehicle_obj(tender, self), false)
 
 func add_vehicle(veh3d: RailVehicle3D, is_locomotive: bool = false):
 	veh3d.train3d = self
@@ -64,6 +111,7 @@ func add_vehicle(veh3d: RailVehicle3D, is_locomotive: bool = false):
 	veh3d.offset_to_first = vehicles[num_in_train - 1].offset_to_first \
 		+ veh3d.calc_offset_to_previous(num_in_train) if num_in_train > 0 else 0.0
 	$TrainVehicles.add_child(veh3d)
+	self.refresh_capacity()
 	self.on_vehicle_added.emit(veh3d)
 
 ## Retain the actual vehicles, including their models, cameras and collision bodies.
@@ -93,7 +141,41 @@ func replace_consist(ordered: Array[RailVehicle3D]) -> void:
 		data.append(vehicle.vehicle_obj)
 	var engine: VehicleData = locomotive.vehicle_obj if locomotive != null else null
 	train_obj.replace_consist(data, engine)
+	self.refresh_capacity()
 
+#endregion
+
+#region Capacity
+## A train has one inventory for the whole consist. It holds what its vehicles can carry together:
+## the sum of their catalog capacities, and only their goods categories (like a road vehicle's
+## inventory). Recomputed whenever the consist changes. A lone locomotive carries nothing.
+## Stock already on board is never removed here; coupling and splitting check the new capacity first
+## (TrainCoupling), and a category that no vehicle carries any more only stops further loading.
+func refresh_capacity() -> void:
+	var container: InventoryContainer = InventoryContainer.find_on(self)
+	if container == null:
+		return
+	container.capacity_override = Train3D.capacity_of(self.vehicles)
+	var categories: Array[BaseGoodsType.ResourceCategory] = []
+	for vehicle: RailVehicle3D in self.vehicles:
+		var capacity: GoodsCapacity = Train3D._capacity_of_vehicle(vehicle)
+		if capacity != null and capacity.goods_cat not in categories:
+			categories.append(capacity.goods_cat)
+	container.accepted_categories = categories
+
+## What these vehicles can carry together, from their catalog capacities.
+static func capacity_of(consist: Array[RailVehicle3D]) -> float:
+	var total: float = 0.0
+	for vehicle: RailVehicle3D in consist:
+		var capacity: GoodsCapacity = Train3D._capacity_of_vehicle(vehicle)
+		if capacity != null:
+			total += capacity.amount
+	return total
+
+static func _capacity_of_vehicle(vehicle: RailVehicle3D) -> GoodsCapacity:
+	if not is_instance_valid(vehicle) or vehicle.vehicle_obj == null or vehicle.vehicle_obj.veh_type == null:
+		return null
+	return vehicle.vehicle_obj.veh_type.capacity
 #endregion
 
 #region Size Getters

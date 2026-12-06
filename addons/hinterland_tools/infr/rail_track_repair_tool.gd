@@ -44,7 +44,7 @@ func run(args: PackedStringArray) -> int:
 	if map_key.is_empty() or map_key.begins_with("--") or map_key.get_file() != map_key or map_key in [".", ".."]:
 		printerr("Missing or invalid --map.\n" + USAGE)
 		return 2
-	var path: String = InfrJsonStore.INFR_JSON_PATH_TEMPLATE % [map_key, "tracks"]
+	var path: String = MapPaths.json(map_key, "tracks")
 	var source: InfrCatalogReadResult = InfrJsonStore.read_records(path)
 	if not source.ok or not source.exists:
 		printerr("Cannot read %s: %s" % [path, source.error if not source.ok else "file does not exist"])

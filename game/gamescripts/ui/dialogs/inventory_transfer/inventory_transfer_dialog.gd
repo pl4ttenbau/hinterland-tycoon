@@ -105,7 +105,7 @@ func _find_inventory(items: Array[InventoryEndpoint], id: int, fallback: int) ->
 ## partner is a stop, so the right side prefers one, then anything else.
 func _default_right(items: Array[InventoryEndpoint], left: int) -> int:
 	for index: int in range(items.size()):
-		if index != left and items[index].kind == InventoryEndpoint.Kind.STOP:
+		if index != left and InventoryRoles.is_stop(items[index].entity_type):
 			return index
 	for index: int in range(items.size()):
 		if index != left:

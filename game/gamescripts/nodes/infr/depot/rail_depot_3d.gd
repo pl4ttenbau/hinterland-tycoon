@@ -20,13 +20,14 @@ static func of(depot_obj: RailDepotData) -> RailDepot3D:
 	return instanciated_container
 	
 func adjust_rotation():
-	var target_pos: Vector3 = Vector3.ZERO
+	var target_pos: Vector3
 	if self.depot.track_pos == "START":
 		target_pos = self.track.nodes[1].position
 	else:
 		var rot_target_node_index = self.track.get_end_node().index -1
 		target_pos = self.track.get_rail_node(rot_target_node_index).position
-	if target_pos != Vector3.ZERO:
+	# The world origin is a valid target; look_at only fails when the target coincides with the depot.
+	if not target_pos.is_equal_approx(self.global_position):
 		self.look_at(target_pos)
 #endregion
 	

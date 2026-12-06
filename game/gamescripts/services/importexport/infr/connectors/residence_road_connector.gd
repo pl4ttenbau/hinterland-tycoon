@@ -18,7 +18,7 @@ static func editor_roads(world: Node) -> Array[EditorInfrLine3D]:
 	var by_id: Dictionary = {}
 	var cache: Node = EditorCache.find(world)
 	for node: Node in world.find_children("*", "", true, false):
-		if node is EditorInfrLine3D and node.infr_domain == Enums.InfrDomain.ROAD and node.num >= 0:
+		if node is EditorInfrLine3D and node.infr_domain == EnumInfrDomain.ROAD and node.num >= 0:
 			if not by_id.has(node.num) or (cache != null and cache.is_ancestor_of(node)):
 				by_id[node.num] = node
 	var result: Array[EditorInfrLine3D] = []
@@ -33,7 +33,7 @@ static func find_on_editor_roads(exit_position: Vector3, roads: Array[EditorInfr
 static func prepare_editor_roads(roads: Array[EditorInfrLine3D]) -> Array[RoadCurveCandidate]:
 	var candidates: Array[RoadCurveCandidate] = []
 	for road: EditorInfrLine3D in roads:
-		if is_instance_valid(road) and road.infr_domain == Enums.InfrDomain.ROAD and road.curve != null:
+		if is_instance_valid(road) and road.infr_domain == EnumInfrDomain.ROAD and road.curve != null:
 			candidates.append(RoadCurveCandidate.from_curve(road.num, road.curve, road.global_transform))
 	return candidates
 

@@ -4,6 +4,14 @@ Run all automated tests from the project root:
 sh tests/run-tests.sh
 ```
 
+Cinematic mode: **K** hides the HUD and FPS monitor while keeping the action wheel
+available. Press K again to restore the GUI. Opening a dialog restores the GUI;
+K is ignored in the main menu and while a dialog is open. **O** saves the current
+view, including visible UI, to `user://screenshots`. Use K and close the wheel
+before taking a clean screenshot. World pause uses **P**.
+Run `sh tests/run-tests.sh cinematic_mode` for shortcut,
+canvas visibility, dynamic wheel icon and dialog checks.
+
 Harz Brockenlok import and gameplay integration: `sh tests/run-tests.sh harz_99_23_24`.
 This checks the production catalog and gauge picker, imported mesh/material,
 metre scale, rail-head placement, coupler spacing with a GHE wagon, camera,
@@ -19,6 +27,11 @@ the editor first; its output goes to `_import.log`. The runner then starts each
 suite in a separate headless process. Logs go to the git-ignored `tmp/` folder
 in the project, which each full run empties first. For each suite it prints
 PASS, FAIL or TIMEOUT and the seconds taken.
+Every Godot run gets a lower CPU priority (`nice`, `TEST_NICE`, default 10), so the
+desktop stays responsive while tests use idle CPU at full speed. For hard caps, set
+`TEST_CPU` (e.g. `200%` = two cores) and/or `TEST_MEMORY` (e.g. `4G`; a run above it
+is killed and counts as FAIL); both use `systemd-run --user`:
+`TEST_CPU=200% TEST_MEMORY=4G sh tests/run-tests.sh`.
 TIMEOUT means the suite never quit and was stopped after 120 s, usually because
 a script error ended `_run()` before `quit()`. It exits with a nonzero status if
 any suite fails.
@@ -215,3 +228,7 @@ godot --headless --path . --script res://tests/radial_actions_test.gd -- --no-mc
 ```
 
 See `doc/circular-menu.md` for the supported actions and owned control.
+
+Town list (lines 7d): `sh tests/run-tests.sh town_list` checks the station and
+waiting-passenger counts per town, sorting, selection, the 3 s refresh timer,
+the T key and the TownsDialog.

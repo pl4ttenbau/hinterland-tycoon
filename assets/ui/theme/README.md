@@ -9,6 +9,7 @@ Run `res://scenes/ui/theme_preview.tscn` to inspect controls and interaction sta
 Set **Theme Type Variation** on a Control to use:
 
 - `RoundButton` (Button): circular with equal width and height; use a 64 × 64 minimum size and a short label or icon. Wider content produces a pill.
+- `LampKey` (Button): illuminated push key, a bakelite cap with a slim amber strip lamp along its bottom edge that lights while the key is on. Use the `LampKey` script (`game/gamescripts/ui/dialogs/common/lamp_key.gd`), which adds and switches the lamp; for independent on/off choices such as the goods of a stop.
 - `ManagementButton` (Button): compact, shallow controls for menus and lists.
 - `PrimaryButton` (Button): management button geometry with a brighter edge for the primary action.
 - `DangerButton` (Button): compact oxide red stop/destructive action.
@@ -25,4 +26,4 @@ Coverage includes buttons, menus, checks/toggles, panels, fields, lists/trees, t
 
 The game UI uses the project default across menus, HUD, dialogs, inventory, and vehicle lists. List rows use `ListRowPanel`, cab brake/reverse controls use `RoundButton`, and vehicle removal uses `DangerButton`. The custom radial menu reads matching green/amber colours from this theme. World signage retains its physical sign styling.
 
-Material depth follows function: sheet metal has restrained highlights, switch caps have a raised collar, and instruments have an inner lip. The brake/direction cluster couples depressed button faces with labelled amber/green lamps. The traction slider has a grip and a matching plate; check toggles use rocker icons. Recent optical text alignment and dropdown arrow padding remain in place.
+Material depth follows function: sheet metal has restrained highlights, switch caps have a raised collar, and instruments have an inner lip. The brake/direction cluster couples depressed button faces with labelled amber/green lamps. The traction slider has a grip and a matching plate; check toggles use bat-handle lever switches on a knurled collar, lever up for on, with a green pilot lamp. Recent optical text alignment and dropdown arrow padding remain in place.

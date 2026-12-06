@@ -1,4 +1,4 @@
 class_name ResBldCollider extends ClickableCollider
 
 func get_click_ref() -> ClickRef:
-	return ClickRef.new(Enums.EntityTypes.RESIDENCIAL, -1)
+	return ClickRef.new(EnumEntityType.RESIDENCIAL, -1)

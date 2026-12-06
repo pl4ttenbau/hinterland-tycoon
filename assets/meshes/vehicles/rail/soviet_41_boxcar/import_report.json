@@ -1,0 +1,46 @@
+{
+  "source_blend": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/rail/soviet_41_boxcar/blend/soviet_41_boxcar_packed.blend",
+  "source_blend_sha256": "d11e1b7f3414f47a27101b45a75e1cb9ff228f45ff7d25812ff7dfd17f02fae9",
+  "existing_export_sha256": {
+    "mesh/soviet_41_boxcar.gltf": "feec7d4a8025e33b54e9c53e7cd0aaa9693e6f705cb060e20491273d6322eb5a",
+    "mesh/soviet_41_boxcar.bin": "ed7fc68031e17af653fce9ea75b250b9e534321174f491d88c496d53dbd96bea",
+    "mesh/tex/tex_soviet_41_boxcar_d.png": "b6e5ecaede5088e074720474e6a0601e8092947d925ba9398989aa7b76883274",
+    "mesh/tex/tex_uzd_wagon_bogeys_d.png": "e36c0beeae29592f711ba77eaf1a73384afd6549f83761f07b65ecf3bad6af6e"
+  },
+  "meshes": 1,
+  "materials": 2,
+  "triangles": 2991,
+  "texture_dimensions": [
+    [
+      1024,
+      1024
+    ],
+    [
+      512,
+      512
+    ]
+  ],
+  "coupler_mating_planes_godot_z": [
+    -5.268252,
+    5.286663
+  ],
+  "coupler_envelope_length_metres": 10.554915,
+  "centering_godot_z": -0.0092055,
+  "tread_plane_godot_y": 0.0400525,
+  "tread_correction_godot_y": -0.0400525,
+  "flange_bottom_godot_y": -0.017077,
+  "runtime_coupler_height_metres": 0.616402,
+  "notes": [
+    "User-provided glTF, buffer, textures and editable Blender source preserved unchanged; no re-export needed.",
+    "One mesh with two material surfaces: retain higher-resolution 1024 body atlas independently of the shared 512 bogey atlas.",
+    "Coupling planes measured on the flat inner shoulder of each asymmetric coupling head, not its projecting finger. Runtime attachment planes are Z +/-5.2774575.",
+    "Tread bottom sampled at X +/-0.357318 and +/-0.403660, Y~0.0400525; inner flange bottom is Y~0.0229755. Wheel gauge matches 750 mm track.",
+    "Original UVs retained, including repeating bogey UV coordinates outside 0..1. No normal/metal/rough textures were supplied; scalar roughness .75 body and .5 bogeys, metallic 0.",
+    "20 t capacity corroborated by NERHT Eastern Star 84, p6 (preserving foundation first-hand acquisition report).",
+    "Exact 41-series subtype not established. 8.6 t empty is provisional 41-011/012 family data; speed 50 km/h is a provisional gameplay cap. No unverified braked mass authored."
+  ],
+  "references": [
+    "https://www.nerht.org.uk/docs_newsletters/es/EasternStar084.pdf",
+    "https://wiki.nashtransport.ru/wiki/Модели_узкоколейного_подвижного_состава_СНГ"
+  ]
+}
