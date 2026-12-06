@@ -232,3 +232,6 @@ See `doc/circular-menu.md` for the supported actions and owned control.
 Town list (lines 7d): `sh tests/run-tests.sh town_list` checks the station and
 waiting-passenger counts per town, sorting, selection, the 3 s refresh timer,
 the T key and the TownsDialog.
+
+Train routing step 1: `sh tests/run-tests.sh rail_stop_places` checks where a train
+stands at a rail stop (centred, one place per direction) and its leading vehicle's stop target.
