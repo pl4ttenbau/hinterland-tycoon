@@ -137,10 +137,11 @@ func _show_marker(marker: RailMarkerData, track: RailTrackData) -> void:
 	_set_render_layers(post)
 	root.add_child(post)
 	# Right-hand running: a sign right of the node order faces trains travelling in node order, a left
-	# one those travelling against it. Kept level, so gradients don't tilt the post.
+	# one those travelling against it. Kept level, so gradients don't tilt the post. The model's front
+	# is +Z (like the rail signal's), hence use_model_front: plain look_at() turns -Z to the target.
 	var facing: Vector3 = increasing * -side
 	if not facing.is_zero_approx():
-		post.look_at(post.global_position + facing)
+		post.look_at(post.global_position + facing, Vector3.UP, true)
 	var label := Label3D.new()
 	label.text = marker.display_name()
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
