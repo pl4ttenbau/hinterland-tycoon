@@ -44,9 +44,9 @@ static func auto_service(plan: RoutePlan, index: int, stops: Dictionary, capacit
 ## does there: "Barth-Bakery · auto: ↑ grains, milk", "Elend-Ort · custom: ↓ lumber",
 ## "Anklam-HBF · pass through". Other points show their name only.
 static func point_row(plan: RoutePlan, index: int, stops: Dictionary, capacity: GoodsCapacity,
-		depots: Array[RoadDepotData] = [], markers: RoadMarkerStore = null) -> String:
+		depots: Array[RoadDepotData] = [], markers: RoadMarkerStore = null, rail_markers: RailMarkerStore = null) -> String:
 	var point: RoutePoint = plan.points[index]
-	var point_name: String = point.display_name(stops, depots, markers)
+	var point_name: String = point.display_name(stops, depots, markers, rail_markers)
 	if point.kind != RoutePoint.Kind.STOP:
 		return point_name
 	var mode: String = EnumStopService.title(point.service).to_lower()

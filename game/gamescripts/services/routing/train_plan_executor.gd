@@ -112,10 +112,15 @@ func _transit_mode() -> StringName:
 
 ## Where a marker is, for the passenger route's section lengths (stops are placed by their interchange).
 func _point_position(point: RoutePoint) -> Vector3:
+	return TrainPlanExecutor.point_position(point, _stops())
+
+## The same without a train, so a line nobody drives yet still gets its section lengths
+## (PassengerTransitManager): the world position of a rail point, Vector3.INF if gone.
+static func point_position(point: RoutePoint, stops: Dictionary) -> Vector3:
 	var rails: RailsLoader = _rails()
 	if rails == null:
 		return Vector3.INF
-	var places: Array[TrackStopPoint] = RailStopPlaces.for_point(point, _stops(), rails.track_storage, rails.markers)
+	var places: Array[TrackStopPoint] = RailStopPlaces.for_point(point, stops, rails.track_storage, rails.markers)
 	return places[0].world_position() if not places.is_empty() else Vector3.INF
 
 func _vehicle_noun() -> String:

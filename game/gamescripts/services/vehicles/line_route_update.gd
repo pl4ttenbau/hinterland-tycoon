@@ -79,6 +79,11 @@ static func _validate_without_vehicles(mode: StringName, plan: RoutePlan) -> Str
 		if network == null:
 			return "Tram network is unavailable."
 		return TramPlanExecutor.validate_plan(plan, network, stops, null)
+	if mode == EnumInfrDomain.RAIL:
+		var rails: RailsLoader = Managers.rails if is_instance_valid(Managers.rails) else null
+		if rails == null:
+			return "Railway network is unavailable."
+		return RailRouteSection.validate_plan(plan, rails.get_network_graph(), stops, rails.track_storage, rails.markers, null)
 	if not is_instance_valid(Managers.roads):
 		return "Road network is unavailable."
 	# Every road, whatever its type: the vehicles that join later are checked again then.

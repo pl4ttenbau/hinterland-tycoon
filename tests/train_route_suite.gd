@@ -3,6 +3,7 @@ extends RefCounted
 ## shared AbstractRailPlanExecutor). 4a/4b: it runs through a rail marker without stopping, sets the
 ## switch into the siding on the way and stands centred at the siding's stop. 4c: it reverses in place
 ## when that is cheaper, stands at a marker to reverse there, and turns at a track end on the way.
+## Step 5: the route dialog offers a train rail stops and rail markers. Step 6: trains run on lines.
 ##
 ## Fixture (all railway track, like rail_signal_test):
 ##   main_in (0..100 along +x) ──switch── main_out (100..300)
@@ -39,7 +40,7 @@ func run(scene_tree: SceneTree) -> int:
 		push_error("Game catalogs failed to load")
 		return 1
 	_build_fixture()
-	for test: StringName in [&"test_executor_choice", &"test_validation", &"test_drive", &"test_reverse_in_place", &"test_zigzag"]:
+	for test: StringName in [&"test_executor_choice", &"test_validation", &"test_drive", &"test_reverse_in_place", &"test_zigzag", &"test_route_dialog", &"test_lines"]:
 		if call(test) != true:
 			check(false, "%s aborted" % test)
 	_free_fixture()
@@ -248,4 +249,72 @@ func test_zigzag() -> bool:
 	var at: TrackStopPoint = train.movement.front_point()
 	check(at.track == siding and at.direction == Enums.PathDirection.TRACK_NODES_INCREASE and absf(at.offset - 50.0) < 1.0,
 		"It stands centred at the siding stop: %s" % at)
+	return true
+
+# The route dialog for the train standing at the siding stop: titled for trains, offering rail stops (not
+# the road stop) and rail markers, and Start hands the plan to the train's executor.
+func test_route_dialog() -> bool:
+	var train: Train3D = added_trains[0]
+	# The draft starts as a copy of the train's plan; start from an empty one.
+	train.route_plan = RoutePlan.new()
+	var dialog := RouteDialog.create(train)
+	tree.root.add_child(dialog)
+	check(dialog.title_text.begins_with("Train route"), "Titled for trains: %s" % dialog.title_text)
+	var points: Node = dialog.get_node("%Route points")
+	var kind: OptionButton = points.get_node("%PointKind")
+	check(kind.item_count == 2 and kind.get_item_id(0) == RoutePoint.Kind.STOP and kind.get_item_id(1) == RoutePoint.Kind.RAIL_MARKER
+		and not kind.disabled, "A train adds rail stops and rail markers")
+	var targets: OptionButton = points.get_node("%Targets")
+	check(targets.item_count == 1 and targets.get_item_text(0).contains("stop 40"), "Only the rail stop is offered, not the road stop")
+	var add: Button = points.get_node("%AddPoint")
+	kind.select(1)
+	kind.item_selected.emit(1)
+	check(targets.item_count == 2 and targets.get_item_text(1).begins_with("Main east"), "Both rail markers are offered by name")
+	targets.select(1)
+	add.pressed.emit()
+	check(not UiState.current_diag is StopServiceDialog, "A marker opens no service dialog")
+	kind.select(0)
+	kind.item_selected.emit(0)
+	targets.select(0)
+	add.pressed.emit()
+	var service := UiState.current_diag as StopServiceDialog
+	check(service != null, "Adding a rail stop opens its service dialog")
+	if service != null:
+		service.confirm()
+		service.free()
+	check(dialog.plan.points.size() == 2 and dialog.plan.points[0].kind == RoutePoint.Kind.RAIL_MARKER
+		and dialog.plan.points[1].kind == RoutePoint.Kind.STOP, "Marker and stop are in the draft")
+	var rows: ItemList = points.get_node("%Points")
+	check(rows.get_item_text(0) == "1. Main east", "The marker row shows its name: %s" % rows.get_item_text(0))
+	(dialog.get_node("%StartButton") as Button).pressed.emit()
+	check(train.plan_execution.running and train.route_plan.points.size() == 2, "Start hands the plan to the train's executor: %s" % train.plan_execution.status)
+	train.plan_execution.stop(train)
+	if is_instance_valid(dialog):
+		dialog.free()
+	return true
+
+# Lines with trains: a RAIL line, which only trains join, checked on the railway.
+func test_lines() -> bool:
+	var train: Train3D = added_trains[0]
+	var old_lines: LineStore = Managers.lines
+	var lines := LineStore.new()
+	Managers.lines = lines
+	var plan := RoutePlan.new()
+	plan.points = [route_point(RoutePoint.Kind.RAIL_MARKER, 2), route_point(RoutePoint.Kind.STOP, 40)]
+	var rail_line: TransitLine = lines.create(EnumInfrDomain.RAIL, plan, "Branch")
+	var tram_line: TransitLine = lines.create(EnumInfrDomain.TRAM, null, "Tram 1")
+	check(LineAssignment.mode_of(train) == EnumInfrDomain.RAIL, "A railway train runs on RAIL lines")
+	check(LineAssignment.assign(train, tram_line) == "Tram 1 is for trams.", "Not on a tram line")
+	check(LineRouteUpdate.validate(rail_line, plan) == "", "Without vehicles a rail line is checked on the railway")
+	var bad := RoutePlan.new()
+	bad.points = [route_point(RoutePoint.Kind.RAIL_MARKER, 2), route_point(RoutePoint.Kind.STOP, 41)]
+	check(LineRouteUpdate.validate(rail_line, bad) == "Point 2: trains can only visit rail stops and rail markers.",
+		"A road stop on a rail line is refused: %s" % LineRouteUpdate.validate(rail_line, bad))
+	check(LineAssignment.assign(train, rail_line) == "" and train.line_num == rail_line.num and train.plan_execution.running,
+		"The train joins the rail line and starts: %s" % train.plan_execution.status)
+	check(LineList.row(rail_line, 1)[1] == "Trains", "The Lines list calls its kind Trains")
+	check(NewLineDialog.KINDS.has(EnumInfrDomain.RAIL), "New lines can be made for trains")
+	train.plan_execution.stop(train)
+	LineAssignment.release(train)
+	Managers.lines = old_lines
 	return true

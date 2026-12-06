@@ -307,11 +307,13 @@ func _headways_drifted() -> bool:
 	return false
 
 ## How a line of `mode` finds where its non-stop points (depots, markers) are, for section lengths. Road
-## points resolve on the road network as the bus executor does it; tram plans only measure between
-## their stops, as the tram executor does.
+## points resolve on the road network as the bus executor does it, rail markers on the railway as the
+## train executor does; tram plans only measure between their stops, as the tram executor does.
 static func _position_resolver(mode: StringName, by_num: Dictionary) -> Callable:
 	if mode == EnumInfrDomain.ROAD:
 		return func(point: RoutePoint) -> Vector3: return RoadPlanExecutor.point_position(point, by_num)
+	if mode == EnumInfrDomain.RAIL:
+		return func(point: RoutePoint) -> Vector3: return TrainPlanExecutor.point_position(point, by_num)
 	return func(_point: RoutePoint) -> Vector3: return Vector3.INF
 
 ## The number of the stored line `route_owner` runs on, or 0 (no line, a removed line, or no store).

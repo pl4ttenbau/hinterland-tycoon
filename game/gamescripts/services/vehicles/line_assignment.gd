@@ -25,9 +25,9 @@ static func assign_error(vehicle: Node, line: TransitLine) -> String:
 		return "The line is no longer available."
 	var mode: StringName = mode_of(vehicle)
 	if mode.is_empty():
-		return "Only buses, trucks and trams can run on lines."
+		return "Only buses, trucks, trams and trains can run on lines."
 	if mode != line.mode:
-		return "%s is for %s." % [line.display_name(), "trams" if line.mode == EnumInfrDomain.TRAM else "buses and trucks"]
+		return "%s is for %s." % [line.display_name(), LineAssignment.mode_vehicles(line.mode)]
 	return vehicle.plan_execution.validate(vehicle, line.plan)
 
 
@@ -94,18 +94,28 @@ static func remove_line(num: int, lines: LineStore = Managers.lines) -> bool:
 	return lines.remove(num)
 
 
-## The line mode `vehicle` fits: ROAD for buses and trucks, TRAM for trams, &"" for anything else
-## (railway trains have no automatic routes yet).
+## The line mode `vehicle` fits: ROAD for buses and trucks, TRAM for trams, RAIL for railway trains
+## (train routing step 6), &"" for anything else.
 static func mode_of(vehicle: Node) -> StringName:
 	if vehicle is RoadVehicle3D:
 		return EnumInfrDomain.ROAD
-	if vehicle is Train3D and vehicle.locomotive is TramVehicle3D:
-		return EnumInfrDomain.TRAM
+	if vehicle is Train3D:
+		return EnumInfrDomain.TRAM if vehicle.locomotive is TramVehicle3D else EnumInfrDomain.RAIL
 	return &""
 
 
+## Who runs on lines of `mode`, for messages: "buses and trucks", "trams", "trains".
+static func mode_vehicles(mode: StringName) -> String:
+	match mode:
+		EnumInfrDomain.TRAM:
+			return "trams"
+		EnumInfrDomain.RAIL:
+			return "trains"
+	return "buses and trucks"
+
+
 ## Every live vehicle that can drive a route plan: road vehicles (Managers.vehicles) and trains
-## (GlobalState.trains; only trams drive plans so far). Shared with StopEraser.
+## (GlobalState.trains: trams and railway trains). Shared with StopEraser.
 static func route_vehicles() -> Array[Node]:
 	var found: Array[Node] = []
 	var candidates: Array[Node] = []

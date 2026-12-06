@@ -23,7 +23,7 @@ func available_actions() -> Array[Dictionary]:
 	var items: Array[Dictionary] = []
 	var player := GlobalState.player
 	var in_vehicle := is_instance_valid(player) and player.control.is_in_vehicle()
-	# Buses and trams can drive route plans; railway trains cannot yet.
+	# Buses, trams and railway trains can drive route plans.
 	var in_route_vehicle := in_vehicle and is_instance_valid(player.control.current_route_vehicle())
 	if in_vehicle:
 		items.append(_item("Leave vehicle", "Enter", "exit_vehicle"))
