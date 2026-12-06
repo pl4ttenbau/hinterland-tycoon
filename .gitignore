@@ -27,6 +27,7 @@ assets/textures/roads/_source/
 
 # Local agent instructions (machine-specific paths)
 /AGENTS.md
+/world/AGENTS.md
 
 # Temporary scripts the Godot MCP plugin writes for each snippet it runs
 addons/godot_mcp/__mcp_snippet_*
