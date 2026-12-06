@@ -438,9 +438,17 @@ func reverse_from_current_spot() -> void:
 	self.reversing.emit()
 	self.m_passed_since_start = reversed_distance
 	self.update_segment_progress()
+	self.get_active_path().forget_route_ahead_of(self._nose_distance())
 	self.get_active_path().ensure_lookahead(self.get_front_distance())
 	self.place_vehicles()
 	self.start()
+
+## Where the leading vehicle's front end is along the active path: its centre plus half its body.
+func _nose_distance() -> float:
+	var nose: float = self.m_passed_since_start
+	for veh3d: RailVehicle3D in self.train.vehicles:
+		nose = maxf(nose, self.get_vehicle_distance(veh3d) + veh3d.vehicle_obj.veh_type.length_metres * 0.5)
+	return nose
 #endregion
 
 ## Simulation updates belong to movement rather than the train's scene composition.

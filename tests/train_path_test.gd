@@ -207,6 +207,21 @@ func _run() -> void:
 	return_train.movement.get_active_path().ensure_lookahead(return_train.movement.get_front_distance() + 20.0)
 	self.check(return_train.movement.get_active_path().segments.back().track_num == 0, "Reverse route can connect to track zero")
 	self.check(return_train.movement.get_active_path().segments.back().movement_dir == Enums.PathDirection.TRACK_NODES_DECREASE, "A reversed connection uses decreasing track nodes")
+	## Like a train out of a depot: it leaves the branch, the switch is set back to the straight track
+	## behind it, then it reverses. It must take the straight track, not drive back into the branch.
+	fork.setting.current.connected = 2
+	var branch_end: float = return_train.movement.get_active_path().segment_end_distances[0]
+	return_train.movement.m_passed_since_start = branch_end + 12.0
+	return_train.movement.update_segment_progress()
+	return_train.movement.place_vehicles()
+	fork.setting.current.connected = 1
+	self.check(not return_train.movement.derailed, "Setting the switch back behind the train is harmless")
+	return_train.movement.reverse_from_current_spot()
+	var back_path: ActiveRailVehiclePath = return_train.movement.get_active_path()
+	self.check(back_path.segments.back().track_num == 1, "After reversing the train follows the switch as set now")
+	self.check(back_path.segments.all(func(segment: VehiclePathSegment) -> bool: return segment.track_num != 2),
+		"The branch it came from is no longer on its route")
+	self.check_markers(back_path, "Rebuilt route markers after reversing")
 	## Releasing trains must disconnect Resource listeners that outlive their scene nodes.
 	train.free()
 	buffer_train.free()
