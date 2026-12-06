@@ -1,0 +1,5 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/meshes/markers/railway_waypoint/mesh/railway_waypoint.gltf" id="1_mesh"]
+
+[node name="RailwayWaypoint" instance=ExtResource("1_mesh")]
