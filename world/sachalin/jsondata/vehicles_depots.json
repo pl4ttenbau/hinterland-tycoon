@@ -18,5 +18,31 @@
 			"trackNum": 63,
 			"trackPos": "END"
 		}
+	],
+	"roadDepots": [
+		{
+			"num": 4,
+			"name": "J-S Road Depot",
+			"roadNum": 302,
+			"roadPos": "END"
+		},
+		{
+			"num": 5,
+			"name": "Dolinsk Road Depot",
+			"roadNum": 307,
+			"roadPos": "END"
+		},
+		{
+			"num": 6,
+			"name": "Korsakov Road Depot",
+			"roadNum": 117,
+			"roadPos": "END"
+		},
+		{
+			"num": 7,
+			"name": "Cholmsk Road Depot",
+			"roadNum": 165,
+			"roadPos": "END"
+		}
 	]
 }

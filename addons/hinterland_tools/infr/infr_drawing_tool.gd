@@ -175,6 +175,8 @@ func finish(history: Object) -> bool:
 		return false
 	var line: EditorInfrLine3D = _create_drawn_line(parent, next_num)
 	_commit_drawn_line(parent, line, history)
+	print("[InfrDraw] CREATED map=%s domain=%s target=%s line=%s" %
+		[world.map_key, domain, InfrJsonStore.path_for(world, domain), JSON.stringify(InfrJsonStore.describe_line(line))])
 	points.clear()
 	refresh_endpoints()
 	hide_pointer()

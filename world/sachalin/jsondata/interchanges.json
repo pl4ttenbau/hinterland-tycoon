@@ -138,7 +138,7 @@
 			{
 				"num": 10,
 				"domain": "RAIL",
-				"trackNum": 37,
+				"trackNum": 122,
 				"nodeIndex": 4,
 				"type": "STATION_MIXED"
 			}
@@ -161,7 +161,7 @@
 				"num": 17,
 				"domain": "RAIL",
 				"trackNum": 44,
-				"nodeIndex": 9,
+				"nodeIndex": 3,
 				"type": "STATION_MIXED",
 				"hideBuilding": true
 			}
@@ -215,14 +215,14 @@
 				"num": 15,
 				"domain": "RAIL",
 				"trackNum": 78,
-				"nodeIndex": 16,
+				"nodeIndex": 3,
 				"type": "STATION_MIXED"
 			},
 			{
 				"num": 16,
 				"domain": "RAIL",
 				"trackNum": 79,
-				"nodeIndex": 16,
+				"nodeIndex": 4,
 				"type": "STATION_MIXED",
 				"hideBuilding": true
 			}

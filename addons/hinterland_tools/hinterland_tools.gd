@@ -300,13 +300,15 @@ func _on_line_save_requested(line: Node3D) -> void:
 		return
 	var existed: bool = _record_exists(path, infr_line.num)
 	var lines: Array[EditorInfrLine3D] = [infr_line]
-	var result: EditorActionResult = self.json_store.save_lines(path, lines, infr_line.infr_domain)
+	var result: EditorActionResult = self.json_store.save_lines(path, lines, infr_line.infr_domain, world)
 	if not result.ok:
 		_report_file_status("Save Single: " + result.error)
 		return
 	var kind: String = EnumInfrDomain.singular(infr_line.infr_domain)
 	var message: String = "%s %s %d (%s) in %s." % ["Overwrote" if existed else "Added", kind, infr_line.num, infr_line.infr_name, path.get_file()]
 	message += " Backup: " + result.backup if not result.backup.is_empty() else " New JSON file created."
+	if not result.notice.is_empty():
+		message += " " + result.notice
 	_report_file_status(message, false)
 	EditorInterface.get_resource_filesystem().scan()
 	if is_instance_valid(self.drawing.world):
@@ -393,8 +395,10 @@ func _on_json_save(domain: StringName) -> void:
 		return
 	var kind: String = EnumInfrDomain.plural(domain)
 	self.json_store.flush_saved(self.active_world, domain, self.get_undo_redo())
-	self.file_status.text = "Saved %d %s. Cache cleared; load JSON in the EditorObjects Inspector." % [result.count, kind]
+	self.file_status.text = "Saved %d edited %s (%d total in JSON). Cache cleared; load JSON in the EditorObjects Inspector." % [result.saved_ids.size(), kind, result.count]
 	self.file_status.text += " Backup: " + result.backup if not result.backup.is_empty() else " New JSON file created."
+	if not result.notice.is_empty():
+		self.file_status.text += " " + result.notice
 	EditorInterface.get_resource_filesystem().scan()
 	if is_instance_valid(self.drawing.world):
 		self.drawing.refresh_endpoints()
