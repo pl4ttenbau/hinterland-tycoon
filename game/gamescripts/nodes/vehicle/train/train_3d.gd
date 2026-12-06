@@ -70,9 +70,14 @@ func _physics_process(_delta: float) -> void:
 	self.plan_execution.tick(self)
 
 #region Inventory access
-## Where the train's inventory is reached (InventoryEndpoint.access_point_of()): its leading vehicle.
-## The Train3D root stays at the world origin while the vehicles move.
+## Where the train's inventory is reached (InventoryEndpoint.access_point_of()): its middle vehicle, as
+## a train stands centred at a stop (RailStopPlaces) and the stop's reach is measured from there; a long
+## train's locomotive may stand beyond it (train routing step 7). For a tram or a single railcar that is
+## the vehicle itself. The Train3D root stays at the world origin while the vehicles move.
 func inventory_access_point() -> Node3D:
+	var middle: RailVehicle3D = vehicles[vehicles.size() / 2] if not vehicles.is_empty() else null
+	if is_instance_valid(middle):
+		return middle
 	return locomotive if is_instance_valid(locomotive) else self
 
 ## The train's name in inventory lists.

@@ -4,6 +4,7 @@ extends RefCounted
 ## switch into the siding on the way and stands centred at the siding's stop. 4c: it reverses in place
 ## when that is cheaper, stands at a marker to reverse there, and turns at a track end on the way.
 ## Step 5: the route dialog offers a train rail stops and rail markers. Step 6: trains run on lines.
+## Step 7: trains serve rail stops for goods and passengers (transfer stops, reach from the middle).
 ##
 ## Fixture (all railway track, like rail_signal_test):
 ##   main_in (0..100 along +x) ──switch── main_out (100..300)
@@ -40,7 +41,7 @@ func run(scene_tree: SceneTree) -> int:
 		push_error("Game catalogs failed to load")
 		return 1
 	_build_fixture()
-	for test: StringName in [&"test_executor_choice", &"test_validation", &"test_drive", &"test_reverse_in_place", &"test_zigzag", &"test_route_dialog", &"test_lines"]:
+	for test: StringName in [&"test_executor_choice", &"test_validation", &"test_drive", &"test_reverse_in_place", &"test_zigzag", &"test_route_dialog", &"test_lines", &"test_stop_service"]:
 		if call(test) != true:
 			check(false, "%s aborted" % test)
 	_free_fixture()
@@ -317,4 +318,34 @@ func test_lines() -> bool:
 	train.plan_execution.stop(train)
 	LineAssignment.release(train)
 	Managers.lines = old_lines
+	return true
+
+## A train of `count` 10 m vehicles, outside the tree: enough for its inventory access point.
+func consist(count: int) -> Train3D:
+	var train: Train3D = load(Train3D.EMPTY_SCENE_PATH).instantiate()
+	for index: int in range(count):
+		var vehicle := RailVehicle3D.new()
+		vehicle.vehicle_obj = VehicleData.new()
+		vehicle.vehicle_obj.veh_type = VehicleTypeData.new()
+		vehicle.vehicle_obj.veh_type.length_metres = 10.0
+		train.add_vehicle(vehicle, index == 0)
+	return train
+
+func test_stop_service() -> bool:
+	# Goods are moved at rail stops too: a rail stop is a transfer stop like a road stop.
+	var train: Train3D = added_trains[0]
+	var action := RouteAction.new()
+	action.kind = RouteAction.Kind.UNLOAD
+	var error: String = RouteTransferService._validate_action(train, route_point(RoutePoint.Kind.STOP, 40), action, catalog.stops_by_num)
+	check(error != "The transfer stop is no longer available.", "A rail stop is a transfer stop: %s" % error)
+	check(RouteTransferService._validate_action(train, route_point(RoutePoint.Kind.RAIL_MARKER, 1), action, catalog.stops_by_num)
+		== "The transfer stop is no longer available.", "A marker is not")
+
+	# Reach is measured from the train's middle, where it stands centred at the stop.
+	var long: Train3D = consist(5)
+	check(long.inventory_access_point() == long.vehicles[2], "A five-vehicle train is reached at its third vehicle")
+	long.free()
+	var single: Train3D = consist(1)
+	check(single.inventory_access_point() == single.vehicles[0], "A single railcar at itself")
+	single.free()
 	return true

@@ -1,8 +1,9 @@
 ## Execute one stop action through shared inventory transactions. Route driving,
 ## action ordering and UI editing remain separate from stock-transfer policy.
 ##
-## Shared by buses (RoadVehicle3D) and trams (Train3D on tram track): both carry one inventory on the
-## vehicle node itself, so the transfer is the same. Only "is it standing still under automatic
+## Shared by buses (RoadVehicle3D), trams and railway trains (Train3D): all carry one inventory on the
+## vehicle node itself, so the transfer is the same. Buses and trams serve road stops, trains rail stops
+## (train routing step 7). Only "is it standing still under automatic
 ## control" and "what can it carry" are read differently; service_block_reason() and capacity_of()
 ## hide that. Was RoadRouteTransferService until tram routes step 4 (2026-11-27).
 class_name RouteTransferService extends RefCounted
@@ -34,7 +35,7 @@ static func _validate_action(vehicle: Node, point: RoutePoint,
 	var blocked: String = RouteTransferService.service_block_reason(vehicle)
 	if not blocked.is_empty():
 		return blocked
-	if point == null or point.kind != RoutePoint.Kind.STOP or not stops.get(point.target_num) is RoadStationData:
+	if point == null or point.kind != RoutePoint.Kind.STOP or not stops.get(point.target_num) is AbstractStation:
 		return "The transfer stop is no longer available."
 	if action == null:
 		return "Missing transfer action."
