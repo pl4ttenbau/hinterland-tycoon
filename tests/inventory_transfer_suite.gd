@@ -26,6 +26,7 @@ func run(scene_tree: SceneTree) -> int:
 		&"test_manual_passenger_arrival",
 		&"test_cargo_income",
 		&"test_passenger_income_signal",
+		&"test_passenger_fares_by_distance",
 		&"test_putting_back_is_no_delivery",
 		&"test_capacity_in_one_place",
 		&"test_owner_entity_types",
@@ -274,8 +275,8 @@ func test_passenger_income_signal() -> bool:
 	check(player.company.record_delivery(0.0, 0) == 0.0, "A delivery worth nothing pays nothing")
 	SignalBus.income_earned.disconnect(listener)
 	check(error.is_empty(), "The bus delivers its passengers: %s" % error)
-	check(heard.size() == 1 and is_equal_approx(heard[0][0], 3.0 * CompanyData.PASSENGER_REWARD) and heard[0][1] == bus.anchor(),
-		"The fare is announced once, at the bus: %s" % [heard])
+	check(heard.size() == 1 and is_equal_approx(heard[0][0], 3.0 * PassengerFares.BASE_FARE) and heard[0][1] == bus.anchor(),
+		"The fare is announced once, at the bus; with no known origin it is the base fare: %s" % [heard])
 	view.free()
 	Managers.interchanges = previous_catalog
 	catalog.free()
@@ -286,6 +287,62 @@ func test_passenger_income_signal() -> bool:
 ## Cargo unloaded where it was loaded is put back, not delivered, also after a detour through the
 ## player's bag; only cargo from elsewhere is paid (CargoOrigins). Until 2026-12-01 loading coal at a
 ## stop and unloading it there again was paid as a delivery.
+## Passengers pay a base fare plus a rate per km of the straight line from where they first boarded
+## (economy 4a): the origin travels with them through a change of vehicles at a transfer stop, and
+## the whole trip is paid once, on arrival.
+func test_passenger_fares_by_distance() -> bool:
+	var player := PlayerAvatar.new()
+	var previous_player: PlayerAvatar = GlobalState.player
+	GlobalState.player = player
+	var previous_catalog: InterchangesLoader = Managers.interchanges
+	var catalog := InterchangesLoader.new()
+	Managers.interchanges = catalog
+	# Three interchanges on a line: origin, transfer half a real km on, destination 1 real km away.
+	var real_km: float = 1000.0 * GameConstants.MAP_DISTANCE_SCALE
+	var stops: Array[InventoryEndpoint] = []
+	for index: int in range(3):
+		var interchange := InterchangeData.new()
+		interchange.num = index + 1
+		var access: InventoryEndpoint = endpoint("Stop %d" % (index + 1), 20)
+		access.entity_type = EnumEntityType.STOP
+		interchange.inventory = access.inventory()
+		var stop := RoadStationData.new(30 + index)
+		stop.position = Vector3(real_km * 0.5 * index, 0, 0)
+		interchange.stops.append(stop)
+		catalog.by_num[interchange.num] = interchange
+		stops.append(access)
+	var destination: int = 3
+	var bus_a: InventoryEndpoint = endpoint("Bus A")
+	bus_a.entity_type = EnumEntityType.VEHICLE
+	var bus_b: InventoryEndpoint = endpoint("Bus B")
+	bus_b.entity_type = EnumEntityType.VEHICLE
+	var group := func(amount: float) -> InventoryStack: return InventoryStack.new(&"passenger", amount, destination)
+	var origin_key: StringName = PassengerFares.origin_key(&"passenger", destination)
+
+	check(is_equal_approx(PassengerFares.fare(Vector3.ZERO, Vector3(real_km, 0, 0)), 100.0), "A 1 km trip pays the old flat 100")
+	stops[0].inventory().change_stack(&"passenger", destination, 3)
+	InventoryTransferService.transfer(stops[0], bus_a, group.call(3), 3)
+	InventoryTransferService.transfer(bus_a, stops[1], group.call(3), 3)
+	check(is_equal_approx(stops[1].inventory().deliveries.origins.amount_from(origin_key, stops[0].inventory().get_instance_id()), 3.0),
+		"The transfer stop remembers where the passengers first boarded")
+	check(player.company.transport_income == 0.0, "Changing vehicles on the way pays nothing yet")
+	# One more starts at the transfer stop: half the distance.
+	stops[1].inventory().change_stack(&"passenger", destination, 1)
+	InventoryTransferService.transfer(stops[1], bus_b, group.call(4), 4)
+	var error: String = InventoryTransferService.transfer(bus_b, stops[2], group.call(4), 4)
+	check(error.is_empty(), "Bus B brings all four to their destination: %s" % error)
+	var expected: float = 3.0 * (PassengerFares.BASE_FARE + PassengerFares.FARE_PER_KM) \
+		+ (PassengerFares.BASE_FARE + 0.5 * PassengerFares.FARE_PER_KM)
+	check(is_equal_approx(player.company.transport_income, expected) and player.company.passengers_delivered == 4,
+		"Three pay for 1 km, one for 0.5 km: %.2f, expected %.2f" % [player.company.transport_income, expected])
+	check(bus_b.inventory().deliveries.origins.amount_from(origin_key, stops[0].inventory().get_instance_id()) == 0.0,
+		"The arrived passengers' origins are gone")
+	Managers.interchanges = previous_catalog
+	catalog.free()
+	GlobalState.player = previous_player
+	player.free()
+	return true
+
 func test_putting_back_is_no_delivery() -> bool:
 	var player := PlayerAvatar.new()
 	var previous_player: PlayerAvatar = GlobalState.player

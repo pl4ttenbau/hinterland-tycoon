@@ -59,6 +59,25 @@ static func _track_origins(source: InventoryEndpoint, target: InventoryEndpoint,
 		target.inventory().deliveries.origins.add(key, parts)
 	return float(parts.get(target_id, 0.0))
 
+## Keep the passengers' origins (where they first boarded, for their fare: PassengerFares) in step
+## with `amount` passengers of `key` for `destination` moving from `source` to `target`. Unlike cargo,
+## stops keep them too, so a change of vehicles keeps the origin. Passengers without a record start
+## their trip at the source; carriers hand on only what they recorded.
+## Records of passengers who leave a stop without boarding (out of patience) stay behind; they only
+## shift which of the same group's origins later boarders get.
+static func _track_passenger_origins(source: InventoryEndpoint, target: InventoryEndpoint, key: StringName,
+		destination: int, amount: float) -> void:
+	var origin_key: StringName = PassengerFares.origin_key(key, destination)
+	var parts: Dictionary = source.inventory().deliveries.origins.take(origin_key, amount)
+	if not InventoryRoles.is_carrier(source.entity_type):
+		var recorded: float = 0.0
+		for origin: int in parts:
+			recorded += float(parts[origin])
+		if recorded < amount:
+			var source_id: int = source.inventory().get_instance_id()
+			parts[source_id] = float(parts.get(source_id, 0.0)) + amount - recorded
+	target.inventory().deliveries.origins.add(origin_key, parts)
+
 ## Compare the actual shared stock so every access point at the destination
 ## completes the trip, regardless of which physical stop the vehicle reached.
 static func completes_passenger_trip(target: InventoryEndpoint, stack: InventoryStack) -> bool:
@@ -117,9 +136,12 @@ static func transfer(source: InventoryEndpoint, target: InventoryEndpoint, stack
 		# Arriving passengers leave the simulation: they only come out of the vehicle.
 		transaction.change(from, key, destination, -amount)
 		var pay_fare := func() -> void:
+			# Their origin records leave with them, paid or not.
+			var origins: Dictionary = from.deliveries.origins.take(PassengerFares.origin_key(key, destination), amount)
 			# Fares are paid for passengers a company vehicle brings, not for ones the player walks over.
 			if company != null and InventoryRoles.is_deliverer(source.entity_type):
-				company.record_delivery(0.0, roundi(amount), source.anchor())
+				var fares: float = PassengerFares.total(origins, amount, Managers.interchanges.by_num.get(destination))
+				company.record_delivery(0.0, roundi(amount), fares, source.anchor())
 		return "" if transaction.transact(pay_fare) else "Passenger stock changed before arrival."
 
 	var to: GoodsInventory = target.inventory()
@@ -137,6 +159,8 @@ static func transfer(source: InventoryEndpoint, target: InventoryEndpoint, stack
 			moved_delivery = maxf(0.0, amount - put_back)
 		to.deliveries.mark_delivered(key, moved_delivery)
 		# Passengers taken on from a stop count as picked up for its town (lines 7c, TownSatisfaction).
+		if good.is_passenger() and destination >= 0:
+			_track_passenger_origins(source, target, key, destination, amount)
 		if good.is_passenger() and InventoryRoles.is_stop(source.entity_type) and InventoryRoles.is_carrier(target.entity_type):
 			SignalBus.passengers_boarded.emit(from, roundi(amount))
 	if transaction.transact(bookkeeping):

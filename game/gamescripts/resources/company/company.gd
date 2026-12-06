@@ -4,7 +4,6 @@ class_name CompanyData extends Resource
 const STARTING_CASH: float = 1_000_000.0
 const STOP_COST: int = 5_000
 const TRACK_SEGMENT_COST: int = 500
-const PASSENGER_REWARD: int = 100
 const CARGO_UNIT_REWARD: int = 250
 
 @export_storage var cash: float = STARTING_CASH
@@ -42,15 +41,17 @@ func spend(cost: int) -> bool:
 	return true
 
 
-## Pay for a delivery and return the reward. `site` is where it happened: the vehicle that brought
-## the passengers, or the industry that used the delivered cargo (null when unknown). The payment is
-## announced with SignalBus.income_earned, so the world can show it there (IncomePopups).
-func record_delivery(cargo: float, passengers: int, site: Node3D = null) -> float:
+## Pay for a delivery and return the reward: `cargo` units at CARGO_UNIT_REWARD, and `passengers`
+## brought to their destination for `passenger_fares` in all (by trip length, PassengerFares).
+## `site` is where it happened: the vehicle that brought the passengers, or the industry that used the
+## delivered cargo (null when unknown). The payment is announced with SignalBus.income_earned, so the
+## world can show it there (IncomePopups).
+func record_delivery(cargo: float, passengers: int, passenger_fares: float = 0.0, site: Node3D = null) -> float:
 	if cargo <= 0.0 and passengers <= 0:
 		return 0.0
 	cargo_delivered += cargo
 	passengers_delivered += passengers
-	var reward: float = cargo * CARGO_UNIT_REWARD + passengers * PASSENGER_REWARD
+	var reward: float = cargo * CARGO_UNIT_REWARD + maxf(0.0, passenger_fares)
 	cash += reward
 	transport_income += reward
 	emit_changed()

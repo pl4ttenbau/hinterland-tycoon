@@ -90,7 +90,7 @@ static func run_batch(recipe: IndustryType, inventory: GoodsInventory,
 			MineralReserve.draw_down(reserves, reserve_cost, available)
 		var company := CompanyData.current()
 		if company != null:
-			company.record_delivery(delivered, 0, site)
+			company.record_delivery(delivered, 0, 0.0, site)
 		# A good reaches the end of its chain when the recipe consumes it without producing anything.
 		if closest_town != null and outputs.is_empty():
 			closest_town.wealth += _total_amount(inputs) * WEALTH_PER_CONSUMED_UNIT
