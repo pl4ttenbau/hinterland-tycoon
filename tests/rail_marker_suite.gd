@@ -1,6 +1,7 @@
 extends RefCounted
-## Train routing step 2a: rail waypoints (RailMarkerData) and their session store (RailMarkerStore), and
-## that a marker keeps its track from being edited, like a signal. Straight test tracks along +x.
+## Train routing step 2: rail waypoints (RailMarkerData) and their session store (RailMarkerStore), that a
+## marker keeps its track from being edited like a signal (2a), and placing and removing them in the game
+## through RailMarkerTool (2b). Straight test tracks along +x.
 
 const TOLERANCE: float = 0.05
 
@@ -14,8 +15,11 @@ func check(condition: bool, message: String) -> void:
 		failures += 1
 		push_error(message)
 
-func run(_tree: SceneTree) -> int:
-	for test: StringName in [&"test_store", &"test_places", &"test_names", &"test_blocks_track_edits"]:
+var tree: SceneTree
+
+func run(scene_tree: SceneTree) -> int:
+	tree = scene_tree
+	for test: StringName in [&"test_store", &"test_places", &"test_names", &"test_blocks_track_edits", &"test_tool"]:
 		if call(test) != true:
 			check(false, "%s aborted" % test)
 	print("Rail marker tests: %d passed, %d failures" % [passed, failures])
@@ -84,5 +88,49 @@ func test_blocks_track_edits() -> bool:
 	check(loader._track_has_dependencies(track), "With a marker on it, it can't")
 	loader.markers.remove(marker)
 	check(not loader._track_has_dependencies(track), "Without the marker it can again")
+	loader.free()
+	return true
+
+# The tool in a tree (for its sign's world position and ground ray), on a loader outside it: tracks have
+# no spawned view, so curve coordinates are world coordinates. Track 4 runs along +x, so its right-hand
+# side in node order is +z.
+func test_tool() -> bool:
+	var loader := RailsLoader.new()
+	var track: RailTrackData = line(4, [0, 50, 100])
+	loader.track_storage.add(track)
+	var tool := RailMarkerTool.new()
+	tool.rails = loader
+	tree.root.add_child(tool)
+
+	var right: Dictionary = tool.placement_at(Vector3(40, 0, 1))
+	check(right.get("track_num") == 4 and near(right.get("offset", -1.0), 40.0), "Placement finds the track and offset: %s" % right)
+	check(right.get("side") == RailMarkerData.SignSide.RIGHT, "Standing at +z is the right side in node order")
+	check(tool.placement_at(Vector3(40, 0, -1)).get("side") == RailMarkerData.SignSide.LEFT, "Standing at -z is the left side")
+	check(tool.placement_at(Vector3(40, 0, 10)).is_empty(), "Out of reach of any track: no placement")
+
+	var marker: RailMarkerData = tool.place(right, "  ", right.side)
+	check(marker != null and marker.num == 1 and marker.marker_name == "Marker 1" and loader.markers.get_by_num(1) == marker,
+		"A blank name becomes \"Marker 1\", stored in the loader's markers")
+	var view: Node3D = tool.get_node_or_null("RailMarker_1")
+	check(view != null and near(view.global_position.x, 40.0), "Placing shows the marker at its track point")
+	if view != null and view.get_child_count() > 0:
+		var post: Node3D = view.get_child(0)
+		check(near(post.position.z, RailMarkerTool.SIGN_SIDE_OFFSET), "The sign stands beside the track on the right: %s" % post.position)
+	var named: RailMarkerData = tool.place(right, "Loop west", RailMarkerData.SignSide.LEFT)
+	check(named != null and named.num == 2 and named.display_name() == "Loop west" and named.side == RailMarkerData.SignSide.LEFT,
+		"A named marker keeps its name and the chosen side")
+	check(tool.place({"track_num": 9, "offset": 10.0}, "", RailMarkerData.SignSide.RIGHT) == null, "No marker on a track that has gone")
+	check(tool.place({"track_num": 4, "offset": 130.0}, "", RailMarkerData.SignSide.RIGHT) == null, "Nor beyond the track's end")
+
+	check(tool.nearest_marker(Vector3(70, 0, 2)) == null, "No marker within reach far from both")
+	check(tool.nearest_marker(Vector3(42, 0, 3)) != null, "A marker within reach is found for removal")
+	check(tool.remove(marker) and loader.markers.get_by_num(1) == null, "Removing drops the marker from the store")
+	check(tool.get_node_or_null("RailMarker_1") == null, "Removing detaches the sign at once")
+	check(not tool.remove(marker), "Removing twice reports failure")
+	check(tool.remove(named) and loader.markers.markers.is_empty() and not loader._track_has_dependencies(track),
+		"Without markers the track can be edited again")
+
+	tree.root.remove_child(tool)
+	tool.free()
 	loader.free()
 	return true

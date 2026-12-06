@@ -31,6 +31,8 @@ func _on_action_triggered(action_name: String) -> bool:
 			return _open_build_picker()
 		"RemoveRailSignal":
 			return _remove_rail_signal()
+		"RemoveRailMarker":
+			return _remove_rail_marker()
 
 	# Enter, Spawn and Inventory use the BaseAction children in GameSession.
 	for child: Node in get_children():
@@ -162,4 +164,11 @@ func _remove_rail_signal() -> bool:
 	if not is_instance_valid(Managers.rails):
 		return false
 	var tool := Managers.rails.get_node_or_null("RailSignalTool") as RailSignalTool
+	return is_instance_valid(tool) and tool.remove_near_player()
+
+
+func _remove_rail_marker() -> bool:
+	if not is_instance_valid(Managers.rails):
+		return false
+	var tool := Managers.rails.get_node_or_null("RailMarkerTool") as RailMarkerTool
 	return is_instance_valid(tool) and tool.remove_near_player()

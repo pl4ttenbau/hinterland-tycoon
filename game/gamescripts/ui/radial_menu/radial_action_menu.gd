@@ -47,6 +47,9 @@ func available_actions() -> Array[Dictionary]:
 		var signal_tool: RailSignalTool = Managers.rails.get_node_or_null("RailSignalTool")
 		if is_instance_valid(signal_tool) and signal_tool.can_remove_near_player():
 			items.append(_item("Remove rail signal", "RemoveRailSignal", "rail_signal_remove"))
+		var marker_tool: RailMarkerTool = Managers.rails.get_node_or_null("RailMarkerTool")
+		if is_instance_valid(marker_tool) and marker_tool.can_remove_near_player():
+			items.append(_item("Remove rail marker", "RemoveRailMarker", "rail_marker_remove"))
 	if in_vehicle and TrainCoupling.available(player.control.current_train()):
 		items.append({
 			"title": "Coupling", "id": "Coupling",

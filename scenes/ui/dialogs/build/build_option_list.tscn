@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/icons/actions/connect_tracks.svg" id="5"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/actions/rail_signal.svg" id="6"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/actions/road_marker.svg" id="7"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/actions/rail_marker.svg" id="8"]
 
 [node name="Options" type="VBoxContainer"]
 script = ExtResource("1")
@@ -43,6 +44,12 @@ layout_mode = 2
 text = "Place rail signal"
 icon = ExtResource("6")
 tool = &"RAIL_SIGNAL"
+
+[node name="RailMarker" parent="Rail" instance=ExtResource("3")]
+layout_mode = 2
+text = "Place rail marker"
+icon = ExtResource("8")
+tool = &"RAIL_MARKER"
 
 [node name="Road" type="VBoxContainer" parent="."]
 visible = false

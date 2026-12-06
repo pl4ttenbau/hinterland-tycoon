@@ -26,6 +26,10 @@ func _ready() -> void:
 	tool.name = "RailSignalTool"
 	tool.rails = self
 	add_child(tool)
+	var marker_tool: Node = load("res://game/gamescripts/nodes/marker/rail_marker_tool.gd").new()
+	marker_tool.name = "RailMarkerTool"
+	marker_tool.rails = self
+	add_child(marker_tool)
 
 ## Track data links both ways: track ↔ nodes, node ↔ fork leg, leg ↔ junction.
 ## Reference counting cannot free such cycles, so break them when the loader goes away.

@@ -236,5 +236,6 @@ the T key and the TownsDialog.
 Train routing step 1: `sh tests/run-tests.sh rail_stop_places` checks where a train
 stands at a rail stop (centred, one place per direction) and its leading vehicle's stop target.
 
-Train routing step 2a: `sh tests/run-tests.sh rail_marker` checks rail waypoints, their
-session store, their places in both directions and that they block edits of their track.
+Train routing step 2a/2b: `sh tests/run-tests.sh rail_marker` checks rail waypoints, their
+session store, their places in both directions, that they block edits of their track, and
+placing and removing them with RailMarkerTool (side of the sign, removal within reach).

@@ -40,25 +40,13 @@ func open_placement_dialog() -> bool:
 
 ## The nearest track within reach. The default facing is the player's view direction along the track.
 func placement_at(position: Vector3, forward: Vector3) -> Dictionary:
-	var best: Dictionary = {}
-	var best_distance: float = MAX_PLACEMENT_DISTANCE
-	for track: RailTrackData in rails.track_storage.get_all():
-		if track.curve == null or track.curve.point_count < 2:
-			continue
-		var local: Vector3 = _to_track_local(track, position)
-		var offset: float = track.curve.get_closest_offset(local)
-		var closest: Vector3 = track.curve.sample_baked(offset)
-		var distance: float = Vector2(local.x - closest.x, local.z - closest.z).length()
-		if distance > best_distance or absf(local.y - closest.y) > 3.0:
-			continue
-		best_distance = distance
-		var length: float = track.curve.get_baked_length()
-		var tangent: Vector3 = track.curve.sample_baked(minf(offset + 0.1, length)) - track.curve.sample_baked(maxf(offset - 0.1, 0.0))
-		var facing: RailSignalData.Facing = RailSignalData.Facing.NODES_INCREASE
-		if forward.dot(tangent) < 0.0:
-			facing = RailSignalData.Facing.NODES_DECREASE
-		best = {"track_num": track.num, "offset": offset, "facing": facing}
-	return best
+	var spot: Dictionary = RailTrackPick.nearest(rails, position, MAX_PLACEMENT_DISTANCE)
+	if spot.is_empty():
+		return {}
+	var facing: RailSignalData.Facing = RailSignalData.Facing.NODES_INCREASE
+	if forward.dot(spot.tangent) < 0.0:
+		facing = RailSignalData.Facing.NODES_DECREASE
+	return {"track_num": spot.track.num, "offset": spot.offset, "facing": facing}
 
 ## Store a signal at the captured location and show its labels.
 func place(placement: Dictionary, title: String, facing: RailSignalData.Facing) -> RailSignalData:
@@ -108,7 +96,7 @@ func nearest_signal(position: Vector3, max_distance: float = MAX_REMOVAL_DISTANC
 		var track: RailTrackData = rails.track_storage.find(rail_signal.track_num)
 		if track == null or track.curve == null:
 			continue
-		var distance: float = _to_world(track, track.curve.sample_baked(rail_signal.offset)).distance_to(position)
+		var distance: float = RailTrackPick.to_world(rails, track, track.curve.sample_baked(rail_signal.offset)).distance_to(position)
 		if distance <= best_distance:
 			best_distance = distance
 			best = rail_signal
@@ -163,12 +151,8 @@ func _show_signal(rail_signal: RailSignalData, track: RailTrackData) -> void:
 	var root := Node3D.new()
 	root.name = "RailSignal_%d" % rail_signal.num
 	add_child(root)
-	var length: float = track.curve.get_baked_length()
-	var center: Vector3 = _to_world(track, track.curve.sample_baked(rail_signal.offset))
-	var increasing: Vector3 = _to_world(track, track.curve.sample_baked(minf(rail_signal.offset + 0.1, length))) \
-		- _to_world(track, track.curve.sample_baked(maxf(rail_signal.offset - 0.1, 0.0)))
-	increasing.y = 0.0
-	increasing = increasing.normalized()
+	var center: Vector3 = RailTrackPick.to_world(rails, track, track.curve.sample_baked(rail_signal.offset))
+	var increasing: Vector3 = RailTrackPick.tangent(rails, track, rail_signal.offset)
 	root.global_position = center
 	_labels[rail_signal.num] = {}
 	for direction: Enums.PathDirection in rail_signal.get_directions():
@@ -183,21 +167,6 @@ func _show_signal(rail_signal: RailSignalData, track: RailTrackData) -> void:
 		root.add_child(label)
 		_labels[rail_signal.num][direction] = label
 	_views[rail_signal.num] = root
-
-## Track curves use the coordinates of their RailTrack3D path, when one is spawned.
-func _to_world(track: RailTrackData, local: Vector3) -> Vector3:
-	var path: Path3D = _track_path(track)
-	return path.to_global(local) if path != null and path.is_inside_tree() else local
-
-func _to_track_local(track: RailTrackData, world: Vector3) -> Vector3:
-	var path: Path3D = _track_path(track)
-	return path.to_local(world) if path != null and path.is_inside_tree() else world
-
-func _track_path(track: RailTrackData) -> Path3D:
-	var view: Node = rails.track_storage.find_container(track.num)
-	if not is_instance_valid(view) or view.get_child_count() == 0:
-		return null
-	return view.get_child(0) as Path3D
 
 func _show_message(text: String) -> void:
 	if not is_instance_valid(_message):
