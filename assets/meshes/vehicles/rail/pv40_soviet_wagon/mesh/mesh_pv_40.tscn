@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://b56u1fo01sr7o"]
+
+[ext_resource type="PackedScene" uid="uid://rmwaqog6n050" path="res://assets/meshes/vehicles/rail/pv40_soviet_wagon/mesh/pv40_redone_final.gltf" id="1_3uls5"]
+[ext_resource type="Script" uid="uid://bi0j5magigg3g" path="res://game/gamescripts/nodes/vehicle/vehicle_mesh_3d.gd" id="2_cqs27"]
+
+[node name="MeshPV40" unique_id=2071672343 instance=ExtResource("1_3uls5")]
+script = ExtResource("2_cqs27")
+
+[node name="pv40" parent="." index="0" unique_id=1011890491]
+layers = 64
+visibility_range_end = 220.0
+visibility_range_end_margin = 22.0

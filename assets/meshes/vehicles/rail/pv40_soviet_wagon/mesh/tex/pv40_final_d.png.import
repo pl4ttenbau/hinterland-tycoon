@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://da2j0m1xvqcpr"
-path.s3tc="res://.godot/imported/tex_pv40.png-4b076a7cc4b6b713d358a823ca305741.s3tc.ctex"
+uid="uid://l0ok5l3yvlpr"
+path.s3tc="res://.godot/imported/pv40_final_d.png-13f9dc5cde1ed99fbd357deda11f0bcc.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/meshes/vehicles/rail/pv40_soviet_wagon/tex_pv40.png"
-dest_files=["res://.godot/imported/tex_pv40.png-4b076a7cc4b6b713d358a823ca305741.s3tc.ctex"]
+source_file="res://assets/meshes/vehicles/rail/pv40_soviet_wagon/mesh/tex/pv40_final_d.png"
+dest_files=["res://.godot/imported/pv40_final_d.png-13f9dc5cde1ed99fbd357deda11f0bcc.s3tc.ctex"]
 
 [params]
 
