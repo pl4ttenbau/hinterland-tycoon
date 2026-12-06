@@ -8,6 +8,8 @@ const BUFFER_PATH = "res://assets/meshes/infr/rail/rail_buffer_750mm/rail_buffer
 @export var outer_buffers: Array[RailBuffer3D] = []
 ## Block signals placed in this session.
 @export var signals: RailSignalStore = RailSignalStore.new()
+## Rail waypoints placed in this session (train routing step 2).
+@export var markers: RailMarkerStore = RailMarkerStore.new()
 
 @export var builder: NewRailBuilder:
 	get(): return $NewRailBuilder as NewRailBuilder
@@ -289,8 +291,8 @@ func _remove_buffer(node: RailNodeData) -> void:
 
 
 func _track_has_dependencies(track: RailTrackData) -> bool:
-	## Signal positions are track offsets that an edit cannot rebase safely.
-	if not signals.get_on_track(track.num).is_empty():
+	## Signal and marker positions are track offsets that an edit cannot rebase safely.
+	if not signals.get_on_track(track.num).is_empty() or not markers.get_on_track(track.num).is_empty():
 		return true
 	## Stops are placed by node + offset on the track; an edit would move or orphan them.
 	if Managers.rails == self and is_instance_valid(Managers.stations) \
