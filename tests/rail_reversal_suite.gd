@@ -1,7 +1,7 @@
 extends RefCounted
 ## Train routing step 3: railway paths that turn round where a track leads nowhere (3a: RailNetworkGraph
 ## built with reverse_at_track_ends, RailRoutePath.reversals), and route sections that may start by reversing in
-## place (3b: RailRouteSection).
+## place (3b: RailRouteSection), and whole plans checked section by section (3c).
 ##
 ## Fixture, all along +x except the siding:
 ##   main_in  (0..100) ──switch── main_out (100..200, buffer at 200)
@@ -30,7 +30,7 @@ func check(condition: bool, message: String) -> void:
 
 func run(_tree: SceneTree) -> int:
 	_build_fixture()
-	for test: StringName in [&"test_graph", &"test_into_siding", &"test_zigzag", &"test_behind_on_same_track", &"test_section"]:
+	for test: StringName in [&"test_graph", &"test_into_siding", &"test_zigzag", &"test_behind_on_same_track", &"test_section", &"test_validate_plan"]:
 		if call(test) != true:
 			check(false, "%s aborted" % test)
 	_free_fixture()
@@ -193,4 +193,61 @@ func test_section() -> bool:
 
 	var empty: Array[TrackStopPoint] = []
 	check(RailRouteSection.plan(graph, front, rear, empty) == null, "No places: no section")
+	return true
+
+func rail_stop(num: int, track: RailTrackData, node: int, offset: float) -> RailStationData:
+	var stop := RailStationData.new(num, "Stop %d" % num, -1)
+	stop.track_num = track.num
+	stop.anchor = LineAnchor.new(node, offset)
+	return stop
+
+func plan_of(points: Array[RoutePoint], repeat: bool = true) -> RoutePlan:
+	var plan := RoutePlan.new()
+	plan.points = points
+	plan.repeat_route = repeat
+	return plan
+
+func route_point(kind: RoutePoint.Kind, num: int) -> RoutePoint:
+	var result := RoutePoint.new()
+	result.kind = kind
+	result.target_num = num
+	return result
+
+func test_validate_plan() -> bool:
+	var graph: RailNetworkGraph = rails.get_network_graph()
+	var markers := RailMarkerStore.new()
+	markers.add(RailMarkerData.of(1, "Main west", main_in.num, 20.0))
+	var road_stop := RoadStationData.new(30, "Bus stop", -1)
+	var stops: Dictionary = {
+		10: rail_stop(10, main_out, 0, 50.0),
+		11: rail_stop(11, siding, 0, 40.0),
+		12: rail_stop(12, main_out, 7, 0.0), # node 7 does not exist: not on track
+		30: road_stop,
+	}
+	var at_main := route_point(RoutePoint.Kind.STOP, 10)
+	var at_siding := route_point(RoutePoint.Kind.STOP, 11)
+	var at_marker := route_point(RoutePoint.Kind.RAIL_MARKER, 1)
+	var check_plan := func(points: Array[RoutePoint], repeat: bool = true) -> String:
+		return RailRouteSection.validate_plan(plan_of(points, repeat), graph, stops, rails.track_storage, markers, null)
+
+	check(check_plan.call([at_main, at_siding, at_marker] as Array[RoutePoint]) == "",
+		"Main line, siding (zig-zag), marker and back: valid")
+	check(check_plan.call([at_main] as Array[RoutePoint]) == "Add at least two route points.", "One point is not a route")
+	check(check_plan.call([at_main, route_point(RoutePoint.Kind.STOP, 30)] as Array[RoutePoint]) == "Point 2: trains can only visit rail stops and rail markers.",
+		"A road stop is refused")
+	check(check_plan.call([at_main, route_point(RoutePoint.Kind.MARKER, 1)] as Array[RoutePoint]) == "Point 2: trains can only visit rail stops and rail markers.",
+		"So is a road marker")
+	check(check_plan.call([route_point(RoutePoint.Kind.STOP, 99), at_main] as Array[RoutePoint]) == "Point 1: the stop no longer exists.",
+		"A missing stop is named")
+	check(check_plan.call([at_main, route_point(RoutePoint.Kind.RAIL_MARKER, 9)] as Array[RoutePoint]) == "Point 2: the marker no longer exists.",
+		"A missing marker too")
+	check(check_plan.call([at_main, route_point(RoutePoint.Kind.STOP, 12)] as Array[RoutePoint]) == "Point 2: Stop 12 is not on rail track.",
+		"A stop whose anchor is off its track")
+
+	# An isolated track cannot be reached from the rest. Added last: it stays in the fixture, unjoined.
+	var island: RailTrackData = make_track(4, [Vector3(0, 0, 100), Vector3(50, 0, 100)])
+	stops[13] = rail_stop(13, island, 0, 10.0)
+	graph = rails.get_network_graph()
+	check(check_plan.call([at_main, route_point(RoutePoint.Kind.STOP, 13)] as Array[RoutePoint]) == "No rail path from point 1 to point 2.",
+		"No path to an isolated track")
 	return true

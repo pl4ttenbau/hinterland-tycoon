@@ -243,4 +243,5 @@ route points naming them (RAIL_MARKER) with where a train stands for a stop or m
 
 Train routing step 3: `sh tests/run-tests.sh rail_reversal` checks railway paths that turn
 round where a track leads nowhere (into a siding and back, zig-zags, targets behind the train)
-and route sections that start by reversing in place when that is cheaper (RailRouteSection).
+and route sections that start by reversing in place when that is cheaper (RailRouteSection),
+and whole train plans checked section by section (RailRouteSection.validate_plan()).
