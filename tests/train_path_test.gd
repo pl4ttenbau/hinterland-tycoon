@@ -211,6 +211,8 @@ func _run() -> void:
 	## behind it, then it reverses. It must take the straight track, not drive back into the branch.
 	fork.setting.current.connected = 2
 	var branch_end: float = return_train.movement.get_active_path().segment_end_distances[0]
+	# Driving there would extend the route on the way; the jump needs the root track laid first.
+	return_train.movement.get_active_path().ensure_lookahead(branch_end + 12.0)
 	return_train.movement.m_passed_since_start = branch_end + 12.0
 	return_train.movement.update_segment_progress()
 	return_train.movement.place_vehicles()
