@@ -195,6 +195,8 @@ func load_map_data(map_key: String) -> Error:
 		return ERR_UNCONFIGURED
 	if self.stations.is_loaded or self.road_stops.is_loaded:
 		return ERR_ALREADY_IN_USE
+	# A reason left over from an earlier attempt must not be blamed on this one.
+	InterchangesLoader.last_problem = ""
 	# Stage 1: interchange parents must exist before either stop domain loads.
 	GlobalState.selected_map_name = map_key
 	var error: Error = self.interchanges.load_interchanges(map_key)
@@ -224,7 +226,12 @@ func load_map_data(map_key: String) -> Error:
 func _on_map_selected(map_data: MapData) -> void:
 	var error: Error = self.load_map_data(map_data.key)
 	if error != OK:
-		push_error("Map loading stopped before spawning: %s" % error_string(error))
+		# Say which map and, where a loader knows it, why: the bare error code ("Invalid data") left the
+		# player in the empty placeholder world with no hint (2026-12-06). Other loaders log their own
+		# reason just before this line.
+		var reason: String = InterchangesLoader.last_problem
+		push_error("Map \"%s\" can't start, loading stopped before spawning (%s)%s" % [map_data.key, error_string(error),
+			": " + reason if not reason.is_empty() else "; see the error above"])
 		self.map_loading_failed.emit(error)
 		return
 	# Stage 4: only validated data may trigger terrain/world-view spawning.

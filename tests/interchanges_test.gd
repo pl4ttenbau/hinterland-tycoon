@@ -376,6 +376,12 @@ func test_missing_anchors(rails: RailTrackStore, roads: RoadStore) -> bool:
 			stop["nodeIndex" if field == "index" else ("trackNum" if domain == "RAIL" else "roadNum")] = 999
 			self.check(loader.load_definitions(source) == OK, "Anchor shape is valid before network resolution")
 			self.check(loader.validate_anchors(rails, roads) != OK and loader.stops_by_num.is_empty(), "Missing infrastructure/index publishes no partial stops")
+			# The error names the stop, its station and town, and what is missing.
+			var line_word: String = "track" if domain == "RAIL" else "road"
+			var expected: String = ("%s 999 does not exist" % line_word) if field == "number" else ("node 999 is not on %s" % line_word)
+			var problem: String = InterchangesLoader.last_problem
+			self.check(problem.begins_with("Stop %d of interchange 7 \"Shared station\" (Town) can't be placed: " % int(stop["num"]))
+				and expected in problem, "The %s %s error says what is wrong: %s" % [domain, field, problem])
 	loader.free()
 	return true
 

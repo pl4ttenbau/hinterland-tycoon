@@ -11,17 +11,26 @@ var by_num: Dictionary = {}
 var stops_by_num: Dictionary = {}
 var stop_definitions: Array[Dictionary] = []
 var is_loaded: bool = false
+## The catalog file last loaded, named in error messages ("" for definitions given directly).
+var catalog_path: String = ""
+## Why the last load or validation failed, in words; "" when it didn't. Read by
+## WorldServicesCoordinator to say why a map can't start. Static because the catalog checks are.
+static var last_problem: String = ""
 
 func load_interchanges(map_key: String, catalog_path: String = "") -> Error:
 	var path: String = catalog_path if not catalog_path.is_empty() else MapPaths.json(map_key, "interchanges")
+	self.catalog_path = path
+	last_problem = ""
 	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null:
-		push_error("Cannot open interchange catalog: %s" % path)
+		last_problem = "Cannot open interchange catalog: %s" % path
+		push_error(last_problem)
 		return FileAccess.get_open_error()
 	var parser := JSON.new()
 	var error: Error = parser.parse(file.get_as_text())
 	if error != OK:
-		push_error("Invalid interchange JSON at line %d: %s" % [parser.get_error_line(), parser.get_error_message()])
+		last_problem = "Invalid interchange JSON in %s at line %d: %s" % [path, parser.get_error_line(), parser.get_error_message()]
+		push_error(last_problem)
 		return error
 	return self.load_definitions(parser.data)
 
@@ -108,9 +117,19 @@ func validate_anchors(rails: RailTrackStore, roads: RoadStore) -> Error:
 		return ERR_UNCONFIGURED
 	for definition: Dictionary in self.stop_definitions:
 		var lines: AbstractInfrLineStore = rails if definition["domain"] == EnumInfrDomain.RAIL else roads
-		if not AbstractStopLoader.anchor_fits(definition, lines):
-			return _invalid("Stop %d references missing infrastructure or node" % int(definition["num"]))
+		var problem: String = AbstractStopLoader.anchor_problem(definition, lines)
+		if not problem.is_empty():
+			return _invalid("Stop %d of %s can't be placed: %s. Move or remove it in %s" % [int(definition["num"]),
+				_describe_interchange(self.by_num.get(int(definition["interchangeNum"]))), problem,
+				self.catalog_path if not self.catalog_path.is_empty() else "the interchange catalog"])
 	return OK
+
+## "interchange 6 \"Town\" (Chaplanovo)", for error messages.
+static func _describe_interchange(interchange: InterchangeData) -> String:
+	if interchange == null:
+		return "an unknown interchange"
+	var town: String = " (%s)" % interchange.town_name if not interchange.town_name.is_empty() else ""
+	return "interchange %d \"%s\"%s" % [interchange.num, interchange.interchange_name, town]
 
 func register_stop(stop: AbstractStation, interchange_num: int) -> Error:
 	if not self.is_loaded or not self.by_num.has(interchange_num):
@@ -223,6 +242,7 @@ func _disconnect_interchange(interchange: InterchangeData) -> void:
 	interchange.connected_town = null
 
 static func _invalid(message: String) -> Error:
+	last_problem = message
 	push_error(message)
 	return ERR_INVALID_DATA
 

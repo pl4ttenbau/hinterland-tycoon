@@ -9,9 +9,19 @@ func spawn_map(map_data: MapData):
 		return
 	var tscn_path := map_data.get_scene_file_path()
 	Loggie.info("Loading map scene from %s" % tscn_path)
-	if ResourceLoader.exists(tscn_path):
-		var packed_scene: PackedScene = ResourceLoader.load(tscn_path)
-		self.register_scene(packed_scene.instantiate())
+	if not ResourceLoader.exists(tscn_path):
+		# Without this the player silently stays in the placeholder world.
+		push_error("Map \"%s\" can't start: its scene %s does not exist" % [map_data.key, tscn_path])
+		return
+	var packed_scene: PackedScene = ResourceLoader.load(tscn_path)
+	var node: Node = packed_scene.instantiate() if packed_scene != null else null
+	var scene: WorldMapScene = node as WorldMapScene
+	if scene == null:
+		if node != null:
+			node.free()
+		push_error("Map \"%s\" can't start: its scene %s did not load as a WorldMapScene (see the errors above)" % [map_data.key, tscn_path])
+		return
+	self.register_scene(scene)
 	
 func place_terrain_scene(_terrain_container: WorldMapScene):
 	self.add_child(_terrain_container)

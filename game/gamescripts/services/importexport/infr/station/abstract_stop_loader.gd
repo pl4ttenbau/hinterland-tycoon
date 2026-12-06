@@ -55,10 +55,25 @@ func load_stops(catalog: InterchangesLoader = null) -> Error:
 ## Whether a stop record's line exists in `lines` and has the anchor's node (offsets are clamped to the line).
 ## The one anchor check for stop records; the record must already be valid for StopMapper.
 static func anchor_fits(definition: Dictionary, lines: AbstractInfrLineStore) -> bool:
+	return anchor_problem(definition, lines).is_empty()
+
+## Why a stop record's anchor doesn't fit `lines`, in words for the error log ("track 20 does not
+## exist…"), or "" when it fits. Says which line and node, so a stop left behind by deleted or
+## renumbered infrastructure can be found in the JSON at once (2026-12-06: a removed branch line left
+## two stations behind, and "Stop 6 references missing infrastructure or node" didn't say which).
+static func anchor_problem(definition: Dictionary, lines: AbstractInfrLineStore) -> String:
 	var line_key: String = EnumInfrDomain.num_key(definition["domain"])
-	var line: AbstractInfrLine = lines.find(int(definition.get(line_key, -1)))
+	var line_num: int = int(definition.get(line_key, -1))
+	var line_word: String = "track" if definition["domain"] == EnumInfrDomain.RAIL else "road"
+	var line: AbstractInfrLine = lines.find(line_num) if lines != null else null
+	if line == null:
+		return "%s %d does not exist (deleted or renumbered?)" % [line_word, line_num]
 	var place: LineAnchor = LineAnchor.from_dict(definition)
-	return line != null and place != null and place.is_valid_on(line)
+	if place == null:
+		return "its nodeIndex/nodeOffset is no valid number (%s / %s)" % [definition.get("nodeIndex"), definition.get("nodeOffset", 0)]
+	if not place.is_valid_on(line):
+		return "node %d is not on %s %d, which has nodes 0–%d (shortened?)" % [place.node_index, line_word, line_num, line.node_count() - 1]
+	return ""
 
 ## Index the stop and resolve its world position from its line and anchor. The anchor is normalized
 ## here, once the line exists: records may name any node, the invariant wants the nearest one.
