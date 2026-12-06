@@ -332,7 +332,7 @@ func _park(_vehicle: Node) -> void:
 func _transit_mode() -> StringName:
 	return EnumInfrDomain.ROAD
 
-## World position of a non-stop plan point, for the passenger route's leg lengths (Vector3.INF if
+## World position of a non-stop plan point, for the passenger route's section lengths (Vector3.INF if
 ## unknown).
 func _point_position(_point: RoutePoint) -> Vector3:
 	return Vector3.INF

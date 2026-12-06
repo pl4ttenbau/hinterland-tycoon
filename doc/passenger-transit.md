@@ -71,7 +71,7 @@ backwards from the target) and cached until the routes change.
 | --- | --- | --- |
 | `PassengerTransitManager` | Node, `Managers.passenger_transit` | The central entry point: route registration (`register_route()`, `register_plan()`), best costs, reachability, `next_hops()`, serving stops (`serve_stop()`, `serve_plan_point()`). |
 | `TransitCostModel` | constants | Mode factors, boarding cost, slack. The tuning knobs. |
-| `TransitRoute` | data | One route: interchanges in visiting order, leg lengths, mode, circular or not; the line it stands for, its vehicles and headway. |
+| `TransitRoute` | data | One route: interchanges in visiting order, section lengths, mode, circular or not; the line it stands for, its vehicles and headway. |
 | `TransitHeadway` | pure numbers | How often a vehicle comes: measured or estimated lap time / vehicles. |
 | `TransitNetwork` | data | All running routes; best costs per target. |
 | `PassengerBoardingPolicy` | pure rules | Get on / get off. |
@@ -96,7 +96,7 @@ no world) and `tests/road_route_transfer_suite.gd` (`test_auto_passengers`,
 3. `RoadPlanExecutor.stop()` unregisters the route. A freed vehicle drops out on its own the next
    time anyone asks the manager for the network.
 
-Leg lengths are straight lines between consecutive plan points, not road paths: cheap, and good
+Section lengths are straight lines between consecutive plan points, not road paths: cheap, and good
 enough to rank ways against each other.
 
 ## Lines

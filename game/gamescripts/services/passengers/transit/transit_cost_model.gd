@@ -1,7 +1,7 @@
 ## The tuning knobs of passenger route choice, in one place.
 ##
 ## Passengers compare ways to their target by a single number, the *cost*. It is measured in metres of
-## bus ride: a leg on a bus costs its length in metres, faster or more pleasant modes cost less per
+## bus ride: a section on a bus costs its length in metres, faster or more pleasant modes cost less per
 ## metre, and every boarding adds a fixed penalty plus the expected wait for that route's next vehicle
 ## (lines plan step 6c). The cheapest way wins, and anything within SLACK of it is good enough to take
 ## (see PassengerBoardingPolicy).

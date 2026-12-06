@@ -57,7 +57,7 @@ func run(scene_tree: SceneTree) -> int:
 	network.build(roads.get_all())
 	for test: StringName in [&"test_auto_crosses_are_read", &"test_route_through_both_junctions",
 			&"test_dead_end_spur", &"test_overlap_without_cross", &"test_one_way_stop_approach",
-			&"test_reversal_avoids_junctions", &"test_heading", &"test_vehicle_legs"]:
+			&"test_reversal_avoids_junctions", &"test_heading", &"test_vehicle_sections"]:
 		if await call(test) != true:
 			check(false, "%s aborted" % test)
 	print("Road junction route tests: %d passed, %d failed" % [passed, failed])
@@ -273,7 +273,7 @@ func test_heading() -> bool:
 #region Vehicle
 ## Real views and managers: the executor's segment building, the U-turn planner and a bus
 ## driving a looping two-station plan.
-func test_vehicle_legs() -> bool:
+func test_vehicle_sections() -> bool:
 	var old_roads: RoadsLoader = Managers.roads
 	var old_vehicles: VehiclePlacer = Managers.vehicles
 	var old_interchanges: InterchangesLoader = Managers.interchanges

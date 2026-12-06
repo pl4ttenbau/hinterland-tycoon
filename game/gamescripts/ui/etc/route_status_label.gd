@@ -7,7 +7,7 @@
 ## or for a vehicle whose plan was never started.
 class_name RouteStatusLabel extends Label
 
-## Seconds between refreshes: the status changes at most a few times per leg.
+## Seconds between refreshes: the status changes at most a few times per section.
 const REFRESH_SECONDS: float = 0.25
 
 var _since_refresh: float = REFRESH_SECONDS

@@ -2,7 +2,7 @@
 ## passenger registration are shared with buses (AbstractRoutePlanExecutor); this class finds the way
 ## over the tram network, sets switches on the way and stops the tram at each road stop.
 ##
-## How one leg is driven:
+## How one section is driven:
 ##   1. Where the tram's leading vehicle is now (TrainMovement.front_point()) and where it may stand at
 ##      the next stop (TramTrackNetwork.stop_points(): one place per direction the stop serves) give
 ##      the shortest RailRoutePath. A stop behind the tram is reached through a U-turn, like any way.
@@ -12,7 +12,7 @@
 ##      need a switch the other way in between, and setting a switch with a tram standing on it would
 ##      derail that tram (ActiveRailVehiclePath._on_fork_changed()). A switch that is occupied when the
 ##      tram needs it makes the tram wait in front of it until it is free.
-##   4. If the tram ran past a switch that was set wrong anyway (it came too fast to wait), the leg is
+##   4. If the tram ran past a switch that was set wrong anyway (it came too fast to wait), the section is
 ##      planned afresh from where the tram is now.
 ##
 ## Trams visit STOP points only (road stops, see TramTrackNetwork.stop_points()); depots and markers
@@ -37,7 +37,7 @@ var _route_origin: float = 0.0
 var _pending: Array[RailRoutePath.SwitchSetting] = []
 ## The tram stands (or brakes) in front of an occupied switch instead of driving to _target.
 var _waiting_for_switch: bool = false
-## The tram passed a switch set the wrong way: plan the leg again from where it is.
+## The tram passed a switch set the wrong way: plan the section again from where it is.
 var _needs_replan: bool = false
 ## Why the drive became impossible, for _drive_invalid_message().
 var _invalid_reason: String = ""
@@ -100,7 +100,7 @@ func _validate_start(vehicle: Node, plan: RoutePlan) -> String:
 		return "Only trams on tram track can drive route plans."
 	return TramPlanExecutor.validate_plan(plan, network, _stops(), RouteTransferService.capacity_of(tram))
 
-## Forget the leg and let the tram brake to a stand, unless the player drives it.
+## Forget the section and let the tram brake to a stand, unless the player drives it.
 func _reset_driving(vehicle: Node) -> void:
 	_route = null
 	_target = null

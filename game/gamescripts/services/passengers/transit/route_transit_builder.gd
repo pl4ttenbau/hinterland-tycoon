@@ -9,8 +9,8 @@
 ## through it.
 ##
 ## Distances are straight lines between consecutive points. Real road paths are longer, but by roughly
-## the same factor for every leg, and the cost only has to rank ways against each other. Measuring each
-## leg with the road pathfinder is a possible refinement; it needs the vehicle's road network and makes
+## the same factor for every section, and the cost only has to rank ways against each other. Measuring each
+## section with the road pathfinder is a possible refinement; it needs the vehicle's road network and makes
 ## starting a route slower.
 class_name RouteTransitBuilder extends RefCounted
 
@@ -30,7 +30,7 @@ static func build(plan: RoutePlan, stops: Dictionary, position_of: Callable, mod
 		var point: RoutePoint = plan.points[index]
 		var position: Vector3 = RouteTransitBuilder._position(point, stops, position_of)
 		if position == Vector3.INF:
-			continue # Unresolvable point: it adds no distance, the next leg is measured past it.
+			continue # Unresolvable point: it adds no distance, the next section is measured past it.
 		if previous != Vector3.INF:
 			metres += previous.distance_to(position)
 		else:
