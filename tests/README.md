@@ -245,3 +245,7 @@ Train routing step 3: `sh tests/run-tests.sh rail_reversal` checks railway paths
 round where a track leads nowhere (into a siding and back, zig-zags, targets behind the train)
 and route sections that start by reversing in place when that is cheaper (RailRouteSection),
 and whole train plans checked section by section (RailRouteSection.validate_plan()).
+
+Train routing step 4: `sh tests/run-tests.sh train_route` drives a railway train through a plan
+(TrainPlanExecutor): through a rail marker without stopping, setting the switch into a siding and
+standing centred at its stop.

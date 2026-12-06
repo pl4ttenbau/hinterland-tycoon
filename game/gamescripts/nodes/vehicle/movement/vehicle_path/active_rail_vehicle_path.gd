@@ -184,7 +184,7 @@ func _on_fork_changed(fork: RailJunctionData) -> void:
 	self._rebuild_ahead_of_fork(boundaries)
 
 ## Whether switching `fork` now would derail this path's train: a vehicle body stands on it. Ask
-## every train before setting a switch automatically (TramPlanExecutor).
+## every train before setting a switch automatically (AbstractRailPlanExecutor).
 func occupies_fork(fork: RailJunctionData) -> bool:
 	return not self.segments.is_empty() and self._is_fork_occupied(fork, self._get_fork_boundaries(fork))
 

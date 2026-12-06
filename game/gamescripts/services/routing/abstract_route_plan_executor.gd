@@ -10,7 +10,8 @@
 ## to keep a line's vehicles spaced out (LineSpacing), repeating a plan and registering it for
 ## passengers. How a vehicle gets to a point is the subclass's business:
 ##   - RoadPlanExecutor: buses on the road network, with road-end U-turns;
-##   - TramPlanExecutor: trams on their rails, setting switches on the way.
+##   - AbstractRailPlanExecutor: anything on rails, setting switches on the way; under it
+##     TramPlanExecutor (trams) and TrainPlanExecutor (railway trains, train routing step 4).
 ##
 ## Subclasses override the hooks in the "Driving hooks" region. The vehicle is passed in on every call
 ## (typed Node, since RoadVehicle3D and Train3D share no base class); the executor only stores progress.

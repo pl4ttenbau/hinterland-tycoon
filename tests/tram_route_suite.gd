@@ -256,7 +256,8 @@ func test_plan_executor() -> bool:
 	var tram: Train3D = Train3D.of(KEY, VehicleStartPos.of_track(network.right_track(21), 0, Enums.PathDirection.TRACK_NODES_INCREASE))
 	tree.root.add_child(tram)
 	tram.route_plan.points = [stop_point(30), stop_point(31)]
-	var executor: TramPlanExecutor = tram.plan_execution
+	var executor: TramPlanExecutor = tram.plan_execution as TramPlanExecutor
+	check(executor != null, "A tram gets the tram executor")
 	check(executor.start(tram), "The plan starts: %s" % executor.status)
 	var facing: RailJunctionData = network.right_track(21).end_junction()
 	var side_place: TrackStopPoint = network.stop_points(stops[30])[0]

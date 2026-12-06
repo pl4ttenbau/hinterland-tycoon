@@ -22,11 +22,17 @@ static var _last_train_num: int = 0
 
 @export var current_station: StationCatchmentArea
 
-## Automatic route for trams (tram routes step 4): the editable plan, and the executor driving a frozen
-## copy of it. A railway train has both too, but TramPlanExecutor refuses to start off tram track;
-## railway routes come later.
+## Automatic route (trams: tram routes step 4; railway trains: train routing step 4b): the editable
+## plan, and the executor driving a frozen copy of it.
 @export var route_plan: RoutePlan = RoutePlan.new()
-var plan_execution: TramPlanExecutor = TramPlanExecutor.new()
+## TramPlanExecutor for a tram, TrainPlanExecutor for a railway train. Made on first use, once the
+## locomotive is known (scene setup adds the vehicles after the train itself exists).
+var plan_execution: AbstractRailPlanExecutor:
+	get():
+		if _plan_execution == null:
+			_plan_execution = TramPlanExecutor.new() if self.locomotive is TramVehicle3D else TrainPlanExecutor.new()
+		return _plan_execution
+var _plan_execution: AbstractRailPlanExecutor = null
 ## The transit line this vehicle runs on (TransitLine.num), 0 for its own route. Set and cleared by
 ## LineAssignment only, which also gives the vehicle a copy of the line's plan.
 @export var line_num: int = 0

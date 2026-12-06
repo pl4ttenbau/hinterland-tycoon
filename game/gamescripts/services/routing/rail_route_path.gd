@@ -130,7 +130,7 @@ static func _switches_on(graph: RailNetworkGraph, vertices: Array[int], first_le
 ## Set every switch on the path so a vehicle following it takes the planned way. Switches already
 ## set are left alone: setting a switch tells every train whose route crosses it to rebuild that
 ## route, and a train standing on the switch derails (ActiveRailVehiclePath._on_fork_changed()).
-## Automatic driving sets switches one by one instead, as it reaches them (TramPlanExecutor).
+## Automatic driving sets switches one by one instead, as it reaches them (AbstractRailPlanExecutor).
 func apply_switches() -> void:
 	for setting: SwitchSetting in self.switch_settings:
 		if not setting.is_set():

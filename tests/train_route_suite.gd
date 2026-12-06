@@ -1,0 +1,206 @@
+extends RefCounted
+## Train routing step 4a/4b: a railway train drives a route plan by itself (TrainPlanExecutor on the
+## shared AbstractRailPlanExecutor): it runs through a rail marker without stopping, sets the switch
+## into the siding on the way and stands centred at the siding's stop. A section that needs reversing
+## stops the plan for now (reversing is step 4c).
+##
+## Fixture (all railway track, like rail_signal_test):
+##   main_in (0..100 along +x) ──switch── main_out (100..300)
+##                                  └──── siding (100,0,0 → 180,0,30)
+## Marker 1 on main_in at 60 m, rail stop 40 on the siding at 50 m.
+
+const KMH_TO_MPS: float = 1.0 / 3.6
+
+var passed: int = 0
+var failures: int = 0
+var tree: SceneTree
+var rails: RailsLoader
+var forks: RailJunctionLoader
+var catalog: InterchangesLoader
+var main_in: RailTrackData
+var main_out: RailTrackData
+var siding: RailTrackData
+var fork: RailJunctionData
+var added_trains: Array[Train3D] = []
+var _previous_rails: RailsLoader
+var _previous_forks: RailJunctionLoader
+var _previous_interchanges: InterchangesLoader
+
+func check(condition: bool, message: String) -> void:
+	if condition:
+		passed += 1
+	else:
+		failures += 1
+		push_error(message)
+
+func run(scene_tree: SceneTree) -> int:
+	tree = scene_tree
+	if GameTypes.ensure_initialized() != OK:
+		push_error("Game catalogs failed to load")
+		return 1
+	_build_fixture()
+	for test: StringName in [&"test_executor_choice", &"test_validation", &"test_drive", &"test_needs_reversal"]:
+		if call(test) != true:
+			check(false, "%s aborted" % test)
+	_free_fixture()
+	print("Train route tests: %d passed, %d failures" % [passed, failures])
+	return 0 if failures == 0 else 1
+
+#region Fixture
+func _build_fixture() -> void:
+	_previous_rails = Managers.rails
+	_previous_forks = Managers.forks
+	_previous_interchanges = Managers.interchanges
+	rails = RailsLoader.new()
+	Managers.rails = rails
+	forks = RailJunctionLoader.new()
+	Managers.forks = forks
+	main_in = make_track(1, [Vector3(0, 0, 0), Vector3(100, 0, 0)])
+	main_out = make_track(2, [Vector3(100, 0, 0), Vector3(300, 0, 0)])
+	siding = make_track(3, [Vector3(100, 0, 0), Vector3(180, 0, 30)])
+	fork = make_fork(main_in, [main_out, siding])
+	fork.set_connected_track(main_out.num)
+	rails.markers.add(RailMarkerData.of(1, "Main west", main_in.num, 60.0))
+	catalog = InterchangesLoader.new()
+	var stop := RailStationData.new(40, "Siding", -1)
+	stop.track_num = siding.num
+	stop.anchor = LineAnchor.new(0, 50.0)
+	catalog.stops_by_num[40] = stop
+	catalog.stops_by_num[41] = RoadStationData.new(41, "Bus stop", -1)
+	Managers.interchanges = catalog
+
+func make_track(num: int, points: Array[Vector3]) -> RailTrackData:
+	var track := RailTrackData.new()
+	track.num = num
+	for index: int in range(points.size()):
+		track.add_node(RailNodeData.of(index, points[index], track), false)
+	track.build_curve()
+	rails.track_storage.add(track)
+	return track
+
+## Root exits at its last node; branches start at their first node.
+func make_fork(root_track: RailTrackData, branches: Array[RailTrackData]) -> RailJunctionData:
+	var connected: Array[RailTrackData] = [root_track]
+	connected.append_array(branches)
+	for track: RailTrackData in connected:
+		var arm := RailJunctionArm.new()
+		arm.railNode = track.nodes.back() if track == root_track else track.nodes[0]
+		arm.static_track = track == root_track
+		arm.railNode.fork = arm
+		forks.add_new_or_connection(arm)
+	var junction: RailJunctionData = forks.get_fork_at_pos(root_track.nodes.back().position)
+	junction.setting.init_current_setting()
+	return junction
+
+## A powered 10 m railway vehicle (not a tram) facing increasing node order, its centre `distance`
+## metres along `track`. 10 kN on 20 t, up to 36 km/h.
+func make_train(track: RailTrackData, distance: float) -> Train3D:
+	var train: Train3D = load(Train3D.EMPTY_SCENE_PATH).instantiate()
+	train.movement.direction = Enums.PathDirection.TRACK_NODES_INCREASE
+	train.movement.last_node = track.nodes[0]
+	var vehicle := RailVehicle3D.new()
+	vehicle.train3d = train
+	vehicle.vehicle_obj = VehicleData.new()
+	var veh_type := VehicleTypeData.new()
+	veh_type.length_metres = 10.0
+	veh_type.has_motor = true
+	veh_type.max_speed_kmh = 36
+	veh_type.mass_tonnes = 20.0
+	veh_type.tractive_effort_kn = 10.0
+	veh_type.motor_power_kw = 1000.0
+	vehicle.vehicle_obj.veh_type = veh_type
+	train.add_vehicle(vehicle, true)
+	train.movement.init_segment_path()
+	train.movement.m_passed_since_start = distance
+	train.movement.get_active_path().ensure_lookahead(train.movement.get_front_distance())
+	tree.root.add_child(train)
+	train.movement.update_segment_progress()
+	train.movement.place_vehicles()
+	GlobalState.trains.append(train)
+	added_trains.append(train)
+	return train
+
+func route_point(kind: RoutePoint.Kind, num: int) -> RoutePoint:
+	var point := RoutePoint.new()
+	point.kind = kind
+	point.target_num = num
+	return point
+
+## Step the train and its executor until `done` holds (true), the plan stops, or ten minutes pass.
+func drive_plan(train: Train3D, done: Callable) -> bool:
+	for step: int in 60 * 600:
+		train.movement.update_speed(1.0 / 60.0)
+		train.movement.move_forwards(1.0 / 60.0)
+		train.plan_execution.tick(train)
+		if done.call():
+			return true
+		if not train.plan_execution.running:
+			return done.call()
+	return false
+
+func _free_fixture() -> void:
+	for train: Train3D in added_trains:
+		GlobalState.trains.erase(train)
+		if is_instance_valid(train):
+			train.plan_execution.stop(train)
+			train.free()
+	for track: RailTrackData in [main_in, main_out, siding]:
+		for rail_node: RailNodeData in track.nodes:
+			if rail_node.fork != null:
+				if rail_node.fork.junction != null:
+					rail_node.fork.junction.setting.parent = null
+				rail_node.fork.junction = null
+				rail_node.fork.railNode = null
+				rail_node.fork = null
+	Managers.rails = _previous_rails
+	Managers.forks = _previous_forks
+	Managers.interchanges = _previous_interchanges
+	rails.free()
+	forks.free()
+	catalog.free()
+#endregion
+
+func test_executor_choice() -> bool:
+	var train: Train3D = make_train(main_in, 10.0)
+	check(train.plan_execution is TrainPlanExecutor, "A railway train gets the train executor")
+	check(train.plan_execution == train.plan_execution, "It keeps the same one")
+	return true
+
+func test_validation() -> bool:
+	var train: Train3D = added_trains[0]
+	var plan := RoutePlan.new()
+	plan.points = [route_point(RoutePoint.Kind.RAIL_MARKER, 1), route_point(RoutePoint.Kind.STOP, 40)]
+	check(train.plan_execution.validate(train, plan) == "", "Marker then siding stop: a valid train plan: %s" % train.plan_execution.validate(train, plan))
+	plan.points = [route_point(RoutePoint.Kind.RAIL_MARKER, 1), route_point(RoutePoint.Kind.STOP, 41)]
+	check(train.plan_execution.validate(train, plan) == "Point 2: trains can only visit rail stops and rail markers.",
+		"A road stop is refused: %s" % train.plan_execution.validate(train, plan))
+	return true
+
+func test_drive() -> bool:
+	var train: Train3D = added_trains[0]
+	var executor: AbstractRailPlanExecutor = train.plan_execution
+	train.route_plan.points = [route_point(RoutePoint.Kind.RAIL_MARKER, 1), route_point(RoutePoint.Kind.STOP, 40)]
+	train.route_plan.repeat_route = false
+	check(executor.start(train), "The plan starts: %s" % executor.status)
+	check(fork.setting.current.connected == main_out.num, "At departure the switch still leads to the main line")
+
+	check(drive_plan(train, func() -> bool: return executor.current_point == 1), "The train reaches the marker: %s" % executor.status)
+	check(train.movement.speed_mps > 1.0, "It runs through the marker without stopping (%.1f m/s)" % train.movement.speed_mps)
+	var front: TrackStopPoint = train.movement.front_point()
+	check(front.track == main_in and absf(front.offset - 60.0) < 2.0, "Its front is at the marker: %s" % front)
+
+	check(drive_plan(train, func() -> bool: return executor.status == "Plan complete"), "It reaches the siding stop and completes the plan: %s" % executor.status)
+	check(fork.setting.current.connected == siding.num, "On the way it set the switch into the siding")
+	var at: TrackStopPoint = train.movement.front_point()
+	check(at.track == siding and absf(at.offset - 50.0) < 1.0, "It stands centred at the stop: %s" % at)
+	check(is_zero_approx(train.movement.speed_mps) and not executor.running, "At rest, plan done")
+	return true
+
+# Standing at the siding stop, a marker behind it needs a reversal: refused until step 4c.
+func test_needs_reversal() -> bool:
+	var train: Train3D = added_trains[0]
+	var executor: AbstractRailPlanExecutor = train.plan_execution
+	train.route_plan.points = [route_point(RoutePoint.Kind.STOP, 40), route_point(RoutePoint.Kind.RAIL_MARKER, 1)]
+	check(not executor.start(train) and executor.status == "Point 2 needs the train to reverse, which trains can't do on their own yet.",
+		"Reversing is not driven yet: %s" % executor.status)
+	return true
