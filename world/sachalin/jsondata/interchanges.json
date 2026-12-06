@@ -76,9 +76,10 @@
 			{
 				"num": 6,
 				"domain": "RAIL",
-				"trackNum": 20,
-				"nodeIndex": 7,
-				"type": "STATION_PASS"
+				"trackNum": 119,
+				"nodeIndex": 3,
+				"type": "STATION_PASS",
+				"platformSide": "LEFT"
 			}
 		]
 	},
@@ -90,10 +91,11 @@
 		"stops": [
 			{
 				"num": 7,
-				"domain": "RAIL",
-				"trackNum": 19,
+				"domain": "ROAD",
+				"roadNum": 78,
 				"nodeIndex": 4,
-				"type": "STATION_GOODS"
+				"type": "STATION_GOODS",
+				"roadStopDirection": "BOTH_DIRECTIONS"
 			}
 		]
 	},
@@ -130,8 +132,8 @@
 	{
 		"num": 10,
 		"name": "Station",
-		"townNum": 11,
-		"townName": "Sokol",
+		"townNum": 26,
+		"townName": "Bereznyaki",
 		"stops": [
 			{
 				"num": 10,
@@ -152,8 +154,16 @@
 				"num": 11,
 				"domain": "RAIL",
 				"trackNum": 43,
-				"nodeIndex": 4,
+				"nodeIndex": 2,
 				"type": "STATION_MIXED"
+			},
+			{
+				"num": 17,
+				"domain": "RAIL",
+				"trackNum": 44,
+				"nodeIndex": 9,
+				"type": "STATION_MIXED",
+				"hideBuilding": true
 			}
 		]
 	},
@@ -192,6 +202,29 @@
 				"trackNum": 62,
 				"nodeIndex": 3,
 				"type": "STATION_GOODS"
+			}
+		]
+	},
+	{
+		"num": 14,
+		"name": "Station",
+		"townNum": 11,
+		"townName": "Sokol",
+		"stops": [
+			{
+				"num": 15,
+				"domain": "RAIL",
+				"trackNum": 78,
+				"nodeIndex": 16,
+				"type": "STATION_MIXED"
+			},
+			{
+				"num": 16,
+				"domain": "RAIL",
+				"trackNum": 79,
+				"nodeIndex": 16,
+				"type": "STATION_MIXED",
+				"hideBuilding": true
 			}
 		]
 	}

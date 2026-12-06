@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://bkilj26rbwvya"]
+
+[ext_resource type="PackedScene" uid="uid://do3fvkwnmp52u" path="res://assets/meshes/deco/kung_p10/mesh/mesh_kung_p_10.tscn" id="1_j7j6i"]
+
+[node name="DecoKungP10" type="Node3D" unique_id=1875212673]
+
+[node name="MeshKungP10" parent="." unique_id=2078203061 instance=ExtResource("1_j7j6i")]

@@ -83,7 +83,7 @@ metadata/_custom_type_script = "uid://c6m8uuhbclnhd"
 [sub_resource type="Resource" id="Resource_ardxe"]
 script = ExtResource("4_s7upt")
 town_name = "Dolinsk"
-pos_xz = Vector2(721.201, -1242.356)
+pos_xz = Vector2(780.786, -1409.559)
 num = 10
 type = 7
 metadata/_custom_type_script = "uid://c6m8uuhbclnhd"
@@ -91,7 +91,7 @@ metadata/_custom_type_script = "uid://c6m8uuhbclnhd"
 [sub_resource type="Resource" id="Resource_e0tfr"]
 script = ExtResource("4_s7upt")
 town_name = "Sokol"
-pos_xz = Vector2(611.596, -619.556)
+pos_xz = Vector2(635.227, -1051.826)
 num = 11
 type = 7
 metadata/_custom_type_script = "uid://c6m8uuhbclnhd"
@@ -99,7 +99,7 @@ metadata/_custom_type_script = "uid://c6m8uuhbclnhd"
 [sub_resource type="Resource" id="Resource_0avkg"]
 script = ExtResource("4_s7upt")
 town_name = "Novoalexandrovsk"
-pos_xz = Vector2(572.813, -128.413)
+pos_xz = Vector2(566.491, -281.081)
 num = 12
 type = 7
 metadata/_custom_type_script = "uid://c6m8uuhbclnhd"
@@ -148,7 +148,7 @@ type = 7
 [sub_resource type="Resource" id="Resource_eg3lv"]
 script = ExtResource("4_s7upt")
 town_name = "Chaplanovo"
-pos_xz = Vector2(-730.751, 326.916)
+pos_xz = Vector2(-904.754, 100.990)
 num = 18
 type = 7
 
@@ -206,6 +206,32 @@ pos_xz = Vector2(411.054, -471.791)
 num = 25
 type = 8
 
+[sub_resource type="Resource" id="Resource_bereznyaki"]
+script = ExtResource("4_s7upt")
+town_name = "Bereznyaki"
+pos_xz = Vector2(663.53, -607.859)
+is_minor = true
+num = 26
+type = 7
+metadata/_custom_type_script = "uid://c6m8uuhbclnhd"
+
+[sub_resource type="Resource" id="Resource_pioniery"]
+script = ExtResource("4_s7upt")
+town_name = "Pioniery"
+pos_xz = Vector2(-1459.1993, -1156.7126)
+num = 27
+type = 7
+metadata/_custom_type_script = "uid://c6m8uuhbclnhd"
+
+[sub_resource type="Resource" id="Resource_ogonyki"]
+script = ExtResource("4_s7upt")
+town_name = "Ogonyki"
+pos_xz = Vector2(-421.689973, 867.414647)
+is_minor = true
+num = 28
+type = 7
+metadata/_custom_type_script = "uid://c6m8uuhbclnhd"
+
 [node name="TownsSachalin" type="Node" unique_id=880274155]
 script = ExtResource("1_dcs0n")
 metadata/_custom_type_script = "uid://xsl6bgbfr5xs"
@@ -247,15 +273,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1459.3134, 31.62267, -1410.6
 town = SubResource("Resource_aehws")
 
 [node name="Town3D_Dolinsk" parent="." unique_id=832698954 instance=ExtResource("2_ecdmu")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 721.2006, 31.464405, -1242.356)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 780.786, 31.208242, -1409.559)
 town = SubResource("Resource_ardxe")
 
 [node name="Town3D_Sokol" parent="." unique_id=986893049 instance=ExtResource("2_ecdmu")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 611.596, 31.374676, -619.5557)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 635.227, 31.203196, -1051.826)
 town = SubResource("Resource_e0tfr")
 
 [node name="Town3D_Novoalexandrovsk" parent="." unique_id=2077741684 instance=ExtResource("2_ecdmu")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 572.8132, 31.544025, -128.41281)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 566.491, 31.454443, -281.081)
 town = SubResource("Resource_0avkg")
 
 [node name="Town3D_Sinegorsk" parent="." unique_id=790133637 instance=ExtResource("2_ecdmu")]
@@ -279,7 +305,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -352.8767, 31.114197, 1547.82
 town = SubResource("Resource_ykk5d")
 
 [node name="Town3D_Chaplanovo" parent="." unique_id=321847957 instance=ExtResource("2_ecdmu")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -730.751, 31.8316, 326.91595)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -904.754, 32.407494, 100.990)
 town = SubResource("Resource_eg3lv")
 
 [node name="Town3D_Pjatirechnje" parent="." unique_id=1538267709 instance=ExtResource("2_ecdmu")]
@@ -310,3 +336,27 @@ town = SubResource("Resource_xiyrj")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 411.05447, 31.769398, -471.7907)
 script = ExtResource("6_mgq5a")
 town = SubResource("Resource_kgwim")
+
+[node name="Town3D_Bereznyaki" parent="." instance=ExtResource("2_ecdmu")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 663.53, 31.574448, -607.859)
+town = SubResource("Resource_bereznyaki")
+metadata/gps_latitude = 47.1297222222
+metadata/gps_longitude = 142.7597222222
+metadata/location_source = "https://ru.wikipedia.org/wiki/Березняки_(Сахалинская_область)"
+
+[node name="Town3D_Pioniery" parent="." instance=ExtResource("2_ecdmu")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1459.1993, 32.1, -1156.7126)
+town = SubResource("Resource_pioniery")
+metadata/gps_latitude = 47.2577777778
+metadata/gps_longitude = 142.0305555556
+metadata/location_source = "https://ru.wikipedia.org/wiki/Пионеры_(село)"
+metadata/historical_name = "Habomai / 羽母舞"
+metadata/placement_note = "Village reference coordinate projected using mapinfo bounds and Web Mercator latitude. Height approximated from nearby scene objects."
+
+[node name="Town3D_Ogonyki" parent="." instance=ExtResource("2_ecdmu")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -421.689973, 31.920847, 867.414647)
+town = SubResource("Resource_ogonyki")
+metadata/gps_latitude = 46.7822222222222
+metadata/gps_longitude = 142.386944444444
+metadata/location_source = "https://ru.wikipedia.org/wiki/Огоньки_(Сахалинская_область)"
+metadata/placement_note = "Village reference coordinate projected with WorldUtils.gps_coords_to_map_pos convention (linear latitude/longitude, raster size minus one). Height sampled from the saved Terrain3D height map. Settlement centre, not a surveyed historic building."
