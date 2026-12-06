@@ -29,6 +29,9 @@ assets/textures/roads/_source/
 /AGENTS.md
 /world/AGENTS.md
 
+# Local research notes for the Sachalin map (sources, photo leads, placement ideas)
+/world/sachalin/source/*.json
+
 # Temporary scripts the Godot MCP plugin writes for each snippet it runs
 addons/godot_mcp/__mcp_snippet_*
 
