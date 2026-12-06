@@ -248,11 +248,12 @@ From the game project root:
 Copy the config for the next asset and specify:
 
 - `key`, game-relative `destination`, absolute `assembly_blend`, and total
-  `material_count`.
+  `material_count`. Use `texture_directory` for the image subfolder
+  (defaults to `tex`); glTF image URIs are written accordingly.
 - Each component's approved absolute `source`, exact source `object`, destination
   `name`, verified `triangles`, material `atlas_uv`, and optional assembly
-  `offset_xyz` in Blender metres. One material per component is currently checked;
-  extend the validation explicitly if a future approved mesh needs multiple slots.
+  `offset_xyz` in Blender metres. Components default to one material; set their
+  `material_count` explicitly when retaining multiple approved material slots.
 - Two measured coupling attachment centres as `coupler_y_metres` and the measured
   wheel-tread plane as `tread_z_metres`. **Never infer a coupling centre from an
   asymmetric visual bounding box, rod tip, or wheel flange bottom.** Blender +Y
@@ -423,6 +424,46 @@ The actual-scene factory check confirms that the tender is spawned immediately
 behind No. 12, charged in the order and rejected as a standalone spawn.
 Generic movement/coupling tests use TU6A to retain a locomotive-with-one-wagon
 fixture independently of this mandatory pair.
+
+## Sakhalin C12 265 — 2026-12-06
+
+- Catalog key `sakhalin_c12`, steam tank locomotive (no tender), wrapper
+  `assets/meshes/vehicles/rail/sakhalin_c12/model_sakhalin_c12.tscn`.
+  Instances the user's `mesh/mesh_sakhalin_c_12.tscn` unchanged. The instance is
+  rotated 180 degrees around Y because the source smokebox points +Z; gameplay
+  forward is -Z. Existing mesh, textures, materials and `preview.png` retained.
+- One merged mesh, two material surfaces (body and emissive glazing), 6,882
+  triangles; 4096² albedo and packed metallic/roughness map. Godot material check
+  confirmed both surfaces, roughness texture and enabled glazing emission.
+  Source Blender/export/mesh/preview hashes are recorded in `import_report.json`.
+- Historical gauge is 1067 mm; use the game's existing `1000_MM` category, as
+  with Sakhalin TG16. No new gauge or mesh rescaling introduced. The authored
+  wheels remain at their original 1067 mm spacing, a WIP visual approximation
+  on the game's metre-gauge rails. Geometry is 2.83 x 3.90 x 11.35 m, treads at
+  local Y=0. Spacing uses the measured central coupling-head extremities
+  Z=+/-5.675 m; interlocking Janney contact is not simulated.
+- Source-backed class speed 75 km/h; working mass 50.05 t; calculated indicator
+  effort 8290 kgf, converted to 81.3 kN as the game's nominal starting effort.
+  Authority: Moskalev / Bochenkov / Dorozhkov, *Узкоколейные паровозы СССР*
+  (2021), §4.2.18, pp.508–511,
+  https://djvu.online/file/LjI5O8eyONTvP . The same section identifies C12 265 as
+  Hitachi 1411/1941, transferred to Soviet MPS in 1945 and withdrawn in 1963.
+- Empty mass 39.0 t is **provisional for 265**, using the operator's published
+  C12 164 data: https://daitetsu.jp/archives/library/蒸気機関車c12164 .
+  Nominal class power 505 PS (371.4 kW) and adhesive mass 32.02 t use
+  https://c1269anjo.ie-yasu.com/c12/c12.htm ; individual 265 values unverified.
+  No invented braked mass. Pricing formula gives DM 236,700.
+- Shared chimney bridge at local (0,3.8075,-3.725), measured from the exported
+  chimney lip. Driver diameter 1.4 m. Side steam at X=+/-0.99, Y=.78, Z=-2.825;
+  cab camera at (-.7,3.1,1.8). Steam follows the existing movement controller;
+  wheels/rods remain static.
+- Quick actual-scene check passed: catalog/price, matching depot gauge, mesh and
+  materials, camera and exhaust wiring, forward orientation, rail height and
+  production movement/braking/reversal with a metre-gauge GHE wagon. Visually
+  inspected in a temporary Godot scene (`tmp/sakhalin_c12_check/inspection.png`),
+  then stopped that run and opened the gameplay wrapper in the connected editor.
+  Reference checker reports 16 errors/23 warnings elsewhere, none for C12.
+  No map purchase session or large test suite run for this WIP deployment.
 
 ## Trams
 

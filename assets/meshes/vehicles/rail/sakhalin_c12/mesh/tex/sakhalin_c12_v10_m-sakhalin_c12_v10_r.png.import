@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://blo6cd3dti868"
-path.s3tc="res://.godot/imported/karafuto_sakhalin_wagon_v06_d.png-60cb9dfcee3fa23d6240b4a41fabe64e.s3tc.ctex"
+uid="uid://jefrwuqidlw1"
+path.s3tc="res://.godot/imported/sakhalin_c12_v10_m-sakhalin_c12_v10_r.png-272450761d67984e97fc0e317045687e.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/meshes/vehicles/rail/karafuto_sakhalin_wagon/mesh/tex/karafuto_sakhalin_wagon_v06_d.png"
-dest_files=["res://.godot/imported/karafuto_sakhalin_wagon_v06_d.png-60cb9dfcee3fa23d6240b4a41fabe64e.s3tc.ctex"]
+source_file="res://assets/meshes/vehicles/rail/sakhalin_c12/mesh/tex/sakhalin_c12_v10_m-sakhalin_c12_v10_r.png"
+dest_files=["res://.godot/imported/sakhalin_c12_v10_m-sakhalin_c12_v10_r.png-272450761d67984e97fc0e317045687e.s3tc.ctex"]
 
 [params]
 

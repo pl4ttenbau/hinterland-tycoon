@@ -489,4 +489,22 @@
 		"motor_power_kw": null,
 		"mass_tonnes": 8.6
 	},
+	{
+		"key": "sakhalin_c12",
+		"purchase_price": 236700,
+		"display_name": "Sakhalin C12 265",
+		"model_scene_path": "res://assets/meshes/vehicles/rail/sakhalin_c12/model_sakhalin_c12.tscn",
+		"max_speed_kmh": 75,
+		"usable_infr": {
+			"subtype": "1000_MM"
+		},
+		"has_motor": true,
+		"motor_type": "STEAM",
+		"length_metres": 11.35,
+		"motor_power_kw": 371.4,
+		"mass_tonnes": 39.0,
+		"service_mass_tonnes": 50.05,
+		"adhesive_mass_tonnes": 32.02,
+		"tractive_effort_kn": 81.3
+	},
 ]
