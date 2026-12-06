@@ -1,20 +1,20 @@
-## Places block signals on rail tracks and shows each signal's aspect as a label until meshes exist.
+## Places block signals beside rail tracks and drives their lamps from block occupancy.
 class_name RailSignalTool extends Node
 
 ## The player must stand within this horizontal distance of the track centreline.
 const MAX_PLACEMENT_DISTANCE: float = 4.0
 ## Removal picks the nearest signal within this distance of the player.
 const MAX_REMOVAL_DISTANCE: float = 6.0
-## Labels stand beside the track, on the right-hand side of the direction they apply to.
-const LABEL_SIDE_OFFSET: float = 2.5
-const LABEL_HEIGHT: float = 3.0
+const SIGNAL_SCENE: PackedScene = preload("res://assets/meshes/infr/rail/soviet_signal/soviet_signal.tscn")
+const SIGNAL_VISUAL = preload("res://assets/meshes/infr/rail/soviet_signal/soviet_signal.gd")
+## Masts stand on the right-hand side of the direction they apply to.
+const SIGNAL_SIDE_OFFSET: float = 2.5
+const LABEL_HEIGHT: float = 7.2
 const REFRESH_SECONDS: float = 0.25
-const COLOR_GO := Color("6fdc6f")
-const COLOR_STOP := Color("ff5a4f")
 
 var rails: RailsLoader
-## {signal num: {direction: Label3D}}
-var _labels: Dictionary = {}
+## {signal num: {direction: signal visual}}
+var _signals: Dictionary = {}
 var _views: Dictionary = {}
 var _message: Label
 var _since_refresh: float = 0.0
@@ -48,7 +48,7 @@ func placement_at(position: Vector3, forward: Vector3) -> Dictionary:
 		facing = RailSignalData.Facing.NODES_DECREASE
 	return {"track_num": spot.track.num, "offset": spot.offset, "facing": facing}
 
-## Store a signal at the captured location and show its labels.
+## Store a signal at the captured location and show its masts.
 func place(placement: Dictionary, title: String, facing: RailSignalData.Facing) -> RailSignalData:
 	## The track may have been erased while the dialog was open.
 	var track: RailTrackData = rails.track_storage.find(placement.track_num)
@@ -102,15 +102,15 @@ func nearest_signal(position: Vector3, max_distance: float = MAX_REMOVAL_DISTANC
 			best = rail_signal
 	return best
 
-## Drop the signal and its labels. Trains and other signals see the change on their next check.
+## Drop the signal and its masts. Trains and other signals see the change on their next check.
 func remove(rail_signal: RailSignalData) -> bool:
 	if not rails.signals.remove(rail_signal):
 		return false
-	_labels.erase(rail_signal.num)
+	_signals.erase(rail_signal.num)
 	var view: Node = _views.get(rail_signal.num)
 	_views.erase(rail_signal.num)
 	if is_instance_valid(view):
-		## Detach now; queued deletion alone leaves the label visible until the frame ends.
+		## Detach now; queued deletion alone leaves the mast visible until the frame ends.
 		remove_child(view)
 		view.queue_free()
 	return true
@@ -125,7 +125,7 @@ func _walking_player() -> BasicFpsPlayer:
 #endregion
 
 func _process(delta: float) -> void:
-	if _labels.is_empty():
+	if _signals.is_empty():
 		return
 	_since_refresh += delta
 	if _since_refresh < REFRESH_SECONDS:
@@ -136,17 +136,16 @@ func _process(delta: float) -> void:
 ## Recompute every signal's aspect from the current train positions and switch settings.
 func refresh_aspects() -> void:
 	var spans: Dictionary = RailSignalBlocks.occupancy(GlobalState.trains)
-	for num: int in _labels:
+	for num: int in _signals:
 		var rail_signal: RailSignalData = rails.signals.get_by_num(num)
 		if rail_signal == null:
 			continue
-		for direction: Enums.PathDirection in _labels[num]:
+		for direction: Enums.PathDirection in _signals[num]:
 			var clear: bool = RailSignalBlocks.is_block_clear(rail_signal, direction, rails.signals, spans)
-			var label: Label3D = _labels[num][direction]
-			label.text = "%s\n%s" % [rail_signal.signal_name, "GO" if clear else "STOP"]
-			label.modulate = COLOR_GO if clear else COLOR_STOP
+			var visual: SIGNAL_VISUAL = _signals[num][direction]
+			visual.set_lamps(0.0 if clear else 1.0, 0.0, 1.0 if clear else 0.0)
 
-## One label per protected direction, on the right of a train travelling that way.
+## One upright mast per protected direction, facing approaching trains on their right.
 func _show_signal(rail_signal: RailSignalData, track: RailTrackData) -> void:
 	var root := Node3D.new()
 	root.name = "RailSignal_%d" % rail_signal.num
@@ -154,19 +153,44 @@ func _show_signal(rail_signal: RailSignalData, track: RailTrackData) -> void:
 	var center: Vector3 = RailTrackPick.to_world(rails, track, track.curve.sample_baked(rail_signal.offset))
 	var increasing: Vector3 = RailTrackPick.tangent(rails, track, rail_signal.offset)
 	root.global_position = center
-	_labels[rail_signal.num] = {}
+	_signals[rail_signal.num] = {}
 	for direction: Enums.PathDirection in rail_signal.get_directions():
 		var travel: Vector3 = increasing if direction == Enums.PathDirection.TRACK_NODES_INCREASE else -increasing
 		var right: Vector3 = travel.cross(Vector3.UP).normalized()
+		var offset: Vector3 = right * SIGNAL_SIDE_OFFSET
+		# Match waypoint placement: put the ground-centred pivot on terrain beside the rails.
+		var position: Vector3 = root.global_position + offset
+		var query := PhysicsRayQueryParameters3D.create(position + Vector3.UP * 3.0, position - Vector3.UP * 10.0, CollisionLayers.WORLD)
+		var ground: Dictionary = root.get_world_3d().direct_space_state.intersect_ray(query)
+		if not ground.is_empty():
+			offset.y = ground.position.y - root.global_position.y
+		var visual: SIGNAL_VISUAL = SIGNAL_SCENE.instantiate()
+		visual.name = "Increasing" if direction == Enums.PathDirection.TRACK_NODES_INCREASE else "Decreasing"
+		visual.position = offset
+		_set_render_layers(visual)
+		root.add_child(visual)
+		# The imported model faces +Z. Keep the mast upright even on a gradient.
+		if not travel.is_zero_approx():
+			visual.look_at(visual.global_position - travel, Vector3.UP, true)
+		_signals[rail_signal.num][direction] = visual
+		# Retain the user-supplied signal name without the former GO/STOP placeholder.
 		var label := Label3D.new()
+		label.text = rail_signal.signal_name
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		label.font_size = 48
-		label.outline_size = 12
-		label.pixel_size = 0.015
-		label.position = right * LABEL_SIDE_OFFSET + Vector3.UP * LABEL_HEIGHT
+		label.font_size = 32
+		label.outline_size = 8
+		label.pixel_size = 0.012
+		label.position = offset + Vector3.UP * LABEL_HEIGHT
+		label.layers = RenderLayers.INFRS
 		root.add_child(label)
-		_labels[rail_signal.num][direction] = label
 	_views[rail_signal.num] = root
+
+## Infrastructure cameras must see every mesh in the imported scene.
+static func _set_render_layers(node: Node) -> void:
+	if node is GeometryInstance3D:
+		node.layers = RenderLayers.INFRS
+	for child: Node in node.get_children():
+		_set_render_layers(child)
 
 func _show_message(text: String) -> void:
 	if not is_instance_valid(_message):
