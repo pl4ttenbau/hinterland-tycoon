@@ -2,9 +2,11 @@
 ## along, in which direction, how far it is, and which switches must be set on the way.
 ##
 ## Found over a RailNetworkGraph (one vertex per track and direction of travel). Domain-neutral: it
-## works on the tram network (TramTrackNetwork.graph()) and will work on railway track the same way.
-## Reversing is not part of a path; a tram turns round by driving through a U-turn track, which the
-## graph knows like any other track.
+## works on the tram network (TramTrackNetwork.graph()) and on railway track (RailsLoader).
+## A tram turns round by driving through a U-turn track, which the graph knows like any other track.
+## A railway train may turn round where a track leads nowhere, when its graph has reversal edges
+## (train routing step 3a): the path then lists the same track twice, once each way, and `reversals`
+## says where the train turns.
 ##
 ## Switch settings: wherever the path arrives at a switch on its static arm, the switch must be set
 ## to the movable arm the path continues on. Arriving on a movable arm needs no setting (the switch
@@ -19,6 +21,9 @@ var vertices: Array[int] = []
 var length: float = 0.0
 ## The switches to set, in the order the path reaches them.
 var switch_settings: Array[SwitchSetting] = []
+## Where the path turns round, in order: the end of the track it runs into, travelling towards that end.
+## Empty on graphs without reversal edges.
+var reversals: Array[TrackStopPoint] = []
 
 ## One switch the path enters on its static arm and the movable arm it must be set to.
 class SwitchSetting extends RefCounted:
@@ -45,7 +50,8 @@ class SwitchSetting extends RefCounted:
 
 ## The shortest path from `from` to `to`, or null when the target cannot be reached driving forwards.
 ## A target behind the start on the same track (or the start's track itself, but the other way) needs
-## a way round, through U-turns or a loop.
+## a way round, through U-turns, a loop or (railway graphs) reversals at track ends. Each reversal
+## counts RailNetworkGraph.REVERSAL_COST extra when ways are compared, but not in `length`.
 static func find(graph: RailNetworkGraph, from: TrackStopPoint, to: TrackStopPoint) -> RailRoutePath:
 	if graph == null or not graph.has_vertex(from.vertex_id()) or not graph.has_vertex(to.vertex_id()):
 		return null
@@ -58,6 +64,7 @@ static func find(graph: RailNetworkGraph, from: TrackStopPoint, to: TrackStopPoi
 	# also lie on the start track itself, behind the start, reached again after a way round.
 	var best: Array[int] = []
 	var best_length: float = INF
+	var best_cost: float = INF
 	for next: int in graph.get_successors(from.vertex_id()):
 		var rest: Array[int] = graph.find_path(next, to.vertex_id())
 		if rest.is_empty():
@@ -65,7 +72,12 @@ static func find(graph: RailNetworkGraph, from: TrackStopPoint, to: TrackStopPoi
 		# Whole tracks in between, then only the part of the target's track up to the target.
 		var between: float = graph.path_length(rest.slice(0, rest.size() - 1))
 		var total: float = from.remaining_on_track() + between + to.into_track()
-		if total < best_length:
+		var whole: Array[int] = [from.vertex_id()]
+		whole.append_array(rest)
+		var turns: int = RailNetworkGraph.reversal_count(whole)
+		var cost: float = total + turns * RailNetworkGraph.REVERSAL_COST
+		if cost < best_cost:
+			best_cost = cost
 			best_length = total
 			best = rest
 	if best.is_empty():
@@ -74,7 +86,20 @@ static func find(graph: RailNetworkGraph, from: TrackStopPoint, to: TrackStopPoi
 	path.vertices.append_array(best)
 	path.length = best_length
 	path.switch_settings = RailRoutePath._switches_on(graph, path.vertices, from.remaining_on_track())
+	path.reversals = RailRoutePath._reversals_on(graph, path.vertices)
 	return path
+
+## Where `vertices` turn round: the far end of each track that is followed by itself the other way.
+static func _reversals_on(graph: RailNetworkGraph, vertices: Array[int]) -> Array[TrackStopPoint]:
+	var turns: Array[TrackStopPoint] = []
+	for index: int in range(vertices.size() - 1):
+		if not RailNetworkGraph.is_reversal(vertices[index], vertices[index + 1]):
+			continue
+		var track: RailTrackData = graph.get_track(RailNetworkGraph.vertex_track_num(vertices[index]))
+		var travel: Enums.PathDirection = RailNetworkGraph.vertex_direction(vertices[index])
+		var end: float = track.curve.get_baked_length() if travel == Enums.PathDirection.TRACK_NODES_INCREASE else 0.0
+		turns.append(TrackStopPoint.of(track, end, travel))
+	return turns
 
 ## The switches along `vertices` that must be set: those the path enters on their static arm.
 ## `first_leg` is the metres from the start point to the end of the first track.
@@ -86,6 +111,9 @@ static func _switches_on(graph: RailNetworkGraph, vertices: Array[int], first_le
 		var travel: Enums.PathDirection = RailNetworkGraph.vertex_direction(vertices[index])
 		if index > 0:
 			metres += track.curve.get_baked_length()
+		# Turning round at a track end crosses no switch, even where a junction leads nowhere on.
+		if RailNetworkGraph.is_reversal(vertices[index], vertices[index + 1]):
+			continue
 		var exit: RailNodeData = track.get_end_node() if travel == Enums.PathDirection.TRACK_NODES_INCREASE else track.get_rail_node(0)
 		var junction: RailJunctionData = exit.junction()
 		if junction == null or not junction.is_changable() or junction.get_root_track_num() != track.num:

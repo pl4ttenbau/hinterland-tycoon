@@ -53,7 +53,8 @@ func release_network() -> void:
 func get_network_graph() -> RailNetworkGraph:
 	if _network_graph == null:
 		_network_graph = RailNetworkGraph.new()
-		_network_graph.build(track_storage.get_all())
+		# Railway trains reverse where a track leads nowhere (train routing step 3a).
+		_network_graph.build(track_storage.get_all(), true)
 	return _network_graph
 
 func _invalidate_network_graph() -> void:

@@ -240,3 +240,6 @@ Train routing step 2: `sh tests/run-tests.sh rail_marker` checks rail waypoints,
 session store, their places in both directions, that they block edits of their track, and
 placing and removing them with RailMarkerTool (side of the sign, removal within reach), and
 route points naming them (RAIL_MARKER) with where a train stands for a stop or marker point.
+
+Train routing step 3a: `sh tests/run-tests.sh rail_reversal` checks railway paths that turn
+round where a track leads nowhere: into a siding and back, zig-zags and targets behind the train.
