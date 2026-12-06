@@ -9,7 +9,7 @@
 ## cannot go on at the end of a track (a buffer stop, a gauge break, a branch-to-branch dead end)
 ## reverses there: an edge from the track to the same track travelled the other way. Trams turn round
 ## through U-turn tracks instead, so their graph has no such edges. Reversing in place at a stop or a
-## marker is not an edge either: it is where one leg of a route ends and the next begins (step 3b).
+## marker is not an edge either: it is where one route section ends and the next begins (step 3b).
 class_name RailNetworkGraph extends RefCounted
 
 ## What one reversal costs a path search, in metres of track: stopping, changing ends and pulling away

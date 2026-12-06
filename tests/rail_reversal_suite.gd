@@ -1,6 +1,7 @@
 extends RefCounted
-## Train routing step 3a: railway paths that turn round where a track leads nowhere (RailNetworkGraph
-## built with reverse_at_track_ends, RailRoutePath.reversals).
+## Train routing step 3: railway paths that turn round where a track leads nowhere (3a: RailNetworkGraph
+## built with reverse_at_track_ends, RailRoutePath.reversals), and route sections that may start by reversing in
+## place (3b: RailRouteSection).
 ##
 ## Fixture, all along +x except the siding:
 ##   main_in  (0..100) ──switch── main_out (100..200, buffer at 200)
@@ -29,7 +30,7 @@ func check(condition: bool, message: String) -> void:
 
 func run(_tree: SceneTree) -> int:
 	_build_fixture()
-	for test: StringName in [&"test_graph", &"test_into_siding", &"test_zigzag", &"test_behind_on_same_track"]:
+	for test: StringName in [&"test_graph", &"test_into_siding", &"test_zigzag", &"test_behind_on_same_track", &"test_section"]:
 		if call(test) != true:
 			check(false, "%s aborted" % test)
 	_free_fixture()
@@ -157,4 +158,39 @@ func test_behind_on_same_track() -> bool:
 	check(near(path.length, 50.0 + 2.0 * length_of(siding) + length_of(main_in) + 20.0), "Length: %.1f" % path.length)
 	var ahead: RailRoutePath = RailRoutePath.find(rails.get_network_graph(), from, TrackStopPoint.of(main_in, 80.0, INC))
 	check(ahead != null and ahead.reversals.is_empty() and near(ahead.length, 30.0), "A target ahead needs no turn")
+	return true
+
+## A stop's two places at `offset` on `track`, node order first (as RailStopPlaces gives them).
+func both_ways(track: RailTrackData, offset: float) -> Array[TrackStopPoint]:
+	var places: Array[TrackStopPoint] = [TrackStopPoint.of(track, offset, INC), TrackStopPoint.of(track, offset, DEC)]
+	return places
+
+# A 20 m train on main_in, front at 50 m heading for the switch, rear at 30 m.
+func test_section() -> bool:
+	var graph: RailNetworkGraph = rails.get_network_graph()
+	var front: TrackStopPoint = TrackStopPoint.of(main_in, 50.0, INC)
+	var rear: TrackStopPoint = TrackStopPoint.of(main_in, 30.0, DEC)
+
+	var ahead: RailRouteSection = RailRouteSection.plan(graph, front, rear, both_ways(main_out, 50.0))
+	check(ahead != null and not ahead.reverse_first and ahead.target.direction == INC and ahead.reversal_count() == 0
+		and near(ahead.path.length, 100.0), "A point ahead: straight on, arriving in node order: %s" % ahead)
+
+	var behind: RailRouteSection = RailRouteSection.plan(graph, front, rear, both_ways(main_in, 10.0))
+	check(behind != null and behind.reverse_first and behind.start == rear and behind.target.direction == DEC
+		and behind.reversal_count() == 1 and near(behind.path.length, 20.0), "A point behind: reverse in place, then 20 m: %s" % behind)
+	check(behind != null and near(behind.cost(), 20.0 + RailNetworkGraph.REVERSAL_COST), "Cost: metres plus one reversal")
+
+	var no_turn: RailRouteSection = RailRouteSection.plan(graph, front, null, both_ways(main_in, 10.0))
+	check(no_turn != null and not no_turn.reverse_first and no_turn.path.reversals.size() == 1 and no_turn.target.direction == DEC,
+		"Not allowed to reverse in place: into the siding, turn at its buffer, arrive against node order: %s" % no_turn)
+
+	# Into the siding from beyond the switch: reversing first saves running to main_out's buffer and back.
+	var out_front: TrackStopPoint = TrackStopPoint.of(main_out, 50.0, INC)
+	var out_rear: TrackStopPoint = TrackStopPoint.of(main_out, 30.0, DEC)
+	var zigzag: RailRouteSection = RailRouteSection.plan(graph, out_front, out_rear, both_ways(siding, 40.0))
+	check(zigzag != null and zigzag.reverse_first and zigzag.target.direction == INC and zigzag.reversal_count() == 2,
+		"Reverse, back to main_in's buffer, turn, into the siding: %s" % zigzag)
+
+	var empty: Array[TrackStopPoint] = []
+	check(RailRouteSection.plan(graph, front, rear, empty) == null, "No places: no section")
 	return true
