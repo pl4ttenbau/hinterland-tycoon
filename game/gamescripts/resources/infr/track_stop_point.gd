@@ -22,6 +22,12 @@ static func of(on_track: RailTrackData, at_offset: float, travel: Enums.PathDire
 	point.direction = travel
 	return point
 
+## The same place, travelling the other way.
+func reversed() -> TrackStopPoint:
+	var other: Enums.PathDirection = Enums.PathDirection.TRACK_NODES_DECREASE \
+		if self.direction == Enums.PathDirection.TRACK_NODES_INCREASE else Enums.PathDirection.TRACK_NODES_INCREASE
+	return TrackStopPoint.of(self.track, self.offset, other)
+
 ## The point's vertex in RailNetworkGraph: its track, travelled in its direction.
 func vertex_id() -> int:
 	return RailNetworkGraph.vertex_id(self.track.num, self.direction)

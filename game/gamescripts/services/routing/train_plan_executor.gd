@@ -10,10 +10,26 @@
 ##     RailStopPlaces.targets_for() (step 1). It stops there even with nothing to do, as trains call at
 ##     stations.
 ##   - A rail marker is a waypoint: the train runs through it without stopping, its leading vehicle's
-##     centre passing the marker's place.
-##   - Reversing (in place, or at a track end on the way) is step 4c. Until then a section that needs it
-##     stops the plan with a message saying so.
+##     centre passing the marker's place. Unless the next section starts by reversing there: then the
+##     train stands centred on the marker, as at a stop. That is how a route reverses at a chosen spot.
+##
+## Reversing (step 4c; user decision: trains simply reverse, no running round):
+##   - In place: a standing train may set off the other way when that is cheaper (RailRouteSection,
+##     planned with TrainMovement.rear_point()). It reverses on the spot and the section is planned
+##     again from its new front.
+##   - At a track end on the way (RailRoutePath.reversals): the train drives only as far as that end,
+##     its leading vehicle's nose TURN_CLEARANCE_METRES short of it, reverses, and plans afresh from
+##     there. Only switches short of the turn are set before it.
+## After reversing, the last vehicle leads; stop targets use whichever vehicle leads on arrival.
+## Not handled yet: a train longer than the track it turns on (its tail still stands on the switch it
+## has to take back), see the train routing plan.
 class_name TrainPlanExecutor extends AbstractRailPlanExecutor
+
+## How far the leading vehicle's nose stays short of a track end the train turns at.
+const TURN_CLEARANCE_METRES: float = 1.0
+
+## The train is driving to a track end to turn there, not to the current point itself.
+var _turning: bool = false
 
 #region Driving hooks
 func _validate_start(vehicle: Node, plan: RoutePlan) -> String:
@@ -29,32 +45,67 @@ func _validate_start(vehicle: Node, plan: RoutePlan) -> String:
 	return RailRouteSection.validate_plan(plan, rails.get_network_graph(), _stops(), rails.track_storage, rails.markers,
 		RouteTransferService.capacity_of(train))
 
+## Forget the section, including a turn on the way.
+func _reset_driving(vehicle: Node) -> void:
+	_turning = false
+	super(vehicle)
+
 func _reach_point(vehicle: Node, point: RoutePoint) -> Reach:
 	var train: Train3D = vehicle
 	var rails: RailsLoader = _rails()
-	var places: Array[TrackStopPoint] = _places_for(train, point)
-	if rails == null or places.is_empty():
+	var places: Array[TrackStopPoint] = []
+	if rails != null:
+		places = RailStopPlaces.for_point(point, _stops(), rails.track_storage, rails.markers)
+	if places.is_empty():
 		stop(train, "Route point no longer exists.")
 		return Reach.FAILED
 	var front: TrackStopPoint = train.movement.front_point()
 	if front == null:
 		stop(train, "The train is not on track.")
 		return Reach.FAILED
+	var at_stop: bool = point.kind == RoutePoint.Kind.STOP
 	for place: TrackStopPoint in places:
-		if _is_at(front, place):
+		var aim: TrackStopPoint = _lead_target(train, place) if at_stop else place
+		if _is_at(front, aim):
 			_route = null
-			_target = place
+			_target = aim
 			return Reach.AT_POINT
-	var section: RailRouteSection = RailRouteSection.plan(rails.get_network_graph(), front, null, places)
+	var graph: RailNetworkGraph = rails.get_network_graph()
+	# Only a standing train may reverse before setting off; a moving one passes on.
+	var rear: TrackStopPoint = train.movement.rear_point() if is_zero_approx(train.movement.speed_mps) else null
+	var section: RailRouteSection = RailRouteSection.plan(graph, front, rear, places)
+	if section != null and section.reverse_first:
+		train.movement.reverse_from_current_spot()
+		section = RailRouteSection.plan(graph, train.movement.front_point(), null, places)
 	if section == null:
 		stop(train, "No rail path to point %d." % (current_point + 1))
 		return Reach.FAILED
-	if section.reversal_count() > 0:
-		stop(train, "Point %d needs the train to reverse, which trains can't do on their own yet." % (current_point + 1))
-		return Reach.FAILED
-	_assign_route(train, section.path, section.target, point.kind == RoutePoint.Kind.STOP)
+	_turning = not section.path.reversals.is_empty()
+	if _turning:
+		var turn: TrackStopPoint = _turn_place(train, section.path.reversals[0])
+		_assign_route(train, section.path, turn, true, section.path.reversal_metres[0])
+		status = "Driving to point %d of %d, turning on the way" % [current_point + 1, _plan.points.size()]
+		return Reach.DRIVING
+	var stand: bool = at_stop or _turns_after(section.target)
+	_assign_route(train, section.path, _lead_target(train, section.target) if stand else section.target, stand)
 	status = _driving_status()
 	return Reach.DRIVING
+
+## Standing at the track end of a turn: reverse there and plan the rest of the section afresh.
+func _tick_navigation(vehicle: Node) -> bool:
+	if super(vehicle):
+		return true
+	var train: Train3D = vehicle
+	if _turning and _route != null and not _waiting_for_switch and train.movement.is_at_stop_target():
+		_turning = false
+		train.movement.reverse_from_current_spot()
+		_begin_visit(train)
+		return true
+	return false
+
+## Not at the point while only driving to a turn on the way.
+func _has_arrived(vehicle: Node) -> bool:
+	return not _turning and super(vehicle)
 
 func _transit_mode() -> StringName:
 	return EnumInfrDomain.RAIL
@@ -75,15 +126,32 @@ func _vehicle_noun() -> String:
 static func _rails() -> RailsLoader:
 	return Managers.rails if is_instance_valid(Managers.rails) else null
 
-## Where the train's leading vehicle heads for at `point`: at a stop the targets that stand the whole
-## train centred, at a marker the marker's places (passed, not stopped at).
-func _places_for(train: Train3D, point: RoutePoint) -> Array[TrackStopPoint]:
+## Where the leading vehicle's centre stands for the whole train to stand centred on `centre`, with the
+## vehicle that leads now (after a reversal the last one).
+func _lead_target(train: Train3D, centre: TrackStopPoint) -> TrackStopPoint:
+	return RailStopPlaces.lead_place(centre, RailStopPlaces.lead_distance_of(train))
+
+## Where the leading vehicle's centre stops to turn at `end` (a track end, travelling towards it): its
+## nose TURN_CLEARANCE_METRES short of the end.
+func _turn_place(train: Train3D, end: TrackStopPoint) -> TrackStopPoint:
+	var leading: RailVehicle3D = train.vehicles.back() if train.movement.is_reversed else train.vehicles[0]
+	var short: float = RailSignalBlocks.half_length(leading) + TURN_CLEARANCE_METRES
+	var length: float = end.track.curve.get_baked_length()
+	var back: float = -short if end.direction == Enums.PathDirection.TRACK_NODES_INCREASE else short
+	return TrackStopPoint.of(end.track, clampf(end.offset + back, 0.0, length), end.direction)
+
+## Whether the section after the current point starts by reversing there, for a train arriving at
+## `arrival`: then the train stands at the point (a marker it would otherwise pass) to reverse.
+func _turns_after(arrival: TrackStopPoint) -> bool:
+	var next_index: int = current_point + 1
+	if next_index >= _plan.points.size():
+		if not _plan.repeat_route:
+			return false
+		next_index = 0
 	var rails: RailsLoader = _rails()
-	var none: Array[TrackStopPoint] = []
-	if rails == null:
-		return none
-	if point.kind == RoutePoint.Kind.STOP:
-		var stop: RailStationData = _stops().get(point.target_num) as RailStationData
-		return RailStopPlaces.targets_for(train, stop, rails.track_storage) if stop != null else none
-	return RailStopPlaces.for_point(point, _stops(), rails.track_storage, rails.markers)
+	var next_places: Array[TrackStopPoint] = RailStopPlaces.for_point(_plan.points[next_index], _stops(), rails.track_storage, rails.markers)
+	if next_places.is_empty():
+		return false
+	var next: RailRouteSection = RailRouteSection.plan(rails.get_network_graph(), arrival, arrival.reversed(), next_places)
+	return next != null and next.reverse_first
 #endregion

@@ -248,4 +248,4 @@ and whole train plans checked section by section (RailRouteSection.validate_plan
 
 Train routing step 4: `sh tests/run-tests.sh train_route` drives a railway train through a plan
 (TrainPlanExecutor): through a rail marker without stopping, setting the switch into a siding and
-standing centred at its stop.
+standing centred at its stop, reversing in place, at a marker and at a track end on the way.

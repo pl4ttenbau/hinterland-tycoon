@@ -24,6 +24,8 @@ var switch_settings: Array[SwitchSetting] = []
 ## Where the path turns round, in order: the end of the track it runs into, travelling towards that end.
 ## Empty on graphs without reversal edges.
 var reversals: Array[TrackStopPoint] = []
+## Metres along the path from its start point to each of `reversals`.
+var reversal_metres: Array[float] = []
 
 ## One switch the path enters on its static arm and the movable arm it must be set to.
 class SwitchSetting extends RefCounted:
@@ -87,6 +89,12 @@ static func find(graph: RailNetworkGraph, from: TrackStopPoint, to: TrackStopPoi
 	path.length = best_length
 	path.switch_settings = RailRoutePath._switches_on(graph, path.vertices, from.remaining_on_track())
 	path.reversals = RailRoutePath._reversals_on(graph, path.vertices)
+	var metres: float = from.remaining_on_track()
+	for index: int in range(path.vertices.size() - 1):
+		if index > 0:
+			metres += graph.get_track(RailNetworkGraph.vertex_track_num(path.vertices[index])).curve.get_baked_length()
+		if RailNetworkGraph.is_reversal(path.vertices[index], path.vertices[index + 1]):
+			path.reversal_metres.append(metres)
 	return path
 
 ## Where `vertices` turn round: the far end of each track that is followed by itself the other way.

@@ -1,13 +1,13 @@
 extends RefCounted
-## Train routing step 4a/4b: a railway train drives a route plan by itself (TrainPlanExecutor on the
-## shared AbstractRailPlanExecutor): it runs through a rail marker without stopping, sets the switch
-## into the siding on the way and stands centred at the siding's stop. A section that needs reversing
-## stops the plan for now (reversing is step 4c).
+## Train routing step 4: a railway train drives a route plan by itself (TrainPlanExecutor on the
+## shared AbstractRailPlanExecutor). 4a/4b: it runs through a rail marker without stopping, sets the
+## switch into the siding on the way and stands centred at the siding's stop. 4c: it reverses in place
+## when that is cheaper, stands at a marker to reverse there, and turns at a track end on the way.
 ##
 ## Fixture (all railway track, like rail_signal_test):
 ##   main_in (0..100 along +x) ──switch── main_out (100..300)
 ##                                  └──── siding (100,0,0 → 180,0,30)
-## Marker 1 on main_in at 60 m, rail stop 40 on the siding at 50 m.
+## Marker 1 on main_in at 60 m, marker 2 on main_out at 80 m, rail stop 40 on the siding at 50 m.
 
 const KMH_TO_MPS: float = 1.0 / 3.6
 
@@ -39,7 +39,7 @@ func run(scene_tree: SceneTree) -> int:
 		push_error("Game catalogs failed to load")
 		return 1
 	_build_fixture()
-	for test: StringName in [&"test_executor_choice", &"test_validation", &"test_drive", &"test_needs_reversal"]:
+	for test: StringName in [&"test_executor_choice", &"test_validation", &"test_drive", &"test_reverse_in_place", &"test_zigzag"]:
 		if call(test) != true:
 			check(false, "%s aborted" % test)
 	_free_fixture()
@@ -61,6 +61,7 @@ func _build_fixture() -> void:
 	fork = make_fork(main_in, [main_out, siding])
 	fork.set_connected_track(main_out.num)
 	rails.markers.add(RailMarkerData.of(1, "Main west", main_in.num, 60.0))
+	rails.markers.add(RailMarkerData.of(2, "Main east", main_out.num, 80.0))
 	catalog = InterchangesLoader.new()
 	var stop := RailStationData.new(40, "Siding", -1)
 	stop.track_num = siding.num
@@ -196,11 +197,55 @@ func test_drive() -> bool:
 	check(is_zero_approx(train.movement.speed_mps) and not executor.running, "At rest, plan done")
 	return true
 
-# Standing at the siding stop, a marker behind it needs a reversal: refused until step 4c.
-func test_needs_reversal() -> bool:
+# Standing at the siding stop, with marker 1 behind it: the train reverses on the spot and runs back
+# through the switch to the marker.
+func test_reverse_in_place() -> bool:
 	var train: Train3D = added_trains[0]
 	var executor: AbstractRailPlanExecutor = train.plan_execution
 	train.route_plan.points = [route_point(RoutePoint.Kind.STOP, 40), route_point(RoutePoint.Kind.RAIL_MARKER, 1)]
-	check(not executor.start(train) and executor.status == "Point 2 needs the train to reverse, which trains can't do on their own yet.",
-		"Reversing is not driven yet: %s" % executor.status)
+	train.route_plan.repeat_route = false
+	check(not train.movement.is_reversed, "Before: the train runs forwards")
+	check(executor.start(train), "The plan starts: %s" % executor.status)
+	check(train.movement.is_reversed, "It reversed on the spot at the stop")
+	check(drive_plan(train, func() -> bool: return executor.status == "Plan complete"), "It reaches the marker: %s" % executor.status)
+	var front: TrackStopPoint = train.movement.front_point()
+	check(front.track == main_in and front.direction == Enums.PathDirection.TRACK_NODES_DECREASE and absf(front.offset - 60.0) < 2.0,
+		"Back on main_in at the marker, travelling against node order: %s" % front)
+	return true
+
+# A fresh train on main_out heading away from the switch, plan: marker 2 ahead, then the siding stop.
+# Into the siding means back through the switch onto main_in, turning at its buffer, and forward into the
+# siding. Reversing at marker 2 is cheaper than running on to main_out's buffer, so the train stands at
+# the marker to reverse (that is how a route reverses at a chosen spot), then turns again at main_in's end.
+func test_zigzag() -> bool:
+	for old: Train3D in added_trains:
+		old.plan_execution.stop(old)
+		GlobalState.trains.erase(old)
+		old.free()
+	added_trains.clear()
+	fork.set_connected_track(main_out.num)
+	var train: Train3D = make_train(main_out, 20.0)
+	var executor: AbstractRailPlanExecutor = train.plan_execution
+	# Where the train's front is after each reversal. `reversing` fires before the movement has moved its
+	# distance onto the reversed path, so the place is read on the `started` that ends the reversal.
+	var turns: Array[TrackStopPoint] = []
+	var reversing: Array[bool] = [false]
+	train.movement.reversing.connect(func() -> void: reversing[0] = true)
+	train.movement.started.connect(func() -> void:
+		if reversing[0]:
+			reversing[0] = false
+			turns.append(train.movement.front_point()))
+	train.route_plan.points = [route_point(RoutePoint.Kind.RAIL_MARKER, 2), route_point(RoutePoint.Kind.STOP, 40)]
+	train.route_plan.repeat_route = false
+	check(executor.start(train), "The plan starts: %s" % executor.status)
+	check(drive_plan(train, func() -> bool: return executor.current_point == 1), "The train reaches marker 2: %s" % executor.status)
+	check(turns.size() == 1 and turns[0].track == main_out and absf(turns[0].offset - 80.0) < 2.0,
+		"It stood at the marker and reversed there: %s" % [turns])
+	check(drive_plan(train, func() -> bool: return executor.status == "Plan complete"), "It reaches the siding stop: %s" % executor.status)
+	check(turns.size() == 2 and turns[1].track == main_in and turns[1].offset < 10.0,
+		"It turned again short of main_in's buffer: %s" % [turns])
+	check(fork.setting.current.connected == siding.num, "It set the switch into the siding after turning")
+	var at: TrackStopPoint = train.movement.front_point()
+	check(at.track == siding and at.direction == Enums.PathDirection.TRACK_NODES_INCREASE and absf(at.offset - 50.0) < 1.0,
+		"It stands centred at the siding stop: %s" % at)
 	return true

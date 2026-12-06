@@ -188,15 +188,29 @@ func get_stop_authority() -> float:
 ## Where the leading vehicle's centre is now, as a place on its track with the direction of travel:
 ## the start of a route to the next stop (RailRoutePath.find()). Null without a path.
 func front_point() -> TrackStopPoint:
+	return self._point_at(self.get_front_distance(), false)
+
+## Where the rearmost vehicle's centre is now, travelling the other way: where the train's front will be
+## once it reverses on the spot (reverse_from_current_spot()). For planning a section that starts by
+## reversing (RailRouteSection.plan(), train routing step 4c). Null without a path.
+func rear_point() -> TrackStopPoint:
+	var rear: float = self.m_passed_since_start
+	for veh3d: RailVehicle3D in self.train.vehicles:
+		rear = minf(rear, self.get_vehicle_distance(veh3d))
+	return self._point_at(rear, true)
+
+## The place on its track at `distance` along the active path, travelling the path's way, or the other
+## way when `against`.
+func _point_at(distance: float, against: bool) -> TrackStopPoint:
 	var path: ActiveRailVehiclePath = self.get_active_path()
 	if path == null or path.segments.is_empty():
 		return null
-	var front: float = self.get_front_distance()
-	var segment_i: int = path.get_segment_index(front)
+	var segment_i: int = path.get_segment_index(distance)
 	var seg_start: float = 0.0 if segment_i == 0 else path.segment_end_distances[segment_i - 1]
 	var segment: VehiclePathSegment = path.segments[segment_i]
-	var offset: float = RailSignalBlocks.path_to_track_offset(segment, seg_start, path.segment_end_distances[segment_i], front)
-	return TrackStopPoint.of(segment.as_rail_track(), offset, segment.movement_dir)
+	var offset: float = RailSignalBlocks.path_to_track_offset(segment, seg_start, path.segment_end_distances[segment_i], distance)
+	var point: TrackStopPoint = TrackStopPoint.of(segment.as_rail_track(), offset, segment.movement_dir)
+	return point.reversed() if against else point
 
 ## Whether the train stands at its stop target: within STOP_REACHED_METRES of it and at rest.
 func is_at_stop_target() -> bool:

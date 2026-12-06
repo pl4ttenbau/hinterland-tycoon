@@ -34,11 +34,15 @@ static func lead_distance(train_length: float, lead_half_length: float) -> float
 	return maxf(0.0, train_length * 0.5 - lead_half_length)
 
 
-## The same for a Train3D: its total length and its leading vehicle's half length.
-static func lead_distance_of(train: Train3D) -> float:
+## The same for a Train3D: its total length and its leading vehicle's half length. The first vehicle
+## leads, the last one once the train has reversed (TrainMovement.is_reversed); `turned` asks for the
+## other end, for a train that will have reversed (an odd number of times) by the time it arrives.
+static func lead_distance_of(train: Train3D, turned: bool = false) -> float:
 	if not is_instance_valid(train) or train.vehicles.is_empty():
 		return 0.0
-	return lead_distance(train.length_in_m(), RailSignalBlocks.half_length(train.vehicles[0]))
+	var reversed: bool = train.movement != null and train.movement.is_reversed
+	var leading: RailVehicle3D = train.vehicles.back() if reversed != turned else train.vehicles[0]
+	return lead_distance(train.length_in_m(), RailSignalBlocks.half_length(leading))
 
 
 ## `centre` moved `ahead` metres in its direction of travel: the stop target for the leading vehicle of a

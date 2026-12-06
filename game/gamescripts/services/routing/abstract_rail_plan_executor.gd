@@ -117,13 +117,18 @@ static func _is_at(front: TrackStopPoint, place: TrackStopPoint) -> bool:
 		and absf(front.offset - place.offset) <= AT_STOP_METRES
 
 ## Start driving `route` to `place`: full speed, brakes off, with `place` as the stop target when the
-## train is to stand there (`stop_there`), else none.
-func _assign_route(train: Train3D, route: RailRoutePath, place: TrackStopPoint, stop_there: bool = true) -> void:
+## train is to stand there (`stop_there`), else none. Only switches short of `until_metres` along the
+## route are set (a train that turns on the way drives only to the turn, TrainPlanExecutor).
+func _assign_route(train: Train3D, route: RailRoutePath, place: TrackStopPoint, stop_there: bool = true,
+		until_metres: float = INF) -> void:
 	_route = route
 	_target = place
 	_stop_at_target = stop_there
 	_route_origin = train.movement.get_front_distance()
-	_pending = route.switch_settings.duplicate()
+	_pending.clear()
+	for setting: RailRoutePath.SwitchSetting in route.switch_settings:
+		if setting.metres_from_start < until_metres:
+			_pending.append(setting)
 	_waiting_for_switch = false
 	_aim(train)
 	_update_switches(train)
