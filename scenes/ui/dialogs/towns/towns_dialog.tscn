@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://debfh21jesa8u" path="res://scenes/ui/dialogs/default_dialog.tscn" id="1_frame"]
+[ext_resource type="Script" path="res://game/gamescripts/ui/dialogs/towns/towns_dialog.gd" id="2_script"]
+[ext_resource type="PackedScene" path="res://scenes/ui/dialogs/towns/town_list.tscn" id="3_list"]
+
+[node name="TownsDialog" instance=ExtResource("1_frame")]
+script = ExtResource("2_script")
+dialog_key = "TownsDialog"
+title_text = "Towns"
+
+[node name="Panel" parent="." index="0"]
+custom_minimum_size = Vector2(560, 440)
+
+[node name="Headline" parent="Panel/Padding/Layout" index="0"]
+text = "Towns"
+
+[node name="TownList" parent="Panel/Padding/Layout/Content" index="0" instance=ExtResource("3_list")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3

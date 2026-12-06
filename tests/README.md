@@ -230,4 +230,5 @@ godot --headless --path . --script res://tests/radial_actions_test.gd -- --no-mc
 See `doc/circular-menu.md` for the supported actions and owned control.
 
 Town list (lines 7d): `sh tests/run-tests.sh town_list` checks the station and
-waiting-passenger counts per town, sorting, selection and the 3 s refresh timer.
+waiting-passenger counts per town, sorting, selection, the 3 s refresh timer,
+the T key and the TownsDialog.

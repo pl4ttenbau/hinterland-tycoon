@@ -1,9 +1,10 @@
 extends RefCounted
 ## Town list (lines plan 7d-1a): TownStationsFinder counts a town's interchanges and the passengers waiting
-## there; TownList shows one row per town and redraws on its refresh timer.
+## there; TownList shows one row per town and redraws on its refresh timer. 7d-1b: T opens the
+## TownsDialog, which shows the session's towns.
 ##
-## No map: towns and interchanges are made here and given to the list (use_given), so neither
-## GlobalState.towns nor Managers.interchanges is touched.
+## No map: towns and interchanges are made here and given to the list (use_given). Only test_dialog
+## sets GlobalState.towns, as the dialog's list reads the session, and puts the old list back.
 
 var passed: int = 0
 var failures: int = 0
@@ -19,7 +20,7 @@ func check(condition: bool, message: String) -> void:
 func run(scene_tree: SceneTree) -> int:
 	tree = scene_tree
 	GameTypes.ensure_initialized()
-	for test: StringName in [&"test_town_stations", &"test_rows", &"test_list"]:
+	for test: StringName in [&"test_town_stations", &"test_rows", &"test_list", &"test_key", &"test_dialog"]:
 		if await call(test) != true:
 			check(false, "%s aborted" % test)
 	print("Town list tests: %d passed, %d failures" % [passed, failures])
@@ -121,4 +122,38 @@ func test_list() -> bool:
 
 	viewport.queue_free()
 	await tree.process_frame
+	return true
+
+# 7d-1b: T is the town list's key, and no other action listens to it.
+func test_key() -> bool:
+	var key := InputEventKey.new()
+	key.physical_keycode = KEY_T
+	key.pressed = true
+	check(key.is_action(&"show_towns"), "T opens the town list")
+	var others: Array[StringName] = []
+	for action: StringName in InputMap.get_actions():
+		if action != &"show_towns" and not str(action).begins_with("ui_") and key.is_action(action):
+			others.append(action)
+	check(others.is_empty(), "No other game action uses T: %s" % [others])
+	return true
+
+# 7d-1b: the dialog shows the session's towns (GlobalState.towns) in its list.
+func test_dialog() -> bool:
+	var old_towns: Array[TownData] = GlobalState.towns
+	GlobalState.towns = [_town("Korsakov"), _town("Jushno-Sachalinsk")] as Array[TownData]
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(1280, 720)
+	tree.root.add_child(viewport)
+	var dialog := TownsDialog.create()
+	viewport.add_child(dialog)
+	await tree.process_frame
+	var list: TownList = dialog.get_node("%TownList")
+	var rows: Array[TreeItem] = list.get_node("%TownsTable").get_root().get_children()
+	check(rows.size() == 2, "The dialog lists the session's two towns: %d" % rows.size())
+	if rows.size() == 2:
+		check(rows[0].get_text(TownList.Column.NAME) == "Jushno-Sachalinsk" and rows[1].get_text(TownList.Column.NAME) == "Korsakov",
+			"Sorted by name: %s, %s" % [rows[0].get_text(0), rows[1].get_text(0)])
+	check(not list.get_node("%RefreshTimer").is_stopped(), "The open dialog keeps the numbers fresh")
+	viewport.free()
+	GlobalState.towns = old_towns
 	return true
