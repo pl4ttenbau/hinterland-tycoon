@@ -2433,7 +2433,7 @@
 	{
 		"num": 70.0,
 		"name": "Drawn rail",
-		"type": "NORMAL_GAUGE",
+		"type": "1000_MM",
 		"points": [
 			{
 				"pos": [533.40, 31.50, 23.40],
@@ -2487,7 +2487,7 @@
 	{
 		"num": 71.0,
 		"name": "Drawn rail",
-		"type": "NORMAL_GAUGE",
+		"type": "1000_MM",
 		"points": [
 			{
 				"pos": [645.05, 32.27, 72.97],
@@ -2538,7 +2538,7 @@
 	{
 		"num": 72.0,
 		"name": "Drawn rail",
-		"type": "NORMAL_GAUGE",
+		"type": "1000_MM",
 		"points": [
 			{
 				"pos": [607.00, 31.70, -210.40],
@@ -2597,7 +2597,7 @@
 	{
 		"num": 73.0,
 		"name": "Drawn rail",
-		"type": "NORMAL_GAUGE",
+		"type": "1000_MM",
 		"points": [
 			{
 				"pos": [483.25, 31.72, -357.43],
@@ -2662,7 +2662,7 @@
 	{
 		"num": 74.0,
 		"name": "Drawn rail",
-		"type": "NORMAL_GAUGE",
+		"type": "1000_MM",
 		"points": [
 			{
 				"pos": [348.42, 32.42, -486.22],
@@ -2683,7 +2683,7 @@
 	{
 		"num": 75.0,
 		"name": "Drawn rail",
-		"type": "NORMAL_GAUGE",
+		"type": "1000_MM",
 		"points": [
 			{
 				"pos": [338.09, 32.81, -496.64],
@@ -2757,7 +2757,7 @@
 	{
 		"num": 76.0,
 		"name": "Drawn rail",
-		"type": "NORMAL_GAUGE",
+		"type": "1000_MM",
 		"points": [
 			{
 				"pos": [194.79, 33.57, -533.83],
@@ -2827,7 +2827,7 @@
 	{
 		"num": 77.0,
 		"name": "Drawn rail",
-		"type": "NORMAL_GAUGE",
+		"type": "1000_MM",
 		"points": [
 			{
 				"pos": [46.16, 34.84, -664.93],
@@ -3653,7 +3653,7 @@
 	{
 		"num": 83.0,
 		"name": "Drawn rail",
-		"type": "NORMAL_GAUGE",
+		"type": "1000_MM",
 		"points": [
 			{
 				"pos": [621.72, 31.41, -1115.00],
@@ -3687,7 +3687,7 @@
 	{
 		"num": 84.0,
 		"name": "Drawn rail",
-		"type": "NORMAL_GAUGE",
+		"type": "1000_MM",
 		"points": [
 			{
 				"pos": [601.59, 31.33, -1130.79],
@@ -3706,7 +3706,7 @@
 	{
 		"num": 85.0,
 		"name": "Drawn rail",
-		"type": "NORMAL_GAUGE",
+		"type": "1000_MM",
 		"points": [
 			{
 				"pos": [570.29, 31.30, -1138.10],
@@ -3751,7 +3751,7 @@
 	{
 		"num": 86.0,
 		"name": "Drawn rail",
-		"type": "NORMAL_GAUGE",
+		"type": "1000_MM",
 		"points": [
 			{
 				"pos": [522.23, 31.28, -1250.55],
@@ -3772,7 +3772,7 @@
 	{
 		"num": 87.0,
 		"name": "Drawn rail",
-		"type": "NORMAL_GAUGE",
+		"type": "1000_MM",
 		"points": [
 			{
 				"pos": [510.84, 31.38, -1270.31],
@@ -3836,7 +3836,7 @@
 	{
 		"num": 88.0,
 		"name": "Drawn rail",
-		"type": "NORMAL_GAUGE",
+		"type": "1000_MM",
 		"points": [
 			{
 				"pos": [361.72, 32.04, -1371.44],
@@ -3886,7 +3886,7 @@
 	{
 		"num": 89.0,
 		"name": "Drawn rail",
-		"type": "NORMAL_GAUGE",
+		"type": "1000_MM",
 		"points": [
 			{
 				"pos": [114.56, 31.85, -1382.59],
@@ -3905,7 +3905,7 @@
 	{
 		"num": 90.0,
 		"name": "Drawn rail",
-		"type": "NORMAL_GAUGE",
+		"type": "1000_MM",
 		"points": [
 			{
 				"pos": [142.24, 32.32, -1380.84],
@@ -3935,7 +3935,7 @@
 	{
 		"num": 91.0,
 		"name": "Drawn rail",
-		"type": "NORMAL_GAUGE",
+		"type": "1000_MM",
 		"points": [
 			{
 				"pos": [114.56, 31.85, -1382.59],
@@ -3994,7 +3994,7 @@
 	{
 		"num": 92.0,
 		"name": "Drawn rail",
-		"type": "NORMAL_GAUGE",
+		"type": "1000_MM",
 		"points": [
 			{
 				"pos": [36.60, 33.21, -1442.47],
@@ -4029,7 +4029,7 @@
 	{
 		"num": 93.0,
 		"name": "Drawn rail",
-		"type": "NORMAL_GAUGE",
+		"type": "1000_MM",
 		"points": [
 			{
 				"pos": [36.60, 33.21, -1442.47],
@@ -4069,7 +4069,7 @@
 	{
 		"num": 94.0,
 		"name": "Drawn rail",
-		"type": "NORMAL_GAUGE",
+		"type": "1000_MM",
 		"points": [
 			{
 				"pos": [768.07, 31.35, -1530.00],
@@ -4102,7 +4102,7 @@
 	{
 		"num": 95.0,
 		"name": "Drawn rail",
-		"type": "NORMAL_GAUGE",
+		"type": "1000_MM",
 		"points": [
 			{
 				"pos": [762.77, 31.29, -1552.60],
@@ -4180,7 +4180,7 @@
 	{
 		"num": 96.0,
 		"name": "Drawn rail",
-		"type": "NORMAL_GAUGE",
+		"type": "1000_MM",
 		"points": [
 			{
 				"pos": [803.67, 31.53, -1709.35],
@@ -4215,7 +4215,7 @@
 	{
 		"num": 97.0,
 		"name": "Drawn rail",
-		"type": "NORMAL_GAUGE",
+		"type": "1000_MM",
 		"points": [
 			{
 				"pos": [803.67, 31.53, -1709.35],
@@ -4270,7 +4270,7 @@
 	{
 		"num": 98.0,
 		"name": "Drawn rail",
-		"type": "NORMAL_GAUGE",
+		"type": "1000_MM",
 		"points": [
 			{
 				"pos": [762.77, 31.29, -1552.60],
@@ -4303,7 +4303,7 @@
 	{
 		"num": 99.0,
 		"name": "Drawn rail",
-		"type": "NORMAL_GAUGE",
+		"type": "1000_MM",
 		"points": [
 			{
 				"pos": [724.91, 31.25, -1588.86],
@@ -4326,7 +4326,7 @@
 	{
 		"num": 100.0,
 		"name": "Drawn rail",
-		"type": "NORMAL_GAUGE",
+		"type": "1000_MM",
 		"points": [
 			{
 				"pos": [695.70, 31.25, -1615.03],
@@ -4389,7 +4389,7 @@
 	{
 		"num": 101.0,
 		"name": "Drawn rail",
-		"type": "NORMAL_GAUGE",
+		"type": "1000_MM",
 		"points": [
 			{
 				"pos": [560.12, 31.25, -1745.33],
@@ -4447,7 +4447,7 @@
 	{
 		"num": 102.0,
 		"name": "Drawn rail",
-		"type": "NORMAL_GAUGE",
+		"type": "1000_MM",
 		"points": [
 			{
 				"pos": [482.17, 31.23, -1931.74],
@@ -4482,7 +4482,7 @@
 	{
 		"num": 103.0,
 		"name": "Drawn rail",
-		"type": "NORMAL_GAUGE",
+		"type": "1000_MM",
 		"points": [
 			{
 				"pos": [560.12, 31.25, -1745.33],
@@ -4525,7 +4525,7 @@
 	{
 		"num": 104.0,
 		"name": "Drawn rail",
-		"type": "NORMAL_GAUGE",
+		"type": "1000_MM",
 		"points": [
 			{
 				"pos": [578.14, 31.29, -1838.61],
@@ -4560,7 +4560,7 @@
 	{
 		"num": 105.0,
 		"name": "Drawn rail",
-		"type": "NORMAL_GAUGE",
+		"type": "1000_MM",
 		"points": [
 			{
 				"pos": [578.14, 31.29, -1838.61],
@@ -4600,7 +4600,7 @@
 	{
 		"num": 106.0,
 		"name": "Drawn rail",
-		"type": "NORMAL_GAUGE",
+		"type": "1000_MM",
 		"points": [
 			{
 				"pos": [627.90, 31.50, 947.60],
@@ -4638,7 +4638,7 @@
 	{
 		"num": 107.0,
 		"name": "Drawn rail",
-		"type": "NORMAL_GAUGE",
+		"type": "1000_MM",
 		"points": [
 			{
 				"pos": [570.99, 31.23, 918.13],
@@ -4661,7 +4661,7 @@
 	{
 		"num": 108.0,
 		"name": "Drawn rail",
-		"type": "NORMAL_GAUGE",
+		"type": "1000_MM",
 		"points": [
 			{
 				"pos": [541.49, 31.26, 918.69],
@@ -4699,7 +4699,7 @@
 	{
 		"num": 109.0,
 		"name": "Drawn rail",
-		"type": "NORMAL_GAUGE",
+		"type": "1000_MM",
 		"points": [
 			{
 				"pos": [479.71, 31.25, 931.04],
@@ -4722,7 +4722,7 @@
 	{
 		"num": 110.0,
 		"name": "Drawn rail",
-		"type": "NORMAL_GAUGE",
+		"type": "1000_MM",
 		"points": [
 			{
 				"pos": [456.47, 31.25, 936.03],
@@ -4760,7 +4760,7 @@
 	{
 		"num": 111.0,
 		"name": "Drawn rail",
-		"type": "NORMAL_GAUGE",
+		"type": "1000_MM",
 		"points": [
 			{
 				"pos": [404.59, 31.25, 944.34],
@@ -4783,7 +4783,7 @@
 	{
 		"num": 112.0,
 		"name": "Drawn rail",
-		"type": "NORMAL_GAUGE",
+		"type": "1000_MM",
 		"points": [
 			{
 				"pos": [383.22, 31.26, 945.65],
@@ -4836,7 +4836,7 @@
 	{
 		"num": 113.0,
 		"name": "Drawn rail",
-		"type": "NORMAL_GAUGE",
+		"type": "1000_MM",
 		"points": [
 			{
 				"pos": [294.30, 31.29, 1053.76],
@@ -4904,7 +4904,7 @@
 	{
 		"num": 114.0,
 		"name": "Drawn rail",
-		"type": "NORMAL_GAUGE",
+		"type": "1000_MM",
 		"points": [
 			{
 				"pos": [94.60, 31.23, 1092.48],
@@ -4934,7 +4934,7 @@
 	{
 		"num": 115.0,
 		"name": "Drawn rail",
-		"type": "NORMAL_GAUGE",
+		"type": "1000_MM",
 		"points": [
 			{
 				"pos": [-1774.48, 32.33, 822.55],
@@ -4957,7 +4957,7 @@
 	{
 		"num": 116.0,
 		"name": "Drawn rail",
-		"type": "NORMAL_GAUGE",
+		"type": "1000_MM",
 		"points": [
 			{
 				"pos": [-1780.73, 32.52, 843.81],
@@ -5045,7 +5045,7 @@
 	{
 		"num": 117.0,
 		"name": "Drawn rail",
-		"type": "NORMAL_GAUGE",
+		"type": "1000_MM",
 		"points": [
 			{
 				"pos": [-1828.11, 32.63, 997.34],
