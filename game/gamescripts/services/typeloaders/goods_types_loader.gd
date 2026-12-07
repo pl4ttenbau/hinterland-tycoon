@@ -21,6 +21,8 @@ func make_types_list() -> Array[BaseGoodsType]:
 		# food types
 		BaseGoodsType.new("grains", BaseGoodsType.ResourceCategory.AGGREGATE),
 		BaseGoodsType.new("beets", BaseGoodsType.ResourceCategory.FREIGHT),
+		# Livestock rides as FREIGHT until cattle wagons give it its own category.
+		BaseGoodsType.new("livestock", BaseGoodsType.ResourceCategory.FREIGHT),
 		BaseGoodsType.new("meat", BaseGoodsType.ResourceCategory.FREIGHT),
 		BaseGoodsType.new("milk", BaseGoodsType.ResourceCategory.LIQUID),
 		BaseGoodsType.new("bread", BaseGoodsType.ResourceCategory.FREIGHT),

@@ -16,6 +16,9 @@ func run() -> int:
 		test_invalid_output,
 		test_tagged_passengers,
 		test_milk,
+		test_livestock_chain,
+		test_cement_works,
+		test_goods_chain,
 		test_town_pops,
 	]
 	for test: Callable in cases:
@@ -160,3 +163,69 @@ func test_town_pops() -> bool:
 	var empty: TownData = TownData.of("No pops", Vector2.ZERO)
 	check(empty.peasant_pops == 0 and empty.bourgeois_pops == 0 and empty.totalPops == 0, "Without pops everything is 0")
 	return true
+
+
+## Ranches feed on grains and raise livestock plus some milk (no separate milkery, user 2026-12-07);
+## butchers turn livestock into meat; milk goes to bakeries and stores.
+func test_livestock_chain() -> bool:
+	var livestock: BaseGoodsType = GameTypes.resource_types.get(&"livestock")
+	check(livestock != null and livestock.res_cat == BaseGoodsType.ResourceCategory.FREIGHT, "Livestock is registered as freight")
+	check(recipe_keys("RANCH", true) == ["grains"] and recipe_keys("RANCH", false) == ["livestock", "milk"],
+		"The ranch turns grains into livestock and milk")
+	check(recipe_keys("BUTCHER", true) == ["livestock"] and recipe_keys("BUTCHER", false) == ["meat"],
+		"The butcher turns livestock into meat")
+	for consumer: String in ["BAKERY", "SMALL_STORE", "BIG_STORE"]:
+		check(recipe_keys(consumer, true).has("milk"), "%s takes milk" % consumer)
+	return true
+
+
+## Cement works burn quarry stone with gravel into concrete, the one good nothing made before (2026-12-07).
+func test_cement_works() -> bool:
+	check(recipe_keys("CEMENT_WORKS", true) == ["stone", "gravel"] and recipe_keys("CEMENT_WORKS", false) == ["concrete"],
+		"Cement works turn stone and gravel into concrete")
+	return true
+
+
+## Goods nobody makes or nobody takes yet (economy step 9). Each later step removes its entries; a new
+## good outside this list must arrive with a producer and a consumer. Passenger kinds are left out:
+## towns spawn them and stops take them, not industries.
+const KNOWN_GAPS: Dictionary = {
+	"no producer": [],
+	"no consumer": ["fertilizer", "boards", "bricks", "concrete", "tools", "paper", "rail_tracks"],
+}
+
+func test_goods_chain() -> bool:
+	var made: Dictionary = {}
+	var taken: Dictionary = {}
+	for industry: IndustryType in GameTypes.industry_types:
+		for row: TransformedGood in industry.produces:
+			made[row.res_key] = true
+		for row: TransformedGood in industry.requires:
+			taken[row.res_key] = true
+	var gaps: Dictionary = {"no producer": [], "no consumer": []}
+	for key: Variant in GameTypes.resource_types:
+		var good: BaseGoodsType = GameTypes.resource_types[key]
+		if good.res_cat == BaseGoodsType.ResourceCategory.PASSENGER:
+			continue
+		if not made.has(String(key)):
+			gaps["no producer"].append(String(key))
+		if not taken.has(String(key)):
+			gaps["no consumer"].append(String(key))
+	for kind: String in gaps:
+		var found: Array = gaps[kind]
+		var known: Array = KNOWN_GAPS[kind]
+		for key: String in found:
+			check(known.has(key), "%s has %s and is not a known gap" % [key, kind])
+		for key: String in known:
+			check(found.has(key), "%s is listed with %s but the gap is closed: drop it from KNOWN_GAPS" % [key, kind])
+	return true
+
+
+## The good keys of an industry's inputs (or outputs), in recipe order.
+func recipe_keys(industry_key: String, inputs: bool) -> Array[String]:
+	var keys: Array[String] = []
+	for industry: IndustryType in GameTypes.industry_types:
+		if industry.key == industry_key:
+			for row: TransformedGood in (industry.requires if inputs else industry.produces):
+				keys.append(row.res_key)
+	return keys

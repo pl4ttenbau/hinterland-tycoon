@@ -12,8 +12,8 @@
 		"display_name": "Ranch",
 		"building_key": "windmill_2",
 		"workers": 8,
-		"requires": [],
-		"produces": [{"good": "meat", "amount": 3}]
+		"requires": [{"good": "grains", "amount": 3}],
+		"produces": [{"good": "livestock", "amount": 3}, {"good": "milk", "amount": 2}]
 	},
 	{
 		"key": "FISHERY",
@@ -92,7 +92,7 @@
 		"display_name": "Bakery",
 		"building_key": "restaurant",
 		"workers": 5,
-		"requires": [{"good": "grains", "amount": 5}, {"good": "sugar", "amount": 1}],
+		"requires": [{"good": "grains", "amount": 5}, {"good": "sugar", "amount": 1}, {"good": "milk", "amount": 1}],
 		"produces": [{"good": "bread", "amount": 2}]
 	},
 	{
@@ -100,7 +100,7 @@
 		"display_name": "Butcher",
 		"building_key": "warehouse_1",
 		"workers": 9,
-		"requires": [{"good": "fish", "amount": 3}],
+		"requires": [{"good": "livestock", "amount": 3}],
 		"produces": [{"good": "meat", "amount": 3}]
 	},
 	{
@@ -126,6 +126,14 @@
 		"workers": 12,
 		"requires": [{"good": "gravel", "amount": 5}],
 		"produces": [{"good": "bricks", "amount": 2}]
+	},
+	{
+		"key": "CEMENT_WORKS",
+		"display_name": "Cement Works",
+		"building_key": "factory_small",
+		"workers": 15,
+		"requires": [{"good": "stone", "amount": 4}, {"good": "gravel", "amount": 2}],
+		"produces": [{"good": "concrete", "amount": 3}]
 	},
 	{
 		"key": "PAPER_MILL",
@@ -180,7 +188,7 @@
 		"display_name": "Small Store",
 		"building_key": "wooden_storehouse",
 		"workers": 10,
-		"requires": [{"good": "bread", "amount": 2}, {"good": "meat", "amount": 2}, {"good": "alcohol", "amount": 1}],
+		"requires": [{"good": "bread", "amount": 2}, {"good": "meat", "amount": 2}, {"good": "milk", "amount": 1}, {"good": "alcohol", "amount": 1}],
 		"produces": []
 	},
 	{
@@ -188,7 +196,7 @@
 		"display_name": "Big Store",
 		"building_key": "corner_mall",
 		"workers": 20,
-		"requires": [{"good": "coal", "amount": 2}, {"good": "bread", "amount": 3}, {"good": "meat", "amount": 3}, {"good": "alcohol", "amount": 2}, {"good": "machines", "amount": 1}],
+		"requires": [{"good": "coal", "amount": 2}, {"good": "bread", "amount": 3}, {"good": "meat", "amount": 3}, {"good": "milk", "amount": 2}, {"good": "alcohol", "amount": 2}, {"good": "machines", "amount": 1}],
 		"produces": []
 	},
 	{
