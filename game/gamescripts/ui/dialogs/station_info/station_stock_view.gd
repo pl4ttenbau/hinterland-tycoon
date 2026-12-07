@@ -26,9 +26,11 @@ func _refresh() -> void:
 		_capacity.text = "Inventory unavailable"
 		return
 	var caption: String = "Shared stock" if _stop.interchange != null else "Stop stock"
-	_capacity.text = "%s · %s / %s units" % [
+	_capacity.text = "%s · Passengers %s / %s · Cargo %s / %s" % [
 		caption,
-		InventoryPresentation.quantity(_inventory.amount_used),
+		InventoryPresentation.quantity(_inventory.used_capacity(true)),
+		InventoryPresentation.quantity(_inventory.amount_max),
+		InventoryPresentation.quantity(_inventory.used_capacity(false)),
 		InventoryPresentation.quantity(_inventory.amount_max),
 	]
 	for passengers: bool in [false, true]:

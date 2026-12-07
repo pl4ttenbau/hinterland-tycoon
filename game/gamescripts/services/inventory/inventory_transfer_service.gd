@@ -14,7 +14,7 @@ static func validate(source: InventoryEndpoint, target: InventoryEndpoint, stack
 		return ""
 	if not target.component().accepts(stack.good_key):
 		return "The destination cannot carry this resource category."
-	if target.component().free_capacity() + 0.00001 < amount:
+	if target.component().free_capacity(stack.good_key) + 0.00001 < amount:
 		return "There is not enough free capacity."
 	return ""
 
@@ -91,7 +91,7 @@ static func maximum(source: InventoryEndpoint, target: InventoryEndpoint, stack:
 		return 0
 	var amount: float = source.inventory().stack_amount(stack.good_key, stack.destination_interchange)
 	if not completes_passenger_trip(target, stack):
-		amount = minf(amount, target.component().free_capacity())
+		amount = minf(amount, target.component().free_capacity(stack.good_key))
 	var good: BaseGoodsType = GameTypes.resource_types.get(stack.good_key)
 	if good != null and good.is_passenger():
 		amount = floorf(amount)

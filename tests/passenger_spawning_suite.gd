@@ -188,9 +188,14 @@ func _check_spawn_capacity(spawner: StationGoodsSpawner, request: PassengerSpawn
 	check(spawner.spawn_passenger(request), "Full destination inventory does not block spawning at the origin")
 	target_stock.amount_max = destination_capacity
 
-	var before: float = origin_stock.storage.total_passengers
 	var previous_capacity: float = origin_stock.amount_max
-	origin_stock.amount_max = origin_stock.storage.current_storage
+	origin_stock.amount_max = origin_stock.storage.total_passengers + 2
+	var cargo_added: float = origin_stock.amount_max - origin_stock.used_capacity(false)
+	origin_stock.add(&"coal", cargo_added)
+	check(spawner.spawn_passenger(request), "A full cargo allowance does not prevent passenger spawning")
+	origin_stock.remove(&"coal", cargo_added)
+	var before: float = origin_stock.storage.total_passengers
+	origin_stock.amount_max = before
 	check(not spawner.spawn_passenger(request) and origin_stock.storage.total_passengers == before, "Full origin rejects a spawn without changing stock")
 	origin_stock.amount_max = previous_capacity
 

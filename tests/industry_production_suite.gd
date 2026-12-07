@@ -8,6 +8,7 @@ var checks: int = 0
 func run() -> int:
 	check(GameTypes.ensure_initialized() == OK, "The goods and recipe catalogs load")
 	var cases: Array[Callable] = [
+		test_recipe_rows,
 		test_missing_inputs,
 		test_output_capacity,
 		test_producer_and_consumer,
@@ -39,10 +40,22 @@ func make_inventory(capacity: float) -> GoodsInventory:
 	inventory.amount_max = capacity
 	return inventory
 
+## Recipes in code are built from TransformedGood rows (until 2026-12-07 strings like "2xgrains").
+func test_recipe_rows() -> bool:
+	var rows: Array[TransformedGood] = TransformedGood.of_dict({"grains": 2, "milk": 1.5})
+	check(rows.size() == 2 and rows[0].res_key == "grains" and rows[0].res_modifier == 2.0 \
+		and rows[1].res_key == "milk" and rows[1].res_modifier == 1.5, "of_dict() keeps keys, amounts and order")
+	var recipe := IndustryType.new("TEST", "Test bakery", null, 0, rows, TransformedGood.of_dict({"bread": 1}))
+	rows.append(TransformedGood.new("sugar", 1))
+	check(recipe.requires.size() == 2, "A recipe keeps its own copy of the rows it was given")
+	check(IndustryType.new("TEST", "Empty").requires.is_empty(), "Rows default to none")
+	return true
+
 func test_missing_inputs() -> bool:
 	var inventory: GoodsInventory = make_inventory(20)
 	inventory.add("lumber", 5)
-	var recipe := IndustryType.new("TEST", "Test sawmill", null, 0, ["3xlumber", "3xlumber"], ["2xboards"])
+	var lumber_twice: Array[TransformedGood] = [TransformedGood.new("lumber", 3), TransformedGood.new("lumber", 3)]
+	var recipe := IndustryType.new("TEST", "Test sawmill", null, 0, lumber_twice, TransformedGood.of_dict({"boards": 2}))
 
 	# Each input line fits alone. The whole batch needs six lumber.
 	check(IndustryProduction.run_batch(recipe, inventory) == Result.MISSING_INPUTS, "Repeated inputs count toward one requirement")
@@ -52,7 +65,7 @@ func test_missing_inputs() -> bool:
 func test_output_capacity() -> bool:
 	var inventory: GoodsInventory = make_inventory(5)
 	inventory.add("coal", 5)
-	var recipe := IndustryType.new("TEST", "Test converter", null, 0, ["1xcoal"], ["2xboards"])
+	var recipe := IndustryType.new("TEST", "Test converter", null, 0, TransformedGood.of_dict({"coal": 1}), TransformedGood.of_dict({"boards": 2}))
 	var observed_stock: Array[Vector2] = []
 	var observe_stock: Callable = func() -> void:
 		observed_stock.append(Vector2(inventory.get_amount("coal"), inventory.get_amount("boards")))
@@ -61,11 +74,13 @@ func test_output_capacity() -> bool:
 	check(IndustryProduction.run_batch(recipe, inventory) == Result.STORAGE_FULL, "The full output batch must fit")
 	check(inventory.get_amount("coal") == 5 and observed_stock.is_empty(), "A full store keeps the inputs and emits no change")
 
+	# A full passenger allowance cannot block cargo production.
+	inventory.add(&"passenger", 5)
 	# With four coal in stock, the output fits only after consuming the input.
 	inventory.remove("coal", 1)
 	observed_stock.clear()
 	check(IndustryProduction.run_batch(recipe, inventory) == Result.COMPLETED, "Inputs free space for the same batch")
-	check(observed_stock == [Vector2(3, 2)] and inventory.amount_used == 5, "Observers receive one complete inventory update")
+	check(observed_stock == [Vector2(3, 2)] and inventory.amount_used == 10 and inventory.used_capacity(false) == 5, "Observers receive one complete inventory update")
 	inventory.goods_change.disconnect(observe_stock)
 	return true
 
@@ -103,7 +118,7 @@ func test_consumer_wealth() -> bool:
 
 func test_mine_depletion() -> bool:
 	var inventory: GoodsInventory = make_inventory(3.0)
-	var recipe := IndustryType.new("TEST", "Test mine", null, 0, [], ["2xcoal"])
+	var recipe := IndustryType.new("TEST", "Test mine", null, 0, TransformedGood.of_dict({}), TransformedGood.of_dict({"coal": 2}))
 	var first := MineralReserve.new()
 	first.remaining = 4.0
 	var second := MineralReserve.new()
@@ -133,7 +148,7 @@ func test_mine_depletion() -> bool:
 func test_invalid_output() -> bool:
 	var inventory: GoodsInventory = make_inventory(10)
 	inventory.add("lumber", 2)
-	var invalid := IndustryType.new("TEST", "Invalid converter", null, 0, ["2xlumber"], ["1xboards", "1xunknown"])
+	var invalid := IndustryType.new("TEST", "Invalid converter", null, 0, TransformedGood.of_dict({"lumber": 2}), TransformedGood.of_dict({"boards": 1, "unknown": 1}))
 	check(IndustryProduction.run_batch(invalid, inventory) == Result.INVALID_RECIPE, "Unknown output rejects the whole recipe")
 	check(inventory.get_amount("lumber") == 2 and inventory.get_amount("boards") == 0, "Invalid output leaves inputs and other outputs untouched")
 	return true
@@ -141,7 +156,7 @@ func test_invalid_output() -> bool:
 func test_tagged_passengers() -> bool:
 	var inventory: GoodsInventory = make_inventory(10)
 	inventory.change_stack(&"soldier", 17, 2)
-	var passenger_consumer := IndustryType.new("TEST", "Passenger consumer", null, 0, ["1xsoldier"], [])
+	var passenger_consumer := IndustryType.new("TEST", "Passenger consumer", null, 0, TransformedGood.of_dict({"soldier": 1}), TransformedGood.of_dict({}))
 	check(IndustryProduction.run_batch(passenger_consumer, inventory) == Result.MISSING_INPUTS, "Destination-tagged passengers cannot satisfy recipes")
 	check(inventory.stack_amount(&"soldier", 17) == 2, "The tagged batch remains available for its trip")
 	return true
@@ -151,7 +166,7 @@ func test_milk() -> bool:
 	var milk: BaseGoodsType = GameTypes.resource_types.get(&"milk")
 	check(milk != null and milk.res_cat == BaseGoodsType.ResourceCategory.LIQUID, "Milk is registered as liquid cargo")
 
-	var recipe := IndustryType.new("TEST", "Test dairy", null, 0, [], ["1.5xmilk"])
+	var recipe := IndustryType.new("TEST", "Test dairy", null, 0, TransformedGood.of_dict({}), TransformedGood.of_dict({"milk": 1.5}))
 	check(IndustryProduction.run_batch(recipe, inventory) == Result.COMPLETED, "Liquid recipes support fractional quantities")
 	check(inventory.get_amount("milk") == 1.5, "The batch preserves the fractional output")
 	return true

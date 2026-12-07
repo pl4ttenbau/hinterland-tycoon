@@ -63,14 +63,17 @@ static func run_batch(recipe: IndustryType, inventory: GoodsInventory,
 		if inventory.stack_amount(key) < inputs[key]:
 			return BatchResult.MISSING_INPUTS
 
-	var change_in_used_space: float = _total_amount(outputs) - _total_amount(inputs)
-	var final_used_space: float = inventory.amount_used + change_in_used_space
-	if not is_finite(final_used_space) or not is_finite(inventory.amount_max):
+	if not is_finite(inventory.amount_max):
 		return BatchResult.INVALID_RECIPE
-	# Previously overfilled inventories can still run batches that drain stock.
-	if change_in_used_space > 0.0 and (inventory.amount_max <= 0.0 \
-			or final_used_space > inventory.amount_max + CAPACITY_EPSILON):
-		return BatchResult.STORAGE_FULL
+	for of_passengers: bool in [false, true]:
+		var change_in_used_space: float = _category_amount(outputs, of_passengers) - _category_amount(inputs, of_passengers)
+		var final_used_space: float = inventory.used_capacity(of_passengers) + change_in_used_space
+		if not is_finite(final_used_space):
+			return BatchResult.INVALID_RECIPE
+		# Previously overfilled inventories can still run batches that drain that allowance.
+		if change_in_used_space > 0.0 and (inventory.amount_max <= 0.0 \
+				or final_used_space > inventory.amount_max + CAPACITY_EPSILON):
+			return BatchResult.STORAGE_FULL
 
 	# Delivered inputs are paid for; read before the batch, whose removals shrink the marks.
 	var delivered: float = 0.0
@@ -118,4 +121,13 @@ static func _total_amount(amounts: Dictionary[StringName, float]) -> float:
 	var total: float = 0.0
 	for amount: float in amounts.values():
 		total += amount
+	return total
+
+## Production shares the same independent passenger/cargo allowances as transfers and spawning.
+static func _category_amount(amounts: Dictionary[StringName, float], of_passengers: bool) -> float:
+	var total: float = 0.0
+	for key: StringName in amounts:
+		var good: BaseGoodsType = GameTypes.resource_types.get(key)
+		if good != null and good.is_passenger() == of_passengers:
+			total += amounts[key]
 	return total

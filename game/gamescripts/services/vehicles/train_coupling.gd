@@ -101,7 +101,7 @@ static func split_error(train: Train3D, ahead: RailVehicle3D, behind: RailVehicl
 		return "Bring the train to a stop before uncoupling."
 	# The kept part takes the train's whole inventory with it, so it must be able to hold all the stock.
 	var keep_capacity: float = Train3D.capacity_of(SplitParts.at(train, behind).keep)
-	if train.get_inventory().storage.current_storage > keep_capacity + 0.00001:
+	if maxf(train.get_inventory().used_capacity(true), train.get_inventory().used_capacity(false)) > keep_capacity + 0.00001:
 		return "Unload some stock before uncoupling. The part with the cab keeps the train's inventory and can carry only %d." \
 			% int(keep_capacity)
 	return ""
@@ -181,8 +181,9 @@ static func plan_join(train: Train3D, at_front: bool, expected: Connection = nul
 	var retained: Array[RailVehicle3D] = plan.surviving.vehicles
 	plan.ordered = attached + retained if at_front else retained + attached
 	# The joined train has one inventory, sized for the whole joined consist (Train3D.refresh_capacity).
-	if source.storage.current_storage > 0.0 \
-		and target.storage.current_storage + source.storage.current_storage > Train3D.capacity_of(plan.ordered) + 0.00001:
+	var combined_capacity: float = Train3D.capacity_of(plan.ordered)
+	if source.storage.current_storage > 0.0 and (target.used_capacity(true) + source.used_capacity(true) > combined_capacity + 0.00001 \
+		or target.used_capacity(false) + source.used_capacity(false) > combined_capacity + 0.00001):
 		plan.error = "Unload some of the trains' stock before coupling. The joined train has one inventory."
 		return plan
 	plan.placement = _plan_placement(plan.surviving.movement, retained.front(), plan.ordered)

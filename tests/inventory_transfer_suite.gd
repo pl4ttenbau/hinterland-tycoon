@@ -23,6 +23,7 @@ func run(scene_tree: SceneTree) -> int:
 		&"test_warehouse_stock_isolation",
 		&"test_transfers",
 		&"test_passengers",
+		&"test_separate_capacity",
 		&"test_manual_passenger_arrival",
 		&"test_cargo_income",
 		&"test_passenger_income_signal",
@@ -160,6 +161,40 @@ func test_passengers() -> bool:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	return true
 
+func test_separate_capacity() -> bool:
+	var source: InventoryEndpoint = endpoint("MixedSource", 20)
+	var target: InventoryEndpoint = endpoint("MixedTarget", 3)
+	source.inventory().add(&"coal", 5)
+	source.inventory().change_stack(&"passenger", 201, 5)
+	var cargo := InventoryStack.new(&"coal", 5)
+	var passengers := InventoryStack.new(&"passenger", 5, 201)
+	check(InventoryTransferService.transfer_maximum(source, target, cargo).moved == 3,
+		"Cargo fills its own allowance")
+	check(target.component().free_capacity(&"coal") == 0 and target.component().free_capacity(&"passenger") == 3,
+		"Full cargo storage leaves the complete passenger allowance")
+	check(InventoryTransferService.maximum(source, target, passengers) == 3,
+		"Passenger Max ignores cargo occupancy")
+	check(InventoryTransferService.transfer_maximum(source, target, passengers).moved == 3,
+		"Passengers board even when cargo is full")
+	check(target.inventory().amount_used == 6 and target.inventory().used_capacity(true) == 3 and target.inventory().used_capacity(false) == 3,
+		"Capacity N holds N passengers plus N cargo units")
+	check(not InventoryTransferService.validate(source, target, passengers, 1).is_empty() and
+		not InventoryTransferService.validate(source, target, cargo, 1).is_empty(), "Each allowance still rejects overflow")
+	target.inventory().remove(&"coal", 1)
+	check(InventoryTransferService.transfer(source, target, cargo, 1).is_empty(),
+		"Full passenger storage does not block cargo transfers")
+	# The capacity meter follows the selected passenger/cargo tab.
+	var panel: InventoryTransferPanel = load("res://scenes/ui/inventory/inventory_transfer_panel.tscn").instantiate()
+	host.add_child(panel)
+	panel.set_endpoints([target], 0)
+	check(panel._capacity.text == "3 / 3 cargo units" and panel._meter.value == 100,
+		"Cargo capacity display uses the cargo allowance")
+	panel.set_passengers(true)
+	check(panel._capacity.text == "3 / 3 passengers" and panel._meter.value == 100,
+		"Passenger capacity display uses the passenger allowance")
+	panel.free()
+	return true
+
 # Exercise arrival through the same transfer controls the player uses.
 func test_manual_passenger_arrival() -> bool:
 	var previous_catalog: InterchangesLoader = Managers.interchanges
@@ -220,7 +255,7 @@ func test_cargo_income() -> bool:
 	var stack := InventoryStack.new(&"coal", 2.5)
 	check(InventoryTransferService.transfer(truck, stop, stack, 2.5).is_empty(), "The truck unloads a fractional shipment")
 	check(company.cash == CompanyData.STARTING_CASH, "Unloading leaves payment pending")
-	var consumer := IndustryType.new("TEST", "Test power plant", null, 0, ["2xcoal"], [])
+	var consumer := IndustryType.new("TEST", "Test power plant", null, 0, TransformedGood.of_dict({"coal": 2}), TransformedGood.of_dict({}))
 	var plant := Node3D.new()
 	host.add_child(plant)
 	var heard: Array = []
@@ -236,7 +271,7 @@ func test_cargo_income() -> bool:
 	plant.free()
 	check(IndustryProduction.run_batch(consumer, inventory) == IndustryProduction.BatchResult.MISSING_INPUTS,
 		"An incomplete delivery cannot pay out")
-	var final_batch := IndustryType.new("TEST", "Test boiler", null, 0, ["1xcoal"], [])
+	var final_batch := IndustryType.new("TEST", "Test boiler", null, 0, TransformedGood.of_dict({"coal": 1}), TransformedGood.of_dict({}))
 	check(IndustryProduction.run_batch(final_batch, inventory) == IndustryProduction.BatchResult.COMPLETED,
 		"Delivered and existing stock can be used together")
 	check(company.cargo_delivered == 2.5 and company.cash == CompanyData.STARTING_CASH + 625.0,
@@ -382,7 +417,7 @@ func test_putting_back_is_no_delivery() -> bool:
 	check(is_equal_approx(mine_stop.inventory().deliveries.delivered_amount(&"coal"), 1.0),
 		"Of 3 coal unloaded at the mine stop, only the 1 from the plant stop is delivered")
 
-	var burner := IndustryType.new("TEST", "Test burner", null, 0, ["1xcoal"], [])
+	var burner := IndustryType.new("TEST", "Test burner", null, 0, TransformedGood.of_dict({"coal": 1}), TransformedGood.of_dict({}))
 	var before: float = company.transport_income
 	IndustryProduction.run_batch(burner, mine_stop.inventory())
 	check(is_equal_approx(company.transport_income - before, CompanyData.CARGO_UNIT_REWARD), "Only the delivered coal pays: %.0f" % (company.transport_income - before))

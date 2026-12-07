@@ -11,12 +11,11 @@ class_name IndustryType extends Resource
 
 
 func _init(_key: String = "", _name: String = "", _building: IndustryBuildingType = null,
-		_workers: int = 0, requires_rows: Array[String] = [], produces_rows: Array[String] = []) -> void:
+		_workers: int = 0, _requires: Array[TransformedGood] = [], _produces: Array[TransformedGood] = []) -> void:
 	key = _key
 	name = _name
 	building = _building
 	workers = _workers
-	for row: String in requires_rows:
-		requires.append(TransformedGood.from_string(row))
-	for row: String in produces_rows:
-		produces.append(TransformedGood.from_string(row))
+	# Copies, so a recipe never shares its row list with the caller (or a default argument).
+	requires = _requires.duplicate()
+	produces = _produces.duplicate()

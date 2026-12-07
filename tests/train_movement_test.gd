@@ -212,10 +212,18 @@ func _test_coupling(placer: VehiclePlacer, train: Train3D, track: RailTrackData)
 	check(not TrainCoupling.join(train, rear).is_empty() and wagon.train3d == parked,
 		"A join that cannot fit the combined stock leaves both consists intact")
 	target_stock.storage.change_amount(&"coal", -149.0)
+	var joined_capacity: float = Train3D.capacity_of([engine, wagon])
+	target_stock.add(&"passenger", joined_capacity + 1)
+	check(not TrainCoupling.join(train, rear).is_empty() and wagon.train3d == parked,
+		"Coupling rejects overflow of the passenger allowance")
+	target_stock.remove(&"passenger", 1)
 	check(TrainCoupling.join(train, rear).is_empty() and train.vehicles == [engine, wagon]
 		and wagon.global_transform.is_equal_approx(wagon_pose), "Rear coupling restores the consist without moving either vehicle")
 	check(is_equal_approx(target_stock.storage.get_amount(&"coal"), 2.0)
 		and is_equal_approx(target_stock.deliveries.delivered_amount(&"coal"), 1.0), "Coupling retains stock and delivery metadata")
+	check(target_stock.used_capacity(true) == joined_capacity and target_stock.used_capacity(false) == 2,
+		"Coupling allows a full passenger allowance plus cargo in the joined inventory")
+	target_stock.remove(&"passenger", joined_capacity)
 	check(parked not in placer.trains and parked not in GlobalState.trains and parked.is_queued_for_deletion(),
 		"The absorbed consist leaves both train registries immediately")
 

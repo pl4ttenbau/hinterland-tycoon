@@ -20,13 +20,20 @@ signal stock_changed(key: StringName, destination: int, delta: float)
 
 @export var storage: BaseGoodsStorage
 
-## How much the inventory holds at most, in units; the one capacity value (scenes author it). Until
+## Separate allowances: up to amount_max passengers AND amount_max units of cargo.
+## The one capacity value is authored by scenes. Until
 ## 2026-12-01 BaseGoodsStorage.max_storage kept a copy that nothing read.
 @export var amount_max: float
 ## How much it holds now: read straight from the storage, never stored twice (until 2026-12-01 a copy
 ## refreshed on every change).
 var amount_used: float:
 	get: return storage.current_storage if storage != null else 0.0
+## Used space in one allowance; amount_used remains the aggregate for stock accounting.
+func used_capacity(of_passengers: bool = false) -> float:
+	if storage == null:
+		return 0.0
+	return storage.total_passengers if of_passengers else storage.total_cargo
+
 ## Where the passengers in the stock are going.
 @export var passengers: PassengerGroups
 ## Cargo delivered here and, for carriers, where their cargo was loaded.
