@@ -184,6 +184,14 @@
 		"produces": []
 	},
 	{
+		"key": "BUILDERS_YARD",
+		"display_name": "Builders' Yard",
+		"building_key": "warehouse_wooden",
+		"workers": 10,
+		"requires": [{"good": "bricks", "amount": 2}, {"good": "boards", "amount": 2}, {"good": "concrete", "amount": 2}],
+		"produces": []
+	},
+	{
 		"key": "SMALL_STORE",
 		"display_name": "Small Store",
 		"building_key": "wooden_storehouse",
