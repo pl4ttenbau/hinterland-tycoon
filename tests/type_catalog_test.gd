@@ -43,6 +43,7 @@ func _run() -> void:
 	self.check(self.test_road_catalogs(), "Road catalog test finished")
 	self.check(self.test_failure_reason(), "Failure reason test finished")
 	self.check(self.test_industry_catalogs(), "Industry catalogs test finished")
+	self.check(self.test_goods_catalog(), "Goods catalog test finished")
 	test_town_wealth_is_local_to_map()
 	self.check(self.test_residence_catalogs(), "Residence catalog test finished")
 	self.check(self.test_map_locations(), "Map location test finished")
@@ -316,6 +317,42 @@ func test_road_catalogs() -> bool:
 		self.check(GameTypes.vehicle_types.size() == existing_count \
 			and not GameTypes.vehicle_types_dict.has("valid_road_fixture"), "Rejected road catalogs register no partial batch")
 	self.check(self.failed_loader_completions == 0, "Failed road loaders never announce completion")
+	DirAccess.remove_absolute(path)
+	return true
+
+## Goods come from game/jsondata/goods.json (until 2026-12-07 a hard-coded list): every row becomes a good
+## in file order, and a broken catalog is rejected whole without touching the registered goods.
+func test_goods_catalog() -> bool:
+	var rows: Array = JSON.parse_string(FileAccess.get_file_as_string(GoodsTypesLoader.CATALOG_PATH))
+	check(GameTypes.resource_types.size() == rows.size(), "Every catalog row becomes one good")
+	check(GameTypes.resource_types.keys() == rows.map(func(row: Dictionary) -> StringName: return StringName(row.key)),
+		"Goods keep the catalog order")
+	var milk: BaseGoodsType = GameTypes.resource_types.get(&"milk")
+	check(milk != null and milk.res_cat == BaseGoodsType.ResourceCategory.LIQUID, "Categories load by name")
+	var passenger: BaseGoodsType = GameTypes.resource_types.get(&"passenger")
+	check(passenger != null and passenger.is_passenger(), "Passenger kinds load as passengers")
+
+	var registered: Dictionary = GameTypes.resource_types
+	var path: String = "/tmp/hinterland-goods-catalog-%d.json" % OS.get_process_id()
+	var fixtures: Array[String] = [
+		"{broken json", "[]", "{}", '["milk"]',
+		'[{"key": "milk"}]', '[{"key": "milk", "category": "liquid"}]', '[{"key": "milk", "category": "SOUP"}]',
+		'[{"key": "Milk", "category": "LIQUID"}]', '[{"key": "", "category": "LIQUID"}]', '[{"key": 7, "category": "LIQUID"}]',
+		'[{"key": "milk", "category": "LIQUID"}, {"key": "milk", "category": "FREIGHT"}]',
+	]
+	print("Checking invalid goods catalogs; the following validation errors are expected.")
+	for contents: String in fixtures:
+		var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+		if file == null:
+			return false
+		file.store_string(contents)
+		file.close()
+		var loader := GoodsTypesLoader.new()
+		loader.catalog_path = path
+		loader.loading_finished.connect(self._on_failed_loader_finished)
+		check(loader.load_types() != OK and not loader.failure.is_empty(), "Invalid goods catalog is rejected: %s" % contents)
+		check(GameTypes.resource_types == registered, "A rejected goods catalog leaves the registered goods alone")
+	check(self.failed_loader_completions == 0, "Failed goods loaders never announce completion")
 	DirAccess.remove_absolute(path)
 	return true
 
