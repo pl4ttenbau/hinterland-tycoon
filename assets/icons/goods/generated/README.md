@@ -1,6 +1,6 @@
 # Resource PNG icons
 
-27 resource icons, each available as transparent RGBA PNGs in `32/`, `48/`, `64/`, and `128/`.
+29 resource icons, each available as transparent RGBA PNGs in `32/`, `48/`, `64/`, and `128/`.
 Names match the resource keys in GoodsTypesLoader. All images larger than 128px,
 including original masters and preview sheets, were removed from this folder.
 The 128px icons are now the retained source set in manifest.json.
