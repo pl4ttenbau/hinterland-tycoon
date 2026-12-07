@@ -192,6 +192,14 @@
 		"produces": []
 	},
 	{
+		"key": "PRINTING_HOUSE",
+		"display_name": "Printing House",
+		"building_key": "warehouse_1",
+		"workers": 10,
+		"requires": [{"good": "paper", "amount": 3}],
+		"produces": []
+	},
+	{
 		"key": "SMALL_STORE",
 		"display_name": "Small Store",
 		"building_key": "wooden_storehouse",

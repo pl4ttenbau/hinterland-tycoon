@@ -19,6 +19,7 @@ func run() -> int:
 		test_livestock_chain,
 		test_cement_works,
 		test_builders_yard,
+		test_printing_house,
 		test_goods_chain,
 		test_town_pops,
 	]
@@ -194,12 +195,19 @@ func test_builders_yard() -> bool:
 	return true
 
 
+## The printing house takes paper; it prints for the towns around it and ships nothing.
+func test_printing_house() -> bool:
+	check(recipe_keys("PRINTING_HOUSE", true) == ["paper"] and recipe_keys("PRINTING_HOUSE", false).is_empty(),
+		"The printing house consumes paper")
+	return true
+
+
 ## Goods nobody makes or nobody takes yet (economy step 9). Each later step removes its entries; a new
 ## good outside this list must arrive with a producer and a consumer. Passenger kinds are left out:
 ## towns spawn them and stops take them, not industries.
 const KNOWN_GAPS: Dictionary = {
 	"no producer": [],
-	"no consumer": ["fertilizer", "tools", "paper", "rail_tracks"],
+	"no consumer": ["fertilizer", "tools", "rail_tracks"],
 }
 
 func test_goods_chain() -> bool:
