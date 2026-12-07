@@ -90,7 +90,8 @@ func _collect_consumers_by_good(placed_industries: Dictionary[IndustryPlaceholde
 		var definition: IndustryType = placed_industries[industry]
 		var label: String = _industry_label(industry)
 		for input: TransformedGood in definition.requires:
-			if input.res_modifier <= 0:
+			# Boosts are optional: an industry runs without them, so no producer is missing.
+			if input.res_modifier <= 0 or input.is_boost():
 				continue
 			var names: PackedStringArray = consumers_by_good.get(input.res_key, PackedStringArray())
 			if not names.has(label):

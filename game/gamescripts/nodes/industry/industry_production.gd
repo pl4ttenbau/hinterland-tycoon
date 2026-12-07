@@ -31,6 +31,8 @@ func run_cycle() -> BatchResult:
 
 ## A batch succeeds as a whole. Inputs free space for this batch's outputs, and
 ## a recipe with only inputs is a consumer that simply removes those goods.
+## Boost inputs (TransformedGood.boost) are optional: a batch that finds them in stock uses them and
+## makes more. When the bigger batch would not fit, it runs without them and leaves them in stock.
 ## `site` is the industry, named with the payment for delivered cargo so it can be shown there.
 static func run_batch(recipe: IndustryType, inventory: GoodsInventory,
 		reserves: Array[MineralReserve] = [], depletion_factor: float = 1.0,
@@ -40,33 +42,106 @@ static func run_batch(recipe: IndustryType, inventory: GoodsInventory,
 
 	var inputs: Dictionary[StringName, float] = {}
 	var outputs: Dictionary[StringName, float] = {}
-	if not _collect_amounts(recipe.requires, inputs) or not _collect_amounts(recipe.produces, outputs):
+	var boost_amounts: Dictionary[StringName, float] = {}
+	var boost_gains: Dictionary[StringName, float] = {}
+	if not _collect_amounts(recipe.requires, inputs, boost_amounts, boost_gains) \
+			or not _collect_amounts(recipe.produces, outputs):
 		return BatchResult.INVALID_RECIPE
 	if inputs.is_empty() and outputs.is_empty():
 		return BatchResult.INVALID_RECIPE
+	# Boosts multiply outputs; on a pure consumer there is nothing to multiply.
+	if not boost_amounts.is_empty() and outputs.is_empty():
+		return BatchResult.INVALID_RECIPE
 
 	var available: float = 0.0
-	var reserve_cost: float = 0.0
 	if not reserves.is_empty():
 		if not inputs.is_empty() or outputs.size() != 1 or not is_finite(depletion_factor) or depletion_factor <= 0.0:
 			return BatchResult.INVALID_RECIPE
 		available = MineralReserve.total(reserves)
 		if available <= 0.0:
 			return BatchResult.DEPOSIT_EXHAUSTED
-		# Let the final batch ship the fraction that remains in the deposit.
-		var resource: StringName = outputs.keys()[0]
-		reserve_cost = minf(outputs[resource] * depletion_factor, available)
-		outputs[resource] = reserve_cost / depletion_factor
 
 	for key: StringName in inputs:
 		# Tagged passenger groups belong to trips. Industry recipes use unassigned stock.
 		if inventory.stack_amount(key) < inputs[key]:
 			return BatchResult.MISSING_INPUTS
-
 	if not is_finite(inventory.amount_max):
 		return BatchResult.INVALID_RECIPE
+
+	# Boosts in stock (beyond what the required inputs of the same good take) join the batch.
+	var boosts: Dictionary[StringName, float] = {}
+	var gain: float = 0.0
+	for key: StringName in boost_amounts:
+		if inventory.stack_amount(key) >= inputs.get(key, 0.0) + boost_amounts[key]:
+			boosts[key] = boost_amounts[key]
+			gain += boost_gains[key]
+
+	# Try the boosted batch first; if its outputs do not fit, the plain one.
+	var plan: BatchPlan = null
+	var no_boosts: Dictionary[StringName, float] = {}
+	for boosted: bool in ([true, false] if not boosts.is_empty() else [false]):
+		var attempt := BatchPlan.new(inputs, outputs, boosts if boosted else no_boosts, gain if boosted else 0.0)
+		if not reserves.is_empty():
+			# Let the final batch ship the fraction that remains in the deposit. A boost digs faster.
+			var resource: StringName = attempt.outputs.keys()[0]
+			attempt.reserve_cost = minf(attempt.outputs[resource] * depletion_factor, available)
+			attempt.outputs[resource] = attempt.reserve_cost / depletion_factor
+		var fit: BatchResult = _check_space(attempt, inventory)
+		if fit == BatchResult.INVALID_RECIPE:
+			return fit
+		if fit == BatchResult.COMPLETED:
+			plan = attempt
+			break
+	if plan == null:
+		return BatchResult.STORAGE_FULL
+
+	# Delivered inputs are paid for; read before the batch, whose removals shrink the marks.
+	var delivered: float = 0.0
+	for key: StringName in plan.inputs:
+		delivered += minf(plan.inputs[key], inventory.deliveries.delivered_amount(key))
+	# Inputs out, outputs in, as one transaction. Removals come first, so a recipe that uses and makes
+	# the same good settles the delivered input before the new stock arrives.
+	var transaction := GoodsTransaction.new()
+	for key: StringName in plan.inputs:
+		transaction.change(inventory, key, -1, -plan.inputs[key])
+	for key: StringName in plan.outputs:
+		transaction.change(inventory, key, -1, plan.outputs[key])
+	# Runs inside the transaction, so listeners see the batch fully committed: stock, a mine's
+	# reserves (a following batch sees the updated cells), the payment and the town's wealth.
+	var commit := func() -> void:
+		if plan.reserve_cost > 0.0:
+			MineralReserve.draw_down(reserves, plan.reserve_cost, available)
+		var company := CompanyData.current()
+		if company != null:
+			company.record_delivery(delivered, 0, 0.0, site)
+		# A good reaches the end of its chain when the recipe consumes it without producing anything.
+		if closest_town != null and plan.outputs.is_empty():
+			closest_town.wealth += _total_amount(plan.inputs) * WEALTH_PER_CONSUMED_UNIT
+	if not transaction.transact(commit):
+		# Can't happen after the stock and capacity checks above; nothing changed if it does.
+		return BatchResult.INVALID_RECIPE
+	return BatchResult.COMPLETED
+
+## What one batch takes and makes: the required inputs plus the boosts it uses, and the outputs
+## raised by their gain. `reserve_cost` is what a mine's batch draws from its deposit.
+class BatchPlan:
+	var inputs: Dictionary[StringName, float] = {}
+	var outputs: Dictionary[StringName, float] = {}
+	var reserve_cost: float = 0.0
+
+	func _init(required: Dictionary[StringName, float], made: Dictionary[StringName, float],
+			boosts: Dictionary[StringName, float], gain: float) -> void:
+		inputs = required.duplicate()
+		for key: StringName in boosts:
+			inputs[key] = inputs.get(key, 0.0) + boosts[key]
+		for key: StringName in made:
+			outputs[key] = made[key] * (1.0 + gain)
+
+## COMPLETED when the plan fits the inventory, STORAGE_FULL when its outputs would overfill it.
+## Passengers and cargo have separate allowances of amount_max each.
+static func _check_space(plan: BatchPlan, inventory: GoodsInventory) -> BatchResult:
 	for of_passengers: bool in [false, true]:
-		var change_in_used_space: float = _category_amount(outputs, of_passengers) - _category_amount(inputs, of_passengers)
+		var change_in_used_space: float = _category_amount(plan.outputs, of_passengers) - _category_amount(plan.inputs, of_passengers)
 		var final_used_space: float = inventory.used_capacity(of_passengers) + change_in_used_space
 		if not is_finite(final_used_space):
 			return BatchResult.INVALID_RECIPE
@@ -74,36 +149,12 @@ static func run_batch(recipe: IndustryType, inventory: GoodsInventory,
 		if change_in_used_space > 0.0 and (inventory.amount_max <= 0.0 \
 				or final_used_space > inventory.amount_max + CAPACITY_EPSILON):
 			return BatchResult.STORAGE_FULL
-
-	# Delivered inputs are paid for; read before the batch, whose removals shrink the marks.
-	var delivered: float = 0.0
-	for key: StringName in inputs:
-		delivered += minf(inputs[key], inventory.deliveries.delivered_amount(key))
-	# Inputs out, outputs in, as one transaction. Removals come first, so a recipe that uses and makes
-	# the same good settles the delivered input before the new stock arrives.
-	var transaction := GoodsTransaction.new()
-	for key: StringName in inputs:
-		transaction.change(inventory, key, -1, -inputs[key])
-	for key: StringName in outputs:
-		transaction.change(inventory, key, -1, outputs[key])
-	# Runs inside the transaction, so listeners see the batch fully committed: stock, a mine's
-	# reserves (a following batch sees the updated cells), the payment and the town's wealth.
-	var commit := func() -> void:
-		if reserve_cost > 0.0:
-			MineralReserve.draw_down(reserves, reserve_cost, available)
-		var company := CompanyData.current()
-		if company != null:
-			company.record_delivery(delivered, 0, 0.0, site)
-		# A good reaches the end of its chain when the recipe consumes it without producing anything.
-		if closest_town != null and outputs.is_empty():
-			closest_town.wealth += _total_amount(inputs) * WEALTH_PER_CONSUMED_UNIT
-	if not transaction.transact(commit):
-		# Can't happen after the stock and capacity checks above; nothing changed if it does.
-		return BatchResult.INVALID_RECIPE
 	return BatchResult.COMPLETED
 
-## Combine repeated lines before checking stock or capacity.
-static func _collect_amounts(rows: Array[TransformedGood], amounts: Dictionary[StringName, float]) -> bool:
+## Combine repeated lines before checking stock or capacity. Boost rows go to `boost_amounts` (what a
+## batch uses) and `boost_gains` (their summed boost) instead; without those dictionaries they are invalid.
+static func _collect_amounts(rows: Array[TransformedGood], amounts: Dictionary[StringName, float],
+		boost_amounts: Variant = null, boost_gains: Variant = null) -> bool:
 	for row: TransformedGood in rows:
 		if row == null or not is_finite(row.res_modifier) or row.res_modifier <= 0.0:
 			return false
@@ -111,6 +162,12 @@ static func _collect_amounts(rows: Array[TransformedGood], amounts: Dictionary[S
 		var good: BaseGoodsType = GameTypes.resource_types.get(key)
 		if good == null or (good.is_passenger() and row.res_modifier != floorf(row.res_modifier)):
 			return false
+		if row.boost != 0.0:
+			if boost_amounts == null or not is_finite(row.boost) or row.boost < 0.0:
+				return false
+			boost_amounts[key] = boost_amounts.get(key, 0.0) + row.res_modifier
+			boost_gains[key] = boost_gains.get(key, 0.0) + row.boost
+			continue
 		var total: float = amounts.get(key, 0.0) + row.res_modifier
 		if not is_finite(total):
 			return false

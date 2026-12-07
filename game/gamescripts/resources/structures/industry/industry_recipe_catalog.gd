@@ -113,15 +113,20 @@ func _read_industry(row: Dictionary) -> IndustryType:
 	if not building_key is String or not buildings.has(building_key):
 		return null
 	var definition := IndustryType.new(row.key, row.display_name, buildings[building_key], int(row.workers))
-	if not _read_amounts(row.get("requires"), definition.requires) \
+	if not _read_amounts(row.get("requires"), definition.requires, true) \
 			or not _read_amounts(row.get("produces"), definition.produces):
 		return null
 	if definition.requires.is_empty() and definition.produces.is_empty():
 		return null
+	# A boost raises output, so it only makes sense on an industry that produces something.
+	if definition.produces.is_empty() and definition.requires.any(func(input: TransformedGood) -> bool: return input.is_boost()):
+		return null
 	return definition
 
 
-func _read_amounts(rows: Variant, amounts: Array[TransformedGood]) -> bool:
+## Rows like {"good": "grains", "amount": 4}. Inputs (`inputs_with_boosts`) may also carry a
+## "boost" above 0, which makes the row optional (see TransformedGood.boost); outputs may not.
+func _read_amounts(rows: Variant, amounts: Array[TransformedGood], inputs_with_boosts: bool = false) -> bool:
 	if not rows is Array:
 		return false
 	for row: Variant in rows:
@@ -130,7 +135,10 @@ func _read_amounts(rows: Variant, amounts: Array[TransformedGood]) -> bool:
 		var amount: Variant = row.get("amount")
 		if not _is_number(amount) or float(amount) <= 0.0:
 			return false
-		amounts.append(TransformedGood.new(row.good, float(amount)))
+		var boost: Variant = row.get("boost", 0.0)
+		if row.has("boost") and (not inputs_with_boosts or not _is_number(boost) or float(boost) <= 0.0):
+			return false
+		amounts.append(TransformedGood.new(row.good, float(amount), float(boost)))
 	return true
 
 

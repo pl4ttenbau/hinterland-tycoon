@@ -14,6 +14,11 @@ func run() -> int:
 		test_producer_and_consumer,
 		test_consumer_wealth,
 		test_mine_depletion,
+		test_boosts,
+		test_boost_fallback,
+		test_boosted_mine,
+		test_boost_catalog,
+		test_catalog_boosts,
 		test_invalid_output,
 		test_tagged_passengers,
 		test_milk,
@@ -145,6 +150,112 @@ func test_mine_depletion() -> bool:
 	inventory.goods_change.disconnect(record)
 	return true
 
+## A bakery that makes 2 bread from 2 grains, made 50 % faster by fertilizer and 50 % by tools when
+## they are in stock (economy 9, 5c: a boost raises the output of one batch).
+func boosted_bakery(bread: float = 2.0) -> IndustryType:
+	var requires: Array[TransformedGood] = [TransformedGood.new("grains", 2),
+		TransformedGood.new("fertilizer", 1, 0.5), TransformedGood.new("tools", 1, 0.5)]
+	return IndustryType.new("TEST", "Boosted bakery", null, 0, requires, TransformedGood.of_dict({"bread": bread}))
+
+func test_boosts() -> bool:
+	var inventory: GoodsInventory = make_inventory(50)
+	var recipe: IndustryType = boosted_bakery()
+	inventory.add("grains", 2)
+	check(IndustryProduction.run_batch(recipe, inventory) == Result.COMPLETED, "Boosts are optional")
+	check(inventory.get_amount("bread") == 2, "Without boosts the batch makes the plain output")
+
+	inventory.add("grains", 2)
+	inventory.add("fertilizer", 1)
+	check(IndustryProduction.run_batch(recipe, inventory) == Result.COMPLETED, "A boosted batch runs")
+	check(inventory.get_amount("bread") == 5 and inventory.get_amount("fertilizer") == 0, "One boost uses its good and adds 50 %")
+
+	inventory.add("grains", 2)
+	inventory.add("fertilizer", 1)
+	inventory.add("tools", 1)
+	IndustryProduction.run_batch(recipe, inventory)
+	check(inventory.get_amount("bread") == 9 and inventory.get_amount("tools") == 0, "Two boosts add up to +100 %")
+
+	inventory.add("grains", 2)
+	inventory.add("fertilizer", 0.5)
+	IndustryProduction.run_batch(recipe, inventory)
+	check(inventory.get_amount("bread") == 11 and inventory.get_amount("fertilizer") == 0.5, "Too little of a boost good is not used")
+
+	# A boost of a good the recipe also requires counts on top of the required amount.
+	var grain_boost: Array[TransformedGood] = [TransformedGood.new("grains", 2), TransformedGood.new("grains", 2, 1.0)]
+	var greedy := IndustryType.new("TEST", "Grain-hungry bakery", null, 0, grain_boost, TransformedGood.of_dict({"bread": 1}))
+	var stock: GoodsInventory = make_inventory(50)
+	stock.add("grains", 3)
+	IndustryProduction.run_batch(greedy, stock)
+	check(stock.get_amount("bread") == 1 and stock.get_amount("grains") == 1, "The required amount comes first")
+
+	var shop_rows: Array[TransformedGood] = [TransformedGood.new("bread", 1), TransformedGood.new("tools", 1, 0.5)]
+	var consumer := IndustryType.new("TEST", "Boosted shop", null, 0, shop_rows)
+	check(IndustryProduction.run_batch(consumer, stock) == Result.INVALID_RECIPE, "A consumer has no output to boost")
+	return true
+
+func test_boost_fallback() -> bool:
+	# 5 units of room: the plain batch (2 grains → 4 bread) fits, the boosted one (6 bread) does not.
+	var inventory: GoodsInventory = make_inventory(5)
+	inventory.add("grains", 2)
+	inventory.add("fertilizer", 1)
+	check(IndustryProduction.run_batch(boosted_bakery(4.0), inventory) == Result.COMPLETED, "A batch too big with its boost runs without it")
+	check(inventory.get_amount("bread") == 4 and inventory.get_amount("fertilizer") == 1, "The unused boost stays in stock")
+	return true
+
+func test_boosted_mine() -> bool:
+	var inventory: GoodsInventory = make_inventory(20)
+	var requires: Array[TransformedGood] = [TransformedGood.new("tools", 1, 0.5)]
+	var recipe := IndustryType.new("TEST", "Test mine", null, 0, requires, TransformedGood.of_dict({"coal": 2}))
+	var reserve := MineralReserve.new()
+	reserve.remaining = 10.0
+	var cells: Array[MineralReserve] = [reserve]
+	inventory.add("tools", 1)
+	check(IndustryProduction.run_batch(recipe, inventory, cells, 1.0) == Result.COMPLETED, "A mine runs with a boost")
+	check(inventory.get_amount("coal") == 3 and is_equal_approx(reserve.remaining, 7.0), "A boosted mine digs and ships 50 % more")
+	return true
+
+## Catalog rows carry "boost" only on inputs of industries that make something.
+func test_boost_catalog() -> bool:
+	var rows: Array = JSON.parse_string(FileAccess.get_file_as_string(IndustryRecipeCatalog.INDUSTRIES_PATH))
+	var farm: Dictionary = {"key": "BOOSTED", "display_name": "Boosted farm", "building_key": "windmill_2", "workers": 1,
+		"requires": [{"good": "fertilizer", "amount": 1, "boost": 0.5}], "produces": [{"good": "grains", "amount": 4}]}
+	var path: String = "/tmp/industry-boost-catalog-%d.json" % OS.get_process_id()
+	var cases: Array = [
+		[farm, true, "A boost input loads"],
+		[_with(farm, "requires", [{"good": "fertilizer", "amount": 1, "boost": 0}]), false, "A zero boost is rejected"],
+		[_with(farm, "requires", [{"good": "fertilizer", "amount": 1, "boost": "lots"}]), false, "A boost must be a number"],
+		[_with(farm, "produces", [{"good": "grains", "amount": 4, "boost": 0.5}]), false, "Outputs cannot be boosts"],
+		[_with(farm, "produces", []), false, "A consumer cannot have boosts"],
+	]
+	for case: Array in cases:
+		var file := FileAccess.open(path, FileAccess.WRITE)
+		if file == null:
+			return false
+		file.store_string(JSON.stringify(rows + [case[0]]))
+		file.close()
+		var catalog := IndustryRecipeCatalog.new()
+		check((catalog.read(IndustryRecipeCatalog.BUILDINGS_PATH, path) == OK) == case[1], case[2])
+		if case[1]:
+			var loaded: IndustryType = catalog.industries.back()
+			check(loaded.requires[0].is_boost() and loaded.requires[0].boost == 0.5, "The boost factor is kept")
+	DirAccess.remove_absolute(path)
+	return true
+
+## Fertilizer helps farms, tools help farms and mines; both stay optional (economy 9, 5d).
+func test_catalog_boosts() -> bool:
+	for key: String in ["FARM", "COAL_MINE", "IRON_MINE", "QUARRY"]:
+		var industry: IndustryType = GameTypes.get_ind_type(key)
+		check(industry != null and industry.requires.all(func(row: TransformedGood) -> bool: return row.is_boost()),
+			"%s needs nothing and takes only boosts" % key)
+		check(recipe_keys(key, true).has("tools"), "%s takes tools as a boost" % key)
+	check(recipe_keys("FARM", true).has("fertilizer"), "Farms take fertilizer as a boost")
+	return true
+
+func _with(row: Dictionary, field: String, value: Array) -> Dictionary:
+	var copy: Dictionary = row.duplicate(true)
+	copy[field] = value
+	return copy
+
 func test_invalid_output() -> bool:
 	var inventory: GoodsInventory = make_inventory(10)
 	inventory.add("lumber", 2)
@@ -222,7 +333,8 @@ func test_printing_house() -> bool:
 ## towns spawn them and stops take them, not industries.
 const KNOWN_GAPS: Dictionary = {
 	"no producer": [],
-	"no consumer": ["fertilizer", "tools", "rail_tracks"],
+	# rail_tracks: to be used up when laying track, once the company has a warehouse (own topic).
+	"no consumer": ["rail_tracks"],
 }
 
 func test_goods_chain() -> bool:

@@ -15,6 +15,9 @@ static func fill_recipe_list(list: ItemList, rows: Array[TransformedGood], inven
 			var amount: float = inventory.stack_amount(row.res_key) if inputs else inventory.get_amount(row.res_key)
 			stock = "%s in stock" % quantity(amount)
 		var label: String = "%s × %s per batch · %s" % [quantity(row.res_modifier), row.res_key.capitalize(), stock]
+		if row.is_boost():
+			# Optional input: shown with what it adds, e.g. "optional, +50 % output".
+			label += " · optional, +%d %% output" % roundi(row.boost * 100.0)
 		list.add_item(label, null, false)
 	if rows.is_empty():
 		list.add_item("None", null, false)
