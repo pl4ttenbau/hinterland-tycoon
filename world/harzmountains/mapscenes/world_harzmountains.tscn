@@ -2000,6 +2000,15 @@ type_key = "SUGAR_MILL"
 ind_name = "Vecklenstedter Mühle"
 metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
 
+[node name="Butcher_Wernigerode" type="Marker3D" parent="Industries" unique_id=1593772041]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3173.7466, 5.6941104, 1404.757)
+gizmo_extents = 10.0
+script = ExtResource("48_76jr6")
+num = 33
+type_key = "BUTCHER"
+ind_name = "Schlachthof Wernigerode"
+metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
+
 [node name="EditorObjects" parent="." unique_id=344995228 instance=ExtResource("59_uau4w")]
 
 [node name="DayEnvironment" parent="." unique_id=662525974 instance=ExtResource("52_vuti8")]

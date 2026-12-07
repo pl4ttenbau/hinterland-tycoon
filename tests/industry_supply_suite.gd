@@ -85,8 +85,8 @@ func test_map_industries() -> bool:
 	# Read the authored placeholder blocks without loading unrelated terrain assets.
 	var expected: Dictionary = {
 		"franzburger": ["coal", "ore", "chemicals"],
-		# Harz restaurants and store need meat, but the map has a ranch and no butcher (livestock, 2026-12-07).
-		"harzmountains": ["chemicals", "meat"],
+		# Meat comes from the Wernigerode slaughterhouse (Schlachthofstraße, placed 2026-12-07).
+		"harzmountains": ["chemicals"],
 		"mpsb": ["chemicals"],
 		"sachalin": ["alcohol", "fish"]
 	}
