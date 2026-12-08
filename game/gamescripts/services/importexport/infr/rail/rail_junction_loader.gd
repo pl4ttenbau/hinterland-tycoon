@@ -38,6 +38,9 @@ func get_fork_at_pos(fork_pos: Vector3) -> RailJunctionData:
 func spawn_rail_forks():
 	var fork_counter: int = 0
 	for fork_data: RailJunctionData in self.forks_by_pos.values():
+		var problem: String = fork_data.root_problem()
+		if not problem.is_empty():
+			Loggie.warn(problem)
 		var fork3d = self.spawn_single_fork(fork_data)
 		fork3d.adjust_rotation.call_deferred()
 		fork_counter += 1
