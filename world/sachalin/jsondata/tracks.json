@@ -4751,7 +4751,8 @@
 				"handleIn": [0.232, 0.003, 5.234],
 				"handleOut": [0.0, 0.0, 0.0],
 				"fork": {
-					"connectiveTracks": [78, 79]
+					"connectiveTracks": [78, 79],
+					"static": true
 				}
 			}
 		]

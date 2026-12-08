@@ -4,7 +4,31 @@
 		"name": "Passagierski",
 		"townNum": 3,
 		"townName": "Jushno-Sachalinsk",
-		"stops": []
+		"stops": [
+			{
+				"num": 1,
+				"domain": "RAIL",
+				"trackNum": 48,
+				"nodeIndex": 3,
+				"type": "STATION_PASS",
+				"hideBuilding": true
+			},
+			{
+				"num": 18,
+				"domain": "RAIL",
+				"trackNum": 49,
+				"nodeIndex": 3,
+				"type": "STATION_GOODS",
+				"hideBuilding": true
+			},
+			{
+				"num": 19,
+				"domain": "ROAD",
+				"roadNum": 7,
+				"nodeIndex": 1,
+				"roadStopDirection": "BOTH_DIRECTIONS"
+			}
+		]
 	},
 	{
 		"num": 2,
@@ -225,6 +249,51 @@
 				"nodeIndex": 4,
 				"type": "STATION_MIXED",
 				"hideBuilding": true
+			}
+		]
+	},
+	{
+		"num": 15,
+		"name": "Station",
+		"townNum": 14,
+		"townName": "Ugledarovsk",
+		"stops": [
+			{
+				"num": 20,
+				"domain": "RAIL",
+				"trackNum": 93,
+				"nodeIndex": 4,
+				"type": "STATION_MIXED"
+			},
+			{
+				"num": 21,
+				"domain": "RAIL",
+				"trackNum": 92,
+				"nodeIndex": 3,
+				"type": "STATION_MIXED",
+				"hideBuilding": true
+			}
+		]
+	},
+	{
+		"num": 16,
+		"name": "Station",
+		"townNum": 4,
+		"townName": "Dachnoe",
+		"stops": [
+			{
+				"num": 22,
+				"domain": "RAIL",
+				"trackNum": 55,
+				"nodeIndex": 9,
+				"type": "STATION_PASS"
+			},
+			{
+				"num": 23,
+				"domain": "ROAD",
+				"roadNum": 100,
+				"nodeIndex": 1,
+				"roadStopDirection": "BOTH_DIRECTIONS"
 			}
 		]
 	}
