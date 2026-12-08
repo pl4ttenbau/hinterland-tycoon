@@ -2001,7 +2001,7 @@ ind_name = "Vecklenstedter Mühle"
 metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
 
 [node name="Butcher_Wernigerode" type="Marker3D" parent="Industries" unique_id=1593772041]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3173.7466, 5.6941104, 1404.757)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3168.7725, 5.6835265, 1397.7488)
 gizmo_extents = 10.0
 script = ExtResource("48_76jr6")
 num = 33
