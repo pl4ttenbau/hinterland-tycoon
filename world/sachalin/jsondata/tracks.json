@@ -7,15 +7,13 @@
 			{
 				"pos": [486.00, 31.40, 83.10],
 				"fork": {
-					"connectiveTracks": [48, 49, 50],
-					"static": true
+					"connectiveTracks": [48, 49, 50]
 				}
 			},
 			{
 				"pos": [488.70, 31.50, 72.20],
 				"fork": {
-					"connectiveTracks": [2, 3],
-					"static": true
+					"connectiveTracks": [2, 3]
 				}
 			}
 		]
@@ -104,8 +102,7 @@
 			{
 				"pos": [533.40, 31.50, 23.40],
 				"fork": {
-					"connectiveTracks": [4, 70],
-					"static": true
+					"connectiveTracks": [4, 70]
 				}
 			}
 		]
@@ -142,8 +139,7 @@
 			{
 				"pos": [614.50, 31.80, -35.00],
 				"fork": {
-					"connectiveTracks": [33, 34],
-					"static": true
+					"connectiveTracks": [33, 34]
 				}
 			}
 		]
@@ -1170,8 +1166,7 @@
 			{
 				"pos": [610.10, 31.70, -156.40],
 				"fork": {
-					"connectiveTracks": [33, 34],
-					"static": true
+					"connectiveTracks": [33, 34]
 				}
 			},
 			{
@@ -1186,8 +1181,7 @@
 			{
 				"pos": [607.00, 31.70, -210.40],
 				"fork": {
-					"connectiveTracks": [36, 72],
-					"static": true
+					"connectiveTracks": [36, 72]
 				}
 			}
 		]
@@ -1476,8 +1470,7 @@
 			{
 				"pos": [482.00, 31.40, 212.10],
 				"fork": {
-					"connectiveTracks": [48, 49, 50],
-					"static": true
+					"connectiveTracks": [48, 49, 50]
 				},
 				"handleIn": [0.0, 0.0, 0.0],
 				"handleOut": [0.767, 0.0, 3.933]
@@ -1510,8 +1503,7 @@
 			{
 				"pos": [524.60, 31.30, 277.30],
 				"fork": {
-					"connectiveTracks": [52, 53],
-					"static": true
+					"connectiveTracks": [52, 53]
 				},
 				"handleIn": [-4.767, 0.0, -1.6],
 				"handleOut": [0.0, 0.0, 0.0]
@@ -1687,8 +1679,7 @@
 			{
 				"pos": [627.90, 31.50, 947.60],
 				"fork": {
-					"connectiveTracks": [55, 106],
-					"static": true
+					"connectiveTracks": [55, 106]
 				}
 			},
 			{
@@ -1736,8 +1727,7 @@
 			{
 				"pos": [653.00, 31.50, 1333.30],
 				"fork": {
-					"connectiveTracks": [57, 58],
-					"static": true
+					"connectiveTracks": [57, 58]
 				}
 			}
 		]
@@ -1832,8 +1822,7 @@
 			{
 				"pos": [710.80, 31.90, 1484.10],
 				"fork": {
-					"connectiveTracks": [57, 58],
-					"static": true
+					"connectiveTracks": [57, 58]
 				}
 			},
 			{
@@ -1892,8 +1881,7 @@
 			{
 				"pos": [759.80, 31.50, 1549.80],
 				"fork": {
-					"connectiveTracks": [62, 63],
-					"static": true
+					"connectiveTracks": [62, 63]
 				}
 			}
 		]
@@ -2750,8 +2738,7 @@
 				"handleIn": [-2.061, 0.0, 7.654],
 				"handleOut": [0.0, 0.0, 0.0],
 				"fork": {
-					"connectiveTracks": [80, 83],
-					"static": true
+					"connectiveTracks": [80, 83]
 				}
 			}
 		]
@@ -2789,8 +2776,7 @@
 				"handleIn": [0.0, 0.0, 0.0],
 				"handleOut": [5.663, -0.031, -21.126],
 				"fork": {
-					"connectiveTracks": [78, 80],
-					"static": true
+					"connectiveTracks": [78, 80]
 				}
 			},
 			{
@@ -2853,8 +2839,7 @@
 				"handleIn": [-1.329, -0.004, 1.842],
 				"handleOut": [0.0, 0.0, 0.0],
 				"fork": {
-					"connectiveTracks": [43, 44],
-					"static": true
+					"connectiveTracks": [43, 44]
 				}
 			}
 		]
@@ -3223,8 +3208,7 @@
 				"handleIn": [-2.343, 0.254, 3.918],
 				"handleOut": [0.0, 0.0, 0.0],
 				"fork": {
-					"connectiveTracks": [92, 93],
-					"static": true
+					"connectiveTracks": [92, 93]
 				}
 			}
 		]
@@ -3314,8 +3298,7 @@
 				"handleIn": [0.0, 0.0, 0.0],
 				"handleOut": [-0.224, -0.026, -3.009],
 				"fork": {
-					"connectiveTracks": [43, 82],
-					"static": true
+					"connectiveTracks": [43, 82]
 				}
 			},
 			{
@@ -3333,8 +3316,7 @@
 				"handleIn": [0.741, 0.009, 1.525],
 				"handleOut": [0.0, 0.0, 0.0],
 				"fork": {
-					"connectiveTracks": [95, 98],
-					"static": true
+					"connectiveTracks": [95, 98]
 				}
 			}
 		]
@@ -3412,8 +3394,7 @@
 				"handleIn": [0.337, -0.011, 4.215],
 				"handleOut": [0.0, 0.0, 0.0],
 				"fork": {
-					"connectiveTracks": [96, 97],
-					"static": true
+					"connectiveTracks": [96, 97]
 				}
 			}
 		]
@@ -3622,8 +3603,7 @@
 				"handleIn": [3.419, 0.007, 4.812],
 				"handleOut": [0.0, 0.0, 0.0],
 				"fork": {
-					"connectiveTracks": [101, 103],
-					"static": true
+					"connectiveTracks": [101, 103]
 				}
 			}
 		]
@@ -3759,8 +3739,7 @@
 				"handleIn": [-1.693, -0.013, 2.112],
 				"handleOut": [0.0, 0.0, 0.0],
 				"fork": {
-					"connectiveTracks": [104, 105],
-					"static": true
+					"connectiveTracks": [104, 105]
 				}
 			}
 		]
@@ -4368,8 +4347,7 @@
 				"handleIn": [-1.356, -0.051, 0.717],
 				"handleOut": [0.0, 0.0, 0.0],
 				"fork": {
-					"connectiveTracks": [119, 120],
-					"static": true
+					"connectiveTracks": [119, 120]
 				}
 			}
 		]
@@ -4490,8 +4468,7 @@
 				"handleIn": [0.0, 0.0, 0.0],
 				"handleOut": [2.849, 0.09, -3.524],
 				"fork": {
-					"connectiveTracks": [119, 120],
-					"static": true
+					"connectiveTracks": [119, 120]
 				}
 			},
 			{
@@ -4751,8 +4728,7 @@
 				"handleIn": [0.232, 0.003, 5.234],
 				"handleOut": [0.0, 0.0, 0.0],
 				"fork": {
-					"connectiveTracks": [78, 79],
-					"static": true
+					"connectiveTracks": [78, 79]
 				}
 			}
 		]

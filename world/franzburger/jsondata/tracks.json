@@ -80,8 +80,7 @@
 			{
 				"pos": [808.08, 23.70, -332.94],
 				"fork": {
-					"connectiveTracks": [1, 2],
-					"static": true
+					"connectiveTracks": [1, 2]
 				}
 			},
 			{
@@ -123,8 +122,7 @@
 			{
 				"pos": [610.30, 24.29, -384.44],
 				"fork": {
-					"connectiveTracks": [4],
-					"static": true
+					"connectiveTracks": [4]
 				}
 			}
 		]
@@ -138,8 +136,7 @@
 			{
 				"pos": [610.30, 24.29, -384.44],
 				"fork": {
-					"connectiveTracks": [3],
-					"static": true
+					"connectiveTracks": [3]
 				}
 			},
 			{
@@ -181,8 +178,7 @@
 			{
 				"pos": [440.40, 24.00, -477.83],
 				"fork": {
-					"connectiveTracks": [5],
-					"static": true
+					"connectiveTracks": [5]
 				}
 			}
 		]
@@ -196,8 +192,7 @@
 			{
 				"pos": [440.40, 24.00, -477.83],
 				"fork": {
-					"connectiveTracks": [4],
-					"static": true
+					"connectiveTracks": [4]
 				}
 			},
 			{
@@ -231,8 +226,7 @@
 			{
 				"pos": [344.80, 23.30, -582.68],
 				"fork": {
-					"connectiveTracks": [6, 7],
-					"static": true
+					"connectiveTracks": [6, 7]
 				}
 			}
 		]
@@ -330,8 +324,7 @@
 			{
 				"pos": [266.21, 23.28, -578.02],
 				"fork": {
-					"connectiveTracks": [6, 7],
-					"static": true
+					"connectiveTracks": [6, 7]
 				}
 			},
 			{
@@ -397,8 +390,7 @@
 			{
 				"pos": [204.43, 24.00, -713.11],
 				"fork": {
-					"connectiveTracks": [11],
-					"static": true
+					"connectiveTracks": [11]
 				}
 			}
 		]
@@ -412,8 +404,7 @@
 			{
 				"pos": [233.75, 23.45, -580.10],
 				"fork": {
-					"connectiveTracks": [8],
-					"static": true
+					"connectiveTracks": [8]
 				}
 			},
 			{
@@ -451,8 +442,7 @@
 			{
 				"pos": [101.05, 24.00, -484.24],
 				"fork": {
-					"connectiveTracks": [43],
-					"static": true
+					"connectiveTracks": [43]
 				}
 			}
 		]
@@ -466,8 +456,7 @@
 			{
 				"pos": [204.43, 24.00, -713.11],
 				"fork": {
-					"connectiveTracks": [9],
-					"static": true
+					"connectiveTracks": [9]
 				}
 			},
 			{
@@ -497,8 +486,7 @@
 			{
 				"pos": [339.32, 24.16, -798.95],
 				"fork": {
-					"connectiveTracks": [12],
-					"static": true
+					"connectiveTracks": [12]
 				}
 			}
 		]
@@ -512,8 +500,7 @@
 			{
 				"pos": [339.32, 24.16, -798.95],
 				"fork": {
-					"connectiveTracks": [11],
-					"static": true
+					"connectiveTracks": [11]
 				}
 			},
 			{
@@ -551,8 +538,7 @@
 			{
 				"pos": [483.24, 23.54, -895.29],
 				"fork": {
-					"connectiveTracks": [13, 16],
-					"static": true
+					"connectiveTracks": [13, 16]
 				}
 			}
 		]
@@ -580,8 +566,7 @@
 			{
 				"pos": [494.76, 23.76, -919.73],
 				"fork": {
-					"connectiveTracks": [14, 15],
-					"static": true
+					"connectiveTracks": [14, 15]
 				}
 			}
 		]
@@ -772,8 +757,7 @@
 			{
 				"pos": [-1382.57, 24.24, 116.66],
 				"fork": {
-					"connectiveTracks": [17, 18],
-					"static": true
+					"connectiveTracks": [17, 18]
 				}
 			},
 			{
@@ -794,8 +778,7 @@
 			{
 				"pos": [-1450.61, 24.29, 137.46],
 				"fork": {
-					"connectiveTracks": [17, 18],
-					"static": true
+					"connectiveTracks": [17, 18]
 				}
 			},
 			{
@@ -945,8 +928,7 @@
 			{
 				"pos": [-1393.64, 23.35, -191.74],
 				"fork": {
-					"connectiveTracks": [23, 24],
-					"static": true
+					"connectiveTracks": [23, 24]
 				}
 			}
 		]
@@ -1032,8 +1014,7 @@
 			{
 				"pos": [-1355.81, 24.00, -236.47],
 				"fork": {
-					"connectiveTracks": [23, 24],
-					"static": true
+					"connectiveTracks": [23, 24]
 				}
 			},
 			{
@@ -1195,8 +1176,7 @@
 			{
 				"pos": [-733.55, 23.90, -285.36],
 				"fork": {
-					"connectiveTracks": [28, 29],
-					"static": true
+					"connectiveTracks": [28, 29]
 				}
 			}
 		]
@@ -1294,8 +1274,7 @@
 			{
 				"pos": [-703.24, 23.63, -331.90],
 				"fork": {
-					"connectiveTracks": [28, 29],
-					"static": true
+					"connectiveTracks": [28, 29]
 				}
 			},
 			{
@@ -1381,8 +1360,7 @@
 			{
 				"pos": [-537.11, 25.73, -484.83],
 				"fork": {
-					"connectiveTracks": [32, 33],
-					"static": true
+					"connectiveTracks": [32, 33]
 				}
 			}
 		]
@@ -1436,8 +1414,7 @@
 			{
 				"pos": [-541.16, 25.29, -496.18],
 				"fork": {
-					"connectiveTracks": [32, 37],
-					"static": true
+					"connectiveTracks": [32, 37]
 				}
 			},
 			{
@@ -1463,8 +1440,7 @@
 			{
 				"pos": [-536.90, 25.35, -497.38],
 				"fork": {
-					"connectiveTracks": [33, 36],
-					"static": true
+					"connectiveTracks": [33, 36]
 				}
 			},
 			{
@@ -1542,8 +1518,7 @@
 			{
 				"pos": [-528.95, 26.39, -479.97],
 				"fork": {
-					"connectiveTracks": [36, 37],
-					"static": true
+					"connectiveTracks": [36, 37]
 				}
 			},
 			{
@@ -1701,8 +1676,7 @@
 			{
 				"pos": [-106.11, 23.63, -458.26],
 				"fork": {
-					"connectiveTracks": [41, 42],
-					"static": true
+					"connectiveTracks": [41, 42]
 				}
 			}
 		]
@@ -1788,8 +1762,7 @@
 			{
 				"pos": [-52.77, 23.63, -454.38],
 				"fork": {
-					"connectiveTracks": [41, 42],
-					"static": true
+					"connectiveTracks": [41, 42]
 				}
 			},
 			{
@@ -1841,8 +1814,7 @@
 			{
 				"pos": [828.73, 24.35, -228.85],
 				"fork": {
-					"connectiveTracks": [100, 115],
-					"static": true
+					"connectiveTracks": [100, 115]
 				}
 			},
 			{
@@ -1864,8 +1836,7 @@
 			{
 				"pos": [781.24, 24.01, -308.01],
 				"fork": {
-					"connectiveTracks": [47],
-					"static": true
+					"connectiveTracks": [47]
 				}
 			}
 		]
@@ -1879,8 +1850,7 @@
 			{
 				"pos": [825.08, 24.34, -227.28],
 				"fork": {
-					"connectiveTracks": [101, 103, 114],
-					"static": true
+					"connectiveTracks": [101, 103, 114]
 				}
 			},
 			{
@@ -1902,8 +1872,7 @@
 			{
 				"pos": [779.23, 24.01, -302.88],
 				"fork": {
-					"connectiveTracks": [48, 50],
-					"static": true
+					"connectiveTracks": [48, 50]
 				}
 			}
 		]
@@ -1948,8 +1917,7 @@
 			{
 				"pos": [781.24, 24.01, -308.01],
 				"fork": {
-					"connectiveTracks": [44, 46],
-					"static": true
+					"connectiveTracks": [44, 46]
 				}
 			},
 			{
@@ -1959,8 +1927,7 @@
 			{
 				"pos": [774.95, 23.94, -314.81],
 				"fork": {
-					"connectiveTracks": [49, 106],
-					"static": true
+					"connectiveTracks": [49, 106]
 				}
 			}
 		]
@@ -2046,8 +2013,7 @@
 			{
 				"pos": [762.66, 23.75, -321.39],
 				"fork": {
-					"connectiveTracks": [49, 50],
-					"static": true
+					"connectiveTracks": [49, 50]
 				}
 			},
 			{
@@ -2095,8 +2061,7 @@
 			{
 				"pos": [761.40, 23.81, -318.10],
 				"fork": {
-					"connectiveTracks": [48, 106],
-					"static": true
+					"connectiveTracks": [48, 106]
 				}
 			},
 			{
@@ -2266,8 +2231,7 @@
 			{
 				"pos": [275.96, 26.82, -258.97],
 				"fork": {
-					"connectiveTracks": [57, 59],
-					"static": true
+					"connectiveTracks": [57, 59]
 				}
 			}
 		]
@@ -2307,8 +2271,7 @@
 			{
 				"pos": [276.04, 26.80, -255.00],
 				"fork": {
-					"connectiveTracks": [58, 60],
-					"static": true
+					"connectiveTracks": [58, 60]
 				}
 			}
 		]
@@ -2402,8 +2365,7 @@
 			{
 				"pos": [258.04, 27.37, -258.21],
 				"fork": {
-					"connectiveTracks": [57, 60],
-					"static": true
+					"connectiveTracks": [57, 60]
 				}
 			},
 			{
@@ -2439,8 +2401,7 @@
 			{
 				"pos": [257.70, 27.35, -254.24],
 				"fork": {
-					"connectiveTracks": [58, 59],
-					"static": true
+					"connectiveTracks": [58, 59]
 				}
 			},
 			{
@@ -2472,8 +2433,7 @@
 			{
 				"pos": [197.66, 26.61, -251.81],
 				"fork": {
-					"connectiveTracks": [61, 62],
-					"static": true
+					"connectiveTracks": [61, 62]
 				}
 			},
 			{
@@ -2571,8 +2531,7 @@
 			{
 				"pos": [-233.71, 24.84, -71.69],
 				"fork": {
-					"connectiveTracks": [65, 66],
-					"static": true
+					"connectiveTracks": [65, 66]
 				}
 			}
 		]
@@ -2608,8 +2567,7 @@
 			{
 				"pos": [-288.14, 24.98, -58.81],
 				"fork": {
-					"connectiveTracks": [67, 132],
-					"static": true
+					"connectiveTracks": [67, 132]
 				}
 			}
 		]
@@ -2645,8 +2603,7 @@
 			{
 				"pos": [-293.92, 25.02, -52.79],
 				"fork": {
-					"connectiveTracks": [68, 131],
-					"static": true
+					"connectiveTracks": [68, 131]
 				}
 			}
 		]
@@ -2708,8 +2665,7 @@
 			{
 				"pos": [-313.73, 25.24, -53.10],
 				"fork": {
-					"connectiveTracks": [67, 68],
-					"static": true
+					"connectiveTracks": [67, 68]
 				}
 			},
 			{
@@ -2767,8 +2723,7 @@
 			{
 				"pos": [-584.45, 24.49, 10.33],
 				"fork": {
-					"connectiveTracks": [70, 71],
-					"static": true
+					"connectiveTracks": [70, 71]
 				}
 			}
 		]
@@ -2862,8 +2817,7 @@
 			{
 				"pos": [-652.28, 24.90, 21.32],
 				"fork": {
-					"connectiveTracks": [70, 71],
-					"static": true
+					"connectiveTracks": [70, 71]
 				}
 			},
 			{
@@ -2971,8 +2925,7 @@
 			{
 				"pos": [1087.94, 23.53, -463.90],
 				"fork": {
-					"connectiveTracks": [73, 74, 83],
-					"static": true
+					"connectiveTracks": [73, 74, 83]
 				}
 			},
 			{
@@ -3022,8 +2975,7 @@
 			{
 				"pos": [1259.11, 23.57, -341.27],
 				"fork": {
-					"connectiveTracks": [76, 77],
-					"static": true
+					"connectiveTracks": [76, 77]
 				}
 			}
 		]
@@ -3105,8 +3057,7 @@
 			{
 				"pos": [1288.80, 23.31, -308.71],
 				"fork": {
-					"connectiveTracks": [76, 77],
-					"static": true
+					"connectiveTracks": [76, 77]
 				}
 			},
 			{
@@ -3196,8 +3147,7 @@
 			{
 				"pos": [1588.04, 24.29, -214.81],
 				"fork": {
-					"connectiveTracks": [80, 81],
-					"static": true
+					"connectiveTracks": [80, 81]
 				}
 			}
 		]
@@ -3279,8 +3229,7 @@
 			{
 				"pos": [1607.51, 24.78, -262.23],
 				"fork": {
-					"connectiveTracks": [80, 81],
-					"static": true
+					"connectiveTracks": [80, 81]
 				}
 			},
 			{
@@ -3367,8 +3316,7 @@
 			{
 				"pos": [838.20, 23.81, -285.10],
 				"fork": {
-					"connectiveTracks": [1, 2],
-					"static": true
+					"connectiveTracks": [1, 2]
 				}
 			},
 			{
@@ -3423,8 +3371,7 @@
 			{
 				"pos": [-1056.50, 24.80, 88.72],
 				"fork": {
-					"connectiveTracks": [86, 87],
-					"static": true
+					"connectiveTracks": [86, 87]
 				}
 			}
 		]
@@ -3510,8 +3457,7 @@
 			{
 				"pos": [-1119.01, 25.10, 96.77],
 				"fork": {
-					"connectiveTracks": [86, 87],
-					"static": true
+					"connectiveTracks": [86, 87]
 				}
 			},
 			{
@@ -3557,8 +3503,7 @@
 			{
 				"pos": [-1351.79, 24.59, 137.98],
 				"fork": {
-					"connectiveTracks": [89, 90],
-					"static": true
+					"connectiveTracks": [89, 90]
 				}
 			}
 		]
@@ -3656,8 +3601,7 @@
 			{
 				"pos": [-1435.33, 24.54, 163.30],
 				"fork": {
-					"connectiveTracks": [89, 90],
-					"static": true
+					"connectiveTracks": [89, 90]
 				}
 			},
 			{
@@ -3748,8 +3692,7 @@
 			{
 				"pos": [-1618.77, 23.96, 251.80],
 				"fork": {
-					"connectiveTracks": [94, 95, 96],
-					"static": true
+					"connectiveTracks": [94, 95, 96]
 				}
 			}
 		]
@@ -3871,8 +3814,7 @@
 			{
 				"pos": [-1688.55, 24.14, 266.08],
 				"fork": {
-					"connectiveTracks": [94, 95, 96],
-					"static": true
+					"connectiveTracks": [94, 95, 96]
 				}
 			},
 			{
@@ -3886,8 +3828,7 @@
 			{
 				"pos": [-1711.78, 24.67, 271.23],
 				"fork": {
-					"connectiveTracks": [98, 99],
-					"static": true
+					"connectiveTracks": [98, 99]
 				}
 			}
 		]
@@ -4007,8 +3948,7 @@
 			{
 				"pos": [837.73, 24.72, -207.31],
 				"fork": {
-					"connectiveTracks": [105],
-					"static": true
+					"connectiveTracks": [105]
 				}
 			}
 		]
@@ -4074,8 +4014,7 @@
 			{
 				"pos": [841.12, 24.72, -209.36],
 				"fork": {
-					"connectiveTracks": [100, 103],
-					"static": true
+					"connectiveTracks": [100, 103]
 				}
 			},
 			{
@@ -4099,8 +4038,7 @@
 			{
 				"pos": [837.73, 24.72, -207.31],
 				"fork": {
-					"connectiveTracks": [101],
-					"static": true
+					"connectiveTracks": [101]
 				}
 			},
 			{
@@ -4114,8 +4052,7 @@
 			{
 				"pos": [859.32, 25.12, -176.61],
 				"fork": {
-					"connectiveTracks": [107],
-					"static": true
+					"connectiveTracks": [107]
 				}
 			}
 		]
@@ -4153,8 +4090,7 @@
 			{
 				"pos": [859.32, 25.12, -176.61],
 				"fork": {
-					"connectiveTracks": [105],
-					"static": true
+					"connectiveTracks": [105]
 				}
 			},
 			{
@@ -4192,8 +4128,7 @@
 			{
 				"pos": [855.82, 25.18, -187.36],
 				"fork": {
-					"connectiveTracks": [104, 102],
-					"static": true
+					"connectiveTracks": [104, 102]
 				}
 			}
 		]
@@ -4305,8 +4240,7 @@
 			{
 				"pos": [-734.66, 25.51, -161.96],
 				"fork": {
-					"connectiveTracks": [112, 113],
-					"static": true
+					"connectiveTracks": [112, 113]
 				}
 			}
 		]
@@ -4407,8 +4341,7 @@
 			{
 				"pos": [828.73, 24.35, -228.85],
 				"fork": {
-					"connectiveTracks": [44],
-					"static": true
+					"connectiveTracks": [44]
 				}
 			},
 			{
@@ -4432,8 +4365,7 @@
 			{
 				"pos": [843.83, 24.60, -223.55],
 				"fork": {
-					"connectiveTracks": [114, 115],
-					"static": true
+					"connectiveTracks": [114, 115]
 				}
 			},
 			{
@@ -4461,8 +4393,7 @@
 			{
 				"pos": [864.95, 24.26, -234.64],
 				"fork": {
-					"connectiveTracks": [102, 116],
-					"static": true
+					"connectiveTracks": [102, 116]
 				}
 			},
 			{
@@ -4492,8 +4423,7 @@
 			{
 				"pos": [904.48, 23.48, -304.83],
 				"fork": {
-					"connectiveTracks": [118, 119],
-					"static": true
+					"connectiveTracks": [118, 119]
 				}
 			}
 		]
@@ -4653,8 +4583,7 @@
 			{
 				"pos": [1022.28, 23.60, -425.12],
 				"fork": {
-					"connectiveTracks": [123, 124],
-					"static": true
+					"connectiveTracks": [123, 124]
 				}
 			}
 		]
@@ -4756,8 +4685,7 @@
 			{
 				"pos": [1083.78, 23.54, -485.97],
 				"fork": {
-					"connectiveTracks": [123, 124],
-					"static": true
+					"connectiveTracks": [123, 124]
 				}
 			},
 			{
@@ -4854,8 +4782,7 @@
 			{
 				"pos": [877.95, 24.92, -149.91],
 				"fork": {
-					"connectiveTracks": [107, 108],
-					"static": true
+					"connectiveTracks": [107, 108]
 				}
 			},
 			{
@@ -4865,8 +4792,7 @@
 			{
 				"pos": [888.52, 24.82, -134.88],
 				"fork": {
-					"connectiveTracks": [128, 129],
-					"static": true
+					"connectiveTracks": [128, 129]
 				}
 			}
 		]
@@ -4897,10 +4823,8 @@
 			},
 			{
 				"pos": [892.07, 25.14, -94.85],
-				"static": true,
 				"fork": {
-					"connectiveTracks": [109, 130],
-					"static": true
+					"connectiveTracks": [109, 130]
 				}
 			}
 		]
@@ -5111,8 +5035,7 @@
 			{
 				"pos": [-370.64, 23.63, -227.36],
 				"fork": {
-					"connectiveTracks": [133],
-					"static": true
+					"connectiveTracks": [133]
 				}
 			}
 		]
@@ -5126,8 +5049,7 @@
 			{
 				"pos": [-370.64, 23.63, -227.36],
 				"fork": {
-					"connectiveTracks": [132],
-					"static": true
+					"connectiveTracks": [132]
 				}
 			},
 			{
@@ -5161,8 +5083,7 @@
 			{
 				"pos": [-493.05, 24.81, -357.60],
 				"fork": {
-					"connectiveTracks": [134],
-					"static": true
+					"connectiveTracks": [134]
 				}
 			}
 		]
@@ -5176,8 +5097,7 @@
 			{
 				"pos": [-493.05, 24.81, -357.60],
 				"fork": {
-					"connectiveTracks": [133],
-					"static": true
+					"connectiveTracks": [133]
 				}
 			},
 			{
@@ -5207,8 +5127,7 @@
 			{
 				"pos": [-539.41, 25.14, -444.60],
 				"fork": {
-					"connectiveTracks": [135, 136],
-					"static": true
+					"connectiveTracks": [135, 136]
 				}
 			}
 		]
@@ -5306,8 +5225,7 @@
 			{
 				"pos": [-577.56, 23.91, -541.01],
 				"fork": {
-					"connectiveTracks": [135, 136],
-					"static": true
+					"connectiveTracks": [135, 136]
 				}
 			},
 			{
