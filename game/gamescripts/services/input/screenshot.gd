@@ -11,6 +11,10 @@ static func capture(viewport: Viewport) -> String:
 	if image == null:
 		Loggie.error("Screenshot: viewport returned no image")
 		return ""
+	# HDR 2D exposes linear pixels; PNG needs the same sRGB conversion as the display.
+	if viewport.use_hdr_2d:
+		image.convert(Image.FORMAT_RGBA8)
+		image.linear_to_srgb()
 	var err := DirAccess.make_dir_recursive_absolute(FOLDER)
 	if err != OK:
 		Loggie.error("Screenshot: cannot create %s (%s)" % [FOLDER, error_string(err)])
