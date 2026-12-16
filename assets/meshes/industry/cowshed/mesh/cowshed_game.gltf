@@ -1,0 +1,507 @@
+{
+  "asset": {
+    "generator": "Khronos glTF Blender I/O v5.2.40",
+    "version": "2.0"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "name": "Cowshed",
+      "nodes": [
+        0
+      ]
+    },
+    {
+      "name": "Preview",
+      "nodes": [
+        1
+      ]
+    },
+    {
+      "name": "Review_45m_front_day",
+      "nodes": [
+        2
+      ]
+    },
+    {
+      "name": "Review_45m_rear_day",
+      "nodes": [
+        3
+      ]
+    },
+    {
+      "name": "Review_45m_rear_low_sun",
+      "nodes": [
+        4
+      ]
+    },
+    {
+      "name": "Review_90m_rear_day",
+      "nodes": [
+        5
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0,
+      "name": "Cowshed",
+      "translation": [
+        -10.300000190734863,
+        0.23000000417232513,
+        3.430000066757202
+      ]
+    },
+    {
+      "mesh": 0,
+      "name": "Cowshed",
+      "translation": [
+        -10.300000190734863,
+        0.23000000417232513,
+        3.430000066757202
+      ]
+    },
+    {
+      "mesh": 0,
+      "name": "Cowshed",
+      "translation": [
+        -10.300000190734863,
+        0.23000000417232513,
+        3.430000066757202
+      ]
+    },
+    {
+      "mesh": 0,
+      "name": "Cowshed",
+      "translation": [
+        -10.300000190734863,
+        0.23000000417232513,
+        3.430000066757202
+      ]
+    },
+    {
+      "mesh": 0,
+      "name": "Cowshed",
+      "translation": [
+        -10.300000190734863,
+        0.23000000417232513,
+        3.430000066757202
+      ]
+    },
+    {
+      "mesh": 0,
+      "name": "Cowshed",
+      "translation": [
+        -10.300000190734863,
+        0.23000000417232513,
+        3.430000066757202
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "doubleSided": true,
+      "name": "Body",
+      "normalTexture": {
+        "index": 0,
+        "texCoord": 0
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 1,
+          "texCoord": 0
+        },
+        "metallicRoughnessTexture": {
+          "index": 2,
+          "texCoord": 0
+        }
+      }
+    },
+    {
+      "doubleSided": true,
+      "name": "Glass",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.054999999701976776,
+          0.08500000089406967,
+          0.09000000357627869,
+          1
+        ],
+        "metallicFactor": 0,
+        "roughnessFactor": 0.30000001192092896
+      }
+    },
+    {
+      "doubleSided": true,
+      "name": "Silo",
+      "normalTexture": {
+        "index": 3,
+        "texCoord": 0
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 4,
+          "texCoord": 0
+        },
+        "metallicRoughnessTexture": {
+          "index": 5,
+          "texCoord": 0
+        }
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "Cowshed_mesh",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 4
+          },
+          "indices": 5,
+          "material": 0
+        },
+        {
+          "attributes": {
+            "POSITION": 6,
+            "NORMAL": 7,
+            "TEXCOORD_0": 10
+          },
+          "indices": 11,
+          "material": 1
+        },
+        {
+          "attributes": {
+            "POSITION": 12,
+            "NORMAL": 13,
+            "TEXCOORD_0": 16
+          },
+          "indices": 17,
+          "material": 2
+        }
+      ]
+    }
+  ],
+  "textures": [
+    {
+      "sampler": 0,
+      "source": 0
+    },
+    {
+      "sampler": 0,
+      "source": 1
+    },
+    {
+      "sampler": 0,
+      "source": 2
+    },
+    {
+      "sampler": 0,
+      "source": 3
+    },
+    {
+      "sampler": 0,
+      "source": 4
+    },
+    {
+      "sampler": 0,
+      "source": 5
+    }
+  ],
+  "images": [
+    {
+      "mimeType": "image/png",
+      "name": "body_normal",
+      "uri": "tex/body_normal.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "body_albedo",
+      "uri": "tex/body_albedo.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "Body_v17_metallic-Body_v17_roughness",
+      "uri": "tex/Body_v17_metallic-Body_v17_roughness.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "silo_normal",
+      "uri": "tex/silo_normal.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "silo_albedo",
+      "uri": "tex/silo_albedo.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "Silo_v11_metallic-Silo_v11_roughness",
+      "uri": "tex/Silo_v11_metallic-Silo_v11_roughness.png"
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 14144,
+      "max": [
+        21.229999542236328,
+        7.579999923706055,
+        3.869999885559082
+      ],
+      "min": [
+        -0.630000114440918,
+        -0.5300000309944153,
+        -12.930000305175781
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 14144,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 14144,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5126,
+      "count": 14144,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 4,
+      "componentType": 5126,
+      "count": 14144,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 5,
+      "componentType": 5123,
+      "count": 22914,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 6,
+      "componentType": 5126,
+      "count": 1440,
+      "max": [
+        20.647499084472656,
+        2.2100000381469727,
+        1.9175001382827759
+      ],
+      "min": [
+        -0.04749952629208565,
+        1.225000023841858,
+        -8.77750015258789
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 7,
+      "componentType": 5126,
+      "count": 1440,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 8,
+      "componentType": 5126,
+      "count": 1440,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 9,
+      "componentType": 5126,
+      "count": 1440,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 10,
+      "componentType": 5126,
+      "count": 1440,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 11,
+      "componentType": 5123,
+      "count": 2688,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 12,
+      "componentType": 5126,
+      "count": 7452,
+      "max": [
+        17.75,
+        8.970000267028809,
+        -9.417500495910645
+      ],
+      "min": [
+        14.049999237060547,
+        -0.5299999713897705,
+        -13.130000114440918
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 13,
+      "componentType": 5126,
+      "count": 7452,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 14,
+      "componentType": 5126,
+      "count": 7452,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 15,
+      "componentType": 5126,
+      "count": 7452,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 16,
+      "componentType": 5126,
+      "count": 7452,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 17,
+      "componentType": 5123,
+      "count": 13272,
+      "type": "SCALAR"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteLength": 169728,
+      "byteOffset": 0,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 169728,
+      "byteOffset": 169728,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 113152,
+      "byteOffset": 339456,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 113152,
+      "byteOffset": 452608,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 113152,
+      "byteOffset": 565760,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 45828,
+      "byteOffset": 678912,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 17280,
+      "byteOffset": 724740,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 17280,
+      "byteOffset": 742020,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 11520,
+      "byteOffset": 759300,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 11520,
+      "byteOffset": 770820,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 11520,
+      "byteOffset": 782340,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 5376,
+      "byteOffset": 793860,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 89424,
+      "byteOffset": 799236,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 89424,
+      "byteOffset": 888660,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 59616,
+      "byteOffset": 978084,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 59616,
+      "byteOffset": 1037700,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 59616,
+      "byteOffset": 1097316,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 26544,
+      "byteOffset": 1156932,
+      "target": 34963
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9987
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 1183476,
+      "uri": "cowshed_opening_wear_v17.bin"
+    }
+  ]
+}

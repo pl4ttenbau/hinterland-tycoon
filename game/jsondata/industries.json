@@ -10,7 +10,7 @@
 	{
 		"key": "RANCH",
 		"display_name": "Ranch",
-		"building_key": "windmill_2",
+		"building_key": "cowshed",
 		"workers": 8,
 		"requires": [{"good": "grains", "amount": 3}],
 		"produces": [{"good": "livestock", "amount": 3}, {"good": "milk", "amount": 2}]

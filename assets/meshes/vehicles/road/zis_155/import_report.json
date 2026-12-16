@@ -1,0 +1,48 @@
+{
+  "source_blend": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/road/zis_155/blend/zis_155_merged_v21.blend",
+  "source_sha256": "15cada8816d153ec309e8408b91e53b8834790c98a662aa270b6d8e9e567f421",
+  "input_sha256": {
+    "assets/meshes/vehicles/road/zis_155/mesh/zis_155.gltf": "f9fc6e177ba2c10ad541fd8f4305470426df7c522f3c81953016e771655b2662",
+    "assets/meshes/vehicles/road/zis_155/mesh/mesh_zis_155.tscn": "adf6dda7eac95a14f5e67ce051cb9c0b0c4432869827801d9a1006663dac3a5c",
+    "assets/meshes/vehicles/road/zis_155/preview.png": "4ba2193ea26264016fb60fbd3aa6d28be1c6ccd494ce74e85e2dbf297de5a412",
+    "assets/meshes/vehicles/road/zis_155/mesh/zis_155.bin": "501e619d70e41bc533eefc271a922d2031056380839072f03c76cff3ceb1f585",
+    "assets/meshes/vehicles/road/zis_155/mesh/tex/zis155_v19_coat.png": "2ddd0541d044ff601817b84fead4e58c2950674460f6fc5a5b277fad3e601568",
+    "assets/meshes/vehicles/road/zis_155/mesh/tex/zis155_v19_surface.png": "fe552210f98fc7c6595083dd094e1825d821e4c6b72a6f3e8c8b85a43639d887",
+    "assets/meshes/vehicles/road/zis_155/mesh/tex/zis155_v19_n.png": "03816ccc771955b964c2e9c75f9b72a6973169126d57f33a14a1a64feea65327",
+    "assets/meshes/vehicles/road/zis_155/mesh/tex/zis155_v19_d.png": "8f863e60657760c944f54bdfee79cf08228ca78b0ba10dfca95ce1c2554059ff",
+    "assets/meshes/vehicles/road/zis_155/mesh/tex/zis155_finish_v19_coat.png": "3dbeb7929a9b4ca2dbb9df5daa0e64f3fae0e48fd7529385c76ce34f1278cfce",
+    "assets/meshes/vehicles/road/zis_155/mesh/tex/zis155_finish_v19_surface.png": "3af0b4f63d60e42844648873034d411c45ce3cb58b8e48847ccee94a1b5e4d67",
+    "assets/meshes/vehicles/road/zis_155/mesh/tex/zis155_finish_v19_n.png": "41f48e2929d7076bfe49ed5acf57b4879287df6a1ba9d96e2f4e9f38eff9ca90",
+    "assets/meshes/vehicles/road/zis_155/mesh/tex/zis155_finish_v19_d.png": "b39a404c0d1783f89cdc3963ef91f9958e78978a986c220548aa791518b91b60"
+  },
+  "mesh_count": 1,
+  "material_surfaces": 3,
+  "triangles": 11936,
+  "forward": "+Z",
+  "wheel_hub_height_metres": 0.505,
+  "wheel_radius_metres": 0.505,
+  "wheelbase_metres": 4.09,
+  "front_axle_z": 2.66,
+  "rear_axle_z": -1.43,
+  "track_width_model_metres": 2.15,
+  "notes": [
+    "User-prepared merged mesh, inherited scene, textures and preview retained unchanged; no re-export.",
+    "Three authored atlas materials retained: opaque body, glazing and adjustable finish.",
+    "Source tyre centres at Blender X +/-1.075, Y -2.66 / +1.43, Z .505; Blender -Y exports as Godot +Z.",
+    "Gltf extensions KHR_materials_specular/clearcoat remain as supplied; no custom material-parity shader added in this WIP deployment.",
+    "Operating profile: 65 km/h, 50 passengers (28 seated), 6.29 t mass, petrol ZIS-124 engine 95 metric hp = 69.87 kW.",
+    "MotorType has no petrol enum; UNKNOWN used instead of misclassifying as diesel. Physical payload unknown, left null.",
+    "Factory supplies VehicleBody3D, four wheels, driving camera, passenger inventory and route support. Existing static door geometry is retained; no door animation added."
+  ],
+  "sources": [
+    "https://www.mtmuseum.ru/exhibits/zis-155/",
+    "https://auto.mosfilm.ru/auto/avtobusy-sovetskogo-proizvodstva/avtobus-zis-155-1949-1957/",
+    "https://busmuseum.ru/collection/tproduct/854624695062-zis-155"
+  ],
+  "verification": {
+    "actual_factory_spawn": "PASS",
+    "pricing_and_depot_selection_suite": "PASS",
+    "reference_checker": "13 unrelated errors / 23 warnings; no zis_155 findings",
+    "editor_connection": "disconnected; no editor launched"
+  }
+}

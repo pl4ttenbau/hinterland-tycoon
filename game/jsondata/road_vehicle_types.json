@@ -94,5 +94,22 @@
 		"mass_tonnes": 0.97,
 		"payload_tonnes": 0.39,
 		"motor_power_kw": 46.1
+	},
+	{
+		"key": "zis_155",
+		"purchase_price": 40500,
+		"display_name": "ZIS-155 Bus",
+		"model_scene_path": "res://assets/meshes/vehicles/road/zis_155/vehicle_zis_155.tscn",
+		"usable_infr": {},
+		"has_motor": true,
+		"motor_type": "UNKNOWN",
+		"max_speed_kmh": 65,
+		"capacity": {
+			"cat": "PASSENGER",
+			"amount": 50
+		},
+		"mass_tonnes": 6.29,
+		"payload_tonnes": null,
+		"motor_power_kw": 69.87
 	}
 ]

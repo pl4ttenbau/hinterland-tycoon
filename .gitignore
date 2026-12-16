@@ -57,4 +57,3 @@ addons/godot_mcp/__mcp_snippet_*
 # "dev" builds (dev_build=yes, unoptimised, for addon development) and Godot's renamed copies on hot reload:
 /addons/PathMesh3D/bin/*.dev.*
 /addons/PathMesh3D/bin/~*
-.aider*

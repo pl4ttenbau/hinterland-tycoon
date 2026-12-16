@@ -1,5 +1,11 @@
 [
 	{
+		"key": "cowshed",
+		"display_name": "Cowshed",
+		"scene_path": "res://assets/meshes/industry/cowshed/cowshed.tscn",
+		"construction": null
+	},
+	{
 		"key": "corner_mall",
 		"display_name": "Corner Mall",
 		"scene_path": "res://assets/meshes/industry/corner_mall/corner_mall.tscn",
