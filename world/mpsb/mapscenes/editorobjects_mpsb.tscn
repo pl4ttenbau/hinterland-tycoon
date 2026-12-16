@@ -83,10 +83,10 @@ point_count = 11
 
 [sub_resource type="Curve3D" id="Curve3D_arq7j"]
 _data = {
-"points": PackedVector3Array(0, 0, 0, -1.1033121, 0.03333346, -7.6666665, 0, 0, 0, 3.2233045, -0.08093443, 7.513926, -3.8844585, 0.09753544, -9.05516, -3.3099365, 0.10000038, -23, 6.039522, -0.15859461, 8.606942, -5.3156557, 0.13958625, -7.575359, -24.199951, 0.6000004, -49.5, 5.2986207, -0.0491416, 6.773531, -5.2215533, 0.04842685, -6.675012, -38, 1, -71.69995, 6.1859016, 0.0006200874, 5.8811398, -6.3031564, -0.0006318412, -5.992618, -55.69995, 0.8999996, -89.8999, 7.8963294, 0.00247239, 6.160236, -10.50546, -0.003289325, -8.195721, -75.5, 1, -107.29993, 9.554226, 0.13161346, 6.4450374, -5.6250663, -0.07748764, -3.794526, -113.8999, 0.8000002, -133.79993, 4.3764157, 0.025310585, 2.3313072, -3.7577817, -0.021732772, -2.001762, -127.3999, 0.5, -142.69995, 3.5866663, 0.04060119, 1.2629408, -3.3011274, -0.037368882, -1.1623964, -138.3999, 0.6000004, -147.29993, 3.2333577, 0.10000006, 0.9333496, 0, 0, 0, -148.09998, 0.3000002, -150.09998),
-"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+"points": PackedVector3Array(0.0, 0.0, 0.0, -1.2675, 0.0, -7.0373, 0.0, 0.0, 0.0, 3.9657, -0.0969, 5.7543, -6.0223, 0.1471, -8.7386, -7.2, 0.1012, -20.5, 9.2076, -0.2035, 5.8231, -8.9791, 0.1984, -5.6786, -32.4, 0.83, -41.8, 10.1753, 0.0542, 3.0861, -8.973, -0.0478, -2.7214, -61.7, 1.31, -55.1, 8.4253, 0.091, 3.6369, -8.2191, -0.0888, -3.5479, -89.7, 0.6, -59.7, 4.1496, -0.0834, 7.3882, -5.728, 0.1151, -10.1984, -111.7, 0.76, -76.5, 1.9665, 0.0492, 12.5676, -1.3616, -0.0341, -8.7019, -115.7, 1.23, -114.5, 5.6667, 0.0667, 1.6667, 0.0, 0.0, 0.0, -121.1, 0.7, -140.4),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0)
 }
-point_count = 10
+point_count = 8
 
 [sub_resource type="Curve3D" id="Curve3D_f7ttx"]
 _data = {
@@ -433,10 +433,10 @@ point_count = 3
 
 [sub_resource type="Curve3D" id="Curve3D_abfwe"]
 _data = {
-"points": PackedVector3Array(0, 0, 0, 1, -0.03333346, -3.7533367, 0, 0, 0, -0.85, 0, 3.49, 0.85, 0, -3.49, 3, -0.10000038, -11.26001, -2.06, 0.04, 6.52, 2.06, -0.04, -6.52, 7.51001, -0.40000057, -28.640137, -1.92, 0.01, 5.75, 1.92, -0.01, -5.75, 15.359985, -0.5300007, -50.07007, -2.16, -0.01, 7.01, 2.16, 0.01, -7.01, 22.910034, -0.4100008, -76.82007, -1.55, 0.02, 5.25, 1.55, -0.02, -5.25, 29.300049, -0.5100002, -97.700195, 0.6, 0.02, 12.16, -0.6, -0.02, -12.16, 33.81006, -0.82000065, -125.34009, 1.11, -0.01, 10.99, -1.11, 0.01, -10.99, 28.130005, -1.0100002, -156.54004, 3.7661092, 0.011509552, 7.2080894, -2.9468982, -0.009005972, -5.6401715, 19.950073, -0.8600006, -183.62012, 3.5833333, 0.046666462, 4.526693, 0, 0, 0, 9.200073, -1, -197.2002),
-"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+"points": PackedVector3Array(0.0, 0.0, 0.0, 6.6438, -0.2215, -24.9363, 0.0, 0.0, 0.0, -14.1407, 0.1654, 21.586, 4.6099, -0.0539, -7.0372, 41.9, -0.44, -65.1, -1.1891, 0.0455, 7.5479, 1.6108, -0.0616, -10.2245, 55.9, -0.62, -86.1, 4.5895, 0.0149, 10.3032, -10.5696, -0.0344, -23.7281, 46.6, -0.7457, -119.0, 13.5888, -0.0989, 22.4489, 0.0, 0.0, 0.0, 4.6, -0.6627, -185.6),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
 }
-point_count = 10
+point_count = 5
 
 [sub_resource type="Curve3D" id="Curve3D_tbe1q"]
 _data = {
@@ -454,10 +454,10 @@ point_count = 10
 
 [sub_resource type="Curve3D" id="Curve3D_d4qga"]
 _data = {
-"points": PackedVector3Array(0, 0, 0, -3.1700032, 0.0666666, -4.0033364, 0, 0, 0, 3.1294205, -0.06522365, 4.1782146, -3.2744515, 0.068246394, -4.371851, -9.51001, 0.19999981, -12.01001, 3.0251667, -0.049443256, 4.9462442, -3.2731388, 0.053496104, -5.3516865, -19.200073, 0.39999962, -25.699951, 3.2737548, -0.058064844, 6.203591, -3.7795541, 0.06703594, -7.162054, -28.300049, 0.5, -43.099854, 2.8983471, -0.010139565, 6.344223, -1.9363228, 0.0067740227, -4.2384377, -40.600098, 0.79999924, -66.19995, 1.0410943, 0.06842546, 4.0941205, -1.2540144, -0.08241954, -4.9314322, -44.80005, 0.6999998, -77.09985, 0.5136781, 0.21038373, 6.1499696, -0.620635, -0.25418934, -7.430502, -47, 0.29999924, -93.8999, -0.07228098, 0.19028968, 7.6084046, 0.062076714, -0.16342555, -6.5342884, -47.900024, -0.8000002, -118.59985, 0.23723997, -0.053141847, 5.415603, -0.1924328, 0.04310502, -4.3927655, -46.890015, -0.9000006, -136.81995, 0.57002765, -0.10000006, 3.9600017, 0, 0, 0, -48.600098, -0.6000004, -148.69995),
-"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+"points": PackedVector3Array(0.0, 0.0, 0.0, -16.843, 0.1226, -27.8248, 0.0, 0.0, 0.0, 6.7046, 0.4443, 30.2663, -1.9107, -0.1266, -8.6255, -49.0, 0.6327, -84.4, 1.9059, 0.2555, 8.6283, -3.3097, -0.4437, -14.9841, -46.5, -0.3073, -112.1, 4.1833, -0.0, 15.0153, -1.3947, 0.0, -5.006, -70.7, -1.3373, -153.9, 0.9393, -0.0, 5.2155, 0.0, 0.0, 0.0, -71.0, -1.3373, -170.0),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
 }
-point_count = 10
+point_count = 5
 
 [sub_resource type="Curve3D" id="Curve3D_fjoot"]
 _data = {
@@ -767,40 +767,12 @@ _data = {
 }
 point_count = 3
 
-[sub_resource type="Curve3D" id="Curve3D_qhxd2"]
-_data = {
-"points": PackedVector3Array(0, 0, 0, 3.880005, -0.043333054, -2.1000164, 0, 0, 0, -4.12, 0.01, 2.1, 4.12, -0.01, -2.1, 11.640015, -0.12999916, -6.300049, -5.7, -0.01, 2.59, 5.7, 0.01, -2.59, 26.630005, -0.069999695, -13.670044, -3.81, -0.01, 1.44, 3.81, 0.01, -1.44, 41.45996, 0, -20.410034, -3.91, -0.01, 4.06, 3.91, 0.01, -4.06, 54.630005, 0.05000019, -27.910034, -6.39, 0.01, 4.74, 6.39, -0.01, -4.74, 72.16992, -0.019999504, -44.27002, -8.943359, -0.07333342, 4.8433433, 0, 0, 0, 99, 0.20000076, -58.80005),
-"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0)
-}
-point_count = 7
-
 [sub_resource type="Curve3D" id="Curve3D_nf8pd"]
 _data = {
 "points": PackedVector3Array(0, 0, 0, 3.636678, -0.0033334095, -0.7533366, 0, 0, 0, -5.82, -0.01, 0.89, 5.82, 0.01, -0.89, 10.910034, -0.010000229, -2.2600098, -7.7, -0.02, 1.57, 7.7, 0.02, -1.57, 30.380005, 0.23999977, -5.8599854, -7.13, -0.01, 3.6, 7.13, 0.01, -3.6, 52.799927, 0.29999924, -13.799927, -7.92, 0, 3.82, 7.92, 0, -3.82, 75.92993, 0.28999996, -26.669922, -6.63, 0, 3.34, 6.63, 0, -3.34, 101.68994, 0.29999924, -38.42993, -3.48, 0.01, 1.53, 3.48, -0.01, -1.53, 120.599976, 0.17999935, -47.599976, -1.93, 0, 0.51, 1.93, 0, -0.51, 155.5, 0.119999886, -56.900024, -5.233317, 0.006666819, 0.16666667, 0, 0, 0, 171.19995, 0.09999943, -57.400024),
 "tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0)
 }
 point_count = 9
-
-[sub_resource type="Curve3D" id="Curve3D_crgap"]
-_data = {
-"points": PackedVector3Array(0, 0, 0, -5.7366943, -0.09666666, -1.4866943, 0, 0, 0, 5.41, 0.02, 1.22, -5.41, -0.02, -1.22, -17.210083, -0.28999996, -4.460083, 4.08, -0.01, 0.79, -4.08, 0.01, -0.79, -33.180054, -0.21999931, -8.27002, 4.4, -0.01, 0.97, -4.4, 0.01, -0.97, -51.119995, -0.19999981, -11.890015, 4.32, 0.03, 0.96, -4.32, -0.03, -0.96, -68.06006, -0.40999985, -15.73999, 3.93, 0.04, 4.21, -3.93, -0.04, -4.21, -82.46008, -0.40999985, -28.859985, 3.65, 0.01, 3.68, -3.65, -0.01, -3.68, -96.31006, -0.8499994, -43.460083, 3.596639, -0.049999874, 3.346639, 0, 0, 0, -107.099976, -0.6999998, -53.5),
-"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0)
-}
-point_count = 8
-
-[sub_resource type="Curve3D" id="Curve3D_tkhjl"]
-_data = {
-"points": PackedVector3Array(0, 0, 0, -1.4433594, -0.03333314, -6.8433433, 0, 0, 0, 0.91, 0, 5.82, -0.91, 0, -5.82, -4.330078, -0.09999943, -20.53003, -0.02, 0.03, 6.08, 0.02, -0.03, -6.08, -5, -0.42000008, -39.960083, 3.65, 0, 3.67, -3.65, 0, -3.67, -12.52002, -0.55999947, -54.859985, 7.16, 0.02, 4.98, -7.16, -0.02, -4.98, -27.98999, -0.6899996, -68.05005, 7.14, -0.03, 4.24, -7.14, 0.03, -4.24, -50.27002, -0.34999943, -82.20007, 9.54, 0.01, -4.71, -9.54, -0.01, 4.71, -78.5, -0.54999924, -81.5, 4.04, 0.01, -3.68, -4.04, -0.01, 3.68, -96.07007, -0.6899996, -66.619995, 3.6766357, 0.0033334095, -4.3733315, 0, 0, 0, -107.099976, -0.6999998, -53.5),
-"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0)
-}
-point_count = 9
-
-[sub_resource type="Curve3D" id="Curve3D_r53wx"]
-_data = {
-"points": PackedVector3Array(0, 0, 0, -3.5033367, -0.030000051, -0.33333334, 0, 0, 0, 4.12, 0.01, 0.18, -4.12, -0.01, -0.18, -10.51001, -0.09000015, -1, 7.3, 0, 2.51, -7.3, 0, -2.51, -34.01001, -0.07999992, -4.869995, 7.08, -0.01, 5.68, -7.08, 0.01, -5.68, -72.380005, 0.14000034, -25.359985, 6.74, -0.01, 3.62, -6.74, 0.01, -3.62, -102.880005, 0.3600006, -52.430054, 6.86, -0.03, 2.7, -6.86, 0.03, -2.7, -134.80005, 0.89000034, -66.890015, 6.53, 0, 1.22, -6.53, 0, -1.22, -176.46008, 1, -82.349976, 7.89, -0.01, 0.27, -7.89, 0.01, -0.27, -200.18005, 1.1000004, -85.06006, 6.81, -0.02, 0.52, -6.81, 0.02, -0.52, -228.8501, 1.3200006, -87.95007, 4.1166587, -0.026666641, 0.41666666, 0, 0, 0, -241.20007, 1.4000006, -89.20007),
-"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
-}
-point_count = 10
 
 [sub_resource type="Curve3D" id="Curve3D_vc2qt"]
 _data = {
@@ -2454,13 +2426,6 @@ _data = {
 }
 point_count = 10
 
-[sub_resource type="Curve3D" id="Curve3D_q8d4v"]
-_data = {
-"points": PackedVector3Array(0, 0, 0, 0.36665854, -0.09999975, 4.8666587, 0, 0, 0, -0.03605177, 0.040896054, -3.9833605, 0.02494557, -0.028297508, 2.7562363, 1.0999756, -0.29999924, 14.599976, 0.28802064, -0.050674494, -2.5256555, -0.34487614, 0.06067768, 3.0242217, 0.6999512, -0.29999924, 21.599976, 0.6950396, -0.039525878, -3.40568, -0.75037724, 0.042672846, 3.6768332, -1, 0.10000038, 31.499878, 1.1829367, -0.06349011, -3.7479093, -1.2059656, 0.06472611, 3.820872, -3.7000732, -0.09999943, 42.900024, 1.6230513, -0.08144639, -3.6592455, -1.5829467, 0.07943389, 3.5688276, -8.200073, 0.5, 54.200073, 1.8666706, 0.016791621, -3.4084291, -1.8948936, -0.0170455, 3.4599626, -13.300049, 0.40000057, 64.599976, 2.3514085, 0.03713705, -2.9939268, -2.187016, -0.034540713, 2.7846143, -19.5, 0.40000057, 74.79993, 2.5609605, -0.037423793, -2.532022, -2.8127387, 0.04110308, 2.7809553, -26.800049, 0.20000076, 82.099976, 3.1526947, -0.14800747, -2.8028357, -3.2668934, 0.15336867, 2.9043617, -35.700073, 0.70000076, 90.79993, 3.8517277, -0.083979994, -2.4849975, -4.125013, 0.08993847, 2.6613114, -46.099976, 1.1000004, 99.20007, 4.343294, -0.050214436, -2.641795, -4.321094, 0.04995777, 2.6282918, -59.80005, 1.2000008, 106.099976, 3.831733, 0.0065467837, -2.9275627, -3.4890974, -0.005961366, 2.6657782, -72.099976, 1.4000006, 114.99988, 3.2666829, 0.0666666, -2.633382, 0, 0, 0, -81.900024, 1.2000008, 122.900024),
-"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
-}
-point_count = 14
-
 [sub_resource type="Curve3D" id="Curve3D_27g2j"]
 _data = {
 "points": PackedVector3Array(0, 0, 0, 5.16333, 0.10000006, 3.8333333, 0, 0, 0, -5.270804, -0.113800146, -3.9017336, 5.483666, 0.11839598, 4.0593057, 15.48999, 0.3000002, 11.5, -4.762917, -0.08259216, -3.5179348, 3.5252302, 0.06112985, 2.6037676, 32.289978, 0.6999998, 23.900024, -3.418142, -0.056138456, -2.3619082, 4.0954394, 0.067262165, 2.829915, 41.48999, 0.8000002, 30.699951, -4.599996, -0.10000006, -2.9666748, 0, 0, 0, 55.289978, 1.1000004, 39.599976),
@@ -2834,6 +2799,83 @@ viewport_path = NodePath("SubViewport")
 [sub_resource type="ViewportTexture" id="ViewportTexture_uvghu"]
 viewport_path = NodePath("SubViewport")
 
+[sub_resource type="Curve3D" id="Curve3D_crien_road_300"]
+_data = {
+"points": PackedVector3Array(0.0, -0.0, 0.0, 0.1333, 0.8507, 18.7667, 0.0, 0.0, 0.0, -10.0738, -0.1017, -15.8343, 7.6372, 0.0771, 12.0044, 0.4, 0.5306, 56.3, -13.2273, 0.0142, -5.2412, 18.5831, -0.02, 7.3634, 38.9328, 0.0669, 74.6608, -19.5979, -0.7036, -3.9335, 0.0, 0.0, 0.0, 96.0433, 0.4541, 92.946),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
+[sub_resource type="Curve3D" id="Curve3D_crien_road_301"]
+_data = {
+"points": PackedVector3Array(0.0, 0.0, 0.0, 20.4846, -0.0308, 4.1115, 0.0, 0.0, 0.0, -20.4846, -1.0696, -4.1115, 0.0, 0.0, 0.0, 61.4537, 0.91, 12.3344),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="Curve3D" id="Curve3D_crien_road_302"]
+_data = {
+"points": PackedVector3Array(0.0, 0.0, 0.0, -0.3448, -0.2119, -6.8954, 0.0, 0.0, 0.0, 0.7021, 0.236, 6.8682, -0.6973, -0.2343, -6.8206, 2.8293, -0.5654, -20.5179, 2.2914, 0.1095, 6.4618, 0.0, -0.0, 0.0, -4.045, -0.923, -39.9035),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="Curve3D_crien_road_303"]
+_data = {
+"points": PackedVector3Array(0.0, 0.0, 0.0, 2.6108, -1.0926, -12.2828, 0.0, 0.0, 0.0, -19.0784, 1.2378, -3.0933, 19.0784, -1.2378, 3.0933, 38.4555, -2.5797, -16.2932, -0.2483, -0.7024, -12.7464, 0.0, 0.0, 0.0, 72.7222, -0.8367, 11.7909),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="Curve3D_crien_road_304"]
+_data = {
+"points": PackedVector3Array(0.0, -0.0, 0.0, 0.1365, 0.3862, 7.0082, 0.0, 0.0, 0.0, 7.8051, 0.1249, -3.7396, 0.0, -0.0, 0.0, -12.0645, 0.4863, 16.9089),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="Curve3D" id="Curve3D_crien_road_305"]
+_data = {
+"points": PackedVector3Array(0.0, 0.0, 0.0, -11.3968, -0.1823, 5.4604, 0.0, 0.0, 0.0, 13.562, -1.031, 6.4168, -13.562, 1.031, -6.4168, -41.5635, 0.3247, -1.5926, -2.096, 0.8772, 9.861, 0.0, -0.0, 0.0, -60.6577, 0.3504, -28.6998),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="Curve3D_crien_road_306"]
+_data = {
+"points": PackedVector3Array(0.0, 0.0, 0.0, 6.8655, -0.956, -8.3367, 0.0, 0.0, 0.0, -9.1259, 0.0417, 5.7753, 34.9179, -0.1597, -22.0979, 23.436, -1.9984, -22.3713, -41.1499, 0.0482, -3.7775, 19.0713, -0.0224, 1.7507, 139.1808, -1.3143, -66.7713, -18.0764, 0.2692, -6.3263, 9.1628, -0.1364, 3.2068, 188.1808, -1.1039, -36.7713, -9.5962, -0.036, 1.4675, 0.0, 0.0, 0.0, 217.0808, -1.0274, -33.1713),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
+}
+point_count = 5
+
+[sub_resource type="Curve3D" id="Curve3D_crien_road_307"]
+_data = {
+"points": PackedVector3Array(0.0, 0.0, 0.0, -1.2981, -0.1306, 10.8174, 0.0, 0.0, 0.0, -3.1411, 0.2767, -10.4324, 5.4016, -0.4758, 17.9403, 2.4309, -0.1774, 32.5945, -9.1541, 1.2435, -16.3473, 0.0, -0.0, 0.0, 29.8932, -0.7619, 81.6364),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="Curve3D_crien_road_308"]
+_data = {
+"points": PackedVector3Array(0.0, -0.0, 0.0, 3.4784, 1.0872, 8.696, 0.0, 0.0, 0.0, -3.1948, 0.1704, -8.8041, 2.875, -0.1534, 7.9227, 11.4491, 0.2741, 25.6592, -4.0047, 0.0346, -7.4161, 0.0, -0.0, 0.0, 18.3521, 0.2482, 49.9834),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="Curve3D_crien_road_309"]
+_data = {
+"points": PackedVector3Array(0.0, 0.0, 0.0, 4.0618, -0.2296, 7.5218, 0.0, 0.0, 0.0, -6.82, 0.0861, -5.154, 10.6726, -0.1348, 8.0654, 16.5569, -0.3967, 19.5846, -12.1856, -0.5044, -5.5196, 0.0, 0.0, 0.0, 53.1136, -0.5282, 36.1435),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="Curve3D_crien_road_310"]
+_data = {
+"points": PackedVector3Array(0.0, -0.0, 0.0, 11.2093, 1.4445, -10.5865, 0.0, 0.0, 0.0, -13.0496, -0.7855, 8.2117, 6.1056, 0.3675, -3.8421, 41.0501, 0.2096, -21.3166, -5.0265, 0.4679, 5.1744, 0.0, -0.0, 0.0, 58.3521, -1.2711, -34.3166),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
 [node name="EditorObjects" type="Node3D" unique_id=803418881]
 script = ExtResource("1_nglh6")
 map_key = "mpsb"
@@ -2963,14 +3005,13 @@ autosmooth = true
 material = ExtResource("5_d4aj7")
 
 [node name="RailTrack_11" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1277479992]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1635.7, 12, 1961.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1608.7, 11.6, 1951.5)
 curve = SubResource("Curve3D_arq7j")
 script = ExtResource("4_axtmg")
 num = 11
 infr_name = "Krien Northern"
 rail_gauge = "750_MM"
-abs_aabb = AABB(1487.6, 12, 1811.1, 148.09998, 1, 150.09998)
-autosmooth = true
+abs_aabb = AABB(1487.6, 11.6, 1811.1, 121.1, 1.31, 140.4)
 material = ExtResource("5_d4aj7")
 
 [node name="RailTrack_12" type="Path3D" parent="EditorInfr/EditorRails" unique_id=648564433]
@@ -3519,8 +3560,7 @@ script = ExtResource("4_axtmg")
 num = 62
 infr_name = "MPSB Wegezin-Dennin<>Krien"
 rail_gauge = "750_MM"
-abs_aabb = AABB(1675.1, 12.59, 2109.9, 33.81006, 1.0100002, 197.2002)
-autosmooth = true
+abs_aabb = AABB(1675.1, 12.8543, 2121.5, 55.9, 0.7457, 185.6)
 material = ExtResource("5_d4aj7")
 
 [node name="RailTrack_63" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1403886205]
@@ -3546,14 +3586,13 @@ autosmooth = true
 material = ExtResource("5_d4aj7")
 
 [node name="RailTrack_65" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1044317410]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1684.3, 12.6, 2109.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1679.7, 12.9373, 2121.5)
 curve = SubResource("Curve3D_d4qga")
 script = ExtResource("4_axtmg")
 num = 65
 infr_name = "MPSB Krien Town"
 rail_gauge = "750_MM"
-abs_aabb = AABB(1635.7, 11.7, 1961.2, 48.600098, 1.6999998, 148.69995)
-autosmooth = true
+abs_aabb = AABB(1608.7, 11.6, 1951.5, 71.0, 1.97, 170.0)
 material = ExtResource("5_d4aj7")
 
 [node name="RailTrack_66" type="Path3D" parent="EditorInfr/EditorRails" unique_id=773979832]
@@ -4042,22 +4081,10 @@ material = ExtResource("5_d4aj7")
 
 [node name="EditorRoads" type="Node3D" parent="EditorInfr" unique_id=614147597]
 script = ExtResource("6_thibv")
-curr_max_road_num = 286
+curr_max_road_num = 310
 metadata/_custom_type_script = "uid://b157dhgx7ojrw"
 
 [node name="0__49" type="Node3D" parent="EditorInfr/EditorRoads" unique_id=1310922713]
-
-[node name="RoadWay_1" type="Path3D" parent="EditorInfr/EditorRoads/0__49" unique_id=625416485]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1705.9, 12.4, 2021.4)
-curve = SubResource("Curve3D_qhxd2")
-script = ExtResource("4_axtmg")
-num = 1
-infr_name = "Krien-Medow Western"
-infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(1705.9, 12.27, 1962.6, 99, 0.12999916, 58.80005)
-autosmooth = true
-material = ExtResource("7_ss2rq")
 
 [node name="RoadWay_2" type="Path3D" parent="EditorInfr/EditorRoads/0__49" unique_id=206800605]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1804.9, 12.6, 1962.6)
@@ -4068,42 +4095,6 @@ infr_name = "Krien-Medow Eastern"
 infr_domain = &"ROAD"
 color = Color(1, 0.54901963, 0, 1)
 abs_aabb = AABB(1804.9, 12.59, 1905.2, 171.19995, 0.010000229, 57.400024)
-autosmooth = true
-material = ExtResource("7_ss2rq")
-
-[node name="RoadWay_3" type="Path3D" parent="EditorInfr/EditorRoads/0__49" unique_id=937059406]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1705.9, 12.4, 2021.4)
-curve = SubResource("Curve3D_crgap")
-script = ExtResource("4_axtmg")
-num = 3
-infr_name = "Krien Bauernstr."
-infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(1598.8, 12.4, 2021.4, 107.099976, 0, 0)
-autosmooth = true
-material = ExtResource("7_ss2rq")
-
-[node name="RoadWay_4" type="Path3D" parent="EditorInfr/EditorRoads/0__49" unique_id=1825481731]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1705.9, 12.4, 2021.4)
-curve = SubResource("Curve3D_tkhjl")
-script = ExtResource("4_axtmg")
-num = 4
-infr_name = "Krien Rundstr."
-infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(1598.8, 12.4, 2021.4, 107.099976, 0, 0)
-autosmooth = true
-material = ExtResource("7_ss2rq")
-
-[node name="RoadWay_5" type="Path3D" parent="EditorInfr/EditorRoads/0__49" unique_id=1759005796]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1598.8, 11.7, 1967.9)
-curve = SubResource("Curve3D_r53wx")
-script = ExtResource("4_axtmg")
-num = 5
-infr_name = "Krien Dorfstr."
-infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(1357.6, 11.7, 1967.9, 241.20007, 1.4000006, 0)
 autosmooth = true
 material = ExtResource("7_ss2rq")
 
@@ -6947,18 +6938,6 @@ abs_aabb = AABB(1507.5, 13.3, 2144.3, 116.5, 0.3000002, 68.80005)
 autosmooth = true
 material = ExtResource("7_ss2rq")
 
-[node name="RoadWay_243" type="Path3D" parent="EditorInfr/EditorRoads/200__249" unique_id=540266419]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1705.9, 12.4, 2021.4)
-curve = SubResource("Curve3D_q8d4v")
-script = ExtResource("4_axtmg")
-num = 243
-infr_name = "Landstr. Iven-Krien"
-infr_domain = &"ROAD"
-color = Color(1, 0.54901963, 0, 1)
-abs_aabb = AABB(1624, 12.1, 2021.4, 83, 1.6999998, 122.900024)
-autosmooth = true
-material = ExtResource("7_ss2rq")
-
 [node name="RoadWay_244" type="Path3D" parent="EditorInfr/EditorRoads/200__249" unique_id=1547028881]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 568.31, 12.7, 1471.5)
 curve = SubResource("Curve3D_27g2j")
@@ -7477,6 +7456,129 @@ abs_aabb = AABB(2994.9, 11.35, 1745.3, 28.04004, 0.049999237, 0)
 autosmooth = true
 material = ExtResource("7_ss2rq")
 
+[node name="300__349" type="Node3D" parent="EditorInfr/EditorRoads"]
+
+[node name="RoadWay_300" type="Path3D" parent="EditorInfr/EditorRoads/300__349"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1357.6, 13.1, 1878.7)
+curve = SubResource("Curve3D_crien_road_300")
+script = ExtResource("4_axtmg")
+num = 300
+infr_name = "Krusenkrien–Crien"
+infr_domain = &"ROAD"
+color = Color(1, 0.54901963, 0, 1)
+abs_aabb = AABB(1357.6, 13.1, 1878.7, 96.0433, 0.5306, 92.946)
+material = ExtResource("7_ss2rq")
+
+[node name="RoadWay_301" type="Path3D" parent="EditorInfr/EditorRoads/300__349"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1453.6433, 13.5541, 1971.646)
+curve = SubResource("Curve3D_crien_road_301")
+script = ExtResource("4_axtmg")
+num = 301
+infr_name = "Crien western entrance"
+infr_domain = &"ROAD"
+color = Color(1, 0.54901963, 0, 1)
+abs_aabb = AABB(1453.6433, 13.5541, 1971.646, 61.4537, 0.91, 12.3344)
+material = ExtResource("7_ss2rq")
+
+[node name="RoadWay_302" type="Path3D" parent="EditorInfr/EditorRoads/300__349"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1453.6433, 13.5541, 1971.646)
+curve = SubResource("Curve3D_crien_road_302")
+script = ExtResource("4_axtmg")
+num = 302
+infr_name = "Crien western farm lane"
+infr_domain = &"ROAD"
+color = Color(1, 0.54901963, 0, 1)
+abs_aabb = AABB(1449.5983, 12.6311, 1931.7425, 6.8743, 0.923, 39.9035)
+material = ExtResource("7_ss2rq")
+
+[node name="RoadWay_303" type="Path3D" parent="EditorInfr/EditorRoads/300__349"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1515.097, 14.4641, 1983.9804)
+curve = SubResource("Curve3D_crien_road_303")
+script = ExtResource("4_axtmg")
+num = 303
+infr_name = "Crien village loop north"
+infr_domain = &"ROAD"
+color = Color(1, 0.54901963, 0, 1)
+abs_aabb = AABB(1515.097, 11.8844, 1967.6872, 72.7222, 2.5797, 28.0841)
+material = ExtResource("7_ss2rq")
+
+[node name="RoadWay_304" type="Path3D" parent="EditorInfr/EditorRoads/300__349"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1587.8192, 13.6274, 1995.7713)
+curve = SubResource("Curve3D_crien_road_304")
+script = ExtResource("4_axtmg")
+num = 304
+infr_name = "Crien village loop east"
+infr_domain = &"ROAD"
+color = Color(1, 0.54901963, 0, 1)
+abs_aabb = AABB(1575.7547, 13.6274, 1995.7713, 12.0645, 0.4863, 16.9089)
+material = ExtResource("7_ss2rq")
+
+[node name="RoadWay_305" type="Path3D" parent="EditorInfr/EditorRoads/300__349"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1575.7547, 14.1137, 2012.6802)
+curve = SubResource("Curve3D_crien_road_305")
+script = ExtResource("4_axtmg")
+num = 305
+infr_name = "Crien village loop south"
+infr_domain = &"ROAD"
+color = Color(1, 0.54901963, 0, 1)
+abs_aabb = AABB(1515.097, 14.1137, 1983.9804, 60.6577, 0.3504, 28.6998)
+material = ExtResource("7_ss2rq")
+
+[node name="RoadWay_306" type="Path3D" parent="EditorInfr/EditorRoads/300__349"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1587.8192, 13.6274, 1995.7713)
+curve = SubResource("Curve3D_crien_road_306")
+script = ExtResource("4_axtmg")
+num = 306
+infr_name = "Crien–Medow"
+infr_domain = &"ROAD"
+color = Color(1, 0.54901963, 0, 1)
+abs_aabb = AABB(1587.8192, 11.629, 1929.0, 217.0808, 1.9984, 66.7713)
+material = ExtResource("7_ss2rq")
+
+[node name="RoadWay_307" type="Path3D" parent="EditorInfr/EditorRoads/300__349"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1575.7547, 14.1137, 2012.6802)
+curve = SubResource("Curve3D_crien_road_307")
+script = ExtResource("4_axtmg")
+num = 307
+infr_name = "Crien southern approach"
+infr_domain = &"ROAD"
+color = Color(1, 0.54901963, 0, 1)
+abs_aabb = AABB(1575.7547, 13.3518, 2012.6802, 29.8932, 0.7619, 81.6364)
+material = ExtResource("7_ss2rq")
+
+[node name="RoadWay_308" type="Path3D" parent="EditorInfr/EditorRoads/300__349"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1605.6479, 13.3518, 2094.3166)
+curve = SubResource("Curve3D_crien_road_308")
+script = ExtResource("4_axtmg")
+num = 308
+infr_name = "Crien–Iven junction"
+infr_domain = &"ROAD"
+color = Color(1, 0.54901963, 0, 1)
+abs_aabb = AABB(1605.6479, 13.3518, 2094.3166, 18.3521, 0.2741, 49.9834)
+material = ExtResource("7_ss2rq")
+
+[node name="RoadWay_309" type="Path3D" parent="EditorInfr/EditorRoads/300__349"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1624.0, 13.6, 2144.3)
+curve = SubResource("Curve3D_crien_road_309")
+script = ExtResource("4_axtmg")
+num = 309
+infr_name = "Crien southern lane"
+infr_domain = &"ROAD"
+color = Color(1, 0.54901963, 0, 1)
+abs_aabb = AABB(1624.0, 13.0718, 2144.3, 53.1136, 0.5282, 36.1435)
+material = ExtResource("7_ss2rq")
+
+[node name="RoadWay_310" type="Path3D" parent="EditorInfr/EditorRoads/300__349"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1605.6479, 13.3518, 2094.3166)
+curve = SubResource("Curve3D_crien_road_310")
+script = ExtResource("4_axtmg")
+num = 310
+infr_name = "Gut Crien access"
+infr_domain = &"ROAD"
+color = Color(1, 0.54901963, 0, 1)
+abs_aabb = AABB(1605.6479, 12.0807, 2060.0, 58.3521, 1.4807, 34.3166)
+material = ExtResource("7_ss2rq")
+
 [node name="EditorStops" type="Node3D" parent="." unique_id=710649119]
 
 [node name="RailStop_2" parent="EditorStops" unique_id=703079687 instance=ExtResource("9_axtmg")]
@@ -7510,7 +7612,7 @@ metadata/domain = "RAIL"
 metadata/node_index = 2
 
 [node name="RailStop_5" parent="EditorStops" unique_id=942243144 instance=ExtResource("9_axtmg")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1656, 28.1, 2066.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1609, 27.9, 1967.6)
 visibility_range_end_margin = 30.0
 texture = SubResource("ViewportTexture_6qt2x")
 station_name = "Ort"

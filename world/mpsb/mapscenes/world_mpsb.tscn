@@ -52,6 +52,7 @@
 [ext_resource type="PackedScene" uid="uid://6r7as6v5u5xq" path="res://assets/meshes/deco/tractor/tractor.tscn" id="58_c4uv5"]
 [ext_resource type="PackedScene" uid="uid://ccsdn65orkxqs" path="res://assets/meshes/deco/church1/church1.tscn" id="59_51ymi"]
 [ext_resource type="Script" uid="uid://c3s2otuv0xj5t" path="res://game/gamescripts/nodes/infr/editor/editor_infr_line_3d.gd" id="59_noqu6"]
+[ext_resource type="PackedScene" uid="uid://doerf3tyi56l5" path="res://assets/meshes/deco/hohen_sprenz/hohen_sprenz.tscn" id="60_noqu6"]
 [ext_resource type="PackedScene" uid="uid://bvjmkuicpsgx7" path="res://assets/meshes/industry/industrial_silo/industrial_silo_static.tscn" id="60_vybcg"]
 [ext_resource type="PackedScene" uid="uid://csvwuyf7fewuy" path="res://assets/meshes/deco/bauwagen/bauwagen.tscn" id="62_0o4a4"]
 [ext_resource type="PackedScene" uid="uid://bijjccja3y731" path="res://assets/meshes/industry/warehouse_wooden/warehouse_wooden_static.tscn" id="63_ea3s5"]
@@ -126,12 +127,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2124.4878, 10.740939, 1573.10
 
 [node name="VillageWell" parent="Deco/KrienNeetzow" unique_id=310875629 instance=ExtResource("40_rrrix")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1657.08, 11.6327, 1979.95)
-
-[node name="RuinedHouse2" parent="Deco/KrienNeetzow" unique_id=13828766 instance=ExtResource("40_v0v3v")]
-transform = Transform3D(0.974429, 0, -0.224696, 0, 1, 0, 0.224696, 0, 0.974429, 1677.91, 11.8647, 2003.6)
-
-[node name="Church1" parent="Deco/KrienNeetzow" unique_id=1442037425 instance=ExtResource("59_51ymi")]
-transform = Transform3D(-0.919479, 0, 0.39314, 0, 1, 0, -0.39314, 0, -0.919479, 1679.01, 11.3883, 1986.57)
 
 [node name="Tractor" parent="Deco/KrienNeetzow" unique_id=1250038407 instance=ExtResource("58_c4uv5")]
 transform = Transform3D(0.4830073, 0, -0.8756162, 0, 1, 0, 0.8756162, 0, 0.4830073, 1439.917, 11.45313, 1529.4937)
@@ -650,10 +645,10 @@ houses = Array[Node3D]([Object(Node3D,"unique_name_in_owner":false,"process_mode
 , Object(Node3D,"unique_name_in_owner":false,"process_mode":0,"process_priority":0,"process_physics_priority":0,"process_thread_group":0,"physics_interpolation_mode":0,"auto_translate_mode":0,"editor_description":"","transform":Transform3D(-0.56319445, 0, 0.82632434, 0, 1, 0, -0.82632434, 0, -0.56319445, 1797.5302, 12.5848675, 2326.9849),"rotation_edit_mode":0,"rotation_order":2,"top_level":false,"visible":true,"visibility_parent":NodePath(""),"script":Resource("res://game/gamescripts/nodes/structures/editor_residence_3d.gd"),"placed_res_bld_type":"half_timbered_barn","placed_town_num":11,"road_connection":null,"metadata/_custom_type_script":"uid://0dm7tfhu5lup")
 , Object(Node3D,"unique_name_in_owner":false,"process_mode":0,"process_priority":0,"process_physics_priority":0,"process_thread_group":0,"physics_interpolation_mode":0,"auto_translate_mode":0,"editor_description":"","transform":Transform3D(-0.6682092, 0, -0.7439735, 0, 1, 0, 0.7439735, 0, -0.6682092, 1650.7622, 14.476555, 2392.6714),"rotation_edit_mode":0,"rotation_order":2,"top_level":false,"visible":true,"visibility_parent":NodePath(""),"script":Resource("res://game/gamescripts/nodes/structures/editor_residence_3d.gd"),"placed_res_bld_type":"city_house_1","placed_town_num":11,"road_connection":null,"metadata/_custom_type_script":"uid://0dm7tfhu5lup")
 , Object(Node3D,"unique_name_in_owner":false,"process_mode":0,"process_priority":0,"process_physics_priority":0,"process_thread_group":0,"physics_interpolation_mode":0,"auto_translate_mode":0,"editor_description":"","transform":Transform3D(0.80141044, 0, -0.59811485, 0, 1, 0, 0.59811485, 0, 0.80141044, 1682.336, 13.662198, 2412.1409),"rotation_edit_mode":0,"rotation_order":2,"top_level":false,"visible":true,"visibility_parent":NodePath(""),"script":Resource("res://game/gamescripts/nodes/structures/editor_residence_3d.gd"),"placed_res_bld_type":"northern_german_house","placed_town_num":11,"road_connection":null,"metadata/_custom_type_script":"uid://0dm7tfhu5lup")
-, Object(Node3D,"unique_name_in_owner":false,"process_mode":0,"process_priority":0,"process_physics_priority":0,"process_thread_group":0,"physics_interpolation_mode":0,"auto_translate_mode":0,"editor_description":"","transform":Transform3D(0.984808, 0, -0.173648, 0, 1, 0, 0.173648, 0, 0.984808, 1652.65, 11.6792, 1998.21),"rotation_edit_mode":0,"rotation_order":2,"top_level":false,"visible":true,"visibility_parent":NodePath(""),"script":Resource("res://game/gamescripts/nodes/structures/editor_residence_3d.gd"),"placed_res_bld_type":"city_house_2","placed_town_num":12,"road_connection":null,"metadata/_custom_type_script":"uid://0dm7tfhu5lup")
+, Object(Node3D,"unique_name_in_owner":false,"process_mode":0,"process_priority":0,"process_physics_priority":0,"process_thread_group":0,"physics_interpolation_mode":0,"auto_translate_mode":0,"editor_description":"","transform":Transform3D(0.9927585, 0, 0.1201289, 0, 1, 0, -0.1201289, 0, 0.9927585, 1561.7352, 13.705281, 2005.8192),"rotation_edit_mode":0,"rotation_order":2,"top_level":false,"visible":true,"visibility_parent":NodePath(""),"script":Resource("res://game/gamescripts/nodes/structures/editor_residence_3d.gd"),"placed_res_bld_type":"city_house_2","placed_town_num":12,"road_connection":null,"metadata/_custom_type_script":"uid://0dm7tfhu5lup")
 , Object(Node3D,"unique_name_in_owner":false,"process_mode":0,"process_priority":0,"process_physics_priority":0,"process_thread_group":0,"physics_interpolation_mode":0,"auto_translate_mode":0,"editor_description":"","transform":Transform3D(-0.96142, -0.00815193, -0.274963, -0.010946, 0.999903, 0.00862866, 0.274866, 0.0113055, -0.961416, 1694.27, 12.0895, 2005.06),"rotation_edit_mode":0,"rotation_order":2,"top_level":false,"visible":true,"visibility_parent":NodePath(""),"script":Resource("res://game/gamescripts/nodes/structures/editor_residence_3d.gd"),"placed_res_bld_type":"polish_house_2","placed_town_num":12,"road_connection":null,"metadata/_custom_type_script":"uid://0dm7tfhu5lup")
-, Object(Node3D,"unique_name_in_owner":false,"process_mode":0,"process_priority":0,"process_physics_priority":0,"process_thread_group":0,"physics_interpolation_mode":0,"auto_translate_mode":0,"editor_description":"","transform":Transform3D(0.58592, 0, 0.810369, 0, 1, 0, -0.810369, 0, 0.58592, 1648.94, 11.308, 1948.77),"rotation_edit_mode":0,"rotation_order":2,"top_level":false,"visible":true,"visibility_parent":NodePath(""),"script":Resource("res://game/gamescripts/nodes/structures/editor_residence_3d.gd"),"placed_res_bld_type":"village_house_3","placed_town_num":12,"road_connection":null,"metadata/_custom_type_script":"uid://0dm7tfhu5lup")
-, Object(Node3D,"unique_name_in_owner":false,"process_mode":0,"process_priority":0,"process_physics_priority":0,"process_thread_group":0,"physics_interpolation_mode":0,"auto_translate_mode":0,"editor_description":"","transform":Transform3D(0.658387, 0, 0.752679, 0, 1, 0, -0.752679, 0, 0.658387, 1619.62, 11.3628, 1973.53),"rotation_edit_mode":0,"rotation_order":2,"top_level":false,"visible":true,"visibility_parent":NodePath(""),"script":Resource("res://game/gamescripts/nodes/structures/editor_residence_3d.gd"),"placed_res_bld_type":"village_house_2","placed_town_num":12,"road_connection":null,"metadata/_custom_type_script":"uid://0dm7tfhu5lup")
+, Object(Node3D,"unique_name_in_owner":false,"process_mode":0,"process_priority":0,"process_physics_priority":0,"process_thread_group":0,"physics_interpolation_mode":0,"auto_translate_mode":0,"editor_description":"","transform":Transform3D(-0.22086221, 0, -0.975305, 0, 1, 0, 0.975305, 0, -0.22086221, 1504.4136, 13.758464, 1989.9418),"rotation_edit_mode":0,"rotation_order":2,"top_level":false,"visible":true,"visibility_parent":NodePath(""),"script":Resource("res://game/gamescripts/nodes/structures/editor_residence_3d.gd"),"placed_res_bld_type":"village_house_3","placed_town_num":12,"road_connection":null,"metadata/_custom_type_script":"uid://0dm7tfhu5lup")
+, Object(Node3D,"unique_name_in_owner":false,"process_mode":0,"process_priority":0,"process_physics_priority":0,"process_thread_group":0,"physics_interpolation_mode":0,"auto_translate_mode":0,"editor_description":"","transform":Transform3D(-0.7112376, 0, -0.7029511, 0, 1, 0, 0.7029511, 0, -0.7112376, 1530.3776, 14.811036, 1996.4006),"rotation_edit_mode":0,"rotation_order":2,"top_level":false,"visible":true,"visibility_parent":NodePath(""),"script":Resource("res://game/gamescripts/nodes/structures/editor_residence_3d.gd"),"placed_res_bld_type":"village_house_2","placed_town_num":12,"road_connection":null,"metadata/_custom_type_script":"uid://0dm7tfhu5lup")
 , Object(Node3D,"unique_name_in_owner":false,"process_mode":0,"process_priority":0,"process_physics_priority":0,"process_thread_group":0,"physics_interpolation_mode":0,"auto_translate_mode":0,"editor_description":"","transform":Transform3D(0.66769, 0, 0.74444, 0, 1, 0, -0.74444, 0, 0.66769, 1672.97, 11.4654, 1967),"rotation_edit_mode":0,"rotation_order":2,"top_level":false,"visible":true,"visibility_parent":NodePath(""),"script":Resource("res://game/gamescripts/nodes/structures/editor_residence_3d.gd"),"placed_res_bld_type":"polish_house_3","placed_town_num":12,"road_connection":null,"metadata/_custom_type_script":"uid://0dm7tfhu5lup")
 , Object(Node3D,"unique_name_in_owner":false,"process_mode":0,"process_priority":0,"process_physics_priority":0,"process_thread_group":0,"physics_interpolation_mode":0,"auto_translate_mode":0,"editor_description":"","transform":Transform3D(0.639399, 0, 0.768875, 0, 1, 0, -0.768875, 0, 0.639399, 1403.18, 12.3577, 1563.5),"rotation_edit_mode":0,"rotation_order":2,"top_level":false,"visible":true,"visibility_parent":NodePath(""),"script":Resource("res://game/gamescripts/nodes/structures/editor_residence_3d.gd"),"placed_res_bld_type":"half_timbered_barn","placed_town_num":13,"road_connection":null,"metadata/_custom_type_script":"uid://0dm7tfhu5lup")
 , Object(Node3D,"unique_name_in_owner":false,"process_mode":0,"process_priority":0,"process_physics_priority":0,"process_thread_group":0,"physics_interpolation_mode":0,"auto_translate_mode":0,"editor_description":"","transform":Transform3D(0.715717, 0, -0.69839, 0, 1, 0, 0.69839, 0, 0.715717, 1380.3, 11.8886, 1541.63),"rotation_edit_mode":0,"rotation_order":2,"top_level":false,"visible":true,"visibility_parent":NodePath(""),"script":Resource("res://game/gamescripts/nodes/structures/editor_residence_3d.gd"),"placed_res_bld_type":"village_house_2","placed_town_num":13,"road_connection":null,"metadata/_custom_type_script":"uid://0dm7tfhu5lup")
@@ -1127,7 +1122,7 @@ road_connection = null
 [node name="12_Krien" type="Node" parent="Residences" unique_id=32109761]
 
 [node name="CityHouse2" parent="Residences/12_Krien" unique_id=1917527691 instance=ExtResource("45_hw0ba")]
-transform = Transform3D(0.984808, 0, -0.173648, 0, 1, 0, 0.173648, 0, 0.984808, 1652.65, 11.6792, 1998.21)
+transform = Transform3D(0.9927585, 0, 0.1201289, 0, 1, 0, -0.1201289, 0, 0.9927585, 1561.7352, 13.705281, 2005.8192)
 placed_town_num = 12
 road_connection = null
 
@@ -1137,11 +1132,11 @@ placed_town_num = 12
 road_connection = null
 
 [node name="VillageHouse3" parent="Residences/12_Krien" unique_id=1673872282 instance=ExtResource("49_v0v3v")]
-transform = Transform3D(0.58592, 0, 0.810369, 0, 1, 0, -0.810369, 0, 0.58592, 1648.94, 11.308, 1948.77)
+transform = Transform3D(-0.22086221, 0, -0.975305, 0, 1, 0, 0.975305, 0, -0.22086221, 1504.4136, 13.758464, 1989.9418)
 placed_town_num = 12
 
 [node name="VillageHouse2" parent="Residences/12_Krien" unique_id=2059955980 instance=ExtResource("50_1ktam")]
-transform = Transform3D(0.658387, 0, 0.752679, 0, 1, 0, -0.752679, 0, 0.658387, 1619.62, 11.3628, 1973.53)
+transform = Transform3D(-0.7112376, 0, -0.7029511, 0, 1, 0, 0.7029511, 0, -0.7112376, 1530.3776, 14.811036, 1996.4006)
 placed_town_num = 12
 road_connection = null
 
@@ -2094,6 +2089,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2761.1873, 12.043352, 1898.37
 script = ExtResource("67_ovu55")
 metadata/_custom_type_script = "uid://byq8dj7pajain"
 
+[node name="KrienDorfteich" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1571.479, 13.615, 1995.229)
+
 [node name="EditorCache" type="Node3D" parent="." unique_id=212726111]
 script = ExtResource("58_3yyxn")
 metadata/initialized_roads = true
@@ -2143,3 +2141,6 @@ num = 293
 infr_name = "Drawn road"
 infr_domain = &"ROAD"
 autosmooth = true
+
+[node name="HohenSprenzChurch" parent="." unique_id=239214068 instance=ExtResource("60_noqu6")]
+transform = Transform3D(-0.9733277, 0, 0.2294192, 0, 1, 0, -0.2294192, 0, -0.9733277, 1559.209, 12.527744, 1980.5457)
