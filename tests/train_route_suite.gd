@@ -112,6 +112,10 @@ func make_train(track: RailTrackData, distance: float) -> Train3D:
 	veh_type.tractive_effort_kn = 10.0
 	veh_type.motor_power_kw = 1000.0
 	vehicle.vehicle_obj.veh_type = veh_type
+	var camera := Camera3D.new()
+	camera.name = "Camera3D"
+	vehicle.add_child(camera)
+	camera.owner = vehicle
 	train.add_vehicle(vehicle, true)
 	train.movement.init_segment_path()
 	train.movement.m_passed_since_start = distance
@@ -186,11 +190,17 @@ func test_drive() -> bool:
 	train.route_plan.repeat_route = false
 	check(executor.start(train), "The plan starts: %s" % executor.status)
 	check(fork.setting.current.connected == main_out.num, "At departure the switch still leads to the main line")
+	var player: PlayerAvatar = load("res://scenes/subscenes/player.tscn").instantiate()
+	tree.root.add_child(player)
+	check(player.control.enter_train(train) and not train.player_driving, "Boarding a routed train leaves it in automatic control")
 
 	check(drive_plan(train, func() -> bool: return executor.current_point == 1), "The train reaches the marker: %s" % executor.status)
 	check(train.movement.speed_mps > 1.0, "It runs through the marker without stopping (%.1f m/s)" % train.movement.speed_mps)
 	var front: TrackStopPoint = train.movement.front_point()
 	check(front.track == main_in and absf(front.offset - 60.0) < 2.0, "Its front is at the marker: %s" % front)
+	check(player.control.current_train() == train and GlobalState.active_cam == train.get_cam(), "The player rides through the marker in the train camera")
+	check(player.control.exit_vehicle() and executor.running, "Leaving as a passenger keeps the plan running")
+	player.free()
 
 	check(drive_plan(train, func() -> bool: return executor.status == "Plan complete"), "It reaches the siding stop and completes the plan: %s" % executor.status)
 	check(fork.setting.current.connected == siding.num, "On the way it set the switch into the siding")
@@ -256,6 +266,14 @@ func test_zigzag() -> bool:
 # the road stop) and rail markers, and Start hands the plan to the train's executor.
 func test_route_dialog() -> bool:
 	var train: Train3D = added_trains[0]
+	var controls: Control = load("res://scenes/ui/ingame/vehicle_control/vehicle_control_outer.tscn").instantiate()
+	tree.root.add_child(controls)
+	var slider := controls.find_child("VSlider", true, false) as VSlider
+	var brake := controls.find_child("BrakeButton", true, false) as Button
+	var reverse_button := controls.find_child("ReverseButton", true, false) as Button
+	var player: PlayerAvatar = load("res://scenes/subscenes/player.tscn").instantiate()
+	tree.root.add_child(player)
+	check(player.control.enter_train(train) and train.player_driving, "An idle train boards in manual control")
 	# The draft starts as a copy of the train's plan; start from an empty one.
 	train.route_plan = RoutePlan.new()
 	var dialog := RouteDialog.create(train)
@@ -289,9 +307,16 @@ func test_route_dialog() -> bool:
 	check(rows.get_item_text(0) == "1. Main east", "The marker row shows its name: %s" % rows.get_item_text(0))
 	(dialog.get_node("%StartButton") as Button).pressed.emit()
 	check(train.plan_execution.running and train.route_plan.points.size() == 2, "Start hands the plan to the train's executor: %s" % train.plan_execution.status)
-	train.plan_execution.stop(train)
+	check(not train.player_driving and player.control.current_train() == train, "Start plan lets the driver stay aboard as a passenger")
+	check(not slider.editable and brake.disabled and reverse_button.disabled, "Train controls are read-only while riding")
 	if is_instance_valid(dialog):
 		dialog.free()
+	check(player.control.take_controls() and train.player_driving and not train.plan_execution.running, "Taking controls stops the train's plan")
+	check(slider.editable and not brake.disabled and not reverse_button.disabled, "Taking controls enables the train controls")
+	check(train.movement.stop_target == null and train.route_plan.points.size() == 2, "Manual control clears the automatic stop target and retains the saved plan")
+	player.control.exit_vehicle()
+	player.free()
+	controls.free()
 	return true
 
 # Lines with trains: a RAIL line, which only trains join, checked on the railway.

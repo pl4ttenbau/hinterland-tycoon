@@ -143,10 +143,9 @@ network or the rules needs to change.
   someone is announced on `SignalBus.passengers_gave_up`. Towns count passengers picked up at their
   stops and those who gave up there (`TownSatisfaction`, `TownData.satisfaction()`); the town screen
   that shows them is still to come (`doc/handoff-town-screen.md`).
-- **Manual takeover.** While the player drives a vehicle by hand, its plan keeps running in the
-  background and its route keeps counting. On a line, the player serves its stops by hand
-  (`HandStopService`, radial "Open Doors", with a note above the vehicle: "3 off · 5 on" or why not): passengers get off and on by the line's rules, and the
-  plan restarts from the next point, so the vehicle carries on from there when the player gets out. The radial "Set line"
-  (`LinePickerDialog`) puts the vehicle the player drives on a line, or takes it off: the doors open
-  one last time, everybody gets out at the line stop in reach, and the plan stops
-  (`HandStopService.leave_line()`).
+- **Riding and driving by hand.** Board a running service to ride along. **Take controls** ends
+  the current run and hands over driving. **Set line** while driving by hand assigns a line whose
+  plan waits in the background. **Open Doors** serves the stop by the line's rules and advances the
+  plan to the next point, where automatic driving picks up after the player gets out. To remove the
+  line assignment, use **Take off line** in the line picker. Passengers get out at the stop in reach
+  and the plan stops (`HandStopService.leave_line()`).

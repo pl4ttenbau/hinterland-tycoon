@@ -137,6 +137,15 @@ func run() -> void:
 		check(not handler._on_action_triggered(removed), "Placement tools are not circle-menu actions: " + removed)
 	check(not handler._on_action_triggered("Unknown"), "Unknown action is rejected")
 	check(not handler._on_action_triggered("AutoRoute"), "Routing rechecks vehicle occupancy at dispatch")
+	check(not handler._on_action_triggered("TakeControls"), "Taking controls requires an occupied vehicle")
+	road_vehicle.plan_execution.running = true
+	check(player.control.enter_road_vehicle(road_vehicle) and not road_vehicle.player_driving, "Players board a routed road vehicle as passengers")
+	check("TakeControls" in _ids(menu), "Passengers are offered Take controls")
+	check(handler._on_action_triggered("TakeControls") and road_vehicle.player_driving and not road_vehicle.plan_execution.running,
+		"Take controls stops the plan and hands the road vehicle over to the player")
+	check("TakeControls" not in _ids(menu), "The action is hidden for a manual driver")
+	player.control.exit_vehicle()
+	check(not road_vehicle.plan_execution.running, "Leaving after taking controls does not restart the plan")
 	check(not BuildTools.start(EnumBuildTool.ROAD_MARKER), "The marker tool does not start without a session placement tool")
 	for action_key: String in ["Game Menu", "Company"]:
 		var previous_mouse_mode := Input.mouse_mode

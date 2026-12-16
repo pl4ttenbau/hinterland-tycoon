@@ -95,7 +95,9 @@ The route-plan editor, node-to-node pathfinder and planned execution stages are
 described in [road transport routing](road-transport-concept.md). Press **R** while
 driving a road vehicle to edit its plan. Saving validates the plan without starting
 automatic driving or executing goods transfers.
-Use **Start plan**, then leave the car, to execute its visits once automatically.
+Use **Start plan** to drive the route automatically. You can stay aboard or board
+a running vehicle to ride along. **Take controls** in the action wheel ends the
+current run and switches to manual driving. The saved plan can be started again.
 Execution parks at the final visit or pauses at a visit containing transfer
 instructions; load/unload does not run yet. U-turns happen automatically at road
 ends; routes avoid them inside junctions.

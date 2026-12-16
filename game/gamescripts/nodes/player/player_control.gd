@@ -90,11 +90,36 @@ func _board(vehicle: Node3D, camera: Camera3D) -> bool:
 	_vehicle_camera = camera
 	vehicle.tree_exiting.connect(_on_vehicle_exiting)
 	if vehicle is RoadVehicle3D or vehicle is Train3D:
-		vehicle.set_player_driving(true)
+		if not vehicle.plan_execution.running:
+			vehicle.set_player_driving(true)
 	_activate_camera(camera)
 	UiState.set_gameplay_mouse_mode(Input.MOUSE_MODE_CONFINED)
 	_notify_vehicle_changed(previous)
 	return true
+
+
+func can_take_controls() -> bool:
+	return is_instance_valid(_vehicle) and not _vehicle.is_queued_for_deletion() \
+		and not RouteTransferService.is_player_driving(_vehicle)
+
+
+## Hand off motion before stopping the plan so a moving vehicle keeps its momentum.
+func take_controls() -> bool:
+	if not can_take_controls():
+		return false
+	var vehicle := _vehicle
+	if vehicle is RoadVehicle3D or vehicle is Train3D:
+		vehicle.set_player_driving(true)
+		if vehicle.plan_execution.running:
+			vehicle.plan_execution.stop(vehicle, "Stopped for manual driving")
+		return true
+	return false
+
+
+## Start plan lets the current driver stay aboard as a passenger.
+func release_controls_to_route(vehicle: Node) -> void:
+	if vehicle == _vehicle and RouteTransferService.is_player_driving(vehicle):
+		vehicle.set_player_driving(false)
 
 
 func exit_vehicle() -> bool:
@@ -134,7 +159,7 @@ func _on_vehicle_exiting() -> void:
 
 func _release_vehicle() -> void:
 	_vehicle.tree_exiting.disconnect(_on_vehicle_exiting)
-	if _vehicle is RoadVehicle3D or _vehicle is Train3D:
+	if RouteTransferService.is_player_driving(_vehicle):
 		_vehicle.set_player_driving(false)
 	_vehicle = null
 	_vehicle_camera = null

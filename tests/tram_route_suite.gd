@@ -329,9 +329,13 @@ func test_route_dialog() -> bool:
 	check(dialog.plan.points.all(func(point: RoutePoint) -> bool: return point.service == EnumStopService.AUTO), "New tram stops are on Auto")
 	(dialog.get_node("%StartButton") as Button).pressed.emit()
 	check(tram.plan_execution.running and tram.route_plan.points.size() == 2, "Start hands the plan to the tram's executor: %s" % tram.plan_execution.status)
-	check(RouteStatusLabel.status_line(tram).contains("paused while you drive"), "The HUD line says a running plan pauses while the player drives")
+	check(RouteStatusLabel.status_line(tram).contains("Take controls"), "The HUD line offers a manual handoff while the tram runs")
+	tram.player_driving = true
+	check(RouteStatusLabel.status_line(tram).contains("paused while you drive"), "The HUD distinguishes a line waiting for its manual driver")
+	tram.player_driving = false
 	tram.plan_execution.stop(tram)
-	check(RouteStatusLabel.status_line(tram) == "Route: Stopped", "After stopping it shows why the plan stopped")
+	check(RouteStatusLabel.status_line(tram) == "Route: Stopped · Take controls in the action wheel",
+		"After stopping the passenger sees why the plan stopped and how to take over")
 	check(RouteStatusLabel.status_line(null) == "", "No vehicle, no line")
 	if is_instance_valid(dialog):
 		dialog.free()

@@ -50,7 +50,7 @@ static func service_block_reason(vehicle: Node) -> String:
 		return "Stop the vehicle and release manual control before servicing."
 	return ""
 
-## Whether the player drives `vehicle` by hand (sits in it).
+## Whether the player drives `vehicle` by hand.
 static func is_player_driving(vehicle: Node) -> bool:
 	if vehicle is RoadVehicle3D:
 		return vehicle.player_driving

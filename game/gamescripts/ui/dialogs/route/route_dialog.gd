@@ -97,7 +97,7 @@ func _ready() -> void:
 		stops = _train_stops(stops)
 	# Open with the execution state ("Not started", "Stopped", …) as a reminder
 	# that a saved plan only drives once it is started.
-	show_status("%s. Start the plan, then leave the vehicle for automatic driving." % vehicle.plan_execution.status)
+	show_status("%s. Start the plan to drive automatically. You can stay aboard." % vehicle.plan_execution.status)
 	_points_editor.edit(plan, markers, stops, depots, _capacity())
 	_fill_lines()
 	var current: TransitLine = LineAssignment.line_of(vehicle)
@@ -195,15 +195,17 @@ func _on_line_selected(_index: int) -> void:
 	%RepeatRoute.set_pressed_no_signal(plan.repeat_route)
 	%RepeatRoute.disabled = line != null
 	if line != null:
-		show_status("Runs on %s, which sets the route. Save or Start puts the vehicle on the line and starts it." % line.display_name())
+		show_status("Runs on %s. Save assigns the line. Start runs it automatically." % line.display_name())
 	else:
 		clear_status()
 
 
 ## Save or Start with a line picked: put the vehicle on it, which also starts it.
-func _join_picked_line(line: TransitLine) -> void:
+func _join_picked_line(line: TransitLine, drive_automatically: bool = false) -> void:
 	var error: String = LineAssignment.assign(vehicle, line)
 	if error.is_empty():
+		if drive_automatically:
+			_release_player_controls()
 		close_all()
 	else:
 		show_status(error, StatusTone.ERROR)
@@ -369,14 +371,21 @@ func _start() -> void:
 	# The executor starts whatever vehicle.route_plan holds, so swap the draft in,
 	# and swap the old plan back if it refuses (invalid plan, no road network…).
 	if picked_line() != null:
-		_join_picked_line(picked_line())
+		_join_picked_line(picked_line(), true)
 		return
 	var previous: RoutePlan = vehicle.route_plan
 	vehicle.route_plan = plan
 	if vehicle.plan_execution.start(vehicle):
 		LineAssignment.release(vehicle)
+		_release_player_controls()
 		close_all()
 	else:
 		vehicle.route_plan = previous
 		# The executor explains why in its status.
 		show_status(vehicle.plan_execution.status, StatusTone.ERROR)
+
+
+func _release_player_controls() -> void:
+	var player := GlobalState.player
+	if is_instance_valid(player):
+		player.control.release_controls_to_route(vehicle)

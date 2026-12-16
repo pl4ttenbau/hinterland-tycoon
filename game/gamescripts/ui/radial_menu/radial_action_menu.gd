@@ -31,10 +31,15 @@ func available_actions() -> Array[Dictionary]:
 		items.append(_item("Enter train", "Enter", "enter_vehicle"))
 	if in_route_vehicle:
 		items.append(_item("Auto-routing", "AutoRoute", "auto_route"))
-	# On a line, the player serves its stops by hand (lines plan 6f, HandStopService). Shown whenever
-	# the vehicle runs on a line, not only at a stop: the note then says why nothing happened, which
-	# teaches where the doors can be opened.
-	if in_route_vehicle and LineAssignment.line_of(player.control.current_route_vehicle()) != null:
+		if player.control.can_take_controls():
+			items.append({
+				"title": "Take controls", "id": "TakeControls",
+				"texture": preload("res://assets/icons/icon_speedometer_white.png"),
+			})
+	# Manual drivers on a line can serve stops by hand. Keep the action in reach between stops
+	# so its feedback can tell the driver where the doors can be opened.
+	if in_route_vehicle and RouteTransferService.is_player_driving(player.control.current_route_vehicle()) \
+			and LineAssignment.line_of(player.control.current_route_vehicle()) != null:
 		items.append(_item("Open Doors", "OpenDoors", "open_doors"))
 	# Put the vehicle the player drives on a line, change it, or take it off (6g, LinePickerDialog).
 	if in_route_vehicle:

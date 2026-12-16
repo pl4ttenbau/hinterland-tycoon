@@ -4,6 +4,7 @@ class_name Train3D extends InventoryEntity3D
 const EMPTY_SCENE_PATH = "res://scenes/subscenes/vehicle/train_3d.tscn"
 
 signal on_vehicle_added(veh3d: RailVehicle3D)
+signal player_driving_changed
 
 static var _last_train_num: int = 0
 
@@ -38,7 +39,11 @@ var _plan_execution: AbstractRailPlanExecutor = null
 @export var line_num: int = 0
 ## The player sits in the train and drives it by hand (PlayerControl). Automatic route driving pauses
 ## meanwhile and resumes from wherever the player leaves the train.
-var player_driving: bool = false
+var player_driving: bool = false:
+	set(value):
+		if player_driving != value:
+			player_driving = value
+			player_driving_changed.emit()
 
 static func _next_train_num() -> int:
 	Train3D._last_train_num += 1
