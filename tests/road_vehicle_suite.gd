@@ -537,7 +537,10 @@ func test_spawn_dialog() -> bool:
 		action.free()
 		_free_driving_fixture(fixture)
 		return false
-	check(dialog.get("_list").item_count == 6, "Selector lists the six road vehicles without trains")
+	# Counted from the catalog rather than fixed, so adding a road vehicle doesn't break the test.
+	var road_types: int = GameTypes.vehicle_types.filter(func(type: VehicleTypeData) -> bool: return type is RoadVehicleTypeData).size()
+	check(road_types > 0 and dialog.get("_list").item_count == road_types,
+		"Selector lists every road vehicle of the catalog (%d) and no trains" % road_types)
 	check(UiState.movement_blocked and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "Dialog blocks world controls and exposes the mouse")
 	check(fixture.player.process_mode == Node.PROCESS_MODE_DISABLED, "Dialog suspends the actual walking player")
 

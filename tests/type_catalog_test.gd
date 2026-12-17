@@ -246,7 +246,8 @@ func test_invalid_catalogs() -> bool:
 
 func test_road_catalogs() -> bool:
 	var source: Array = JSON.parse_string(FileAccess.get_file_as_string(RoadVehicleTypesLoader.CATALOG_PATH))
-	self.check(source.size() == 6 and GameTypes.get_veh_type("daimler_1911_bus") is RoadVehicleTypeData
+	# No fixed count: the loop below checks every entry, so a new road vehicle doesn't break this.
+	self.check(not source.is_empty() and GameTypes.get_veh_type("daimler_1911_bus") is RoadVehicleTypeData
 		and GameTypes.get_veh_type("ifa_w50_covered") is RoadVehicleTypeData
 		and GameTypes.get_veh_type("vaz1201") is RoadVehicleTypeData,
 		"Road catalog includes the Daimler bus, covered IFA W50 and VAZ-1201")
