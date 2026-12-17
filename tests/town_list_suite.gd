@@ -1,7 +1,8 @@
 extends RefCounted
 ## Town list (lines plan 7d-1a): TownStationsFinder counts a town's interchanges and the passengers waiting
 ## there; TownList shows one row per town and redraws on its refresh timer. 7d-1b: T opens the
-## TownsDialog, which shows the session's towns.
+## TownsDialog, which shows the session's towns. 7d-2a: "Show town…" or activating a row opens the
+## TownDialog on top.
 ##
 ## No map: towns and interchanges are made here and given to the list (use_given). Only test_dialog
 ## sets GlobalState.towns, as the dialog's list reads the session, and puts the old list back.
@@ -20,7 +21,7 @@ func check(condition: bool, message: String) -> void:
 func run(scene_tree: SceneTree) -> int:
 	tree = scene_tree
 	GameTypes.ensure_initialized()
-	for test: StringName in [&"test_town_stations", &"test_rows", &"test_list", &"test_key", &"test_dialog"]:
+	for test: StringName in [&"test_town_stations", &"test_rows", &"test_list", &"test_key", &"test_dialog", &"test_open_town"]:
 		if await call(test) != true:
 			check(false, "%s aborted" % test)
 	print("Town list tests: %d passed, %d failures" % [passed, failures])
@@ -154,6 +155,44 @@ func test_dialog() -> bool:
 		check(rows[0].get_text(TownList.Column.NAME) == "Jushno-Sachalinsk" and rows[1].get_text(TownList.Column.NAME) == "Korsakov",
 			"Sorted by name: %s, %s" % [rows[0].get_text(0), rows[1].get_text(0)])
 	check(not list.get_node("%RefreshTimer").is_stopped(), "The open dialog keeps the numbers fresh")
+	viewport.free()
+	GlobalState.towns = old_towns
+	return true
+
+# 7d-2a: "Show town…" waits for a selection, then opens the town's screen on top of the list; so does
+# activating a row (double-click or Enter). Closing the screen returns to the list.
+func test_open_town() -> bool:
+	var old_towns: Array[TownData] = GlobalState.towns
+	var korsakov: TownData = _town("Korsakov")
+	GlobalState.towns = [korsakov, _town("Jushno-Sachalinsk")] as Array[TownData]
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(1280, 720)
+	tree.root.add_child(viewport)
+	var dialog := TownsDialog.create()
+	viewport.add_child(dialog)
+	await tree.process_frame
+	var list: TownList = dialog.get_node("%TownList")
+	var button: Button = dialog.get_node("%ShowTown")
+	check(button.disabled, "Show town waits for a selection")
+
+	list.select_town(korsakov)
+	check(not button.disabled, "Selecting Korsakov enables Show town")
+	button.pressed.emit()
+	var screen: TownDialog = UiState.current_diag as TownDialog
+	check(screen != null and screen.town == korsakov, "Show town opens Korsakov's screen on top")
+	if screen != null:
+		await tree.process_frame
+		check(screen.get_node("%Headline").text == "Korsakov", "The screen is headed with the town's name")
+		screen.close_all()
+		await tree.process_frame
+	check(UiState.current_diag == dialog, "Closing the screen returns to the list")
+
+	(list.get_node("%TownsTable") as Tree).item_activated.emit()
+	screen = UiState.current_diag as TownDialog
+	check(screen != null and screen.town == korsakov, "Activating the row opens the screen too")
+	if screen != null:
+		screen.free()
+	check(dialog.show_town(null) == null, "No town, no screen")
 	viewport.free()
 	GlobalState.towns = old_towns
 	return true
