@@ -2,7 +2,8 @@ extends RefCounted
 ## Town list (lines plan 7d-1a): TownStationsFinder counts a town's interchanges and the passengers waiting
 ## there; TownList shows one row per town and redraws on its refresh timer. 7d-1b: T opens the
 ## TownsDialog, which shows the session's towns. 7d-2a: "Show town…" or activating a row opens the
-## TownDialog on top. 7d-2b: the town screen lists the town's stations (TownStationList).
+## TownDialog on top. 7d-2b: the town screen lists the town's stations (TownStationList). 7d-2c: and
+## shows its figures (TownFigures), refreshed on the station list's tick.
 ##
 ## No map: towns and interchanges are made here and given to the list (use_given). Only test_dialog
 ## sets GlobalState.towns, as the dialog's list reads the session, and puts the old list back.
@@ -21,7 +22,7 @@ func check(condition: bool, message: String) -> void:
 func run(scene_tree: SceneTree) -> int:
 	tree = scene_tree
 	GameTypes.ensure_initialized()
-	for test: StringName in [&"test_town_stations", &"test_rows", &"test_list", &"test_key", &"test_dialog", &"test_open_town", &"test_station_rows", &"test_station_list"]:
+	for test: StringName in [&"test_town_stations", &"test_rows", &"test_list", &"test_key", &"test_dialog", &"test_open_town", &"test_station_rows", &"test_station_list", &"test_figure_values", &"test_figures_on_screen"]:
 		if await call(test) != true:
 			check(false, "%s aborted" % test)
 	print("Town list tests: %d passed, %d failures" % [passed, failures])
@@ -257,3 +258,46 @@ func test_station_list() -> bool:
 	check(list.get_node("%NoStations").visible and not table.visible, "A town without stations says so")
 	viewport.free()
 	return true
+
+# 7d-2c: population, picked up, gave up and satisfaction as shown; dashes where there is nothing to say.
+func test_figure_values() -> bool:
+	var js: TownData = _town("Jushno-Sachalinsk")
+	js.totalPops = 1240
+	check(TownFigures.values(js) == PackedStringArray(["1240", "0", "0", "—"]), "Nobody counted yet: no satisfaction: %s" % [TownFigures.values(js)])
+	js.picked_up = 5
+	js.gave_up = 1
+	check(TownFigures.values(js) == PackedStringArray(["1240", "5", "1", "83%"]), "5 of 6 picked up: %s" % [TownFigures.values(js)])
+	check(TownFigures.values(null) == PackedStringArray(["—", "—", "—", "—"]), "No town, only dashes")
+	check(TownFigures.percent(1.0) == "100%" and TownFigures.percent(0.0) == "0%" and TownFigures.percent(-1.0) == "—",
+		"Whole percent, dash for nothing counted")
+	return true
+
+# 7d-2c: the town screen shows the figures and updates them on the station list's tick.
+func test_figures_on_screen() -> bool:
+	var js: TownData = _town("Jushno-Sachalinsk")
+	js.totalPops = 300
+	js.picked_up = 3
+	js.gave_up = 1
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(1280, 720)
+	tree.root.add_child(viewport)
+	var screen := TownDialog.create(js)
+	var stations: TownStationList = screen.get_node("%Stations")
+	stations.use_given = true
+	viewport.add_child(screen)
+	await tree.process_frame
+
+	var figures: TownFigures = screen.get_node("%Figures")
+	check(_figure_texts(figures) == ["Population", "300", "Picked up", "3", "Gave up", "1", "Satisfaction", "75%"],
+		"Figures shown: %s" % [_figure_texts(figures)])
+	js.picked_up = 9
+	stations.get_node("%RefreshTimer").timeout.emit()
+	check(_figure_texts(figures)[3] == "9" and _figure_texts(figures)[7] == "90%", "The tick shows the new counts: %s" % [_figure_texts(figures)])
+	viewport.free()
+	return true
+
+func _figure_texts(figures: TownFigures) -> Array[String]:
+	var texts: Array[String] = []
+	for child: Node in figures.get_children():
+		texts.append((child as Label).text)
+	return texts

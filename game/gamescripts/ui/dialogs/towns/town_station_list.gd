@@ -10,6 +10,9 @@
 ## numbers change.
 class_name TownStationList extends VBoxContainer
 
+## Every redraw, after the rows are drawn: the town screen refreshes its figures on the same tick.
+signal refreshed
+
 enum Column { NAME, STOPS, WAITING }
 
 const TITLES: Array[String] = ["Station", "Stops", "Waiting"]
@@ -67,6 +70,7 @@ func refresh() -> void:
 		item.set_metadata(Column.NAME, station)
 	_empty.visible = stations.is_empty()
 	_table.visible = not stations.is_empty()
+	refreshed.emit()
 
 
 func _interchanges() -> Array[InterchangeData]:
