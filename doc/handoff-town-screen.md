@@ -16,7 +16,13 @@ place. 7d (the UI) is the next piece, put off on purpose ("we don't do the list 
 | 7a | `PassengerPatience` rule, `GameConstants.PASSENGER_PATIENCE_SECONDS` = 240 | 7dc7bf97 |
 | 7b | Waiting passengers give up on the spawner tick (`StationGoodsSpawner.send_home()`) | 374e0131 |
 | 7c | Per-town counters `TownData.picked_up` / `gave_up` / `satisfaction()` (`TownSatisfaction`) | 70397c7c |
-| **7d** | **Town list + minimal town screen** | open |
+| 7d-1a | `TownList` + `TownStationsFinder`: name, stations (interchanges), waiting, refresh every 3 s | 0583f15e |
+| 7d-1b | `TownsDialog` on T | 188fd1ab |
+| 7d-2a | `TownDialog` from the list ("Show town…", double-click, Enter) | bec0d346 |
+| 7d-2b | `TownStationList`: the town's stations, kinds of stops, waiting | 124e0d0e |
+| 7d-2c | `TownFigures`: population, picked up, gave up, satisfaction | 5c30d634 |
+
+**7d is done (2026-12-17); the lines plan is complete.** The rest of this note is the original handoff.
 
 How passengers decide, wait and give up is documented in `doc/passenger-transit.md`.
 
