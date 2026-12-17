@@ -1,0 +1,368 @@
+{
+  "key": "zil_157_covered_truck",
+  "destination": "assets/meshes/vehicles/road/zil_157_covered_truck/mesh",
+  "texture_directory": "tex",
+  "source": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/road/zil_157_covered_truck/blend/zil_157_lowpoly_v16_covered.blend",
+  "assembly_blend": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/road/zil_157_covered_truck/exports/zil_157_covered_truck_godot.blend",
+  "material_count": 3,
+  "merged_mesh_name": "ZIL_157_Covered",
+  "road_placement": {
+    "origin_xyz": [
+      -0.0017949963609377544,
+      -0.21129006147384644,
+      -0.03595498204231262
+    ],
+    "scale": 1.8345339020541778,
+    "atlas_uv": "ZIL157_Atlas"
+  },
+  "copyright": "Based on ZIL157 by Labus, CC BY 4.0. Modified covered truck mesh and textures.",
+  "components": [
+    {
+      "object": "Bed side catches",
+      "name": "Bed side catches",
+      "triangles": 90,
+      "material_count": 1,
+      "atlas_uv": "ZIL157_Atlas"
+    },
+    {
+      "object": "Bed underframe",
+      "name": "Bed underframe",
+      "triangles": 371,
+      "material_count": 1,
+      "atlas_uv": "ZIL157_Atlas"
+    },
+    {
+      "object": "Bonnet leading edge",
+      "name": "Bonnet leading edge",
+      "triangles": 190,
+      "material_count": 1,
+      "atlas_uv": "ZIL157_Atlas"
+    },
+    {
+      "object": "Bonnet side panels",
+      "name": "Bonnet side panels",
+      "triangles": 415,
+      "material_count": 1,
+      "atlas_uv": "ZIL157_Atlas"
+    },
+    {
+      "object": "Bonnet top",
+      "name": "Bonnet top",
+      "triangles": 228,
+      "material_count": 1,
+      "atlas_uv": "ZIL157_Atlas"
+    },
+    {
+      "object": "Cab door hinges",
+      "name": "Cab door hinges",
+      "triangles": 72,
+      "material_count": 1,
+      "atlas_uv": "ZIL157_Atlas"
+    },
+    {
+      "object": "Cab shell · rebuilt",
+      "name": "Cab shell · rebuilt",
+      "triangles": 1266,
+      "material_count": 1,
+      "atlas_uv": "ZIL157_Atlas"
+    },
+    {
+      "object": "Canvas bow 01",
+      "name": "Canvas bow 01",
+      "triangles": 100,
+      "material_count": 1,
+      "atlas_uv": "ZIL157_Atlas"
+    },
+    {
+      "object": "Canvas bow 02",
+      "name": "Canvas bow 02",
+      "triangles": 100,
+      "material_count": 1,
+      "atlas_uv": "ZIL157_Atlas"
+    },
+    {
+      "object": "Canvas bow 03",
+      "name": "Canvas bow 03",
+      "triangles": 100,
+      "material_count": 1,
+      "atlas_uv": "ZIL157_Atlas"
+    },
+    {
+      "object": "Canvas bow 04",
+      "name": "Canvas bow 04",
+      "triangles": 100,
+      "material_count": 1,
+      "atlas_uv": "ZIL157_Atlas"
+    },
+    {
+      "object": "Canvas bow 05",
+      "name": "Canvas bow 05",
+      "triangles": 100,
+      "material_count": 1,
+      "atlas_uv": "ZIL157_Atlas"
+    },
+    {
+      "object": "Canvas bow mounts",
+      "name": "Canvas bow mounts",
+      "triangles": 330,
+      "material_count": 1,
+      "atlas_uv": "ZIL157_Atlas"
+    },
+    {
+      "object": "Canvas cover · fitted",
+      "name": "Canvas cover · fitted",
+      "triangles": 352,
+      "material_count": 2,
+      "atlas_uv": "ZIL157_Atlas"
+    },
+    {
+      "object": "Canvas hem return · tucked with lower backing",
+      "name": "Canvas hem return · tucked with lower backing",
+      "triangles": 72,
+      "material_count": 2,
+      "atlas_uv": "ZIL157_Atlas"
+    },
+    {
+      "object": "Cargo bed",
+      "name": "Cargo bed",
+      "triangles": 775,
+      "material_count": 1,
+      "atlas_uv": "ZIL157_Atlas"
+    },
+    {
+      "object": "Chassis frame",
+      "name": "Chassis frame",
+      "triangles": 140,
+      "material_count": 1,
+      "atlas_uv": "ZIL157_Atlas"
+    },
+    {
+      "object": "Fenders and supports",
+      "name": "Fenders and supports",
+      "triangles": 1324,
+      "material_count": 1,
+      "atlas_uv": "ZIL157_Atlas"
+    },
+    {
+      "object": "Front axle",
+      "name": "Front axle",
+      "triangles": 56,
+      "material_count": 1,
+      "atlas_uv": "ZIL157_Atlas"
+    },
+    {
+      "object": "Front bumper assembly",
+      "name": "Front bumper assembly",
+      "triangles": 321,
+      "material_count": 1,
+      "atlas_uv": "ZIL157_Atlas"
+    },
+    {
+      "object": "Front wheel Left",
+      "name": "Front wheel Left",
+      "triangles": 552,
+      "material_count": 1,
+      "atlas_uv": "ZIL157_Atlas"
+    },
+    {
+      "object": "Front wheel Right",
+      "name": "Front wheel Right",
+      "triangles": 552,
+      "material_count": 1,
+      "atlas_uv": "ZIL157_Atlas"
+    },
+    {
+      "object": "Fuel tank and toolbox assembly",
+      "name": "Fuel tank and toolbox assembly",
+      "triangles": 383,
+      "material_count": 1,
+      "atlas_uv": "ZIL157_Atlas"
+    },
+    {
+      "object": "Interior bed seat brackets",
+      "name": "Interior bed seat brackets",
+      "triangles": 34,
+      "material_count": 1,
+      "atlas_uv": "ZIL157_Atlas"
+    },
+    {
+      "object": "Interior folded seats",
+      "name": "Interior folded seats",
+      "triangles": 44,
+      "material_count": 1,
+      "atlas_uv": "ZIL157_Atlas"
+    },
+    {
+      "object": "Left door · rebuilt",
+      "name": "Left door · rebuilt",
+      "triangles": 539,
+      "material_count": 1,
+      "atlas_uv": "ZIL157_Atlas"
+    },
+    {
+      "object": "Left fender marker light",
+      "name": "Left fender marker light",
+      "triangles": 72,
+      "material_count": 1,
+      "atlas_uv": "ZIL157_Atlas"
+    },
+    {
+      "object": "Left headlamp assembly",
+      "name": "Left headlamp assembly",
+      "triangles": 300,
+      "material_count": 1,
+      "atlas_uv": "ZIL157_Atlas"
+    },
+    {
+      "object": "Left mirror",
+      "name": "Left mirror",
+      "triangles": 96,
+      "material_count": 1,
+      "atlas_uv": "ZIL157_Atlas"
+    },
+    {
+      "object": "Lower radiator shroud",
+      "name": "Lower radiator shroud",
+      "triangles": 36,
+      "material_count": 1,
+      "atlas_uv": "ZIL157_Atlas"
+    },
+    {
+      "object": "Middle axle",
+      "name": "Middle axle",
+      "triangles": 56,
+      "material_count": 1,
+      "atlas_uv": "ZIL157_Atlas"
+    },
+    {
+      "object": "Middle wheel Left",
+      "name": "Middle wheel Left",
+      "triangles": 552,
+      "material_count": 1,
+      "atlas_uv": "ZIL157_Atlas"
+    },
+    {
+      "object": "Middle wheel Right",
+      "name": "Middle wheel Right",
+      "triangles": 552,
+      "material_count": 1,
+      "atlas_uv": "ZIL157_Atlas"
+    },
+    {
+      "object": "Radiator assembly",
+      "name": "Radiator assembly",
+      "triangles": 264,
+      "material_count": 1,
+      "atlas_uv": "ZIL157_Atlas"
+    },
+    {
+      "object": "Rear axle",
+      "name": "Rear axle",
+      "triangles": 56,
+      "material_count": 1,
+      "atlas_uv": "ZIL157_Atlas"
+    },
+    {
+      "object": "Rear cab window · seal and glass",
+      "name": "Rear cab window · seal and glass",
+      "triangles": 170,
+      "material_count": 2,
+      "atlas_uv": "ZIL157_Atlas"
+    },
+    {
+      "object": "Rear wheel Left",
+      "name": "Rear wheel Left",
+      "triangles": 552,
+      "material_count": 1,
+      "atlas_uv": "ZIL157_Atlas"
+    },
+    {
+      "object": "Rear wheel Right",
+      "name": "Rear wheel Right",
+      "triangles": 552,
+      "material_count": 1,
+      "atlas_uv": "ZIL157_Atlas"
+    },
+    {
+      "object": "Right door · rebuilt",
+      "name": "Right door · rebuilt",
+      "triangles": 541,
+      "material_count": 1,
+      "atlas_uv": "ZIL157_Atlas"
+    },
+    {
+      "object": "Right fender marker light",
+      "name": "Right fender marker light",
+      "triangles": 72,
+      "material_count": 1,
+      "atlas_uv": "ZIL157_Atlas"
+    },
+    {
+      "object": "Right headlamp assembly",
+      "name": "Right headlamp assembly",
+      "triangles": 300,
+      "material_count": 1,
+      "atlas_uv": "ZIL157_Atlas"
+    },
+    {
+      "object": "Right mirror",
+      "name": "Right mirror",
+      "triangles": 90,
+      "material_count": 1,
+      "atlas_uv": "ZIL157_Atlas"
+    },
+    {
+      "object": "Running boards and steps",
+      "name": "Running boards and steps",
+      "triangles": 146,
+      "material_count": 1,
+      "atlas_uv": "ZIL157_Atlas"
+    },
+    {
+      "object": "Tailgate assembly",
+      "name": "Tailgate assembly",
+      "triangles": 242,
+      "material_count": 1,
+      "atlas_uv": "ZIL157_Atlas"
+    },
+    {
+      "object": "Tailgate hinges",
+      "name": "Tailgate hinges",
+      "triangles": 70,
+      "material_count": 1,
+      "atlas_uv": "ZIL157_Atlas"
+    },
+    {
+      "object": "Tailgate latch bar",
+      "name": "Tailgate latch bar",
+      "triangles": 50,
+      "material_count": 1,
+      "atlas_uv": "ZIL157_Atlas"
+    },
+    {
+      "object": "Windscreen frame",
+      "name": "Windscreen frame",
+      "triangles": 344,
+      "material_count": 1,
+      "atlas_uv": "ZIL157_Atlas"
+    },
+    {
+      "object": "Windscreen glass",
+      "name": "Windscreen glass",
+      "triangles": 34,
+      "material_count": 1,
+      "atlas_uv": "ZIL157_Atlas"
+    },
+    {
+      "object": "Wipers and mounts",
+      "name": "Wipers and mounts",
+      "triangles": 90,
+      "material_count": 1,
+      "atlas_uv": "ZIL157_Atlas"
+    }
+  ],
+  "notes": [
+    "Covered v16 geometry and baked atlas. Uniformly scaled to the saved side drawing’s 6.684 m overall length.",
+    "The origin is on the measured tire tread plane, laterally aligned with the mean wheel centerline and longitudinally centered between the outer extents."
+  ]
+}
