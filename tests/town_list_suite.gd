@@ -2,7 +2,7 @@ extends RefCounted
 ## Town list (lines plan 7d-1a): TownStationsFinder counts a town's interchanges and the passengers waiting
 ## there; TownList shows one row per town and redraws on its refresh timer. 7d-1b: T opens the
 ## TownsDialog, which shows the session's towns. 7d-2a: "Show town…" or activating a row opens the
-## TownDialog on top.
+## TownDialog on top. 7d-2b: the town screen lists the town's stations (TownStationList).
 ##
 ## No map: towns and interchanges are made here and given to the list (use_given). Only test_dialog
 ## sets GlobalState.towns, as the dialog's list reads the session, and puts the old list back.
@@ -21,7 +21,7 @@ func check(condition: bool, message: String) -> void:
 func run(scene_tree: SceneTree) -> int:
 	tree = scene_tree
 	GameTypes.ensure_initialized()
-	for test: StringName in [&"test_town_stations", &"test_rows", &"test_list", &"test_key", &"test_dialog", &"test_open_town"]:
+	for test: StringName in [&"test_town_stations", &"test_rows", &"test_list", &"test_key", &"test_dialog", &"test_open_town", &"test_station_rows", &"test_station_list"]:
 		if await call(test) != true:
 			check(false, "%s aborted" % test)
 	print("Town list tests: %d passed, %d failures" % [passed, failures])
@@ -195,4 +195,65 @@ func test_open_town() -> bool:
 	check(dialog.show_town(null) == null, "No town, no screen")
 	viewport.free()
 	GlobalState.towns = old_towns
+	return true
+
+## A named station of `town` with `waiting` passengers and one stop per domain in `kinds`.
+func _station(town: TownData, station_name: String, waiting: int, kinds: Array[StringName]) -> InterchangeData:
+	var station: InterchangeData = _interchange(town, waiting)
+	station.interchange_name = station_name
+	for kind: StringName in kinds:
+		station.stops.append(RailStationData.new() if kind == EnumInfrDomain.RAIL else RoadStationData.new())
+	return station
+
+# 7d-2b: a station's row: own name without the town, kinds of stops rail first, waiting passengers.
+func test_station_rows() -> bool:
+	var js: TownData = _town("Jushno-Sachalinsk")
+	var hbf: InterchangeData = _station(js, "HBF", 12, [EnumInfrDomain.ROAD, EnumInfrDomain.RAIL, EnumInfrDomain.ROAD])
+	check(TownStationList.row(hbf) == PackedStringArray(["HBF", "Rail, Road", "12"]), "Row: %s" % [TownStationList.row(hbf)])
+	var bare: InterchangeData = _station(js, "", 0, [])
+	check(TownStationList.row(bare) == PackedStringArray(["Station", "—", "0"]), "Nameless, without stops: %s" % [TownStationList.row(bare)])
+
+	var names: Array[String] = []
+	var stations: Array[InterchangeData] = [_station(js, "Halt 10", 0, []), _station(js, "hbf", 0, []), _station(js, "Halt 2", 0, [])]
+	for station: InterchangeData in TownStationList.sorted(stations):
+		names.append(TownStationList.name_of(station))
+	check(names == ["Halt 2", "Halt 10", "hbf"], "Sorted by name as read: %s" % [names])
+	return true
+
+# 7d-2b: the town screen lists only that town's stations, keeps the waiting numbers fresh, and says so
+# when the town has none.
+func test_station_list() -> bool:
+	var js: TownData = _town("Jushno-Sachalinsk")
+	var korsakov: TownData = _town("Korsakov")
+	var hbf: InterchangeData = _station(js, "HBF", 4, [EnumInfrDomain.RAIL])
+	var all: Array[InterchangeData] = [hbf, _station(js, "Market", 1, [EnumInfrDomain.ROAD]), _station(korsakov, "Port", 9, [EnumInfrDomain.ROAD])]
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(1280, 720)
+	tree.root.add_child(viewport)
+	var screen := TownDialog.create(js)
+	var list: TownStationList = screen.get_node("%Stations")
+	list.use_given = true
+	list.interchanges = all
+	viewport.add_child(screen)
+	await tree.process_frame
+
+	var table: Tree = list.get_node("%StationsTable")
+	var timer: Timer = list.get_node("%RefreshTimer")
+	var rows: Array[TreeItem] = table.get_root().get_children()
+	check(rows.size() == 2, "JS has two stations; Korsakov's port is not listed: %d" % rows.size())
+	if rows.size() == 2:
+		check(rows[0].get_text(TownStationList.Column.NAME) == "HBF" and rows[0].get_text(TownStationList.Column.STOPS) == "Rail"
+			and rows[0].get_text(TownStationList.Column.WAITING) == "4", "HBF first: rail, 4 waiting")
+		check(rows[1].get_text(TownStationList.Column.NAME) == "Market" and rows[1].get_text(TownStationList.Column.WAITING) == "1",
+			"Then the market stop, 1 waiting")
+	check(not timer.is_stopped() and not list.get_node("%NoStations").visible, "Counting while shown, no empty note")
+
+	check(hbf.inventory.change_stack(&"passenger", 900, 3), "Three more arrive at HBF")
+	timer.timeout.emit()
+	check(table.get_root().get_child(0).get_text(TownStationList.Column.WAITING) == "7", "The tick shows 7 waiting at HBF")
+
+	list.town = _town("Dolinsk")
+	list.refresh()
+	check(list.get_node("%NoStations").visible and not table.visible, "A town without stations says so")
+	viewport.free()
 	return true

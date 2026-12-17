@@ -2,6 +2,8 @@
 
 [ext_resource type="PackedScene" uid="uid://debfh21jesa8u" path="res://scenes/ui/dialogs/default_dialog.tscn" id="1_frame"]
 [ext_resource type="Script" path="res://game/gamescripts/ui/dialogs/towns/town_dialog.gd" id="2_script"]
+[ext_resource type="Script" path="res://game/gamescripts/ui/dialogs/common/section_header.gd" id="3_header"]
+[ext_resource type="PackedScene" path="res://scenes/ui/dialogs/towns/town_station_list.tscn" id="4_stations"]
 
 [node name="TownDialog" instance=ExtResource("1_frame")]
 script = ExtResource("2_script")
@@ -9,15 +11,18 @@ dialog_key = "TownDialog"
 title_text = "Town"
 
 [node name="Panel" parent="." index="0"]
-custom_minimum_size = Vector2(480, 320)
+custom_minimum_size = Vector2(520, 380)
 
 [node name="Headline" parent="Panel/Padding/Layout" index="0"]
 text = "Town"
 
-[node name="Placeholder" type="Label" parent="Panel/Padding/Layout/Content" index="0"]
+[node name="StationsHeader" type="HBoxContainer" parent="Panel/Padding/Layout/Content" index="0"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("3_header")
+title = "Stations"
+
+[node name="Stations" parent="Panel/Padding/Layout/Content" index="1" instance=ExtResource("4_stations")]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
-theme_type_variation = &"MutedLabel"
-autowrap_mode = 3
-text = "Stations and figures of this town follow soon."
