@@ -550,7 +550,7 @@ houses = Array[Node3D]([Object(Node3D,"unique_name_in_owner":false,"process_mode
 , Object(Node3D,"unique_name_in_owner":false,"process_mode":0,"process_priority":0,"process_physics_priority":0,"process_thread_group":0,"physics_interpolation_mode":0,"auto_translate_mode":0,"editor_description":"","transform":Transform3D(0.60565513, 0, -0.79572725, 0, 1, 0, 0.79572725, 0, 0.60565513, 1054.7015, 11.722577, 1295.8197),"rotation_edit_mode":0,"rotation_order":2,"top_level":false,"visible":true,"visibility_parent":NodePath(""),"script":Resource("res://game/gamescripts/nodes/structures/editor_residence_3d.gd"),"placed_res_bld_type":"city_house_2","placed_town_num":1,"road_connection":null,"metadata/_custom_type_script":"uid://0dm7tfhu5lup")
 , Object(Node3D,"unique_name_in_owner":false,"process_mode":0,"process_priority":0,"process_physics_priority":0,"process_thread_group":0,"physics_interpolation_mode":0,"auto_translate_mode":0,"editor_description":"","transform":Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1011.63245, 12.782259, 1375.7777),"rotation_edit_mode":0,"rotation_order":2,"top_level":false,"visible":true,"visibility_parent":NodePath(""),"script":Resource("res://game/gamescripts/nodes/structures/editor_residence_3d.gd"),"placed_res_bld_type":"village_house_3","placed_town_num":1,"road_connection":null,"metadata/_custom_type_script":"uid://0dm7tfhu5lup")
 , Object(Node3D,"unique_name_in_owner":false,"process_mode":0,"process_priority":0,"process_physics_priority":0,"process_thread_group":0,"physics_interpolation_mode":0,"auto_translate_mode":0,"editor_description":"","transform":Transform3D(0.9756725, 0, 0.21923321, 0, 1, 0, -0.21923321, 0, 0.9756725, 1059.7272, 12.263829, 1313.8506),"rotation_edit_mode":0,"rotation_order":2,"top_level":false,"visible":true,"visibility_parent":NodePath(""),"script":Resource("res://game/gamescripts/nodes/structures/editor_residence_3d.gd"),"placed_res_bld_type":"village_house_2","placed_town_num":1,"road_connection":null,"metadata/_custom_type_script":"uid://0dm7tfhu5lup")
-, Object(Node3D,"unique_name_in_owner":false,"process_mode":0,"process_priority":0,"process_physics_priority":0,"process_thread_group":0,"physics_interpolation_mode":0,"auto_translate_mode":0,"editor_description":"","transform":Transform3D(-0.052283682, 0, 0.99863225, 0, 1, 0, -0.99863225, 0, -0.052283682, 979.9831, 12.668287, 1323.7611),"rotation_edit_mode":0,"rotation_order":2,"top_level":false,"visible":true,"visibility_parent":NodePath(""),"script":Resource("res://game/gamescripts/nodes/structures/editor_residence_3d.gd"),"placed_res_bld_type":"city_house_3","placed_town_num":1,"road_connection":null,"metadata/_custom_type_script":"uid://0dm7tfhu5lup")
+, Object(Node3D,"unique_name_in_owner":false,"process_mode":0,"process_priority":0,"process_physics_priority":0,"process_thread_group":0,"physics_interpolation_mode":0,"auto_translate_mode":0,"editor_description":"","transform":Transform3D(-0.99952435, 0, 0.030837558, 0, 1, 0, -0.030837558, 0, -0.99952435, 957.7305, 12.529697, 1314.5222),"rotation_edit_mode":0,"rotation_order":2,"top_level":false,"visible":true,"visibility_parent":NodePath(""),"script":Resource("res://game/gamescripts/nodes/structures/editor_residence_3d.gd"),"placed_res_bld_type":"city_house_3","placed_town_num":1,"road_connection":null,"metadata/_custom_type_script":"uid://0dm7tfhu5lup")
 , Object(Node3D,"unique_name_in_owner":false,"process_mode":0,"process_priority":0,"process_physics_priority":0,"process_thread_group":0,"physics_interpolation_mode":0,"auto_translate_mode":0,"editor_description":"","transform":Transform3D(-0.11778005, 0, -0.9930397, 0, 1, 0, 0.9930397, 0, -0.11778005, 973.83075, 13.218515, 1373.6837),"rotation_edit_mode":0,"rotation_order":2,"top_level":false,"visible":true,"visibility_parent":NodePath(""),"script":Resource("res://game/gamescripts/nodes/structures/editor_residence_3d.gd"),"placed_res_bld_type":"polish_house_3","placed_town_num":1,"road_connection":null,"metadata/_custom_type_script":"uid://0dm7tfhu5lup")
 , Object(Node3D,"unique_name_in_owner":false,"process_mode":0,"process_priority":0,"process_physics_priority":0,"process_thread_group":0,"physics_interpolation_mode":0,"auto_translate_mode":0,"editor_description":"","transform":Transform3D(0.15995008, 0, 0.9871251, 0, 1, 0, -0.9871251, 0, 0.15995008, 993.64075, 13.288591, 1379.1836),"rotation_edit_mode":0,"rotation_order":2,"top_level":false,"visible":true,"visibility_parent":NodePath(""),"script":Resource("res://game/gamescripts/nodes/structures/editor_residence_3d.gd"),"placed_res_bld_type":"polish_house_2","placed_town_num":1,"road_connection":null,"metadata/_custom_type_script":"uid://0dm7tfhu5lup")
 , Object(Node3D,"unique_name_in_owner":false,"process_mode":0,"process_priority":0,"process_physics_priority":0,"process_thread_group":0,"physics_interpolation_mode":0,"auto_translate_mode":0,"editor_description":"","transform":Transform3D(-0.41385132, 0, -0.9103445, 0, 1, 0, 0.9103445, 0, -0.41385132, 989.51575, 12.46394, 1303.8075),"rotation_edit_mode":0,"rotation_order":2,"top_level":false,"visible":true,"visibility_parent":NodePath(""),"script":Resource("res://game/gamescripts/nodes/structures/editor_residence_3d.gd"),"placed_res_bld_type":"village_house_2","placed_town_num":1,"road_connection":null,"metadata/_custom_type_script":"uid://0dm7tfhu5lup")
@@ -775,7 +775,7 @@ placed_town_num = 1
 road_connection = null
 
 [node name="CityHouse16" parent="Residences/1_Jarmen" unique_id=1008885115 instance=ExtResource("6_ac0fl")]
-transform = Transform3D(-0.052283682, 0, 0.99863225, 0, 1, 0, -0.99863225, 0, -0.052283682, 979.9831, 12.668287, 1323.7611)
+transform = Transform3D(-0.99952435, 0, 0.030837558, 0, 1, 0, -0.030837558, 0, -0.99952435, 957.7305, 12.529697, 1314.5222)
 placed_town_num = 1
 road_connection = null
 
@@ -2082,7 +2082,7 @@ type_key = "ESTATE"
 ind_name = "Sarnow Estate"
 metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
 
-[node name="Jarmen_Schuetzenhaus" type="Marker3D" parent="Industries"]
+[node name="Jarmen_Schuetzenhaus" type="Marker3D" parent="Industries" unique_id=239835035]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1042, 12.584, 1370)
 gizmo_extents = 10.0
 script = ExtResource("35_emjn5")
@@ -2091,8 +2091,8 @@ type_key = "RESTAURANT"
 ind_name = "Jarmen Hotel Schützenhaus"
 metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
 
-[node name="Jarmen_Schlachterei_Krueger" type="Marker3D" parent="Industries"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 995, 12.584, 1325)
+[node name="Jarmen_Schlachterei_Krueger" type="Marker3D" parent="Industries" unique_id=625646639]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 981.90314, 12.777721, 1324.1323)
 gizmo_extents = 10.0
 script = ExtResource("35_emjn5")
 num = 39
