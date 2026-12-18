@@ -5,6 +5,8 @@ extends RefCounted
 ## when that is cheaper, stands at a marker to reverse there, and turns at a track end on the way.
 ## Step 5: the route dialog offers a train rail stops and rail markers. Step 6: trains run on lines.
 ## Step 7: trains serve rail stops for goods and passengers (transfer stops, reach from the middle).
+## Reach test plan step 4 (test_rail_passengers): a passenger's whole trip by train, from waiting at one
+## station to arriving at another and paying the fare.
 ##
 ## Fixture (all railway track, like rail_signal_test):
 ##   main_in (0..100 along +x) ──switch── main_out (100..300)
@@ -41,7 +43,7 @@ func run(scene_tree: SceneTree) -> int:
 		push_error("Game catalogs failed to load")
 		return 1
 	_build_fixture()
-	for test: StringName in [&"test_executor_choice", &"test_validation", &"test_drive", &"test_reverse_in_place", &"test_zigzag", &"test_route_dialog", &"test_lines", &"test_stop_service"]:
+	for test: StringName in [&"test_executor_choice", &"test_validation", &"test_drive", &"test_reverse_in_place", &"test_zigzag", &"test_route_dialog", &"test_lines", &"test_stop_service", &"test_rail_passengers"]:
 		if call(test) != true:
 			check(false, "%s aborted" % test)
 	_free_fixture()
@@ -96,8 +98,9 @@ func make_fork(root_track: RailTrackData, branches: Array[RailTrackData]) -> Rai
 	return junction
 
 ## A powered 10 m railway vehicle (not a tram) facing increasing node order, its centre `distance`
-## metres along `track`. 10 kN on 20 t, up to 36 km/h.
-func make_train(track: RailTrackData, distance: float) -> Train3D:
+## metres along `track`. 10 kN on 20 t, up to 36 km/h. With `capacity` it carries goods or passengers
+## (a railcar); without, it is a bare locomotive that carries nothing.
+func make_train(track: RailTrackData, distance: float, capacity: GoodsCapacity = null) -> Train3D:
 	var train: Train3D = load(Train3D.EMPTY_SCENE_PATH).instantiate()
 	train.movement.direction = Enums.PathDirection.TRACK_NODES_INCREASE
 	train.movement.last_node = track.nodes[0]
@@ -111,7 +114,12 @@ func make_train(track: RailTrackData, distance: float) -> Train3D:
 	veh_type.mass_tonnes = 20.0
 	veh_type.tractive_effort_kn = 10.0
 	veh_type.motor_power_kw = 1000.0
+	veh_type.capacity = capacity
 	vehicle.vehicle_obj.veh_type = veh_type
+	# The train's entity, as Train3D.spawn_locomotive() gives it in the game: it makes the train a TRAIN
+	# to InventoryRoles, a carrier and deliverer, so boarding passengers count as picked up and arriving
+	# ones pay their fares (test_rail_passengers).
+	train.train_obj = TrainData.of(vehicle.vehicle_obj)
 	var camera := Camera3D.new()
 	camera.name = "Camera3D"
 	vehicle.add_child(camera)
@@ -374,3 +382,169 @@ func test_stop_service() -> bool:
 	check(single.inventory_access_point() == single.vehicles[0], "A single railcar at itself")
 	single.free()
 	return true
+
+#region Rail passengers end to end
+## Interchange numbers of the two stations in test_rail_passengers, and of a place no route reaches.
+const TOWN_STATION: int = 501
+const SIDING_STATION: int = 502
+const NOWHERE: int = 599
+
+## Reach test plan step 4 (2026-12-17): one passenger trip by train, from start to finish, through the
+## real services: nothing in the passenger path is stubbed.
+##
+## Where (the suite's track layout, see the header):
+##
+##   main_in 0 ──── stop 42 "Town" (30 m) ────── 100 ──switch── main_out
+##                  station A, interchange 501        └── siding ── stop 40 "Siding" (50 m)
+##                                                                   station B, interchange 502
+##
+## Who: a railcar for 20 passengers, starting 10 m along main_in, before stop 42, facing the switch.
+## Its plan: stop 42, then stop 40, both AUTO (what the route dialog makes new stops), not repeated.
+##
+## Waiting before it leaves:
+## - at A, 3 passengers for B: the train takes them;
+## - at A, 2 passengers for interchange 599, which no route reaches: they stay;
+## - at B, 2 passengers for A: the train ends its plan at B and goes no further, so they stay.
+##
+## What a whole trip needs, in the order it happens, and what each check below proves:
+## 1. Starting the plan registers it as a passenger route (PassengerTransitManager.register_plan), so
+##    the waiting passengers can count on it: A → B is reachable.
+## 2. At A the train stands centred at the platform; its middle vehicle (Train3D.inventory_access_point)
+##    is within InventoryTransferService.REACH_METRES of the station view, and AUTO service boards
+##    exactly those passengers the route brings closer to their target (PassengerBoardingPolicy).
+##    Boarding from a stop is announced (SignalBus.passengers_boarded), which counts them as picked up
+##    for their town (lines 7c).
+## 3. The train sets the switch into the siding and stands at B. Its passengers arrive: they leave the
+##    simulation instead of waiting at B (InventoryTransferService.completes_passenger_trip()), and the
+##    company is paid their fares, from where they boarded to where they arrived (PassengerFares).
+## 4. The finished plan no longer counts as a passenger route (unregister_route).
+##
+## The stations get real RailStation3D views (StationsHolder.create_station_3d()), because that is where
+## passengers wait and what the train has to reach; the interchange's shared stock is their inventory.
+## The company is the one of a player in the tree (CompanyData.current()). Everything made here is taken
+## away again at the end, so the other tests see the suite's fixture unchanged.
+func test_rail_passengers() -> bool:
+	# A fresh train: earlier tests left theirs somewhere on the layout. The switch starts on the main line,
+	# so the train has to set it itself.
+	for old: Train3D in added_trains:
+		old.plan_execution.stop(old)
+		GlobalState.trains.erase(old)
+		old.free()
+	added_trains.clear()
+	fork.set_connected_track(main_out.num)
+
+	# The services a passenger trip goes through: station views and the passenger network.
+	var old_stations: StationsHolder = Managers.stations
+	var old_transit: PassengerTransitManager = Managers.passenger_transit
+	var stations := StationsHolder.new()
+	tree.root.add_child(stations)
+	Managers.stations = stations
+	var transit := PassengerTransitManager.new()
+	tree.root.add_child(transit)
+	Managers.passenger_transit = transit
+
+	# Station A: a new platform on main_in. Station B: the suite's siding stop. Stops are placed where
+	# their anchor puts them on the track, as the map loader does; the station views stand there too.
+	var town_stop := RailStationData.new(42, "Town", -1)
+	town_stop.track_num = main_in.num
+	town_stop.anchor = LineAnchor.new(0, 30.0)
+	town_stop.position = main_in.curve.sample_baked(30.0)
+	catalog.stops_by_num[42] = town_stop
+	var siding_stop: RailStationData = catalog.stops_by_num[40]
+	var siding_position: Vector3 = siding_stop.position
+	siding_stop.position = siding.curve.sample_baked(50.0)
+	var station_a: InterchangeData = _rail_station(stations, TOWN_STATION, "Town", town_stop)
+	var station_b: InterchangeData = _rail_station(stations, SIDING_STATION, "Siding", siding_stop)
+
+	# A player, for the company that is paid the fares.
+	var player: PlayerAvatar = load("res://scenes/subscenes/player.tscn").instantiate()
+	tree.root.add_child(player)
+	var company: CompanyData = CompanyData.current()
+	check(company != null, "The player's company is there to be paid")
+	var cash_before: float = company.cash if company != null else 0.0
+	var delivered_before: int = company.passengers_delivered if company != null else 0
+	var boarded: Array[int] = [0]
+	var count_boarding := func(_stock: GoodsInventory, amount: int) -> void: boarded[0] += amount
+	SignalBus.passengers_boarded.connect(count_boarding)
+
+	# Who waits (see above).
+	check(station_a.inventory.change_stack(&"passenger", SIDING_STATION, 3), "3 wait at A for B")
+	check(station_a.inventory.change_stack(&"passenger", NOWHERE, 2), "2 wait at A for a place no route reaches")
+	check(station_b.inventory.change_stack(&"passenger", TOWN_STATION, 2), "2 wait at B for A")
+
+	var train: Train3D = make_train(main_in, 10.0, GoodsCapacity.of(20, BaseGoodsType.ResourceCategory.PASSENGER))
+	var executor: AbstractRailPlanExecutor = train.plan_execution
+	var on_board: GoodsInventory = train.get_inventory()
+	check(on_board != null and InventoryContainer.find_on(train).accepts(&"passenger"), "The railcar carries passengers")
+	train.route_plan.points = [_auto_rail_stop(42), _auto_rail_stop(40)]
+	train.route_plan.repeat_route = false
+
+	# 1. The running plan is a passenger route from A to B.
+	check(executor.start(train), "The plan starts: %s" % executor.status)
+	check(transit.route_of(train) != null and transit.is_reachable(TOWN_STATION, SIDING_STATION),
+		"While the plan runs, passengers at A can count on it to reach B")
+
+	# 2. At A: the three for B board, the two for nowhere stay.
+	check(drive_plan(train, func() -> bool: return executor.current_point == 1), "The train serves A and leaves for B: %s" % executor.status)
+	check(on_board.stack_amount(&"passenger", SIDING_STATION) == 3, "The 3 for B are on board: %d" % on_board.stack_amount(&"passenger", SIDING_STATION))
+	check(station_a.inventory.stack_amount(&"passenger", SIDING_STATION) == 0, "Nobody for B is left at A")
+	check(station_a.inventory.stack_amount(&"passenger", NOWHERE) == 2 and on_board.stack_amount(&"passenger", NOWHERE) == 0,
+		"The 2 for a place the train doesn't go stay at A")
+	check(boarded[0] == 3, "Boarding from the station was announced for 3 (picked up for the town): %d" % boarded[0])
+
+	# 3. At B: the train stands at the siding platform and its passengers arrive.
+	check(drive_plan(train, func() -> bool: return executor.status == "Plan complete"), "The train reaches B and completes the plan: %s" % executor.status)
+	var at: TrackStopPoint = train.movement.front_point()
+	check(at.track == siding and absf(at.offset - 50.0) < 1.0, "It stands centred at B, in the siding: %s" % at)
+	check(on_board.storage.total_passengers == 0, "Everyone got off: %d still on board" % on_board.storage.total_passengers)
+	check(station_b.inventory.stack_amount(&"passenger", SIDING_STATION) == 0, "Arrivals leave the game rather than wait at B")
+	check(station_b.inventory.stack_amount(&"passenger", TOWN_STATION) == 2 and boarded[0] == 3,
+		"The 2 at B for A stay: the plan ends here and goes no further")
+	if company != null:
+		# Fares as PassengerFares works them out, compared with the flat base fare: the distance A → B
+		# has to be paid for, or the origin got lost on the way.
+		var fare: float = PassengerFares.fare(PassengerFares.position_of(station_a), PassengerFares.position_of(station_b))
+		check(company.passengers_delivered - delivered_before == 3, "The company delivered 3 passengers: %d" % (company.passengers_delivered - delivered_before))
+		check(is_equal_approx(company.cash - cash_before, 3.0 * fare) and fare > PassengerFares.BASE_FARE,
+			"It is paid 3 distance fares of %.2f: %.2f" % [fare, company.cash - cash_before])
+
+	# 4. Done: the plan no longer counts for passengers.
+	check(transit.route_of(train) == null, "The finished plan is no passenger route any more")
+
+	# Take everything away again (see above).
+	SignalBus.passengers_boarded.disconnect(count_boarding)
+	player.free()
+	executor.stop(train)
+	catalog.stops_by_num.erase(42)
+	siding_stop.interchange = null
+	siding_stop.position = siding_position
+	for interchange: InterchangeData in [station_a, station_b]:
+		catalog.by_num.erase(interchange.num)
+		catalog.interchanges.erase(interchange)
+	Managers.stations = old_stations
+	Managers.passenger_transit = old_transit
+	stations.free()
+	transit.free()
+	return true
+
+## Station `num` named `station_name` with `stop` as its only platform, registered with the suite's
+## interchange catalog (passengers' targets and fares look it up there) and given its RailStation3D view,
+## which holds the interchange's shared stock.
+func _rail_station(stations: StationsHolder, num: int, station_name: String, stop: RailStationData) -> InterchangeData:
+	var interchange := InterchangeData.new()
+	interchange.num = num
+	interchange.interchange_name = station_name
+	interchange.stops.append(stop)
+	stop.interchange = interchange
+	catalog.by_num[num] = interchange
+	catalog.interchanges.append(interchange)
+	stations.create_station_3d(stop)
+	return interchange
+
+## A rail stop as the route dialog adds it: AUTO, so passengers are served wherever the stop belongs to
+## an interchange and the train carries passengers (StopServiceRules).
+func _auto_rail_stop(num: int) -> RoutePoint:
+	var point: RoutePoint = route_point(RoutePoint.Kind.STOP, num)
+	point.service = EnumStopService.AUTO
+	return point
+#endregion
