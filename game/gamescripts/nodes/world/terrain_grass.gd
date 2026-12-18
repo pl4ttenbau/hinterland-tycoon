@@ -21,12 +21,19 @@ const MAX_WATER_PLANES: int = 32
 		if is_node_ready():
 			rebuild()
 ## Spacing controls the actual GPU population. Call rebuild() after changing it at runtime.
-@export_range(0.75, 2.0, 0.125) var instance_spacing: float = 1.0
+## Tighter than an even spread needs, so clumps can be denser than 1 tuft per m²;
+## clumping rejects most candidates between clumps again.
+@export_range(0.75, 2.0, 0.125) var instance_spacing: float = 0.75
 ## Fraction of candidates retained; reducing spacing is more costly than raising this.
 @export_range(0.0, 1.0, 0.05) var density: float = 0.75
+## 0 spreads grass evenly; higher values bunch it into clumps with sparse gaps
+## between them (taller in the clump centres). Call rebuild() after changing it.
+@export_range(0.0, 1.0, 0.05) var clump_strength: float = 0.7
+## Rough clump diameter in metres.
+@export_range(1.0, 10.0, 0.25) var clump_size: float = 3.5
 ## Range is capped by tile coverage. Call rebuild() after changing these settings.
-@export_range(4.0, 32.0, 1.0) var draw_distance: float = 16.0
-@export_range(2.0, 31.0, 1.0) var fade_start: float = 10.0
+@export_range(4.0, 32.0, 1.0) var draw_distance: float = 32.0
+@export_range(2.0, 31.0, 1.0) var fade_start: float = 24.0
 ## Map-specific terrain eligibility and optional general grass coverage mask.
 @export var grass_areas: GrassAreas = preload("res://world/default/vegetation/grass_areas.tres")
 @export_range(0.5, 1.0, 0.01) var minimum_normal_y: float = 0.85
@@ -113,6 +120,7 @@ func rebuild() -> void:
 	var params: Dictionary = {
 		"instance_rows": _rows, "instance_spacing": spacing,
 		"density": clampf(density, 0.0, 1.0), "minimum_normal_y": minimum_normal_y,
+		"clump_strength": clampf(clump_strength, 0.0, 1.0), "clump_size": clump_size,
 		"_vertex_spacing": terrain.vertex_spacing, "_region_size": terrain.region_size,
 		"_region_map": terrain.data.get_region_map(),
 	}

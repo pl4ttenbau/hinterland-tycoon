@@ -10,6 +10,7 @@ grass_material = ExtResource("2_material")
 grass_areas = ExtResource("3_default")
 instance_spacing = 1.25
 density = 0.9
+clump_strength = 0.0
 draw_distance = 24.0
 fade_start = 18.0
 minimum_normal_y = 0.9
