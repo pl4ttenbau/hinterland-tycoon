@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/gamescripts/nodes/world/collections/world_map_scene.gd" id="1_world"]
+[ext_resource type="PackedScene" path="res://world/tumauzd/mapscenes/terrain/terrain_tumauzd.tscn" id="2_terrain"]
+[ext_resource type="PackedScene" path="res://assets/packed/environment/day_environment.tscn" id="3_environment"]
+[ext_resource type="Script" path="res://game/gamescripts/nodes/world/collections/world_houses.gd" id="4_residences"]
+[ext_resource type="PackedScene" path="res://world/tumauzd/mapscenes/towns_tumauzd.tscn" id="5_towns"]
+[ext_resource type="PackedScene" path="res://world/tumauzd/mapscenes/editorobjects_tumauzd.tscn" id="6_editor"]
+[ext_resource type="PackedScene" path="res://world/tumauzd/mapscenes/industries_tumauzd.tscn" id="7_industries"]
+[ext_resource type="Script" path="res://game/gamescripts/services/importexport/deco_loader.gd" id="8_deco"]
+[ext_resource type="Script" path="res://game/gamescripts/nodes/marker/world_cursor.gd" id="9_cursor"]
+[ext_resource type="Script" path="res://addons/hinterland_tools/editor_cache.gd" id="10_cache"]
+[ext_resource type="Script" path="res://world/tumauzd/mapscenes/tuma_terrain_raycaster.gd" id="11_raycaster"]
+
+[node name="WorldTuma" type="Node3D" node_paths=PackedStringArray("terrain")]
+script = ExtResource("1_world")
+map_key = "tumauzd"
+terrain = NodePath("WorldTerrain")
+metadata/reference_year = 1962
+metadata/map_region_footprint_m = Vector2(4000, 4000)
+
+[node name="WorldTerrain" parent="." instance=ExtResource("2_terrain")]
+show_grid = false
+show_region_grid = false
+
+[node name="Towns" parent="." node_paths=PackedStringArray("world_scene") instance=ExtResource("5_towns")]
+world_scene = NodePath("..")
+
+[node name="Residences" type="Node" parent="." node_paths=PackedStringArray("world_scene")]
+script = ExtResource("4_residences")
+world_scene = NodePath("..")
+
+[node name="Industries" parent="." node_paths=PackedStringArray("world_scene") instance=ExtResource("7_industries")]
+world_scene = NodePath("..")
+
+[node name="Deco" type="Node" parent="."]
+script = ExtResource("8_deco")
+
+[node name="EditorObjects" parent="." instance=ExtResource("6_editor")]
+
+[node name="DayEnvironment" parent="." instance=ExtResource("3_environment")]
+
+[node name="WorldCursor3D" type="Marker3D" parent="."]
+position = Vector3(3561.75330949942, 10.6328125, 1265.56871026859)
+gizmo_extents = 10.0
+script = ExtResource("9_cursor")
+
+[node name="EditorCache" type="Node3D" parent="."]
+script = ExtResource("10_cache")
+
+[node name="TerrainRaycaster" type="Node" parent="."]
+script = ExtResource("11_raycaster")
