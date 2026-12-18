@@ -1565,8 +1565,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1259.344, 24.010853, -488.871
 gizmo_extents = 10.0
 script = ExtResource("6_xms7c")
 num = 11
-type_key = "FARM"
-ind_name = "Jarkwitz Manor"
+type_key = "ESTATE"
+ind_name = "Jarkvitz Estate"
 metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
 
 [node name="Barth_VEB_Landmaschinenbau" type="Marker3D" parent="Industries" unique_id=184924518]
@@ -1720,6 +1720,42 @@ script = ExtResource("6_xms7c")
 num = 28
 type_key = "FISHERY"
 ind_name = "Zingster Fisch"
+metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
+
+[node name="Hohendorf_Estate" type="Marker3D" parent="Industries"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 468.769, 23.797, -806.61)
+gizmo_extents = 10.0
+script = ExtResource("6_xms7c")
+num = 29
+type_key = "ESTATE"
+ind_name = "Hohendorf Estate"
+metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
+
+[node name="Divitz_Estate" type="Marker3D" parent="Industries"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -691.573, 23.225, -412.737)
+gizmo_extents = 10.0
+script = ExtResource("6_xms7c")
+num = 30
+type_key = "ESTATE"
+ind_name = "Divitz Estate"
+metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
+
+[node name="Gross_Kordshagen_Estate" type="Marker3D" parent="Industries"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -74.349, 23.703, -413.901)
+gizmo_extents = 10.0
+script = ExtResource("6_xms7c")
+num = 31
+type_key = "ESTATE"
+ind_name = "Groß Kordshagen Estate"
+metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
+
+[node name="Hessenburg_Estate" type="Marker3D" parent="Industries"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1325, 23.893, -226)
+gizmo_extents = 10.0
+script = ExtResource("6_xms7c")
+num = 32
+type_key = "ESTATE"
+ind_name = "Hessenburg Estate"
 metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
 
 [node name="Deco" type="Node" parent="." unique_id=1694033365]

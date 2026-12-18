@@ -14,7 +14,8 @@ static func fill_recipe_list(list: ItemList, rows: Array[TransformedGood], inven
 		if inventory != null:
 			var amount: float = inventory.stack_amount(row.res_key) if inputs else inventory.get_amount(row.res_key)
 			stock = "%s in stock" % quantity(amount)
-		var label: String = "%s × %s per batch · %s" % [quantity(row.res_modifier), row.res_key.capitalize(), stock]
+		var batch_amount: String = ("%.3f" % row.res_modifier).rstrip("0").rstrip(".") if row.res_modifier < 1.0 else quantity(row.res_modifier)
+		var label: String = "%s × %s per batch · %s" % [batch_amount, row.res_key.capitalize(), stock]
 		if row.is_boost():
 			# Optional input: shown with what it adds, e.g. "optional, +50 % output".
 			label += " · optional, +%d %% output" % roundi(row.boost * 100.0)

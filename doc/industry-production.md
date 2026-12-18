@@ -18,6 +18,24 @@ Raw producers such as coal mines have no inputs. Consumers such as coal plants r
 
 Map placeholders still use the industry key. Their optional name takes precedence over the recipe's display name.
 
+### Agricultural estates
+
+The Estate recipe uses the optional `random_output` definition. Candidate outputs
+use their `produces` amounts as relative weights, and `chances` gives each
+candidate its independent selection probability. A site with no successful
+rolls selects one candidate. A site-specific seed from the map, industry key
+and horizontal position makes the mix and quantities reproducible across map
+starts. The resolved recipe lives on the industry instance and is used by
+production, the industry dialog and transport routing.
+
+Estates produce a combined 0.04–0.10 cargo units per five-second batch,
+or about 29–72 cargo units in 30 game days at the default clock pace.
+Farm and Ranch recipes have also been reduced to early agricultural rates.
+Future upgrades can increase the capacity and specialize production while
+retaining the original estate and farm buildings. Seasonal production and
+farm/ranch modernization are future features.
+
+
 ## Town wealth
 
 An industry remembers the nearest placed town when it spawns, using horizontal distance to the town center. Town wealth starts at zero. Each successful batch with inputs and no outputs adds **0.1 wealth per consumed unit** to that town, whether the goods come from the industry's own inventory or a connected interchange. Power plants, malls, shops, and restaurants currently qualify. Town wealth is available as a session value for future town growth.

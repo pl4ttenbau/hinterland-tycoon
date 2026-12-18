@@ -1808,8 +1808,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2796.523, 13.625568, 2896.150
 gizmo_extents = 10.0
 script = ExtResource("35_emjn5")
 num = 3
-type_key = "RANCH"
-ind_name = "Putzar Mansion"
+type_key = "ESTATE"
+ind_name = "Putzar Estate"
 metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
 
 [node name="Sawmill_Rebelow" type="Marker3D" parent="Industries" unique_id=22096729]
@@ -2080,6 +2080,42 @@ script = ExtResource("35_emjn5")
 num = 33
 type_key = "BREWERY"
 ind_name = "Bierhaus Bartow"
+metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
+
+[node name="Crien_Estate" type="Marker3D" parent="Industries"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1679, 11.993, 2044)
+gizmo_extents = 10.0
+script = ExtResource("35_emjn5")
+num = 34
+type_key = "ESTATE"
+ind_name = "Crien Estate"
+metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
+
+[node name="Krusenkrien_Estate" type="Marker3D" parent="Industries"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1338, 13.329, 1945)
+gizmo_extents = 10.0
+script = ExtResource("35_emjn5")
+num = 35
+type_key = "ESTATE"
+ind_name = "Krusenkrien Estate"
+metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
+
+[node name="Drewelow_Estate" type="Marker3D" parent="Industries"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2155, 12.881, 2445)
+gizmo_extents = 10.0
+script = ExtResource("35_emjn5")
+num = 36
+type_key = "ESTATE"
+ind_name = "Drewelow–Fasanenhof Estate"
+metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
+
+[node name="Sarnow_Estate" type="Marker3D" parent="Industries"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2598, 14.095, 2708)
+gizmo_extents = 10.0
+script = ExtResource("35_emjn5")
+num = 37
+type_key = "ESTATE"
+ind_name = "Sarnow Estate"
 metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
 
 [node name="DayEnvironment" parent="." unique_id=1951453717 instance=ExtResource("51_rrrix")]

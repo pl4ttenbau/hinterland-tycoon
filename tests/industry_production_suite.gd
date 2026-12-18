@@ -19,6 +19,7 @@ func run() -> int:
 		test_boosted_mine,
 		test_boost_catalog,
 		test_catalog_boosts,
+		test_estate_profiles,
 		test_invalid_output,
 		test_tagged_passengers,
 		test_milk,
@@ -372,3 +373,31 @@ func recipe_keys(industry_key: String, inputs: bool) -> Array[String]:
 			for row: TransformedGood in (industry.requires if inputs else industry.produces):
 				keys.append(row.res_key)
 	return keys
+
+
+func test_estate_profiles() -> bool:
+	var estate: IndustryType = GameTypes.get_ind_type("ESTATE")
+	check(estate != null and estate.building.key == "estate", "Estate uses its registered building")
+	if estate == null:
+		return false
+	var mixes: Dictionary = {}
+	for site_seed: int in range(32):
+		var recipe: IndustryType = estate.recipe_for_site(site_seed)
+		var repeat: IndustryType = estate.recipe_for_site(site_seed)
+		var total: float = 0.0
+		var goods: Array[String] = []
+		check(recipe != estate and not recipe.produces.is_empty(), "Each estate gets a nonempty independent output recipe")
+		check(recipe.produces.size() == repeat.produces.size(), "Recreating a site preserves the output mix")
+		for index: int in recipe.produces.size():
+			var output: TransformedGood = recipe.produces[index]
+			total += output.res_modifier
+			goods.append(output.res_key)
+			check(output.res_key == repeat.produces[index].res_key and is_equal_approx(output.res_modifier, repeat.produces[index].res_modifier), "The site's output quantities are reproducible")
+		mixes[",".join(goods)] = true
+		check(total >= 0.04 - 0.000001 and total <= 0.10 + 0.000001, "Combined production stays inside the estate's small capacity")
+		var inventory: GoodsInventory = make_inventory(100)
+		check(IndustryProduction.run_batch(recipe, inventory) == Result.COMPLETED and is_equal_approx(inventory.used_capacity(), total), "The estate produces the selected quantities through the ordinary batch runner")
+	check(mixes.size() > 1, "Different sites produce different mixes")
+	check(estate.produces.size() == 4, "Resolving sites leaves the catalog unchanged")
+	check(GameTypes.get_ind_type("FARM").produces[0].res_modifier == 0.12 and GameTypes.get_ind_type("RANCH").requires[0].res_modifier == 0.09, "Early farm and ranch rates are reduced")
+	return true

@@ -16,6 +16,12 @@
 		}
 	},
 	{
+		"key": "estate",
+		"display_name": "Estate",
+		"scene_path": "res://assets/meshes/industry/estate/estate.tscn",
+		"construction": null
+	},
+	{
 		"key": "factory_small",
 		"display_name": "Small Factory",
 		"scene_path": "res://assets/meshes/industry/factory_small/factory_small.tscn",

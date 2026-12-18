@@ -66,7 +66,7 @@ func validate_goods(goods: Dictionary) -> Error:
 	for definition: IndustryType in industries:
 		for amount: TransformedGood in definition.requires + definition.produces:
 			var good: BaseGoodsType = goods.get(amount.res_key)
-			if good == null or (good.is_passenger() and amount.res_modifier != floorf(amount.res_modifier)):
+			if good == null or (good.is_passenger() and (amount.res_modifier != floorf(amount.res_modifier) or not definition.random_output_chances.is_empty())):
 				return _fail(INDUSTRIES_PATH, "%s has invalid recipe quantity for %s." % [definition.key, amount.res_key])
 	return OK
 
@@ -121,7 +121,29 @@ func _read_industry(row: Dictionary) -> IndustryType:
 	# A boost raises output, so it only makes sense on an industry that produces something.
 	if definition.produces.is_empty() and definition.requires.any(func(input: TransformedGood) -> bool: return input.is_boost()):
 		return null
+	if row.has("random_output") and not _read_random_output(row.random_output, definition):
+		return null
 	return definition
+
+
+func _read_random_output(config: Variant, definition: IndustryType) -> bool:
+	if not config is Dictionary or definition.produces.is_empty() or not definition.requires.is_empty():
+		return false
+	var minimum: Variant = config.get("min_total")
+	var maximum: Variant = config.get("max_total")
+	var chances: Variant = config.get("chances")
+	if not _is_number(minimum) or not _is_number(maximum) or float(minimum) <= 0.0 or float(maximum) < float(minimum):
+		return false
+	if not chances is Dictionary or chances.size() != definition.produces.size():
+		return false
+	for output: TransformedGood in definition.produces:
+		var chance: Variant = chances.get(output.res_key)
+		if not _is_number(chance) or float(chance) <= 0.0 or float(chance) > 1.0 or definition.random_output_chances.has(output.res_key):
+			return false
+		definition.random_output_chances[output.res_key] = float(chance)
+	definition.random_output_min = float(minimum)
+	definition.random_output_max = float(maximum)
+	return true
 
 
 ## Rows like {"good": "grains", "amount": 4}. Inputs (`inputs_with_boosts`) may also carry a

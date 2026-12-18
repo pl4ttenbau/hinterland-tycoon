@@ -4,16 +4,29 @@
 		"display_name": "Farm",
 		"building_key": "windmill_2",
 		"workers": 8,
-		"requires": [{"good": "fertilizer", "amount": 1, "boost": 0.5}, {"good": "tools", "amount": 1, "boost": 0.25}],
-		"produces": [{"good": "grains", "amount": 4}, {"good": "beets", "amount": 2}]
+		"requires": [{"good": "fertilizer", "amount": 0.03, "boost": 0.5}, {"good": "tools", "amount": 0.03, "boost": 0.25}],
+		"produces": [{"good": "grains", "amount": 0.12}, {"good": "beets", "amount": 0.06}]
 	},
 	{
 		"key": "RANCH",
 		"display_name": "Ranch",
 		"building_key": "cowshed",
 		"workers": 8,
-		"requires": [{"good": "grains", "amount": 3}],
-		"produces": [{"good": "livestock", "amount": 3}, {"good": "milk", "amount": 2}]
+		"requires": [{"good": "grains", "amount": 0.09}],
+		"produces": [{"good": "livestock", "amount": 0.09}, {"good": "milk", "amount": 0.06}]
+	},
+	{
+		"key": "ESTATE",
+		"display_name": "Estate",
+		"building_key": "estate",
+		"workers": 6,
+		"requires": [],
+		"produces": [{"good": "grains", "amount": 0.04}, {"good": "beets", "amount": 0.04}, {"good": "milk", "amount": 0.01}, {"good": "livestock", "amount": 0.01}],
+		"random_output": {
+			"min_total": 0.04,
+			"max_total": 0.10,
+			"chances": {"grains": 0.8, "beets": 0.5, "milk": 0.4, "livestock": 0.3}
+		}
 	},
 	{
 		"key": "FISHERY",
