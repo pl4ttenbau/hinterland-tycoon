@@ -233,7 +233,7 @@
 		"display_name": "Restaurant",
 		"building_key": "restaurant",
 		"workers": 12,
-		"requires": [{"good": "alcohol", "amount": 2}, {"good": "bread", "amount": 1}, {"good": "fish", "amount": 2}],
+		"requires": [{"good": "alcohol", "amount": 2}, {"good": "bread", "amount": 1}, {"good": "fish", "amount": 2}, {"good": "milk", "amount": 1}],
 		"produces": []
 	},
 	{
