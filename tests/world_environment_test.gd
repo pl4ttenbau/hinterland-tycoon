@@ -39,6 +39,18 @@ func _run() -> bool:
 	_check(not environment.fog_enabled and runtime_environment != environment,
 		"Runtime fog leaves the shared authoring resource unchanged")
 	_check(not daylight.has_node("ReflectionProbe"), "No origin-only reflection probe")
+	# In the game the sky follows the session's clock: 20:30 on the clock is 20.5 hours in Sky3D.
+	var clock_before: GameClock = Managers.clock
+	var clock := GameClock.new()
+	clock.elapsed_minutes = 20 * 60 + 30
+	Managers.clock = clock
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var sky: Sky3D = daylight.get_node("Sky3D")
+	_check(is_equal_approx(sky.current_time, 20.5), "The sky follows the game clock to 20:30: %s" % sky.current_time)
+	_check(not sky.game_time_enabled, "Sky3D's own clock stays off in the game")
+	Managers.clock = clock_before
+	clock.free()
 	daylight.free()
 	for map_key: String in ["mpsb", "sachalin", "harzmountains", "franzburger"]:
 		var shared_daylight: bool = false

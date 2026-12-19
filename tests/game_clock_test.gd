@@ -13,6 +13,7 @@ func check(condition: bool, message: String) -> void:
 func _initialize() -> void:
 	test_format()
 	test_advance()
+	test_hours_of_day()
 	test_label()
 	test_day_length_setting()
 	print("Game clock tests: %d failures" % failures)
@@ -29,6 +30,16 @@ func test_format() -> void:
 	check(GameClock.format(12 * 60 + 59, false) == "Day 1, 12:00", "12:59 without minutes: %s" % GameClock.format(12 * 60 + 59, false))
 	check(GameClock.format(1440 + 61, false) == "Day 2, 01:00", "Day 2, 01:01 without minutes: %s" % GameClock.format(1440 + 61, false))
 
+## Hours of the day for the sky: the fraction of the hour included, wrapping at midnight.
+func test_hours_of_day() -> void:
+	var clock := GameClock.new()
+	check(is_equal_approx(clock.hours_of_day(), 7.0), "A new game is at 7.0 hours: %s" % clock.hours_of_day())
+	clock.elapsed_minutes = 13 * 60 + 30
+	check(is_equal_approx(clock.hours_of_day(), 13.5), "13:30 is 13.5 hours: %s" % clock.hours_of_day())
+	clock.elapsed_minutes = 2 * GameClock.MINUTES_PER_DAY + 45
+	check(is_equal_approx(clock.hours_of_day(), 0.75), "Day 3, 00:45 is 0.75 hours: %s" % clock.hours_of_day())
+	clock.free()
+
 ## The HUD label follows SHOW_MINUTES: full hours only while it is off.
 func test_label() -> void:
 	var clock := GameClock.new()
@@ -41,17 +52,20 @@ func test_label() -> void:
 func shown(clock: GameClock) -> String:
 	return GameClock.format(clock.whole_minutes())
 
-## Time: a new clock shows Day 1, 12:00; minute_changed fires for a new minute, day_started once for
+## Time: a new clock shows Day 1, 07:00; minute_changed fires for a new minute, day_started once for
 ## every midnight passed. The test fixes the pace at two real minutes a day (12 game minutes a real
 ## second) for round numbers, whatever the project setting says.
 func test_advance() -> void:
 	var clock := GameClock.new()
+	check(shown(clock) == "Day 1, 07:00", "A new game starts at Day 1, 07:00: %s" % shown(clock))
+	# The checks below count from noon.
+	clock.elapsed_minutes = 12 * 60
 	clock.real_seconds_per_day = 120.0
 	var minutes: Array = []
 	var days: Array = []
 	clock.minute_changed.connect(func(value: int) -> void: minutes.append(value))
 	clock.day_started.connect(func(day: int) -> void: days.append(day))
-	check(shown(clock) == "Day 1, 12:00", "A new game starts at Day 1, 12:00: %s" % shown(clock))
+	check(shown(clock) == "Day 1, 12:00", "Noon reads Day 1, 12:00: %s" % shown(clock))
 
 	clock.advance(0.05)
 	check(shown(clock) == "Day 1, 12:00" and minutes.is_empty(), "0.6 game minutes later the label still shows 12:00, no signal")
@@ -87,7 +101,7 @@ func test_day_length_setting() -> void:
 	var slow := GameClock.new()
 	ProjectSettings.set_setting(setting, 1.0)
 	slow.advance(60.0)
-	check(slow.label() == "Day 1, 18:00", "At 4 minutes a day, one real minute is 6 game hours: %s" % slow.label())
+	check(slow.label() == "Day 1, 13:00", "At 4 minutes a day, one real minute is 6 game hours, 07:00 to 13:00: %s" % slow.label())
 	slow.free()
 	for bad: Variant in [0.0, -3.0, "fast"]:
 		ProjectSettings.set_setting(setting, bad)

@@ -19,8 +19,9 @@ fixed MPSB view and was the largest additional GPU cost; its mild
 radius/intensity settings remain available for a future higher quality mode.
 Project settings retain Low, half-resolution SSAO with a distance fade if enabled.
 
-Cost: in MPSB the first Sky3D defaults dropped the editor run from about 60 to 40
-fps. These settings brought it back to about 50 (accepted 2026-12-19):
+Cost: in MPSB the first Sky3D defaults dropped the editor run to about 40 fps
+(before: an estimated 55, not measured). These settings brought it back to about
+50 (accepted 2026-12-19):
 - sun shadows as before (two splits, 120 m) instead of Sky3D's four splits,
 - sky radiance map 64 px, updated incrementally over several frames
   (`sky_process_mode`, `sky_radiance_size` on Sky3D and its Sky resource), and no
