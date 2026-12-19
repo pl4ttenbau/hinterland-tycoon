@@ -41,6 +41,13 @@ Each folder under `addons/` keeps the licence that ships with it (a `LICENSE`,
 `LICENSE.txt` or `LICENSE.md` in the folder, or the licence named by its
 author). This file does not relicense them.
 
+### Terrain textures
+
+`assets/textures/terrain_new/packed/river_shingle/` uses [Ganges River Pebbles](https://polyhaven.com/a/ganges_river_pebbles)
+by Amal Kumar via Poly Haven ([CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)).
+The 1K source maps were packed into albedo and height, and normal and roughness,
+with height and roughness adjusted for Terrain3D.
+
 ### Sounds
 
 Vehicle sounds keep a provenance file next to them with the source, author,
