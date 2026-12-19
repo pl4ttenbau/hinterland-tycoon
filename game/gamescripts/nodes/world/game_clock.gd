@@ -3,9 +3,9 @@
 ##
 ## Why a clock of its own: vehicles drive at real speed, but an economy needs days (and later months)
 ## to book running costs and profits. So the calendar runs faster than real time, decoupled from how
-## fast things move: one game day takes real_seconds_per_day real seconds, 2 minutes by default,
-## which makes one game minute 1/12 of a real second. A bus lap of ten real minutes then takes five
-## game days.
+## fast things move: one game day takes real_seconds_per_day real seconds, 6 minutes by default,
+## which makes one game minute a quarter of a real second. A bus lap of ten real minutes then takes
+## about one and a half game days.
 ##
 ## The pace is the project setting DAY_LENGTH_SETTING (real minutes per game day), read when a
 ## session's clock is made: change it in the Project Settings or an override.cfg before starting a
@@ -19,7 +19,7 @@
 ## services; a new session starts again at Day 1, START_MINUTE. Not saved yet: there is no savegame.
 class_name GameClock extends Node
 
-## Emitted when the clock shows a new minute (up to 12 times a real second at normal speed): the
+## Emitted when the clock shows a new minute (about 4 times a real second at normal speed): the
 ## HUD redraws its label then. `minutes` = game minutes since Day 1, 00:00.
 signal minute_changed(minutes: int)
 ## Emitted when a new day begins (midnight), with its number (Day 2 is the first one emitted).
@@ -28,11 +28,15 @@ signal day_started(day: int)
 
 ## Project setting: how many real minutes one game day takes at normal speed.
 const DAY_LENGTH_SETTING: String = "hinterland/clock/real_minutes_per_day"
-## Its default when the setting is missing or not above zero. User decision 2026-12-03: 1 day = 2 minutes.
-const DEFAULT_REAL_MINUTES_PER_DAY: float = 2.0
+## Its default when the setting is missing or not above zero. User decision 2026-12-03: 1 day = 2 minutes; 3x slower on 2026-12-19: 6 minutes.
+const DEFAULT_REAL_MINUTES_PER_DAY: float = 6.0
 const MINUTES_PER_DAY: int = 24 * 60
 ## Time of day a new game starts at, in minutes after midnight: 12:00, midday.
 const START_MINUTE: int = 12 * 60
+## Whether the HUD label shows minutes. Off since 2026-12-19 (user): minutes flying past feel
+## stressful, so the label shows the full hour only ("Day 1, 12:00" until 13:00). The clock itself
+## still counts minutes, and minute_changed still fires; switch this on to see them again.
+const SHOW_MINUTES: bool = false
 
 ## Real seconds one game day takes at normal speed, from DAY_LENGTH_SETTING when the clock is made.
 var real_seconds_per_day: float = configured_minutes_per_day() * 60.0
@@ -79,9 +83,10 @@ func whole_minutes() -> int:
 	return floori(elapsed_minutes)
 
 
-## The clock as the HUD shows it, e.g. "Day 1, 12:02".
+## The clock as the HUD shows it: "Day 1, 12:00" through 12:59 while SHOW_MINUTES is off, else
+## "Day 1, 12:02".
 func label() -> String:
-	return format(whole_minutes())
+	return format(whole_minutes(), SHOW_MINUTES)
 
 
 ## The day number (1 for the first day) at `minutes` game minutes since Day 1, 00:00.
@@ -90,8 +95,10 @@ static func day_of(minutes: int) -> int:
 	return minutes / MINUTES_PER_DAY + 1
 
 
-## `minutes` game minutes since Day 1, 00:00 as "Day <n>, HH:MM", 24-hour format.
+## `minutes` game minutes since Day 1, 00:00 as "Day <n>, HH:MM", 24-hour format. Without
+## `with_minutes` the minutes always read 00: the hour so far, rounded down.
 @warning_ignore("integer_division")
-static func format(minutes: int) -> String:
+static func format(minutes: int, with_minutes: bool = true) -> String:
 	var of_day: int = minutes % MINUTES_PER_DAY
-	return "Day %d, %02d:%02d" % [day_of(minutes), of_day / 60, of_day % 60]
+	var shown_minutes: int = of_day % 60 if with_minutes else 0
+	return "Day %d, %02d:%02d" % [day_of(minutes), of_day / 60, shown_minutes]
