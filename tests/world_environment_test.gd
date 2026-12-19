@@ -27,14 +27,14 @@ func _check(condition: bool, message: String) -> void:
 
 func _run() -> bool:
 	var daylight: Node3D = load("res://assets/packed/environment/day_environment.tscn").instantiate()
-	var environment: Environment = daylight.get_node("WorldEnvironment").environment
+	var environment: Environment = daylight.get_node("Sky3D").environment
 	_check(environment.tonemap_mode == Environment.TONE_MAPPER_AGX, "Shared daylight uses AgX")
 	_check(not environment.ssao_enabled and not environment.sdfgi_enabled,
 		"The default daylight avoids costly ambient occlusion and GI")
 	_check(not environment.fog_enabled and not environment.volumetric_fog_enabled,
 		"The saved editor environment has no fog")
 	get_tree().root.add_child(daylight)
-	var runtime_environment: Environment = daylight.get_node("WorldEnvironment").environment
+	var runtime_environment: Environment = daylight.get_node("Sky3D").environment
 	_check(runtime_environment.fog_enabled, "Play enables ordinary distance fog")
 	_check(not environment.fog_enabled and runtime_environment != environment,
 		"Runtime fog leaves the shared authoring resource unchanged")

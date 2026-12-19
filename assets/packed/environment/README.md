@@ -1,21 +1,39 @@
 Shared daylight
 ===============
 
-All four maps and the default terrain instance `day_environment.tscn`.
-It uses AgX, exposure 1.2, sky energy 1.5, ambient energy 1.2, and a slightly warm
-sun at energy 1.15 with filtered shadows (angular distance zero), bias 0.15,
-opacity 0.9, and two blended shadow splits fading from 60 to 120 m, ordinary distance haze,
-and restrained glow. SDFGI, SSIL, volumetric fog and SSAO stay disabled. SSAO
-was tested in a fixed MPSB view and was the largest additional GPU cost; its
-mild radius/intensity settings remain available for a future higher quality mode.
+All maps and the default terrain instance `day_environment.tscn`. Since 2026-12-19
+its sky and light come from the Sky3D addon (`addons/sky_3d`, see `UPSTREAM.txt`
+there): sun, moon, stars, clouds and sky colour follow the time of day.
+
+The root script `day_environment.gd` exports `time_of_day` (hours), so a map can
+set the time on its `DayEnvironment` instance and the sky follows in the editor at
+once. Sky3D's own clock is off, in the editor and in the game: the game clock will
+drive `time_of_day` (sky plan step 2). Sky3D's children (SunLight, MoonLight,
+SkyDome, TimeOfDay) are saved in the scene; change them there, not in a map.
+
+Look: AgX, exposure 1.2, ambient energy 1.2, restrained glow, contrast 1.03 and
+saturation 1.04. The sun keeps the old shadow setup: filtered shadows, bias 0.15,
+opacity 0.9, two blended splits fading from 60 to 120 m. The moon casts no
+shadows. SDFGI, SSIL, volumetric fog and SSAO stay disabled. SSAO was tested in a
+fixed MPSB view and was the largest additional GPU cost; its mild
+radius/intensity settings remain available for a future higher quality mode.
 Project settings retain Low, half-resolution SSAO with a distance fade if enabled.
 
-Final color adjustments use contrast 1.03 and saturation 1.04, with exposure
-remaining at 1.2.
+Cost: in MPSB the first Sky3D defaults dropped the editor run from about 60 to 40
+fps. These settings brought it back to about 50 (accepted 2026-12-19):
+- sun shadows as before (two splits, 120 m) instead of Sky3D's four splits,
+- sky radiance map 64 px, updated incrementally over several frames
+  (`sky_process_mode`, `sky_radiance_size` on Sky3D and its Sky resource), and no
+  clouds, stars or moon in reflections (`detailed_reflections` off),
+- Sky3D's own screen-space fog off (`SkyDome.fog_enabled`); Godot's distance fog
+  is used instead.
+The 3D cumulus clouds are the next suspect if more speed is needed. They render
+in the game but not in the editor viewport (probably the quarter-resolution
+pass, `cumulus_quarter_res`).
 
-Fog is disabled in the saved scene for clear map editing. The WorldEnvironment's
-`game_world_environment.gd` script enables it on a private Environment copy when
-the game runs, preserving the saved fog density and color.
+Fog is disabled in the saved scene for clear map editing. `day_environment.gd`
+enables it on a private Environment copy when the game runs, preserving the
+saved fog density and color.
 
 The MPSB camera-distance dark band is still under investigation. The latest
 shadow settings are a conservative mitigation, not a confirmed complete fix.
