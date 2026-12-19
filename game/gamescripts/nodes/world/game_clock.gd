@@ -57,9 +57,23 @@ func _process(delta: float) -> void:
 func advance(seconds: float) -> void:
 	if seconds <= 0.0:
 		return
-	var before: int = whole_minutes()
 	world_seconds += seconds
-	elapsed_minutes += seconds * MINUTES_PER_DAY / real_seconds_per_day
+	_add_minutes(seconds * MINUTES_PER_DAY / real_seconds_per_day)
+
+
+## Jump the clock `minutes` game minutes ahead at once (debug key N, sky plan 2b: see the evening
+## or night without waiting). Days passed are announced like in advance(); world_seconds stays,
+## because no world time ran: things timed in seconds (line spacing) do not jump with the clock.
+func skip_minutes(minutes: float) -> void:
+	if minutes <= 0.0:
+		return
+	_add_minutes(minutes)
+
+
+## Adds game minutes and emits minute_changed and day_started for what was passed.
+func _add_minutes(minutes: float) -> void:
+	var before: int = whole_minutes()
+	elapsed_minutes += minutes
 	var after: int = whole_minutes()
 	if after == before:
 		return

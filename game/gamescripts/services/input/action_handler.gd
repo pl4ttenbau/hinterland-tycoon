@@ -4,6 +4,8 @@ class_name ActionHandler extends Node
 
 const ROUTE_DIALOG = preload("res://game/gamescripts/ui/dialogs/route/route_dialog.gd")
 const BUILD_PICKER = preload("res://scenes/ui/dialogs/build/build_picker_dialog.tscn")
+## Game hours debug key N skips: three hours, so eight presses go round the clock.
+const SKIP_HOURS: float = 3.0
 
 
 func _on_action_triggered(action_name: String) -> bool:
@@ -48,11 +50,17 @@ func _on_action_triggered(action_name: String) -> bool:
 ## C opens the company dialog, L the line list, V the vehicle list, T the town list. Screens are reached by keys (later a Tab menu),
 ## not by new radial-menu entries: the ring is for what the player can do right here and now.
 ## P pauses the world or lets it run (WorldPause), also with a dialog open.
+## N (debug builds only) jumps the clock SKIP_HOURS ahead, to see the sky at evening or night
+## without waiting (sky plan 2b); in an exported release game it does nothing.
 func _unhandled_key_input(event: InputEvent) -> void:
 	if UiState.is_world_input_blocked():
 		return
 	if event.is_action_pressed(&"pause_world"):
 		WorldPause.toggle(get_tree())
+		get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed(&"skip_time") and OS.is_debug_build() and is_instance_valid(Managers.clock):
+		Managers.clock.skip_minutes(SKIP_HOURS * 60.0)
 		get_viewport().set_input_as_handled()
 		return
 	if UiState.current_diag != null:

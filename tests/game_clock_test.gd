@@ -14,6 +14,7 @@ func _initialize() -> void:
 	test_format()
 	test_advance()
 	test_hours_of_day()
+	test_skip()
 	test_label()
 	test_day_length_setting()
 	print("Game clock tests: %d failures" % failures)
@@ -38,6 +39,20 @@ func test_hours_of_day() -> void:
 	check(is_equal_approx(clock.hours_of_day(), 13.5), "13:30 is 13.5 hours: %s" % clock.hours_of_day())
 	clock.elapsed_minutes = 2 * GameClock.MINUTES_PER_DAY + 45
 	check(is_equal_approx(clock.hours_of_day(), 0.75), "Day 3, 00:45 is 0.75 hours: %s" % clock.hours_of_day())
+	clock.free()
+
+## Skipping (debug key N): the clock jumps, days passed are announced, world seconds stay.
+func test_skip() -> void:
+	var clock := GameClock.new()
+	var days: Array = []
+	clock.day_started.connect(func(day: int) -> void: days.append(day))
+	clock.skip_minutes(3 * 60)
+	check(shown(clock) == "Day 1, 10:00" and days.is_empty(), "07:00 plus 3 hours is 10:00: %s" % shown(clock))
+	clock.skip_minutes(15 * 60)
+	check(shown(clock) == "Day 2, 01:00" and days == [2], "Past midnight Day 2 is announced: %s, %s" % [shown(clock), days])
+	clock.skip_minutes(-60.0)
+	check(shown(clock) == "Day 2, 01:00", "A negative skip changes nothing: %s" % shown(clock))
+	check(is_zero_approx(clock.world_seconds), "No world time ran: %s" % clock.world_seconds)
 	clock.free()
 
 ## The HUD label follows SHOW_MINUTES: full hours only while it is off.

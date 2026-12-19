@@ -66,6 +66,7 @@ Start with a short journey or one local connection. If something fails, a report
 | L | Lines |
 | V | Vehicles |
 | P | Pause or resume the world |
+| N | Skip three game hours ahead (debug builds only), e.g. to see the evening or night sky |
 | K | Toggle cinematic mode: hide the HUD and FPS monitor; keep the action wheel available |
 | O | Save a PNG of the current view |
 | Escape | Close a dialog or cancel the current interaction |
