@@ -31,8 +31,9 @@ const DAY_LENGTH_SETTING: String = "hinterland/clock/real_minutes_per_day"
 ## Its default when the setting is missing or not above zero. User decision 2026-12-03: 1 day = 2 minutes; 3x slower on 2026-12-19: 6 minutes.
 const DEFAULT_REAL_MINUTES_PER_DAY: float = 6.0
 const MINUTES_PER_DAY: int = 24 * 60
-## Time of day a new game starts at, in minutes after midnight: 12:00, midday.
-const START_MINUTE: int = 12 * 60
+## Time of day a new game starts at, in minutes after midnight: 07:00, so a new game opens with
+## the morning sun (user decision 2026-12-19; it was midday before Sky3D brought a day/night sky).
+const START_MINUTE: int = 7 * 60
 ## Whether the HUD label shows minutes. Off since 2026-12-19 (user): minutes flying past feel
 ## stressful, so the label shows the full hour only ("Day 1, 12:00" until 13:00). The clock itself
 ## still counts minutes, and minute_changed still fires; switch this on to see them again.
@@ -56,9 +57,23 @@ func _process(delta: float) -> void:
 func advance(seconds: float) -> void:
 	if seconds <= 0.0:
 		return
-	var before: int = whole_minutes()
 	world_seconds += seconds
-	elapsed_minutes += seconds * MINUTES_PER_DAY / real_seconds_per_day
+	_add_minutes(seconds * MINUTES_PER_DAY / real_seconds_per_day)
+
+
+## Jump the clock `minutes` game minutes ahead at once (debug key N, sky plan 2b: see the evening
+## or night without waiting). Days passed are announced like in advance(); world_seconds stays,
+## because no world time ran: things timed in seconds (line spacing) do not jump with the clock.
+func skip_minutes(minutes: float) -> void:
+	if minutes <= 0.0:
+		return
+	_add_minutes(minutes)
+
+
+## Adds game minutes and emits minute_changed and day_started for what was passed.
+func _add_minutes(minutes: float) -> void:
+	var before: int = whole_minutes()
+	elapsed_minutes += minutes
 	var after: int = whole_minutes()
 	if after == before:
 		return
@@ -81,6 +96,12 @@ static func configured_minutes_per_day() -> float:
 ## Whole game minutes since Day 1, 00:00.
 func whole_minutes() -> int:
 	return floori(elapsed_minutes)
+
+
+## The time of day in hours, with the fraction of the hour: 7.5 is 07:30. For the sky
+## (DayEnvironment.time_of_day), which moves the sun smoothly, not minute by minute.
+func hours_of_day() -> float:
+	return fmod(elapsed_minutes, MINUTES_PER_DAY) / 60.0
 
 
 ## The clock as the HUD shows it: "Day 1, 12:00" through 12:59 while SHOW_MINUTES is off, else

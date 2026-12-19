@@ -44,6 +44,28 @@ static func parse(map_key: String) -> MapData:
 		return null
 	return MapData.of_dict(map_dict)
 
+## The centre of a map's geographic box (mapinfo.json sizeAndPos.longLat, stored as [lat, lon]):
+## Vector2(latitude, longitude) in degrees, or Vector2(NAN, NAN) when the map has no usable box.
+## Reads the JSON on its own, without of_dict(): that needs the Enums autoload, which does not
+## exist in the editor, and the sky (DayEnvironment, a tool script) asks for this there too.
+static func geo_center(map_key: String) -> Vector2:
+	var unknown := Vector2(NAN, NAN)
+	if map_key.is_empty() or not FileAccess.file_exists(build_map_data_json_file_path(map_key)):
+		return unknown
+	var dict: Variant = get_map_info_dict(build_map_data_json_file_path(map_key))
+	if not dict is Dictionary:
+		return unknown
+	var box: Variant = (dict as Dictionary).get("sizeAndPos", {}).get("longLat", null)
+	if not box is Dictionary:
+		return unknown
+	var top_left: Variant = box.get("topLeft")
+	var bottom_right: Variant = box.get("bottomRight")
+	if not top_left is Array or not bottom_right is Array or top_left.size() != 2 or bottom_right.size() != 2:
+		return unknown
+	return Vector2((float(top_left[0]) + float(bottom_right[0])) / 2.0,
+		(float(top_left[1]) + float(bottom_right[1])) / 2.0)
+
+
 static func get_map_info_dict(file_path: String) -> Dictionary:
 	var file = FileAccess.open(file_path, FileAccess.READ)
 	if !file: return {"error": "Cant load map"}
