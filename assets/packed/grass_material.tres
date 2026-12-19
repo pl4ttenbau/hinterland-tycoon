@@ -14,3 +14,5 @@ shader_parameter/fade_start = 10.0
 shader_parameter/wind_strength = 0.055
 shader_parameter/saturation = 0.68
 shader_parameter/brightness = 0.9
+shader_parameter/variation_low = Vector3(0.74, 0.84, 0.76)
+shader_parameter/variation_high = Vector3(1.32, 1.05, 0.74)

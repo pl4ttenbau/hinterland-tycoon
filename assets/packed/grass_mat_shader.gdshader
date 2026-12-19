@@ -10,6 +10,9 @@ uniform float fade_start = 10.0;
 uniform float wind_strength : hint_range(0.0, 0.2) = 0.055;
 uniform float saturation : hint_range(0.0, 1.0) = 0.68;
 uniform float brightness : hint_range(0.5, 1.5) = 0.9;
+// Linear colour multipliers for cooler green and warmer dry-looking tufts.
+uniform vec3 variation_low = vec3(0.78, 0.85, 0.7);
+uniform vec3 variation_high = vec3(1.08, 1.03, 0.85);
 varying float blade_height;
 varying float variation;
 
@@ -39,7 +42,7 @@ void vertex() {
 
 void fragment() {
 	vec4 tex = texture(grass_texture, UV);
-	ALBEDO = tex.rgb * mix(vec3(0.78, 0.85, 0.7), vec3(1.08, 1.03, 0.85), variation);
+	ALBEDO = tex.rgb * mix(variation_low, variation_high, variation);
 	ALBEDO *= mix(0.8, 1.0, blade_height);
 	float luminance = dot(ALBEDO, vec3(0.2126, 0.7152, 0.0722));
 	// Mute the source blades first so saturation does not wash out ground matching.
