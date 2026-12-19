@@ -10,6 +10,15 @@ uniform float density = 0.75;
 uniform float clump_strength = 0.0;
 // Rough clump diameter in metres; a second, finer noise octave breaks the edges.
 uniform float clump_size = 3.5;
+// Set by terrain_grass.gd only when the shared Terrain3D albedo array is valid.
+uniform bool ground_tint_enabled = false;
+uniform float ground_tint_strength = 0.6;
+uniform float ground_tint_saturation = 0.8;
+uniform float ground_tint_mip = 6.0;
+uniform int ground_texture_count = 0;
+uniform float ground_uv_scales[32];
+uniform vec4 ground_texture_colors[32];
+uniform highp sampler2DArray ground_albedo : source_color, filter_linear_mipmap, repeat_enable;
 uniform uint grass_texture_mask = 1u;
 uniform bool grass_area_mask_enabled = false;
 uniform bool grass_area_includes_terrain = false;
@@ -67,6 +76,43 @@ float grass_weight(uint control) {
 	uint over = (control >> 22u) & 31u;
 	float blend = float((control >> 14u) & 255u) / 255.0;
 	return mix(float((grass_texture_mask >> base) & 1u), float((grass_texture_mask >> over) & 1u), blend);
+}
+
+vec3 ground_layer_color(uint id, vec2 xz) {
+	// This is Terrain3D's lightweight shader UV scale, without its detail shading.
+	vec2 uv = xz * ground_uv_scales[id] * 0.5 + vec2(0.5);
+	return textureLod(ground_albedo, vec3(uv, float(id)), ground_tint_mip).rgb
+		* ground_texture_colors[id].rgb;
+}
+
+vec3 ground_color_tint(uint control, vec2 xz) {
+	uint base = (control >> 27u) & 31u;
+	uint overlay = (control >> 22u) & 31u;
+	float blend = float((control >> 14u) & 255u) / 255.0;
+	if ((blend < 1.0 && base >= uint(ground_texture_count))
+		|| (blend > 0.0 && overlay >= uint(ground_texture_count))) {
+		return vec3(1.0);
+	}
+	// One read for a single layer, two for a painted base/overlay blend.
+	vec3 ground;
+	if (blend >= 1.0) {
+		ground = ground_layer_color(overlay, xz);
+	} else {
+		ground = ground_layer_color(base, xz);
+		if (blend > 0.0 && overlay != base) {
+			ground = mix(ground, ground_layer_color(overlay, xz), blend);
+		}
+	}
+	const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
+	float luminance = dot(ground, LUMA);
+	if (luminance < 0.001) {
+		return vec3(1.0);
+	}
+	// Transfer a muted colour bias, not the ground's absolute brightness.
+	vec3 chroma = mix(vec3(1.0), ground / luminance, ground_tint_saturation);
+	chroma = clamp(chroma, vec3(0.35), vec3(2.0));
+	chroma /= dot(chroma, LUMA);
+	return mix(vec3(1.0), chroma, ground_tint_strength);
 }
 
 bool place(uint index, vec3 emitter, inout mat4 transform, inout vec4 color, inout vec4 custom) {
@@ -142,6 +188,10 @@ bool place(uint index, vec3 emitter, inout mat4 transform, inout vec4 color, ino
 	transform[2].xyz = (forward * cos(angle) - right * sin(angle)) * size;
 	transform[3].xyz = pos - vec3(0, 0.035, 0);
 	color = texelFetch(_color_maps, a, 0);
+	if (ground_tint_enabled) {
+		// COLOR already reaches the draw shader. Sample only after placement survives.
+		color.rgb *= ground_color_tint(control.x, xz);
+	}
 	custom = vec4(r, size);
 	return true;
 }

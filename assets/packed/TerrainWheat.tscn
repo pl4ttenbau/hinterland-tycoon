@@ -14,3 +14,4 @@ clump_strength = 0.0
 draw_distance = 24.0
 fade_start = 18.0
 minimum_normal_y = 0.9
+ground_tint_strength = 0.0

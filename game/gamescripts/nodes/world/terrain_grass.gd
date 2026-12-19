@@ -40,6 +40,14 @@ const MAX_WATER_PLANES: int = 32
 ## Stop drawing from overhead/map cameras. Uses full 3D distance in the draw shader too.
 @export_range(8.0, 64.0, 1.0) var maximum_camera_height: float = 24.0
 
+@export_group("Ground Colour Matching")
+## Ground hue contribution, calculated once on GPU placement. Zero disables it.
+@export_range(0.0, 1.0, 0.05) var ground_tint_strength: float = 0.6
+## Mutes the sampled ground colour before it becomes a unit-luminance tint.
+@export_range(0.0, 1.0, 0.05) var ground_tint_saturation: float = 0.8
+## Coarse mip levels follow broad colour instead of individual ground blades.
+@export_range(0.0, 10.0, 1.0) var ground_tint_mip: float = 6.0
+
 var particle_count: int = 0
 var _tiles: Dictionary[Vector2i, GPUParticles3D] = {}
 var _rail_clearance := ClearanceMap.new()
@@ -52,6 +60,7 @@ var _cell: Vector2i = Vector2i(2147483647, 2147483647)
 var _editor_preview_enabled: bool = true
 var _editor_refresh_delay: float = 0.0
 var _editor_data: Terrain3DData
+var _editor_assets: Terrain3DAssets
 
 func _ready() -> void:
 	if not terrain:
@@ -75,19 +84,29 @@ func _can_draw() -> bool:
 		and grass_areas != null and grass_areas.get_texture_mask() != 0 and not grass_areas.coverage_is_empty
 
 func _bind_editor_data() -> void:
-	if not Engine.is_editor_hint() or not is_instance_valid(terrain) or terrain.data == _editor_data:
+	if not Engine.is_editor_hint() or not is_instance_valid(terrain):
 		return
-	_disconnect_editor_data()
-	_editor_data = terrain.data
-	if is_instance_valid(_editor_data):
-		_editor_data.maps_changed.connect(_queue_editor_rebuild)
-		_editor_data.maps_edited.connect(_on_editor_terrain_edited)
+	if terrain.data != _editor_data:
+		_disconnect_editor_data()
+		_editor_data = terrain.data
+		if is_instance_valid(_editor_data):
+			_editor_data.maps_changed.connect(_queue_editor_rebuild)
+			_editor_data.maps_edited.connect(_on_editor_terrain_edited)
+	if terrain.assets != _editor_assets:
+		if is_instance_valid(_editor_assets):
+			_editor_assets.textures_changed.disconnect(_queue_editor_rebuild)
+		_editor_assets = terrain.assets
+		if is_instance_valid(_editor_assets):
+			_editor_assets.textures_changed.connect(_queue_editor_rebuild)
 
 func _disconnect_editor_data() -> void:
 	if is_instance_valid(_editor_data):
 		_editor_data.maps_changed.disconnect(_queue_editor_rebuild)
 		_editor_data.maps_edited.disconnect(_on_editor_terrain_edited)
 	_editor_data = null
+	if is_instance_valid(_editor_assets):
+		_editor_assets.textures_changed.disconnect(_queue_editor_rebuild)
+	_editor_assets = null
 
 func _queue_editor_rebuild() -> void:
 	# Debounce brush strokes and map uploads instead of rebuilding every frame.
@@ -150,6 +169,33 @@ func _bind_terrain_maps(material: ShaderMaterial) -> void:
 	RenderingServer.material_set_param(rid, "_height_maps", terrain.data.get_height_maps_rid())
 	RenderingServer.material_set_param(rid, "_control_maps", terrain.data.get_control_maps_rid())
 	RenderingServer.material_set_param(rid, "_color_maps", terrain.data.get_color_maps_rid())
+	_bind_ground_tint(material)
+
+func _bind_ground_tint(material: ShaderMaterial) -> void:
+	material.set_shader_parameter("ground_tint_enabled", false)
+	if ground_tint_strength <= 0.0 or not is_instance_valid(terrain.assets):
+		return
+	var albedo: RID = terrain.assets.get_albedo_array_rid()
+	if not albedo.is_valid():
+		return
+	var colors: PackedColorArray = terrain.assets.get_texture_colors()
+	var scales: PackedFloat32Array = terrain.assets.get_texture_uv_scales()
+	# free_editor_textures clears the TextureAsset list after Terrain3D is ready.
+	# GPU layers and these settings arrays remain usable throughout gameplay.
+	var texture_count: int = mini(mini(colors.size(), scales.size()), 32)
+	if texture_count == 0:
+		return
+	# Shader arrays have a fixed size even on maps with fewer texture layers.
+	colors.resize(32)
+	scales.resize(32)
+	RenderingServer.material_set_param(material.get_rid(), "ground_albedo", albedo)
+	material.set_shader_parameter("ground_texture_count", texture_count)
+	material.set_shader_parameter("ground_texture_colors", colors)
+	material.set_shader_parameter("ground_uv_scales", scales)
+	material.set_shader_parameter("ground_tint_strength", clampf(ground_tint_strength, 0.0, 1.0))
+	material.set_shader_parameter("ground_tint_saturation", clampf(ground_tint_saturation, 0.0, 1.0))
+	material.set_shader_parameter("ground_tint_mip", clampf(ground_tint_mip, 0.0, 10.0))
+	material.set_shader_parameter("ground_tint_enabled", true)
 
 func _set_tile_coverage(tile: GPUParticles3D, cell: Vector2i) -> void:
 	var image: Image = _rail_clearance.get_cell(cell)
