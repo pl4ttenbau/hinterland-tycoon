@@ -141,5 +141,5 @@ func _apply_fog_color() -> void:
 	if not _owns_environment or sky == null or sky.sun == null or sky.environment == null:
 		return
 	var sun_height: float = sky.sun.transform.origin.y
-	var day: float = smoothstep(FOG_NIGHT_SUN_HEIGHT, FOG_DAY_SUN_HEIGHT, sun_height)
-	sky.environment.fog_light_color = night_fog_color.lerp(_day_fog_color, day)
+	var daylight: float = smoothstep(FOG_NIGHT_SUN_HEIGHT, FOG_DAY_SUN_HEIGHT, sun_height)
+	sky.environment.fog_light_color = night_fog_color.lerp(_day_fog_color, daylight)
