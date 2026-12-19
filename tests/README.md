@@ -232,3 +232,22 @@ See `doc/circular-menu.md` for the supported actions and owned control.
 Town list (lines 7d): `sh tests/run-tests.sh town_list` checks the station and
 waiting-passenger counts per town, sorting, selection, the 3 s refresh timer,
 the T key and the TownsDialog.
+
+Train routing step 1: `sh tests/run-tests.sh rail_stop_places` checks where a train
+stands at a rail stop (centred, one place per direction) and its leading vehicle's stop target.
+
+Train routing step 2: `sh tests/run-tests.sh rail_marker` checks rail waypoints, their
+session store, their places in both directions, that they block edits of their track, and
+placing and removing them with RailMarkerTool (side of the sign, removal within reach), and
+route points naming them (RAIL_MARKER) with where a train stands for a stop or marker point.
+
+Train routing step 3: `sh tests/run-tests.sh rail_reversal` checks railway paths that turn
+round where a track leads nowhere (into a siding and back, zig-zags, targets behind the train)
+and route sections that start by reversing in place when that is cheaper (RailRouteSection),
+and whole train plans checked section by section (RailRouteSection.validate_plan()).
+
+Train routing step 4: `sh tests/run-tests.sh train_route` drives a railway train through a plan
+(TrainPlanExecutor): through a rail marker without stopping, setting the switch into a siding and
+standing centred at its stop, reversing in place, at a marker and at a track end on the way.
+It also covers the route dialog for trains (rail stops and markers, step 5), rail lines (step 6),
+and serving rail stops (transfer stops, inventory reached at the middle vehicle, step 7).

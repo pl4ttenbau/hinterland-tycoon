@@ -46,6 +46,15 @@ func get_static_track_num() -> int:
 		return self.connected_tracks[0]
 	return self.static_tracks[0]
 
+## Why this junction has no clear root, or "" when it has one: a switch (three or more tracks) needs
+## exactly one static track (ForkMapper). Two switches sharing one point give two roots; split them
+## a few metres apart (Braunlage, 2026-12-08). Two-track joints never need one.
+func root_problem() -> String:
+	if self.connected_tracks.size() < 3 or self.static_tracks.size() == 1:
+		return ""
+	return "Junction of tracks %s has %d static tracks %s, needs exactly one; check its connectiveTracks" \
+		% [self.connected_tracks, self.static_tracks.size(), self.static_tracks]
+
 func get_switchable_track_nums() -> Array[int]:
 	var switchable_track_nums: Array[int] = []
 	for connected_track_num: int in self.connected_tracks:

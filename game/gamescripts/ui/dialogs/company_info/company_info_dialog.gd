@@ -15,8 +15,9 @@ func _ready() -> void:
 	%ShowVehicles.pressed.connect(_show_vehicles)
 	%CancelButton.grab_focus()
 	_company = CompanyData.current()
-	%DeliveryRates.text = "%s per passenger at their destination. %s per cargo unit used by an industry." % [
-		CompanyData.format_cash(CompanyData.PASSENGER_REWARD),
+	%DeliveryRates.text = "%s per passenger at their destination plus %s per km travelled. %s per cargo unit used by an industry." % [
+		CompanyData.format_cash(PassengerFares.BASE_FARE),
+		CompanyData.format_cash(PassengerFares.FARE_PER_KM),
 		CompanyData.format_cash(CompanyData.CARGO_UNIT_REWARD),
 	]
 	%Totals.visible = _company != null

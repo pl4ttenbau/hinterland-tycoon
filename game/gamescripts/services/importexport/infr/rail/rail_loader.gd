@@ -8,6 +8,8 @@ const BUFFER_PATH = "res://assets/meshes/infr/rail/rail_buffer_750mm/rail_buffer
 @export var outer_buffers: Array[RailBuffer3D] = []
 ## Block signals placed in this session.
 @export var signals: RailSignalStore = RailSignalStore.new()
+## Rail waypoints placed in this session (train routing step 2).
+@export var markers: RailMarkerStore = RailMarkerStore.new()
 
 @export var builder: NewRailBuilder:
 	get(): return $NewRailBuilder as NewRailBuilder
@@ -24,6 +26,10 @@ func _ready() -> void:
 	tool.name = "RailSignalTool"
 	tool.rails = self
 	add_child(tool)
+	var marker_tool: Node = load("res://game/gamescripts/nodes/marker/rail_marker_tool.gd").new()
+	marker_tool.name = "RailMarkerTool"
+	marker_tool.rails = self
+	add_child(marker_tool)
 
 ## Track data links both ways: track ↔ nodes, node ↔ fork leg, leg ↔ junction.
 ## Reference counting cannot free such cycles, so break them when the loader goes away.
@@ -47,7 +53,8 @@ func release_network() -> void:
 func get_network_graph() -> RailNetworkGraph:
 	if _network_graph == null:
 		_network_graph = RailNetworkGraph.new()
-		_network_graph.build(track_storage.get_all())
+		# Railway trains reverse where a track leads nowhere (train routing step 3a).
+		_network_graph.build(track_storage.get_all(), true)
 	return _network_graph
 
 func _invalidate_network_graph() -> void:
@@ -289,8 +296,8 @@ func _remove_buffer(node: RailNodeData) -> void:
 
 
 func _track_has_dependencies(track: RailTrackData) -> bool:
-	## Signal positions are track offsets that an edit cannot rebase safely.
-	if not signals.get_on_track(track.num).is_empty():
+	## Signal and marker positions are track offsets that an edit cannot rebase safely.
+	if not signals.get_on_track(track.num).is_empty() or not markers.get_on_track(track.num).is_empty():
 		return true
 	## Stops are placed by node + offset on the track; an edit would move or orphan them.
 	if Managers.rails == self and is_instance_valid(Managers.stations) \

@@ -1,0 +1,57 @@
+{
+  "key": "tumauzd",
+  "name": "Tuma — Meshchera Narrow Gauge",
+  "loc": "SOVIET_UNION",
+  "defaultYear": 1962,
+  "startPos": [
+    3561.75330949942,
+    1265.56871026859
+  ],
+  "spawnVehicles": false,
+  "sizeAndPos": {
+    "longLat": {
+      "topLeft": [
+        55.2612564927481,
+        40.0077953676392
+      ],
+      "bottomRight": [
+        54.9099824052899,
+        40.6202036900125
+      ]
+    },
+    "rasterSize": [
+      1280,
+      1280
+    ],
+    "rasterOffset": [
+      0,
+      0
+    ]
+  },
+  "terrainReference": {
+    "crs": "EPSG:32637",
+    "vertexBoundsUtm": [
+      564600.0,
+      6085955.74143139,
+      602979.594898725,
+      6124335.33633011
+    ],
+    "vertexSpacing": 3.125,
+    "regionSize": 256,
+    "regionGrid": [
+      5,
+      5
+    ],
+    "regionFootprintMetres": [
+      4000,
+      4000
+    ],
+    "sourceVertexSpanMetres": [
+      3996.875,
+      3996.875
+    ],
+    "waterLevel": 0,
+    "gpsNote": "Legacy WorldCursor interpolates latitude/longitude linearly; approximate only for this rotated UTM raster. Use source/planning coordinates for authoritative placements.",
+    "calendarNote": "defaultYear records the setting; current GameClock counts days/time, not calendar years."
+  }
+}

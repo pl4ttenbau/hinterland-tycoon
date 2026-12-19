@@ -25,6 +25,18 @@
 			"name": "Anklam Factory Depot",
 			"roadNum": 286,
 			"roadPos": "END"
+		},
+		{
+			"num": 5,
+			"name": "Spantekow Depot",
+			"roadNum": 44,
+			"roadPos": "END"
+		},
+		{
+			"num": 6,
+			"name": "Friedland Bus Depot",
+			"roadNum": 316,
+			"roadPos": "END"
 		}
 	]
 }

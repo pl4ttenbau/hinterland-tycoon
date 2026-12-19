@@ -1,21 +1,21 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dndy7y5vbeh2p"]
 
-[ext_resource type="Script" path="res://game/gamescripts/nodes/vehicle/rail_vehicle_3d.gd" id="1_vehicle"]
-[ext_resource type="PackedScene" uid="uid://bmr60duciufba" path="res://assets/meshes/vehicles/rail/karafuto_sakhalin_wagon/mesh/mesh_karafuto_sakhalin_wagon.tscn" id="2_mesh"]
-[ext_resource type="Script" path="res://game/gamescripts/nodes/vehicle/vehicle_collider.gd" id="3_collider"]
+[ext_resource type="Script" uid="uid://bo44os5px2kcj" path="res://game/gamescripts/nodes/vehicle/rail_vehicle_3d.gd" id="1_vehicle"]
+[ext_resource type="PackedScene" uid="uid://c73dpo7iw1gcm" path="res://assets/meshes/vehicles/rail/karafuto_sakhalin_wagon/mesh/mesh_karafuto_sakhalin_wagon.tscn" id="2_mesh"]
+[ext_resource type="Script" uid="uid://bpv4u2x10mjwb" path="res://game/gamescripts/nodes/vehicle/vehicle_collider.gd" id="3_collider"]
 
 [sub_resource type="BoxShape3D" id="Box_coach"]
 size = Vector3(3.31, 4.005, 19.6)
 
-[node name="KarafutoSakhalinWagon" type="Node3D"]
+[node name="KarafutoSakhalinWagon" type="Node3D" unique_id=1210542917]
 script = ExtResource("1_vehicle")
 
-[node name="MeshKarafutoSakhalinWagon" parent="." instance=ExtResource("2_mesh")]
+[node name="MeshKarafutoSakhalinWagon" parent="." unique_id=630267599 instance=ExtResource("2_mesh")]
 
-[node name="VehicleCollider" type="StaticBody3D" parent="."]
+[node name="VehicleCollider" type="StaticBody3D" parent="." unique_id=1812864396]
 visible = false
 script = ExtResource("3_collider")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="VehicleCollider"]
-position = Vector3(0, 2.0025, 0)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="VehicleCollider" unique_id=828104498]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.0025, 0)
 shape = SubResource("Box_coach")

@@ -189,7 +189,9 @@ func test_passengers() -> bool:
 	result = _execute(body, destination, _action(RouteAction.Kind.UNLOAD, [&"passenger"], [12]))
 	check(result.error.is_empty() and result.completed_passengers == 0 and result.moved == 1, "Explicit intermediate unload preserves a waiting passenger's onward goal")
 	check(target_stock.stack_amount(&"passenger", 12) == 1, "Intermediate passengers retain the original destination ID")
-	check(player.company.passengers_delivered == 3 and player.company.cash == CompanyData.STARTING_CASH + 300,
+	# Stop 10 belongs to no interchange, so the trip has no known origin and pays the base fare
+	# (distance fares since 2026-12-06; before, a flat 100 per passenger).
+	check(player.company.passengers_delivered == 3 and player.company.cash == CompanyData.STARTING_CASH + 3 * PassengerFares.BASE_FARE,
 		"Only arrivals at the correct interchange are counted and paid once")
 	GlobalState.player = previous_player
 	player.free()
@@ -406,7 +408,7 @@ func test_physical_auto_passengers() -> bool:
 func test_physical_auto_freight() -> bool:
 	var yard: RoadStationData = _stop(60, 1)
 	var mill: RoadStationData = _stop(61, 2)
-	var recipe := IndustryType.new("test_sawmill", "Test sawmill", null, 0, ["1xlumber"], ["1xboards"])
+	var recipe := IndustryType.new("test_sawmill", "Test sawmill", null, 0, TransformedGood.of_dict({"lumber": 1}), TransformedGood.of_dict({"boards": 1}))
 	var sawmill := IndustryData.new("test_sawmill", mill.position, recipe)
 	industries.append(sawmill)
 	mill.connections.connect_industry(sawmill)

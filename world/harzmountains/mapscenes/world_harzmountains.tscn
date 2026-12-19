@@ -40,10 +40,13 @@
 [ext_resource type="Script" uid="uid://cwdk4vg6bs21l" path="res://game/gamescripts/nodes/industry/industry_placeholder.gd" id="48_76jr6"]
 [ext_resource type="PackedScene" path="res://assets/meshes/structures/polish_house_2/editor_polish_house_2.tscn" id="48_kkdmv"]
 [ext_resource type="PackedScene" uid="uid://c474km5fgqu6p" path="res://assets/meshes/deco/tent_1/tent_1.tscn" id="50_1vtbi"]
+[ext_resource type="PackedScene" uid="uid://ouqmxw1r03f5" path="res://assets/meshes/deco/log_pile/log_pile.tscn" id="51_mxweq"]
+[ext_resource type="PackedScene" uid="uid://dxysqltjdo85w" path="res://assets/meshes/deco/wooden_cart/wooden_cart.tscn" id="52_tmg1i"]
 [ext_resource type="PackedScene" uid="uid://bkox8ym3do2eb" path="res://assets/packed/environment/day_environment.tscn" id="52_vuti8"]
 [ext_resource type="PackedScene" path="res://assets/meshes/structures/harz_house_1/editor_harz_house_1.tscn" id="53_ksq05"]
 [ext_resource type="PackedScene" uid="uid://ce7uwh35i56pf" path="res://assets/meshes/deco/wooden_pier/wooden_pier.tscn" id="53_mxweq"]
 [ext_resource type="PackedScene" path="res://assets/meshes/structures/city_row_house_1/editor_city_row_house_1.tscn" id="53_nynls"]
+[ext_resource type="PackedScene" path="res://assets/meshes/deco/rural_wood_fence_1/rural_fence_end_post.tscn" id="53_vbllm"]
 [ext_resource type="PackedScene" path="res://assets/meshes/structures/city_corner_house/editor_city_corner_house.tscn" id="55_c72m3"]
 [ext_resource type="PackedScene" path="res://assets/meshes/structures/city_house_4/editor_city_house_4.tscn" id="56_4subv"]
 [ext_resource type="Script" uid="uid://byq8dj7pajain" path="res://game/gamescripts/nodes/marker/world_cursor.gd" id="56_c72m3"]
@@ -1716,6 +1719,29 @@ transform = Transform3D(0.4832671, 0, 0.87547296, 0, 1, 0, -0.87547296, 0, 0.483
 [node name="StaticGazAaTruck" parent="Deco/Minsleben_Silstedt" unique_id=1050309447 instance=ExtResource("58_l1cl3")]
 transform = Transform3D(0.62683505, 0, 0.779152, 0, 1, 0, -0.779152, 0, 0.62683505, 3693.0366, 3.5783944, 769.8868)
 
+[node name="DAH" type="Node3D" parent="Deco" unique_id=2085120274]
+
+[node name="DAHShedTimber" parent="Deco/DAH" unique_id=344084717 instance=ExtResource("51_mxweq")]
+transform = Transform3D(-0.7373938, 0, 0.67546314, 0, 1, 0, -0.67546314, 0, -0.7373938, 2479.572, 52.80494, 2778.6948)
+
+[node name="DAHShedCart" parent="Deco/DAH" unique_id=358123723 instance=ExtResource("52_tmg1i")]
+transform = Transform3D(-0.58850116, 0, 0.80849636, 0, 1, 0, -0.80849636, 0, -0.58850116, 2476.2686, 52.86396, 2782.4492)
+
+[node name="DAHFieldEndPost1" parent="Deco/DAH" unique_id=802682950 instance=ExtResource("53_vbllm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2479, 52.28, 2746)
+
+[node name="DAHFieldEndPost2" parent="Deco/DAH" unique_id=1094524696 instance=ExtResource("53_vbllm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2488, 51.539, 2740)
+
+[node name="DAHFieldEndPost3" parent="Deco/DAH" unique_id=256982604 instance=ExtResource("53_vbllm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2491.7, 51.194, 2737.5)
+
+[node name="DAHFieldEndPost4" parent="Deco/DAH" unique_id=201592554 instance=ExtResource("53_vbllm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2503, 50.364, 2730)
+
+[node name="DAHShedTractor" parent="Deco/DAH" unique_id=1915594888 instance=ExtResource("28_giarj")]
+transform = Transform3D(-0.666276, 0, 0.74570525, 0, 1, 0, -0.74570525, 0, -0.666276, 2486, 52.49711, 2775)
+
 [node name="Industries" type="Node" parent="." unique_id=1891145259 node_paths=PackedStringArray("world_scene")]
 script = ExtResource("47_wmk8x")
 world_scene = NodePath("..")
@@ -1998,6 +2024,15 @@ script = ExtResource("48_76jr6")
 num = 32
 type_key = "SUGAR_MILL"
 ind_name = "Vecklenstedter Mühle"
+metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
+
+[node name="Butcher_Wernigerode" type="Marker3D" parent="Industries" unique_id=1593772041]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3168.7725, 5.6835265, 1397.7488)
+gizmo_extents = 10.0
+script = ExtResource("48_76jr6")
+num = 33
+type_key = "BUTCHER"
+ind_name = "Schlachthof Wernigerode"
 metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
 
 [node name="EditorObjects" parent="." unique_id=344995228 instance=ExtResource("59_uau4w")]

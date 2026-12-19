@@ -9,7 +9,7 @@ static func available(tool: StringName) -> bool:
 	match tool:
 		EnumBuildTool.ROAD_MARKER:
 			return is_instance_valid(Managers.roads)
-		EnumBuildTool.CONNECT_TRACKS, EnumBuildTool.RAIL_SIGNAL:
+		EnumBuildTool.CONNECT_TRACKS, EnumBuildTool.RAIL_SIGNAL, EnumBuildTool.RAIL_MARKER:
 			return is_instance_valid(Managers.rails)
 		EnumBuildTool.CREATE_STOP:
 			var creator := _station_creator()
@@ -39,6 +39,9 @@ static func start(tool: StringName) -> bool:
 		EnumBuildTool.RAIL_SIGNAL:
 			var signal_tool := _rail_signal_tool()
 			return is_instance_valid(signal_tool) and signal_tool.open_placement_dialog()
+		EnumBuildTool.RAIL_MARKER:
+			var rail_marker_tool := _rail_marker_tool()
+			return is_instance_valid(rail_marker_tool) and rail_marker_tool.open_placement_dialog()
 		EnumBuildTool.CONNECT_TRACKS:
 			return ConnectTracksTool.start()
 	return false
@@ -60,3 +63,8 @@ static func _rail_signal_tool() -> RailSignalTool:
 	if not is_instance_valid(Managers.rails):
 		return null
 	return Managers.rails.get_node_or_null("RailSignalTool") as RailSignalTool
+
+static func _rail_marker_tool() -> RailMarkerTool:
+	if not is_instance_valid(Managers.rails):
+		return null
+	return Managers.rails.get_node_or_null("RailMarkerTool") as RailMarkerTool

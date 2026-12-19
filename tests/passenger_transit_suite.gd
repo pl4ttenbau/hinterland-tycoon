@@ -28,17 +28,17 @@ func run(scene_tree: SceneTree) -> int:
 	print("Passenger transit tests: %d passed, %d failures" % [passed, failures])
 	return 0 if failures == 0 else 1
 
-## A route through `stops` (interchange numbers), `legs[i]` metres from visit i to i + 1. A circular
-## route takes one more leg, from the last visit back to the first.
-func line(mode: StringName, circular: bool, stops: Array[int], legs: Array[float]) -> TransitRoute:
+## A route through `stops` (interchange numbers), `sections[i]` metres from visit i to i + 1. A circular
+## route takes one more section, from the last visit back to the first.
+func line(mode: StringName, circular: bool, stops: Array[int], sections: Array[float]) -> TransitRoute:
 	var route := TransitRoute.of(mode, circular)
 	for index: int in stops.size():
-		route.add_visit(stops[index], 0.0 if index == 0 else legs[index - 1])
-	route.close(legs[stops.size() - 1] if circular and legs.size() >= stops.size() else 0.0)
+		route.add_visit(stops[index], 0.0 if index == 0 else sections[index - 1])
+	route.close(sections[stops.size() - 1] if circular and sections.size() >= stops.size() else 0.0)
 	return route
 
-func bus(stops: Array[int], legs: Array[float]) -> TransitRoute:
-	return line(EnumInfrDomain.ROAD, false, stops, legs)
+func bus(stops: Array[int], sections: Array[float]) -> TransitRoute:
+	return line(EnumInfrDomain.ROAD, false, stops, sections)
 
 ## Costs are sums of floats; compare with a small margin. (Arrays are compared as text with str(),
 ## which ignores whether an array is typed.)
@@ -49,15 +49,15 @@ func test_route() -> bool:
 	var open := bus([1, 2, 3], [100.0, 200.0])
 	check(str(open.ahead(0)) == "[1, 2]" and open.ahead(2).is_empty(), "A route that does not repeat ends at its last visit")
 	check(near(open.ride_metres(0, 2), 300.0) and open.ride_metres(2, 0) == INF and open.ride_metres(1, 1) == INF,
-		"Riding adds up the legs, and only forwards")
+		"Riding adds up the sections, and only forwards")
 	var loop := line(EnumInfrDomain.ROAD, true, [1, 2, 3], [100.0, 200.0, 300.0])
 	check(str(loop.ahead(2)) == "[0, 1]", "A circular route looks ahead one full loop, nearest first")
-	check(near(loop.ride_metres(2, 1), 400.0) and near(loop.ride_metres(1, 0), 500.0), "A circular route wraps round through its closing leg")
+	check(near(loop.ride_metres(2, 1), 400.0) and near(loop.ride_metres(1, 0), 500.0), "A circular route wraps round through its closing section")
 	var rail := line(EnumInfrDomain.RAIL, false, [1, 2], [100.0])
 	check(near(rail.ride_cost(0, 1), 80.0) and near(open.ride_cost(0, 1), 100.0), "Riding cost is metres times the mode factor")
 	check(not bus([1], []).is_usable(), "A route with one visit carries nobody anywhere")
 	check(near(open.lap_metres(), 300.0) and near(loop.lap_metres(), 600.0),
-		"A lap is every leg, on a circular route including the way back")
+		"A lap is every section, on a circular route including the way back")
 	return true
 
 func test_network() -> bool:
@@ -152,7 +152,7 @@ func test_builder() -> bool:
 		"Plan points map to their visits; other points are none")
 	var back: float = 20.0 + Vector3(0, 0, -120).distance_to(Vector3(30, 0, -100)) + Vector3(30, 0, -100).distance_to(Vector3.ZERO)
 	check(near(route.ride_metres(0, 1), 100.0) and near(route.ride_metres(1, 0), back),
-		"Legs measure straight lines through every point, back to the start on a repeating plan")
+		"Sections measure straight lines through every point, back to the start on a repeating plan")
 	plan.points = [stop_point(10, true), stop_point(13, false)]
 	check(RouteTransitBuilder.build(plan, stops, depot_at) == null, "A plan with one passenger stop gives no route")
 	return true
@@ -329,8 +329,8 @@ func test_line_routes() -> bool:
 	return true
 
 ## A route with a headway set by hand, as the manager would set it.
-func timed(stops: Array[int], legs: Array[float], headway: float, mode: StringName = EnumInfrDomain.ROAD) -> TransitRoute:
-	var route := line(mode, false, stops, legs)
+func timed(stops: Array[int], sections: Array[float], headway: float, mode: StringName = EnumInfrDomain.ROAD) -> TransitRoute:
+	var route := line(mode, false, stops, sections)
 	route.headway = headway
 	return route
 

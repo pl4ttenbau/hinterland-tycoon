@@ -32,7 +32,9 @@
     "tools",
     "paper",
     "machines",
-    "rail_tracks"
+    "rail_tracks",
+    "milk",
+    "livestock"
   ],
   "masters": {
     "coal": "128/coal.png",
@@ -61,6 +63,8 @@
     "tools": "128/tools.png",
     "paper": "128/paper.png",
     "machines": "128/machines.png",
-    "rail_tracks": "128/rail_tracks.png"
+    "rail_tracks": "128/rail_tracks.png",
+    "milk": "128/milk.png",
+    "livestock": "128/livestock.png"
   }
 }

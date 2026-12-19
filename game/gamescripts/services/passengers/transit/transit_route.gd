@@ -27,10 +27,10 @@ var stops: Array[int] = []
 ## For a route built from a plan: plan point index -> visit index, so the vehicle executing the plan
 ## can tell where in this route it stands.
 var point_visits: Dictionary[int, int] = {}
-## Metres from visit i to visit i + 1. A circular route has one more leg, from the last visit back
+## Metres from visit i to visit i + 1. A circular route has one more section, from the last visit back
 ## to the first (see close()).
-var _legs: Array[float] = []
-## Metres driven before the first visit; on a circular route they belong to the closing leg.
+var _sections: Array[float] = []
+## Metres driven before the first visit; on a circular route they belong to the closing section.
 var _lead: float = 0.0
 
 ## The line this route stands for (TransitLine.num), or 0 for one vehicle's own route.
@@ -56,17 +56,17 @@ func add_visit(interchange_num: int, metres: float, point_index: int = -1) -> vo
 	if self.stops.is_empty():
 		self._lead = metres
 	else:
-		self._legs.append(metres)
+		self._sections.append(metres)
 	if point_index >= 0:
 		self.point_visits[point_index] = self.stops.size()
 	self.stops.append(interchange_num)
 
 ## Finish the route. `metres_after_last` is the distance driven after the last visit until the plan
-## ends; on a circular route it and the lead before the first visit form the leg from the last visit
+## ends; on a circular route it and the lead before the first visit form the section from the last visit
 ## back to the first. Call once, after the last add_visit().
 func close(metres_after_last: float) -> void:
 	if self.circular and not self.stops.is_empty():
-		self._legs.append(metres_after_last + self._lead)
+		self._sections.append(metres_after_last + self._lead)
 #endregion
 
 #region Queries
@@ -105,9 +105,9 @@ func ride_metres(from: int, to: int) -> float:
 	var metres: float = 0.0
 	var visit: int = from
 	while visit != to:
-		if visit >= self._legs.size():
-			return INF # Not closed: no leg back to the start.
-		metres += self._legs[visit]
+		if visit >= self._sections.size():
+			return INF # Not closed: no section back to the start.
+		metres += self._sections[visit]
 		visit = (visit + 1) % count
 	return metres
 
@@ -115,13 +115,13 @@ func ride_metres(from: int, to: int) -> float:
 func ride_cost(from: int, to: int) -> float:
 	return self.ride_metres(from, to) * TransitCostModel.mode_factor(self.mode)
 
-## Metres of one pass over the route: every leg between visits, on a circular route including the
+## Metres of one pass over the route: every section between visits, on a circular route including the
 ## way back to the first visit (one full lap). Distance driven before the first visit of a route
 ## that does not repeat is left out, as nobody rides it.
 func lap_metres() -> float:
 	var metres: float = 0.0
-	for leg: float in self._legs:
-		metres += leg
+	for section: float in self._sections:
+		metres += section
 	return metres
 #endregion
 

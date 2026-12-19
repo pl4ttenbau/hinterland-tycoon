@@ -13,9 +13,28 @@ Raw producers such as coal mines have no inputs. Consumers such as coal plants r
 ## Industry definitions
 
 - [`game/jsondata/industry_buildings.json`](../game/jsondata/industry_buildings.json) gives each building a stable `key`, a `display_name` for the build picker, and its full `scene_path`. Set `construction` to `null` until placement is configured. A configured building supplies its `cost` (use `0` for a free building), `preview_scene_path`, and `materials` as a list of goods and amounts. The scene's `Constructable` child supplies the `placement_collision_shape`. Its optional `visual_model` references the `BuildingMesh3D` child whose local transform the preview copies. The mine picker uses the catalog price and preview. Construction material quantities are stored for future construction gameplay.
-- [`game/jsondata/industries.json`](../game/jsondata/industries.json) gives each industry its own `key`, `display_name`, `building_key`, `workers`, `requires`, and `produces`. Coal mines and iron mines, for example, share the same mineshaft building. Each recipe quantity has a `good` and an `amount`, such as `{"good": "milk", "amount": 1.5}`. Milk is registered as liquid cargo.
+- [`game/jsondata/industries.json`](../game/jsondata/industries.json) gives each industry its own `key`, `display_name`, `building_key`, `workers`, `requires`, and `produces`. Coal mines and iron mines, for example, share the same mineshaft building. Each recipe quantity has a `good` and an `amount`, such as `{"good": "milk", "amount": 1.5}`. An input may add a `boost`, such as `{"good": "fertilizer", "amount": 1, "boost": 0.5}`. That makes it optional: the industry runs without it, and a batch that finds it in stock uses it and makes 50 % more of every output. Several boosts in stock add up. A mine with a boost also draws its deposit down faster. If the boosted batch would not fit the industry's storage, it runs without the boost and leaves the boost good in stock. Boosts are allowed only on inputs of industries that produce something, and they never cause a missing-producer warning.
+- [`game/jsondata/goods.json`](../game/jsondata/goods.json) lists every good with its `key` and `category` (`PASSENGER`, `MAIL`, `FREIGHT`, `LIQUID` or `AGGREGATE`), for example `{"key": "milk", "category": "LIQUID"}`. `GoodsTypesLoader` rejects the whole file on a malformed row, an unknown category or a duplicate key. Recipe goods must appear here. Keys are lowercase words with underscores, because they also name the icon files in `assets/icons/goods/generated/<size>/<key>.png`. Livestock counts as `FREIGHT` until cattle wagons give it its own category.
 
 Map placeholders still use the industry key. Their optional name takes precedence over the recipe's display name.
+
+### Agricultural estates
+
+The Estate recipe uses the optional `random_output` definition. Candidate outputs
+use their `produces` amounts as relative weights, and `chances` gives each
+candidate its independent selection probability. A site with no successful
+rolls selects one candidate. A site-specific seed from the map, industry key
+and horizontal position makes the mix and quantities reproducible across map
+starts. The resolved recipe lives on the industry instance and is used by
+production, the industry dialog and transport routing.
+
+Estates produce a combined 0.04–0.10 cargo units per five-second batch,
+or about 29–72 cargo units in 30 game days at the default clock pace.
+Farm and Ranch recipes have also been reduced to early agricultural rates.
+Future upgrades can increase the capacity and specialize production while
+retaining the original estate and farm buildings. Seasonal production and
+farm/ranch modernization are future features.
+
 
 ## Town wealth
 

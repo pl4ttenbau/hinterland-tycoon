@@ -1,6 +1,6 @@
 @tool
 @icon("res://assets/icons/nodes_3d/icon_industry.svg")
-class_name IndustryPlaceholder extends Marker3D
+class_name IndustryPlaceholder extends AbstractWorldMarker3D
 
 @export var num: int
 @export var type_key: String:

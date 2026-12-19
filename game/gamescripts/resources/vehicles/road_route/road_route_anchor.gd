@@ -1,4 +1,4 @@
-## A temporary first/last-leg anchor, never inserted into a road's authored nodes.
+## A temporary first/last-section anchor, never inserted into a road's authored nodes.
 class_name RoadRouteAnchor extends RoadNode
 
 var curve_offset: float

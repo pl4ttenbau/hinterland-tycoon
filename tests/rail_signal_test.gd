@@ -83,7 +83,28 @@ func simulate(movement: TrainMovement, seconds: float) -> void:
 func clear_for(rail_signal: RailSignalData, direction: Enums.PathDirection, trains: Array) -> bool:
 	return RailSignalBlocks.is_block_clear(rail_signal, direction, self.rails.signals, RailSignalBlocks.occupancy(trains))
 
+func visual_mesh(node: Node) -> MeshInstance3D:
+	if node is MeshInstance3D:
+		return node as MeshInstance3D
+	for child: Node in node.get_children():
+		var found: MeshInstance3D = visual_mesh(child)
+		if found != null:
+			return found
+	return null
+
 func _run() -> void:
+	# A terrain surface below rail level verifies ground placement instead of floating masts.
+	var ground := StaticBody3D.new()
+	ground.collision_layer = CollisionLayers.WORLD
+	ground.position = Vector3(0, -0.8, -50)
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(100, 0.4, 100)
+	shape.shape = box
+	ground.add_child(shape)
+	self.add_child(ground)
+	await self.get_tree().physics_frame
+	await self.get_tree().physics_frame
 	self.rails = RailsLoader.new()
 	Managers.rails = self.rails
 	self.forks = RailJunctionLoader.new()
@@ -141,7 +162,7 @@ func _run() -> void:
 	fork.setting.current.connected = branch.num
 	self.check(not self.clear_for(s3, increase, [c]), "A train on the branch occupies a block set for the branch")
 
-	## Placing and removing through the tool keeps the store, labels and erase guard in step.
+	## Placing and removing through the tool keeps the store, visual lamps and erase guard in step.
 	var tool := RailSignalTool.new()
 	tool.rails = self.rails
 	self.add_child(tool)
@@ -149,11 +170,51 @@ func _run() -> void:
 	self.check(placement.get("track_num") == approach.num and absf(placement.get("offset", -1.0) - 40.0) < 0.5, "Placement finds the nearest track and offset")
 	self.check(placement.get("facing") == RailSignalData.Facing.NODES_INCREASE, "Placement faces the view direction along the track")
 	var placed: RailSignalData = tool.place(placement, "", placement.facing)
-	self.check(placed != null and tool.get_node_or_null("RailSignal_%d" % placed.num) != null, "Placing shows the signal's labels")
+	self.check(placed != null and tool.get_node_or_null("RailSignal_%d" % placed.num) != null, "Placing shows the signal's masts")
+	var visual: Node3D = tool._signals[placed.num][increase]
+	self.check(visual.get("green_level") == 1.0 and visual.get("red_level") == 0.0 and visual.get("amber_level") == 0.0,
+		"A clear block lights green only")
+	self.check(absf(visual.global_position.x - 2.5) < 0.01 and absf(visual.global_position.y + 0.6) < 0.01,
+		"The mast stands on the right, with its foot on terrain below the rails")
+	self.check(visual.global_basis.z.dot(Vector3.BACK) > 0.999 and visual.global_basis.y.dot(Vector3.UP) > 0.999,
+		"The +Z lamp face points toward approaching trains and the mast stays upright")
+	var mesh: MeshInstance3D = visual_mesh(visual)
+	self.check(mesh != null and mesh.layers == RenderLayers.INFRS, "Infrastructure cameras see the model")
+	# Without the next signal, this block reaches the train standing on the selected branch.
+	self.rails.signals.remove(s3)
+	tool.refresh_aspects()
+	self.check(visual.get("red_level") == 1.0 and visual.get("green_level") == 0.0 and visual.get("amber_level") == 0.0,
+		"An occupied block switches the model to red only")
+	GlobalState.trains.erase(c)
+	tool.refresh_aspects()
+	self.check(visual.get("red_level") == 0.0 and visual.get("green_level") == 1.0,
+		"The model returns to green once the train leaves")
+	GlobalState.trains.append(c)
+	var both: RailSignalData = tool.place({"track_num": approach.num, "offset": 60.0}, "Both", RailSignalData.Facing.BOTH)
+	tool.refresh_aspects()
+	var forward_visual: Node3D = tool._signals[both.num][increase]
+	var reverse_visual: Node3D = tool._signals[both.num][decrease]
+	self.check(tool._signals[both.num].size() == 2 and forward_visual.position.x > 0.0 and reverse_visual.position.x < 0.0,
+		"Both directions create two masts on opposite sides")
+	self.check(reverse_visual.global_basis.z.dot(Vector3.FORWARD) > 0.999,
+		"The reverse mast faces trains coming from the opposite direction")
+	self.check(forward_visual.get("red_level") == 1.0 and reverse_visual.get("green_level") == 1.0,
+		"The two directions show independent block states")
+	self.check(visual_mesh(forward_visual).material_override == visual_mesh(reverse_visual).material_override,
+		"Both masts keep a shared material while showing different aspects")
+	tool.remove(both)
+	# A gradient/diagonal tangent changes yaw, never the upright mast's pitch or roll.
+	var slope := self.make_track(20, [Vector3(100, 3, 100), Vector3(140, 13, 60)])
+	var sloped_signal: RailSignalData = tool.place({"track_num": slope.num, "offset": 10.0}, "Slope", RailSignalData.Facing.NODES_INCREASE)
+	var sloped_visual: Node3D = tool._signals[sloped_signal.num][increase]
+	var travel: Vector3 = RailTrackPick.tangent(self.rails, slope, 10.0)
+	self.check(sloped_visual.global_basis.y.dot(Vector3.UP) > 0.999 and sloped_visual.global_basis.z.dot(-travel) > 0.999,
+		"A diagonal gradient keeps the mast vertical and its face toward the approach")
+	tool.remove(sloped_signal)
 	self.check(tool.nearest_signal(Vector3(3, 0, -42)) == placed, "The nearest signal within reach is found for removal")
 	self.check(tool.nearest_signal(Vector3(30, 0, -42)) == null, "No signal is found out of reach")
 	self.check(tool.remove(placed) and self.rails.signals.get_by_num(placed.num) == null, "Removing drops the signal from the store")
-	self.check(tool.get_node_or_null("RailSignal_%d" % placed.num) == null, "Removing detaches the labels at once")
+	self.check(tool.get_node_or_null("RailSignal_%d" % placed.num) == null, "Removing detaches the masts at once")
 	self.check(not tool.remove(placed), "Removing twice reports failure")
 	self.rails.signals.remove(s3)
 	self.rails.signals.remove(s1)

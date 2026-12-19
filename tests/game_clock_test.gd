@@ -13,6 +13,7 @@ func check(condition: bool, message: String) -> void:
 func _initialize() -> void:
 	test_format()
 	test_advance()
+	test_label()
 	test_day_length_setting()
 	print("Game clock tests: %d failures" % failures)
 	quit(1 if failures > 0 else 0)
@@ -24,47 +25,64 @@ func test_format() -> void:
 	check(GameClock.format(1439) == "Day 1, 23:59", "The last minute of Day 1: %s" % GameClock.format(1439))
 	check(GameClock.format(1440) == "Day 2, 00:00", "Midnight starts Day 2: %s" % GameClock.format(1440))
 	check(GameClock.format(9 * 1440 + 7 * 60 + 5) == "Day 10, 07:05", "Day 10, 07:05: %s" % GameClock.format(9 * 1440 + 7 * 60 + 5))
+	# Without minutes the hour so far is shown, rounded down.
+	check(GameClock.format(12 * 60 + 59, false) == "Day 1, 12:00", "12:59 without minutes: %s" % GameClock.format(12 * 60 + 59, false))
+	check(GameClock.format(1440 + 61, false) == "Day 2, 01:00", "Day 2, 01:01 without minutes: %s" % GameClock.format(1440 + 61, false))
 
-## Time: a new clock shows Day 1, 12:00; one game day takes two real minutes (12 game minutes a real
-## second); minute_changed fires for a new minute, day_started once for every midnight passed.
+## The HUD label follows SHOW_MINUTES: full hours only while it is off.
+func test_label() -> void:
+	var clock := GameClock.new()
+	clock.elapsed_minutes = 13 * 60 + 42.5
+	var expected: String = "Day 1, 13:42" if GameClock.SHOW_MINUTES else "Day 1, 13:00"
+	check(clock.label() == expected, "13:42 shows as %s: %s" % [expected, clock.label()])
+	clock.free()
+
+## The clock's time with minutes, whatever the HUD label shows.
+func shown(clock: GameClock) -> String:
+	return GameClock.format(clock.whole_minutes())
+
+## Time: a new clock shows Day 1, 12:00; minute_changed fires for a new minute, day_started once for
+## every midnight passed. The test fixes the pace at two real minutes a day (12 game minutes a real
+## second) for round numbers, whatever the project setting says.
 func test_advance() -> void:
 	var clock := GameClock.new()
+	clock.real_seconds_per_day = 120.0
 	var minutes: Array = []
 	var days: Array = []
 	clock.minute_changed.connect(func(value: int) -> void: minutes.append(value))
 	clock.day_started.connect(func(day: int) -> void: days.append(day))
-	check(clock.label() == "Day 1, 12:00", "A new game starts at Day 1, 12:00: %s" % clock.label())
+	check(shown(clock) == "Day 1, 12:00", "A new game starts at Day 1, 12:00: %s" % shown(clock))
 
 	clock.advance(0.05)
-	check(clock.label() == "Day 1, 12:00" and minutes.is_empty(), "0.6 game minutes later the label still shows 12:00, no signal")
+	check(shown(clock) == "Day 1, 12:00" and minutes.is_empty(), "0.6 game minutes later the label still shows 12:00, no signal")
 	clock.advance(0.05)
-	check(clock.label() == "Day 1, 12:01" and minutes == [12 * 60 + 1], "1.2 game minutes: 12:01, one minute_changed: %s" % [minutes])
+	check(shown(clock) == "Day 1, 12:01" and minutes == [12 * 60 + 1], "1.2 game minutes: 12:01, one minute_changed: %s" % [minutes])
 
 	clock.advance(0.0)
 	clock.advance(-5.0)
-	check(clock.label() == "Day 1, 12:01" and minutes.size() == 1, "No time or negative time changes nothing")
+	check(shown(clock) == "Day 1, 12:01" and minutes.size() == 1, "No time or negative time changes nothing")
 
 	# Five real seconds are 60 game minutes.
 	clock.advance(5.0)
-	check(clock.label() == "Day 1, 13:01", "Five real seconds are one game hour: %s" % clock.label())
+	check(shown(clock) == "Day 1, 13:01", "Five real seconds are one game hour: %s" % shown(clock))
 	check(days.is_empty(), "No day started yet")
 
 	# One real minute is twelve game hours: from 13:01 past midnight.
 	clock.advance(60.0)
-	check(clock.label() == "Day 2, 01:01" and days == [2], "Past midnight Day 2 starts, announced once: %s, %s" % [clock.label(), days])
+	check(shown(clock) == "Day 2, 01:01" and days == [2], "Past midnight Day 2 starts, announced once: %s, %s" % [shown(clock), days])
 
 	# One long step over two midnights announces both days, in order.
 	clock.advance(240.0)
-	check(clock.label() == "Day 4, 01:01" and days == [2, 3, 4], "Two days in one step announce Day 3 and 4: %s, %s" % [clock.label(), days])
+	check(shown(clock) == "Day 4, 01:01" and days == [2, 3, 4], "Two days in one step announce Day 3 and 4: %s, %s" % [shown(clock), days])
 	check(is_equal_approx(clock.world_seconds, 305.1), "The world ran 305.1 s: %.2f" % clock.world_seconds)
 	clock.free()
 
 ## The day length comes from the project setting, read when a clock is made; bad values fall back to
-## the default of 2 minutes.
+## the default of 6 minutes.
 func test_day_length_setting() -> void:
 	var setting: String = GameClock.DAY_LENGTH_SETTING
 	var before: Variant = ProjectSettings.get_setting(setting, null)
-	check(is_equal_approx(GameClock.configured_minutes_per_day(), 2.0), "project.godot sets 2 real minutes a day: %s" % GameClock.configured_minutes_per_day())
+	check(is_equal_approx(GameClock.configured_minutes_per_day(), 6.0), "project.godot sets 6 real minutes a day: %s" % GameClock.configured_minutes_per_day())
 	ProjectSettings.set_setting(setting, 4.0)
 	var slow := GameClock.new()
 	ProjectSettings.set_setting(setting, 1.0)

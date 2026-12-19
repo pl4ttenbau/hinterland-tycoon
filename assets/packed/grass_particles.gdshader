@@ -6,6 +6,19 @@ render_mode disable_velocity, disable_force;
 uniform uint instance_rows = 16u;
 uniform float instance_spacing = 1.0;
 uniform float density = 0.75;
+// Clumping: 0 = even spread as before, 1 = almost no grass between clumps.
+uniform float clump_strength = 0.0;
+// Rough clump diameter in metres; a second, finer noise octave breaks the edges.
+uniform float clump_size = 3.5;
+// Set by terrain_grass.gd only when the shared Terrain3D albedo array is valid.
+uniform bool ground_tint_enabled = false;
+uniform float ground_tint_strength = 0.6;
+uniform float ground_tint_saturation = 0.8;
+uniform float ground_tint_mip = 6.0;
+uniform int ground_texture_count = 0;
+uniform float ground_uv_scales[32];
+uniform vec4 ground_texture_colors[32];
+uniform highp sampler2DArray ground_albedo : source_color, filter_linear_mipmap, repeat_enable;
 uniform uint grass_texture_mask = 1u;
 uniform bool grass_area_mask_enabled = false;
 uniform bool grass_area_includes_terrain = false;
@@ -38,11 +51,68 @@ float random(vec2 p) {
 	return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
 }
 
+// Smooth value noise in [0, 1]: random values at integer corners, blended with a
+// smoothstep curve so neighbouring roots get similar values (patches, not speckle).
+float value_noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	vec2 u = f * f * (3.0 - 2.0 * f);
+	return mix(mix(random(i), random(i + vec2(1, 0)), u.x),
+		mix(random(i + vec2(0, 1)), random(i + vec2(1, 1)), u.x), u.y);
+}
+
+// How "inside a clump" a world position is, 0..1. The coarse octave sets where
+// clumps are; the fine one keeps their outline ragged instead of round blobs.
+// World coordinates keep the pattern fixed when tiles are recycled.
+float clump_field(vec2 xz) {
+	vec2 p = xz / max(clump_size, 0.5);
+	float n = value_noise(p + 31.7) * 0.7 + value_noise(p * 2.7 - 17.3) * 0.3;
+	// Contrast: push the middle values apart so there are clear clumps and gaps.
+	return smoothstep(0.35, 0.7, n);
+}
+
 float grass_weight(uint control) {
 	uint base = (control >> 27u) & 31u;
 	uint over = (control >> 22u) & 31u;
 	float blend = float((control >> 14u) & 255u) / 255.0;
 	return mix(float((grass_texture_mask >> base) & 1u), float((grass_texture_mask >> over) & 1u), blend);
+}
+
+vec3 ground_layer_color(uint id, vec2 xz) {
+	// This is Terrain3D's lightweight shader UV scale, without its detail shading.
+	vec2 uv = xz * ground_uv_scales[id] * 0.5 + vec2(0.5);
+	return textureLod(ground_albedo, vec3(uv, float(id)), ground_tint_mip).rgb
+		* ground_texture_colors[id].rgb;
+}
+
+vec3 ground_color_tint(uint control, vec2 xz) {
+	uint base = (control >> 27u) & 31u;
+	uint overlay = (control >> 22u) & 31u;
+	float blend = float((control >> 14u) & 255u) / 255.0;
+	if ((blend < 1.0 && base >= uint(ground_texture_count))
+		|| (blend > 0.0 && overlay >= uint(ground_texture_count))) {
+		return vec3(1.0);
+	}
+	// One read for a single layer, two for a painted base/overlay blend.
+	vec3 ground;
+	if (blend >= 1.0) {
+		ground = ground_layer_color(overlay, xz);
+	} else {
+		ground = ground_layer_color(base, xz);
+		if (blend > 0.0 && overlay != base) {
+			ground = mix(ground, ground_layer_color(overlay, xz), blend);
+		}
+	}
+	const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
+	float luminance = dot(ground, LUMA);
+	if (luminance < 0.001) {
+		return vec3(1.0);
+	}
+	// Transfer a muted colour bias, not the ground's absolute brightness.
+	vec3 chroma = mix(vec3(1.0), ground / luminance, ground_tint_saturation);
+	chroma = clamp(chroma, vec3(0.35), vec3(2.0));
+	chroma /= dot(chroma, LUMA);
+	return mix(vec3(1.0), chroma, ground_tint_strength);
 }
 
 bool place(uint index, vec3 emitter, inout mat4 transform, inout vec4 color, inout vec4 custom) {
@@ -58,8 +128,12 @@ bool place(uint index, vec3 emitter, inout mat4 transform, inout vec4 color, ino
 	ivec3 c = terrain_index(base_grid + vec2(0, 1));
 	ivec3 d = terrain_index(base_grid + vec2(1, 1));
 	transform = mat4(1.0);
+	// Inside a clump the full density survives; between clumps only
+	// (1 - clump_strength) of it. With clump_strength 0 this is the old even spread.
+	float clump = clump_field(xz);
+	float keep = density * mix(1.0, clump, clump_strength);
 	// Rejected particles are inactive: no NaNs or remote coordinates in culling bounds.
-	if (min(min(a.z, b.z), min(c.z, d.z)) < 0 || r.y > density) {
+	if (min(min(a.z, b.z), min(c.z, d.z)) < 0 || r.y > keep) {
 		return false;
 	}
 	vec4 h = vec4(texelFetch(_height_maps, a, 0).r, texelFetch(_height_maps, b, 0).r,
@@ -106,12 +180,18 @@ bool place(uint index, vec3 emitter, inout mat4 transform, inout vec4 color, ino
 	vec3 right = normalize(cross(up, vec3(0, 0, 1)));
 	vec3 forward = cross(right, up);
 	float angle = r.x * TAU;
-	float size = mix(0.45, 0.7, r.z);
+	// Grass in the middle of a clump grows taller, so clumps also read as tufts
+	// in silhouette, not only as denser spots.
+	float size = mix(0.45, 0.7, r.z) * mix(1.0, 1.35, clump * clump_strength);
 	transform[0].xyz = (right * cos(angle) + forward * sin(angle)) * size;
 	transform[1].xyz = up * size;
 	transform[2].xyz = (forward * cos(angle) - right * sin(angle)) * size;
 	transform[3].xyz = pos - vec3(0, 0.035, 0);
 	color = texelFetch(_color_maps, a, 0);
+	if (ground_tint_enabled) {
+		// COLOR already reaches the draw shader. Sample only after placement survives.
+		color.rgb *= ground_color_tint(control.x, xz);
+	}
 	custom = vec4(r, size);
 	return true;
 }

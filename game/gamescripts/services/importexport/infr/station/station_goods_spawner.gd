@@ -36,7 +36,7 @@ func spawn_passenger(request: PassengerSpawnRequest) -> bool:
 	if not is_instance_valid(origin) or not origin.is_inside_tree() or not _has_live_stop(destination):
 		return false
 	var component: InventoryContainer = InventoryContainer.find_on(origin)
-	if component == null or not component.accepts(&"passenger") or component.free_capacity() < 1:
+	if component == null or not component.accepts(&"passenger") or component.free_capacity(&"passenger") < 1:
 		return false
 	return component.get_inventory().change_stack(&"passenger", destination.num, 1)
 

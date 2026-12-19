@@ -4,6 +4,7 @@ class_name Train3D extends InventoryEntity3D
 const EMPTY_SCENE_PATH = "res://scenes/subscenes/vehicle/train_3d.tscn"
 
 signal on_vehicle_added(veh3d: RailVehicle3D)
+signal player_driving_changed
 
 static var _last_train_num: int = 0
 
@@ -22,17 +23,27 @@ static var _last_train_num: int = 0
 
 @export var current_station: StationCatchmentArea
 
-## Automatic route for trams (tram routes step 4): the editable plan, and the executor driving a frozen
-## copy of it. A railway train has both too, but TramPlanExecutor refuses to start off tram track;
-## railway routes come later.
+## Automatic route (trams: tram routes step 4; railway trains: train routing step 4b): the editable
+## plan, and the executor driving a frozen copy of it.
 @export var route_plan: RoutePlan = RoutePlan.new()
-var plan_execution: TramPlanExecutor = TramPlanExecutor.new()
+## TramPlanExecutor for a tram, TrainPlanExecutor for a railway train. Made on first use, once the
+## locomotive is known (scene setup adds the vehicles after the train itself exists).
+var plan_execution: AbstractRailPlanExecutor:
+	get():
+		if _plan_execution == null:
+			_plan_execution = TramPlanExecutor.new() if self.locomotive is TramVehicle3D else TrainPlanExecutor.new()
+		return _plan_execution
+var _plan_execution: AbstractRailPlanExecutor = null
 ## The transit line this vehicle runs on (TransitLine.num), 0 for its own route. Set and cleared by
 ## LineAssignment only, which also gives the vehicle a copy of the line's plan.
 @export var line_num: int = 0
 ## The player sits in the train and drives it by hand (PlayerControl). Automatic route driving pauses
 ## meanwhile and resumes from wherever the player leaves the train.
-var player_driving: bool = false
+var player_driving: bool = false:
+	set(value):
+		if player_driving != value:
+			player_driving = value
+			player_driving_changed.emit()
 
 static func _next_train_num() -> int:
 	Train3D._last_train_num += 1
@@ -64,9 +75,14 @@ func _physics_process(_delta: float) -> void:
 	self.plan_execution.tick(self)
 
 #region Inventory access
-## Where the train's inventory is reached (InventoryEndpoint.access_point_of()): its leading vehicle.
-## The Train3D root stays at the world origin while the vehicles move.
+## Where the train's inventory is reached (InventoryEndpoint.access_point_of()): its middle vehicle, as
+## a train stands centred at a stop (RailStopPlaces) and the stop's reach is measured from there; a long
+## train's locomotive may stand beyond it (train routing step 7). For a tram or a single railcar that is
+## the vehicle itself. The Train3D root stays at the world origin while the vehicles move.
 func inventory_access_point() -> Node3D:
+	var middle: RailVehicle3D = vehicles[vehicles.size() / 2] if not vehicles.is_empty() else null
+	if is_instance_valid(middle):
+		return middle
 	return locomotive if is_instance_valid(locomotive) else self
 
 ## The train's name in inventory lists.

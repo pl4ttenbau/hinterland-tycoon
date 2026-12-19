@@ -89,13 +89,44 @@ networks, and then both stop domains before spawning their views. See the
 and startup sequence. Vehicle routing, passenger catchments, destination-aware
 inventories and intermodal transfers remain separate work.
 
+## ZIS-155 bus — WIP integration, 2026-12-12
+
+Catalog key `zis_155` uses
+`assets/meshes/vehicles/road/zis_155/vehicle_zis_155.tscn`, a RoadVehicleModel3D
+wrapper around the user's inherited mesh scene. The glTF, three authored atlas
+materials, editable Blender source and existing preview are preserved unchanged.
+The bus has 11,936 triangles. Source hashes are in its `import_report.json`.
+
+The wrapper faces +Z, with front/rear axles at Z=2.66/-1.43 m, Y=.505 m,
+2.15 m model track width, .505 m wheel radius and 4.09 m wheelbase. The chassis
+box covers the body above Y=.35 m so the tyres support the bus. The road factory
+creates its physics body, four wheels, driving camera and passenger inventory.
+Existing road route/line and stop-service systems apply; static mesh doors remain
+as authored, without a new door animation.
+
+Operating profile: 65 km/h, 50 passengers (28 seated), 6.29 t mass and 95 metric hp
+(69.87 kW). Sources: [Mosfilm's actual bus](https://auto.mosfilm.ru/auto/avtobusy-sovetskogo-proizvodstva/avtobus-zis-155-1949-1957/),
+[Moscow Transport Museum](https://www.mtmuseum.ru/exhibits/zis-155/), and
+[St Petersburg bus museum](https://busmuseum.ru/collection/tproduct/854624695062-zis-155).
+The last source describes a later 155G and has conflicting power figures, so the
+profile uses Mosfilm's 95 hp. Physical payload remains unknown. Petrol is stored
+as UNKNOWN because the current MotorType enum has no petrol value. Formula price:
+DM 40,500.
+
+Quick factory/chassis/axle/camera/inventory/parked-spawn check and the road pricing
+and depot-selector suite passed. No editor was connected; no editor or map play
+session was launched. Reference checker: 13 existing unrelated errors and 23
+warnings, no ZIS-155 findings. No preview generated.
+
 ## Driving prototype
 
 The route-plan editor, node-to-node pathfinder and planned execution stages are
 described in [road transport routing](road-transport-concept.md). Press **R** while
 driving a road vehicle to edit its plan. Saving validates the plan without starting
 automatic driving or executing goods transfers.
-Use **Start plan**, then leave the car, to execute its visits once automatically.
+Use **Start plan** to drive the route automatically. You can stay aboard or board
+a running vehicle to ride along. **Take controls** in the action wheel ends the
+current run and switches to manual driving. The saved plan can be started again.
 Execution parks at the final visit or pauses at a visit containing transfer
 instructions; load/unload does not run yet. U-turns happen automatically at road
 ends; routes avoid them inside junctions.

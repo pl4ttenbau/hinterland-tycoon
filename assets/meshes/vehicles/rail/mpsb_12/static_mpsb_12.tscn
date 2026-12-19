@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://vxdij2cph7i"]
 
-[ext_resource type="PackedScene" uid="uid://b66awn81lssav" path="res://assets/meshes/vehicles/rail/mpsb_12/mat/mesh_mpsb_12.tscn" id="1_7xt7c"]
+[ext_resource type="PackedScene" uid="uid://b6x5rgfcyslol" path="res://assets/meshes/vehicles/rail/mpsb_12/mesh/mesh_mpsb_12.tscn" id="1_7xt7c"]
 
 [node name="StaticMpsb12" type="Node3D" unique_id=1463434606]
 

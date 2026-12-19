@@ -6,9 +6,9 @@ Hinterland Tycoon is a transport simulation in development, built with Godot. It
 
 [Try the project](#try-it) · [Controls](#controls) · [Get involved](#get-involved) · [Development docs](#development)
 
-![Narrow-gauge track and village in Hinterland Tycoon, June 2025](doc/img/preview_track_and_village.png)
+![Narrow-gauge steam train near Drei Annen Hohne on the Harz map](doc/img/preview_harz_steam_train.png)
 
-*Track and village — June 2025 development screenshot.*
+*A steam train near Drei Annen Hohne on the Harz map — December 2026 development screenshot.*
 
 ## What you can explore
 
@@ -22,7 +22,7 @@ This is a development prototype. Features and maps are at different stages of co
 
 ![Wernigerode in Hinterland Tycoon, August 2025](doc/img/preview_wernigerode.png)
 
-*Wernigerode — August 2025 development screenshot. New captures are planned; these images show earlier builds.*
+*Wernigerode — August 2025 development screenshot.*
 
 ## Maps
 

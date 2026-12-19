@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/gamescripts/nodes/construction/building_mesh_3d.gd" id="1_script"]
+[ext_resource type="ArrayMesh" path="res://assets/meshes/industry/estate/mesh/city_manor.obj" id="1_kr5bw"]
+[ext_resource type="Texture2D" path="res://assets/meshes/industry/estate/mesh/city_manor_Volhonka6A_alfa.jpg" id="2_coaek"]
+[ext_resource type="Texture2D" path="res://assets/meshes/industry/estate/mesh/city_manor_Volhonka6A.jpg" id="3_w2jui"]
+[ext_resource type="Texture2D" path="res://assets/meshes/industry/estate/mesh/texy_city_manor_n.png" id="4_1nq56"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0vhsy"]
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
+albedo_texture = ExtResource("2_coaek")
+normal_enabled = true
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0i1eh"]
+albedo_texture = ExtResource("3_w2jui")
+normal_enabled = true
+normal_scale = 0.0
+normal_texture = ExtResource("4_1nq56")
+
+[node name="MeshEstate" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0)
+layers = 8
+visibility_range_end = 500.0
+visibility_range_end_margin = 50.0
+mesh = ExtResource("1_kr5bw")
+surface_material_override/0 = SubResource("StandardMaterial3D_0vhsy")
+surface_material_override/1 = SubResource("StandardMaterial3D_0i1eh")
+

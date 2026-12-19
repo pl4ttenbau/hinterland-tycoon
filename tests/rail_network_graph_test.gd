@@ -73,7 +73,11 @@ func _run() -> void:
 	self.check(graph.get_successors(id(straight, DEC)) == [id(approach, DEC)], "Returning on a branch leads to the root")
 	self.check(graph.get_successors(id(link_a, INC)) == [id(exit, INC)], "Branch to branch is not a connection")
 	self.check(graph.get_successors(id(branch, INC)) == [id(link_b, DEC)], "Entering a track at its last node travels against node order")
-	self.check(graph.get_successors(id(exit, INC)).is_empty(), "Incompatible gauges do not connect")
+	## The loader's graph is for railway trains: where a track leads nowhere, they reverse (step 3a).
+	self.check(graph.get_successors(id(exit, INC)) == [id(exit, DEC)], "Incompatible gauges do not connect: a train reverses there")
+	var plain := RailNetworkGraph.new()
+	plain.build(self.rails.track_storage.get_all())
+	self.check(plain.get_successors(id(exit, INC)).is_empty(), "Without reversals the gauge break is a plain dead end")
 	self.check(graph.get_successors(id(exit, DEC)).size() == 2, "Facing the switch from its root offers both branches")
 
 	var path: Array[int] = graph.find_path(id(approach, INC), id(exit, INC))
@@ -82,7 +86,9 @@ func _run() -> void:
 	for track: RailTrackData in [approach, straight, link_a, exit]:
 		expected_length += track.curve.get_baked_length()
 	self.check(absf(graph.path_length(path) - expected_length) < 0.01, "Route length is the sum of curve lengths")
-	self.check(graph.find_path(id(link_a, INC), id(link_b, INC)).is_empty(), "Reaching a sibling branch needs a reversal, so no path")
+	self.check(plain.find_path(id(link_a, INC), id(link_b, INC)).is_empty(), "Reaching a sibling branch needs a reversal, so no plain path")
+	self.check(graph.find_path(id(link_a, INC), id(link_b, INC)) == [id(link_a, INC), id(exit, INC), id(exit, DEC), id(link_b, INC)],
+		"With reversals, a train gets there by turning round at the gauge break")
 	self.check(graph.find_path(id(exit, DEC), id(approach, DEC)).size() == 4, "Routes are found in the opposite direction too")
 
 	## Switch settings do not change the graph; route setting uses set_connected_track.

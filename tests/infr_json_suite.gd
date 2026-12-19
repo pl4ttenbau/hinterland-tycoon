@@ -16,10 +16,83 @@ func write_text(path: String, text: String) -> void:
 	file.close()
 
 func run(tree: SceneTree) -> int:
-	for test: String in ["test_save", "test_rail_forks_on_save", "test_stops_follow_point_changes", "test_stops_on_road_saves", "test_stop_catalog_problems", "test_stop_anchors", "test_interchanges_text", "test_formatting", "test_load", "test_edit_in_cache_button", "test_standalone_editorobjects", "test_cache_upgrade", "test_runtime_cache", "test_project_json"]:
+	for test: String in ["test_save_selection_diagnostics", "test_save", "test_rail_forks_on_save", "test_stops_follow_point_changes", "test_stops_on_road_saves", "test_stop_catalog_problems", "test_stop_anchors", "test_interchanges_text", "test_formatting", "test_load", "test_edit_in_cache_button", "test_standalone_editorobjects", "test_cache_upgrade", "test_runtime_cache", "test_project_json"]:
 		check(call(test, tree) == true, test + " completed")
 	print("Infrastructure JSON tests: %d checks, %d failures" % [checks, failures])
 	return 1 if failures else 0
+
+## Reproduce the observed omission without assuming how authored lines reached the reference tree.
+## Also exercise the actual drawing/undo/save path with sparse IDs; never use the live map files.
+func test_save_selection_diagnostics(tree: SceneTree) -> bool:
+	MapPaths.use_test_root()
+	var world := WorldMapScene.new()
+	world.map_key = "__save_selection_%d" % OS.get_process_id()
+	tree.root.add_child(world)
+	var directory: String = MapPaths.json_dir(world.map_key)
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(directory))
+	var path: String = InfrJsonStore.path_for(world, EnumInfrDomain.RAIL)
+	var records: Array = []
+	for num: int in [36, 40, 121]:
+		records.append({"num": num, "name": "Saved", "type": "1000_MM",
+			"points": [{"pos": [num * 10, 0, 0]}, {"pos": [num * 10 + 5, 0, 0]}]})
+	write_text(path, JSON.stringify(records))
+	var rails := GeneratedRailLines.new()
+	world.add_child(rails)
+	rails.owner = world
+	var store := InfrJsonStore.new()
+	check(store.load_world(world, EnumInfrDomain.RAIL).ok, "Sparse rail IDs load")
+	var history := History.new()
+	var drawing := InfrDrawingTool.new()
+	drawing.begin(world, EnumInfrDomain.RAIL)
+	for offset: int in range(4):
+		drawing.points.assign([Vector3(10 * offset, 0, 20), Vector3(10 * offset + 5, 0, 20)])
+		check(drawing.finish(history), "Replacement rail commits")
+	var cache: Node3D = EditorCache.find(world)
+	check(cache.get_child_count() == 4 and cache.has_node("RailTrack_122") and cache.has_node("RailTrack_125"),
+		"Gaps are not reused; all new rails are in the cache")
+	history.undo.undo()
+	history.undo.redo()
+	check(cache.has_node("RailTrack_125"), "Undo/redo keeps drawn rails in the cache")
+	# Scene persistence keeps the same IDs and cache ownership, independently of JSON persistence.
+	var packed := PackedScene.new()
+	check(packed.pack(world) == OK, "Authored world packs")
+	var restored: Node = packed.instantiate()
+	check(restored.get_node("EditorCache/RailTrack_122").num == 122 and
+		restored.get_node("EditorCache/RailTrack_125").num == 125, "Scene round trip preserves cache location and IDs")
+	restored.free()
+	# Deliberately reproduce the on-disk symptom: move all four outside the save selection.
+	for line: Node in cache.get_children():
+		line.reparent(rails)
+	var report: Dictionary = InfrJsonStore.describe_save(path, [], EnumInfrDomain.RAIL, world, "bulk")
+	check(report.map == world.map_key and report.selected_ids.is_empty() and report.skipped.size() == 7,
+		"Diagnostics identify the map, empty selection and all skipped references")
+	check(report.skipped[0].has("path") and report.skipped[0].has("num") and report.skipped[0].points == 2,
+		"Diagnostics include scene path, exported ID and point count")
+	var saved: EditorActionResult = store.save_world(world, EnumInfrDomain.RAIL)
+	check(saved.ok and saved.count == 3 and saved.saved_ids.is_empty() and saved.notice.contains("122, 123, 124, 125"),
+		"Bulk save exposes missing excluded rails without claiming to have saved them")
+	check(InfrJsonStore.read_records(path).records.size() == 3, "References are never silently resurrected")
+	var selected: Array[EditorInfrLine3D] = [rails.get_node("RailTrack_122")]
+	saved = store.save_lines(path, selected, EnumInfrDomain.RAIL, world)
+	check(saved.ok and saved.saved_ids == [122] and saved.count == 4 and not saved.backup.is_empty(),
+		"Save Single writes the selected reference's exported ID and reports its backup")
+	check(saved.notice.contains("123, 124, 125") and not saved.notice.contains("122,"),
+		"Single save still identifies excluded missing siblings")
+	# Recover intended authoring through the existing cache workflow, preserving transforms.
+	for num: int in [123, 124, 125]:
+		rails.get_node("RailTrack_%d" % num).reparent(cache)
+	saved = store.save_world(world, EnumInfrDomain.RAIL)
+	check(saved.ok and saved.saved_ids == [123, 124, 125] and saved.count == 7 and saved.notice.is_empty(),
+		"Bulk save merges exactly the cached IDs; gaps and reference siblings stay intact")
+	drawing.clear()
+	history.undo.clear_history()
+	history.undo.free()
+	world.free()
+	for name: String in DirAccess.get_files_at(directory):
+		DirAccess.remove_absolute(directory.path_join(name))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(directory))
+	MapPaths.use_default_root()
+	return true
 
 func fixture() -> Array:
 	return [{"num": 7, "name": "Original", "type": "750_MM", "tag": "keep", "hideBed": true,

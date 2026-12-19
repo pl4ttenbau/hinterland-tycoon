@@ -1,14 +1,18 @@
 [gd_resource type="ShaderMaterial" format=3 uid="uid://dbmjrvosa64js"]
 
 [ext_resource type="Shader" uid="uid://c0648phnvpvtj" path="res://assets/packed/grass_mat_shader.gdshader" id="1_xjlxo"]
-[ext_resource type="Texture2D" uid="uid://ce5lbwsqkeod5" path="res://assets/textures/billboard/grass_green1.dds" id="2_grass"]
+[ext_resource type="Texture2D" path="res://assets/textures/billboard/meadow_grass_atlas.png" id="2_grass"]
 
 [resource]
 render_priority = 0
 shader = ExtResource("1_xjlxo")
 shader_parameter/grass_texture = ExtResource("2_grass")
+shader_parameter/atlas_variant_count = 3
+shader_parameter/atlas_regions = PackedVector4Array(0, 0, 0.3333333333, 1, 0.3333333333, 0, 0.3333333333, 1, 0.6666666667, 0, 0.3333333333, 1)
 shader_parameter/draw_distance = 16.0
 shader_parameter/fade_start = 10.0
 shader_parameter/wind_strength = 0.055
 shader_parameter/saturation = 0.68
 shader_parameter/brightness = 0.9
+shader_parameter/variation_low = Vector3(0.74, 0.84, 0.76)
+shader_parameter/variation_high = Vector3(1.32, 1.05, 0.74)

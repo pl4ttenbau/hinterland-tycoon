@@ -1,7 +1,9 @@
 extends RefCounted
 ## Town list (lines plan 7d-1a): TownStationsFinder counts a town's interchanges and the passengers waiting
 ## there; TownList shows one row per town and redraws on its refresh timer. 7d-1b: T opens the
-## TownsDialog, which shows the session's towns.
+## TownsDialog, which shows the session's towns. 7d-2a: "Show town…" or activating a row opens the
+## TownDialog on top. 7d-2b: the town screen lists the town's stations (TownStationList). 7d-2c: and
+## shows its figures (TownFigures), refreshed on the station list's tick.
 ##
 ## No map: towns and interchanges are made here and given to the list (use_given). Only test_dialog
 ## sets GlobalState.towns, as the dialog's list reads the session, and puts the old list back.
@@ -20,7 +22,7 @@ func check(condition: bool, message: String) -> void:
 func run(scene_tree: SceneTree) -> int:
 	tree = scene_tree
 	GameTypes.ensure_initialized()
-	for test: StringName in [&"test_town_stations", &"test_rows", &"test_list", &"test_key", &"test_dialog"]:
+	for test: StringName in [&"test_town_stations", &"test_rows", &"test_list", &"test_key", &"test_dialog", &"test_open_town", &"test_station_rows", &"test_station_list", &"test_figure_values", &"test_figures_on_screen"]:
 		if await call(test) != true:
 			check(false, "%s aborted" % test)
 	print("Town list tests: %d passed, %d failures" % [passed, failures])
@@ -157,3 +159,145 @@ func test_dialog() -> bool:
 	viewport.free()
 	GlobalState.towns = old_towns
 	return true
+
+# 7d-2a: "Show town…" waits for a selection, then opens the town's screen on top of the list; so does
+# activating a row (double-click or Enter). Closing the screen returns to the list.
+func test_open_town() -> bool:
+	var old_towns: Array[TownData] = GlobalState.towns
+	var korsakov: TownData = _town("Korsakov")
+	GlobalState.towns = [korsakov, _town("Jushno-Sachalinsk")] as Array[TownData]
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(1280, 720)
+	tree.root.add_child(viewport)
+	var dialog := TownsDialog.create()
+	viewport.add_child(dialog)
+	await tree.process_frame
+	var list: TownList = dialog.get_node("%TownList")
+	var button: Button = dialog.get_node("%ShowTown")
+	check(button.disabled, "Show town waits for a selection")
+
+	list.select_town(korsakov)
+	check(not button.disabled, "Selecting Korsakov enables Show town")
+	button.pressed.emit()
+	var screen: TownDialog = UiState.current_diag as TownDialog
+	check(screen != null and screen.town == korsakov, "Show town opens Korsakov's screen on top")
+	if screen != null:
+		await tree.process_frame
+		check(screen.get_node("%Headline").text == "Korsakov", "The screen is headed with the town's name")
+		screen.close_all()
+		await tree.process_frame
+	check(UiState.current_diag == dialog, "Closing the screen returns to the list")
+
+	(list.get_node("%TownsTable") as Tree).item_activated.emit()
+	screen = UiState.current_diag as TownDialog
+	check(screen != null and screen.town == korsakov, "Activating the row opens the screen too")
+	if screen != null:
+		screen.free()
+	check(dialog.show_town(null) == null, "No town, no screen")
+	viewport.free()
+	GlobalState.towns = old_towns
+	return true
+
+## A named station of `town` with `waiting` passengers and one stop per domain in `kinds`.
+func _station(town: TownData, station_name: String, waiting: int, kinds: Array[StringName]) -> InterchangeData:
+	var station: InterchangeData = _interchange(town, waiting)
+	station.interchange_name = station_name
+	for kind: StringName in kinds:
+		station.stops.append(RailStationData.new() if kind == EnumInfrDomain.RAIL else RoadStationData.new())
+	return station
+
+# 7d-2b: a station's row: own name without the town, kinds of stops rail first, waiting passengers.
+func test_station_rows() -> bool:
+	var js: TownData = _town("Jushno-Sachalinsk")
+	var hbf: InterchangeData = _station(js, "HBF", 12, [EnumInfrDomain.ROAD, EnumInfrDomain.RAIL, EnumInfrDomain.ROAD])
+	check(TownStationList.row(hbf) == PackedStringArray(["HBF", "Rail, Road", "12"]), "Row: %s" % [TownStationList.row(hbf)])
+	var bare: InterchangeData = _station(js, "", 0, [])
+	check(TownStationList.row(bare) == PackedStringArray(["Station", "—", "0"]), "Nameless, without stops: %s" % [TownStationList.row(bare)])
+
+	var names: Array[String] = []
+	var stations: Array[InterchangeData] = [_station(js, "Halt 10", 0, []), _station(js, "hbf", 0, []), _station(js, "Halt 2", 0, [])]
+	for station: InterchangeData in TownStationList.sorted(stations):
+		names.append(TownStationList.name_of(station))
+	check(names == ["Halt 2", "Halt 10", "hbf"], "Sorted by name as read: %s" % [names])
+	return true
+
+# 7d-2b: the town screen lists only that town's stations, keeps the waiting numbers fresh, and says so
+# when the town has none.
+func test_station_list() -> bool:
+	var js: TownData = _town("Jushno-Sachalinsk")
+	var korsakov: TownData = _town("Korsakov")
+	var hbf: InterchangeData = _station(js, "HBF", 4, [EnumInfrDomain.RAIL])
+	var all: Array[InterchangeData] = [hbf, _station(js, "Market", 1, [EnumInfrDomain.ROAD]), _station(korsakov, "Port", 9, [EnumInfrDomain.ROAD])]
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(1280, 720)
+	tree.root.add_child(viewport)
+	var screen := TownDialog.create(js)
+	var list: TownStationList = screen.get_node("%Stations")
+	list.use_given = true
+	list.interchanges = all
+	viewport.add_child(screen)
+	await tree.process_frame
+
+	var table: Tree = list.get_node("%StationsTable")
+	var timer: Timer = list.get_node("%RefreshTimer")
+	var rows: Array[TreeItem] = table.get_root().get_children()
+	check(rows.size() == 2, "JS has two stations; Korsakov's port is not listed: %d" % rows.size())
+	if rows.size() == 2:
+		check(rows[0].get_text(TownStationList.Column.NAME) == "HBF" and rows[0].get_text(TownStationList.Column.STOPS) == "Rail"
+			and rows[0].get_text(TownStationList.Column.WAITING) == "4", "HBF first: rail, 4 waiting")
+		check(rows[1].get_text(TownStationList.Column.NAME) == "Market" and rows[1].get_text(TownStationList.Column.WAITING) == "1",
+			"Then the market stop, 1 waiting")
+	check(not timer.is_stopped() and not list.get_node("%NoStations").visible, "Counting while shown, no empty note")
+
+	check(hbf.inventory.change_stack(&"passenger", 900, 3), "Three more arrive at HBF")
+	timer.timeout.emit()
+	check(table.get_root().get_child(0).get_text(TownStationList.Column.WAITING) == "7", "The tick shows 7 waiting at HBF")
+
+	list.town = _town("Dolinsk")
+	list.refresh()
+	check(list.get_node("%NoStations").visible and not table.visible, "A town without stations says so")
+	viewport.free()
+	return true
+
+# 7d-2c: population, picked up, gave up and satisfaction as shown; dashes where there is nothing to say.
+func test_figure_values() -> bool:
+	var js: TownData = _town("Jushno-Sachalinsk")
+	js.totalPops = 1240
+	check(TownFigures.values(js) == PackedStringArray(["1240", "0", "0", "—"]), "Nobody counted yet: no satisfaction: %s" % [TownFigures.values(js)])
+	js.picked_up = 5
+	js.gave_up = 1
+	check(TownFigures.values(js) == PackedStringArray(["1240", "5", "1", "83%"]), "5 of 6 picked up: %s" % [TownFigures.values(js)])
+	check(TownFigures.values(null) == PackedStringArray(["—", "—", "—", "—"]), "No town, only dashes")
+	check(TownFigures.percent(1.0) == "100%" and TownFigures.percent(0.0) == "0%" and TownFigures.percent(-1.0) == "—",
+		"Whole percent, dash for nothing counted")
+	return true
+
+# 7d-2c: the town screen shows the figures and updates them on the station list's tick.
+func test_figures_on_screen() -> bool:
+	var js: TownData = _town("Jushno-Sachalinsk")
+	js.totalPops = 300
+	js.picked_up = 3
+	js.gave_up = 1
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(1280, 720)
+	tree.root.add_child(viewport)
+	var screen := TownDialog.create(js)
+	var stations: TownStationList = screen.get_node("%Stations")
+	stations.use_given = true
+	viewport.add_child(screen)
+	await tree.process_frame
+
+	var figures: TownFigures = screen.get_node("%Figures")
+	check(_figure_texts(figures) == ["Population", "300", "Picked up", "3", "Gave up", "1", "Satisfaction", "75%"],
+		"Figures shown: %s" % [_figure_texts(figures)])
+	js.picked_up = 9
+	stations.get_node("%RefreshTimer").timeout.emit()
+	check(_figure_texts(figures)[3] == "9" and _figure_texts(figures)[7] == "90%", "The tick shows the new counts: %s" % [_figure_texts(figures)])
+	viewport.free()
+	return true
+
+func _figure_texts(figures: TownFigures) -> Array[String]:
+	var texts: Array[String] = []
+	for child: Node in figures.get_children():
+		texts.append((child as Label).text)
+	return texts

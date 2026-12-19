@@ -49,32 +49,89 @@ func save_world(world: WorldMapScene, domain: StringName) -> EditorActionResult:
 	for node: Node in container.get_children():
 		if node is EditorInfrLine3D and node.infr_domain == domain:
 			lines.append(node)
-	return save_lines(path_for(world, domain), lines, domain)
+	return save_lines(path_for(world, domain), lines, domain, world, "bulk")
 
-func save_lines(path: String, lines: Array[EditorInfrLine3D], domain: StringName) -> EditorActionResult:
+## Diagnostics describe the actual selection, not all records retained in the catalog. In particular,
+## missing reference IDs can mean either unsaved authoring or deliberate external deletion; report
+## them without guessing which, and never silently merge them into a bulk save.
+static func describe_save(path: String, lines: Array[EditorInfrLine3D], domain: StringName, world: Node = null, mode: String = "single") -> Dictionary:
+	if world == null and not lines.is_empty():
+		world = WorldUtils.owning_map(lines[0])
+	var selected: Array = []
+	var selected_ids: Array[int] = []
+	for line: EditorInfrLine3D in lines:
+		selected.append(describe_line(line))
+		selected_ids.append(line.num)
+	var skipped: Array = []
+	if world != null:
+		for node: Node in world.find_children("*", "", true, false):
+			if node is EditorInfrLine3D and node.infr_domain == domain and node not in lines:
+				var entry: Dictionary = describe_line(node)
+				var cache: Node = EditorCache.find(world)
+				entry["reason"] = "unselected_cache" if cache != null and cache.is_ancestor_of(node) else "reference"
+				skipped.append(entry)
+	return {"mode": mode, "map": world.map_key if world != null else "<unknown>",
+		"domain": String(domain), "target": ProjectSettings.globalize_path(path),
+		"selected_ids": selected_ids, "selected": selected, "skipped": skipped}
+
+static func describe_line(line: EditorInfrLine3D) -> Dictionary:
+	return {"path": String(line.get_path()) if line.is_inside_tree() else String(line.name),
+		"num": line.num, "points": line.curve.point_count if line.curve != null else 0,
+		"owner": String(line.owner.get_path()) if line.owner != null and line.owner.is_inside_tree() else "<none>"}
+
+static func _save_failure(report: Dictionary, stage: String, message: String) -> EditorActionResult:
+	push_warning("[InfrSave] FAILED mode=%s map=%s domain=%s target=%s stage=%s: %s" %
+		[report.mode, report.map, report.domain, report.target, stage, message])
+	return failure(message)
+
+func save_lines(path: String, lines: Array[EditorInfrLine3D], domain: StringName, world: Node = null, mode: String = "single") -> EditorActionResult:
+	var report: Dictionary = describe_save(path, lines, domain, world, mode)
+	print("[InfrSave] BEGIN " + JSON.stringify(report))
+	if path.is_empty():
+		return _save_failure(report, "target", "The map has no valid infrastructure JSON path.")
 	var source: InfrCatalogReadResult = read_records(path)
 	if not source.ok:
-		return failure(source.error)
+		return _save_failure(report, "read/validate", source.error)
 	var records: Dictionary = {}
 	for original: Dictionary in source.records:
 		records[int(original.num)] = original.duplicate(true)
+	var existing_ids: Array = records.keys()
+	existing_ids.sort()
+	var missing: Array[int] = []
+	for entry: Dictionary in report.skipped:
+		if not records.has(entry.num) and entry.num not in report.selected_ids and entry.num not in missing:
+			missing.append(entry.num)
+	missing.sort()
+	print("[InfrSave] SOURCE existing_ids=%s missing_excluded_ids=%s" % [existing_ids, missing])
+	var notice: String = ""
+	if not missing.is_empty():
+		notice = "Scene IDs %s are absent from JSON and excluded from this save. Check the [InfrSave] node paths; use Save Single or Edit In Cache for intended edits, or reload JSON for intentional deletions." % [missing]
+		push_warning("[InfrSave] " + notice)
 	var seen: Dictionary = {}
 	for line: EditorInfrLine3D in lines:
-		var result: EditorActionResult = _merge_line_record(line, domain, records, seen)
-		if not result.ok:
-			return result
+		var merged: EditorActionResult = _merge_line_record(line, domain, records, seen)
+		if not merged.ok:
+			return _save_failure(report, "merge line %d (%s)" % [line.num, line.get_path() if line.is_inside_tree() else line.name], merged.error)
 	var output: Array = _prepare_records_for_save(records, domain)
 	# Worked out before anything is written: if the stops cannot be updated, nothing is saved.
 	var stops: Dictionary = _reanchor_stops(path, source.records, records, domain)
 	if stops.has("error"):
-		return failure(stops.error)
+		return _save_failure(report, "stop validation", stops.error)
 	var result: EditorActionResult = write_with_backup(path, output)
-	if result.ok:
-		result.count = output.size()
-	if result.ok and stops.has("records"):
+	if not result.ok:
+		return _save_failure(report, "validate/write", result.error)
+	result.count = output.size()
+	result.saved_ids.assign(seen.keys())
+	result.saved_ids.sort()
+	result.notice = notice
+	print("[InfrSave] WROTE target=%s saved_ids=%s saved_count=%d catalog_count=%d backup=%s" %
+		[report.target, result.saved_ids, result.saved_ids.size(), result.count, result.backup])
+	if stops.has("records"):
 		var written: EditorActionResult = write_text_with_backup(stops.path, InfrJsonFormatter.interchanges_text(stops.records))
 		if not written.ok:
-			return failure("Saved %s, but the stops on changed lines were not updated: %s" % [path.get_file(), written.error])
+			return _save_failure(report, "stop write (infrastructure already saved)", "Saved %s, but the stops on changed lines were not updated: %s" % [path.get_file(), written.error])
+		print("[InfrSave] WROTE stops=%s count=%d backup=%s" % [stops.path, stops.records.size(), written.backup])
+	print("[InfrSave] COMPLETE map=%s domain=%s target=%s" % [report.map, report.domain, report.target])
 	return result
 
 ## Stops (interchanges.json, next to the line file) name a node by its index. When a line gains or loses

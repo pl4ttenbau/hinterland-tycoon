@@ -8,7 +8,8 @@
 ##
 ## A point targets a stop, a depot or a road marker by number. Older plans can
 ## also hold road/node points (Kind.NODE); they still show and validate here,
-## but new ones cannot be added.
+## but new ones cannot be added. Railway trains (set_rail_points(), train routing step 5) visit rail
+## stops and rail markers instead.
 class_name RoutePointsEditor extends VBoxContainer
 
 ## index into the plan's points, or -1 when nothing is selected.
@@ -20,6 +21,9 @@ signal service_requested(index: int, added: bool)
 
 var _plan: RoutePlan
 var _markers: RoadMarkerStore
+## Railway mode (set_rail_points()): stops offered are rail stops, markers are these rail markers.
+var _rail: bool = false
+var _rail_markers: RailMarkerStore
 var _stops: Dictionary
 var _depots: Array[RoadDepotData]
 ## What the vehicle carries, for the row summaries (AUTO depends on it); null if unknown.
@@ -59,6 +63,18 @@ func set_stops_only() -> void:
 			_kind.remove_item(index)
 	_kind.select(0)
 	_kind.disabled = true
+
+
+## Offer rail stops and rail markers, for railway trains (train routing step 5). `markers`: the rail
+## markers the train may visit (the route dialog leaves out those on another gauge). Call before edit().
+func set_rail_points(markers: RailMarkerStore) -> void:
+	_rail = true
+	_rail_markers = markers
+	_kind.clear()
+	_kind.add_item("Rail stop", RoutePoint.Kind.STOP)
+	_kind.add_item("Rail marker", RoutePoint.Kind.RAIL_MARKER)
+	_kind.select(0)
+	_kind.disabled = false
 
 
 ## Show the plan without the controls to change it (true), or make it editable again (false). Call
@@ -107,11 +123,18 @@ func _fill_point_choices(_selection: int) -> void:
 			if _target_ids.is_empty():
 				status_changed.emit("No markers yet. On foot, open Build, then Road, and choose Place road marker while standing on a road.")
 		RoutePoint.Kind.STOP:
-			# stops holds rail stops too; a road vehicle can only visit road stops.
+			# stops holds rail and road stops; a road vehicle or tram visits road stops, a train rail ones.
 			for id: int in _stops:
-				var stop := _stops[id] as RoadStationData
-				if stop != null:
+				var stop: AbstractStation = _stops[id]
+				var fits: bool = (stop is RailStationData) if _rail else (stop is RoadStationData)
+				if fits:
 					_offer_target(id, "%s · stop %d" % [stop.get_display_name(), id])
+		RoutePoint.Kind.RAIL_MARKER:
+			if _rail_markers != null:
+				for marker: RailMarkerData in _rail_markers.markers:
+					_offer_target(marker.num, "%s · %d" % [marker.display_name(), marker.num])
+			if _target_ids.is_empty():
+				status_changed.emit("No rail markers yet. On foot, open Build, then Rail, and choose Place rail marker while standing on a track.")
 		RoutePoint.Kind.DEPOT:
 			for depot: RoadDepotData in _depots:
 				_offer_target(depot.num, "%s · depot %d" % [depot.depot_name, depot.num])
@@ -194,7 +217,7 @@ func _selected_point() -> int:
 
 ## Readable name of a point, name first (RoutePoint.label()).
 func point_label(point: RoutePoint) -> String:
-	return point.label(_stops, _depots, _markers)
+	return point.label(_stops, _depots, _markers, _rail_markers)
 
 
 ## Rebuilds the numbered list from the draft and selects `selected` if it exists. Call it again when
@@ -202,7 +225,7 @@ func point_label(point: RoutePoint) -> String:
 func refresh_points(selected: int = 0) -> void:
 	_points.clear()
 	for index: int in range(_plan.points.size()):
-		_points.add_item("%d. %s" % [index + 1, StopServicePresentation.point_row(_plan, index, _stops, _capacity, _depots, _markers)])
+		_points.add_item("%d. %s" % [index + 1, StopServicePresentation.point_row(_plan, index, _stops, _capacity, _depots, _markers, _rail_markers)])
 	if selected >= 0 and selected < _plan.points.size():
 		_points.select(selected)
 	_refresh_edit_button()

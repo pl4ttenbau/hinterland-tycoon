@@ -99,7 +99,7 @@ func clear() -> void:
 #endregion
 
 ## Register a vehicle's frozen route plan (RouteTransitBuilder makes the route; a plan with fewer
-## than two passenger stops registers nothing). `position_of` resolves non-stop points for leg
+## than two passenger stops registers nothing). `position_of` resolves non-stop points for section
 ## lengths; `mode` is the vehicle's domain (ROAD for buses, TRAM for trams); `capacity` what it
 ## carries (see RouteTransitBuilder.build()). Returns the registered route, or null.
 func register_plan(vehicle: Node, plan: RoutePlan, stops: Dictionary, position_of: Callable, mode: StringName = EnumInfrDomain.ROAD, capacity: GoodsCapacity = null) -> TransitRoute:
@@ -306,12 +306,14 @@ func _headways_drifted() -> bool:
 			return true
 	return false
 
-## How a line of `mode` finds where its non-stop points (depots, markers) are, for leg lengths. Road
-## points resolve on the road network as the bus executor does it; tram plans only measure between
-## their stops, as the tram executor does.
+## How a line of `mode` finds where its non-stop points (depots, markers) are, for section lengths. Road
+## points resolve on the road network as the bus executor does it, rail markers on the railway as the
+## train executor does; tram plans only measure between their stops, as the tram executor does.
 static func _position_resolver(mode: StringName, by_num: Dictionary) -> Callable:
 	if mode == EnumInfrDomain.ROAD:
 		return func(point: RoutePoint) -> Vector3: return RoadPlanExecutor.point_position(point, by_num)
+	if mode == EnumInfrDomain.RAIL:
+		return func(point: RoutePoint) -> Vector3: return TrainPlanExecutor.point_position(point, by_num)
 	return func(_point: RoutePoint) -> Vector3: return Vector3.INF
 
 ## The number of the stored line `route_owner` runs on, or 0 (no line, a removed line, or no store).

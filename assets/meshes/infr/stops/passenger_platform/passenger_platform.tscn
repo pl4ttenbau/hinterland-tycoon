@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://dvjv4qtbre7n"]
 
 [ext_resource type="Script" uid="uid://bvqxrlsw8usx8" path="res://game/gamescripts/nodes/infr/station/building/rail_platform_3d.gd" id="1_pjj2v"]
-[ext_resource type="PackedScene" path="res://assets/meshes/infr/stops/passenger_platform/mesh/mesh_passenger_platform.tscn" id="2_visual"]
+[ext_resource type="PackedScene" uid="uid://6o3g8lb8wjmf" path="res://assets/meshes/infr/stops/passenger_platform/mesh/mesh_passenger_platform.tscn" id="2_visual"]
 [ext_resource type="Script" uid="uid://3luml11nug4p" path="res://game/gamescripts/nodes/infr/station/station_collider.gd" id="5_tqp2s"]
 [ext_resource type="Script" uid="uid://b1nlr066px1bg" path="res://game/gamescripts/nodes/infr/station/building/station_platform_surface.gd" id="7_0cmdo"]
 [ext_resource type="PackedScene" uid="uid://bl6q0ko1pyurs" path="res://assets/meshes/goods/platform/passenger/passenger3.tscn" id="8_013s3"]
@@ -24,7 +24,7 @@ platform_mesh = NodePath("PlatformModel")
 [node name="PlatformModel" parent="." unique_id=1510720154 instance=ExtResource("2_visual")]
 
 [node name="StationBody" type="StaticBody3D" parent="." unique_id=1219767349]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 1.5)
 physics_material_override = SubResource("PhysicsMaterial_8igvt")
 script = ExtResource("5_tqp2s")
 metadata/_custom_type_script = "uid://bjj02tduewuut"
@@ -34,7 +34,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.98322046, -0.20379636, -6.4
 shape = SubResource("BoxShape3D_65b5o")
 
 [node name="PlatformSurface" type="MeshInstance3D" parent="." unique_id=169949895 node_paths=PackedStringArray("station_building")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.04036808, 0.6766765, -6.434172)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.04036808, 0.6766765, -4.934172)
 material_override = SubResource("StandardMaterial3D_013s3")
 transparency = 1.0
 mesh = SubResource("PlaneMesh_pjj2v")

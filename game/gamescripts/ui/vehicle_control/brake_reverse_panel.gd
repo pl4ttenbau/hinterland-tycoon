@@ -21,8 +21,9 @@ func _ready() -> void:
 
 func _update_controls() -> void:
 	var has_train := is_instance_valid(curr_train) and is_instance_valid(curr_train.movement)
-	%BrakeButton.disabled = not has_train
-	%ReverseButton.disabled = not has_train
+	var can_drive := has_train and curr_train.player_driving
+	%BrakeButton.disabled = not can_drive
+	%ReverseButton.disabled = not can_drive
 	brake = curr_train.movement.speed.brake_applied if has_train else false
 	## Read the train state so rejected reversals and train changes display correctly.
 	self.reverse = self.curr_train.movement.is_reversed if has_train else false
@@ -36,7 +37,7 @@ func _update_controls() -> void:
 	%BrakeButton.tooltip_text = "Brake: a service stop that slows and holds the train. Release to resume the selected target speed."
 
 func _on_brake_click(applied: bool) -> void:
-	if not is_instance_valid(curr_train) or not is_instance_valid(curr_train.movement):
+	if not is_instance_valid(curr_train) or not is_instance_valid(curr_train.movement) or not curr_train.player_driving:
 		_update_controls()
 		return
 	curr_train.movement.speed.brake_applied = applied
@@ -45,7 +46,7 @@ func _on_brake_changed(_applied: bool) -> void:
 	_update_controls()
 
 func _on_reverse_click(state: bool) -> void:
-	if not is_instance_valid(curr_train) or not is_instance_valid(curr_train.movement):
+	if not is_instance_valid(curr_train) or not is_instance_valid(curr_train.movement) or not curr_train.player_driving:
 		_update_controls()
 		return
 	reverse = state
@@ -57,11 +58,14 @@ func _disconnect_train() -> void:
 		var train_speed: VehicleSpeed = curr_train.movement.speed
 		if train_speed.brake_changed.is_connected(_on_brake_changed):
 			train_speed.brake_changed.disconnect(_on_brake_changed)
+		if curr_train.player_driving_changed.is_connected(_update_controls):
+			curr_train.player_driving_changed.disconnect(_update_controls)
 
 func _on_train_entered(train3d: Train3D) -> void:
 	_disconnect_train()
 	curr_train = train3d
 	curr_train.movement.speed.brake_changed.connect(_on_brake_changed)
+	curr_train.player_driving_changed.connect(_update_controls)
 	_update_controls()
 
 func _on_train_exited() -> void:

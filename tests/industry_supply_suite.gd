@@ -33,16 +33,20 @@ func test_supply_changes() -> bool:
 	add_industry(industries, "BAKERY", "Bakery A")
 	add_industry(industries, "BAKERY", "Bakery B")
 	var warnings: PackedStringArray = industries._get_configuration_warnings()
-	check(warnings.size() == 2, "Two bakeries produce one warning per missing good, not per building")
+	# Bakeries need grains, milk and sugar (milk since 2026-12-07, from ranches).
+	check(warnings.size() == 3, "Two bakeries produce one warning per missing good, not per building")
 	check(warnings[0].begins_with("Missing producer for grains."), "Warnings are sorted by good key")
 	check(warnings[0].contains("Bakery A, Bakery B"), "Warnings identify all affected industries")
-	check(warnings[1].contains("Sugar Mill (SUGAR_MILL)"), "Warnings suggest the actual catalog producer")
+	check(warnings[1].contains("Ranch (RANCH)") and warnings[2].contains("Sugar Mill (SUGAR_MILL)"),
+		"Warnings suggest the actual catalog producer")
 	var farm: IndustryPlaceholder = add_industry(industries, "FARM", "Farm")
-	check(industries._get_configuration_warnings().size() == 1, "Adding a farm supplies grains")
+	check(industries._get_configuration_warnings().size() == 2, "Adding a farm supplies grains")
 	add_industry(industries, "SUGAR_MILL", "Sugar Mill")
-	check(industries._get_configuration_warnings().is_empty(), "Farm and sugar mill supply both bakery inputs")
+	add_industry(industries, "RANCH", "Ranch")
+	check(industries._get_configuration_warnings().is_empty(), "Farm, sugar mill and ranch supply all bakery inputs")
 	industries.remove_child(farm)
 	warnings = industries._get_configuration_warnings()
+	# Without the farm, bakery and ranch lack grains and the sugar mill lacks beets.
 	check(warnings.size() == 2 and warnings[0].contains("beets") and warnings[1].contains("grains"), "Removing the farm exposes both missing inputs")
 	farm.free()
 	industries.free()
@@ -81,9 +85,10 @@ func test_map_industries() -> bool:
 	# Read the authored placeholder blocks without loading unrelated terrain assets.
 	var expected: Dictionary = {
 		"franzburger": ["coal", "ore", "chemicals"],
+		# Meat comes from the Wernigerode slaughterhouse (Schlachthofstraße, placed 2026-12-07).
 		"harzmountains": ["chemicals"],
 		"mpsb": ["chemicals"],
-		"sachalin": ["alcohol", "beets", "fish", "grains", "sugar"]
+		"sachalin": ["alcohol", "fish"]
 	}
 	var nodes := RegEx.new()
 	nodes.compile('(?m)^\\[node name="([^"]+)"[^\\n]* parent="Industries"[^\\n]*\\]\\n([^\\[]*)')

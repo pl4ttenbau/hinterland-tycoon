@@ -25,6 +25,10 @@ func _init(_ind_type_str: String, _pos: Vector3, site_recipe: IndustryType = nul
 	super(EnumEntityType.INDUSTRY)
 	self.ind_type = site_recipe if site_recipe != null else self._get_ind_type_by_str(_ind_type_str)
 	if self.ind_type != null:
+		# Map-authored sites get the same mix when the map is reopened. Runtime sites
+		# use the same path, and the resolved recipe is held by this industry's data.
+		var site_seed: int = hash("%s|%s|%.3f|%.3f" % [GlobalState.selected_map_name, self.ind_type.key, _pos.x, _pos.z])
+		self.ind_type = self.ind_type.recipe_for_site(site_seed)
 		self.ind_name = self.ind_type.name
 	self.pos = _pos
 	self._autoregister()

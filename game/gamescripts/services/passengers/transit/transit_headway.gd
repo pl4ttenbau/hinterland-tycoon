@@ -17,7 +17,7 @@ class_name TransitHeadway extends RefCounted
 
 ## Average speed of a vehicle over a whole lap in metres per second, by EnumInfrDomain, for the
 ## estimate. Lower than top speed on purpose: corners, crossings, braking and starting are included.
-## Route legs are straight lines between points (RouteTransitBuilder), shorter than the real road, so
+## Route sections are straight lines between points (RouteTransitBuilder), shorter than the real road, so
 ## these speeds are a little low as well to make up for it. Rough on purpose: the measured lap
 ## replaces the estimate after one round. Domains not listed estimate at the bus speed.
 const LAP_SPEEDS: Dictionary[StringName, float] = {

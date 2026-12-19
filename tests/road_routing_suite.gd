@@ -394,10 +394,34 @@ func _check_manual_execution_and_completion(body: RoadVehicle3D) -> void:
 	check(body.plan_execution.current_point == 0, "Manual takeover preserves execution progress")
 	body.set_player_driving(false)
 	body.freeze = false
+	var player: PlayerAvatar = load("res://scenes/subscenes/player.tscn").instantiate()
+	tree.root.add_child(player)
+	check(player.control.enter_road_vehicle(body) and not body.player_driving, "Boarding a routed road vehicle leaves it driving automatically")
+	for frame: int in range(240):
+		if body.current_velocity().length() > 2.0:
+			break
+		await tree.physics_frame
+	var velocity_before_takeover := body.current_velocity()
+	check(velocity_before_takeover.length() > 2.0, "The road vehicle accelerates while the player rides")
+	check(player.control.take_controls() and not body.plan_execution.running and not body.route.is_valid(),
+		"Taking controls clears the active road route")
+	check(body.current_velocity().is_equal_approx(velocity_before_takeover), "Taking controls preserves the moving vehicle's velocity")
+	Input.action_press("move_right")
+	body._physics_process(1.0 / 60.0)
+	Input.action_release("move_right")
+	check(body.steering < 0.0, "The player can steer after taking controls")
+	var route_dialog := RouteDialog.create(body)
+	tree.root.add_child(route_dialog)
+	(route_dialog.get_node("%StartButton") as Button).pressed.emit()
+	check(body.plan_execution.running and not body.player_driving, "Start plan resumes automatic road driving while the player stays aboard")
+	await tree.process_frame
 	for frame: int in range(2100):
 		await tree.physics_frame
-	check(body.plan_execution.status == "Plan complete", "Automatic physics visits all points and completes the plan")
+	check(body.plan_execution.status == "Plan complete" and player.control.current_road_vehicle() == body,
+		"Automatic physics visits all points while the player rides to the final stop")
 	check(body.global_position.z < -95 and body.global_position.y > 0, "Vehicle reaches the final point on the physical road")
+	player.control.exit_vehicle()
+	player.free()
 
 ## Missing stop inventories and invalid starts hold the car instead of skipping visits.
 func _check_transfer_pause_and_offroad_start(body: RoadVehicle3D) -> void:

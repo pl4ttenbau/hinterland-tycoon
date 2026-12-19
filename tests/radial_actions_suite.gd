@@ -89,13 +89,15 @@ func run() -> void:
 	check(not road_vehicle.player_driving and player.control.current_train() == train and GlobalState.active_cam == train_camera, "Switching targets releases the old driver and changes the camera")
 	click_handler.free()
 	collider.free()
-	check("AutoRoute" not in _ids(menu) and not BuildTools.available(EnumBuildTool.ROAD_MARKER), "Train occupancy does not expose road actions")
+	check(not BuildTools.available(EnumBuildTool.ROAD_MARKER), "Train occupancy does not expose road actions")
+	check("AutoRoute" in _ids(menu) and "SetLine" in _ids(menu), "A railway train drives route plans and lines too (train routing steps 5 and 6)")
 	check("Prospect" in _ids(menu), "Prospect remains in the train menu")
 	check("ScrapVehicle" in _ids(menu), "The train the player sits in can be scrapped")
 	var control: Control = menu.get_node("%RadialMenu")
 	control.set_items(menu.available_actions())
-	check(control.get_node("ItemIcons").get_child_count() == 7, "Changing context rebuilds icon nodes")
-	check(is_equal_approx(control.item_angle * 7, control.circle_coverage * TAU), "Changing context recalculates segment geometry")
+	# Leave vehicle, Auto-routing, Set line, Scrap vehicle, Prospect, Build, Inventory, Company, Game menu.
+	check(control.get_node("ItemIcons").get_child_count() == 9, "Changing context rebuilds icon nodes")
+	check(is_equal_approx(control.item_angle * 9, control.circle_coverage * TAU), "Changing context recalculates segment geometry")
 	var enter_action := EnterAction.new()
 	add_child(enter_action)
 	enter_action.on_trigger()
@@ -135,6 +137,15 @@ func run() -> void:
 		check(not handler._on_action_triggered(removed), "Placement tools are not circle-menu actions: " + removed)
 	check(not handler._on_action_triggered("Unknown"), "Unknown action is rejected")
 	check(not handler._on_action_triggered("AutoRoute"), "Routing rechecks vehicle occupancy at dispatch")
+	check(not handler._on_action_triggered("TakeControls"), "Taking controls requires an occupied vehicle")
+	road_vehicle.plan_execution.running = true
+	check(player.control.enter_road_vehicle(road_vehicle) and not road_vehicle.player_driving, "Players board a routed road vehicle as passengers")
+	check("TakeControls" in _ids(menu), "Passengers are offered Take controls")
+	check(handler._on_action_triggered("TakeControls") and road_vehicle.player_driving and not road_vehicle.plan_execution.running,
+		"Take controls stops the plan and hands the road vehicle over to the player")
+	check("TakeControls" not in _ids(menu), "The action is hidden for a manual driver")
+	player.control.exit_vehicle()
+	check(not road_vehicle.plan_execution.running, "Leaving after taking controls does not restart the plan")
 	check(not BuildTools.start(EnumBuildTool.ROAD_MARKER), "The marker tool does not start without a session placement tool")
 	for action_key: String in ["Game Menu", "Company"]:
 		var previous_mouse_mode := Input.mouse_mode
@@ -145,7 +156,7 @@ func run() -> void:
 		check(is_instance_valid(dialog) and dialog.dialog_key == expected_key, "Correct named dialog is registered")
 		if action_key == "Company":
 			check(dialog.get_node("%Cash").text == CompanyData.format_cash(player.company.cash), "Company shows the player's cash reserves")
-			player.company.record_delivery(1.5, 3)
+			player.company.record_delivery(1.5, 3, 300.0)
 			check(dialog.get_node("%PassengerTotal").text == "3" and dialog.get_node("%CargoTotal").text == "1.5", "Company totals refresh while the dialog is open")
 			check(dialog.get_node("%Income").text == "DM 675.00", "Company shows income at the fixed transport rates")
 		else:

@@ -259,6 +259,11 @@ Copy the config for the next asset and specify:
   asymmetric visual bounding box, rod tip, or wheel flange bottom.** Blender +Y
   exports as Godot -Z. A source pointing the other way must be oriented explicitly
   before using this configuration.
+- For a road mesh, supply `road_placement` with `origin_xyz` in the source model, a uniform
+  `scale` and the shared `atlas_uv`, plus `merged_mesh_name`. The road path merges the
+  parts using the source triangulation and carries the approved corner normals into
+  the merged mesh. An asset-wide `source` can replace identical component source paths.
+  The covered ZIL-157 has its nose at Blender −Y, which imports as Godot +Z.
 
 The script appends only named meshes, preserves source hashes, checks geometry,
 UVs/normals, source triangle counts, packed textures and atlas UV-node references,

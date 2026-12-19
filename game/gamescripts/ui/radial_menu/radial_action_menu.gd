@@ -23,7 +23,7 @@ func available_actions() -> Array[Dictionary]:
 	var items: Array[Dictionary] = []
 	var player := GlobalState.player
 	var in_vehicle := is_instance_valid(player) and player.control.is_in_vehicle()
-	# Buses and trams can drive route plans; railway trains cannot yet.
+	# Buses, trams and railway trains can drive route plans.
 	var in_route_vehicle := in_vehicle and is_instance_valid(player.control.current_route_vehicle())
 	if in_vehicle:
 		items.append(_item("Leave vehicle", "Enter", "exit_vehicle"))
@@ -31,10 +31,15 @@ func available_actions() -> Array[Dictionary]:
 		items.append(_item("Enter train", "Enter", "enter_vehicle"))
 	if in_route_vehicle:
 		items.append(_item("Auto-routing", "AutoRoute", "auto_route"))
-	# On a line, the player serves its stops by hand (lines plan 6f, HandStopService). Shown whenever
-	# the vehicle runs on a line, not only at a stop: the note then says why nothing happened, which
-	# teaches where the doors can be opened.
-	if in_route_vehicle and LineAssignment.line_of(player.control.current_route_vehicle()) != null:
+		if player.control.can_take_controls():
+			items.append({
+				"title": "Take controls", "id": "TakeControls",
+				"texture": preload("res://assets/icons/icon_speedometer_white.png"),
+			})
+	# Manual drivers on a line can serve stops by hand. Keep the action in reach between stops
+	# so its feedback can tell the driver where the doors can be opened.
+	if in_route_vehicle and RouteTransferService.is_player_driving(player.control.current_route_vehicle()) \
+			and LineAssignment.line_of(player.control.current_route_vehicle()) != null:
 		items.append(_item("Open Doors", "OpenDoors", "open_doors"))
 	# Put the vehicle the player drives on a line, change it, or take it off (6g, LinePickerDialog).
 	if in_route_vehicle:
@@ -47,6 +52,9 @@ func available_actions() -> Array[Dictionary]:
 		var signal_tool: RailSignalTool = Managers.rails.get_node_or_null("RailSignalTool")
 		if is_instance_valid(signal_tool) and signal_tool.can_remove_near_player():
 			items.append(_item("Remove rail signal", "RemoveRailSignal", "rail_signal_remove"))
+		var marker_tool: RailMarkerTool = Managers.rails.get_node_or_null("RailMarkerTool")
+		if is_instance_valid(marker_tool) and marker_tool.can_remove_near_player():
+			items.append(_item("Remove rail marker", "RemoveRailMarker", "rail_marker_remove"))
 	if in_vehicle and TrainCoupling.available(player.control.current_train()):
 		items.append({
 			"title": "Coupling", "id": "Coupling",

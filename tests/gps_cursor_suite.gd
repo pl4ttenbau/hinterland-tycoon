@@ -24,7 +24,7 @@ func check(ok: bool, message: String) -> void:
 
 func _run() -> void:
 	get_tree().create_timer(30.0).timeout.connect(func() -> void: get_tree().quit(1))
-	for method: String in ["test_conversion", "test_input", "test_cursor", "test_world_lookup"]:
+	for method: String in ["test_conversion", "test_input", "test_cursor", "test_world_lookup", "test_industry_marker"]:
 		check(call(method) == true, method + " completes without a runtime error")
 	print("GPS cursor tests: %d checks, %d failures" % [checks, failures])
 	get_tree().quit(1 if failures else 0)
@@ -101,8 +101,8 @@ func test_cursor() -> bool:
 	check(cursor.gps_current_gps == "53.500000, 19.000000", "Current GPS reverses placement through a transformed parent")
 	cursor.global_position.y = 100.0
 	check(cursor.gps_current_gps == "53.500000, 19.000000", "Height does not affect current GPS")
-	cursor._do_put_on_ground()
-	check(is_equal_approx(cursor.global_position.y, -3.5), "Put On Ground accepts negative elevations")
+	cursor.do_place_on_ground()
+	check(is_equal_approx(cursor.global_position.y, -3.5), "Place On Ground accepts negative elevations")
 	var unchanged: Vector3 = cursor.global_position
 	cursor.gps_coords = "invalid"
 	cursor.do_apply_gps_coords_pos()
@@ -146,4 +146,34 @@ func test_world_lookup() -> bool:
 	world.map_key = "nonexistent_gps_test_map"
 	check(cursor.get_map_size_pos_dto_in_editor() == null, "Missing map returns null safely")
 	world.free()
+	return true
+
+## Industry placeholders share the cursor's Place On Ground (AbstractWorldMarker3D, 2026-12-08): they
+## find the terrain of the world map they sit in, and keep their height where there is no terrain.
+func test_industry_marker() -> bool:
+	# Entering the tree registers the map as the running world; put the old one back at the end.
+	var previous_world: WorldMapScene = GlobalState.world_container
+	var world := WorldMapScene.new()
+	var terrain := Terrain3D.new()
+	world.add_child(terrain)
+	world.terrain = terrain
+	get_tree().root.add_child(world)
+	var image := Image.create(256, 256, false, Image.FORMAT_RF)
+	image.fill(Color(2.25, 0, 0, 1))
+	terrain.data.import_images([image, null, null], Vector3.ZERO, 0.0, 1.0)
+	var industries := Node3D.new()
+	world.add_child(industries)
+	var marker := IndustryPlaceholder.new()
+	industries.add_child(marker)
+	check(marker is AbstractWorldMarker3D, "Industry placeholders are world markers")
+	check(marker.get_editor_terrain() == terrain, "An industry marker finds its map's terrain")
+
+	marker.global_position = Vector3(30, 50, 40)
+	marker.do_place_on_ground()
+	check(marker.global_position.is_equal_approx(Vector3(30, 2.25, 40)), "Place On Ground drops an industry marker onto the terrain")
+	marker.global_position = Vector3(50000, 7, 50000)
+	marker.do_place_on_ground()
+	check(marker.global_position.y == 7.0, "Without terrain below, the marker keeps its height")
+	world.free()
+	GlobalState.world_container = previous_world
 	return true

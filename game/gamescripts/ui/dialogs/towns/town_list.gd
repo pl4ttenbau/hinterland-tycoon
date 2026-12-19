@@ -1,5 +1,5 @@
 ## A table of every town: its name, how many stations it has and how many passengers wait at them
-## (lines plan 7d-1a). The TownsDialog (7d-1b) shows it; selecting a row will open the town screen.
+## (lines plan 7d-1a). The TownsDialog (7d-1b) shows it; activating a row opens the town screen (7d-2a).
 ##
 ## Unlike the LineList, this table redraws itself every REFRESH_SECONDS while it is shown. Waiting
 ## passengers change all the time (new ones spawn, vehicles pick them up, others give up), and watching
@@ -12,6 +12,8 @@ class_name TownList extends VBoxContainer
 ## Another town was selected, or the selection was lost (null). Not emitted by a redraw that keeps
 ## the same town selected.
 signal town_selected(town: TownData)
+## A row was double-clicked or confirmed with Enter: the player wants to see that town (7d-2a).
+signal town_activated(town: TownData)
 
 enum Column { NAME, STATIONS, WAITING }
 
@@ -51,6 +53,7 @@ func _ready() -> void:
 		towns = GlobalState.towns
 		interchanges = TownStationsFinder.all_interchanges()
 	_table.item_selected.connect(_on_item_selected)
+	_table.item_activated.connect(_on_item_activated)
 	_timer.wait_time = REFRESH_SECONDS
 	_timer.timeout.connect(refresh)
 	# Count only while the table can be seen: a hidden list (closed dialog) has nothing to show.
@@ -81,6 +84,12 @@ func _on_item_selected() -> void:
 	if town != _selected:
 		_selected = town
 		town_selected.emit(town)
+
+
+func _on_item_activated() -> void:
+	var item: TreeItem = _table.get_selected()
+	if item != null:
+		town_activated.emit(item.get_metadata(Column.NAME))
 
 
 func _on_visibility_changed() -> void:

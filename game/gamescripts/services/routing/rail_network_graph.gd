@@ -4,14 +4,24 @@
 ## the tracks that junction can connect to the one it arrived on: root to any branch, a branch
 ## back to the root, never branch to branch. Joints between tracks of incompatible gauges are
 ## left out. The graph describes topology only; current switch settings do not change it.
-## Reversing is not an edge: a route that reverses is two searches.
+##
+## Reversing: built with `reverse_at_track_ends` (railway trains, train routing step 3a), a train that
+## cannot go on at the end of a track (a buffer stop, a gauge break, a branch-to-branch dead end)
+## reverses there: an edge from the track to the same track travelled the other way. Trams turn round
+## through U-turn tracks instead, so their graph has no such edges. Reversing in place at a stop or a
+## marker is not an edge either: it is where one route section ends and the next begins (step 3b).
 class_name RailNetworkGraph extends RefCounted
+
+## What one reversal costs a path search, in metres of track: stopping, changing ends and pulling away
+## again take about as long as running this far, so a short way round beats a reversal.
+const REVERSAL_COST: float = 500.0
 
 class Graph extends AStar3D:
 	## Vertex id -> length of its track; entering a vertex costs travelling its whole track.
 	var lengths: Dictionary = {}
-	func _compute_cost(_from_id: int, to_id: int) -> float:
-		return lengths[to_id]
+	func _compute_cost(from_id: int, to_id: int) -> float:
+		# A reversal travels the same track back in full, plus what turning round costs.
+		return lengths[to_id] + (REVERSAL_COST if RailNetworkGraph.is_reversal(from_id, to_id) else 0.0)
 
 var _graph := Graph.new()
 var _tracks: Dictionary = {}
@@ -26,10 +36,15 @@ static func vertex_track_num(id: int) -> int:
 
 static func vertex_direction(id: int) -> Enums.PathDirection:
 	return Enums.PathDirection.TRACK_NODES_DECREASE if (id & 1) == 1 else Enums.PathDirection.TRACK_NODES_INCREASE
+
+## Whether going from one vertex to the other turns round: the same track, the other way.
+static func is_reversal(from_id: int, to_id: int) -> bool:
+	return from_id != to_id and from_id >> 1 == to_id >> 1
 #endregion
 
 ## Rebuild once when the network changes; the graph keeps no reference to switch settings.
-func build(tracks: Array[RailTrackData]) -> void:
+## `reverse_at_track_ends`: add a reversal wherever a track leads nowhere (see the class comment).
+func build(tracks: Array[RailTrackData], reverse_at_track_ends: bool = false) -> void:
 	_graph.clear()
 	_graph.lengths.clear()
 	_tracks.clear()
@@ -48,8 +63,11 @@ func build(tracks: Array[RailTrackData]) -> void:
 	for track: RailTrackData in _tracks.values():
 		for direction: Enums.PathDirection in [Enums.PathDirection.TRACK_NODES_INCREASE, Enums.PathDirection.TRACK_NODES_DECREASE]:
 			var from_id: int = vertex_id(track.num, direction)
-			for to_id: int in _transitions(track, direction):
+			var next_ids: Array[int] = _transitions(track, direction)
+			for to_id: int in next_ids:
 				_graph.connect_points(from_id, to_id, false)
+			if reverse_at_track_ends and next_ids.is_empty():
+				_graph.connect_points(from_id, from_id ^ 1, false)
 
 static func _exit_node(track: RailTrackData, direction: Enums.PathDirection) -> RailNodeData:
 	return track.nodes[0] if direction == Enums.PathDirection.TRACK_NODES_DECREASE else track.get_end_node()
@@ -101,6 +119,14 @@ func find_path(from_id: int, to_id: int) -> Array[int]:
 	for id: int in _graph.get_id_path(from_id, to_id):
 		result.append(id)
 	return result
+
+## How many times the path turns round (consecutive vertices of the same track).
+static func reversal_count(path: Array[int]) -> int:
+	var count: int = 0
+	for index: int in range(path.size() - 1):
+		if is_reversal(path[index], path[index + 1]):
+			count += 1
+	return count
 
 ## Total length of every track in the path, including the first and last.
 func path_length(path: Array[int]) -> float:

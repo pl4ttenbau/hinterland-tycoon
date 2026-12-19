@@ -47,8 +47,8 @@ func _setup() -> void:
 	spawner = IndustrySpawner.new()
 	tree.root.add_child(spawner)
 	Managers.industries = spawner
-	_stop(1, _industry("test_farm", [], ["1xgrains"]))
-	var bakery_stop: RoadStationData = _stop(2, _industry("test_bakery", ["2xgrains", "1xmilk"], ["1xbread"]))
+	_stop(1, _industry("test_farm", TransformedGood.of_dict({}), TransformedGood.of_dict({"grains": 1})))
+	var bakery_stop: RoadStationData = _stop(2, _industry("test_bakery", TransformedGood.of_dict({"grains": 2, "milk": 1}), TransformedGood.of_dict({"bread": 1})))
 	interchange = InterchangeData.new()
 	interchange.num = 20
 	interchange.interchange_name = "Bakery station"
@@ -56,7 +56,7 @@ func _setup() -> void:
 	interchange.connections.connect_industry(bakery_stop.connections.industries[0].industry)
 	bakery_stop.interchange = interchange
 	interchange.stops.append(bakery_stop)
-	_stop(3, _industry("test_sawmill", ["1xlumber"], ["1xboards"]))
+	_stop(3, _industry("test_sawmill", TransformedGood.of_dict({"lumber": 1}), TransformedGood.of_dict({"boards": 1})))
 
 func _teardown() -> void:
 	for industry: IndustryData in industries:
@@ -64,7 +64,7 @@ func _teardown() -> void:
 	Managers.industries = old_industries
 	spawner.free()
 
-func _industry(key: String, requires: Array[String], produces: Array[String]) -> IndustryData:
+func _industry(key: String, requires: Array[TransformedGood], produces: Array[TransformedGood]) -> IndustryData:
 	var recipe := IndustryType.new(key, key, null, 0, requires, produces)
 	var industry := IndustryData.new(key, Vector3.ZERO, recipe)
 	industries.append(industry)

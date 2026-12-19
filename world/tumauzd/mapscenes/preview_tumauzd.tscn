@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/tumauzd/mapscenes/terrain/terrain_tumauzd.tscn" id="1_terrain"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
+sky_top_color = Color(0.25, 0.43, 0.65, 1)
+sky_horizon_color = Color(0.72, 0.78, 0.81, 1)
+ground_horizon_color = Color(0.72, 0.78, 0.81, 1)
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("SkyMaterial")
+
+[sub_resource type="Environment" id="Environment"]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 3
+ambient_light_color = Color(0.78, 0.84, 0.91, 1)
+ambient_light_energy = 0.55
+reflected_light_source = 2
+tonemap_mode = 2
+
+[node name="TumaTerrainPreview" type="Node3D"]
+metadata/purpose = "Terrain import inspection scene; game map registration and town/rail placement are separate."
+
+[node name="WorldTerrain" parent="." instance=ExtResource("1_terrain")]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-50, -25, 0)
+light_color = Color(1, 0.95, 0.86, 1)
+light_energy = 1.15
+shadow_enabled = true
+directional_shadow_max_distance = 6000.0
+
+[node name="OverviewCamera" type="Camera3D" parent="."]
+position = Vector3(2000, 4000, 4309.4)
+rotation_degrees = Vector3(-60, 0, 0)
+projection = 1
+size = 5300.0
+far = 12000.0
+current = true

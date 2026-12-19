@@ -1,0 +1,22 @@
+[gd_resource type="Terrain3DMaterial" format=3]
+
+[resource]
+_shader_parameters = {
+&"bias_distance": null,
+&"blend_sharpness": 0.0,
+&"depth_blur": null,
+&"distant_normal_scale": null,
+&"flat_terrain_normals": null,
+&"general_uniforms": null,
+&"macro_variation1": Color(0.84, 0.89, 0.83, 1),
+&"macro_variation2": Color(1, 0.93, 0.8, 1),
+&"mipmap_bias": null,
+&"mipmaps": null,
+&"noise1_scale": 0.12,
+&"noise2_scale": 0.36,
+&"private": null
+}
+world_background = 0
+projection_enabled = true
+macro_variation_enabled = true
+show_region_grid = true

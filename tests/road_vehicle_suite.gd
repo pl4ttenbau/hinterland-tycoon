@@ -50,8 +50,9 @@ func test_models() -> bool:
 		"daimler_1911_bus": Vector4(4.01, 1.28, 1.61, 1.87),
 		"ifa_w50_covered": Vector4(3.20, 0.45, 1.70, 1.78),
 		"vaz1201": Vector4(2.4535582, 0.00995, 1.38, 1.38),
+		"zis_155": Vector4(4.09, 0.615, 2.15, 2.15),
 	}
-	for key: String in ["oldtimer_car", "gaz_aa_truck", "trabant_601_green", "daimler_1911_bus", "ifa_w50_covered", "vaz1201"]:
+	for key: String in ["oldtimer_car", "gaz_aa_truck", "trabant_601_green", "daimler_1911_bus", "ifa_w50_covered", "vaz1201", "zis_155"]:
 		var body := RoadVehicle3D.of(key)
 		check(body != null and body.vehicle_obj.veh_type.key == key, "Catalog vehicle spawns as a road body")
 		if body == null:
@@ -536,7 +537,10 @@ func test_spawn_dialog() -> bool:
 		action.free()
 		_free_driving_fixture(fixture)
 		return false
-	check(dialog.get("_list").item_count == 6, "Selector lists the six road vehicles without trains")
+	# Counted from the catalog rather than fixed, so adding a road vehicle doesn't break the test.
+	var road_types: int = GameTypes.vehicle_types.filter(func(type: VehicleTypeData) -> bool: return type is RoadVehicleTypeData).size()
+	check(road_types > 0 and dialog.get("_list").item_count == road_types,
+		"Selector lists every road vehicle of the catalog (%d) and no trains" % road_types)
 	check(UiState.movement_blocked and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "Dialog blocks world controls and exposes the mouse")
 	check(fixture.player.process_mode == Node.PROCESS_MODE_DISABLED, "Dialog suspends the actual walking player")
 

@@ -2,8 +2,9 @@
 ## how it serves each stop, in a StopServiceDialog opened on top: when a stop is added, on "Edit
 ## stop" and on a double-click. Until 2026-11-28 load/unload actions were added one by one on a tab.
 ## Trams (a Train3D led by a TramVehicle3D) visit stops only, and only stops on tram
-## track are offered; buses also visit road markers and depots. Validation and
-## driving belong to the vehicle's executor (RoadPlanExecutor / TramPlanExecutor).
+## track are offered; buses also visit road markers and depots. Railway trains (any other Train3D,
+## train routing step 5) visit rail stops and rail markers on track of their gauge. Validation and
+## driving belong to the vehicle's executor (RoadPlanExecutor / TramPlanExecutor / TrainPlanExecutor).
 ## Was RoadRouteDialog until 2026-11-27, when trams got routes too.
 ##
 ## The dialog works on a draft, a deep copy of the vehicle's plan. The points editor changes that
@@ -29,8 +30,8 @@ class_name RouteDialog extends ModalGameDialog
 
 const SCENE_PATH = "res://scenes/ui/dialogs/route/route_dialog.tscn"
 
-## The bus (RoadVehicle3D) or tram (Train3D): both have route_plan and plan_execution. Null when
-## editing a line.
+## The bus (RoadVehicle3D), tram or train (Train3D): all have route_plan and plan_execution. Null
+## when editing a line.
 var vehicle: Node
 ## The line whose route is edited (for_line()), or null when editing a vehicle's route.
 var line: TransitLine
@@ -88,10 +89,16 @@ func _ready() -> void:
 		markers = null
 		depots = []
 		_points_editor.set_stops_only()
+		stops = _tram_stops(stops)
+	elif _is_train():
+		markers = null
+		depots = []
+		_points_editor.set_rail_points(_train_markers())
+		stops = _train_stops(stops)
 	# Open with the execution state ("Not started", "Stopped", …) as a reminder
 	# that a saved plan only drives once it is started.
-	show_status("%s. Start the plan, then leave the vehicle for automatic driving." % vehicle.plan_execution.status)
-	_points_editor.edit(plan, markers, _tram_stops(stops) if _is_tram() else stops, depots, _capacity())
+	show_status("%s. Start the plan to drive automatically. You can stay aboard." % vehicle.plan_execution.status)
+	_points_editor.edit(plan, markers, stops, depots, _capacity())
 	_fill_lines()
 	var current: TransitLine = LineAssignment.line_of(vehicle)
 	if current != null:
@@ -129,10 +136,16 @@ func _ready_for_line() -> void:
 		markers = null
 		depots = []
 		_points_editor.set_stops_only()
+		stops = _tram_stops(stops)
+	elif _is_train():
+		markers = null
+		depots = []
+		_points_editor.set_rail_points(_train_markers())
+		stops = _train_stops(stops)
 	var count: int = LineAssignment.vehicles_of(line).size()
 	show_status("No vehicles run on %s yet." % line.display_name() if count == 0
 		else "Save hands the new route to the %s on %s." % ["vehicle" if count == 1 else "%d vehicles" % count, line.display_name()])
-	_points_editor.edit(plan, markers, _tram_stops(stops) if _is_tram() else stops, depots, _capacity())
+	_points_editor.edit(plan, markers, stops, depots, _capacity())
 
 
 #region Lines
@@ -182,15 +195,17 @@ func _on_line_selected(_index: int) -> void:
 	%RepeatRoute.set_pressed_no_signal(plan.repeat_route)
 	%RepeatRoute.disabled = line != null
 	if line != null:
-		show_status("Runs on %s, which sets the route. Save or Start puts the vehicle on the line and starts it." % line.display_name())
+		show_status("Runs on %s. Save assigns the line. Start runs it automatically." % line.display_name())
 	else:
 		clear_status()
 
 
 ## Save or Start with a line picked: put the vehicle on it, which also starts it.
-func _join_picked_line(line: TransitLine) -> void:
+func _join_picked_line(line: TransitLine, drive_automatically: bool = false) -> void:
 	var error: String = LineAssignment.assign(vehicle, line)
 	if error.is_empty():
+		if drive_automatically:
+			_release_player_controls()
 		close_all()
 	else:
 		show_status(error, StatusTone.ERROR)
@@ -244,14 +259,63 @@ func _title() -> String:
 		type = vehicle.vehicle_obj.veh_type
 	elif vehicle is Train3D and is_instance_valid(vehicle.locomotive) and vehicle.locomotive.vehicle_obj != null:
 		type = vehicle.locomotive.vehicle_obj.veh_type
-	var kind: String = "Tram route" if _is_tram() else "Route"
+	var kind: String = "Tram route" if _is_tram() else "Train route" if _is_train() else "Route"
 	return kind if type == null or type.display_name.is_empty() else "%s · %s" % [kind, type.display_name]
 
 
 func _is_tram() -> bool:
 	if line != null:
 		return line.mode == EnumInfrDomain.TRAM
-	return vehicle is Train3D
+	return vehicle is Train3D and vehicle.locomotive is TramVehicle3D
+
+
+## A railway train, or a line for them.
+func _is_train() -> bool:
+	if line != null:
+		return line.mode == EnumInfrDomain.RAIL
+	return vehicle is Train3D and not vehicle.locomotive is TramVehicle3D
+
+
+## The gauge (rail infrastructure type key) the train runs on, "" when not known (a line: its trains
+## are checked when they join, and every gauge is offered).
+func _train_gauge() -> String:
+	if line != null or not vehicle is Train3D or not is_instance_valid(vehicle.locomotive):
+		return ""
+	var data: VehicleData = vehicle.locomotive.vehicle_obj
+	if data == null or data.veh_type == null or data.veh_type.usable_infr == null:
+		return ""
+	return data.veh_type.usable_infr.subtype
+
+
+## Whether a train of the dialog's gauge can run on `track_num`: it exists, and its gauge fits.
+func _fits_gauge(track_num: int) -> bool:
+	var rails: RailsLoader = Managers.rails if is_instance_valid(Managers.rails) else null
+	var track: RailTrackData = rails.track_storage.find(track_num) as RailTrackData if rails != null else null
+	var gauge: String = _train_gauge()
+	return track != null and (gauge.is_empty() or InfrType.rail_gauges_compatible(track.infr_type_key, gauge))
+
+
+## The stops a train can stand at: rail stops on track of its gauge. The actions editor still gets all
+## stops, because passenger destinations may lie anywhere.
+func _train_stops(stops: Dictionary) -> Dictionary:
+	var result: Dictionary = {}
+	for id: int in stops:
+		var stop := stops[id] as RailStationData
+		if stop != null and _fits_gauge(stop.track_num):
+			result[id] = stop
+	return result
+
+
+## The rail markers a train can visit: those on track of its gauge, in a store of their own for the
+## points editor (the markers themselves are shared, not copied).
+func _train_markers() -> RailMarkerStore:
+	var result := RailMarkerStore.new()
+	if not is_instance_valid(Managers.rails):
+		return result
+	for marker: RailMarkerData in Managers.rails.markers.markers:
+		if _fits_gauge(marker.track_num):
+			result.markers.append(marker)
+	return result
 
 
 ## The stops a tram can stand at: road stops with a place on a running track (see
@@ -307,14 +371,21 @@ func _start() -> void:
 	# The executor starts whatever vehicle.route_plan holds, so swap the draft in,
 	# and swap the old plan back if it refuses (invalid plan, no road network…).
 	if picked_line() != null:
-		_join_picked_line(picked_line())
+		_join_picked_line(picked_line(), true)
 		return
 	var previous: RoutePlan = vehicle.route_plan
 	vehicle.route_plan = plan
 	if vehicle.plan_execution.start(vehicle):
 		LineAssignment.release(vehicle)
+		_release_player_controls()
 		close_all()
 	else:
 		vehicle.route_plan = previous
 		# The executor explains why in its status.
 		show_status(vehicle.plan_execution.status, StatusTone.ERROR)
+
+
+func _release_player_controls() -> void:
+	var player := GlobalState.player
+	if is_instance_valid(player):
+		player.control.release_controls_to_route(vehicle)

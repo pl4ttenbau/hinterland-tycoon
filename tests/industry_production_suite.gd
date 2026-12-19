@@ -8,14 +8,26 @@ var checks: int = 0
 func run() -> int:
 	check(GameTypes.ensure_initialized() == OK, "The goods and recipe catalogs load")
 	var cases: Array[Callable] = [
+		test_recipe_rows,
 		test_missing_inputs,
 		test_output_capacity,
 		test_producer_and_consumer,
 		test_consumer_wealth,
 		test_mine_depletion,
+		test_boosts,
+		test_boost_fallback,
+		test_boosted_mine,
+		test_boost_catalog,
+		test_catalog_boosts,
+		test_estate_profiles,
 		test_invalid_output,
 		test_tagged_passengers,
 		test_milk,
+		test_livestock_chain,
+		test_cement_works,
+		test_builders_yard,
+		test_printing_house,
+		test_goods_chain,
 		test_town_pops,
 	]
 	for test: Callable in cases:
@@ -34,10 +46,22 @@ func make_inventory(capacity: float) -> GoodsInventory:
 	inventory.amount_max = capacity
 	return inventory
 
+## Recipes in code are built from TransformedGood rows (until 2026-12-07 strings like "2xgrains").
+func test_recipe_rows() -> bool:
+	var rows: Array[TransformedGood] = TransformedGood.of_dict({"grains": 2, "milk": 1.5})
+	check(rows.size() == 2 and rows[0].res_key == "grains" and rows[0].res_modifier == 2.0 \
+		and rows[1].res_key == "milk" and rows[1].res_modifier == 1.5, "of_dict() keeps keys, amounts and order")
+	var recipe := IndustryType.new("TEST", "Test bakery", null, 0, rows, TransformedGood.of_dict({"bread": 1}))
+	rows.append(TransformedGood.new("sugar", 1))
+	check(recipe.requires.size() == 2, "A recipe keeps its own copy of the rows it was given")
+	check(IndustryType.new("TEST", "Empty").requires.is_empty(), "Rows default to none")
+	return true
+
 func test_missing_inputs() -> bool:
 	var inventory: GoodsInventory = make_inventory(20)
 	inventory.add("lumber", 5)
-	var recipe := IndustryType.new("TEST", "Test sawmill", null, 0, ["3xlumber", "3xlumber"], ["2xboards"])
+	var lumber_twice: Array[TransformedGood] = [TransformedGood.new("lumber", 3), TransformedGood.new("lumber", 3)]
+	var recipe := IndustryType.new("TEST", "Test sawmill", null, 0, lumber_twice, TransformedGood.of_dict({"boards": 2}))
 
 	# Each input line fits alone. The whole batch needs six lumber.
 	check(IndustryProduction.run_batch(recipe, inventory) == Result.MISSING_INPUTS, "Repeated inputs count toward one requirement")
@@ -47,7 +71,7 @@ func test_missing_inputs() -> bool:
 func test_output_capacity() -> bool:
 	var inventory: GoodsInventory = make_inventory(5)
 	inventory.add("coal", 5)
-	var recipe := IndustryType.new("TEST", "Test converter", null, 0, ["1xcoal"], ["2xboards"])
+	var recipe := IndustryType.new("TEST", "Test converter", null, 0, TransformedGood.of_dict({"coal": 1}), TransformedGood.of_dict({"boards": 2}))
 	var observed_stock: Array[Vector2] = []
 	var observe_stock: Callable = func() -> void:
 		observed_stock.append(Vector2(inventory.get_amount("coal"), inventory.get_amount("boards")))
@@ -56,11 +80,13 @@ func test_output_capacity() -> bool:
 	check(IndustryProduction.run_batch(recipe, inventory) == Result.STORAGE_FULL, "The full output batch must fit")
 	check(inventory.get_amount("coal") == 5 and observed_stock.is_empty(), "A full store keeps the inputs and emits no change")
 
+	# A full passenger allowance cannot block cargo production.
+	inventory.add(&"passenger", 5)
 	# With four coal in stock, the output fits only after consuming the input.
 	inventory.remove("coal", 1)
 	observed_stock.clear()
 	check(IndustryProduction.run_batch(recipe, inventory) == Result.COMPLETED, "Inputs free space for the same batch")
-	check(observed_stock == [Vector2(3, 2)] and inventory.amount_used == 5, "Observers receive one complete inventory update")
+	check(observed_stock == [Vector2(3, 2)] and inventory.amount_used == 10 and inventory.used_capacity(false) == 5, "Observers receive one complete inventory update")
 	inventory.goods_change.disconnect(observe_stock)
 	return true
 
@@ -98,7 +124,7 @@ func test_consumer_wealth() -> bool:
 
 func test_mine_depletion() -> bool:
 	var inventory: GoodsInventory = make_inventory(3.0)
-	var recipe := IndustryType.new("TEST", "Test mine", null, 0, [], ["2xcoal"])
+	var recipe := IndustryType.new("TEST", "Test mine", null, 0, TransformedGood.of_dict({}), TransformedGood.of_dict({"coal": 2}))
 	var first := MineralReserve.new()
 	first.remaining = 4.0
 	var second := MineralReserve.new()
@@ -125,10 +151,116 @@ func test_mine_depletion() -> bool:
 	inventory.goods_change.disconnect(record)
 	return true
 
+## A bakery that makes 2 bread from 2 grains, made 50 % faster by fertilizer and 50 % by tools when
+## they are in stock (economy 9, 5c: a boost raises the output of one batch).
+func boosted_bakery(bread: float = 2.0) -> IndustryType:
+	var requires: Array[TransformedGood] = [TransformedGood.new("grains", 2),
+		TransformedGood.new("fertilizer", 1, 0.5), TransformedGood.new("tools", 1, 0.5)]
+	return IndustryType.new("TEST", "Boosted bakery", null, 0, requires, TransformedGood.of_dict({"bread": bread}))
+
+func test_boosts() -> bool:
+	var inventory: GoodsInventory = make_inventory(50)
+	var recipe: IndustryType = boosted_bakery()
+	inventory.add("grains", 2)
+	check(IndustryProduction.run_batch(recipe, inventory) == Result.COMPLETED, "Boosts are optional")
+	check(inventory.get_amount("bread") == 2, "Without boosts the batch makes the plain output")
+
+	inventory.add("grains", 2)
+	inventory.add("fertilizer", 1)
+	check(IndustryProduction.run_batch(recipe, inventory) == Result.COMPLETED, "A boosted batch runs")
+	check(inventory.get_amount("bread") == 5 and inventory.get_amount("fertilizer") == 0, "One boost uses its good and adds 50 %")
+
+	inventory.add("grains", 2)
+	inventory.add("fertilizer", 1)
+	inventory.add("tools", 1)
+	IndustryProduction.run_batch(recipe, inventory)
+	check(inventory.get_amount("bread") == 9 and inventory.get_amount("tools") == 0, "Two boosts add up to +100 %")
+
+	inventory.add("grains", 2)
+	inventory.add("fertilizer", 0.5)
+	IndustryProduction.run_batch(recipe, inventory)
+	check(inventory.get_amount("bread") == 11 and inventory.get_amount("fertilizer") == 0.5, "Too little of a boost good is not used")
+
+	# A boost of a good the recipe also requires counts on top of the required amount.
+	var grain_boost: Array[TransformedGood] = [TransformedGood.new("grains", 2), TransformedGood.new("grains", 2, 1.0)]
+	var greedy := IndustryType.new("TEST", "Grain-hungry bakery", null, 0, grain_boost, TransformedGood.of_dict({"bread": 1}))
+	var stock: GoodsInventory = make_inventory(50)
+	stock.add("grains", 3)
+	IndustryProduction.run_batch(greedy, stock)
+	check(stock.get_amount("bread") == 1 and stock.get_amount("grains") == 1, "The required amount comes first")
+
+	var shop_rows: Array[TransformedGood] = [TransformedGood.new("bread", 1), TransformedGood.new("tools", 1, 0.5)]
+	var consumer := IndustryType.new("TEST", "Boosted shop", null, 0, shop_rows)
+	check(IndustryProduction.run_batch(consumer, stock) == Result.INVALID_RECIPE, "A consumer has no output to boost")
+	return true
+
+func test_boost_fallback() -> bool:
+	# 5 units of room: the plain batch (2 grains → 4 bread) fits, the boosted one (6 bread) does not.
+	var inventory: GoodsInventory = make_inventory(5)
+	inventory.add("grains", 2)
+	inventory.add("fertilizer", 1)
+	check(IndustryProduction.run_batch(boosted_bakery(4.0), inventory) == Result.COMPLETED, "A batch too big with its boost runs without it")
+	check(inventory.get_amount("bread") == 4 and inventory.get_amount("fertilizer") == 1, "The unused boost stays in stock")
+	return true
+
+func test_boosted_mine() -> bool:
+	var inventory: GoodsInventory = make_inventory(20)
+	var requires: Array[TransformedGood] = [TransformedGood.new("tools", 1, 0.5)]
+	var recipe := IndustryType.new("TEST", "Test mine", null, 0, requires, TransformedGood.of_dict({"coal": 2}))
+	var reserve := MineralReserve.new()
+	reserve.remaining = 10.0
+	var cells: Array[MineralReserve] = [reserve]
+	inventory.add("tools", 1)
+	check(IndustryProduction.run_batch(recipe, inventory, cells, 1.0) == Result.COMPLETED, "A mine runs with a boost")
+	check(inventory.get_amount("coal") == 3 and is_equal_approx(reserve.remaining, 7.0), "A boosted mine digs and ships 50 % more")
+	return true
+
+## Catalog rows carry "boost" only on inputs of industries that make something.
+func test_boost_catalog() -> bool:
+	var rows: Array = JSON.parse_string(FileAccess.get_file_as_string(IndustryRecipeCatalog.INDUSTRIES_PATH))
+	var farm: Dictionary = {"key": "BOOSTED", "display_name": "Boosted farm", "building_key": "windmill_2", "workers": 1,
+		"requires": [{"good": "fertilizer", "amount": 1, "boost": 0.5}], "produces": [{"good": "grains", "amount": 4}]}
+	var path: String = "/tmp/industry-boost-catalog-%d.json" % OS.get_process_id()
+	var cases: Array = [
+		[farm, true, "A boost input loads"],
+		[_with(farm, "requires", [{"good": "fertilizer", "amount": 1, "boost": 0}]), false, "A zero boost is rejected"],
+		[_with(farm, "requires", [{"good": "fertilizer", "amount": 1, "boost": "lots"}]), false, "A boost must be a number"],
+		[_with(farm, "produces", [{"good": "grains", "amount": 4, "boost": 0.5}]), false, "Outputs cannot be boosts"],
+		[_with(farm, "produces", []), false, "A consumer cannot have boosts"],
+	]
+	for case: Array in cases:
+		var file := FileAccess.open(path, FileAccess.WRITE)
+		if file == null:
+			return false
+		file.store_string(JSON.stringify(rows + [case[0]]))
+		file.close()
+		var catalog := IndustryRecipeCatalog.new()
+		check((catalog.read(IndustryRecipeCatalog.BUILDINGS_PATH, path) == OK) == case[1], case[2])
+		if case[1]:
+			var loaded: IndustryType = catalog.industries.back()
+			check(loaded.requires[0].is_boost() and loaded.requires[0].boost == 0.5, "The boost factor is kept")
+	DirAccess.remove_absolute(path)
+	return true
+
+## Fertilizer helps farms, tools help farms and mines; both stay optional (economy 9, 5d).
+func test_catalog_boosts() -> bool:
+	for key: String in ["FARM", "COAL_MINE", "IRON_MINE", "QUARRY"]:
+		var industry: IndustryType = GameTypes.get_ind_type(key)
+		check(industry != null and industry.requires.all(func(row: TransformedGood) -> bool: return row.is_boost()),
+			"%s needs nothing and takes only boosts" % key)
+		check(recipe_keys(key, true).has("tools"), "%s takes tools as a boost" % key)
+	check(recipe_keys("FARM", true).has("fertilizer"), "Farms take fertilizer as a boost")
+	return true
+
+func _with(row: Dictionary, field: String, value: Array) -> Dictionary:
+	var copy: Dictionary = row.duplicate(true)
+	copy[field] = value
+	return copy
+
 func test_invalid_output() -> bool:
 	var inventory: GoodsInventory = make_inventory(10)
 	inventory.add("lumber", 2)
-	var invalid := IndustryType.new("TEST", "Invalid converter", null, 0, ["2xlumber"], ["1xboards", "1xunknown"])
+	var invalid := IndustryType.new("TEST", "Invalid converter", null, 0, TransformedGood.of_dict({"lumber": 2}), TransformedGood.of_dict({"boards": 1, "unknown": 1}))
 	check(IndustryProduction.run_batch(invalid, inventory) == Result.INVALID_RECIPE, "Unknown output rejects the whole recipe")
 	check(inventory.get_amount("lumber") == 2 and inventory.get_amount("boards") == 0, "Invalid output leaves inputs and other outputs untouched")
 	return true
@@ -136,7 +268,7 @@ func test_invalid_output() -> bool:
 func test_tagged_passengers() -> bool:
 	var inventory: GoodsInventory = make_inventory(10)
 	inventory.change_stack(&"soldier", 17, 2)
-	var passenger_consumer := IndustryType.new("TEST", "Passenger consumer", null, 0, ["1xsoldier"], [])
+	var passenger_consumer := IndustryType.new("TEST", "Passenger consumer", null, 0, TransformedGood.of_dict({"soldier": 1}), TransformedGood.of_dict({}))
 	check(IndustryProduction.run_batch(passenger_consumer, inventory) == Result.MISSING_INPUTS, "Destination-tagged passengers cannot satisfy recipes")
 	check(inventory.stack_amount(&"soldier", 17) == 2, "The tagged batch remains available for its trip")
 	return true
@@ -146,7 +278,7 @@ func test_milk() -> bool:
 	var milk: BaseGoodsType = GameTypes.resource_types.get(&"milk")
 	check(milk != null and milk.res_cat == BaseGoodsType.ResourceCategory.LIQUID, "Milk is registered as liquid cargo")
 
-	var recipe := IndustryType.new("TEST", "Test dairy", null, 0, [], ["1.5xmilk"])
+	var recipe := IndustryType.new("TEST", "Test dairy", null, 0, TransformedGood.of_dict({}), TransformedGood.of_dict({"milk": 1.5}))
 	check(IndustryProduction.run_batch(recipe, inventory) == Result.COMPLETED, "Liquid recipes support fractional quantities")
 	check(inventory.get_amount("milk") == 1.5, "The batch preserves the fractional output")
 	return true
@@ -159,4 +291,113 @@ func test_town_pops() -> bool:
 	check(town.peasant_pops == 12 and town.bourgeois_pops == 3 and town.totalPops == 15, "Pops are stored by class and summed")
 	var empty: TownData = TownData.of("No pops", Vector2.ZERO)
 	check(empty.peasant_pops == 0 and empty.bourgeois_pops == 0 and empty.totalPops == 0, "Without pops everything is 0")
+	return true
+
+
+## Ranches feed on grains and raise livestock plus some milk (no separate milkery, user 2026-12-07);
+## butchers turn livestock into meat; milk goes to bakeries and stores.
+func test_livestock_chain() -> bool:
+	var livestock: BaseGoodsType = GameTypes.resource_types.get(&"livestock")
+	check(livestock != null and livestock.res_cat == BaseGoodsType.ResourceCategory.FREIGHT, "Livestock is registered as freight")
+	check(recipe_keys("RANCH", true) == ["grains"] and recipe_keys("RANCH", false) == ["livestock", "milk"],
+		"The ranch turns grains into livestock and milk")
+	check(recipe_keys("BUTCHER", true) == ["livestock"] and recipe_keys("BUTCHER", false) == ["meat"],
+		"The butcher turns livestock into meat")
+	for consumer: String in ["BAKERY", "SMALL_STORE", "BIG_STORE"]:
+		check(recipe_keys(consumer, true).has("milk"), "%s takes milk" % consumer)
+	return true
+
+
+## Cement works burn quarry stone with gravel into concrete, the one good nothing made before (2026-12-07).
+func test_cement_works() -> bool:
+	check(recipe_keys("CEMENT_WORKS", true) == ["stone", "gravel"] and recipe_keys("CEMENT_WORKS", false) == ["concrete"],
+		"Cement works turn stone and gravel into concrete")
+	return true
+
+
+## The builders' yard takes the building materials until towns use them to grow (economy 5b).
+func test_builders_yard() -> bool:
+	check(recipe_keys("BUILDERS_YARD", true) == ["bricks", "boards", "concrete"] and recipe_keys("BUILDERS_YARD", false).is_empty(),
+		"The builders' yard consumes bricks, boards and concrete")
+	return true
+
+
+## The printing house takes paper; it prints for the towns around it and ships nothing.
+func test_printing_house() -> bool:
+	check(recipe_keys("PRINTING_HOUSE", true) == ["paper"] and recipe_keys("PRINTING_HOUSE", false).is_empty(),
+		"The printing house consumes paper")
+	return true
+
+
+## Goods nobody makes or nobody takes yet (economy step 9). Each later step removes its entries; a new
+## good outside this list must arrive with a producer and a consumer. Passenger kinds are left out:
+## towns spawn them and stops take them, not industries.
+const KNOWN_GAPS: Dictionary = {
+	"no producer": [],
+	# rail_tracks: to be used up when laying track, once the company has a warehouse (own topic).
+	"no consumer": ["rail_tracks"],
+}
+
+func test_goods_chain() -> bool:
+	var made: Dictionary = {}
+	var taken: Dictionary = {}
+	for industry: IndustryType in GameTypes.industry_types:
+		for row: TransformedGood in industry.produces:
+			made[row.res_key] = true
+		for row: TransformedGood in industry.requires:
+			taken[row.res_key] = true
+	var gaps: Dictionary = {"no producer": [], "no consumer": []}
+	for key: Variant in GameTypes.resource_types:
+		var good: BaseGoodsType = GameTypes.resource_types[key]
+		if good.res_cat == BaseGoodsType.ResourceCategory.PASSENGER:
+			continue
+		if not made.has(String(key)):
+			gaps["no producer"].append(String(key))
+		if not taken.has(String(key)):
+			gaps["no consumer"].append(String(key))
+	for kind: String in gaps:
+		var found: Array = gaps[kind]
+		var known: Array = KNOWN_GAPS[kind]
+		for key: String in found:
+			check(known.has(key), "%s has %s and is not a known gap" % [key, kind])
+		for key: String in known:
+			check(found.has(key), "%s is listed with %s but the gap is closed: drop it from KNOWN_GAPS" % [key, kind])
+	return true
+
+
+## The good keys of an industry's inputs (or outputs), in recipe order.
+func recipe_keys(industry_key: String, inputs: bool) -> Array[String]:
+	var keys: Array[String] = []
+	for industry: IndustryType in GameTypes.industry_types:
+		if industry.key == industry_key:
+			for row: TransformedGood in (industry.requires if inputs else industry.produces):
+				keys.append(row.res_key)
+	return keys
+
+
+func test_estate_profiles() -> bool:
+	var estate: IndustryType = GameTypes.get_ind_type("ESTATE")
+	check(estate != null and estate.building.key == "estate", "Estate uses its registered building")
+	if estate == null:
+		return false
+	var mixes: Dictionary = {}
+	for site_seed: int in range(32):
+		var recipe: IndustryType = estate.recipe_for_site(site_seed)
+		var repeat: IndustryType = estate.recipe_for_site(site_seed)
+		var total: float = 0.0
+		var goods: Array[String] = []
+		check(recipe != estate and not recipe.produces.is_empty(), "Each estate gets a nonempty independent output recipe")
+		check(recipe.produces.size() == repeat.produces.size(), "Recreating a site preserves the output mix")
+		for index: int in recipe.produces.size():
+			var output: TransformedGood = recipe.produces[index]
+			total += output.res_modifier
+			goods.append(output.res_key)
+			check(output.res_key == repeat.produces[index].res_key and is_equal_approx(output.res_modifier, repeat.produces[index].res_modifier), "The site's output quantities are reproducible")
+		mixes[",".join(goods)] = true
+		check(total >= 0.04 - 0.000001 and total <= 0.10 + 0.000001, "Combined production stays inside the estate's small capacity")
+		var inventory: GoodsInventory = make_inventory(100)
+		check(IndustryProduction.run_batch(recipe, inventory) == Result.COMPLETED and is_equal_approx(inventory.used_capacity(), total), "The estate produces the selected quantities through the ordinary batch runner")
+	check(mixes.size() > 1, "Different sites produce different mixes")
+	check(estate.produces.size() == 4, "Resolving sites leaves the catalog unchanged")
+	check(GameTypes.get_ind_type("FARM").produces[0].res_modifier == 0.12 and GameTypes.get_ind_type("RANCH").requires[0].res_modifier == 0.09, "Early farm and ranch rates are reduced")
 	return true

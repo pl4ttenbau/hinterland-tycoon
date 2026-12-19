@@ -17,6 +17,9 @@ func _on_action_triggered(action_name: String) -> bool:
 			return _open_dialog(CompanyInfoDialog.SCENE_PATH)
 		"AutoRoute":
 			return _open_route_dialog()
+		"TakeControls":
+			var player := GlobalState.player
+			return is_instance_valid(player) and player.control.take_controls()
 		"OpenDoors":
 			return _open_doors()
 		"SetLine":
@@ -31,6 +34,8 @@ func _on_action_triggered(action_name: String) -> bool:
 			return _open_build_picker()
 		"RemoveRailSignal":
 			return _remove_rail_signal()
+		"RemoveRailMarker":
+			return _remove_rail_marker()
 
 	# Enter, Spawn and Inventory use the BaseAction children in GameSession.
 	for child: Node in get_children():
@@ -73,7 +78,7 @@ func _open_doors() -> bool:
 	if not is_instance_valid(player) or not player.control.is_in_vehicle():
 		return false
 	var vehicle: Node = player.control.current_route_vehicle()
-	if not is_instance_valid(vehicle):
+	if not RouteTransferService.is_player_driving(vehicle):
 		return false
 	var result: PassengerServiceResult = HandStopService.serve(vehicle)
 	HandStopService.tell(vehicle, HandStopService.summary(result), not result.error.is_empty())
@@ -162,4 +167,11 @@ func _remove_rail_signal() -> bool:
 	if not is_instance_valid(Managers.rails):
 		return false
 	var tool := Managers.rails.get_node_or_null("RailSignalTool") as RailSignalTool
+	return is_instance_valid(tool) and tool.remove_near_player()
+
+
+func _remove_rail_marker() -> bool:
+	if not is_instance_valid(Managers.rails):
+		return false
+	var tool := Managers.rails.get_node_or_null("RailMarkerTool") as RailMarkerTool
 	return is_instance_valid(tool) and tool.remove_near_player()

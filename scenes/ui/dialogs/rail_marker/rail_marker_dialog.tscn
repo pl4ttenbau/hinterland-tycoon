@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/dialogs/common/placement_name_dialog.tscn" id="1_base"]
+[ext_resource type="Script" path="res://game/gamescripts/ui/dialogs/rail_marker/rail_marker_dialog.gd" id="2_script"]
+
+[node name="RailMarkerDialog" instance=ExtResource("1_base")]
+script = ExtResource("2_script")
+dialog_key = "RailMarkerDialog"
+title_text = "Place rail marker"
+success_btn_text = "Place marker"
+
+[node name="Headline" parent="Panel/Padding/Layout" index="0"]
+text = "Place rail marker"
+
+[node name="Choice" parent="Panel/Padding/Layout/Content" index="1"]
+item_count = 2
+popup/item_0/text = "Sign on my side of the track"
+popup/item_0/id = 0
+popup/item_1/text = "Sign on the other side"
+popup/item_1/id = 1
+
+[node name="OkButton" parent="Panel/Padding/Layout/Buttons" index="0"]
+text = "Place marker"

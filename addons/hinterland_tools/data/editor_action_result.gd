@@ -5,6 +5,9 @@ class_name EditorActionResult extends RefCounted
 var error: String = ""
 var count: int = 0
 var backup: String = ""
+## Infrastructure saves distinguish merged edits from the total catalog count.
+var saved_ids: Array[int] = []
+var notice: String = ""
 var ok: bool:
 	get: return error.is_empty()
 

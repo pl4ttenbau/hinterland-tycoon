@@ -139,11 +139,11 @@ func _tick_uturn(vehicle: RoadVehicle3D) -> bool:
 #endregion
 
 #region Passengers
-## World position of a non-stop plan point, for the route's leg lengths (Vector3.INF if gone).
+## World position of a non-stop plan point, for the route's section lengths (Vector3.INF if gone).
 func _point_position(point: RoutePoint) -> Vector3:
 	return point_position(point, _stops())
 
-## The same without a vehicle, so a line nobody drives yet still gets its leg lengths
+## The same without a vehicle, so a line nobody drives yet still gets its section lengths
 ## (PassengerTransitManager builds line routes with it). `stops` is stops_by_num.
 static func point_position(point: RoutePoint, stops: Dictionary) -> Vector3:
 	if point == null or not is_instance_valid(Managers.roads):

@@ -184,7 +184,7 @@ func _on_fork_changed(fork: RailJunctionData) -> void:
 	self._rebuild_ahead_of_fork(boundaries)
 
 ## Whether switching `fork` now would derail this path's train: a vehicle body stands on it. Ask
-## every train before setting a switch automatically (TramPlanExecutor).
+## every train before setting a switch automatically (AbstractRailPlanExecutor).
 func occupies_fork(fork: RailJunctionData) -> bool:
 	return not self.segments.is_empty() and self._is_fork_occupied(fork, self._get_fork_boundaries(fork))
 
@@ -216,6 +216,16 @@ func _rebuild_ahead_of_fork(boundaries: Array[int]) -> void:
 			self._truncate_after_segment(segment_i)
 			self.ensure_lookahead(self.movement.get_front_distance())
 			return
+
+## Discard the route beyond the segment at `distance`, so ensure_lookahead() plans it afresh from the
+## switches as they are now. After a reversal the route ahead is the way the train came, laid with the
+## switch settings of back then: a switch changed behind the train (harmless while it drove away,
+## _on_fork_changed()) would otherwise send it back the old way, e.g. into the depot it left.
+## The body stands within the kept part, so the switches under it can't have changed (they derail).
+func forget_route_ahead_of(distance: float) -> void:
+	var segment_i: int = self.get_segment_index(distance)
+	if segment_i < self.segments.size() - 1:
+		self._truncate_after_segment(segment_i)
 
 ## Preserve the route through this segment and discard only the provisional suffix.
 func _truncate_after_segment(segment_i: int) -> void:

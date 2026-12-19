@@ -4,16 +4,29 @@
 		"display_name": "Farm",
 		"building_key": "windmill_2",
 		"workers": 8,
-		"requires": [],
-		"produces": [{"good": "grains", "amount": 4}, {"good": "beets", "amount": 2}]
+		"requires": [{"good": "fertilizer", "amount": 0.03, "boost": 0.5}, {"good": "tools", "amount": 0.03, "boost": 0.25}],
+		"produces": [{"good": "grains", "amount": 0.12}, {"good": "beets", "amount": 0.06}]
 	},
 	{
 		"key": "RANCH",
 		"display_name": "Ranch",
-		"building_key": "windmill_2",
+		"building_key": "cowshed",
 		"workers": 8,
+		"requires": [{"good": "grains", "amount": 0.09}],
+		"produces": [{"good": "livestock", "amount": 0.09}, {"good": "milk", "amount": 0.06}]
+	},
+	{
+		"key": "ESTATE",
+		"display_name": "Estate",
+		"building_key": "estate",
+		"workers": 6,
 		"requires": [],
-		"produces": [{"good": "meat", "amount": 3}]
+		"produces": [{"good": "grains", "amount": 0.04}, {"good": "beets", "amount": 0.04}, {"good": "milk", "amount": 0.01}, {"good": "livestock", "amount": 0.01}],
+		"random_output": {
+			"min_total": 0.04,
+			"max_total": 0.10,
+			"chances": {"grains": 0.8, "beets": 0.5, "milk": 0.4, "livestock": 0.3}
+		}
 	},
 	{
 		"key": "FISHERY",
@@ -28,7 +41,7 @@
 		"display_name": "Coal Mine",
 		"building_key": "mineshaft",
 		"workers": 20,
-		"requires": [],
+		"requires": [{"good": "tools", "amount": 1, "boost": 0.25}],
 		"produces": [{"good": "coal", "amount": 4}]
 	},
 	{
@@ -36,7 +49,7 @@
 		"display_name": "Iron Mine",
 		"building_key": "mineshaft",
 		"workers": 30,
-		"requires": [],
+		"requires": [{"good": "tools", "amount": 1, "boost": 0.25}],
 		"produces": [{"good": "ore", "amount": 6}]
 	},
 	{
@@ -44,7 +57,7 @@
 		"display_name": "Quarry",
 		"building_key": "mineshaft",
 		"workers": 12,
-		"requires": [],
+		"requires": [{"good": "tools", "amount": 1, "boost": 0.25}],
 		"produces": [{"good": "stone", "amount": 8}, {"good": "gravel", "amount": 3}]
 	},
 	{
@@ -92,7 +105,7 @@
 		"display_name": "Bakery",
 		"building_key": "restaurant",
 		"workers": 5,
-		"requires": [{"good": "grains", "amount": 5}, {"good": "sugar", "amount": 1}],
+		"requires": [{"good": "grains", "amount": 5}, {"good": "sugar", "amount": 1}, {"good": "milk", "amount": 1}],
 		"produces": [{"good": "bread", "amount": 2}]
 	},
 	{
@@ -100,7 +113,7 @@
 		"display_name": "Butcher",
 		"building_key": "warehouse_1",
 		"workers": 9,
-		"requires": [{"good": "fish", "amount": 3}],
+		"requires": [{"good": "livestock", "amount": 3}],
 		"produces": [{"good": "meat", "amount": 3}]
 	},
 	{
@@ -126,6 +139,14 @@
 		"workers": 12,
 		"requires": [{"good": "gravel", "amount": 5}],
 		"produces": [{"good": "bricks", "amount": 2}]
+	},
+	{
+		"key": "CEMENT_WORKS",
+		"display_name": "Cement Works",
+		"building_key": "factory_small",
+		"workers": 15,
+		"requires": [{"good": "stone", "amount": 4}, {"good": "gravel", "amount": 2}],
+		"produces": [{"good": "concrete", "amount": 3}]
 	},
 	{
 		"key": "PAPER_MILL",
@@ -176,11 +197,27 @@
 		"produces": []
 	},
 	{
+		"key": "BUILDERS_YARD",
+		"display_name": "Builders' Yard",
+		"building_key": "warehouse_wooden",
+		"workers": 10,
+		"requires": [{"good": "bricks", "amount": 2}, {"good": "boards", "amount": 2}, {"good": "concrete", "amount": 2}],
+		"produces": []
+	},
+	{
+		"key": "PRINTING_HOUSE",
+		"display_name": "Printing House",
+		"building_key": "warehouse_1",
+		"workers": 10,
+		"requires": [{"good": "paper", "amount": 3}],
+		"produces": []
+	},
+	{
 		"key": "SMALL_STORE",
 		"display_name": "Small Store",
 		"building_key": "wooden_storehouse",
 		"workers": 10,
-		"requires": [{"good": "bread", "amount": 2}, {"good": "meat", "amount": 2}, {"good": "alcohol", "amount": 1}],
+		"requires": [{"good": "bread", "amount": 2}, {"good": "meat", "amount": 2}, {"good": "milk", "amount": 1}, {"good": "alcohol", "amount": 1}],
 		"produces": []
 	},
 	{
@@ -188,7 +225,7 @@
 		"display_name": "Big Store",
 		"building_key": "corner_mall",
 		"workers": 20,
-		"requires": [{"good": "coal", "amount": 2}, {"good": "bread", "amount": 3}, {"good": "meat", "amount": 3}, {"good": "alcohol", "amount": 2}, {"good": "machines", "amount": 1}],
+		"requires": [{"good": "coal", "amount": 2}, {"good": "bread", "amount": 3}, {"good": "meat", "amount": 3}, {"good": "milk", "amount": 2}, {"good": "alcohol", "amount": 2}, {"good": "machines", "amount": 1}],
 		"produces": []
 	},
 	{
@@ -196,7 +233,7 @@
 		"display_name": "Restaurant",
 		"building_key": "restaurant",
 		"workers": 12,
-		"requires": [{"good": "alcohol", "amount": 2}, {"good": "bread", "amount": 1}, {"good": "fish", "amount": 2}],
+		"requires": [{"good": "alcohol", "amount": 2}, {"good": "bread", "amount": 1}, {"good": "fish", "amount": 2}, {"good": "milk", "amount": 1}],
 		"produces": []
 	},
 	{
