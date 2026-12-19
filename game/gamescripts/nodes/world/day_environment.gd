@@ -12,6 +12,12 @@
 ## session's GameClock every frame, with the fraction of the minute, so the sun moves smoothly.
 ## Pause and fast-forward need no code here: they act on the clock.
 ##
+## Place and date: the sun's path depends on where and when. The map's position comes from its
+## mapinfo.json (the centre of its geographic box, via the parent WorldMapScene's map_key), so
+## Sachalin gets a different sun than the Harz. The clock shows local solar time (time zone =
+## longitude / 15): the sun is highest at 12:00 on every map, and the 07:00 start has the same
+## morning light everywhere (user 2026-12-19). The date is fixed (no seasons yet): month and day.
+##
 ## Fog: the saved Environment has no fog, so maps stay clear while editing. In the game, fog is
 ## switched on in a private copy of the Environment, leaving the shared resource unchanged. Its
 ## colour follows the sun: the saved fog colour by day, night_fog_color once the sun is well below
@@ -25,6 +31,22 @@ class_name DayEnvironment extends Node3D
 	set(value):
 		time_of_day = value
 		_apply_time()
+
+## The date the sun's path is computed for. Fixed for now: 15 September, late summer at harvest
+## time, with nights of about eleven hours on the German and Polish maps. In June the sun would
+## rise before four there, and a 07:00 start would already be broad day.
+@export_range(1, 12) var month: int = 9:
+	set(value):
+		month = value
+		_apply_place()
+@export_range(1, 31) var day: int = 15:
+	set(value):
+		day = value
+		_apply_place()
+
+## Where the sun is computed for when the parent is no map or its mapinfo has no geographic box
+## (e.g. the default terrain): the middle of the MPSB map, latitude and longitude in degrees.
+const FALLBACK_LAT_LON := Vector2(53.89, 13.44)
 
 ## Fog colour at night, in the game. By day the fog keeps the colour saved in the Environment.
 @export var night_fog_color: Color = Color(0.3, 0.34, 0.4):
@@ -52,6 +74,7 @@ func _ready() -> void:
 	# Our clock rules, not Sky3D's: no time running on its own, in the editor or in the game.
 	sky.editor_time_enabled = false
 	sky.game_time_enabled = false
+	_apply_place()
 	_apply_time()
 	# Following the clock is for the game only; in the editor the inspector value stays.
 	set_process(not Engine.is_editor_hint())
@@ -76,6 +99,29 @@ func _process(_delta: float) -> void:
 	# Paused, the clock stands still: no need to move the sun (and recompute the sky) again.
 	if not is_equal_approx(hours, time_of_day):
 		time_of_day = hours
+
+
+## The map's position (latitude, longitude in degrees) from the parent WorldMapScene's map_key,
+## or FALLBACK_LAT_LON. get() rather than a typed cast: in the editor the map script is not a tool
+## script, but its exported map_key is still there.
+func map_lat_lon() -> Vector2:
+	var map_key: Variant = get_parent().get("map_key") if get_parent() != null else null
+	var center: Vector2 = MapData.geo_center(map_key) if map_key is String else Vector2(NAN, NAN)
+	return center if center.is_finite() else FALLBACK_LAT_LON
+
+
+## Hands position, time zone and date to Sky3D's TimeOfDay, then moves the sun for the new place.
+func _apply_place() -> void:
+	if sky == null or sky.tod == null or not is_inside_tree():
+		return
+	var lat_lon: Vector2 = map_lat_lon()
+	sky.tod.latitude = deg_to_rad(lat_lon.x)
+	sky.tod.longitude = deg_to_rad(lat_lon.y)
+	# Local solar time: 15° of longitude per hour.
+	sky.tod.utc = lat_lon.y / 15.0
+	sky.tod.month = month
+	sky.tod.day = day
+	_apply_time()
 
 
 ## Hands time_of_day to Sky3D. Called from the setter too, which runs before _ready() while the

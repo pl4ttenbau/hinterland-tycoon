@@ -64,6 +64,28 @@ func _run() -> bool:
 	Managers.clock = clock_before
 	clock.free()
 	daylight.free()
+
+	# Place: the sky takes its position from the map it sits in, as local solar time.
+	var sachalin: Vector2 = MapData.geo_center("sachalin")
+	_check(is_equal_approx(sachalin.x, (47.46507 + 46.50594) / 2.0) and is_equal_approx(sachalin.y, (141.8283 + 143.23495) / 2.0),
+		"Sachalin's centre comes from its mapinfo box: %s" % sachalin)
+	_check(not MapData.geo_center("no_such_map").is_finite(), "An unknown map has no centre")
+	var container_before: WorldMapScene = GlobalState.world_container
+	var map_root := WorldMapScene.new()
+	map_root.map_key = "sachalin"
+	var placed: DayEnvironment = load("res://assets/packed/environment/day_environment.tscn").instantiate()
+	map_root.add_child(placed)
+	get_tree().root.add_child(map_root)
+	var tod: TimeOfDay = (placed.get_node("Sky3D") as Sky3D).tod
+	_check(is_equal_approx(rad_to_deg(tod.latitude), sachalin.x) and is_equal_approx(rad_to_deg(tod.longitude), sachalin.y),
+		"The Sachalin sky is computed for Sachalin: %s, %s" % [rad_to_deg(tod.latitude), rad_to_deg(tod.longitude)])
+	_check(is_equal_approx(tod.utc, sachalin.y / 15.0), "Local solar time, longitude / 15: %s" % tod.utc)
+	_check(tod.month == 9 and tod.day == 15, "The date is 15 September: %s-%s" % [tod.month, tod.day])
+	map_root.free()
+	GlobalState.world_container = container_before
+	var unplaced: DayEnvironment = load("res://assets/packed/environment/day_environment.tscn").instantiate()
+	_check(unplaced.map_lat_lon() == DayEnvironment.FALLBACK_LAT_LON, "Without a map the sky uses the fallback place")
+	unplaced.free()
 	for map_key: String in ["mpsb", "sachalin", "harzmountains", "franzburger"]:
 		var shared_daylight: bool = false
 		for dependency: String in ResourceLoader.get_dependencies(MapData.build_scene_file_path(map_key)):
