@@ -49,6 +49,18 @@ func _run() -> bool:
 	var sky: Sky3D = daylight.get_node("Sky3D")
 	_check(is_equal_approx(sky.current_time, 20.5), "The sky follows the game clock to 20:30: %s" % sky.current_time)
 	_check(not sky.game_time_enabled, "Sky3D's own clock stays off in the game")
+	# The fog follows the sun: the saved colour at noon, the night colour at 23:00.
+	var day_environment: DayEnvironment = daylight as DayEnvironment
+	clock.elapsed_minutes = 12 * 60
+	await get_tree().process_frame
+	_check(sky.environment.fog_light_color.is_equal_approx(environment.fog_light_color),
+		"Noon fog keeps the saved colour: %s" % sky.environment.fog_light_color)
+	clock.elapsed_minutes = 23 * 60
+	await get_tree().process_frame
+	_check(sky.environment.fog_light_color.is_equal_approx(day_environment.night_fog_color),
+		"Fog at 23:00 has the night colour: %s" % sky.environment.fog_light_color)
+	_check(environment.fog_light_color.is_equal_approx(Color(0.62, 0.68, 0.74)),
+		"The shared resource keeps its fog colour: %s" % environment.fog_light_color)
 	Managers.clock = clock_before
 	clock.free()
 	daylight.free()

@@ -13,7 +13,11 @@
 ## Pause and fast-forward need no code here: they act on the clock.
 ##
 ## Fog: the saved Environment has no fog, so maps stay clear while editing. In the game, fog is
-## switched on in a private copy of the Environment, leaving the shared resource unchanged.
+## switched on in a private copy of the Environment, leaving the shared resource unchanged. Its
+## colour follows the sun: the saved fog colour by day, night_fog_color once the sun is well below
+## the horizon, blended through dusk and dawn. A fixed light fog glowed white at night (user
+## 2026-12-19, "a bit white"), but the glow also had a mystical touch, so night fog stays a light
+## grey-blue rather than black.
 class_name DayEnvironment extends Node3D
 
 ## The time of day the sky shows, in hours: 12.0 is noon, 20.5 is half past eight in the evening.
@@ -22,8 +26,23 @@ class_name DayEnvironment extends Node3D
 		time_of_day = value
 		_apply_time()
 
+## Fog colour at night, in the game. By day the fog keeps the colour saved in the Environment.
+@export var night_fog_color: Color = Color(0.3, 0.34, 0.4):
+	set(value):
+		night_fog_color = value
+		_apply_fog_color()
+
+## Sun height (sine of its elevation) where the fog colour starts to turn to night_fog_color, and
+## where it is fully night: from a low evening sun to about 6° below the horizon (civil dusk).
+const FOG_DAY_SUN_HEIGHT: float = 0.15
+const FOG_NIGHT_SUN_HEIGHT: float = -0.1
+
 ## The Sky3D node, found by name: it extends WorldEnvironment and makes its own children.
 @onready var sky: Sky3D = get_node_or_null("Sky3D") as Sky3D
+## The fog colour saved in the Environment: the daytime colour (game only, set in _ready()).
+var _day_fog_color: Color
+## Whether this is the game's private Environment copy whose fog colour may change.
+var _owns_environment: bool = false
 
 
 func _ready() -> void:
@@ -42,6 +61,9 @@ func _ready() -> void:
 		var environment: Environment = sky.environment.duplicate() as Environment
 		environment.fog_enabled = true
 		sky.environment = environment
+		_day_fog_color = environment.fog_light_color
+		_owns_environment = true
+		_apply_fog_color()
 
 
 ## Follows the game clock. Managers.clock appears when the world services start, which can be after
@@ -62,3 +84,16 @@ func _apply_time() -> void:
 	if sky == null or not is_inside_tree():
 		return
 	sky.current_time = time_of_day
+	_apply_fog_color()
+
+
+## Blends the fog colour between day and night by the sun's height. Sky3D has just moved the sun
+## (current_time above): the SunLight sits on a unit sphere around the origin, looking at it, so
+## the y of its position is the sine of the sun's elevation. Only the game's own Environment copy
+## is changed, never the shared resource the editor shows.
+func _apply_fog_color() -> void:
+	if not _owns_environment or sky == null or sky.sun == null or sky.environment == null:
+		return
+	var sun_height: float = sky.sun.transform.origin.y
+	var day: float = smoothstep(FOG_NIGHT_SUN_HEIGHT, FOG_DAY_SUN_HEIGHT, sun_height)
+	sky.environment.fog_light_color = night_fog_color.lerp(_day_fog_color, day)
