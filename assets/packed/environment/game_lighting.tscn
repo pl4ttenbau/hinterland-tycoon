@@ -1,0 +1,174 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" uid="uid://cvd0x7lon1ur6" path="res://addons/sky_3d/shaders/SkyMaterial.gdshader" id="2_8q72v"]
+[ext_resource type="Script" uid="uid://deo0gxkmk2ahd" path="res://addons/sky_3d/src/Sky3D.gd" id="2_sky3d"]
+[ext_resource type="Texture2D" uid="uid://cfqk60lpl5ljv" path="res://addons/sky_3d/assets/resources/SNoise.tres" id="3_y0f2i"]
+[ext_resource type="Texture2D" uid="uid://cecwdqjol0ckd" path="res://addons/sky_3d/assets/textures/noiseClouds.png" id="4_j6evo"]
+[ext_resource type="Texture2D" uid="uid://2r8ylu6rg5dp" path="res://addons/sky_3d/assets/thirdparty/textures/moon/MoonMap.png" id="5_6txqg"]
+[ext_resource type="Texture2D" uid="uid://djpfuyxkryegn" path="res://addons/sky_3d/assets/textures/noise.jpg" id="6_cmnjq"]
+[ext_resource type="Texture2D" uid="uid://bm7dot7t7u1q4" path="res://addons/sky_3d/assets/thirdparty/textures/milkyway/StarField.jpg" id="7_r8rdj"]
+[ext_resource type="Texture2D" uid="uid://c1vwcdcdvb74a" path="res://addons/sky_3d/assets/thirdparty/textures/milkyway/Milkyway.jpg" id="8_1wwlw"]
+[ext_resource type="Script" uid="uid://b4tkplvh7fq40" path="res://addons/sky_3d/src/SkyDome.gd" id="10_2g4wf"]
+[ext_resource type="Script" uid="uid://cjmkcj8hwm7ts" path="res://addons/sky_3d/src/TimeOfDay.gd" id="11_qv4rm"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_oyn0c"]
+shader = ExtResource("2_8q72v")
+shader_parameter/sky_enabled = true
+shader_parameter/color_correction = Vector2(0, 1)
+shader_parameter/ground_color = Color(0.3, 0.3, 0.3, 1)
+shader_parameter/horizon_offset = 0.0
+shader_parameter/atm_darkness = 0.5
+shader_parameter/atm_sun_intensity = 18.0
+shader_parameter/atm_day_tint = Color(0.807843, 0.909804, 1, 1)
+shader_parameter/atm_horizon_light_tint = Color(0.980392, 0.635294, 0.462745, 1)
+shader_parameter/atm_night_tint = Color(0, 0, 0, 0)
+shader_parameter/atm_level_params = Vector3(1, 0, 0)
+shader_parameter/atm_thickness = 0.7
+shader_parameter/atm_beta_ray = Vector3(5.804544e-06, 1.3562913e-05, 3.311258e-05)
+shader_parameter/atm_beta_mie = Vector3(3.038e-08, 3.038e-08, 3.038e-08)
+shader_parameter/sun_light_color = Color(1, 1, 1, 1)
+shader_parameter/sun_disk_color = Color(0.996094, 0.541334, 0.140076, 1)
+shader_parameter/sun_disk_intensity = 30.0
+shader_parameter/sun_disk_size = 0.02
+shader_parameter/sun_enabled = true
+shader_parameter/atm_sun_mie_tint = Color(1, 1, 1, 1)
+shader_parameter/atm_sun_mie_intensity = 1.0
+shader_parameter/atm_sun_partial_mie_phase = Vector3(0.36, 1.64, 1.6)
+shader_parameter/moon_color = Color(1, 1, 1, 1)
+shader_parameter/moon_texture = ExtResource("5_6txqg")
+shader_parameter/moon_texture_flip_u = false
+shader_parameter/moon_texture_flip_v = false
+shader_parameter/moon_size = 0.07
+shader_parameter/moon_enabled = true
+shader_parameter/atm_moon_mie_tint = Color(0.137255, 0.184314, 0.292196, 1)
+shader_parameter/atm_moon_mie_intensity = 0.0
+shader_parameter/atm_moon_partial_mie_phase = Vector3(0.36, 1.64, 1.6)
+shader_parameter/starmap_color = Color(0.709804, 0.709804, 0.709804, 0.854902)
+shader_parameter/starmap_texture = ExtResource("8_1wwlw")
+shader_parameter/starmap_flip_u = false
+shader_parameter/starmap_flip_v = false
+shader_parameter/starmap_matrix = Basis(-0.21146154, 0.7065879, 0.6752907, -0.3721745, -0.6970755, 0.61283916, 0.9037534, -0.12173408, 0.41037866)
+shader_parameter/starmap_enabled = true
+shader_parameter/star_field_color = Color(1, 1, 1, 1)
+shader_parameter/star_field_texture = ExtResource("7_r8rdj")
+shader_parameter/star_scintillation = 0.75
+shader_parameter/star_scintillation_speed = 0.01
+shader_parameter/star_scintillation_offset = 0.0
+shader_parameter/noise_tex = ExtResource("6_cmnjq")
+shader_parameter/starfield_enabled = true
+shader_parameter/clouds_night_color = Color(0.090196, 0.094118, 0.129412, 1)
+shader_parameter/cirrus_enabled = true
+shader_parameter/cirrus_coverage = 0.5
+shader_parameter/cirrus_thickness = 1.7
+shader_parameter/cirrus_size = 1.0
+shader_parameter/cirrus_uv = Vector2(0.16, 0.11)
+shader_parameter/cirrus_texture = ExtResource("3_y0f2i")
+shader_parameter/cirrus_intensity = 2.25
+shader_parameter/cirrus_absorption = 2.0
+shader_parameter/cirrus_sky_tint_fade = 0.0
+shader_parameter/cirrus_position1 = Vector2(0.016074805, 0.016074805)
+shader_parameter/cirrus_position2 = Vector2(0.016074805, 0.016074805)
+shader_parameter/cumulus_enabled = true
+shader_parameter/cumulus_hq_noise = false
+shader_parameter/cumulus_steps_zenith = 10
+shader_parameter/cumulus_steps_horizon = 10
+shader_parameter/cumulus_coverage = 0.55
+shader_parameter/cumulus_thickness = 0.0243
+shader_parameter/cumulus_noise_freq = 2.7
+shader_parameter/cumulus_noise_scale = 0.35
+shader_parameter/cumulus_size = 0.5
+shader_parameter/cumulus_texture_2d = ExtResource("4_j6evo")
+shader_parameter/cumulus_intensity = 0.6
+shader_parameter/cumulus_absorption = 2.0
+shader_parameter/cumulus_mie_intensity = 1.0
+shader_parameter/cumulus_partial_mie_phase = Vector3(0.957564, 1.042436, 0.412)
+shader_parameter/cumulus_sky_tint_fade = 0.0
+shader_parameter/cumulus_quarter_res = true
+shader_parameter/detailed_reflections = true
+shader_parameter/cumulus_position = Vector2(0.080374435, 0.080374435)
+shader_parameter/show_azimuthal_grid = false
+shader_parameter/azimuthal_grid_color = Color(0.87058824, 0.72156864, 0.5294118, 1)
+shader_parameter/azimuthal_grid_rotation_offset = 0.03
+shader_parameter/show_equatorial_grid = false
+shader_parameter/equatorial_grid_color = Color(0, 0.75, 1, 1)
+shader_parameter/equatorial_grid_rotation_offset = 0.03
+shader_parameter/grid_north_celestial_pole = Vector3(0, 0.2756374, 0.9612617)
+shader_parameter/grid_rotation_angle = -1.8537014939680745
+shader_parameter/moon_matrix = Basis(0.38155672, -0.49990547, -0.7775017, 0.38800707, 0.85006446, -0.3561474, 0.83896655, -0.16578577, 0.5183148)
+
+[sub_resource type="Sky" id="Sky_ijbjr"]
+sky_material = SubResource("ShaderMaterial_oyn0c")
+process_mode = 2
+radiance_size = 1
+
+[sub_resource type="Environment" id="Environment_nsaee"]
+background_mode = 2
+sky = SubResource("Sky_ijbjr")
+ambient_light_source = 3
+ambient_light_color = Color(1, 1, 1, 1)
+ambient_light_energy = 1.2
+reflected_light_source = 2
+tonemap_mode = 4
+tonemap_exposure = 1.2
+ssao_radius = 0.75
+ssao_intensity = 1.0
+ssao_power = 1.25
+ssao_detail = 0.3
+glow_enabled = true
+glow_intensity = 0.15
+fog_light_color = Color(0.62, 0.68, 0.74, 1)
+fog_density = 0.0003
+fog_aerial_perspective = 0.25
+fog_sky_affect = 0.15
+adjustment_enabled = true
+adjustment_contrast = 1.03
+adjustment_saturation = 1.04
+
+[sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_xt8f6"]
+
+[node name="GameLighting" type="WorldEnvironment" unique_id=94662353]
+environment = SubResource("Environment_nsaee")
+camera_attributes = SubResource("CameraAttributesPractical_xt8f6")
+script = ExtResource("2_sky3d")
+editor_time_enabled = false
+game_time_enabled = false
+current_time = 12.0
+tonemap_exposure = 1.2
+ambient_energy = 1.2
+wind_direction = 2.35619451204804
+sky_process_mode = 2
+sky_radiance_size = 1
+detailed_reflections = false
+
+[node name="SunLight" type="DirectionalLight3D" parent="." unique_id=2048389176]
+transform = Transform3D(0.99855345, 0.04176907, -0.03385777, 0, 0.6297005, 0.776838, 0.053768054, -0.7757143, 0.6287896, -0.03385777, 0.776838, 0.6287896)
+shadow_enabled = true
+shadow_bias = 0.15
+shadow_opacity = 0.9
+directional_shadow_mode = 1
+directional_shadow_blend_splits = true
+directional_shadow_fade_start = 0.5
+directional_shadow_max_distance = 120.0
+
+[node name="MoonLight" type="DirectionalLight3D" parent="." unique_id=1762106777]
+transform = Transform3D(0, -0.89790875, 0.4401818, -0.73504484, -0.29845142, -0.60879874, 0.67801857, -0.32355335, -0.6600031, 0.4401818, -0.60879874, -0.6600031)
+light_color = Color(0.572549, 0.776471, 0.956863, 1)
+light_energy = 0.0
+
+[node name="SkyDome" type="Node" parent="." unique_id=1934815665]
+script = ExtResource("10_2g4wf")
+sun_azimuth = -3.1953866
+sun_altitude = -0.6811676
+moon_azimuth = -0.5881911
+moon_altitude = -2.2253418
+wind_direction = 2.35619451204804
+detailed_reflections = false
+fog_enabled = false
+cumulus_texture_2d = ExtResource("4_j6evo")
+
+[node name="TimeOfDay" type="Node" parent="." unique_id=803198993]
+script = ExtResource("11_qv4rm")
+editor_time_enabled = false
+game_time_enabled = false
+dome_path = NodePath("../SkyDome")
+current_time = 12.0
