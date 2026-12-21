@@ -29,14 +29,6 @@ enum Kind {
 	HEAD_AND_TAIL,
 }
 
-## Which end of the vehicle model the lamp sits on and shines out of.
-enum End {
-	## The model's −Z end.
-	FRONT,
-	## The model's +Z end.
-	REAR,
-}
-
 ## What the lamp shows right now; also what tests check.
 enum Glow { DARK, WHITE, RED }
 
@@ -60,7 +52,9 @@ const BEAM_FADE_LENGTH: float = 30.0
 	set(value):
 		kind = value
 		_refresh()
-@export var end: End = End.FRONT:
+## Which end of the vehicle model the lamp sits on and shines out of: FRONT (−Z) or REAR (+Z),
+## see EnumVehicleEnd. Stored as text in the scene, like RailVehicleCamera3D.end.
+@export_enum("FRONT", "REAR") var end: String = "FRONT":
 	set(value):
 		end = value
 		_refresh()
@@ -136,7 +130,7 @@ func _update_glass(glow: Glow) -> void:
 	disc.rings = 1
 	## The cylinder's axis is Y; tip it onto Z and push it just out of the lamp's end.
 	_glass.basis = Basis(Vector3.RIGHT, PI * 0.5)
-	_glass.position = Vector3(0.0, 0.0, -GLASS_OFFSET if end == End.FRONT else GLASS_OFFSET)
+	_glass.position = Vector3(0.0, 0.0, -GLASS_OFFSET if end == EnumVehicleEnd.FRONT else GLASS_OFFSET)
 	_glass.visible = glow != Glow.DARK
 	if glow != Glow.DARK:
 		_glass.material_override = _material_for(glow)
@@ -162,7 +156,7 @@ func _update_beam(glow: Glow) -> void:
 		_beam_light.distance_fade_length = BEAM_FADE_LENGTH
 		add_child(_beam_light, false, Node.INTERNAL_MODE_FRONT)
 	## A spotlight shines along its −Z: as is for FRONT, turned round for REAR.
-	_beam_light.basis = Basis.IDENTITY if end == End.FRONT else Basis(Vector3.UP, PI)
+	_beam_light.basis = Basis.IDENTITY if end == EnumVehicleEnd.FRONT else Basis(Vector3.UP, PI)
 	_beam_light.visible = true
 
 

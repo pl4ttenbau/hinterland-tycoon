@@ -81,7 +81,7 @@ func refresh() -> void:
 		return
 	## A road vehicle (or anything else) is one body that always drives towards its FRONT end.
 	for lamp: VehicleLamp3D in lamps_of(vehicle):
-		lamp.show_state(lights_on, lamp.end == VehicleLamp3D.End.FRONT)
+		lamp.show_state(lights_on, lamp.end == EnumVehicleEnd.FRONT)
 
 
 func _refresh_train(train: Train3D) -> void:
@@ -92,7 +92,7 @@ func _refresh_train(train: Train3D) -> void:
 		if not is_instance_valid(vehicle):
 			continue
 		for lamp: VehicleLamp3D in lamps_of(vehicle):
-			var role := end_role(index, count, reversed, vehicle.faces_rear, lamp.end)
+			var role := end_role(index, count, reversed, vehicle.faces_rear, StringName(lamp.end))
 			lamp.show_state(lights_on and role != EndRole.INNER, role == EndRole.LEADING)
 
 
@@ -106,8 +106,8 @@ func _refresh_train(train: Train3D) -> void:
 ## The end pointing forward on the leading vehicle leads; the end pointing back on the last one trails;
 ## every other end is coupled to a neighbour. A single vehicle leads and trails at once.
 static func end_role(index: int, count: int, is_reversed: bool, faces_rear: bool,
-		lamp_end: VehicleLamp3D.End) -> EndRole:
-	var points_forward: bool = (lamp_end == VehicleLamp3D.End.FRONT) == (is_reversed == faces_rear)
+		lamp_end: StringName) -> EndRole:
+	var points_forward: bool = (lamp_end == EnumVehicleEnd.FRONT) == (is_reversed == faces_rear)
 	var leading_index: int = count - 1 if is_reversed else 0
 	var trailing_index: int = 0 if is_reversed else count - 1
 	if points_forward and index == leading_index:

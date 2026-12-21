@@ -112,7 +112,7 @@ func _test_lamp_rule() -> bool:
 func _test_lamp_node() -> bool:
 	var lamp := VehicleLamp3D.new()
 	lamp.beam = true
-	lamp.end = VehicleLamp3D.End.REAR
+	lamp.end = "REAR"
 	tree.root.add_child(lamp)
 	var glass := lamp.get_node_or_null("Glass") as MeshInstance3D
 	check(glass != null and not glass.visible, "A lamp starts dark")
@@ -146,7 +146,7 @@ func _test_model_lamps() -> bool:
 		var rear: Array[VehicleLamp3D] = []
 		for node: Node in model.find_children("*", "VehicleLamp3D", true, false):
 			var lamp := node as VehicleLamp3D
-			(front if lamp.end == VehicleLamp3D.End.FRONT else rear).append(lamp)
+			(front if lamp.end == EnumVehicleEnd.FRONT else rear).append(lamp)
 		check(front.size() == case[1] and rear.size() == case[2],
 			"%s: %d front and %d rear lamps (found %d, %d)" % [case[0].get_file(), case[1], case[2], front.size(), rear.size()])
 		for lamps: Array[VehicleLamp3D] in [front, rear]:
@@ -155,7 +155,7 @@ func _test_model_lamps() -> bool:
 			check(lamps.filter(func(l: VehicleLamp3D) -> bool: return l.beam).size() == 1,
 				"%s: one beam lamp per lit end" % case[0].get_file())
 			for lamp: VehicleLamp3D in lamps:
-				var on_its_end := lamp.position.z < 0.0 if lamp.end == VehicleLamp3D.End.FRONT else lamp.position.z > 0.0
+				var on_its_end := lamp.position.z < 0.0 if lamp.end == EnumVehicleEnd.FRONT else lamp.position.z > 0.0
 				check(on_its_end, "%s: %s sits on its own end" % [case[0].get_file(), lamp.name])
 		model.free()
 	return true
@@ -164,8 +164,8 @@ func _test_model_lamps() -> bool:
 ## with the train reversed and with a vehicle turned round in the consist.
 func _test_end_roles() -> bool:
 	const Role = VehicleLightsControl.EndRole
-	const FRONT = VehicleLamp3D.End.FRONT
-	const REAR = VehicleLamp3D.End.REAR
+	const FRONT = EnumVehicleEnd.FRONT
+	const REAR = EnumVehicleEnd.REAR
 	var role := VehicleLightsControl.end_role
 	check(role.call(0, 1, false, false, FRONT) == Role.LEADING, "A lone vehicle leads with its front end")
 	check(role.call(0, 1, false, false, REAR) == Role.TRAILING, "A lone vehicle trails with its rear end")
@@ -191,7 +191,7 @@ func _test_end_roles() -> bool:
 ## through the signals alone. The train stands in the tree without processing (no route needed).
 func _test_train_lamps() -> bool:
 	const Glow = VehicleLamp3D.Glow
-	const FRONT = VehicleLamp3D.End.FRONT
+	const FRONT = EnumVehicleEnd.FRONT
 	var train: Train3D = load("res://scenes/subscenes/vehicle/train_3d.tscn").instantiate()
 	train.process_mode = Node.PROCESS_MODE_DISABLED
 	var model_path := "res://assets/meshes/vehicles/rail/dr_v100/model_dr_v100.tscn"
@@ -205,7 +205,7 @@ func _test_train_lamps() -> bool:
 	## The glows of one vehicle's front and rear lamps, each end as one value or "mixed".
 	var glows := func(vehicle: RailVehicle3D) -> Array:
 		var result: Array = []
-		for end: VehicleLamp3D.End in [FRONT, VehicleLamp3D.End.REAR]:
+		for end: StringName in [FRONT, EnumVehicleEnd.REAR]:
 			var seen: Dictionary = {}
 			for lamp: VehicleLamp3D in VehicleLightsControl.lamps_of(vehicle):
 				if lamp.end == end:

@@ -57,7 +57,7 @@ diameter = 0.16
 [node name="LampRear" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.46, 1.901, 1.304)
 script = ExtResource("7_lamp")
-end = 1
+end = "REAR"
 beam = true
 diameter = 0.15
 
