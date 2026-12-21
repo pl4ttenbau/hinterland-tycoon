@@ -7,9 +7,19 @@
 ## visits the stop.
 class_name StationInfoDialog extends ModalGameDialog
 
+const SCENE_PATH = "res://scenes/ui/dialogs/station_info/station_info_dialog.tscn"
+
 var stop: AbstractStation
 ## The first press of "Remove this stop" happened; the next one erases.
 var _confirming: bool = false
+
+## The dialog for `shown`, ready to add to the tree. Opened by clicking a stop in the world
+## (BaseEntityClickHandler) or a station on the town screen (TownDialog).
+static func create(shown: AbstractStation) -> StationInfoDialog:
+	var dialog := (load(SCENE_PATH) as PackedScene).instantiate() as StationInfoDialog
+	dialog.stop = shown
+	return dialog
+
 
 func _ready() -> void:
 	# 1. Wiring.

@@ -2,7 +2,6 @@
 class_name BaseEntityClickHandler extends Node
 
 static var INDUSTRY_DIAG_PATH = "res://scenes/ui/dialogs/industry_dialog/industry_dialog.tscn"
-const STATION_DIALOG_PATH = "res://scenes/ui/dialogs/station_info/station_info_dialog.tscn"
 
 func handle_click(entity_collider: Node3D) -> bool:
 	if entity_collider is RoadVehicle3D:
@@ -39,9 +38,7 @@ func _on_station_click(collider: StationCollider) -> bool:
 	var stop: AbstractStation = collider.get_stop()
 	if stop == null or UiState.current_diag != null:
 		return false
-	var dialog = load(STATION_DIALOG_PATH).instantiate()
-	dialog.stop = stop
-	get_tree().root.add_child(dialog)
+	get_tree().root.add_child(StationInfoDialog.create(stop))
 	return true
 	
 func _on_rail_fork_click(fork_collider: RailForkCollider) -> bool:

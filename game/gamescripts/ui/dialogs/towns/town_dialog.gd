@@ -4,6 +4,7 @@
 ## Headed with the town's name (7d-2a). First its figures: population, passengers picked up and given
 ## up, satisfaction (TownFigures, 7d-2c). Below, its stations with the kinds of stops and the passengers
 ## waiting at each (TownStationList, 7d-2b). Both redraw every few seconds on the station list's tick.
+## A double-click or Enter on a station opens its StationInfoDialog on top; closing it returns here.
 class_name TownDialog extends ModalGameDialog
 
 const SCENE_PATH = "res://scenes/ui/dialogs/towns/town_dialog.tscn"
@@ -29,5 +30,19 @@ func _ready() -> void:
 	_figures.town = town
 	_stations.town = town
 	_stations.refreshed.connect(_figures.refresh)
+	_stations.station_activated.connect(show_station)
 	_stations.refresh()
 	%CancelButton.grab_focus()
+
+
+## Open `station`'s dialog on top of the town screen, at its first stop; returns it (null without a
+## station or without stops: the dialog is about one stop and the station around it).
+func show_station(station: InterchangeData) -> StationInfoDialog:
+	if station == null:
+		return null
+	for stop: AbstractStation in station.stops:
+		if stop != null:
+			var dialog := StationInfoDialog.create(stop)
+			get_tree().root.add_child(dialog)
+			return dialog
+	return null

@@ -3,7 +3,8 @@ extends RefCounted
 ## there; TownList shows one row per town and redraws on its refresh timer. 7d-1b: T opens the
 ## TownsDialog, which shows the session's towns. 7d-2a: "Show town…" or activating a row opens the
 ## TownDialog on top. 7d-2b: the town screen lists the town's stations (TownStationList). 7d-2c: and
-## shows its figures (TownFigures), refreshed on the station list's tick.
+## shows its figures (TownFigures), refreshed on the station list's tick. Activating a station opens its
+## StationInfoDialog on top.
 ##
 ## No map: towns and interchanges are made here and given to the list (use_given). Only test_dialog
 ## sets GlobalState.towns, as the dialog's list reads the session, and puts the old list back.
@@ -22,7 +23,7 @@ func check(condition: bool, message: String) -> void:
 func run(scene_tree: SceneTree) -> int:
 	tree = scene_tree
 	GameTypes.ensure_initialized()
-	for test: StringName in [&"test_town_stations", &"test_rows", &"test_list", &"test_key", &"test_dialog", &"test_open_town", &"test_station_rows", &"test_station_list", &"test_figure_values", &"test_figures_on_screen"]:
+	for test: StringName in [&"test_town_stations", &"test_rows", &"test_list", &"test_key", &"test_dialog", &"test_open_town", &"test_station_rows", &"test_station_list", &"test_figure_values", &"test_figures_on_screen", &"test_open_station"]:
 		if await call(test) != true:
 			check(false, "%s aborted" % test)
 	print("Town list tests: %d passed, %d failures" % [passed, failures])
@@ -301,3 +302,45 @@ func _figure_texts(figures: TownFigures) -> Array[String]:
 	for child: Node in figures.get_children():
 		texts.append((child as Label).text)
 	return texts
+
+
+# Activating a station on the town screen opens its StationInfoDialog on top, at its first stop; closing
+# it returns to the town screen. The selection survives the list's redraw. A station without stops opens
+# nothing.
+func test_open_station() -> bool:
+	var js: TownData = _town("Jushno-Sachalinsk")
+	var hbf: InterchangeData = _station(js, "HBF", 2, [EnumInfrDomain.RAIL, EnumInfrDomain.ROAD])
+	for stop: AbstractStation in hbf.stops:
+		stop.interchange = hbf
+	var empty: InterchangeData = _station(js, "Empty", 0, [])
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(1280, 720)
+	tree.root.add_child(viewport)
+	var screen := TownDialog.create(js)
+	var list: TownStationList = screen.get_node("%Stations")
+	list.use_given = true
+	list.interchanges = [hbf, empty] as Array[InterchangeData]
+	viewport.add_child(screen)
+	await tree.process_frame
+
+	var table: Tree = list.get_node("%StationsTable")
+	var empty_row: TreeItem = table.get_root().get_child(0)
+	var hbf_row: TreeItem = table.get_root().get_child(1)
+	check(empty_row.get_text(TownStationList.Column.NAME) == "Empty" and hbf_row.get_text(TownStationList.Column.NAME) == "HBF",
+		"Rows: Empty, HBF")
+	hbf_row.select(TownStationList.Column.NAME)
+	list.refresh()
+	var selected: TreeItem = table.get_selected()
+	check(selected != null and selected.get_metadata(TownStationList.Column.NAME) == hbf, "HBF stays selected after a redraw")
+
+	table.item_activated.emit()
+	var dialog := UiState.current_diag as StationInfoDialog
+	check(dialog != null and dialog.stop == hbf.stops[0], "Activating HBF opens its dialog at its first stop")
+	if dialog != null:
+		dialog.close_all()
+		await tree.process_frame
+	check(UiState.current_diag == screen, "Closing the station dialog returns to the town screen")
+	check(screen.show_station(empty) == null and UiState.current_diag == screen, "A station without stops opens nothing")
+	check(screen.show_station(null) == null, "No station, no dialog")
+	viewport.free()
+	return true
