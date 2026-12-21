@@ -23,7 +23,7 @@ func check(condition: bool, message: String) -> void:
 func run(scene_tree: SceneTree) -> int:
 	tree = scene_tree
 	GameTypes.ensure_initialized()
-	for test: StringName in [&"test_town_stations", &"test_rows", &"test_list", &"test_key", &"test_dialog", &"test_open_town", &"test_station_rows", &"test_station_list", &"test_figure_values", &"test_figures_on_screen", &"test_open_station"]:
+	for test: StringName in [&"test_town_stations", &"test_rows", &"test_list", &"test_key", &"test_dialog", &"test_open_town", &"test_station_rows", &"test_station_list", &"test_figure_values", &"test_figures_on_screen", &"test_open_station", &"test_pick_stop"]:
 		if await call(test) != true:
 			check(false, "%s aborted" % test)
 	print("Town list tests: %d passed, %d failures" % [passed, failures])
@@ -343,4 +343,32 @@ func test_open_station() -> bool:
 	check(screen.show_station(empty) == null and UiState.current_diag == screen, "A station without stops opens nothing")
 	check(screen.show_station(null) == null, "No station, no dialog")
 	viewport.free()
+	return true
+
+
+# In the station dialog's Stops tab, clicking another stop makes it the current one: it moves to the top
+# as "This stop", and a pending removal confirmation is dropped. The current stop cannot be picked.
+func test_pick_stop() -> bool:
+	var js: TownData = _town("Jushno-Sachalinsk")
+	var hbf: InterchangeData = _station(js, "HBF", 0, [EnumInfrDomain.RAIL, EnumInfrDomain.ROAD])
+	for stop: AbstractStation in hbf.stops:
+		stop.interchange = hbf
+	var rail: AbstractStation = hbf.stops[0]
+	var road: AbstractStation = hbf.stops[1]
+	var dialog := StationInfoDialog.create(rail)
+	tree.root.add_child(dialog)
+	await tree.process_frame
+	var list: StationStopsList = dialog.get_node("%Stops")
+	check(list.item_count == 2 and list.get_item_metadata(0) == rail and list.get_item_metadata(1) == road,
+		"The clicked rail stop first, then the road stop")
+	check(not list.is_item_selectable(0) and list.is_item_selectable(1), "Only the other stop can be picked")
+
+	dialog._confirming = true
+	list.select(1)
+	list.item_selected.emit(1)
+	check(dialog.stop == road, "Picking the road stop makes it the current stop")
+	check(list.get_item_metadata(0) == road and list.get_item_metadata(1) == rail, "It moves to the top")
+	check(not dialog._confirming and (dialog.get_node("%RemoveStop") as Button).text == "Remove this stop",
+		"A pending removal confirmation is dropped")
+	dialog.free()
 	return true

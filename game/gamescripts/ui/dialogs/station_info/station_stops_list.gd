@@ -1,8 +1,17 @@
-## Every physical stop of the interchange, the one that was clicked first.
+## Every physical stop of the interchange, the current one first ("This stop").
+## Clicking another row picks that stop (stop_picked); StationInfoDialog then makes it the current stop,
+## and the list is drawn again with it on top.
 class_name StationStopsList extends ItemList
+
+## Another stop of the interchange was clicked.
+signal stop_picked(stop: AbstractStation)
 
 const RAIL_ICON := preload("res://assets/icons/icon_rail_track_white.png")
 const ROAD_ICON := preload("res://assets/icons/icon_road_white.png")
+
+func _ready() -> void:
+	item_selected.connect(_on_item_selected)
+
 
 func show_stops(stop: AbstractStation) -> void:
 	clear()
@@ -47,7 +56,9 @@ func _add_stop_row(connection: AbstractStation, opened_here: bool) -> void:
 	else:
 		parts.append("Stop")
 	var caption: String = " · ".join(parts)
-	var row: int = add_item(caption, icon, false)
+	## Only the other stops can be picked; the current one already is.
+	var row: int = add_item(caption, icon, not opened_here)
+	set_item_metadata(row, connection)
 	var reference: String = "Stop #%d" % connection.num
 	if not line_id.is_empty():
 		reference += " · " + line_id
@@ -59,3 +70,9 @@ func _line_label(line: AbstractInfrLine, fallback: String) -> String:
 	if line != null and not line.line_name.strip_edges().is_empty():
 		return line.line_name
 	return fallback
+
+
+func _on_item_selected(index: int) -> void:
+	var picked: AbstractStation = get_item_metadata(index)
+	if picked != null:
+		stop_picked.emit(picked)

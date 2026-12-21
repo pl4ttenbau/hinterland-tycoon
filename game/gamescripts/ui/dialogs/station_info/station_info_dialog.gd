@@ -1,5 +1,6 @@
 ## Name, town and the Stops / Coverage / Inventory tabs of a clicked stop.
-## Each tab is its own scene and fills itself from the stop.
+## Each tab is its own scene and fills itself from the stop. Clicking another stop in the Stops tab
+## makes it the current stop (show_stop()).
 ##
 ## "Remove this stop" erases the clicked stop (StopEraser), and the station with it when it was the
 ## last one. Two presses: the first says what goes and what is lost and turns the button into
@@ -28,17 +29,31 @@ func _ready() -> void:
 	if stop == null:
 		close_all()
 		return
+	(%Stops as StationStopsList).stop_picked.connect(show_stop)
 	# 2. Identity: the full name, town included ("Wernigerode-HBF", see StationNames), so the town
 	#    heading above it would only repeat the town.
-	title_text = stop.get_display_name()
 	%TownName.visible = false
 	%StationNameInset.add_theme_constant_override("margin_left", 0)
-	# 3. Content: each tab fills itself from the stop.
+	# 3. Content.
+	show_stop(stop)
+	# 4. Focus.
+	%CloseButton.grab_focus()
+
+
+## Make `shown` the current stop: "This stop" in the Stops tab, the one "Remove this stop" removes.
+## Every tab fills itself from it again. A pending removal confirmation was for the previous stop,
+## so it is dropped.
+func show_stop(shown: AbstractStation) -> void:
+	if shown == null:
+		return
+	stop = shown
+	_confirming = false
+	%RemoveStop.text = "Remove this stop"
+	clear_status()
+	title_text = stop.get_display_name()
 	(%Stops as StationStopsList).show_stops(stop)
 	(%Coverage as StationCoverageList).show_coverage(stop)
 	(%Inventory as StationStockView).show_inventory(stop)
-	# 4. Focus.
-	%CloseButton.grab_focus()
 
 
 ## First press: say what will go and ask again. Second press: erase and close.
