@@ -4,6 +4,9 @@ class_name Train3D extends InventoryEntity3D
 const EMPTY_SCENE_PATH = "res://scenes/subscenes/vehicle/train_3d.tscn"
 
 signal on_vehicle_added(veh3d: RailVehicle3D)
+## The consist was rebuilt (TrainCoupling: coupling or splitting); vehicles, their order, facing
+## or the train's direction may have changed. The lamps (VehicleLightsControl) follow it.
+signal consist_changed
 signal player_driving_changed
 
 static var _last_train_num: int = 0
@@ -158,6 +161,7 @@ func replace_consist(ordered: Array[RailVehicle3D]) -> void:
 	var engine: VehicleData = locomotive.vehicle_obj if locomotive != null else null
 	train_obj.replace_consist(data, engine)
 	self.refresh_capacity()
+	self.consist_changed.emit()
 
 #endregion
 

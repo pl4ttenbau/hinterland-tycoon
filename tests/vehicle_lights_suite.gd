@@ -3,6 +3,8 @@ extends RefCounted
 ## road vehicles get it on first use; switching emits lights_changed once per real change.
 ## The player's flashlight (PlayerFlashlight) shares the F key and is checked here too.
 ## VehicleLamp3D: which colour each kind shows, its glass and beam, and the lamps placed in models.
+## On a train only the outer ends light up: white where it leads, red where it trails, swapping on
+## reverse and following coupling; the end rule (VehicleLightsControl.end_role()) is checked alone first.
 ## Whether they sit right on the modelled glass needs a look in the editor.
 
 var tree: SceneTree
@@ -19,7 +21,7 @@ func check(condition: bool, message: String) -> void:
 
 func run(context: SceneTree) -> int:
 	tree = context
-	for test: Callable in [_test_lookup, _test_switching, _test_flashlight, _test_lamp_rule, _test_lamp_node, _test_model_lamps]:
+	for test: Callable in [_test_lookup, _test_switching, _test_flashlight, _test_lamp_rule, _test_lamp_node, _test_model_lamps, _test_end_roles, _test_train_lamps]:
 		if await test.call() != true:
 			check(false, "%s aborted" % test.get_method())
 	print("Vehicle lights tests: %d passed, %d failures" % [passed, failed])
@@ -156,4 +158,81 @@ func _test_model_lamps() -> bool:
 				var on_its_end := lamp.position.z < 0.0 if lamp.end == VehicleLamp3D.End.FRONT else lamp.position.z > 0.0
 				check(on_its_end, "%s: %s sits on its own end" % [case[0].get_file(), lamp.name])
 		model.free()
+	return true
+
+## Which end of which vehicle leads, trails or is coupled, for a lone vehicle and a three-vehicle train,
+## with the train reversed and with a vehicle turned round in the consist.
+func _test_end_roles() -> bool:
+	const Role = VehicleLightsControl.EndRole
+	const FRONT = VehicleLamp3D.End.FRONT
+	const REAR = VehicleLamp3D.End.REAR
+	var role := VehicleLightsControl.end_role
+	check(role.call(0, 1, false, false, FRONT) == Role.LEADING, "A lone vehicle leads with its front end")
+	check(role.call(0, 1, false, false, REAR) == Role.TRAILING, "A lone vehicle trails with its rear end")
+	check(role.call(0, 1, true, false, FRONT) == Role.TRAILING, "Reversed, its front end trails")
+	check(role.call(0, 1, true, false, REAR) == Role.LEADING, "Reversed, its rear end leads")
+	check(role.call(0, 1, false, true, REAR) == Role.LEADING, "Turned round, its rear end leads")
+	check(role.call(0, 1, true, true, FRONT) == Role.LEADING, "Turned round and reversed, the front end leads again")
+
+	check(role.call(0, 3, false, false, FRONT) == Role.LEADING, "Train: the first vehicle's front leads")
+	check(role.call(0, 3, false, false, REAR) == Role.INNER, "Train: the first vehicle's rear is coupled")
+	check(role.call(1, 3, false, false, FRONT) == Role.INNER and role.call(1, 3, false, false, REAR) == Role.INNER,
+		"Train: both ends of a middle vehicle are coupled")
+	check(role.call(2, 3, false, false, REAR) == Role.TRAILING, "Train: the last vehicle's rear trails")
+	check(role.call(2, 3, false, false, FRONT) == Role.INNER, "Train: the last vehicle's front is coupled")
+	check(role.call(2, 3, true, false, REAR) == Role.LEADING, "Reversed train: the last vehicle's rear leads")
+	check(role.call(0, 3, true, false, FRONT) == Role.TRAILING, "Reversed train: the first vehicle's front trails")
+	check(role.call(0, 3, true, false, REAR) == Role.INNER, "Reversed train: the first vehicle's rear stays coupled")
+	check(role.call(2, 3, false, true, FRONT) == Role.TRAILING,
+		"A last vehicle turned round trails with its front end")
+	return true
+
+## A train scene with two V100s: switching, reversing and a turned-round vehicle reach the lamps
+## through the signals alone. The train stands in the tree without processing (no route needed).
+func _test_train_lamps() -> bool:
+	const Glow = VehicleLamp3D.Glow
+	const FRONT = VehicleLamp3D.End.FRONT
+	var train: Train3D = load("res://scenes/subscenes/vehicle/train_3d.tscn").instantiate()
+	train.process_mode = Node.PROCESS_MODE_DISABLED
+	var model_path := "res://assets/meshes/vehicles/rail/dr_v100/model_dr_v100.tscn"
+	var first: RailVehicle3D = load(model_path).instantiate()
+	var second: RailVehicle3D = load(model_path).instantiate()
+	## The vehicles stay outside the tree: lamps keep their state there too, and the models need
+	## no vehicle data this way.
+	train.vehicles = [first, second]
+	tree.root.add_child(train)
+	var lights := VehicleLightsControl.of(train)
+	## The glows of one vehicle's front and rear lamps, each end as one value or "mixed".
+	var glows := func(vehicle: RailVehicle3D) -> Array:
+		var result: Array = []
+		for end: VehicleLamp3D.End in [FRONT, VehicleLamp3D.End.REAR]:
+			var seen: Dictionary = {}
+			for lamp: VehicleLamp3D in VehicleLightsControl.lamps_of(vehicle):
+				if lamp.end == end:
+					seen[lamp.current_glow()] = true
+			result.append(seen.keys()[0] if seen.size() == 1 else "mixed")
+		return result
+
+	check(glows.call(first) == [Glow.DARK, Glow.DARK] and glows.call(second) == [Glow.DARK, Glow.DARK],
+		"Lights off: every lamp is dark")
+	lights.switch(true)
+	check(glows.call(first) == [Glow.WHITE, Glow.DARK], "Lights on: the first V100 is white ahead, dark at the coupling")
+	check(glows.call(second) == [Glow.DARK, Glow.RED], "Lights on: the second V100 is dark at the coupling, red behind")
+
+	train.movement.is_reversed = true
+	train.movement.reversing.emit()
+	check(glows.call(first) == [Glow.RED, Glow.DARK], "Reversed: the first V100's front now trails red")
+	check(glows.call(second) == [Glow.DARK, Glow.WHITE], "Reversed: the second V100's rear now leads white")
+
+	train.movement.is_reversed = false
+	second.faces_rear = true
+	train.consist_changed.emit()
+	check(glows.call(second) == [Glow.RED, Glow.DARK], "Turned round, the second V100 shows red at its front end")
+
+	lights.switch(false)
+	check(glows.call(first) == [Glow.DARK, Glow.DARK] and glows.call(second) == [Glow.DARK, Glow.DARK],
+		"Lights off again: every lamp goes dark")
+	train.free()
+	first.free()
+	second.free()
 	return true
