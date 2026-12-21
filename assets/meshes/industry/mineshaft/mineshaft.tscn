@@ -29,7 +29,7 @@ metadata/_custom_type_script = "uid://dkjwwmkbxo38y"
 [node name="MeshMineshaft" parent="." unique_id=499984617 instance=ExtResource("2_yvm43")]
 transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 0, 0)
 
-[node name="Constructable3D" type="Node" parent="." node_paths=PackedStringArray("visual_model", "placement_collision_shape")]
+[node name="Constructable3D" type="Node" parent="." unique_id=1905810047 node_paths=PackedStringArray("visual_model", "placement_collision_shape")]
 script = ExtResource("9_constructable")
 visual_model = NodePath("../MeshMineshaft")
 placement_collision_shape = NodePath("../IndustryCollider/CollisionShape3D")

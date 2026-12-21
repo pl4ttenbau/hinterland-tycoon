@@ -1,4 +1,4 @@
-[gd_resource type="NoiseTexture3D" load_steps=2 format=3 uid="uid://cmraj4fdhubaq"]
+[gd_resource type="NoiseTexture3D" format=3 uid="uid://cmraj4fdhubaq"]
 
 [sub_resource type="FastNoiseLite" id="FastNoiseLite_cumulus3d"]
 noise_type = 0
