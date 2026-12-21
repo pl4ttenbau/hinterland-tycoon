@@ -507,4 +507,38 @@
 		"adhesive_mass_tonnes": 32.02,
 		"tractive_effort_kn": 81.3
 	},
+	{
+		"key": "field_railway_dram",
+		"purchase_price": 2000,
+		"display_name": "Field Railway Dram (600 mm)",
+		"model_scene_path": "res://assets/meshes/vehicles/rail/field_railway_dram/model_field_railway_dram.tscn",
+		"max_speed_kmh": 15,
+		"usable_infr": {
+			"subtype": "600_MM"
+		},
+		"has_motor": false,
+		"motor_type": "UNKNOWN",
+		"capacity": {
+			"cat": "AGGREGATE",
+			"amount": 1
+		},
+		"length_metres": 2.5761,
+		"motor_power_kw": null,
+		"mass_tonnes": 0.34
+	},
+	{
+		"key": "mkd_35_rail_tractor",
+		"purchase_price": 30000,
+		"display_name": "MKD-35 / MD54 (600 mm)",
+		"model_scene_path": "res://assets/meshes/vehicles/rail/mkd_35_rail_tractor/model_mkd_35_rail_tractor.tscn",
+		"max_speed_kmh": 12,
+		"usable_infr": {
+			"subtype": "600_MM"
+		},
+		"has_motor": true,
+		"motor_type": "DIESEL",
+		"length_metres": 4.35,
+		"motor_power_kw": 26,
+		"mass_tonnes": 4.0
+	}
 ]

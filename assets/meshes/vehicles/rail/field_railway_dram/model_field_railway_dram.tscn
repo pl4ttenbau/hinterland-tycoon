@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/gamescripts/nodes/vehicle/rail_vehicle_3d.gd" id="1_vehicle"]
+[ext_resource type="PackedScene" path="res://assets/meshes/vehicles/rail/field_railway_dram/mesh/mesh_field_railway_dram.tscn" id="2_mesh"]
+[ext_resource type="Script" path="res://game/gamescripts/nodes/vehicle/vehicle_collider.gd" id="3_collider"]
+
+[sub_resource type="BoxShape3D" id="Box_dram"]
+size = Vector3(1.707, 1.62, 1.82)
+
+[node name="FieldRailwayDram" type="Node3D"]
+script = ExtResource("1_vehicle")
+
+[node name="MeshFieldRailwayDram" parent="." instance=ExtResource("2_mesh")]
+transform = Transform3D(0.82753939, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.003921, 0.02255)
+
+[node name="VehicleCollider" type="StaticBody3D" parent="."]
+visible = false
+script = ExtResource("3_collider")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="VehicleCollider"]
+position = Vector3(0, 0.81, 0)
+shape = SubResource("Box_dram")

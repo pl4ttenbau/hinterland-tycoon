@@ -1,0 +1,128 @@
+{
+  "key": "sakhalin_a20_7_railcar",
+  "source": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/rail/sakhalin_a20_7/blend/sakhalin_a20_7_v06_rounded_dents_glass.blend",
+  "source_sha256": "7f1825ecf590a2297b92fa58d2546a13101cc7665e1f2a83abb0c33949b8cad4",
+  "source_modified": false,
+  "user_export_preserved": true,
+  "meshes": 1,
+  "materials": 2,
+  "triangles": 19806,
+  "texture_uv_channel": "TEXCOORD_0",
+  "gltf_bounds_xyz_metres": [
+    [
+      -1.47,
+      1.47
+    ],
+    [
+      -0.028,
+      3.901
+    ],
+    [
+      -8.1,
+      8.1
+    ]
+  ],
+  "coupler_envelope_length_metres": 16.2,
+  "source_gauge_mm": 1067,
+  "game_gauge_mm": 1000,
+  "wrapper_scale_xyz": [
+    0.9372071227741331,
+    1,
+    1
+  ],
+  "glass_override_surface": 1,
+  "cameras": {
+    "front": [
+      0.44048734770384257,
+      2.42,
+      -6.97
+    ],
+    "rear": [
+      0.44048734770384257,
+      2.42,
+      6.97
+    ]
+  },
+  "exhaust": "No identifiable outlet in authored model; no speculative emitter.",
+  "operating_data": {
+    "status": "User-proposed WIP values; confidence recorded per parameter, not verified A20-7 technical specifications",
+    "max_speed_kmh": 70,
+    "motor_power_kw": 75,
+    "mass_tonnes": 22,
+    "passengers": 80,
+    "price_dm": 138600,
+    "motor_type": "DIESEL",
+    "motor_type_evidence": "Sakhalin fleet diesel rebuilds in 1958–1960; exact A20-7 engine unknown.",
+    "motor_power_ps_approx": 102,
+    "seated_passengers": 40,
+    "transmission": "Diesel-mechanical",
+    "soviet_service_introduction_years": [
+      1958,
+      1960
+    ],
+    "introduction_scope": "Fleet-level evidence; exact introduction of A20-7 is unconfirmed",
+    "metadata_only": [
+      "seated_passengers",
+      "transmission",
+      "soviet_service_introduction_years"
+    ],
+    "confidence": {
+      "length_metres": "High",
+      "historical_track_gauge_mm": "High",
+      "mass_tonnes": "Medium",
+      "max_speed_kmh": "Medium–low",
+      "motor_power_kw": "Medium–low",
+      "passengers": "Estimated",
+      "seated_passengers": "Estimated",
+      "transmission": "High",
+      "soviet_service_introduction_years": "High for the fleet"
+    },
+    "value_basis": "User-proposed parameter table; 1067 mm historical gauge remains adapted to 1000 mm in-game."
+  },
+  "sources": [
+    {
+      "url": "https://railgallery.ru/railcar/143986/",
+      "supports": "A20-7 identity and KiHa 2000 family"
+    },
+    {
+      "url": "https://vff-s.narod.ru/sakh/tp/t04.htm",
+      "supports": "Eight old Sakhalin railcars rebuilt with diesels and mechanical transmissions, 1958–1960; no unit-specific rating"
+    },
+    {
+      "url": "https://www.ejrcf.or.jp/jrtr/jrtr56/36_46.html",
+      "supports": "Related KiHa 41000 had 20 t empty mass; contextual reference only, not the adopted A20-7 mass of 22 t."
+    }
+  ],
+  "resource_sha256": {
+    "mesh/a20_7.gltf": "a3fcf5c4b725249844d5620a997fafd9bb7b9b678186ca55e03bbc808f27d567",
+    "mesh/a20_7.bin": "5ac9f067cf39b7dcd5dd418c789be66f7e3d766ec15f753dd34f94afc13040af",
+    "mesh/tex/sakhalin_a20_7_v06_n.png": "231d701dbd6bfd8f1c7007522ec8a2f8e78f06ea341a636b635222f80e34c69c",
+    "mesh/tex/sakhalin_a20_7_v06_d.png": "16dbb71bfd175e74b04a2a8d200814e95c0b1105999d158a291e95ecc86420cf",
+    "mesh/tex/A20-7 V05 M 4096-A20-7 V06 R 4096.png": "953c2537cbf745da19ef0b2c94cb3d172b91e4c8a0c41e9584ab4f24cd32632e"
+  },
+  "verification": {
+    "passed": true,
+    "checks": [
+      "catalog and price",
+      "1000 mm depot filtering",
+      "factory spawn with Sakhalin passenger coach",
+      "inherited mesh and atlas textures",
+      "transparent cab glass",
+      "camera and collider",
+      "lamp head and tail states",
+      "forward movement and braking",
+      "rail-head placement",
+      "rear cab camera",
+      "wrapper X-only gauge adaptation",
+      "coupling envelope spacing",
+      "reverse driving",
+      "passenger capacity"
+    ],
+    "scene_reference_issues": [],
+    "unrelated_project_reference_errors": 13,
+    "map_play_session": false,
+    "broad_test_suite": false,
+    "operating_data_update": "Catalog, report and formula price checked after applying user-proposed values; original movement checks describe the initial deployment."
+  },
+  "preview": "Not generated; user creates preview.png."
+}

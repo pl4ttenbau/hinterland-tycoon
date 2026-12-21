@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://bomcl1lt7wub1" path="res://assets/meshes/vehicles/rail/mkd_35_rail_tractor/mesh/mkd_35_rail_tractor.gltf" id="1_gltf"]
+[ext_resource type="Script" uid="uid://bi0j5magigg3g" path="res://game/gamescripts/nodes/vehicle/vehicle_mesh_3d.gd" id="2_mesh"]
+
+[sub_resource type="StandardMaterial3D" id="Material_cab_glass"]
+resource_name = "MKD cab glass"
+transparency = 1
+cull_mode = 2
+albedo_color = Color(0.095, 0.145, 0.15, 0.2)
+metallic = 0.1
+roughness = 0.22
+
+[node name="MeshMkd35RailTractor" instance=ExtResource("1_gltf")]
+script = ExtResource("2_mesh")
+
+[node name="mkd_35" parent="." index="0"]
+layers = 64
+visibility_range_end = 200.0
+visibility_range_end_margin = 20.0
+surface_material_override/7 = SubResource("Material_cab_glass")

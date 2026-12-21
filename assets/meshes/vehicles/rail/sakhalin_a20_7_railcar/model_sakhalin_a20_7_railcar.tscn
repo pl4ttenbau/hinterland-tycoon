@@ -1,0 +1,112 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://bo44os5px2kcj" path="res://game/gamescripts/nodes/vehicle/rail_vehicle_3d.gd" id="1_vehicle"]
+[ext_resource type="PackedScene" uid="uid://1hw6nnrtet5h" path="res://assets/meshes/vehicles/rail/sakhalin_a20_7_railcar/mesh/mesh_sakhalin_a_20_7_railcar.tscn" id="2_mesh"]
+[ext_resource type="Script" uid="uid://bpv4u2x10mjwb" path="res://game/gamescripts/nodes/vehicle/vehicle_collider.gd" id="3_collider"]
+[ext_resource type="Script" path="res://game/gamescripts/nodes/vehicle/vehicle_lamp_3d.gd" id="4_lamp"]
+
+[sub_resource type="BoxShape3D" id="Box_railcar"]
+size = Vector3(2.7554, 3.8, 15.26)
+
+[node name="SakhalinA20_7Railcar" type="Node3D"]
+script = ExtResource("1_vehicle")
+
+[node name="MeshSakhalinA20_7Railcar" parent="." instance=ExtResource("2_mesh")]
+scale = Vector3(0.9372071228, 1, 1)
+
+[node name="VehicleCollider" type="StaticBody3D" parent="."]
+visible = false
+script = ExtResource("3_collider")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="VehicleCollider"]
+position = Vector3(0, 1.95, 0)
+shape = SubResource("Box_railcar")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+position = Vector3(0.44048735, 2.42, -6.97)
+metadata/cam_name = &"CAM_VEHICLE"
+
+[node name="CameraRear" type="Camera3D" parent="."]
+position = Vector3(0.44048735, 2.42, 6.97)
+rotation = Vector3(0, 3.1415927, 0)
+metadata/cam_name = &"CAM_VEHICLE"
+
+[node name="LampFrontHead" type="Node3D" parent="."]
+position = Vector3(0.00000000, 3.72, -7.76730000)
+script = ExtResource("4_lamp")
+kind = 0
+end = 0
+beam = true
+diameter = 0.289600
+
+[node name="LampFrontLowerLeft" type="Node3D" parent="."]
+position = Vector3(-0.94189316, 1.39, -7.72717500)
+script = ExtResource("4_lamp")
+kind = 2
+end = 0
+beam = false
+diameter = 0.168000
+
+[node name="LampFrontLowerRight" type="Node3D" parent="."]
+position = Vector3(0.94189316, 1.39, -7.72717500)
+script = ExtResource("4_lamp")
+kind = 2
+end = 0
+beam = false
+diameter = 0.168000
+
+[node name="LampFrontUpperLeft" type="Node3D" parent="."]
+position = Vector3(-0.94189316, 3.15, -7.68415000)
+script = ExtResource("4_lamp")
+kind = 0
+end = 0
+beam = false
+diameter = 0.088160
+
+[node name="LampFrontUpperRight" type="Node3D" parent="."]
+position = Vector3(0.94189316, 3.15, -7.68415000)
+script = ExtResource("4_lamp")
+kind = 0
+end = 0
+beam = false
+diameter = 0.088160
+
+[node name="LampRearHead" type="Node3D" parent="."]
+position = Vector3(0.00000000, 3.72, 7.76730000)
+script = ExtResource("4_lamp")
+kind = 0
+end = 1
+beam = true
+diameter = 0.289600
+
+[node name="LampRearLowerLeft" type="Node3D" parent="."]
+position = Vector3(-0.94189316, 1.39, 7.72717500)
+script = ExtResource("4_lamp")
+kind = 2
+end = 1
+beam = false
+diameter = 0.168000
+
+[node name="LampRearLowerRight" type="Node3D" parent="."]
+position = Vector3(0.94189316, 1.39, 7.72717500)
+script = ExtResource("4_lamp")
+kind = 2
+end = 1
+beam = false
+diameter = 0.168000
+
+[node name="LampRearUpperLeft" type="Node3D" parent="."]
+position = Vector3(-0.94189316, 3.15, 7.68415000)
+script = ExtResource("4_lamp")
+kind = 0
+end = 1
+beam = false
+diameter = 0.088160
+
+[node name="LampRearUpperRight" type="Node3D" parent="."]
+position = Vector3(0.94189316, 3.15, 7.68415000)
+script = ExtResource("4_lamp")
+kind = 0
+end = 1
+beam = false
+diameter = 0.088160

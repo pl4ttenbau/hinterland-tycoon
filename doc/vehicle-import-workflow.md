@@ -15,7 +15,9 @@ the game project. Inspect the closest existing vehicle before implementing one.
    approved smooth/custom normals and keep special adjustable materials separate.
 3. Export selected geometry only as glTF with separate textures and binary data.
    Disable cameras, lights and animation for a static merged vehicle. Keep only
-   the UV set used by the atlas in the export copy. Use metres, Y-up and Godot
+   the finished material UVs in the export copy. Prepare primary atlas UV0 using
+   the shared instructions below; preserve documented additional UV channels.
+   Use metres, Y-up and Godot
    forward -Z. Measure the couplers instead of inferring length from the cab/body.
    Center their envelope longitudinally for the game's half-length spacing.
    Do not raise the entire mesh to its lowest vertex: wheel flanges intentionally
@@ -230,6 +232,10 @@ integration test. The user also confirmed that all three manual controls work
 in the running game.
 
 ## Default reusable vehicle exporter (2026-11-25)
+
+Follow the shared [UV0 and separate material atlas instructions](/home/cornelinux/Dokumente/Assets/3D/Generation/BlenderCodex/docs/workflows/export.md#uv0-and-separate-material-atlases) before configuring an export. Keep the primary finished atlas on UV0 for new atlas-based exports. For a mesh with different source UV maps per material, transfer each material's polygon-corner coordinates into the finished map before removing working UVs. Preserve separate material slots, glass settings and independent atlases. Inspect the emitted channel bindings and visually check every material in Godot.
+
+The current reusable exporter accepts one `atlas_uv` per component and verifies that explicit UV Map nodes use it. It does not automatically consolidate different per-material source UV maps. Prepare a derivative with the correct shared map, or extend the reusable exporter for that case; do not prune unmatched maps or flatten the material separation. Assets explicitly retaining extra UV sets, such as ET50's route sign and the Karafuto coach, keep those documented bindings unless an asset-specific change is requested. The current one-UV validation cannot represent those exceptions without an extension.
 
 Use `tools/vehicles/export_vehicle.py` for **all future vehicle exports**. The
 user explicitly requested this as the remembered default. It generalizes the
@@ -469,6 +475,68 @@ fixture independently of this mandatory pair.
   then stopped that run and opened the gameplay wrapper in the connected editor.
   Reference checker reports 16 errors/23 warnings elsewhere, none for C12.
   No map purchase session or large test suite run for this WIP deployment.
+
+## Field railway dram — WIP integration
+
+Key `field_railway_dram` uses the user-prepared inherited mesh beneath
+`assets/meshes/vehicles/rail/field_railway_dram/model_field_railway_dram.tscn`.
+Unpowered, 600 mm, AGGREGATE capacity 1, empty mass .34 t, provisional 15 km/h;
+formula price DM 2,000. Source project notes cite an Oving sketch with .75 m³
+volume and approximately 340 kg empty; their trial 1.2 t load is rounded down
+to one integer game unit. Speed is WIP balancing, not a verified historical limit.
+
+The original mesh's rolling tread centres are .725041 m apart. The external
+instance alone is scaled X=.82753939 for 600 mm, shifted Y=-.003921 to seat the
+treads (retaining the lower flanges), and Z=+.02255 to centre the coupling pins.
+Pin centres at source Z=-1.3106/+1.2655 give catalog spacing 2.5761 m; dangling
+link tips are excluded. The body collider covers the tub rather than the links.
+No driving camera, tipping animation or new preview is needed.
+
+One mesh, two adjustable tub/frame materials, 1,992 triangles. Both UV channels
+are retained because the material textures use TEXCOORD_1. Source blend, glTF,
+textures, inherited scene and user preview remain unchanged; hashes and detailed
+measurements are in `import_report.json`. The separate 760 mm Workers & Resources
+export in the source project is not used by this deployment.
+
+Quick actual-scene check passed: catalog/price, exact depot filtering, materials,
+collider, 600 mm tread placement and adjacent coupling-pin alignment. The wrapper
+also loads in the connected Godot editor. No map play session or broad test suite.
+
+## MKD-35 / MD54 field railway tractor — integrated, 2026-12-21
+
+Key `mkd_35_rail_tractor`, Soviet 600 mm field railway diesel tractor (MKD-35 is
+listed as an alternative name of the MD54 on railgallery.ru; MD54-4 units were
+built by the Istye machine works, e.g. 1969). No source with operating data was
+found. Catalog values are provisional: 26 kW from the "35" (35 hp, as the D-35
+tractor diesel of that size class), 4.0 t, 12 km/h; price from `price_for()`
+(DM 30,000, tractive effort estimated from the mass). Replace when a source turns up.
+
+Measured again from the user's corrected UV0 glTF:
+coupler tips ±2.175 m (length 4.35 m, centred), treads at Y=0 with flanges to
+−0.022 m, flange inner faces ±0.28–0.305 m (600 mm). The export has the bonnet at
++Z, so `model_mkd_35_rail_tractor.tscn` turns the mesh 180° about Y: the bonnet
+leads at −Z. In that wrapper frame: bonnet lamps (±0.435, 1.563, −1.906),
+diameter 0.16; one cab-back lamp (0.46, 1.901, 1.304), 0.15; exhaust pipe top
+(−0.2, 2.1, −0.6); driver's seat centre (0.32, –, 0.75), camera at (0.32, 1.75, 0.6).
+The inherited mesh scene overrides the glTF node `mkd_35`; if the re-export
+renames it, update `mesh/mesh_mkd_35_rail_tractor.tscn`.
+
+The user's corrected export from
+`/home/cornelinux/Dokumente/Assets/3D/Vehicles/rail/mkd_35_rail_tractor/blend/mkd_35_rail_tractor_merged_uv0.blend`
+uses only TEXCOORD_0. One mesh, 8,587 triangles, eleven authored material slots
+sharing body/running-gear colour and roughness atlases. Kept the supplied export
+and source untouched. The inherited mesh overrides window surface 7 with a tinted
+alpha material: the glTF's transmission extension alone leaves opaque windows in
+Godot, obscuring the driving camera. Keep this override when re-exporting, checking
+that surface 7 is still the window glass.
+
+Quick actual-scene check passed: catalog and formula price, exact 600 mm depot
+filtering, factory spawn with the field railway dram, all atlas textures, glass,
+camera/collider, lamp head/tail states and exhaust wiring, forward movement,
+braking, and rail-head placement. Wrapper opens in the connected editor with no
+reported errors. No map play session or broad test suite. The project reference
+checker still reports unrelated addon reference/duplicate-UID issues; none concern
+this vehicle. Export hashes, measurements and check summary: `import_report.json`.
 
 ## Trams
 
