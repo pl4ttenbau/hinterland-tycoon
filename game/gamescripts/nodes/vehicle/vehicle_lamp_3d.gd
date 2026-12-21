@@ -1,0 +1,178 @@
+## VehicleLamp3D: one lamp on a vehicle model, placed by hand at the centre of the lamp's glass.
+##
+## The lamps live in the vehicle model scenes (model_*.tscn), not on the Train3D, because on a train
+## each one must move with its own carriage through the curves. VehicleLightsControl finds them and
+## tells each lamp two things: whether the lights are on, and whether the lamp's end leads.
+## The lamp itself decides what that means for it (see `kind`).
+##
+## Orientation: a lamp shines out of its `end` of the vehicle. FRONT is the model's −Z end, the
+## direction a vehicle drives when nothing is reversed (Godot's forward, as for every model here);
+## REAR is +Z. The script turns its glow and beam itself, so the node can stay unrotated in the scene
+## and only `end` says which way it points.
+##
+## Placing one (see doc/vehicle-import-workflow.md): add a VehicleLamp3D below the model root, move it
+## onto the lamp glass, set `end` and `diameter`. In the editor every lamp shows its glow (white, or red
+## for TAIL), so you can see whether it sits right on the glass.
+@tool
+@icon("res://assets/icons/nodes_3d/icon_vehicle_lamp.svg")
+class_name VehicleLamp3D extends Node3D
+
+## What a lamp may show.
+## Real locomotives (the DR V100, most diesels) use one lamp for both: white when its end leads,
+## red when it trails. Wagons only carry red tail lamps; some old engines only white head lamps.
+enum Kind {
+	## White when its end leads, dark otherwise.
+	HEAD,
+	## Red when its end trails, dark otherwise.
+	TAIL,
+	## White when its end leads, red when it trails.
+	HEAD_AND_TAIL,
+}
+
+## Which end of the vehicle model the lamp sits on and shines out of.
+enum End {
+	## The model's −Z end.
+	FRONT,
+	## The model's +Z end.
+	REAR,
+}
+
+## What the lamp shows right now; also what tests check.
+enum Glow { DARK, WHITE, RED }
+
+const HEAD_COLOR := Color(1.0, 0.93, 0.78)
+const TAIL_COLOR := Color(1.0, 0.06, 0.03)
+## Emission energy of the glass. Above 1 so the glow post-process (if the environment has it on)
+## blooms a little around the lamp; the glass itself is what you see from afar.
+const GLASS_ENERGY: float = 4.0
+## The glass is a thin disc, just in front of the modelled glass so it does not flicker against it.
+const GLASS_THICKNESS: float = 0.01
+const GLASS_OFFSET: float = 0.01
+## The beam: one SpotLight3D per lamp that has `beam` on, white only. No shadows and a distance fade,
+## since several trains may drive at night at once and every light costs on each lit pixel.
+const BEAM_RANGE: float = 60.0
+const BEAM_ANGLE: float = 22.0
+const BEAM_ENERGY: float = 4.0
+const BEAM_FADE_BEGIN: float = 120.0
+const BEAM_FADE_LENGTH: float = 30.0
+
+@export var kind: Kind = Kind.HEAD_AND_TAIL:
+	set(value):
+		kind = value
+		_refresh()
+@export var end: End = End.FRONT:
+	set(value):
+		end = value
+		_refresh()
+## Whether this lamp also lights the track ahead. One beam lamp per end is enough (lights are costly).
+@export var beam: bool = false:
+	set(value):
+		beam = value
+		_refresh()
+## Diameter of the lamp glass in metres.
+@export_range(0.05, 1.0, 0.01, "suffix:m") var diameter: float = 0.3:
+	set(value):
+		diameter = value
+		_refresh()
+
+var _lights_on: bool = false
+var _leading: bool = true
+var _glass: MeshInstance3D
+var _beam_light: SpotLight3D
+
+## Shared glass materials, one per colour: every lamp of that colour uses the same one.
+static var _materials: Dictionary[int, StandardMaterial3D] = {}
+
+
+func _ready() -> void:
+	_refresh()
+
+
+## Called by VehicleLightsControl whenever the lights or the direction change.
+func show_state(lights_on: bool, leading: bool) -> void:
+	_lights_on = lights_on
+	_leading = leading
+	_refresh()
+
+
+## What a lamp of this kind shows, as a pure rule so tests can check it without a scene.
+static func glow_for(lamp_kind: Kind, lights_on: bool, leading: bool) -> Glow:
+	if not lights_on:
+		return Glow.DARK
+	if leading:
+		return Glow.DARK if lamp_kind == Kind.TAIL else Glow.WHITE
+	return Glow.DARK if lamp_kind == Kind.HEAD else Glow.RED
+
+
+## What this lamp shows now. In the editor it always shows its main colour, to help placing it.
+func current_glow() -> Glow:
+	if Engine.is_editor_hint():
+		return Glow.RED if kind == Kind.TAIL else Glow.WHITE
+	return glow_for(kind, _lights_on, _leading)
+
+
+func _refresh() -> void:
+	if not is_inside_tree():
+		return
+	var glow := current_glow()
+	_update_glass(glow)
+	_update_beam(glow)
+
+
+func _update_glass(glow: Glow) -> void:
+	if _glass == null:
+		_glass = MeshInstance3D.new()
+		_glass.name = "Glass"
+		_glass.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_glass.layers = RenderLayers.VEHICLES
+		_glass.mesh = CylinderMesh.new()
+		## Created in code and never saved into the model scene.
+		add_child(_glass, false, Node.INTERNAL_MODE_FRONT)
+	var disc := _glass.mesh as CylinderMesh
+	disc.top_radius = diameter * 0.5
+	disc.bottom_radius = diameter * 0.5
+	disc.height = GLASS_THICKNESS
+	disc.radial_segments = 16
+	disc.rings = 1
+	## The cylinder's axis is Y; tip it onto Z and push it just out of the lamp's end.
+	_glass.basis = Basis(Vector3.RIGHT, PI * 0.5)
+	_glass.position = Vector3(0.0, 0.0, -GLASS_OFFSET if end == End.FRONT else GLASS_OFFSET)
+	_glass.visible = glow != Glow.DARK
+	if glow != Glow.DARK:
+		_glass.material_override = _material_for(glow)
+
+
+func _update_beam(glow: Glow) -> void:
+	var wants_beam := beam and glow == Glow.WHITE and not Engine.is_editor_hint()
+	if not wants_beam:
+		if _beam_light != null:
+			_beam_light.visible = false
+		return
+	if _beam_light == null:
+		_beam_light = SpotLight3D.new()
+		_beam_light.name = "Beam"
+		_beam_light.light_color = HEAD_COLOR
+		_beam_light.light_energy = BEAM_ENERGY
+		_beam_light.spot_range = BEAM_RANGE
+		_beam_light.spot_angle = BEAM_ANGLE
+		_beam_light.spot_attenuation = 1.2
+		_beam_light.shadow_enabled = false
+		_beam_light.distance_fade_enabled = true
+		_beam_light.distance_fade_begin = BEAM_FADE_BEGIN
+		_beam_light.distance_fade_length = BEAM_FADE_LENGTH
+		add_child(_beam_light, false, Node.INTERNAL_MODE_FRONT)
+	## A spotlight shines along its −Z: as is for FRONT, turned round for REAR.
+	_beam_light.basis = Basis.IDENTITY if end == End.FRONT else Basis(Vector3.UP, PI)
+	_beam_light.visible = true
+
+
+static func _material_for(glow: Glow) -> StandardMaterial3D:
+	if not _materials.has(glow):
+		var material := StandardMaterial3D.new()
+		var color := HEAD_COLOR if glow == Glow.WHITE else TAIL_COLOR
+		material.albedo_color = color
+		material.emission_enabled = true
+		material.emission = color
+		material.emission_energy_multiplier = GLASS_ENERGY
+		_materials[glow] = material
+	return _materials[glow]
