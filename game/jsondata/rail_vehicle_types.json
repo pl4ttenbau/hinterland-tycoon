@@ -540,5 +540,43 @@
 		"length_metres": 4.35,
 		"motor_power_kw": 26,
 		"mass_tonnes": 4.0
+	},
+	{
+		"key": "sakhalin_a20_7_railcar",
+		"purchase_price": 138600,
+		"display_name": "Sakhalin A20-7 Railcar",
+		"model_scene_path": "res://assets/meshes/vehicles/rail/sakhalin_a20_7_railcar/model_sakhalin_a20_7_railcar.tscn",
+		"max_speed_kmh": 70,
+		"usable_infr": {
+			"subtype": "1000_MM"
+		},
+		"has_motor": true,
+		"motor_type": "DIESEL",
+		"capacity": {
+			"cat": "PASSENGER",
+			"amount": 80
+		},
+		"length_metres": 16.2,
+		"motor_power_kw": 75,
+		"mass_tonnes": 22.0
+	},
+	{
+		"key": "ok_600mm_platform_wagon",
+		"purchase_price": 2000,
+		"display_name": "O&K Platform Wagon",
+		"model_scene_path": "res://assets/meshes/vehicles/rail/ok_600mm_platform_wagon/model_ok_600mm_platform_wagon.tscn",
+		"max_speed_kmh": 15,
+		"usable_infr": {
+			"subtype": "600_MM"
+		},
+		"has_motor": false,
+		"motor_type": "UNKNOWN",
+		"capacity": {
+			"cat": "FREIGHT",
+			"amount": 1
+		},
+		"length_metres": 2.6,
+		"motor_power_kw": null,
+		"mass_tonnes": 0.5
 	}
 ]
