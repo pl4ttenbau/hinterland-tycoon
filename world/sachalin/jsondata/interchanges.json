@@ -296,5 +296,28 @@
 				"roadStopDirection": "BOTH_DIRECTIONS"
 			}
 		]
+	},
+	{
+		"num": 17,
+		"name": "Station",
+		"townNum": 9,
+		"townName": "Kostromskoje",
+		"stops": [
+			{
+				"num": 24,
+				"domain": "RAIL",
+				"trackNum": 131,
+				"nodeIndex": 5,
+				"type": "STATION_MIXED"
+			},
+			{
+				"num": 25,
+				"domain": "RAIL",
+				"trackNum": 132,
+				"nodeIndex": 5,
+				"type": "STATION_MIXED",
+				"hideBuilding": true
+			}
+		]
 	}
 ]
