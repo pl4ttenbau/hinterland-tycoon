@@ -1,6 +1,7 @@
 ## Name, town and the Stops / Coverage / Inventory tabs of a clicked stop.
 ## Each tab is its own scene and fills itself from the stop. Clicking another stop in the Stops tab
-## makes it the current stop (show_stop()).
+## makes it the current stop (show_stop()). While open, the homes the station serves are tinted green
+## and its industries orange in the world (CoverageHighlight).
 ##
 ## "Remove this stop" erases the clicked stop (StopEraser), and the station with it when it was the
 ## last one. Two presses: the first says what goes and what is lost and turns the button into
@@ -13,6 +14,8 @@ const SCENE_PATH = "res://scenes/ui/dialogs/station_info/station_info_dialog.tsc
 var stop: AbstractStation
 ## The first press of "Remove this stop" happened; the next one erases.
 var _confirming: bool = false
+## Tints the buildings the station serves in the world while the dialog is open.
+var _coverage := CoverageHighlight.new()
 
 ## The dialog for `shown`, ready to add to the tree. Opened by clicking a stop in the world
 ## (BaseEntityClickHandler) or a station on the town screen (TownDialog).
@@ -30,6 +33,7 @@ func _ready() -> void:
 		close_all()
 		return
 	(%Stops as StationStopsList).stop_picked.connect(show_stop)
+	tree_exiting.connect(_coverage.clear)
 	# 2. Identity: the full name, town included ("Wernigerode-HBF", see StationNames), so the town
 	#    heading above it would only repeat the town.
 	%TownName.visible = false
@@ -54,6 +58,7 @@ func show_stop(shown: AbstractStation) -> void:
 	(%Stops as StationStopsList).show_stops(stop)
 	(%Coverage as StationCoverageList).show_coverage(stop)
 	(%Inventory as StationStockView).show_inventory(stop)
+	_coverage.show(stop)
 
 
 ## First press: say what will go and ask again. Second press: erase and close.
