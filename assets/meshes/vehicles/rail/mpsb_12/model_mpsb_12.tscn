@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://addons/steam_exhaust/steam_exhaust.tscn" id="7_main_exhaust"]
 [ext_resource type="Script" uid="uid://dg4qw56elbav5" path="res://game/gamescripts/nodes/vehicle/movement/mpsb_12_chimney_exhaust.gd" id="8_main_exhaust_driver"]
 [ext_resource type="Script" path="res://game/gamescripts/nodes/vehicle/vehicle_lamp_3d.gd" id="lamp_script"]
+[ext_resource type="Script" path="res://game/gamescripts/nodes/vehicle/vehicle_lamps.gd" id="lamps_group_script"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_c0lan"]
 size = Vector3(1.8076195, 2.8278077, 6.563655)
@@ -89,13 +90,16 @@ shape = SubResource("BoxShape3D_c0lan")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.38366556, 2.1317174, -2.1656075)
 metadata/cam_name = &"CAM_VEHICLE"
 
-[node name="LampFrontLeft" type="Node3D" parent="."]
+[node name="VehicleLamps" type="Node3D" parent="."]
+script = ExtResource("lamps_group_script")
+
+[node name="LampFrontLeft" type="Node3D" parent="VehicleLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.637, 1.311, -2.736)
 script = ExtResource("lamp_script")
 beam = true
 diameter = 0.28
 
-[node name="LampFrontRight" type="Node3D" parent="."]
+[node name="LampFrontRight" type="Node3D" parent="VehicleLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.637, 1.311, -2.736)
 script = ExtResource("lamp_script")
 diameter = 0.28

@@ -1,18 +1,20 @@
 ## VehicleLamp3D: one lamp on a vehicle model, placed by hand at the centre of the lamp's glass.
 ##
 ## The lamps live in the vehicle model scenes (model_*.tscn), not on the Train3D, because on a train
-## each one must move with its own carriage through the curves. VehicleLightsControl finds them and
-## tells each lamp two things: whether the lights are on, and whether the lamp's end leads.
-## The lamp itself decides what that means for it (see `kind`).
+## each one must move with its own carriage through the curves. They sit together in the model's
+## VehicleLamps node, which tells each lamp what its end of the vehicle shows (an EndState: dark,
+## leading or trailing). The lamp itself decides what that means for it (see `kind`).
 ##
 ## Orientation: a lamp shines out of its `end` of the vehicle. FRONT is the model's −Z end, the
 ## direction a vehicle drives when nothing is reversed (Godot's forward, as for every model here);
 ## REAR is +Z. The script turns its glow and beam itself, so the node can stay unrotated in the scene
 ## and only `end` says which way it points.
 ##
-## Placing one (see doc/vehicle-import-workflow.md): add a VehicleLamp3D below the model root, move it
-## onto the lamp glass, set `end` and `diameter`. In the editor every lamp shows its glow (white, or red
-## for TAIL), so you can see whether it sits right on the glass.
+## Placing one (see doc/vehicle-import-workflow.md): add a VehicleLamp3D inside the model's
+## VehicleLamps node (right below the model root; add one if the model has none), move it onto the
+## lamp glass, set `end` and `diameter`. Lamps anywhere else never light up, and say so in the editor.
+## In the editor every lamp shows its glow (white, or red for TAIL), so you can see whether it sits
+## right on the glass.
 @tool
 @icon("res://assets/icons/nodes_3d/icon_vehicle_lamp.svg")
 class_name VehicleLamp3D extends Node3D
@@ -69,10 +71,11 @@ const BEAM_FADE_LENGTH: float = 30.0
 		diameter = value
 		_refresh()
 
-var _lights_on: bool = false
-var _leading: bool = true
+var _state: VehicleLamps.EndState = VehicleLamps.EndState.DARK
 var _glass: MeshInstance3D
 var _beam_light: SpotLight3D
+## Editor only: a cone in front of the glass pointing the way the lamp shines (see `end`).
+var _arrow: MeshInstance3D
 
 ## Shared glass materials, one per colour: every lamp of that colour uses the same one.
 static var _materials: Dictionary[int, StandardMaterial3D] = {}
@@ -82,27 +85,34 @@ func _ready() -> void:
 	_refresh()
 
 
-## Called by VehicleLightsControl whenever the lights or the direction change.
-func show_state(lights_on: bool, leading: bool) -> void:
-	_lights_on = lights_on
-	_leading = leading
+## Warns in the editor when the lamp is not in the model's VehicleLamps node: it would never light up.
+func _get_configuration_warnings() -> PackedStringArray:
+	if get_parent() is VehicleLamps:
+		return PackedStringArray()
+	return PackedStringArray(["Move this lamp into the model's VehicleLamps node (right below the model root), or it never lights up."])
+
+
+## Called by VehicleLamps whenever the lights or the direction change.
+func show_state(state: VehicleLamps.EndState) -> void:
+	_state = state
 	_refresh()
 
 
 ## What a lamp of this kind shows, as a pure rule so tests can check it without a scene.
-static func glow_for(lamp_kind: Kind, lights_on: bool, leading: bool) -> Glow:
-	if not lights_on:
-		return Glow.DARK
-	if leading:
-		return Glow.DARK if lamp_kind == Kind.TAIL else Glow.WHITE
-	return Glow.DARK if lamp_kind == Kind.HEAD else Glow.RED
+static func glow_for(lamp_kind: Kind, state: VehicleLamps.EndState) -> Glow:
+	match state:
+		VehicleLamps.EndState.LEADING:
+			return Glow.DARK if lamp_kind == Kind.TAIL else Glow.WHITE
+		VehicleLamps.EndState.TRAILING:
+			return Glow.DARK if lamp_kind == Kind.HEAD else Glow.RED
+	return Glow.DARK
 
 
 ## What this lamp shows now. In the editor it always shows its main colour, to help placing it.
 func current_glow() -> Glow:
 	if Engine.is_editor_hint():
 		return Glow.RED if kind == Kind.TAIL else Glow.WHITE
-	return glow_for(kind, _lights_on, _leading)
+	return glow_for(kind, _state)
 
 
 func _refresh() -> void:
@@ -111,6 +121,8 @@ func _refresh() -> void:
 	var glow := current_glow()
 	_update_glass(glow)
 	_update_beam(glow)
+	if Engine.is_editor_hint():
+		_update_arrow(glow)
 
 
 func _update_glass(glow: Glow) -> void:
@@ -158,6 +170,30 @@ func _update_beam(glow: Glow) -> void:
 	## A spotlight shines along its −Z: as is for FRONT, turned round for REAR.
 	_beam_light.basis = Basis.IDENTITY if end == EnumVehicleEnd.FRONT else Basis(Vector3.UP, PI)
 	_beam_light.visible = true
+
+
+## The direction arrow, only in the editor: a lamp node is never rotated, so without it nothing shows
+## which way a lamp shines. A cone as long as the glass is wide, its tip pointing out of the lamp's end,
+## in the glass colour. Internal, so it is never saved into the model.
+func _update_arrow(glow: Glow) -> void:
+	if _arrow == null:
+		_arrow = MeshInstance3D.new()
+		_arrow.name = "DirectionArrow"
+		_arrow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_arrow.mesh = CylinderMesh.new()
+		add_child(_arrow, false, Node.INTERNAL_MODE_FRONT)
+	var cone := _arrow.mesh as CylinderMesh
+	cone.top_radius = 0.0
+	cone.bottom_radius = diameter * 0.25
+	cone.height = diameter
+	cone.radial_segments = 12
+	cone.rings = 1
+	## The cylinder's tip (its top) points along +Y; tip it onto −Z for FRONT, +Z for REAR, and start it
+	## just in front of the glass.
+	var outward := -1.0 if end == EnumVehicleEnd.FRONT else 1.0
+	_arrow.basis = Basis(Vector3.RIGHT, PI * 0.5 * outward)
+	_arrow.position = Vector3(0.0, 0.0, outward * (GLASS_OFFSET + diameter * 0.5 + 0.02))
+	_arrow.material_override = _material_for(glow)
 
 
 static func _material_for(glow: Glow) -> StandardMaterial3D:

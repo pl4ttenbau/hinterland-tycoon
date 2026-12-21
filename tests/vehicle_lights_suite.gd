@@ -4,7 +4,7 @@ extends RefCounted
 ## The player's flashlight (PlayerFlashlight) shares the F key and is checked here too.
 ## VehicleLamp3D: which colour each kind shows, its glass and beam, and the lamps placed in models.
 ## On a train only the outer ends light up: white where it leads, red where it trails, swapping on
-## reverse and following coupling; the end rule (VehicleLightsControl.end_role()) is checked alone first.
+## reverse and following coupling; the end rule (VehicleLightsControl.end_state()) is checked alone first.
 ## Whether they sit right on the modelled glass needs a look in the editor.
 
 var tree: SceneTree
@@ -92,19 +92,19 @@ func _test_flashlight() -> bool:
 	player.free()
 	return true
 
-## Each kind of lamp: what it shows with the lights off, at the leading end and at the trailing end.
+## Each kind of lamp: what it shows at a dark end, at the leading end and at the trailing end.
 func _test_lamp_rule() -> bool:
 	const Kind = VehicleLamp3D.Kind
 	const Glow = VehicleLamp3D.Glow
+	const State = VehicleLamps.EndState
 	for kind: VehicleLamp3D.Kind in [Kind.HEAD, Kind.TAIL, Kind.HEAD_AND_TAIL]:
-		check(VehicleLamp3D.glow_for(kind, false, true) == Glow.DARK and VehicleLamp3D.glow_for(kind, false, false) == Glow.DARK,
-			"Lights off: lamp kind %d stays dark" % kind)
-	check(VehicleLamp3D.glow_for(Kind.HEAD, true, true) == Glow.WHITE, "A head lamp shines white at the leading end")
-	check(VehicleLamp3D.glow_for(Kind.HEAD, true, false) == Glow.DARK, "A head lamp is dark at the trailing end")
-	check(VehicleLamp3D.glow_for(Kind.TAIL, true, true) == Glow.DARK, "A tail lamp is dark at the leading end")
-	check(VehicleLamp3D.glow_for(Kind.TAIL, true, false) == Glow.RED, "A tail lamp shines red at the trailing end")
-	check(VehicleLamp3D.glow_for(Kind.HEAD_AND_TAIL, true, true) == Glow.WHITE, "A switchable lamp is white when leading")
-	check(VehicleLamp3D.glow_for(Kind.HEAD_AND_TAIL, true, false) == Glow.RED, "A switchable lamp is red when trailing")
+		check(VehicleLamp3D.glow_for(kind, State.DARK) == Glow.DARK, "A dark end: lamp kind %d stays dark" % kind)
+	check(VehicleLamp3D.glow_for(Kind.HEAD, State.LEADING) == Glow.WHITE, "A head lamp shines white at the leading end")
+	check(VehicleLamp3D.glow_for(Kind.HEAD, State.TRAILING) == Glow.DARK, "A head lamp is dark at the trailing end")
+	check(VehicleLamp3D.glow_for(Kind.TAIL, State.LEADING) == Glow.DARK, "A tail lamp is dark at the leading end")
+	check(VehicleLamp3D.glow_for(Kind.TAIL, State.TRAILING) == Glow.RED, "A tail lamp shines red at the trailing end")
+	check(VehicleLamp3D.glow_for(Kind.HEAD_AND_TAIL, State.LEADING) == Glow.WHITE, "A switchable lamp is white when leading")
+	check(VehicleLamp3D.glow_for(Kind.HEAD_AND_TAIL, State.TRAILING) == Glow.RED, "A switchable lamp is red when trailing")
 	return true
 
 ## A lamp in the tree: the glass shows when lit, the beam only for white and only with `beam`,
@@ -118,7 +118,8 @@ func _test_lamp_node() -> bool:
 	check(glass != null and not glass.visible, "A lamp starts dark")
 	check(lamp.get_child_count() == 0 and lamp.get_child_count(true) > 0, "The glass is an internal child, never saved into the model")
 
-	lamp.show_state(true, true)
+	const State = VehicleLamps.EndState
+	lamp.show_state(State.LEADING)
 	var beam := lamp.get_node_or_null("Beam") as SpotLight3D
 	check(glass != null and glass.visible, "Lit and leading: the glass shows")
 	check(beam != null and beam.visible, "Lit and leading: a beam lamp shines")
@@ -126,26 +127,71 @@ func _test_lamp_node() -> bool:
 		"A rear lamp's beam shines out of the +Z end")
 	check(glass != null and glass.position.z > 0.0, "A rear lamp's glass sits on its +Z side")
 
-	lamp.show_state(true, false)
+	lamp.show_state(State.TRAILING)
 	check(glass != null and glass.visible, "Trailing: the switchable lamp still shows (red)")
 	check(beam != null and not beam.visible, "Trailing: no beam from a red lamp")
-	lamp.show_state(false, true)
+	lamp.show_state(State.DARK)
 	check(glass != null and not glass.visible and beam != null and not beam.visible, "Lights off: glass and beam go dark")
+	check(not lamp._get_configuration_warnings().is_empty(), "A lamp outside a VehicleLamps node warns in the editor")
 	lamp.free()
+
+	var model := Node3D.new()
+	var group := VehicleLamps.new()
+	group.name = VehicleLamps.NODE_NAME
+	var inside := VehicleLamp3D.new()
+	var outside := VehicleLamp3D.new()
+	model.add_child(group)
+	group.add_child(inside)
+	model.add_child(outside)
+	var found := _lamps(model)
+	check(found.size() == 1 and found[0] == inside, "Only lamps in the VehicleLamps node count")
+	check(inside._get_configuration_warnings().is_empty(), "A lamp in the VehicleLamps node gives no warning")
+	check(group._get_configuration_warnings().is_empty(), "A VehicleLamps node with lamps gives no warning")
+	var front_lamp := VehicleLamp3D.new()
+	group.add_child(front_lamp)
+	inside.end = "REAR"
+	group.show_ends(State.LEADING, State.TRAILING)
+	check(front_lamp.current_glow() == VehicleLamp3D.Glow.WHITE and inside.current_glow() == VehicleLamp3D.Glow.RED,
+		"show_ends() gives each lamp the state of its own end")
+	check(outside.current_glow() == VehicleLamp3D.Glow.DARK, "A lamp outside VehicleLamps gets nothing")
+	var plain := Node3D.new()
+	plain.name = VehicleLamps.NODE_NAME
+	var plain_holder := Node3D.new()
+	plain_holder.add_child(plain)
+	check(VehicleLamps.of(plain_holder) == null, "A plain Node3D named VehicleLamps is no lamps node")
+	plain_holder.free()
+	model.free()
+	var bare := Node3D.new()
+	check(_lamps(bare).is_empty(), "A model without VehicleLamps has no lamps")
+	bare.free()
 	return true
 
 ## The hand-placed lamps (measured from the meshes 2026-12-21): V100 three per end, MPSB 12 two at the
-## smokebox end, one beam per lit end.
+## smokebox end, MKD-35 two ahead and one behind, A20-7 five per end (placed by the user); V60, TU6A
+## and TG16 measured from mesh and texture (2026-12-21): V60 five per end (white, red markers, top),
+## TU6A two at the cab end and three at the hood end, TG16 five at the cab end and none at the door end,
+## Saxon IV K three at the smokebox and two at the bunker.
+## One beam per lit end, all in the model's VehicleLamps node.
 func _test_model_lamps() -> bool:
 	for case: Array in [
 		["res://assets/meshes/vehicles/rail/dr_v100/model_dr_v100.tscn", 3, 3],
 		["res://assets/meshes/vehicles/rail/mpsb_12/model_mpsb_12.tscn", 2, 0],
+		["res://assets/meshes/vehicles/rail/mkd_35_rail_tractor/model_mkd_35_rail_tractor.tscn", 2, 1],
+		["res://assets/meshes/vehicles/rail/sakhalin_a20_7_railcar/model_sakhalin_a20_7_railcar.tscn", 5, 5],
+		["res://assets/meshes/vehicles/rail/dr_v60/model_dr_v60.tscn", 5, 5],
+		["res://assets/meshes/vehicles/rail/loco_tu6a/model_loco_tu6a.tscn", 2, 3],
+		["res://assets/meshes/vehicles/rail/sakhalin_tg16_diesel/model_sakhalin_tg16_diesel.tscn", 5, 0],
+		["res://assets/meshes/vehicles/rail/saxon_iv_k/model_saxon_iv_k.tscn", 3, 2],
 	]:
 		var model: Node3D = load(case[0]).instantiate()
 		var front: Array[VehicleLamp3D] = []
 		var rear: Array[VehicleLamp3D] = []
-		for node: Node in model.find_children("*", "VehicleLamp3D", true, false):
+		var all_lamps := model.find_children("*", "VehicleLamp3D", true, false)
+		check(all_lamps.size() == _lamps(model).size(),
+			"%s: every lamp sits in the VehicleLamps node, where the lights find it" % case[0].get_file())
+		for node: Node in all_lamps:
 			var lamp := node as VehicleLamp3D
+			check(lamp._get_configuration_warnings().is_empty(), "%s: %s has no editor warning" % [case[0].get_file(), lamp.name])
 			(front if lamp.end == EnumVehicleEnd.FRONT else rear).append(lamp)
 		check(front.size() == case[1] and rear.size() == case[2],
 			"%s: %d front and %d rear lamps (found %d, %d)" % [case[0].get_file(), case[1], case[2], front.size(), rear.size()])
@@ -160,30 +206,30 @@ func _test_model_lamps() -> bool:
 		model.free()
 	return true
 
-## Which end of which vehicle leads, trails or is coupled, for a lone vehicle and a three-vehicle train,
-## with the train reversed and with a vehicle turned round in the consist.
+## Which end of which vehicle leads, trails or is coupled (dark), for a lone vehicle and a three-vehicle
+## train, with the train reversed and with a vehicle turned round in the consist.
 func _test_end_roles() -> bool:
-	const Role = VehicleLightsControl.EndRole
+	const State = VehicleLamps.EndState
 	const FRONT = EnumVehicleEnd.FRONT
 	const REAR = EnumVehicleEnd.REAR
-	var role := VehicleLightsControl.end_role
-	check(role.call(0, 1, false, false, FRONT) == Role.LEADING, "A lone vehicle leads with its front end")
-	check(role.call(0, 1, false, false, REAR) == Role.TRAILING, "A lone vehicle trails with its rear end")
-	check(role.call(0, 1, true, false, FRONT) == Role.TRAILING, "Reversed, its front end trails")
-	check(role.call(0, 1, true, false, REAR) == Role.LEADING, "Reversed, its rear end leads")
-	check(role.call(0, 1, false, true, REAR) == Role.LEADING, "Turned round, its rear end leads")
-	check(role.call(0, 1, true, true, FRONT) == Role.LEADING, "Turned round and reversed, the front end leads again")
+	var state := VehicleLightsControl.end_state
+	check(state.call(0, 1, false, false, FRONT) == State.LEADING, "A lone vehicle leads with its front end")
+	check(state.call(0, 1, false, false, REAR) == State.TRAILING, "A lone vehicle trails with its rear end")
+	check(state.call(0, 1, true, false, FRONT) == State.TRAILING, "Reversed, its front end trails")
+	check(state.call(0, 1, true, false, REAR) == State.LEADING, "Reversed, its rear end leads")
+	check(state.call(0, 1, false, true, REAR) == State.LEADING, "Turned round, its rear end leads")
+	check(state.call(0, 1, true, true, FRONT) == State.LEADING, "Turned round and reversed, the front end leads again")
 
-	check(role.call(0, 3, false, false, FRONT) == Role.LEADING, "Train: the first vehicle's front leads")
-	check(role.call(0, 3, false, false, REAR) == Role.INNER, "Train: the first vehicle's rear is coupled")
-	check(role.call(1, 3, false, false, FRONT) == Role.INNER and role.call(1, 3, false, false, REAR) == Role.INNER,
+	check(state.call(0, 3, false, false, FRONT) == State.LEADING, "Train: the first vehicle's front leads")
+	check(state.call(0, 3, false, false, REAR) == State.DARK, "Train: the first vehicle's rear is coupled")
+	check(state.call(1, 3, false, false, FRONT) == State.DARK and state.call(1, 3, false, false, REAR) == State.DARK,
 		"Train: both ends of a middle vehicle are coupled")
-	check(role.call(2, 3, false, false, REAR) == Role.TRAILING, "Train: the last vehicle's rear trails")
-	check(role.call(2, 3, false, false, FRONT) == Role.INNER, "Train: the last vehicle's front is coupled")
-	check(role.call(2, 3, true, false, REAR) == Role.LEADING, "Reversed train: the last vehicle's rear leads")
-	check(role.call(0, 3, true, false, FRONT) == Role.TRAILING, "Reversed train: the first vehicle's front trails")
-	check(role.call(0, 3, true, false, REAR) == Role.INNER, "Reversed train: the first vehicle's rear stays coupled")
-	check(role.call(2, 3, false, true, FRONT) == Role.TRAILING,
+	check(state.call(2, 3, false, false, REAR) == State.TRAILING, "Train: the last vehicle's rear trails")
+	check(state.call(2, 3, false, false, FRONT) == State.DARK, "Train: the last vehicle's front is coupled")
+	check(state.call(2, 3, true, false, REAR) == State.LEADING, "Reversed train: the last vehicle's rear leads")
+	check(state.call(0, 3, true, false, FRONT) == State.TRAILING, "Reversed train: the first vehicle's front trails")
+	check(state.call(0, 3, true, false, REAR) == State.DARK, "Reversed train: the first vehicle's rear stays coupled")
+	check(state.call(2, 3, false, true, FRONT) == State.TRAILING,
 		"A last vehicle turned round trails with its front end")
 	return true
 
@@ -207,7 +253,7 @@ func _test_train_lamps() -> bool:
 		var result: Array = []
 		for end: StringName in [FRONT, EnumVehicleEnd.REAR]:
 			var seen: Dictionary = {}
-			for lamp: VehicleLamp3D in VehicleLightsControl.lamps_of(vehicle):
+			for lamp: VehicleLamp3D in _lamps(vehicle):
 				if lamp.end == end:
 					seen[lamp.current_glow()] = true
 			result.append(seen.keys()[0] if seen.size() == 1 else "mixed")
@@ -236,3 +282,8 @@ func _test_train_lamps() -> bool:
 	first.free()
 	second.free()
 	return true
+
+## The lamps of a model, through its VehicleLamps node; none without one.
+func _lamps(model: Node) -> Array[VehicleLamp3D]:
+	var group := VehicleLamps.of(model)
+	return group.lamps() if group != null else ([] as Array[VehicleLamp3D])

@@ -4,7 +4,7 @@
 ## Why: a train cannot turn round. Driving it backwards, the player should look out of the cab at the
 ## other end, as a real driver changes cabs (see the train reverse camera idea). So a motored vehicle
 ## gets one camera per cab, each marked with its `end`; the driving view can then pick the camera of
-## whichever end leads (FRONT when the vehicle's −Z end leads, see VehicleLightsControl.end_role()).
+## whichever end leads (FRONT when the vehicle's −Z end leads, see VehicleLightsControl.end_state()).
 ## For now the driving view still takes the first node named "Camera3D" (Train3D.get_cam()); turning
 ## a model's camera into this class changes nothing until that switch is built.
 ##

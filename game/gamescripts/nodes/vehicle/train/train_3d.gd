@@ -4,8 +4,9 @@ class_name Train3D extends InventoryEntity3D
 const EMPTY_SCENE_PATH = "res://scenes/subscenes/vehicle/train_3d.tscn"
 
 signal on_vehicle_added(veh3d: RailVehicle3D)
-## The consist was rebuilt (TrainCoupling: coupling or splitting); vehicles, their order, facing
-## or the train's direction may have changed. The lamps (VehicleLightsControl) follow it.
+## The consist changed: a vehicle was added (spawning) or the consist rebuilt (TrainCoupling: coupling
+## or splitting); vehicles, their order, facing or the train's direction may have changed.
+## The lamps (VehicleLightsControl) follow it.
 signal consist_changed
 signal player_driving_changed
 
@@ -132,6 +133,7 @@ func add_vehicle(veh3d: RailVehicle3D, is_locomotive: bool = false):
 	$TrainVehicles.add_child(veh3d)
 	self.refresh_capacity()
 	self.on_vehicle_added.emit(veh3d)
+	self.consist_changed.emit()
 
 ## Retain the actual vehicles, including their models, cameras and collision bodies.
 func replace_consist(ordered: Array[RailVehicle3D]) -> void:

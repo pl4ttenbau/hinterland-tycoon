@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://6cutts1xcfx5" path="res://assets/textures/particles/smoke/smoke5.png" id="5_d1qo3"]
 [ext_resource type="Material" uid="uid://cutbk7c2igem7" path="res://assets/packed/particles/small_diesel_smoke_particle_mat.tres" id="6_mv2wk"]
 [ext_resource type="Script" path="res://game/gamescripts/nodes/vehicle/vehicle_lamp_3d.gd" id="lamp_script"]
+[ext_resource type="Script" path="res://game/gamescripts/nodes/vehicle/vehicle_lamps.gd" id="lamps_group_script"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_jmn73"]
 size = Vector3(2.9552002, 4.1379395, 14.331787)
@@ -44,35 +45,38 @@ shape = SubResource("BoxShape3D_jmn73")
 [node name="Camera3D" type="Camera3D" parent="." unique_id=30919705]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.71362615, 3.551982, -1.1871294)
 
-[node name="LampFrontLeft" type="Node3D" parent="."]
+[node name="VehicleLamps" type="Node3D" parent="."]
+script = ExtResource("lamps_group_script")
+
+[node name="LampFrontLeft" type="Node3D" parent="VehicleLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.721, 1.777, -6.443)
 script = ExtResource("lamp_script")
 diameter = 0.3
 
-[node name="LampFrontRight" type="Node3D" parent="."]
+[node name="LampFrontRight" type="Node3D" parent="VehicleLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.721, 1.777, -6.443)
 script = ExtResource("lamp_script")
 diameter = 0.3
 
-[node name="LampFrontTop" type="Node3D" parent="."]
+[node name="LampFrontTop" type="Node3D" parent="VehicleLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.314, -6.387)
 script = ExtResource("lamp_script")
 beam = true
 diameter = 0.15
 
-[node name="LampRearLeft" type="Node3D" parent="."]
+[node name="LampRearLeft" type="Node3D" parent="VehicleLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.721, 1.777, 6.403)
 script = ExtResource("lamp_script")
 end = "REAR"
 diameter = 0.3
 
-[node name="LampRearRight" type="Node3D" parent="."]
+[node name="LampRearRight" type="Node3D" parent="VehicleLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.721, 1.777, 6.403)
 script = ExtResource("lamp_script")
 end = "REAR"
 diameter = 0.3
 
-[node name="LampRearTop" type="Node3D" parent="."]
+[node name="LampRearTop" type="Node3D" parent="VehicleLamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.314, 6.346)
 script = ExtResource("lamp_script")
 end = "REAR"

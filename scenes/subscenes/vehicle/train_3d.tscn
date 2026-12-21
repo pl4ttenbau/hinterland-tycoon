@@ -42,5 +42,5 @@ script = ExtResource("8_audio")
 [node name="Horn" type="Node3D" parent="."]
 script = ExtResource("9_horn")
 
-[node name="Lights" type="Node3D" parent="."]
+[node name="Lights" type="Node" parent="."]
 script = ExtResource("10_lights")

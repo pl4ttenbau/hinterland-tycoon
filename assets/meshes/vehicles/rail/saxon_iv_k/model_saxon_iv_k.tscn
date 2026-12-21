@@ -7,6 +7,8 @@
 [ext_resource type="PackedScene" path="res://addons/steam_exhaust/steam_exhaust.tscn" id="5_2b155"]
 [ext_resource type="Script" uid="uid://dg4qw56elbav5" path="res://game/gamescripts/nodes/vehicle/movement/mpsb_12_chimney_exhaust.gd" id="6_vq7f3"]
 [ext_resource type="Texture2D" uid="uid://boo7hugeeng6u" path="res://assets/textures/particles/smoke/smoke3.png" id="7_4ybsu"]
+[ext_resource type="Script" uid="uid://iegrwmr7ochk" path="res://game/gamescripts/nodes/vehicle/vehicle_lamps.gd" id="8_7hxlo"]
+[ext_resource type="Script" uid="uid://dpv1b64ryvang" path="res://game/gamescripts/nodes/vehicle/vehicle_lamp_3d.gd" id="9_ladnr"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_qwrwv"]
 size = Vector3(2.0800476, 3.1834717, 8.873482)
@@ -134,3 +136,37 @@ draw_pass_1 = SubResource("QuadMesh_mqdw6")
 
 [node name="Camera3D" type="Camera3D" parent="." unique_id=609368113]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7071308, 1.212426, -3.6021378)
+
+[node name="VehicleLamps" type="Node3D" parent="." unique_id=2116823609]
+script = ExtResource("8_7hxlo")
+metadata/_custom_type_script = "uid://iegrwmr7ochk"
+
+[node name="LampFrontTop" type="Node3D" parent="VehicleLamps" unique_id=2061149381]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.019, 2.278, -3.86)
+script = ExtResource("9_ladnr")
+kind = 0
+beam = true
+diameter = 0.2
+
+[node name="LampFrontLeft" type="Node3D" parent="VehicleLamps" unique_id=855053143]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.696, 1.704, -3.615)
+script = ExtResource("9_ladnr")
+diameter = 0.2
+
+[node name="LampFrontRight" type="Node3D" parent="VehicleLamps" unique_id=1071564328]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.696, 1.704, -3.615)
+script = ExtResource("9_ladnr")
+diameter = 0.2
+
+[node name="LampRearLeft" type="Node3D" parent="VehicleLamps" unique_id=143667448]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.696, 1.788, 4.375)
+script = ExtResource("9_ladnr")
+end = "REAR"
+beam = true
+diameter = 0.2
+
+[node name="LampRearRight" type="Node3D" parent="VehicleLamps" unique_id=1504602815]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.696, 1.788, 4.375)
+script = ExtResource("9_ladnr")
+end = "REAR"
+diameter = 0.2
