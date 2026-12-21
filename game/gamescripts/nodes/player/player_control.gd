@@ -144,13 +144,26 @@ func exit_vehicle() -> bool:
 
 
 ## H while driving blows the vehicle's horn or whistle (VehicleHorn picks the sound).
+## F switches the lights: the vehicle's while driving (VehicleLightsControl, the same for every kind
+## of vehicle), the player's flashlight while walking.
 func _unhandled_key_input(event: InputEvent) -> void:
-	if not event.is_action_pressed(&"horn") or UiState.is_world_input_blocked() or not is_instance_valid(_vehicle):
+	if UiState.is_world_input_blocked():
 		return
-	var horn := VehicleHorn.of(_vehicle)
-	if horn != null:
-		horn.blow()
-		get_viewport().set_input_as_handled()
+	if not is_instance_valid(_vehicle):
+		if event.is_action_pressed(&"lights") and is_instance_valid(avatar) and is_instance_valid(avatar.flashlight):
+			avatar.flashlight.toggle()
+			get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed(&"horn"):
+		var horn := VehicleHorn.of(_vehicle)
+		if horn != null:
+			horn.blow()
+			get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"lights"):
+		var lights := VehicleLightsControl.of(_vehicle)
+		if lights != null:
+			lights.toggle()
+			get_viewport().set_input_as_handled()
 
 
 func _on_vehicle_exiting() -> void:
