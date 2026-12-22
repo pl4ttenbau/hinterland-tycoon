@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://cf1cy2vv1yu4"]
+
+[ext_resource type="PackedScene" uid="uid://bolxe03np26ui" path="res://assets/meshes/industry/production_hall/mesh/orig_production_hall.gltf" id="1_s6xlr"]
+
+[node name="DecoMeshProductionHall" unique_id=1693204699 instance=ExtResource("1_s6xlr")]
+
+[node name="AuxiliaryProductionHall" parent="." index="0" unique_id=973804353]
+layers = 8
+visibility_range_end = 250.0
+visibility_range_end_margin = 25.0

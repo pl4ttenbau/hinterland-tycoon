@@ -44,6 +44,12 @@
 		"construction": null
 	},
 	{
+		"key": "production_hall",
+		"display_name": "Production Hall",
+		"scene_path": "res://assets/meshes/industry/production_hall/production_hall.tscn",
+		"construction": null
+	},
+	{
 		"key": "restaurant",
 		"display_name": "Restaurant",
 		"scene_path": "res://assets/meshes/industry/restaurant/restaurant.tscn",

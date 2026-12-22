@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://cd3dxxkjmysev"]
+
+[ext_resource type="PackedScene" uid="uid://bolxe03np26ui" path="res://assets/meshes/industry/production_hall/mesh/orig_production_hall.gltf" id="1_vqbgc"]
+[ext_resource type="Script" uid="uid://djbnfqrei1eq" path="res://game/gamescripts/nodes/construction/building_mesh_3d.gd" id="2_1mrfl"]
+
+[node name="BuildingMeshProductionHall" unique_id=1693204699 instance=ExtResource("1_vqbgc")]
+script = ExtResource("2_1mrfl")
+
+[node name="AuxiliaryProductionHall" parent="." index="0" unique_id=973804353]
+layers = 8
+visibility_range_end = 250.0
+visibility_range_end_margin = 25.0
