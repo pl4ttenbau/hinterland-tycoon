@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" uid="uid://dfps4gg6r750j" path="res://game/gamescripts/nodes/world/collections/world_map_scene.gd" id="1_hp62h"]
 [ext_resource type="PackedScene" uid="uid://b8mqhxvhnuum1" path="res://world/franzburger/mapscenes/terrain/terrain_franzburger.tscn" id="2_e1tfh"]
-[ext_resource type="Material" uid="uid://cgk4glwmc4vk2" path="res://addons/terrain_3d/extras/shaders/M_ocean.tres" id="3_4dkm6"]
 [ext_resource type="Script" uid="uid://bseoc0cy4oqv8" path="res://game/gamescripts/nodes/world/collections/world_houses.gd" id="3_ldr64"]
 [ext_resource type="PackedScene" uid="uid://cunbmcqmoxv0j" path="res://world/franzburger/mapscenes/towns_franzburger.tscn" id="4_2qmku"]
 [ext_resource type="PackedScene" uid="uid://cp883osw2d0mi" path="res://assets/meshes/vehicles/air/old_mig/static_old_mig.tscn" id="4_8u5ck"]
@@ -65,7 +64,6 @@ terrain = NodePath("WorldTerrain")
 metadata/_custom_type_script = "uid://dfps4gg6r750j"
 
 [node name="WorldTerrain" parent="." unique_id=1285850563 instance=ExtResource("2_e1tfh")]
-ocean_material = ExtResource("3_4dkm6")
 
 [node name="Residences" type="Node" parent="." unique_id=1775273667 node_paths=PackedStringArray("world_scene")]
 script = ExtResource("3_ldr64")
@@ -1722,7 +1720,7 @@ type_key = "FISHERY"
 ind_name = "Zingster Fisch"
 metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
 
-[node name="Hohendorf_Estate" type="Marker3D" parent="Industries"]
+[node name="Hohendorf_Estate" type="Marker3D" parent="Industries" unique_id=1441820058]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 468.769, 23.797, -806.61)
 gizmo_extents = 10.0
 script = ExtResource("6_xms7c")
@@ -1731,7 +1729,7 @@ type_key = "ESTATE"
 ind_name = "Hohendorf Estate"
 metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
 
-[node name="Divitz_Estate" type="Marker3D" parent="Industries"]
+[node name="Divitz_Estate" type="Marker3D" parent="Industries" unique_id=269090434]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -691.573, 23.225, -412.737)
 gizmo_extents = 10.0
 script = ExtResource("6_xms7c")
@@ -1740,7 +1738,7 @@ type_key = "ESTATE"
 ind_name = "Divitz Estate"
 metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
 
-[node name="Gross_Kordshagen_Estate" type="Marker3D" parent="Industries"]
+[node name="Gross_Kordshagen_Estate" type="Marker3D" parent="Industries" unique_id=1065171718]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -74.349, 23.703, -413.901)
 gizmo_extents = 10.0
 script = ExtResource("6_xms7c")
@@ -1749,7 +1747,7 @@ type_key = "ESTATE"
 ind_name = "Groß Kordshagen Estate"
 metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
 
-[node name="Hessenburg_Estate" type="Marker3D" parent="Industries"]
+[node name="Hessenburg_Estate" type="Marker3D" parent="Industries" unique_id=1705465326]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1325, 23.893, -226)
 gizmo_extents = 10.0
 script = ExtResource("6_xms7c")
