@@ -222,9 +222,9 @@ func test_lines_dialog() -> bool:
 	var rows: Array[TreeItem] = table.get_root().get_children()
 	check(rows.size() == 2 and table.visible, "One row per line: %d" % rows.size())
 	if rows.size() == 2:
-		check(rows[0].get_text(0) == "Ring" and rows[0].get_text(1) == "Buses and trucks" and rows[0].get_text(3) == "1",
+		check(rows[0].get_text(0) == "Ring" and rows[0].get_text(1) == "Road" and rows[0].get_text(3) == "1",
 			"The bus line shows its kind and its car")
-		check(rows[1].get_text(0) == "Harbour" and rows[1].get_text(1) == "Trams" and rows[1].get_text(2) == "0",
+		check(rows[1].get_text(0) == "Harbour" and rows[1].get_text(1) == "Tram" and rows[1].get_text(2) == "0",
 			"The tram line shows its kind and no stops")
 	store.remove(ring.num)
 	check(table.get_root().get_child_count() == 1, "A removed line drops out of the open dialog")
@@ -480,7 +480,7 @@ func test_new_line() -> bool:
 	viewport.add_child(lines_dialog)
 	check(not (lines_dialog.get_node("%NewLine") as Button).disabled, "A new line can be made at any time")
 	var asking: NewLineDialog = lines_dialog._on_new_line_pressed()
-	check(asking != null and asking.picked_kind() == EnumInfrDomain.ROAD, "It asks, buses and trucks first")
+	check(asking != null and asking.picked_kind() == EnumInfrDomain.ROAD, "It asks, road first")
 	if asking == null:
 		viewport.free()
 		return true

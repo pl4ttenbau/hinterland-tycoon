@@ -346,7 +346,7 @@ func test_lines() -> bool:
 		"A road stop on a rail line is refused: %s" % LineRouteUpdate.validate(rail_line, bad))
 	check(LineAssignment.assign(train, rail_line) == "" and train.line_num == rail_line.num and train.plan_execution.running,
 		"The train joins the rail line and starts: %s" % train.plan_execution.status)
-	check(LineList.row(rail_line, 1)[1] == "Trains", "The Lines list calls its kind Trains")
+	check(LineList.row(rail_line, 1)[1] == "Rail", "The Lines list calls its kind Rail")
 	check(NewLineDialog.KINDS.has(EnumInfrDomain.RAIL), "New lines can be made for trains")
 	train.plan_execution.stop(train)
 	LineAssignment.release(train)

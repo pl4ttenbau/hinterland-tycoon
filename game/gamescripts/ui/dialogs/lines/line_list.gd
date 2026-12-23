@@ -13,7 +13,7 @@ signal line_selected(line: TransitLine)
 
 enum Column { NAME, KIND, STOPS, VEHICLES, FREQUENCY }
 
-const TITLES: Array[String] = ["Line", "Vehicles for", "Stops", "Running", "Comes"]
+const TITLES: Array[String] = ["Line", "Kind", "Stops", "Running", "Comes"]
 
 ## The store this page shows (Managers.lines unless a test gives another).
 var lines: LineStore
@@ -111,12 +111,10 @@ static func frequency_of(line: TransitLine) -> String:
 	return TransitHeadway.label(route.headway, line.lap_seconds > 0.0) if route != null else "—"
 
 
-## The cells of `line`'s row: "Ring", "Buses and trucks" (or "Trams", "Trains"), "8", "3", "every 3 min".
+## The cells of `line`'s row: "Ring", "Road" (or "Tram", "Rail"), "8", "3", "every 3 min".
 static func row(line: TransitLine, vehicle_count: int, frequency: String = "—") -> PackedStringArray:
 	var stops: int = 0
 	for point: RoutePoint in line.plan.points:
 		if point != null and point.kind == RoutePoint.Kind.STOP:
 			stops += 1
-	var vehicles: String = LineAssignment.mode_vehicles(line.mode)
-	var kind: String = vehicles.left(1).to_upper() + vehicles.substr(1)
-	return PackedStringArray([line.display_name(), kind, str(stops), str(vehicle_count), frequency])
+	return PackedStringArray([line.display_name(), EnumInfrDomain.title(line.mode), str(stops), str(vehicle_count), frequency])
