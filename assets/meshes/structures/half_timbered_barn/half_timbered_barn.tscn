@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://0dm7tfhu5lup" path="res://game/gamescripts/nodes/structures/residence_3d.gd" id="1_q2107"]
 [ext_resource type="Script" path="res://game/gamescripts/nodes/structures/residence_door.gd" id="door_marker"]
-[ext_resource type="Script" uid="uid://chalq0opfem2r" path="res://game/gamescripts/nodes/structures/res_bld_collider.gd" id="2_bb2cl"]
+[ext_resource type="Script" uid="uid://bjj02tduewuut" path="res://game/gamescripts/nodes/common/clickable_collider.gd" id="2_bb2cl"]
 [ext_resource type="ArrayMesh" uid="uid://oc5u0xnyqqpt" path="res://assets/meshes/structures/half_timbered_barn/half_timbered_barn.obj" id="2_ggw8a"]
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_ggw8a"]
@@ -24,7 +24,7 @@ mesh = ExtResource("2_ggw8a")
 [node name="ResBldCollider" type="StaticBody3D" parent="."]
 physics_material_override = SubResource("PhysicsMaterial_ggw8a")
 script = ExtResource("2_bb2cl")
-metadata/_custom_type_script = "uid://chalq0opfem2r"
+metadata/_custom_type_script = "uid://bjj02tduewuut"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="ResBldCollider"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.168365, 5.36136, -0.0531616)

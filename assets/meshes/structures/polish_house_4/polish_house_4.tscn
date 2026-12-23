@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://0dm7tfhu5lup" path="res://game/gamescripts/nodes/structures/residence_3d.gd" id="1_fiyle"]
 [ext_resource type="Script" path="res://game/gamescripts/nodes/structures/residence_door.gd" id="door_marker"]
 [ext_resource type="ArrayMesh" uid="uid://bbsalwsqyqsfo" path="res://assets/meshes/structures/polish_house_4/polish_house_4.obj" id="2_11i8a"]
-[ext_resource type="Script" uid="uid://chalq0opfem2r" path="res://game/gamescripts/nodes/structures/res_bld_collider.gd" id="3_d6slb"]
+[ext_resource type="Script" uid="uid://bjj02tduewuut" path="res://game/gamescripts/nodes/common/clickable_collider.gd" id="3_d6slb"]
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_11i8a"]
 
@@ -23,7 +23,7 @@ mesh = ExtResource("2_11i8a")
 [node name="ClickableCollider" type="StaticBody3D" parent="."]
 physics_material_override = SubResource("PhysicsMaterial_11i8a")
 script = ExtResource("3_d6slb")
-metadata/_custom_type_script = "uid://chalq0opfem2r"
+metadata/_custom_type_script = "uid://bjj02tduewuut"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="ClickableCollider"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.25, 0.05)

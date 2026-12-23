@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bvqxrlsw8usx8" path="res://game/gamescripts/nodes/infr/station/building/rail_platform_3d.gd" id="1_pjj2v"]
 [ext_resource type="PackedScene" uid="uid://6o3g8lb8wjmf" path="res://assets/meshes/infr/stops/passenger_platform/mesh/mesh_passenger_platform.tscn" id="2_visual"]
-[ext_resource type="Script" uid="uid://3luml11nug4p" path="res://game/gamescripts/nodes/infr/station/station_collider.gd" id="5_tqp2s"]
+[ext_resource type="Script" uid="uid://bjj02tduewuut" path="res://game/gamescripts/nodes/common/clickable_collider.gd" id="5_tqp2s"]
 [ext_resource type="Script" uid="uid://b1nlr066px1bg" path="res://game/gamescripts/nodes/infr/station/building/station_platform_surface.gd" id="7_0cmdo"]
 [ext_resource type="PackedScene" uid="uid://bl6q0ko1pyurs" path="res://assets/meshes/goods/platform/passenger/passenger3.tscn" id="8_013s3"]
 

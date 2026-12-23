@@ -194,7 +194,7 @@ func test_shared_stock(rail_view: RailStation3D, bus: BusStop3D) -> bool:
 	interchange.connections.connect_industry(data, [bus.station])
 	var industry := Industry3D.new()
 	industry.industry = data
-	var collider := IndustryCollider.new()
+	var collider := ClickableCollider.new()
 	industry.add_child(collider)
 	add_child(industry)
 	var industry_access: InventoryEndpoint = InventoryEndpoint.from_node(industry)
@@ -259,7 +259,7 @@ func add_town_center(town: TownData, world_position: Vector3) -> Town3D:
 	return center
 
 
-func test_live_industry_recipe(collider: IndustryCollider, production: IndustryProduction) -> bool:
+func test_live_industry_recipe(collider: ClickableCollider, production: IndustryProduction) -> bool:
 	var handler := BaseEntityClickHandler.new()
 	add_child(handler)
 	check(handler.handle_click(collider), "Clicking the sawmill opens its recipe dialog")
@@ -284,8 +284,8 @@ func test_live_industry_recipe(collider: IndustryCollider, production: IndustryP
 func test_station_dialogs(rail_link: RailStop3D, bus: BusStop3D) -> bool:
 	var handler := BaseEntityClickHandler.new()
 	add_child(handler)
-	var rail_collider: StationCollider = rail_link.get_node("StationBuilding3D/StationBody")
-	var road_collider: StationCollider = bus.get_node("Model/OppositeShelter/ShelterClick")
+	var rail_collider: ClickableCollider = rail_link.get_node("StationBuilding3D/StationBody")
+	var road_collider: ClickableCollider = bus.get_node("Model/OppositeShelter/ShelterClick")
 	var hidden_platform: Node3D = rail_collider.get_parent()
 	var platform_shape: CollisionShape3D = rail_collider.get_node("StationShape3D")
 	check(not hidden_platform.visible and platform_shape.disabled, "hideBuilding removes the platform and its collision")
@@ -293,7 +293,7 @@ func test_station_dialogs(rail_link: RailStop3D, bus: BusStop3D) -> bool:
 		"hideBuilding leaves the sign and station catchment active")
 
 	# Both physical station models open the same information through the click handler.
-	for collider: StationCollider in [rail_collider, road_collider]:
+	for collider: ClickableCollider in [rail_collider, road_collider]:
 		check(handler.handle_click(collider), "Clicking a station opens its information dialog")
 		var dialog := UiState.current_diag as ModalGameDialog
 		if dialog == null:

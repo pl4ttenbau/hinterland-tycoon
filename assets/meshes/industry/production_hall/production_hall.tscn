@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dkjwwmkbxo38y" path="res://game/gamescripts/nodes/industry/industry3d.gd" id="1_dqbfc"]
 [ext_resource type="PackedScene" uid="uid://cd3dxxkjmysev" path="res://assets/meshes/industry/production_hall/mesh/building_mesh_production_hall.tscn" id="2_qxgqi"]
-[ext_resource type="Script" uid="uid://byfh10jnd57t6" path="res://game/gamescripts/resources/structures/industry/industry_collider.gd" id="3_ttnu7"]
+[ext_resource type="Script" uid="uid://bjj02tduewuut" path="res://game/gamescripts/nodes/common/clickable_collider.gd" id="3_ttnu7"]
 [ext_resource type="Script" uid="uid://cbhvwirshj8vf" path="res://game/gamescripts/nodes/inventory/inventory_container.gd" id="4_svqb1"]
 [ext_resource type="Script" uid="uid://dq7weqlqjc2rw" path="res://game/gamescripts/resources/goods/inventory/goods_inventory.gd" id="5_fbqe1"]
 [ext_resource type="Script" uid="uid://ddk4jv4q07x08" path="res://game/gamescripts/resources/goods/inventory/base_goods_storage.gd" id="6_rjpmj"]
@@ -31,7 +31,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15226555, 0)
 
 [node name="IndustryCollider" type="StaticBody3D" parent="." unique_id=1714064199]
 script = ExtResource("3_ttnu7")
-metadata/_custom_type_script = "uid://byfh10jnd57t6"
+metadata/_custom_type_script = "uid://bjj02tduewuut"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="IndustryCollider" unique_id=1134302406]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08635712, 3.832018, -0.041381836)

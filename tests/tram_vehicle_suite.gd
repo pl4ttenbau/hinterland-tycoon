@@ -300,7 +300,7 @@ func test_depot() -> bool:
 		"No U-turn endcap is drawn where the depot stands; the other line end keeps its endcap")
 	check(loader.network.is_capped(2, false), "The U-turn track itself stays: trams turn round inside the depot")
 	GlobalState.tram_depots = previous_depots
-	check(view.get_node("TramDepotCollider").get_click_ref().entity_type == EnumEntityType.TRAM_DEPOT, "Clicking the depot refers to the tram depot")
+	check((view.get_node("TramDepotCollider") as ClickableCollider).click_owner() == view, "A click on the building reaches the tram depot")
 	view.free()
 
 	# Buying: no player, so no money changes hands here (the road suite covers paying).

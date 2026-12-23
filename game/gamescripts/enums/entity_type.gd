@@ -2,7 +2,7 @@
 ##
 ## Each value is a StringName equal to its constant name (`STOP == &"STOP"`), so removing or
 ## reordering a kind never shifts the meaning of another one (as happened with the old NODE_STATION).
-## Used by GameEntityData.type and by ClickRef to say what was clicked.
+## Used by GameEntityData.type.
 class_name EnumEntityType extends RefCounted
 
 const PLAYER := &"PLAYER"

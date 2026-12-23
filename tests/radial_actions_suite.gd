@@ -444,8 +444,7 @@ func _test_survey_marker(handler: ActionHandler, prospecting: ProspectingManager
 		return
 	var signpost := marker.get_node("Signpost") as MeshInstance3D
 	check(signpost != null and signpost.mesh != null and signpost.scene_file_path.ends_with("/prospecting/prospect_marker.tscn"), "Survey sign uses the dedicated prospecting model")
-	var reference: ClickRef = marker.get_click_ref()
-	check(reference.entity_type == EnumEntityType.MARKER and reference.entity_num == marker.marker_num, "Survey sign has a numbered MARKER click reference")
+	check(marker.click_owner() == marker and marker.marker_num == 1, "The survey sign takes its own clicks")
 	check(handler._on_action_triggered("Prospect"), "Prospect reopens a surveyed spot")
 	var dialog := UiState.current_diag as ProspectDialog
 	check(dialog != null and dialog.readings == expected, "Nearby prospecting shows the saved results immediately")

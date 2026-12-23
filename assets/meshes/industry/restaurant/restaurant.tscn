@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dkjwwmkbxo38y" path="res://game/gamescripts/nodes/industry/industry3d.gd" id="1_jfdgb"]
 [ext_resource type="PackedScene" uid="uid://db525awq7335k" path="res://assets/meshes/industry/restaurant/mesh/mesh_restaurant.tscn" id="2_d7t2n"]
-[ext_resource type="Script" uid="uid://byfh10jnd57t6" path="res://game/gamescripts/resources/structures/industry/industry_collider.gd" id="3_ljf2g"]
+[ext_resource type="Script" uid="uid://bjj02tduewuut" path="res://game/gamescripts/nodes/common/clickable_collider.gd" id="3_ljf2g"]
 [ext_resource type="Script" uid="uid://cbhvwirshj8vf" path="res://game/gamescripts/nodes/inventory/inventory_container.gd" id="6_qra3x"]
 [ext_resource type="Script" uid="uid://dq7weqlqjc2rw" path="res://game/gamescripts/resources/goods/inventory/goods_inventory.gd" id="7_qqtyg"]
 [ext_resource type="Script" uid="uid://ddk4jv4q07x08" path="res://game/gamescripts/resources/goods/inventory/base_goods_storage.gd" id="8_d7t2n"]
@@ -46,7 +46,7 @@ metadata/_custom_type_script = "uid://dkjwwmkbxo38y"
 [node name="IndustryCollider" type="StaticBody3D" parent="." unique_id=740215182]
 visible = false
 script = ExtResource("3_ljf2g")
-metadata/_custom_type_script = "uid://byfh10jnd57t6"
+metadata/_custom_type_script = "uid://bjj02tduewuut"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="IndustryCollider" unique_id=399265933]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.024742126, 7.2625732, -0.09074402)

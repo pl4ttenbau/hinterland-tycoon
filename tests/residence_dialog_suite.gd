@@ -140,7 +140,7 @@ func _test_open_station() -> bool:
 func _test_click() -> bool:
 	var view := Residence3D.new()
 	view.res_bld_obj = _house()
-	var body := ResBldCollider.new()
+	var body := ClickableCollider.new()
 	view.add_child(body)
 	tree.root.add_child(view)
 	var handler := BaseEntityClickHandler.new()

@@ -56,12 +56,16 @@ func _test_owner() -> bool:
 	return true
 
 
-## In the real scenes every clickable body finds the scene's root: the house, depot, switch or bus stop.
+## In the real scenes every clickable body finds the scene's root: the house, industry, depot,
+## switch or bus stop.
 func _test_scenes() -> bool:
 	var paths: Array[String] = [RailDepot3D.SCENE_PATH, RoadDepot3D.SCENE_PATH, TramDepot3D.SCENE_PATH,
 		RailJunction3D.SCENE_PATH, "res://scenes/subscenes/infr/station/bus_stop_3d.tscn"]
 	for type: ResBldType in GameTypes.res_bld_type_store.get_all():
 		paths.append(type.scene_path)
+	for type: IndustryType in GameTypes.industry_types:
+		if type.building != null and not paths.has(type.building.scene_path):
+			paths.append(type.building.scene_path)
 	for path: String in paths:
 		var root: Node = (load(path) as PackedScene).instantiate()
 		var bodies: Array[ClickableCollider] = []

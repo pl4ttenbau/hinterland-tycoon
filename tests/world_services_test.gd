@@ -112,7 +112,7 @@ func test_road_depot() -> bool:
 	inward.y = 0.0
 	self.check(entrance.global_position.distance_to(endpoint) < 0.001, "Garage entrance meets the live road endpoint")
 	self.check(entrance.global_basis.z.dot(inward.normalized()) > 0.999, "Garage entrance faces back along the road")
-	self.check((view.get_node("RoadDepotCollider") as RoadDepotCollider).get_click_ref().entity_num == 73, "Collider reports the road depot ID")
+	self.check((view.get_node("RoadDepotCollider") as ClickableCollider).click_owner() == view, "A click on the building reaches the road depot")
 	coordinator.free()
 	GlobalState.selected_map_name = previous_map
 	GlobalState.road_depots = previous_depots

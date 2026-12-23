@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://0dm7tfhu5lup" path="res://game/gamescripts/nodes/structures/residence_3d.gd" id="1_res"]
 [ext_resource type="PackedScene" uid="uid://dc4si2vipw041" path="res://assets/meshes/structures/harz_row_houses/mesh/mesh_harz_row_houses.tscn" id="2_l51hq"]
-[ext_resource type="Script" uid="uid://chalq0opfem2r" path="res://game/gamescripts/nodes/structures/res_bld_collider.gd" id="3_ht6ou"]
+[ext_resource type="Script" uid="uid://bjj02tduewuut" path="res://game/gamescripts/nodes/common/clickable_collider.gd" id="3_ht6ou"]
 [ext_resource type="Script" uid="uid://dbn62d6fvquef" path="res://game/gamescripts/nodes/structures/residence_door.gd" id="4_l51hq"]
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_aan2o"]
@@ -20,7 +20,7 @@ metadata/_custom_type_script = "uid://0dm7tfhu5lup"
 [node name="ResBldCollider" type="StaticBody3D" parent="." unique_id=539329626]
 physics_material_override = SubResource("PhysicsMaterial_aan2o")
 script = ExtResource("3_ht6ou")
-metadata/_custom_type_script = "uid://chalq0opfem2r"
+metadata/_custom_type_script = "uid://bjj02tduewuut"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="ResBldCollider" unique_id=1617156478]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0021089315, 5.4023986, -0.0315399)

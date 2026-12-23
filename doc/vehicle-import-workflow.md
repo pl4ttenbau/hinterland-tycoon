@@ -119,8 +119,8 @@ scene UIDs and imported node names when modifying a vehicle.
 ### Collider, camera and effects contracts
 
 `VehicleCollider` is a direct child of the rail vehicle root. Its script extends
-`ClickableCollider` and resolves `vehicle3d` from its parent; `get_click_ref()`
-returns a VEHICLE reference using `vehicle_obj.num`. The MPSB open scene also
+`ClickableCollider` and resolves `vehicle3d` from its parent; a click on it
+reaches `RailVehicle3D.on_click()`, which boards the train. The MPSB open scene also
 serializes `vehicle3d = NodePath("..")`; newer examples rely on the getter.
 Many wrappers set `visible = false` on the collider; this does not disable
 physics picking. Fit the box dimensions and offset from measured geometry.

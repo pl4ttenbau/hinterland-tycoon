@@ -5,8 +5,8 @@
 ## To make something clickable: put this body under it (or let the thing itself be the body, like
 ## SurveyMarker3D) and give it `func on_click() -> bool`, which returns whether the click did something.
 ##
-## The subclasses are leftovers from when the click handler told things apart by the class of their body;
-## they add nothing to a click. Only VehicleCollider is still needed, StationArea recognises trains by it.
+## Use it as it is. A subclass per kind of thing isn't needed for clicks; VehicleCollider exists because
+## StationArea recognises trains by it.
 @icon("res://assets/icons/nodes_3d/icon_clickable_collider.svg")
 class_name ClickableCollider extends StaticBody3D
 
@@ -23,8 +23,3 @@ func click_owner() -> Node:
 	while node != null and not node.has_method(&"on_click"):
 		node = node.get_parent()
 	return node
-
-
-func get_click_ref() -> ClickRef:
-	Loggie.warn("ClickableCollider: pls inherit from this class")
-	return null

@@ -174,9 +174,6 @@ signal industries_spawned()
 signal mouse_click(event: InputEventMouseButton)
 
 @warning_ignore("unused_signal")
-signal collider_click(reference: ClickRef)
-
-@warning_ignore("unused_signal")
 signal unhandled_collider_click(collider: Node3D)
 #endregion
 
