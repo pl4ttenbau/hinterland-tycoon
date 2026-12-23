@@ -24,7 +24,7 @@ func check(condition: bool, message: String) -> void:
 
 func run(_context: SceneTree) -> int:
 	GameTypes.ensure_initialized()
-	for test: Callable in [_test_owner, _test_scenes, _test_depots]:
+	for test: Callable in [_test_owner, _test_scenes, _test_platform, _test_depots]:
 		if test.call() != true:
 			check(false, "%s aborted" % test.get_method())
 	print("Clickable collider tests: %d passed, %d failures" % [passed, failed])
@@ -76,6 +76,25 @@ func _test_scenes() -> bool:
 		for body: ClickableCollider in bodies:
 			check(body.click_owner() == root, "%s: the click reaches the scene's root" % path)
 		root.free()
+	return true
+
+
+## The passenger platform: the deck is solid and clickable, the shelter and the board on it are only
+## clickable, so the player walks through them. All of it goes with a hidden building.
+func _test_platform() -> bool:
+	var station := Target.new()
+	var platform: RailPlatform3D = RailStop3D.DEFAULT_BUILDING.instantiate()
+	station.add_child(platform)
+	var deck: ClickableCollider = platform.get_node("StationBody")
+	var building: ClickableCollider = platform.get_node("BuildingClick")
+	check(deck.collision_layer == CollisionLayers.WORLD, "The deck is solid")
+	check(building.collision_layer == CollisionLayers.CLICK_TARGETS and building.collision_mask == 0,
+		"The shelter and the board only catch clicks")
+	check(deck.click() and building.click() and station.clicks == 2, "Both pass clicks to the station: %d" % station.clicks)
+	platform.hide_building()
+	for shape: CollisionShape3D in building.find_children("*", "CollisionShape3D"):
+		check(shape.disabled, "A hidden building's %s can't be clicked" % shape.name)
+	station.free()
 	return true
 
 

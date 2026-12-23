@@ -5,6 +5,9 @@
 ## To make something clickable: put this body under it (or let the thing itself be the body, like
 ## SurveyMarker3D) and give it `func on_click() -> bool`, which returns whether the click did something.
 ##
+## On collision layer 1 the body is solid too; on layer 20 (CollisionLayers.CLICK_TARGETS, mask 0) it only
+## catches clicks and everything passes through it. See doc/world-clicks.md.
+##
 ## Use it as it is. A subclass per kind of thing isn't needed for clicks; VehicleCollider exists because
 ## StationArea recognises trains by it.
 @icon("res://assets/icons/nodes_3d/icon_clickable_collider.svg")
