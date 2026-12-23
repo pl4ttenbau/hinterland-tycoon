@@ -40,7 +40,8 @@ const EXPECTED_ISLANDS: Dictionary = {
 		[25, 26],  # standard gauge at Anklam HBF
 	],
 	"sachalin": [
-		[1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 21, 22],
+		[1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 21, 22,
+			24, 25],  # Kostromskoje (2026-12-21)
 	],
 }
 
