@@ -15,3 +15,12 @@ func _init(_town_num: int, _bld_type: ResBldType):
 	Residence3D.last_bld_num += 1
 	# register in globals
 	GlobalState.res_blds.append(self)
+
+
+## How many people live here: both population groups of the type together (peasants and bourgeois).
+func population() -> int:
+	var count: int = 0
+	if res_bld_type != null:
+		for group: int in res_bld_type.pops:
+			count += maxi(0, group)
+	return count

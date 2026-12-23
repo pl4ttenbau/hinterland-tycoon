@@ -22,6 +22,8 @@ func handle_click(entity_collider: Node3D) -> bool:
 		return self._on_industry_click(entity_collider)
 	if entity_collider is StationCollider:
 		return _on_station_click(entity_collider)
+	if entity_collider is ResBldCollider and UiState.ui_mode != Enums.UiMode.BUILD_INFR:
+		return _on_residence_click(entity_collider)
 	return _on_other_clickable_collider_click(entity_collider)
 
 ## == ENTITY CLICKS ==
@@ -41,6 +43,15 @@ func _on_station_click(collider: StationCollider) -> bool:
 	get_tree().root.add_child(StationInfoDialog.create(stop))
 	return true
 	
+## Not while building tracks or roads (see handle_click()): houses stand close to them, and a dialog
+## for every click that misses the line would be in the way.
+func _on_residence_click(collider: ResBldCollider) -> bool:
+	var residence: ResidenceBuildingData = collider.get_residence()
+	if residence == null or UiState.current_diag != null:
+		return false
+	get_tree().root.add_child(ResidenceDialog.create(residence))
+	return true
+
 func _on_rail_fork_click(fork_collider: RailForkCollider) -> bool:
 	var fork: RailJunctionData = fork_collider.get_fork()
 	if fork:
