@@ -10,7 +10,7 @@ func check(condition: bool, message: String) -> void:
 		push_error(message)
 
 func run(_tree: SceneTree) -> int:
-	for test: Callable in [test_switch, test_continuation_and_open_ends, test_undrivable_joins, test_apply]:
+	for test: Callable in [test_switch, test_continuation_and_open_ends, test_undrivable_joins, test_curve_handles, test_apply]:
 		check(test.call() == true, "%s completed without runtime errors" % test.get_method())
 	print("Rail fork generator tests: %d failures" % failures)
 	return 1 if failures > 0 else 0
@@ -57,6 +57,27 @@ func test_undrivable_joins() -> bool:
 	])
 	check(forks["6:2"] == [] and forks["7:0"] == [], "A 90° corner is not connected")
 	check(forks["8:2"] == [] and forks["9:0"] == [], "Ends a few centimetres apart do not meet")
+	return true
+
+func test_curve_handles() -> bool:
+	## The MPSB join of 2026-12-18 (tracks 11 and 12): the rails meet dead straight, but the last points are
+	## so far apart in a tight curve that the line between them seems to turn by 61.8°.
+	var curved: Dictionary = track(10, [[493, 0, 25.9], [487.6, 0, 0]])
+	curved.points[1]["handleIn"] = [5.667, 0.067, 1.667]
+	curved.points[1]["handleOut"] = [0.0, 0.0, 0.0]
+	var straight: Dictionary = track(11, [[487.6, 0, 0], [470.6, 0, -5]])
+	var forks: Dictionary = RailForkGenerator.generate([curved, straight])
+	check(forks["10:1"] == [11] and forks["11:0"] == [10], "The curve handle decides the direction at a track end")
+	## The other way round: point to point this is straight on, but the rails arrive at a right angle.
+	var hooked: Dictionary = track(12, [[600, 0, 0], [620, 0, 0]])
+	hooked.points[1]["handleIn"] = [0.0, 0.0, 5.0]
+	forks = RailForkGenerator.generate([hooked, track(13, [[620, 0, 0], [640, 0, 0]])])
+	check(forks["12:1"] == [] and forks["13:0"] == [], "Rails meeting at a right angle are not connected")
+	## A zero handle says nothing about the direction: the neighbouring point is used.
+	var plain: Dictionary = track(14, [[700, 0, 0], [720, 0, 0]])
+	plain.points[1]["handleIn"] = [0.0, 0.0, 0.0]
+	forks = RailForkGenerator.generate([plain, track(15, [[720, 0, 0], [740, 0, 0]])])
+	check(forks["14:1"] == [15], "Without a usable handle the neighbouring point gives the direction")
 	return true
 
 func test_apply() -> bool:

@@ -99,9 +99,10 @@ func fixture() -> Array:
 		"extension": {"keep": 4}, "points": [
 			{"pos": [1, 2, 3], "fork": {"connectiveTracks": [8]}, "custom": "keep"},
 			{"pos": [8, 3, 4], "station": {"name": "keep"}}
-			## Track 8 runs straight into the start of the saved line 7 (world (10, 5, -3), see make_line), so the
+			## Track 8 runs straight into the start of the saved line 7 (world (10, 5, -3), see make_line), along
+			## the way its rails leave there (handleOut (2, 6, 12) in world scale), so the
 			## fork 7 -> 8 is what the geometry calls for and survives the fork regeneration on save.
-		]}, {"num": 8, "name": "Unseen", "type": "750_MM", "points": [{"pos": [4, 5, -3]}, {"pos": [10, 5, -3]}]}]
+		]}, {"num": 8, "name": "Unseen", "type": "750_MM", "points": [{"pos": [9, 5, -9]}, {"pos": [10, 5, -3]}]}]
 
 func make_line(tree: SceneTree) -> EditorInfrLine3D:
 	var line: EditorInfrLine3D = EditorInfrLine3D.ofRail(7, "Edited")

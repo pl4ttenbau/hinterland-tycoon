@@ -40,9 +40,7 @@ static func generate(records: Array) -> Dictionary:
 			var position: Vector3 = _pos(points[index])
 			## EditorRoadEndpoint only carries a number, an end and a position; its "road" is our track.
 			ends.append(EditorRoadEndpoint.new(int(record.num), end, position, index))
-			## Direction of travel arriving at this end along its own track, in plan view.
-			var direction: Vector3 = position - _pos(points[neighbour])
-			arriving.append(Vector3(direction.x, 0.0, direction.z))
+			arriving.append(_arriving_direction(points[index], points[neighbour], end))
 	var links: Array = RoadEndpointConnection.neighbors(ends)
 	var forks: Dictionary = {}
 	for i: int in range(ends.size()):
@@ -87,6 +85,21 @@ static func apply(records: Array) -> Dictionary:
 	return {"records": output, "same": same, "differ": report.size() - 1, "report": report}
 
 #region Helpers
+## Direction of travel arriving at a track end along its own track, in plan view. `end`: 0 = start, 1 = end.
+##
+## The curve handle at the end point gives the real direction of the rails there: it points back into the
+## track, so arriving runs against it. The straight line from the neighbouring point is only the fallback
+## for points without a handle. In a tight curve the two differ a lot: MPSB tracks 11 and 12 meet dead
+## straight, but point to point they seemed to turn by 61.8°, so a save on 2026-12-18 cut the line there.
+static func _arriving_direction(point: Dictionary, neighbour: Dictionary, end: int) -> Vector3:
+	var handle: Variant = point.get("handleOut" if end == 0 else "handleIn")
+	if handle is Array and handle.size() == 3:
+		var into_track := Vector3(float(handle[0]), 0.0, float(handle[2]))
+		if not into_track.is_zero_approx():
+			return -into_track
+	var direction: Vector3 = _pos(point) - _pos(neighbour)
+	return Vector3(direction.x, 0.0, direction.z)
+
 ## Change of direction between two plan-view directions, 0° = straight on, 180° = turning back.
 static func _turn_degrees(from: Vector3, to: Vector3) -> float:
 	if from.is_zero_approx() or to.is_zero_approx():
