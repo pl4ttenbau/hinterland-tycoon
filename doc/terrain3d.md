@@ -1,10 +1,27 @@
 # Terrain3D
 
 The maps' terrain uses the [Terrain3D](https://github.com/TokisanGames/Terrain3D) addon in
-`addons/terrain_3d`, version 1.1.0 since 2026-12-23. The folder is an unmodified copy of the release:
-keep our own changes out of it, because an update replaces it completely.
+`addons/terrain_3d`, version 1.1.0 since 2026-12-23. The folder is a copy of the release with **one patched
+file**, see below. Keep other changes of our own out of it, because an update replaces it completely.
+
+## Our patched library
+
+`addons/terrain_3d/bin/libterrain.linux.debug.x86_64.so` is our own build of 1.1.0. It contains one fix, from
+`tools/terrain/patches/terrain3d-material-reload.patch`: terrain materials keep their settings when Godot
+reloads them (next section). The debug library is the one the editor uses, and the bug only matters there.
+
+- **Windows, macOS:** still the official libraries, so the editor there still has the bug.
+- **Linux:** the build needs glibc 2.38 or newer (Ubuntu 24.04, Mint 22). On older systems, use the official
+  library from the release and be careful with terrain materials.
+
+To build it again, get the source with `git clone --branch v1.1.0-stable --recurse-submodules`, apply the
+patch with `git apply` and run `scons platform=linux arch=x86_64 target=template_debug`. Once a Terrain3D
+release has the fix, use the official library again and delete the patch.
 
 ## Terrain materials can lose their settings in the editor
+
+This section is about the official 1.1.0 library. With our patched one, the experiment below no longer loses
+anything, neither in memory nor in the saved file.
 
 Every map has a terrain material (`world/<map>/mapscenes/terrain/terrain_mat_<map>.tres` or `.res`; the
 default map keeps it inside `terrain_default.tscn`). It holds our macro variation colours and noise scales.
@@ -12,6 +29,10 @@ default map keeps it inside `terrain_default.tscn`). It holds our macro variatio
 **What happens:** when a material file changes on disk while the editor is open, Godot reloads it silently
 (it only asks about scenes), and Terrain3D 1.1.0 then loses these settings in memory. Reproduced on 2026-12-23
 with `terrain_mat_tumauzd.tres`: writing the file again with the same content was enough.
+
+**Why:** Godot loads the file into a temporary material and hands its settings to the open one. Terrain3D
+keeps a reference to that dictionary instead of a copy, and empties it when the temporary material is freed.
+Terrain3D then fills in its defaults. The patch stores a copy.
 
 **How to spot it:** the ground suddenly looks brighter and flatter. Without our settings both variation
 colours are white, so the variation is gone. There is no error message.
@@ -66,4 +87,6 @@ use the ocean that comes with Terrain3D.
 1. Compare the new release with `addons/terrain_3d` and read its list of API changes.
 2. Close Godot, delete the old folder and copy the new one in. Copying over the old one would leave files
    behind that the new version no longer has.
-3. Run the tests, then look at the ground, grass, water and parked vehicles on a few maps.
+3. If the new version does not have the material fix yet, build it with our patch again. Otherwise delete the
+   patch and the section about it.
+4. Run the tests, then look at the ground, grass, water and parked vehicles on a few maps.

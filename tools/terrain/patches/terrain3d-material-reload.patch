@@ -1,0 +1,18 @@
+diff --git a/src/terrain_3d_material.cpp b/src/terrain_3d_material.cpp
+index ded75ca..a683d9b 100644
+--- a/src/terrain_3d_material.cpp
++++ b/src/terrain_3d_material.cpp
+@@ -804,7 +804,12 @@ void Terrain3DMaterial::_update_uniforms(const RID &p_material, const uint32_t p
+ }
+ 
+ void Terrain3DMaterial::_set_shader_parameters(const Dictionary &p_dict) {
+-	SET_IF_DIFF(_shader_params, p_dict);
++	if (!differs(_shader_params, p_dict)) {
++		return;
++	}
++	// Copy, don't share: Resource::reload_from_file() passes in the dictionary of a temporary material,
++	// whose destructor clears it.
++	_shader_params = p_dict.duplicate();
+ 	LOG(INFO, "Setting shader params dictionary: ", p_dict.size());
+ }
+ 
