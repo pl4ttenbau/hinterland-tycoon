@@ -124,3 +124,7 @@ func _exit_tree() -> void:
 	if Engine.is_editor_hint():
 		return
 	self._disconnect_station()
+
+## Clicked in the world (ClickableCollider, one in each shelter): show the station at this stop.
+func on_click() -> bool:
+	return station != null and GameDialog.open(StationInfoDialog.create(station))

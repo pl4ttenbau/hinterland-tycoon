@@ -39,3 +39,10 @@ func get_pos_from_rail() -> Vector3:
 		return Vector3.ZERO
 	return rail_node.position
 #endregion
+
+## Clicked in the world (ClickableCollider): open the buy dialog of this depot (SpawnAction).
+func on_click() -> bool:
+	if depot == null:
+		return false
+	SignalBus.request_spawn_action.emit(depot.num)
+	return true

@@ -1,4 +1,4 @@
-## Click target of a tram depot: opens the tram buy dialog (BaseEntityClickHandler).
+## Click target of a tram depot: opens the tram buy dialog (TramDepot3D.on_click()).
 class_name TramDepotCollider extends ClickableCollider
 
 var depot_obj: TramDepotData:

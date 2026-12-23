@@ -35,3 +35,10 @@ func align_to_track(curve: Curve3D) -> bool:
 	var endpoint: Vector3 = curve.sample_baked(inside if from_start else length - inside, true)
 	# Measured over the whole U-turn stretch, so the building lines up with it.
 	return place_entrance($TrackEntrance, endpoint, InfrUtils.direction_into(curve, not from_start, inside, true))
+
+## Clicked in the world (ClickableCollider): open the buy dialog of this depot (SpawnAction).
+func on_click() -> bool:
+	if depot == null:
+		return false
+	SignalBus.request_tram_vehicle_spawn.emit(depot)
+	return true

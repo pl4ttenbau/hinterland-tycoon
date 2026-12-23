@@ -18,7 +18,7 @@ var _confirming: bool = false
 var _coverage := CoverageHighlight.new()
 
 ## The dialog for `shown`, ready to add to the tree. Opened by clicking a stop in the world
-## (BaseEntityClickHandler) or a station on the town screen (TownDialog).
+## (RailStop3D and BusStop3D, on_click()) or a station on the town screen (TownDialog).
 static func create(shown: AbstractStation) -> StationInfoDialog:
 	var dialog := (load(SCENE_PATH) as PackedScene).instantiate() as StationInfoDialog
 	dialog.stop = shown

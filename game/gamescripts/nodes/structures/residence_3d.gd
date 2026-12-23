@@ -28,3 +28,10 @@ static func get_random() -> Residence3D:
 static func next_num() -> int:
 	Residence3D.last_bld_num += 1
 	return Residence3D.last_bld_num
+
+## Clicked in the world (ClickableCollider): show who lives here. Not while building tracks or roads: houses
+## stand close to them, and a dialog for every click that misses the line would be in the way.
+func on_click() -> bool:
+	if res_bld_obj == null or UiState.ui_mode == Enums.UiMode.BUILD_INFR:
+		return false
+	return GameDialog.open(ResidenceDialog.create(res_bld_obj))

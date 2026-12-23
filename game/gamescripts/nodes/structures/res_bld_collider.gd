@@ -1,5 +1,5 @@
 ## The solid body of a house, a direct child of its Residence3D. Clicking it opens the ResidenceDialog
-## (BaseEntityClickHandler).
+## (Residence3D.on_click()).
 class_name ResBldCollider extends ClickableCollider
 
 

@@ -4,12 +4,22 @@
 ## update live while the dialog is open.
 class_name IndustryDialog extends ModalGameDialog
 
+const SCENE_PATH = "res://scenes/ui/dialogs/industry_dialog/industry_dialog.tscn"
+
 var industry_view: Industry3D
 var _recipe: IndustryType
 ## The stock both recipe tables read; the same one the production cycle uses.
 var _inventory: GoodsInventory
 ## Mines only: the deposit cells this mine draws from. Empty for other industries.
 var _reserves: Array[MineralReserve] = []
+
+
+## The dialog for `shown`, ready to open (Industry3D.on_click()).
+static func create(shown: Industry3D) -> IndustryDialog:
+	var dialog := (load(SCENE_PATH) as PackedScene).instantiate() as IndustryDialog
+	dialog.industry_view = shown
+	return dialog
+
 
 func _ready() -> void:
 	# The clicked industry may be gone, or not fully loaded, by the time this opens.

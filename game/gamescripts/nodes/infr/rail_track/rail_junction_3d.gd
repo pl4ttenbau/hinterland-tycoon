@@ -1,6 +1,6 @@
 @icon("res://assets/icons/nodes_3d/icon_fork.svg")
 ## The view of a switch: a switch-signal post and an arrow showing where the switch is set. Clicking
-## it (RailForkCollider) flips the switch. Used for rail switches and for tram switches alike: it
+## it flips the switch (on_click()). Used for rail switches and for tram switches alike: it
 ## only reads the junction and its arms, never a track store, so it works for any domain.
 class_name RailJunction3D extends GameEntity3D
 
@@ -85,3 +85,10 @@ func _on_fork_switched(new_setting: CurrentJunctionSetting):
 	if new_setting != null:
 		self.adjust_fork_arrow_rotation()
 #endregion
+
+## Clicked in the world (ClickableCollider): flip the switch.
+func on_click() -> bool:
+	if fork_obj == null:
+		return false
+	fork_obj.switch()
+	return true

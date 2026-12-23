@@ -544,3 +544,9 @@ func uses_road(road: RoadWay3D) -> bool:
 	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
 	var collider: Node = hit.get("collider")
 	return collider != null and road.is_ancestor_of(collider)
+
+## Clicked in the world: the player gets in. The vehicle is its own physics body, so
+## BaseEntityClickHandler asks it directly.
+func on_click() -> bool:
+	var player: PlayerAvatar = GlobalState.player
+	return is_instance_valid(player) and player.control.enter_vehicle(self)

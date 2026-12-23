@@ -37,6 +37,18 @@ const STATUS_STYLES: Dictionary = {
 var _closing := false
 
 
+## Show `dialog` for something clicked in the world, unless another dialog is open already: a click must
+## not stack a second one on top. Returns whether it was shown; if not, the dialog is thrown away.
+## Dialogs that open from inside another one (a station from the town screen) are added to the tree
+## directly instead.
+static func open(dialog: GameDialog) -> bool:
+	if UiState.current_diag != null:
+		dialog.free()
+		return false
+	(Engine.get_main_loop() as SceneTree).root.add_child(dialog)
+	return true
+
+
 func _enter_tree() -> void:
 	if not Engine.is_editor_hint():
 		UiState.register_dialog(self)

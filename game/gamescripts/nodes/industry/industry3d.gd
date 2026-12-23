@@ -77,3 +77,7 @@ func _set_name(ind_obj: IndustryData):
 
 func _requires_constructable() -> bool:
 	return true
+
+## Clicked in the world (ClickableCollider): show its recipe and stock.
+func on_click() -> bool:
+	return industry != null and GameDialog.open(IndustryDialog.create(self))
