@@ -44,9 +44,9 @@ const GLASS_THICKNESS: float = 0.01
 const GLASS_OFFSET: float = 0.01
 ## The beam: one SpotLight3D per lamp that has `beam` on, white only. No shadows and a distance fade,
 ## since several trains may drive at night at once and every light costs on each lit pixel.
-const BEAM_RANGE: float = 60.0
+const BEAM_RANGE: float = 75.0
 const BEAM_ANGLE: float = 22.0
-const BEAM_ENERGY: float = 4.0
+const BEAM_ENERGY: float = 6.0
 const BEAM_FADE_BEGIN: float = 120.0
 const BEAM_FADE_LENGTH: float = 30.0
 
