@@ -24,7 +24,7 @@ func check(ok: bool, message: String) -> void:
 
 func _run() -> void:
 	get_tree().create_timer(30.0).timeout.connect(func() -> void: get_tree().quit(1))
-	for method: String in ["test_conversion", "test_input", "test_cursor", "test_world_lookup", "test_industry_marker"]:
+	for method: String in ["test_conversion", "test_input", "test_cursor", "test_world_lookup", "test_slope", "test_industry_marker"]:
 		check(call(method) == true, method + " completes without a runtime error")
 	print("GPS cursor tests: %d checks, %d failures" % [checks, failures])
 	get_tree().quit(1 if failures else 0)
@@ -146,6 +146,33 @@ func test_world_lookup() -> bool:
 	world.map_key = "nonexistent_gps_test_map"
 	check(cursor.get_map_size_pos_dto_in_editor() == null, "Missing map returns null safely")
 	world.free()
+	return true
+
+## On a slope the ground between two terrain points is a blend of them, not the height of one of them
+## (Terrain3D 1.1.0: get_surface_height() blends, get_height() no longer does). The ramp rises 1 m per
+## terrain point along X; the points are 10 m apart, so 34 m is 3.4 m up.
+func test_slope() -> bool:
+	var previous_world: WorldMapScene = GlobalState.world_container
+	var world := WorldMapScene.new()
+	var terrain := Terrain3D.new()
+	terrain.vertex_spacing = 10.0
+	world.add_child(terrain)
+	world.terrain = terrain
+	get_tree().root.add_child(world)
+	var image := Image.create(256, 256, false, Image.FORMAT_RF)
+	for x: int in range(256):
+		image.fill_rect(Rect2i(x, 0, 1, 256), Color(x, 0, 0, 1))
+	terrain.data.import_images([image, null, null], Vector3.ZERO, 0.0, 1.0)
+	var height: float = world.get_height_at(Vector3(34, 0, 47))
+	check(absf(height - 3.4) < 0.01, "The ground between terrain points is blended: %f" % height)
+	var marker := IndustryPlaceholder.new()
+	world.add_child(marker)
+	marker.global_position = Vector3(76, 50, 23)
+	marker.do_place_on_ground()
+	check(absf(marker.global_position.y - 7.6) < 0.01, "Place On Ground hits the slope: %f" % marker.global_position.y)
+	check(not is_finite(world.get_height_at(Vector3(50000, 0, 50000))), "Off the terrain there is no height")
+	world.free()
+	GlobalState.world_container = previous_world
 	return true
 
 ## Industry placeholders share the cursor's Place On Ground (AbstractWorldMarker3D, 2026-12-08): they

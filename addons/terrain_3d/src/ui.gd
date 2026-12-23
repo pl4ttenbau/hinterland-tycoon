@@ -9,6 +9,7 @@ const TerrainToolbar: Script = preload("res://addons/terrain_3d/src/toolbar.gd")
 const TerrainToolSettings: Script = preload("res://addons/terrain_3d/src/tool_settings.gd")
 const OperationBuilder: Script = preload("res://addons/terrain_3d/src/operation_builder.gd")
 const GradientOperationBuilder: Script = preload("res://addons/terrain_3d/src/gradient_operation_builder.gd")
+const LIVE_INFO_PANEL: String = "res://addons/terrain_3d/src/live_info_panel.tscn"
 
 # Decal colors
 const COLOR_RAISE := Color(1., 1., 1.) # White
@@ -47,6 +48,7 @@ var plugin: EditorPlugin # Actually Terrain3DEditorPlugin, but Godot still has C
 var toolbar: TerrainToolbar
 var tool_settings: TerrainToolSettings
 var terrain_menu: TerrainMenu
+var live_info_panel: Terrain3DLiveInfoPanel
 var setting_has_changed: bool = false
 var visible: bool = false
 var picking: int = Terrain3DEditor.TOOL_MAX
@@ -112,6 +114,7 @@ func _enter_tree() -> void:
 	editor_decal_timer.timeout.connect(func():
 		get_tree().create_tween().tween_property(self, "editor_decal_fade", 0.0, 0.15))
 	add_child(editor_decal_timer)
+	setup_live_info_panel()
 
 
 func _exit_tree() -> void:
@@ -123,6 +126,7 @@ func _exit_tree() -> void:
 	tool_settings.queue_free()
 	terrain_menu.queue_free()
 	editor_decal_timer.queue_free()
+	live_info_panel.queue_free()
 
 
 func set_visible(p_visible: bool, p_menu_only: bool = false) -> void:
@@ -138,6 +142,7 @@ func set_visible(p_visible: bool, p_menu_only: bool = false) -> void:
 		visible = p_visible
 		toolbar.set_visible(p_visible)
 		tool_settings.set_visible(p_visible)
+		live_info_panel.set_visible(p_visible)
 
 	if plugin.editor and plugin.terrain and p_visible:
 			await get_tree().process_frame # Won't work, otherwise
@@ -287,9 +292,12 @@ func _on_setting_changed(p_setting: Variant = null) -> void:
 	if not plugin.asset_dock: # Skip function if not _ready()
 		return
 	brush_data = tool_settings.get_settings()
-	brush_data["asset_id"] = plugin.asset_dock.current_list.get_selected_asset_id()
+	brush_data["mesh_asset_ids"] = plugin.asset_dock.mesh_list.selected_list
+	brush_data["texture_asset_ids"] =  plugin.asset_dock.texture_list.selected_list
+		
 	if plugin.debug:
-		print("Terrain3DUI: _on_setting_changed: selected resource ID: ", brush_data["asset_id"])
+		print("Terrain3DUI: _on_setting_changed: selected mesh resource IDs: ", brush_data["mesh_asset_ids"])
+		print("Terrain3DUI: _on_setting_changed: selected texture resource IDs: ", brush_data["texture_asset_ids"])
 	if plugin.editor:
 		plugin.editor.set_brush_data(brush_data)
 	inverted_input = brush_data.get("invert", false)
@@ -365,7 +373,9 @@ func update_decal() -> void:
 			return
 	
 	# Only show decal if in viewport or toolbars
-	var main: Control = EditorInterface.get_editor_main_screen()
+	var main: Control = plugin.get_editor_viewport_container()
+	if not main:
+		return
 	var main_rect := Rect2(main.position, main.size)
 	main_rect.size.y += tool_settings.size.y
 	if not ( main_rect.has_point(plugin.viewport.get_mouse_position()) && plugin.mouse_in_main ):
@@ -398,9 +408,7 @@ func update_decal() -> void:
 			if plugin.terrain.material.get_world_background() == Terrain3DMaterial.WorldBackground.NONE:
 				if r_map[index] == 0 and active_operation == Terrain3DEditor.ADD:
 					r_map[index] = -index - 1
-				else:
-					r_map[index] = r_map[index]
-			
+
 			match active_operation:
 				Terrain3DEditor.ADD:
 					if r_map[index] <= 0:
@@ -671,3 +679,14 @@ func pick(p_global_position: Vector3) -> void:
 
 func set_button_editor_icon(p_button: Button, p_icon_name: String) -> void:
 	p_button.icon = EditorInterface.get_base_control().get_theme_icon(p_icon_name, "EditorIcons")
+
+
+func setup_live_info_panel() -> void:
+	live_info_panel = load(LIVE_INFO_PANEL).instantiate()
+	live_info_panel.plugin = plugin
+	var viewport_container: Node = plugin.get_editor_viewport_container()
+	if not viewport_container:
+		push_error("Terrain3DUI: setup_live_info_panel(): Failed to get editor viewport container")
+		return
+	viewport_container.add_child(live_info_panel, true)
+	live_info_panel.visible = false

@@ -68,7 +68,7 @@ func do_apply_gps_coords_pos() -> void:
 	# rasterOffset is in sample coordinates, like Terrain3D's import_position.
 	var world_xz: Vector2 = map_xz * terrain.vertex_spacing
 	var target := Vector3(world_xz.x, 0.0, world_xz.y)
-	var height: float = terrain.data.get_height(target)
+	var height: float = terrain.data.get_surface_height(target)
 	if not is_finite(height):
 		Loggie.warn("Cannot place cursor: GPS position is outside imported terrain")
 		return

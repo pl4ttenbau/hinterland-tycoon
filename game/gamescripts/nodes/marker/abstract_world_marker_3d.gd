@@ -15,7 +15,7 @@ func do_place_on_ground() -> void:
 	var terrain: Terrain3D = get_editor_terrain()
 	if terrain == null or terrain.data == null:
 		return
-	var height: float = terrain.data.get_height(global_position)
+	var height: float = terrain.data.get_surface_height(global_position)
 	if not is_finite(height):
 		Loggie.warn("Cannot place %s on the ground: no terrain at this position" % name)
 		return

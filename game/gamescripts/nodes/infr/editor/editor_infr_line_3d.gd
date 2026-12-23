@@ -250,7 +250,7 @@ func do_place_on_ground() -> void:
 	for index: int in range(self.curve.point_count):
 		var point: Vector3 = self.to_global(self.curve.get_point_position(index))
 		## Terrain3D answers NaN outside its regions and over holes; such points keep their height.
-		var ground: float = terrain.data.get_height(point)
+		var ground: float = terrain.data.get_surface_height(point)
 		if is_nan(ground):
 			missed += 1
 			continue

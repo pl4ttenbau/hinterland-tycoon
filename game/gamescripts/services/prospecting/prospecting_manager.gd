@@ -34,7 +34,7 @@ func ground_position(world_pos: Vector2) -> Vector3:
 	var position := Vector3(world_pos.x, 0.0, world_pos.y)
 	if terrain == null or not terrain.has_regionp(position) or terrain.get_control_hole(position):
 		return Vector3.INF
-	position.y = terrain.get_height(position)
+	position.y = terrain.get_surface_height(position)
 	return position if is_finite(position.y) else Vector3.INF
 
 
