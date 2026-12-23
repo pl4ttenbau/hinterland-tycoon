@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://6xtby8ova6l0"]
 
 [ext_resource type="Terrain3DMaterial" uid="uid://ct8jfbcljd3bn" path="res://world/sachalin/mapscenes/terrain/terrain_mat_sachalin.res" id="1_l7y8j"]
-[ext_resource type="Terrain3DAssets" uid="uid://b05e5wan5pgj2" path="res://world/sachalin/mapscenes/terrain/terrain_assets_sachalin.res" id="2_vq54b"]
+[ext_resource type="Terrain3DAssets" uid="uid://b05e5wan5pgj2" path="res://world/sachalin/mapscenes/terrain/terrain_assets_sachalin.tres" id="2_vq54b"]
 [ext_resource type="Material" path="res://assets/packed/shaders/water_lite/materials/water_universal.tres" id="3_rsr3t"]
 
 [ext_resource type="PackedScene" path="res://assets/packed/CustomTerrain3DParticles.tscn" id="20_grass"]

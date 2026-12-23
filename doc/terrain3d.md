@@ -70,6 +70,30 @@ maps on purpose; each one converts when it is edited anyway. If you only looked 
 Leave **Regions > Advanced > Color Compress Mode** off. It is experimental, and it stores a second copy of
 the colours in every terrain file.
 
+## Normal maps of the ground textures
+
+Every ground texture needs a colour texture (`<name>_dh`, height in the alpha channel) and a normal map
+(`<name>_nr`, roughness in the alpha channel), both in `assets/textures/terrain_new/packed/<name>/`. All normal
+maps of a map must have the same size, format and mipmap setting: 1024 px, VRAM compressed, with mipmaps.
+
+**If the normal map is missing,** Terrain3D generates a flat one and saves it inside the texture list, with new
+IDs on every save. Until 2026-12-23 that was the case for 10 or 11 textures per map: the lists changed in git
+with every save, and most of the ground had no relief.
+
+**The texture lists are text files** (`world/<map>/mapscenes/terrain/terrain_assets_<map>.tres`), so git shows
+what changed. If one suddenly has megabytes, a generated image is in it again: a normal map is missing.
+
+**Where the `_nr_1024` files come from** (the older 512 px versions are still beside most of them):
+
+- Grass, dry grass, forest, gravel, wheat: calculated from the height in the colour texture, because the old
+  normal maps did not match the picture. Their roughness is our own estimate.
+- Sandstone, sand, dirt, plowed field, pavement: the old normal maps, scaled up. Pavement had its green channel
+  the wrong way round, and so did coal, which was 1024 px already; both are flipped. The plowed field's roughness looked inverted (shiny soil), so it was turned around.
+
+**Adding a texture:** put both files in place, link the colour texture in the editor, save and close it. Then
+run `sh tools/terrain/normals.sh` (report) and again with `--write`. `sh tests/run-tests.sh terrain_textures`
+checks all maps. If the relief is too strong or too weak, change **Normal Depth** of that texture in the editor.
+
 ## Ground height in code
 
 Use `terrain.data.get_surface_height(position)`, or `WorldMapScene.get_height_at()`. It blends the terrain

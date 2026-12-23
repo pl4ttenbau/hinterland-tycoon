@@ -48,7 +48,7 @@ func _run() -> void:
 		replacements[output] = reloaded
 		embedded_species[_mesh_signature(probe.get_mesh(0))] = {"name":species.name, "directory":directory, "data":data, "texture":texture}
 	for map: String in ["franzburger", "mpsb", "harzmountains", "sachalin"]:
-		var path: String = "res://world/%s/mapscenes/terrain/terrain_assets_%s.res" % [map, map]
+		var path: String = "res://world/%s/mapscenes/terrain/terrain_assets_%s.tres" % [map, map]
 		var assets: Terrain3DAssets = load(path)
 		var changed: int = 0
 		var settings_changed: bool = false
@@ -88,7 +88,7 @@ func _run() -> void:
 			asset.last_shadow_lod = 0
 			asset.shadow_impostor = 0
 			changed += 1
-		if changed < 2 or (settings_changed and ResourceSaver.save(assets, path, ResourceSaver.FLAG_COMPRESS) != OK):
+		if changed < 2 or (settings_changed and ResourceSaver.save(assets, path) != OK):
 			_fail("Could not configure tree billboards: " + path)
 			return
 		print("BILLBOARD_UPDATED ", map, " species ", changed, " far range ", FAR_DISTANCE)

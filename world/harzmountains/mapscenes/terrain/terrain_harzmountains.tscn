@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://dcdx38gwigayp"]
 
 [ext_resource type="Terrain3DMaterial" uid="uid://bpandgw7lrhcn" path="res://world/harzmountains/mapscenes/terrain/terrain_mat_harzmountains.res" id="1_kd810"]
-[ext_resource type="Terrain3DAssets" uid="uid://dbdm5jiaqqxq8" path="res://world/harzmountains/mapscenes/terrain/terrain_assets_harzmountains.res" id="1_l3qu8"]
+[ext_resource type="Terrain3DAssets" uid="uid://dbdm5jiaqqxq8" path="res://world/harzmountains/mapscenes/terrain/terrain_assets_harzmountains.tres" id="1_l3qu8"]
 [ext_resource type="Material" path="res://assets/packed/shaders/water_lite/materials/water_universal.tres" id="3_l3qu8"]
 [ext_resource type="Texture2D" uid="uid://qroixh5x3q8m" path="res://assets/textures/terrain_new/packed/rock/rock_dh.png" id="4_jxf6l"]
 [ext_resource type="PackedScene" uid="uid://68lyd8rt6mqc" path="res://assets/packed/CustomTerrain3DParticles.tscn" id="20_grass"]
