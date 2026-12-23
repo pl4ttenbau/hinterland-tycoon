@@ -4,6 +4,7 @@
 #   tools/rail/tracks.sh repair --map mpsb            plan only, prints what would change
 #   tools/rail/tracks.sh repair --map mpsb --write    apply, keeping a .bak- copy of tracks.json
 #   tools/rail/tracks.sh forks --map mpsb             compare the forks in the file with the geometry
+#                                                   and warn about track ends that almost meet
 #   tools/rail/tracks.sh forks --map mpsb --write     set the forks to what the geometry calls for
 #
 # All arguments go to rail_track_repair_cli.gd unchanged; see rail_track_repair_tool.gd for details.

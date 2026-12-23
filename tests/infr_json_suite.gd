@@ -140,6 +140,13 @@ func test_rail_forks_on_save(tree: SceneTree) -> bool:
 	check(data[0].points[2].fork.connectiveTracks.map(func(n: Variant) -> int: return int(n)) == [2], "The fork is rebuilt on the new end")
 	check(data[1].points[0].fork.connectiveTracks.map(func(n: Variant) -> int: return int(n)) == [1], "The track it meets gets its fork too")
 	check(not data[0].points[0].has("fork") and not data[1].points[1].has("fork"), "Open ends get no fork")
+	## An end moved 10 cm off its neighbour still saves, but the save says so.
+	line.curve.set_point_position(2, Vector3(9.9, 0, 0))
+	var near: EditorActionResult = store.save_lines(path, lines, EnumInfrDomain.RAIL)
+	check(near.ok and near.notice.contains("track 1 end and track 2 start are 10 cm apart"), "A save warns about track ends that almost meet")
+	line.curve.set_point_position(2, Vector3(10, 0, 0))
+	near = store.save_lines(path, lines, EnumInfrDomain.RAIL)
+	check(near.ok and near.notice.is_empty(), "Joined exactly again, the warning is gone")
 	## A fork with more than its track list is hand-made meaning and still blocks.
 	var records: Array = InfrJsonStore.read_records(path).records
 	records[0].points[2].fork["static"] = true

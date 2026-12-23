@@ -5,6 +5,7 @@
 ##   repair: merge duplicate points and straighten slightly kinked joins.
 ##     godot --headless --path . --script res://addons/hinterland_tools/infr/rail_track_repair_cli.gd -- repair --map mpsb [--write]
 ##   forks: set every track end's switch (fork) to what the track geometry calls for (RailForkGenerator).
+##     Also warns about track ends that almost meet (up to 30 cm) and therefore do not join.
 ##     godot --headless --path . --script res://addons/hinterland_tools/infr/rail_track_repair_cli.gd -- forks --map mpsb [--write]
 ##
 ## With --write, the result replaces world/<map>/jsondata/tracks.json, keeping a .bak- copy next to it.
@@ -61,6 +62,10 @@ func run(args: PackedStringArray) -> int:
 	print("Rail track %s for %s (%s)" % [command, map_key, "WRITING" if write else "plan only, nothing written"])
 	for line: String in result.report:
 		print("  " + line)
+	if command == "forks":
+		## Not part of "changed": --write cannot fix these, the points have to be moved in the editor.
+		for miss: String in RailForkGenerator.near_misses(source.records):
+			print("  WARNING: %s, so no train can cross. Move one end exactly onto the other." % miss)
 	if not write:
 		if changed:
 			print("Run again with --write to apply. The original is kept as a .bak- copy.")

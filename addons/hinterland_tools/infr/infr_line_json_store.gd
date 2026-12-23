@@ -123,6 +123,13 @@ func save_lines(path: String, lines: Array[EditorInfrLine3D], domain: StringName
 	result.count = output.size()
 	result.saved_ids.assign(seen.keys())
 	result.saved_ids.sort()
+	if domain == EnumInfrDomain.RAIL:
+		# Checked over the whole map, like the forks. Only a warning: the save itself is fine.
+		var misses: Array[String] = RailForkGenerator.near_misses(output)
+		if not misses.is_empty():
+			var warning: String = "Track ends almost meet but do not join, so no train can cross: %s. Move one end exactly onto the other." % "; ".join(misses)
+			push_warning("[InfrSave] " + warning)
+			notice = (notice + " " + warning).strip_edges()
 	result.notice = notice
 	print("[InfrSave] WROTE target=%s saved_ids=%s saved_count=%d catalog_count=%d backup=%s" %
 		[report.target, result.saved_ids, result.saved_ids.size(), result.count, result.backup])
