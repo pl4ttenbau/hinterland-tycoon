@@ -15,7 +15,6 @@ static func town_dict_2_obj(town_dict: Dictionary) -> TownData:
 	else:	
 		var dict_town_name: String = town_dict["name"]
 		var posXZ: Vector2 = Vector2(float(townPosArr[0]), float(townPosArr[1]))
-		var pops = null
 		var dict_is_minor: bool = town_dict.get("isMinor", false)
 		var dict_autogenerate_houses: bool = town_dict.get("autogenerateHouses", true)
-		return TownData.of(dict_town_name, posXZ, pops, dict_is_minor, dict_autogenerate_houses)
+		return TownData.of(dict_town_name, posXZ, dict_is_minor, dict_autogenerate_houses)

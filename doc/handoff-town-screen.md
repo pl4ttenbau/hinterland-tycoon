@@ -30,12 +30,12 @@ How passengers decide, wait and give up is documented in `doc/passenger-transit.
 
 - A **very minimal town screen** and a **town list** ("ledger/list"). There is no town UI yet at all.
 - The **list only needs the town name**. Maybe also the **number of stations** (user, 2026-12-04).
-- The figures go on the town screen: population (`TownData.totalPops`), number of stops/stations,
+- The figures go on the town screen: population (`TownData.population()`, everyone in its houses), number of stops/stations,
   passengers picked up, gave up, satisfaction %.
 
 ## Data already there
 
-- `TownData` (`game/gamescripts/resources/town/town.gd`): `town_name`, `totalPops`, `stations`
+- `TownData` (`game/gamescripts/resources/town/town.gd`): `town_name`, `population()`, `stations`
   (stops), and since 7c `picked_up`, `gave_up`, `satisfaction()` (0–1, or −1 when nothing counted
   yet; show "—" then). The counters are per session and **not saved**, like lines.
 - All towns: `GlobalState.towns` (`game_state.gd`), placed by `Managers.towns` (`TownPlacer`).
