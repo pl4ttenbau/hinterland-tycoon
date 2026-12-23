@@ -72,8 +72,7 @@ func _test_scenes() -> bool:
 		for body: Node in root.find_children("*", "StaticBody3D", true, false):
 			if body is ClickableCollider:
 				bodies.append(body)
-		# The manor house has no body yet; every other scene must have one.
-		check(not bodies.is_empty() or path.contains("city_manor"), "%s can be clicked" % path)
+		check(not bodies.is_empty(), "%s can be clicked" % path)
 		for body: ClickableCollider in bodies:
 			check(body.click_owner() == root, "%s: the click reaches the scene's root" % path)
 		root.free()
