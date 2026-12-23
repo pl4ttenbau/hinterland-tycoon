@@ -34,6 +34,7 @@ metadata/_custom_type_script = "uid://iegrwmr7ochk"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0112009, -5.321595)
 script = ExtResource("5_8m6a2")
 kind = 0
+beam = true
 diameter = 0.21000000000000002
 metadata/_custom_type_script = "uid://dpv1b64ryvang"
 
@@ -42,5 +43,62 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.011, 5.322)
 script = ExtResource("5_8m6a2")
 kind = 0
 end = "REAR"
+beam = true
 diameter = 0.21000000000000002
 metadata/_custom_type_script = "uid://dpv1b64ryvang"
+
+[node name="LampFrontTopLeft" type="Node3D" parent="VehicleLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.61, 2.745, -5.281)
+script = ExtResource("5_8m6a2")
+kind = 1
+diameter = 0.11
+height = 0.06
+
+[node name="LampFrontTopRight" type="Node3D" parent="VehicleLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.61, 2.745, -5.281)
+script = ExtResource("5_8m6a2")
+kind = 1
+diameter = 0.11
+height = 0.06
+
+[node name="LampRearTopLeft" type="Node3D" parent="VehicleLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.61, 2.745, 5.281)
+script = ExtResource("5_8m6a2")
+kind = 1
+end = "REAR"
+diameter = 0.11
+height = 0.06
+
+[node name="LampRearTopRight" type="Node3D" parent="VehicleLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.61, 2.745, 5.281)
+script = ExtResource("5_8m6a2")
+kind = 1
+end = "REAR"
+diameter = 0.11
+height = 0.06
+
+[node name="LampFrontMarkerLeft" type="Node3D" parent="VehicleLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 1.305, -5.254)
+script = ExtResource("5_8m6a2")
+kind = 1
+diameter = 0.09
+
+[node name="LampFrontMarkerRight" type="Node3D" parent="VehicleLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 1.305, -5.254)
+script = ExtResource("5_8m6a2")
+kind = 1
+diameter = 0.09
+
+[node name="LampRearMarkerLeft" type="Node3D" parent="VehicleLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 1.305, 5.254)
+script = ExtResource("5_8m6a2")
+kind = 1
+end = "REAR"
+diameter = 0.09
+
+[node name="LampRearMarkerRight" type="Node3D" parent="VehicleLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 1.305, 5.254)
+script = ExtResource("5_8m6a2")
+kind = 1
+end = "REAR"
+diameter = 0.09

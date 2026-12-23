@@ -3,6 +3,8 @@
 [ext_resource type="Script" uid="uid://bo44os5px2kcj" path="res://game/gamescripts/nodes/vehicle/rail_vehicle_3d.gd" id="1_qsyfb"]
 [ext_resource type="PackedScene" uid="uid://bo5jnlggs6cnv" path="res://assets/meshes/vehicles/rail/loco_faur/mesh/mesh_loco_faur.tscn" id="2_cthbo"]
 [ext_resource type="Script" uid="uid://bpv4u2x10mjwb" path="res://game/gamescripts/nodes/vehicle/vehicle_collider.gd" id="6_w357n"]
+[ext_resource type="Script" uid="uid://iegrwmr7ochk" path="res://game/gamescripts/nodes/vehicle/vehicle_lamps.gd" id="lamps_group_script"]
+[ext_resource type="Script" uid="uid://dpv1b64ryvang" path="res://game/gamescripts/nodes/vehicle/vehicle_lamp_3d.gd" id="lamp_script"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_s4m0o"]
 size = Vector3(2.2, 3.3, 9.5)
@@ -26,3 +28,43 @@ shape = SubResource("BoxShape3D_s4m0o")
 [node name="Camera3D" type="Camera3D" parent="." unique_id=1151536141]
 transform = Transform3D(1, 0, -1.7484555e-07, 0, 1, 0, 1.7484555e-07, 0, 1, -0.19253093, 3.3347876, -3.2985601)
 metadata/cam_name = &"CAM_VEHICLE"
+
+[node name="VehicleLamps" type="Node3D" parent="."]
+script = ExtResource("lamps_group_script")
+
+[node name="LampFrontTop" type="Node3D" parent="VehicleLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.932, -4.735)
+script = ExtResource("lamp_script")
+kind = 0
+beam = true
+diameter = 0.28
+
+[node name="LampFrontLeft" type="Node3D" parent="VehicleLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.501, 1.358, -4.706)
+script = ExtResource("lamp_script")
+diameter = 0.2
+
+[node name="LampFrontRight" type="Node3D" parent="VehicleLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.501, 1.358, -4.706)
+script = ExtResource("lamp_script")
+diameter = 0.2
+
+[node name="LampRearTop" type="Node3D" parent="VehicleLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.932, 4.697)
+script = ExtResource("lamp_script")
+kind = 0
+end = "REAR"
+beam = true
+diameter = 0.28
+
+[node name="LampRearLeft" type="Node3D" parent="VehicleLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.501, 1.358, 4.668)
+script = ExtResource("lamp_script")
+end = "REAR"
+diameter = 0.2
+
+[node name="LampRearRight" type="Node3D" parent="VehicleLamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.501, 1.358, 4.668)
+script = ExtResource("lamp_script")
+end = "REAR"
+diameter = 0.2

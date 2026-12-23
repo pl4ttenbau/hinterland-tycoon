@@ -132,6 +132,14 @@ func _test_lamp_node() -> bool:
 	check(beam != null and not beam.visible, "Trailing: no beam from a red lamp")
 	lamp.show_state(State.DARK)
 	check(glass != null and not glass.visible and beam != null and not beam.visible, "Lights off: glass and beam go dark")
+	check(glass != null and glass.mesh is CylinderMesh, "A lamp's glass is round by default")
+	lamp.diameter = 0.11
+	lamp.height = 0.06
+	var plate: BoxMesh = (glass.mesh as BoxMesh) if glass != null else null
+	check(plate != null and plate.size.is_equal_approx(Vector3(0.11, 0.06, VehicleLamp3D.GLASS_THICKNESS)),
+		"With a height the glass is a rectangle, diameter wide")
+	lamp.height = 0.0
+	check(glass != null and glass.mesh is CylinderMesh, "Without a height it is round again")
 	check(not lamp._get_configuration_warnings().is_empty(), "A lamp outside a VehicleLamps node warns in the editor")
 	lamp.free()
 
@@ -170,7 +178,8 @@ func _test_lamp_node() -> bool:
 ## smokebox end, MKD-35 two ahead and one behind, A20-7 five per end (placed by the user); V60, TU6A
 ## and TG16 measured from mesh and texture (2026-12-21): V60 five per end (white, red markers, top),
 ## TU6A two at the cab end and three at the hood end, TG16 five at the cab end and none at the door end,
-## Saxon IV K three at the smokebox and two at the bunker.
+## Saxon IV K three at the smokebox and two at the bunker. The rest measured from the meshes 2026-12-23,
+## except the C12's three and the ET50's headlamps (placed by the user).
 ## One beam per lit end, all in the model's VehicleLamps node.
 func _test_model_lamps() -> bool:
 	for case: Array in [
@@ -182,6 +191,14 @@ func _test_model_lamps() -> bool:
 		["res://assets/meshes/vehicles/rail/loco_tu6a/model_loco_tu6a.tscn", 2, 3],
 		["res://assets/meshes/vehicles/rail/sakhalin_tg16_diesel/model_sakhalin_tg16_diesel.tscn", 5, 0],
 		["res://assets/meshes/vehicles/rail/saxon_iv_k/model_saxon_iv_k.tscn", 3, 2],
+		["res://assets/meshes/vehicles/rail/loco_faur/model_loco_faur.tscn", 3, 3],
+		["res://assets/meshes/vehicles/rail/wismar_railbus/model_wismar_railbus.tscn", 5, 5],
+		["res://assets/meshes/vehicles/rail/soviet_tgm6/model_soviet_tgm6.tscn", 5, 5],
+		["res://assets/meshes/vehicles/rail/fkb_t2_137_532/model_fkb_t2_137_532.tscn", 3, 3],
+		["res://assets/meshes/vehicles/rail/harz_99_23_24/model_harz_99_23_24.tscn", 3, 3],
+		["res://assets/meshes/vehicles/tram/koenigsberg_tram/model_koenigsberg_tram.tscn", 1, 1],
+		["res://assets/meshes/vehicles/tram/et50/model_et50.tscn", 5, 5],
+		["res://assets/meshes/vehicles/rail/sakhalin_c12/model_sakhalin_c12.tscn", 3, 0],
 	]:
 		var model: Node3D = load(case[0]).instantiate()
 		var front: Array[VehicleLamp3D] = []

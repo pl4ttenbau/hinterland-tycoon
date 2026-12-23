@@ -144,6 +144,7 @@ metadata/_custom_type_script = "uid://iegrwmr7ochk"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2899706, -4.292721)
 script = ExtResource("9_0gakk")
 kind = 0
+beam = true
 metadata/_custom_type_script = "uid://dpv1b64ryvang"
 
 [node name="VehicleLamp3D2" type="Node3D" parent="VehicleLamps" unique_id=135539537]

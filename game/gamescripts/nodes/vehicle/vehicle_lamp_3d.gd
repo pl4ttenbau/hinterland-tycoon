@@ -39,7 +39,7 @@ const TAIL_COLOR := Color(1.0, 0.06, 0.03)
 ## Emission energy of the glass. Above 1 so the glow post-process (if the environment has it on)
 ## blooms a little around the lamp; the glass itself is what you see from afar.
 const GLASS_ENERGY: float = 4.0
-## The glass is a thin disc, just in front of the modelled glass so it does not flicker against it.
+## The glass is a thin disc (or plate, see `height`), just in front of the modelled glass so it does not flicker against it.
 const GLASS_THICKNESS: float = 0.01
 const GLASS_OFFSET: float = 0.01
 ## The beam: one SpotLight3D per lamp that has `beam` on, white only. No shadows and a distance fade,
@@ -65,10 +65,15 @@ const BEAM_FADE_LENGTH: float = 30.0
 	set(value):
 		beam = value
 		_refresh()
-## Diameter of the lamp glass in metres.
+## Diameter of the lamp glass in metres; its width when the glass is rectangular (see `height`).
 @export_range(0.05, 1.0, 0.01, "suffix:m") var diameter: float = 0.3:
 	set(value):
 		diameter = value
+		_refresh()
+## Height of a rectangular glass in metres, e.g. the ET50's roof lamps. 0 means a round glass.
+@export_range(0.0, 1.0, 0.01, "suffix:m") var height: float = 0.0:
+	set(value):
+		height = value
 		_refresh()
 
 var _state: VehicleLamps.EndState = VehicleLamps.EndState.DARK
@@ -131,21 +136,42 @@ func _update_glass(glow: Glow) -> void:
 		_glass.name = "Glass"
 		_glass.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_glass.layers = RenderLayers.VEHICLES
-		_glass.mesh = CylinderMesh.new()
 		## Created in code and never saved into the model scene.
 		add_child(_glass, false, Node.INTERNAL_MODE_FRONT)
+	if height > 0.0:
+		_shape_rectangular_glass()
+	else:
+		_shape_round_glass()
+	## Push it just out of the lamp's end.
+	_glass.position = Vector3(0.0, 0.0, -GLASS_OFFSET if end == EnumVehicleEnd.FRONT else GLASS_OFFSET)
+	_glass.visible = glow != Glow.DARK
+	if glow != Glow.DARK:
+		_glass.material_override = _material_for(glow)
+
+
+## A disc. The cylinder's axis is Y, so it is tipped onto Z. The mesh is only replaced when the shape
+## changed (`height` set or cleared in the editor).
+func _shape_round_glass() -> void:
 	var disc := _glass.mesh as CylinderMesh
+	if disc == null:
+		disc = CylinderMesh.new()
+		_glass.mesh = disc
 	disc.top_radius = diameter * 0.5
 	disc.bottom_radius = diameter * 0.5
 	disc.height = GLASS_THICKNESS
 	disc.radial_segments = 16
 	disc.rings = 1
-	## The cylinder's axis is Y; tip it onto Z and push it just out of the lamp's end.
 	_glass.basis = Basis(Vector3.RIGHT, PI * 0.5)
-	_glass.position = Vector3(0.0, 0.0, -GLASS_OFFSET if end == EnumVehicleEnd.FRONT else GLASS_OFFSET)
-	_glass.visible = glow != Glow.DARK
-	if glow != Glow.DARK:
-		_glass.material_override = _material_for(glow)
+
+
+## A flat plate, `diameter` wide and `height` high. A box already faces along Z, so it is not turned.
+func _shape_rectangular_glass() -> void:
+	var plate := _glass.mesh as BoxMesh
+	if plate == null:
+		plate = BoxMesh.new()
+		_glass.mesh = plate
+	plate.size = Vector3(diameter, height, GLASS_THICKNESS)
+	_glass.basis = Basis.IDENTITY
 
 
 func _update_beam(glow: Glow) -> void:

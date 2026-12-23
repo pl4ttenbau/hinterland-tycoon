@@ -156,6 +156,8 @@ must move with its own carriage. The contract:
   end leads, red when it trails). Use HEAD/TAIL where the real vehicle has separate
   white lamps and red markers (V60, TG16); switchable lamps elsewhere (V100, TU6A).
 - `diameter`: the glass diameter in metres.
+- `height`: only for rectangular glass (the ET50's roof lamps); `diameter` is then the
+  width. 0 means round.
 - `beam`: one lamp per end at most, usually the top or centre lamp; it adds a
   SpotLight3D lighting the track ahead. Lights are costly at night, so never more.
 - Names: `Lamp<End><Position>` with left/right as seen by the driver facing out of
