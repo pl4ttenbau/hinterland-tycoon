@@ -88,7 +88,8 @@ func test_map_industries() -> bool:
 		# Meat comes from the Wernigerode slaughterhouse (Schlachthofstraße, placed 2026-12-07).
 		"harzmountains": ["chemicals"],
 		"mpsb": ["chemicals"],
-		"sachalin": ["alcohol", "fish"]
+		# Fish comes from the Jablochnoe fishery (placed 2026-12-21).
+		"sachalin": ["alcohol"]
 	}
 	var nodes := RegEx.new()
 	nodes.compile('(?m)^\\[node name="([^"]+)"[^\\n]* parent="Industries"[^\\n]*\\]\\n([^\\[]*)')

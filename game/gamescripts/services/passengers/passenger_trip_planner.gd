@@ -33,13 +33,8 @@ func refresh(residences: Array[Residence3D]) -> void:
 			_total_inhabitants += population
 
 func _population(data: ResidenceBuildingData) -> int:
-	if data == null or data.res_bld_type == null:
-		return 0
-	var population: int = 0
 	# Both catalog population groups are inhabitants, with equal travel weight.
-	for count: int in data.res_bld_type.pops:
-		population += maxi(0, count)
-	return population
+	return data.population() if data != null else 0
 
 ## One ticket per inhabitant. Excluding the origin prevents trips to one's own
 ## building without retry loops or changing the relative weights of other houses.

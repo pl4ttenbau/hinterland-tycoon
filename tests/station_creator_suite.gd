@@ -260,14 +260,15 @@ func test_rail_confirmation() -> bool:
 		and built_model.global_transform.is_equal_approx(preview_mesh_transform),
 		"The Cargo choice places the matching RailPlatform3D and mesh at the preview transform")
 	await get_tree().physics_frame
-	var body := building.get_node("StationBody") as StationCollider
+	var body := building.get_node("StationBody") as ClickableCollider
 	for sample: Vector3 in [Vector3(0, 1.1, -5.4), Vector3(13, 0.54, -5.4)]:
 		var surface: Vector3 = building.to_global(sample)
 		var query := PhysicsRayQueryParameters3D.create(surface + Vector3.UP * 2.0, surface - Vector3.UP * 2.0, 1)
 		var hit: Dictionary = building.get_world_3d().direct_space_state.intersect_ray(query)
 		check(hit.get("collider") == body and absf(hit.position.y - surface.y) < 0.08,
 			"Cargo collision follows the visible deck and sloped ramp")
-	check(body.get_stop() == stop, "The cargo platform collider opens its station information")
+	var clicked := body.click_owner() as RailStop3D
+	check(clicked != null and clicked.stop == stop, "The cargo platform collider opens its station information")
 	var duplicate: Dictionary = tool.placement_on(rail, Vector3(290, 5, 130))
 	var rejected: Dictionary = tool.create_stop(duplicate, stop.interchange_num, "", -1, "STATION_PASS", Enums.RoadStopDirection.ROAD_NODES_INCREASE)
 	check(rejected.has("error") and rejected.error.contains("already has a platform")

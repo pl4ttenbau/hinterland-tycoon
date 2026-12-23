@@ -22,11 +22,6 @@ signal buildings_changed()
 @export_storage var wealth: float = 0.0
 
 @export var autogenerate_houses: bool = false
-@export_storage var totalPops: int
-## Population by class, as the residences count it ([peasants, bourgeois]); set when the map gives
-## a town's pops (TownData.of()), else 0. totalPops is their sum.
-@export_storage var peasant_pops: int = 0
-@export_storage var bourgeois_pops: int = 0
 @export_storage var res_bld_containers: Array[Residence3D] = []
 
 @export_storage var stations: Array[AbstractStation] = []
@@ -63,17 +58,13 @@ func _init():
 	TownData.last_town_num += 1
 
 #region Constructors
-static func of(_name: String, _pos2: Vector2, pops = null, _minor: bool = false,
+static func of(_name: String, _pos2: Vector2, _minor: bool = false,
 		_autogenerate_houses: bool = false) -> TownData:
 	var instance := TownData.new()
 	instance.town_name = _name
 	instance.pos_xz = _pos2
 	instance.is_minor = _minor
 	instance.autogenerate_houses = _autogenerate_houses
-	if pops && typeof(pops) == TYPE_ARRAY && pops.size() == 2:
-		instance.peasant_pops = int(pops[0])
-		instance.bourgeois_pops = int(pops[1])
-		instance.totalPops = instance.peasant_pops + instance.bourgeois_pops
 	return instance
 	
 static func with_num(_town_num: int) -> TownData:
@@ -88,6 +79,30 @@ func add_res_bld(outer_res_bld: Residence3D):
 	GlobalState.res_bld_containers.append(outer_res_bld)
 	self.buildings_changed.emit()
 	
+## How many people live in this town: everyone in its houses. There is no figure of its own, so a town grows
+## by getting more or bigger houses, and with them more passengers (PassengerTripPlanner).
+func population() -> int:
+	return _residents(self.res_bld_containers)
+
+## Share of the town's people whose house has a station in reach, 0 to 1; -1 when nobody lives here.
+func connected_share() -> float:
+	var everyone: int = population()
+	if everyone == 0:
+		return -1.0
+	var connected: Array[Residence3D] = []
+	for house: Residence3D in self.res_bld_containers:
+		if is_instance_valid(house) and house.res_bld_obj != null and house.res_bld_obj.connected_interchange != null:
+			connected.append(house)
+	return float(_residents(connected)) / everyone
+
+## The people in `houses`; houses without data (not loaded yet) are empty.
+static func _residents(houses: Array[Residence3D]) -> int:
+	var count: int = 0
+	for house: Residence3D in houses:
+		if is_instance_valid(house) and house.res_bld_obj != null:
+			count += house.res_bld_obj.population()
+	return count
+
 func has_bld_around(check_pos: Vector3) -> bool:
 	for outer_res_bld: Residence3D in self.res_bld_containers:
 		var dist_to := outer_res_bld.position.distance_to(check_pos)

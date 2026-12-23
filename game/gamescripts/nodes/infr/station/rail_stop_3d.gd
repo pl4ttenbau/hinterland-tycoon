@@ -77,3 +77,7 @@ func _on_stop_changed(_stop: RailStationData):
 	# connect parent station to trains entering or exiting
 	$Area3D.parent_station_3d = self.get_parent_station_3d()
 #endregion
+
+## Clicked in the world (ClickableCollider): show the station at this stop.
+func on_click() -> bool:
+	return stop != null and GameDialog.open(StationInfoDialog.create(stop))

@@ -2,7 +2,9 @@
 ## passengers wait. Shown on the town screen (TownDialog).
 ##
 ## Like the TownList it redraws itself every REFRESH_SECONDS while shown: the waiting numbers are what
-## the player watches here, to see which station gets too little service. Only shows, no selection.
+## the player watches here, to see which station gets too little service. A double-click or Enter on a
+## row opens that station (station_activated; TownDialog opens the StationInfoDialog). The selected row
+## stays selected across redraws.
 ##
 ## Stations are interchanges (TownStationsFinder): a bus stop with a shelter on each side of the
 ## street is one station. The name is the interchange's own, without the town: the screen is about
@@ -12,6 +14,8 @@ class_name TownStationList extends VBoxContainer
 
 ## Every redraw, after the rows are drawn: the town screen refreshes its figures on the same tick.
 signal refreshed
+## A row was double-clicked or confirmed with Enter.
+signal station_activated(station: InterchangeData)
 
 enum Column { NAME, STOPS, WAITING }
 
@@ -27,6 +31,8 @@ var town: TownData = null
 var interchanges: Array[InterchangeData] = []
 ## Set to use `interchanges` as given, even when empty.
 var use_given: bool = false
+## The selected station (null: none), reselected after each redraw.
+var _selected: InterchangeData = null
 
 @onready var _table: Tree = %StationsTable
 @onready var _empty: Label = %NoStations
@@ -43,10 +49,23 @@ func _ready() -> void:
 		_table.set_column_title_alignment(column, HORIZONTAL_ALIGNMENT_LEFT)
 		_table.set_column_expand(column, column == Column.NAME)
 		_table.set_column_custom_minimum_width(column, 180 if column == Column.NAME else 90)
+	_table.item_selected.connect(_on_item_selected)
+	_table.item_activated.connect(_on_item_activated)
 	_timer.wait_time = REFRESH_SECONDS
 	_timer.timeout.connect(refresh)
 	visibility_changed.connect(_on_visibility_changed)
 	_on_visibility_changed()
+
+
+func _on_item_selected() -> void:
+	var item: TreeItem = _table.get_selected()
+	_selected = item.get_metadata(Column.NAME) if item != null else null
+
+
+func _on_item_activated() -> void:
+	var item: TreeItem = _table.get_selected()
+	if item != null:
+		station_activated.emit(item.get_metadata(Column.NAME))
 
 
 func _on_visibility_changed() -> void:
@@ -68,6 +87,8 @@ func refresh() -> void:
 		for column: int in range(cells.size()):
 			item.set_text(column, cells[column])
 		item.set_metadata(Column.NAME, station)
+		if station == _selected:
+			item.select(Column.NAME)
 	_empty.visible = stations.is_empty()
 	_table.visible = not stations.is_empty()
 	refreshed.emit()

@@ -1,4 +1,8 @@
 ## View-class for GameEntityData
+##
+## A view that reacts to clicks in the world defines `func on_click() -> bool` itself (Residence3D,
+## RailStop3D, ...). There is deliberately no on_click() here: ClickableCollider passes a click to the
+## first node that has one, so with one in this class every view would count as clickable.
 @tool
 class_name GameEntity3D extends Node3D
 

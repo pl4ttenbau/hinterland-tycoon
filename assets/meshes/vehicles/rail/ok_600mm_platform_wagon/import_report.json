@@ -1,0 +1,95 @@
+{
+  "key": "ok_600mm_platform_wagon",
+  "display_name": "O&K Platform Wagon",
+  "source_blend": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/rail/ok_3206_platform_wagon/blend/ok_3206_weathered_v05_merged.blend",
+  "source_sha256": "0b483af9cca8fd5ef1b8790110adeb75e9af9c049f690af0ab661ff051585f14",
+  "source_modified": false,
+  "user_mesh_and_export_preserved": true,
+  "input_sha256": {
+    "mesh/mesh_ok_600_mm_platform_wagon.tscn": "e306f662866ed88586d33635cb2c874f2afc83f038f11786d4ff941e354dd187",
+    "mesh/ok_600mm_platform_wagon.bin": "797825370862b36dde9b0184a1671d4503db5fb710a13781d3bb5353d164e909",
+    "mesh/ok_600mm_platform_wagon.gltf": "e4285fe514e6aab0e5fafb55b40c1a62c5305dfba25ccc578262233c4b78bd7a",
+    "mesh/tex/ok_3206_weathered_v05_basecolor.png": "74e5743476936bf1e75c14031a62b1f8e5fb2f8a8e2dd58234c465bd53b1ff93",
+    "mesh/tex/ok_3206_weathered_v05_metallic-ok_3206_weathered_v05_roughness.png": "1ebb5943f8fa34bbcd1d87268d014f55a16d6190e7cb3b319a58c6a51dd33b55",
+    "mesh/tex/ok_3206_weathered_v05_normal_gl.png": "dc11fbd71f0740248fa46f8cb7b707c9cc48af2665ee202d77cc8eda3fb6cf44"
+  },
+  "mesh_count": 1,
+  "material_surfaces": 1,
+  "triangles": 3684,
+  "material_uv": "TEXCOORD_0",
+  "normal_strength": 0.85,
+  "runtime_gauge_metres": 0.6,
+  "tread_centres_x": [
+    -0.3,
+    0.3
+  ],
+  "tread_y": 0,
+  "flange_min_y": -0.022,
+  "runtime_transform": "identity",
+  "coupling_pin_centres_z": [
+    -1.3,
+    1.3
+  ],
+  "coupling_pin_height_y": 0.425,
+  "coupling_spacing_metres": 2.6,
+  "drawgear_envelope_length_metres": 2.73,
+  "gltf_bounds_xyz_metres": [
+    [
+      -0.6355,
+      0.6355
+    ],
+    [
+      -0.022,
+      1.59
+    ],
+    [
+      -1.365,
+      1.365
+    ]
+  ],
+  "collider_size_xyz_metres": [
+    1.271,
+    1.59,
+    2.24
+  ],
+  "capacity": {
+    "category": "FREIGHT",
+    "amount": 1,
+    "basis": "User requested one goods space"
+  },
+  "operating_specs": {
+    "maximum_speed_kmh": 15,
+    "empty_mass_tonnes": 0.5,
+    "status": "WIP estimates: speed matches field railway dram; empty mass unverified",
+    "purchase_price_dm": 2000,
+    "length_metres": 2.6
+  },
+  "provenance": {
+    "maker_record": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/rail/ok_3206_platform_wagon/MAKER.md",
+    "geometry": "Original user-owned model and authored weathering",
+    "wood_texture": {
+      "name": "ambientCG Wood006",
+      "license": "CC0 1.0",
+      "url": "https://ambientcg.com/view?id=Wood006"
+    },
+    "drawing": "Orenstein & Koppel General Export Catalogue No. 600, p.61 Fig.3206; reference only, no scan pixels in textures"
+  },
+  "verification": {
+    "passed": true,
+    "checks": [
+      "catalog and formula price",
+      "one freight space",
+      "600 mm depot filtering",
+      "scene and collider",
+      "single PBR atlas material",
+      "no driving camera",
+      "600 mm tread and coupling-pin alignment",
+      "factory spawn with MKD-35"
+    ],
+    "scene_reference_issues": [],
+    "unrelated_project_reference_errors": 13,
+    "map_play_session": false,
+    "broad_test_suite": false
+  },
+  "preview": "User creates preview.png; none generated."
+}

@@ -1,0 +1,54 @@
+[gd_scene format=3 uid="uid://bqpkug86qef70"]
+
+[ext_resource type="Script" uid="uid://dkjwwmkbxo38y" path="res://game/gamescripts/nodes/industry/industry3d.gd" id="1_dqbfc"]
+[ext_resource type="PackedScene" uid="uid://cd3dxxkjmysev" path="res://assets/meshes/industry/production_hall/mesh/building_mesh_production_hall.tscn" id="2_qxgqi"]
+[ext_resource type="Script" uid="uid://bjj02tduewuut" path="res://game/gamescripts/nodes/common/clickable_collider.gd" id="3_ttnu7"]
+[ext_resource type="Script" uid="uid://cbhvwirshj8vf" path="res://game/gamescripts/nodes/inventory/inventory_container.gd" id="4_svqb1"]
+[ext_resource type="Script" uid="uid://dq7weqlqjc2rw" path="res://game/gamescripts/resources/goods/inventory/goods_inventory.gd" id="5_fbqe1"]
+[ext_resource type="Script" uid="uid://ddk4jv4q07x08" path="res://game/gamescripts/resources/goods/inventory/base_goods_storage.gd" id="6_rjpmj"]
+[ext_resource type="Script" uid="uid://b32yxvwpw1jv7" path="res://game/gamescripts/nodes/industry/industry_production.gd" id="7_sxkj6"]
+[ext_resource type="Script" uid="uid://cua2yjqrf5bhm" path="res://game/gamescripts/resources/structures/constructable.gd" id="8_xktb0"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_qwrwv"]
+size = Vector3(28.505447, 7.872986, 16.011475)
+
+[sub_resource type="Resource" id="Resource_q3x8e"]
+script = ExtResource("6_rjpmj")
+metadata/_custom_type_script = "uid://ddk4jv4q07x08"
+
+[sub_resource type="Resource" id="Resource_fjm1v"]
+script = ExtResource("5_fbqe1")
+storage = SubResource("Resource_q3x8e")
+amount_max = 200.0
+metadata/_custom_type_script = "uid://dq7weqlqjc2rw"
+
+[node name="ProductionHall" type="Node3D" unique_id=668143893]
+script = ExtResource("1_dqbfc")
+metadata/_custom_type_script = "uid://dkjwwmkbxo38y"
+
+[node name="BuildingMeshProductionHall" parent="." unique_id=1693204699 instance=ExtResource("2_qxgqi")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15226555, 0)
+
+[node name="IndustryCollider" type="StaticBody3D" parent="." unique_id=1714064199]
+script = ExtResource("3_ttnu7")
+metadata/_custom_type_script = "uid://bjj02tduewuut"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="IndustryCollider" unique_id=1134302406]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08635712, 3.832018, -0.041381836)
+shape = SubResource("BoxShape3D_qwrwv")
+
+[node name="Inventory" type="Node" parent="." unique_id=276505659]
+script = ExtResource("4_svqb1")
+inventory = SubResource("Resource_fjm1v")
+metadata/_custom_type_script = "uid://cbhvwirshj8vf"
+
+[node name="Production" type="Node" parent="." unique_id=287267085 node_paths=PackedStringArray("industry3d")]
+script = ExtResource("7_sxkj6")
+industry3d = NodePath("..")
+metadata/_custom_type_script = "uid://b32yxvwpw1jv7"
+
+[node name="Constructable" type="Node" parent="." unique_id=825108152 node_paths=PackedStringArray("visual_model", "placement_collision_shape")]
+script = ExtResource("8_xktb0")
+visual_model = NodePath("../BuildingMeshProductionHall")
+placement_collision_shape = NodePath("../IndustryCollider/CollisionShape3D")
+metadata/_custom_type_script = "uid://cua2yjqrf5bhm"

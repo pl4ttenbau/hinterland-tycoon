@@ -1,0 +1,60 @@
+{
+  "key": "mkd_35_rail_tractor",
+  "source": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/rail/mkd_35_rail_tractor/blend/mkd_35_rail_tractor_merged_uv0.blend",
+  "source_sha256": "2b3ea629214f78af445c6a0537bbec5700380431885603c2d4151ca576641f9e",
+  "exported_by": "user",
+  "source_modified_by_integration": false,
+  "meshes": 1,
+  "materials": 11,
+  "triangles": 8587,
+  "atlas_uv_only": "TEXCOORD_0",
+  "gltf_bounds_xyz_metres": [
+    [
+      -0.753,
+      0.753
+    ],
+    [
+      -0.022,
+      2.1
+    ],
+    [
+      -2.175,
+      2.175
+    ]
+  ],
+  "coupler_envelope_length_metres": 4.35,
+  "wrapper_rotation_y_degrees": 180,
+  "gauge_mm": 600,
+  "glass_override_surface": 7,
+  "glass_override_reason": "Godot does not reproduce the glTF transmission material; alpha glass keeps the driving camera usable.",
+  "operating_data_status": "Provisional estimates: 26 kW, 4 t, 12 km/h; DM 30,000 formula price.",
+  "resource_sha256": {
+    "mesh/mkd_35_rail_tractor.gltf": "d4e79d0207382adf33d2452da2beb88e8e752588da3ead2794aa19b5eb57b15a",
+    "mesh/mkd_35_rail_tractor.bin": "db10656daa2860f62b91a05824f8a8bdbf3ddcd5a6e774718a5f251c6474131a",
+    "mesh/tex/mkd_35_body_d.png": "6a6814d38b251fcaee0e39fa2bd6ca610f29345effc8741a8e487507b4afcc17",
+    "mesh/tex/mkd_35_body_r.png": "92c23145f4bd396c8e7652221013f8a99072e7f6a493b93a3849f42c9e012659",
+    "mesh/tex/mkd_35_running_gear_d.png": "ec2a654174d296cf1e65f8b447f6a3714ec37ee2af2b2cdeaace219cd04b2249",
+    "mesh/tex/mkd_35_running_gear_r.png": "12db241f1c3e5e08dfb2331291c5b3f3cff151cb9f34178e4401de0082001217",
+    "mesh/mesh_mkd_35_rail_tractor.tscn": "30906b304ea6fc7aaa03b9b28e646887effc909ce71a59603de4f2d7d0e66eb0",
+    "model_mkd_35_rail_tractor.tscn": "bd419c86243341e4577375b4a86a7aefb650f61d58c7587aa01dad1949877ec3"
+  },
+  "verification": {
+    "passed": true,
+    "checks": [
+      "catalog and price",
+      "600 mm depot filtering",
+      "factory spawn with field railway dram",
+      "inherited mesh and atlas textures",
+      "transparent cab glass",
+      "camera and collider",
+      "lamp states and exhaust wiring",
+      "forward movement and braking",
+      "rail-head placement"
+    ],
+    "editor_scene_opened": true,
+    "editor_reported_errors": 0,
+    "map_play_session": false,
+    "broad_test_suite": false,
+    "reference_checker_note": "Existing unrelated addon references and duplicate UIDs; no MKD-35 issues."
+  }
+}

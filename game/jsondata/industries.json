@@ -151,7 +151,7 @@
 	{
 		"key": "PAPER_MILL",
 		"display_name": "Paper Mill",
-		"building_key": "warehouse_1",
+		"building_key": "production_hall",
 		"workers": 12,
 		"requires": [{"good": "lumber", "amount": 6}, {"good": "chemicals", "amount": 2}],
 		"produces": [{"good": "paper", "amount": 2}]
@@ -175,7 +175,7 @@
 	{
 		"key": "WORKSHOP",
 		"display_name": "Workshop",
-		"building_key": "factory_small",
+		"building_key": "production_hall",
 		"workers": 12,
 		"requires": [{"good": "ingots", "amount": 3}, {"good": "coal", "amount": 2}],
 		"produces": [{"good": "weapons", "amount": 1}, {"good": "machines", "amount": 1}]
@@ -207,7 +207,7 @@
 	{
 		"key": "PRINTING_HOUSE",
 		"display_name": "Printing House",
-		"building_key": "warehouse_1",
+		"building_key": "production_hall",
 		"workers": 10,
 		"requires": [{"good": "paper", "amount": 3}],
 		"produces": []

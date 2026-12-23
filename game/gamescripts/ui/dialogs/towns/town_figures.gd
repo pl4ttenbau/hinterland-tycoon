@@ -1,5 +1,6 @@
-## A town's figures on the town screen (lines plan 7d-2c), as label and value pairs: population, how
-## many passengers were picked up at its stations, how many gave up waiting, and the satisfaction that
+## A town's figures on the town screen (lines plan 7d-2c), as label and value pairs: population
+## (everyone in its houses), how many of them have a station in reach (TownData.connected_share(); low means a stop is
+## missing somewhere), how many passengers were picked up at its stations, how many gave up waiting, and the satisfaction that
 ## follows (TownData.satisfaction(): picked up out of both).
 ##
 ## The passenger counts live only in the session (TownSatisfaction counts them, nothing saves them),
@@ -8,7 +9,7 @@
 class_name TownFigures extends GridContainer
 
 ## The row labels, in order; values() gives the values in the same order.
-const LABELS: Array[String] = ["Population", "Picked up", "Gave up", "Satisfaction"]
+const LABELS: Array[String] = ["Population", "With a station", "Picked up", "Gave up", "Satisfaction"]
 
 ## The town whose figures are shown (null: none). Call refresh() after setting it.
 var town: TownData = null
@@ -37,12 +38,13 @@ func refresh() -> void:
 		_values[index].text = shown[index]
 
 
-## The values for `town`, in LABELS order: "1240", "57", "12", "83%". Dashes without a town; the
-## satisfaction is a dash too while nobody was picked up or gave up (nothing to judge yet).
+## The values for `town`, in LABELS order: "1240", "62%", "57", "12", "83%". Dashes without a town; the
+## satisfaction is a dash too while nobody was picked up or gave up (nothing to judge yet), and the share
+## with a station in a town without houses.
 static func values(shown: TownData) -> PackedStringArray:
 	if shown == null:
-		return PackedStringArray(["—", "—", "—", "—"])
-	return PackedStringArray([str(shown.totalPops), str(shown.picked_up), str(shown.gave_up), percent(shown.satisfaction())])
+		return PackedStringArray(["—", "—", "—", "—", "—"])
+	return PackedStringArray([str(shown.population()), percent(shown.connected_share()), str(shown.picked_up), str(shown.gave_up), percent(shown.satisfaction())])
 
 
 ## A share from 0 to 1 as whole percent ("83%"); "—" for a negative share (TownData: nothing counted).

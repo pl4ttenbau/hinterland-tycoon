@@ -1,15 +1,24 @@
 @tool
-## The shared sky and light of every map (assets/packed/environment/day_environment.tscn): a Sky3D
-## node (sun, moon, sky dome, clouds) plus LocalReflections.
+## The shared sky and light of every map (assets/packed/environment/day_environment.tscn). It holds
+## two lightings, each its own small scene, and keeps one of them:
+##   EditorLighting (editor_lighting.tscn): the old neutral light, a plain procedural sky and a fixed
+##     sun. Maps are edited in it: Sky3D's coloured sky and ambient light made the scene look less
+##     neutral, and editing is easier in an even, neutral light (user 2026-12-20).
+##   GameLighting (game_lighting.tscn): the Sky3D day and night (sun, moon, sky dome, clouds).
+## In the game, EditorLighting is removed; in the editor (a map instancing this scene), GameLighting
+## is removed. Only one may stay: Godot uses a single WorldEnvironment per world, the first one to
+## enter the tree, and would show the wrong one. Removing them from an instanced scene in the editor
+## changes nothing on disk: a map saves only its overrides, the instance brings both back on load.
+## Opened on its own (day_environment.tscn as the edited scene), nothing is removed, as that would be
+## saved; tune each lighting in its own scene instead.
 ##
 ## Why a script on the root: maps instance this scene, and an instanced scene hides its children, so
-## Sky3D's own time settings (two levels down, in Sky3D/TimeOfDay) are out of reach in a map. The
-## root exports what a map needs instead; today that is the time of day.
+## Sky3D's own time settings (two levels down, in GameLighting/TimeOfDay) are out of reach in a map.
+## The root exports what a map needs instead; today that is the time of day.
 ##
 ## Time: Sky3D can run its own clock, but the game has GameClock (pause, fast-forward), so Sky3D's
-## clock stays off, in the editor and in the game. time_of_day is the time the sky shows: in the
-## editor it is what the inspector says (the sky follows at once); in the game it follows the
-## session's GameClock every frame, with the fraction of the minute, so the sun moves smoothly.
+## clock stays off. In the game time_of_day is the time the sky shows: it follows the session's
+## GameClock every frame, with the fraction of the minute, so the sun moves smoothly.
 ## Pause and fast-forward need no code here: they act on the clock.
 ##
 ## Place and date: the sun's path depends on where and when. The map's position comes from its
@@ -59,8 +68,8 @@ const FALLBACK_LAT_LON := Vector2(53.89, 13.44)
 const FOG_DAY_SUN_HEIGHT: float = 0.15
 const FOG_NIGHT_SUN_HEIGHT: float = -0.1
 
-## The Sky3D node, found by name: it extends WorldEnvironment and makes its own children.
-@onready var sky: Sky3D = get_node_or_null("Sky3D") as Sky3D
+## The Sky3D node (GameLighting), or null where the editor lighting is used. Set in _ready().
+var sky: Sky3D
 ## The fog colour saved in the Environment: the daytime colour (game only, set in _ready()).
 var _day_fog_color: Color
 ## Whether this is the game's private Environment copy whose fog colour may change.
@@ -68,16 +77,21 @@ var _owns_environment: bool = false
 
 
 func _ready() -> void:
+	var editing_this_scene: bool = Engine.is_editor_hint() and get_tree().edited_scene_root == self
+	if not editing_this_scene:
+		_drop_child("GameLighting" if Engine.is_editor_hint() else "EditorLighting")
+	sky = get_node_or_null("GameLighting") as Sky3D
+	# Following the clock is for the game only.
+	set_process(not Engine.is_editor_hint() and sky != null)
 	if sky == null:
-		push_error("DayEnvironment: no Sky3D child, the sky stays as saved")
+		if not Engine.is_editor_hint():
+			push_error("DayEnvironment: no GameLighting (Sky3D) child, the sky stays as saved")
 		return
 	# Our clock rules, not Sky3D's: no time running on its own, in the editor or in the game.
 	sky.editor_time_enabled = false
 	sky.game_time_enabled = false
 	_apply_place()
 	_apply_time()
-	# Following the clock is for the game only; in the editor the inspector value stays.
-	set_process(not Engine.is_editor_hint())
 	if not Engine.is_editor_hint() and sky.environment != null:
 		# A copy, so the fog never reaches the shared resource (or the scene file, if saved).
 		# Sky3D's own environment setter hands the copy to its sky dome as well.
@@ -87,6 +101,15 @@ func _ready() -> void:
 		_day_fog_color = environment.fog_light_color
 		_owns_environment = true
 		_apply_fog_color()
+
+
+## Removes and frees the named child at once, not with queue_free(): until it leaves the tree its
+## WorldEnvironment would stay the one Godot shows.
+func _drop_child(child_name: String) -> void:
+	var child: Node = get_node_or_null(child_name)
+	if child != null:
+		remove_child(child)
+		child.free()
 
 
 ## Follows the game clock. Managers.clock appears when the world services start, which can be after
@@ -125,7 +148,7 @@ func _apply_place() -> void:
 
 
 ## Hands time_of_day to Sky3D. Called from the setter too, which runs before _ready() while the
-## scene loads: then the sky is not there yet, and _ready() applies the time instead.
+## scene loads: then the sky is not there yet, and _ready() applies it.
 func _apply_time() -> void:
 	if sky == null or not is_inside_tree():
 		return

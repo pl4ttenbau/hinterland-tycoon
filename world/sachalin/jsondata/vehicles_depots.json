@@ -17,6 +17,12 @@
 			"name": "Korsakov Depot",
 			"trackNum": 63,
 			"trackPos": "END"
+		},
+		{
+			"num": 8,
+			"name": "Pionery Lumber Rail Depot",
+			"trackNum": 147,
+			"trackPos": "END"
 		}
 	],
 	"roadDepots": [
@@ -42,6 +48,12 @@
 			"num": 7,
 			"name": "Cholmsk Road Depot",
 			"roadNum": 165,
+			"roadPos": "END"
+		},
+		{
+			"num": 9,
+			"name": "Kostromskoje Road Depot",
+			"roadNum": 325,
 			"roadPos": "END"
 		}
 	]

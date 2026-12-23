@@ -1,0 +1,31 @@
+[gd_scene format=3 uid="uid://1hw6nnrtet5h"]
+
+[ext_resource type="PackedScene" uid="uid://d3qjxm1aywfb7" path="res://assets/meshes/vehicles/rail/sakhalin_a20_7_railcar/mesh/a20_7.gltf" id="1_ii5qh"]
+[ext_resource type="Script" uid="uid://bi0j5magigg3g" path="res://game/gamescripts/nodes/vehicle/vehicle_mesh_3d.gd" id="2_miybp"]
+
+[ext_resource type="Texture2D" path="res://assets/meshes/vehicles/rail/sakhalin_a20_7_railcar/mesh/tex/sakhalin_a20_7_v06_d.png" id="3_albedo"]
+[ext_resource type="Texture2D" path="res://assets/meshes/vehicles/rail/sakhalin_a20_7_railcar/mesh/tex/sakhalin_a20_7_v06_n.png" id="4_normal"]
+[ext_resource type="Texture2D" path="res://assets/meshes/vehicles/rail/sakhalin_a20_7_railcar/mesh/tex/A20-7 V05 M 4096-A20-7 V06 R 4096.png" id="5_orm"]
+
+[sub_resource type="StandardMaterial3D" id="Material_glass"]
+resource_name = "A20-7 transparent glazing"
+transparency = 1
+cull_mode = 2
+albedo_color = Color(1, 1, 1, 0.22)
+albedo_texture = ExtResource("3_albedo")
+metallic = 1.0
+metallic_texture = ExtResource("5_orm")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("5_orm")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("4_normal")
+
+[node name="MeshSakhalinA20_7Railcar" unique_id=343402681 instance=ExtResource("1_ii5qh")]
+script = ExtResource("2_miybp")
+
+[node name="A20-7" parent="." index="0" unique_id=6641671]
+layers = 64
+visibility_range_end = 220.0
+visibility_range_end_margin = 22.0
+surface_material_override/1 = SubResource("Material_glass")

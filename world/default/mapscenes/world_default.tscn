@@ -13,7 +13,7 @@
 [ext_resource type="Texture2D" uid="uid://bauuoftegomi6" path="res://assets/meshes/infr/rail/rail_track_750mm/tex_rail_track_normal_ground_ao.png" id="11_usabc"]
 [ext_resource type="Texture2D" uid="uid://wcnvp7fwig3s" path="res://assets/meshes/infr/rail/rail_track_750mm/tex_rail_track_normal_ground_r.png" id="12_3e8ug"]
 [ext_resource type="ArrayMesh" uid="uid://oc5u0xnyqqpt" path="res://assets/meshes/structures/half_timbered_barn/half_timbered_barn.obj" id="13_lk115"]
-[ext_resource type="Script" uid="uid://chalq0opfem2r" path="res://game/gamescripts/nodes/structures/res_bld_collider.gd" id="14_xyect"]
+[ext_resource type="Script" uid="uid://bjj02tduewuut" path="res://game/gamescripts/nodes/common/clickable_collider.gd" id="14_xyect"]
 [ext_resource type="PackedScene" uid="uid://bm6eywo16382d" path="res://assets/meshes/structures/polish_house_1/polish_house_1.tscn" id="15_3e8ug"]
 [ext_resource type="PackedScene" uid="uid://cym4f2u6i3kjx" path="res://assets/meshes/deco/campfire/campfire.tscn" id="16_jeq0h"]
 [ext_resource type="PackedScene" uid="uid://cb4ue2pxotkme" path="res://assets/meshes/nature/tree3_kastanie/tree3_kastanie.tscn" id="17_nxu5m"]
@@ -118,7 +118,7 @@ mesh = ExtResource("13_lk115")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.573923, 16.702173, -5.8260193)
 physics_material_override = SubResource("PhysicsMaterial_qkc8r")
 script = ExtResource("14_xyect")
-metadata/_custom_type_script = "uid://chalq0opfem2r"
+metadata/_custom_type_script = "uid://bjj02tduewuut"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="HalfTimberedBarn/MeshInstance3D/ResBldCollider" unique_id=1943747683]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.775812, -16.533134, 5.87912)

@@ -10,7 +10,7 @@ func check(condition: bool, message: String) -> void:
 		push_error(message)
 
 func run(_tree: SceneTree) -> int:
-	for test: Callable in [test_switch, test_continuation_and_open_ends, test_undrivable_joins, test_apply]:
+	for test: Callable in [test_switch, test_continuation_and_open_ends, test_undrivable_joins, test_curve_handles, test_near_misses, test_apply]:
 		check(test.call() == true, "%s completed without runtime errors" % test.get_method())
 	print("Rail fork generator tests: %d failures" % failures)
 	return 1 if failures > 0 else 0
@@ -57,6 +57,50 @@ func test_undrivable_joins() -> bool:
 	])
 	check(forks["6:2"] == [] and forks["7:0"] == [], "A 90° corner is not connected")
 	check(forks["8:2"] == [] and forks["9:0"] == [], "Ends a few centimetres apart do not meet")
+	return true
+
+func test_curve_handles() -> bool:
+	## The MPSB join of 2026-12-18 (tracks 11 and 12): the rails meet dead straight, but the last points are
+	## so far apart in a tight curve that the line between them seems to turn by 61.8°.
+	var curved: Dictionary = track(10, [[493, 0, 25.9], [487.6, 0, 0]])
+	curved.points[1]["handleIn"] = [5.667, 0.067, 1.667]
+	curved.points[1]["handleOut"] = [0.0, 0.0, 0.0]
+	var straight: Dictionary = track(11, [[487.6, 0, 0], [470.6, 0, -5]])
+	var forks: Dictionary = RailForkGenerator.generate([curved, straight])
+	check(forks["10:1"] == [11] and forks["11:0"] == [10], "The curve handle decides the direction at a track end")
+	## The other way round: point to point this is straight on, but the rails arrive at a right angle.
+	var hooked: Dictionary = track(12, [[600, 0, 0], [620, 0, 0]])
+	hooked.points[1]["handleIn"] = [0.0, 0.0, 5.0]
+	forks = RailForkGenerator.generate([hooked, track(13, [[620, 0, 0], [640, 0, 0]])])
+	check(forks["12:1"] == [] and forks["13:0"] == [], "Rails meeting at a right angle are not connected")
+	## A zero handle says nothing about the direction: the neighbouring point is used.
+	var plain: Dictionary = track(14, [[700, 0, 0], [720, 0, 0]])
+	plain.points[1]["handleIn"] = [0.0, 0.0, 0.0]
+	forks = RailForkGenerator.generate([plain, track(15, [[720, 0, 0], [740, 0, 0]])])
+	check(forks["14:1"] == [15], "Without a usable handle the neighbouring point gives the direction")
+	return true
+
+func test_near_misses() -> bool:
+	## At real map coordinates, where single precision is coarsest. Track 21 starts 1 cm above the end of
+	## track 20 (Kalinino bridge), 23 starts 8 cm below 22 (Cholmsk depot), 25 is exactly 30 cm away.
+	var records: Array = [
+		track(20, [[-1547.8, 32.5, 303], [-1649.76, 32.51, 508.62]]),
+		track(21, [[-1649.76, 32.5, 508.62], [-1664.5, 32.5, 542.3]]),
+		track(22, [[-1377.2, 32.1, -307], [-1377, 32.1, -322.7]]),
+		track(23, [[-1377, 32.02, -322.7], [-1365.56, 32.49, -338.53]]),
+		track(24, [[800, 0, 0], [820, 0, 0]]),
+		track(25, [[820.3, 0, 0], [840, 0, 0]]),
+	]
+	var misses: Array[String] = RailForkGenerator.near_misses(records)
+	check(misses == ["track 20 end and track 21 start are 1 cm apart", "track 22 end and track 23 start are 8 cm apart",
+		"track 24 end and track 25 start are 30 cm apart"], "Each near miss is reported, closest first: %s" % str(misses))
+	check(RailForkGenerator.near_misses([
+		## Joined exactly, further apart than the limit, and a loop whose own two ends lie close together.
+		track(26, [[900, 0, 0], [920, 0, 0]]),
+		track(27, [[920, 0, 0], [940, 0, 0]]),
+		track(28, [[940.4, 0, 0], [960, 0, 0]]),
+		track(29, [[1000, 0, 0], [1010, 0, 10], [1000.1, 0, 0]]),
+	]).is_empty(), "Exact joins, wider gaps and a track's own two ends are no near misses")
 	return true
 
 func test_apply() -> bool:

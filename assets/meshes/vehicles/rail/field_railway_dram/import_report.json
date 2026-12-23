@@ -1,0 +1,37 @@
+{
+  "source_blend": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/rail/field_railway_dram/blend/field_railway_dram_weathered_merged.blend",
+  "source_sha256": "66109efac77c4a0825ccdb94d315941a62d2cbdca15c121f4c3552557d3681c7",
+  "input_sha256": {
+    "assets/meshes/vehicles/rail/field_railway_dram/mesh/field_railway_dram.gltf": "fc793ab05dec43b7a38e24205dea31c82adb35458ce96346de4ae6d458f62f57",
+    "assets/meshes/vehicles/rail/field_railway_dram/mesh/mesh_field_railway_dram.tscn": "0c0c859ac95f4d8d16ca8326d790ffce634d932d4e8d804240cc3ec1365bd19f",
+    "assets/meshes/vehicles/rail/field_railway_dram/preview.png": "6bcacdf1f9cf61792d09c95f1796b43269cbecb625f97345b293c978e3612eb3",
+    "assets/meshes/vehicles/rail/field_railway_dram/mesh/field_railway_dram.bin": "d1839dad9df77b6a1ab2d7e0f86ad2ae83a4c263f0d1599c5b35dbc9370f7e49",
+    "assets/meshes/vehicles/rail/field_railway_dram/mesh/tex/field_railway_dram_basecolor_weathered.png": "556c9b266a47b8e0e70ca5530e5b0fd5c9ce303275bbc07849af9842a17669f4"
+  },
+  "triangles": 1992,
+  "mesh_count": 1,
+  "material_surfaces": 2,
+  "source_tread_centres_spacing_metres": 0.725041,
+  "runtime_gauge_metres": 0.6,
+  "runtime_scale_x": 0.8275394081162306,
+  "runtime_translation_y": -0.003921,
+  "runtime_translation_z": 0.02255,
+  "coupling_pin_centres_source_z": [
+    -1.3106,
+    1.2655
+  ],
+  "coupling_spacing_metres": 2.5761,
+  "notes": [
+    "User-provided mesh, glTF, materials, UV sets and preview retained unchanged; only the outer mesh instance is fitted to 600 mm.",
+    "One mesh with two independently adjustable tub/frame materials. Textures use TEXCOORD_1; retain both UV channels.",
+    "Rolling tread is Y about .003921; flanges extend about .024 below that datum.",
+    "Spacing uses vertical coupling-pin centres, not the dangling-link tips; no coupling or tipping animation added.",
+    "Mass .34 t follows source project notes for the Oving sketch. Source trial capacity 1.2 t rounded down to 1 integer aggregate game unit; maximum speed 15 km/h is provisional WIP balancing.",
+    "Source asset project also contains a separate Workers & Resources 760 mm export. That export is not used here."
+  ],
+  "operating_specs_status": "WIP; exact historical speed/capacity not established",
+  "verification": {
+    "actual_scene_catalog_gauge_materials_collider_tread_coupling": "PASS",
+    "godot_scene_load": "PASS"
+  }
+}

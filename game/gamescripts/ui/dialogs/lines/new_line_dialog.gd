@@ -9,7 +9,7 @@ class_name NewLineDialog extends ConfirmDialog
 const SCENE_PATH = "res://scenes/ui/dialogs/lines/new_line_dialog.tscn"
 ## The kinds offered, in picker order: EnumInfrDomain values and their labels (as in LineList).
 const KINDS: Array[StringName] = [EnumInfrDomain.ROAD, EnumInfrDomain.TRAM, EnumInfrDomain.RAIL]
-const KIND_LABELS: Array[String] = ["Buses and trucks", "Trams", "Trains"]
+const KIND_LABELS: Array[String] = ["Road", "Tram", "Rail"]
 
 ## The store the line is made in.
 var lines: LineStore

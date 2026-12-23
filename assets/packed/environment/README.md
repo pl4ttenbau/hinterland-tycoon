@@ -1,15 +1,25 @@
 Shared daylight
 ===============
 
-All maps and the default terrain instance `day_environment.tscn`. Since 2026-12-19
-its sky and light come from the Sky3D addon (`addons/sky_3d`, see `UPSTREAM.txt`
-there): sun, moon, stars, clouds and sky colour follow the time of day.
+All maps and the default terrain instance `day_environment.tscn`:
 
-The root script `day_environment.gd` exports `time_of_day` (hours), so a map can
-set the time on its `DayEnvironment` instance and the sky follows in the editor at
-once. Sky3D's own clock is off, in the editor and in the game: the game clock will
-drive `time_of_day` (sky plan step 2). Sky3D's children (SunLight, MoonLight,
-SkyDome, TimeOfDay) are saved in the scene; change them there, not in a map.
+```
+DayEnvironment        day_environment.gd
+├─ EditorLighting     editor_lighting.tscn: neutral procedural sky + fixed sun
+├─ GameLighting       game_lighting.tscn: Sky3D day and night
+└─ LocalReflections
+```
+
+The root script keeps one lighting and frees the other when it starts: maps in
+the editor get EditorLighting (neutral light for editing, user 2026-12-20), the
+game gets GameLighting. Opening `day_environment.tscn` itself keeps both (Godot
+then warns about two WorldEnvironments); tune each lighting in its own scene.
+
+GameLighting is the Sky3D addon (`addons/sky_3d`, see `UPSTREAM.txt` there):
+sun, moon, stars, clouds and sky colour follow the time of day. The root exports
+`time_of_day` (hours); in the game it follows the game clock. Sky3D's own clock
+is off. Its children (SunLight, MoonLight, SkyDome, TimeOfDay) are saved in
+`game_lighting.tscn`; change them there, not in a map.
 
 Look: AgX, exposure 1.2, ambient energy 1.2, restrained glow, contrast 1.03 and
 saturation 1.04. The sun keeps the old shadow setup: filtered shadows, bias 0.15,
@@ -32,7 +42,7 @@ The 3D cumulus clouds are the next suspect if more speed is needed. They render
 in the game but not in the editor viewport (probably the quarter-resolution
 pass, `cumulus_quarter_res`).
 
-Fog is disabled in the saved scene for clear map editing. `day_environment.gd`
+Fog is disabled in the saved GameLighting environment. `day_environment.gd`
 enables it on a private Environment copy when the game runs, preserving the
 saved fog density and color.
 

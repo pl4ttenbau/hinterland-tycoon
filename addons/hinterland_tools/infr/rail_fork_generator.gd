@@ -22,6 +22,9 @@ class_name RailForkGenerator extends RefCounted
 ## angle are not connected: no train runs through a V (two branches of one switch, turning back on itself)
 ## or round a corner it cannot reasonably curve through. Real switch branches diverge by well under 30°.
 const MAX_TURN_DEGREES: float = 60.0
+## Track ends up to this far apart (metres), but not on exactly the same spot, are reported by
+## near_misses(). No two tracks run this close on purpose: the ends were meant to join.
+const NEAR_MISS_DISTANCE: float = 0.3
 
 ## The forks the geometry calls for, per track end: {"<num>:<point index>": [track nums, ascending]}.
 ## Every track end appears, with an empty list where nothing connects (an open end, e.g. a buffer stop).
@@ -40,9 +43,7 @@ static func generate(records: Array) -> Dictionary:
 			var position: Vector3 = _pos(points[index])
 			## EditorRoadEndpoint only carries a number, an end and a position; its "road" is our track.
 			ends.append(EditorRoadEndpoint.new(int(record.num), end, position, index))
-			## Direction of travel arriving at this end along its own track, in plan view.
-			var direction: Vector3 = position - _pos(points[neighbour])
-			arriving.append(Vector3(direction.x, 0.0, direction.z))
+			arriving.append(_arriving_direction(points[index], points[neighbour], end))
 	var links: Array = RoadEndpointConnection.neighbors(ends)
 	var forks: Dictionary = {}
 	for i: int in range(ends.size()):
@@ -86,7 +87,54 @@ static func apply(records: Array) -> Dictionary:
 	report.append("Summary: %d track ends agree, %d differ." % [same, report.size()])
 	return {"records": output, "same": same, "differ": report.size() - 1, "report": report}
 
+## Track ends that almost meet, one readable line per pair, closest first. Such a join looks fine in the
+## editor, but no train can cross it: the game only joins ends on exactly the same position
+## (RailJunctionLoader), stricter than the 2 cm within which generate() lists a fork. So even a 1 cm gap
+## counts (the Kalinino bridge on Sachalin, 2026-12-23). Positions are compared in whole centimetres, as
+## JSON stores them. Only reported, never moved: which of the two ends is right is for the author to say.
+static func near_misses(records: Array) -> Array[String]:
+	var labels: Array[String] = []
+	var nums: Array[int] = []
+	var spots: Array[Vector3] = []
+	for record: Dictionary in records:
+		var points: Array = record.points
+		if points.size() < 2:
+			continue
+		for index: int in [0, points.size() - 1]:
+			nums.append(int(record.num))
+			labels.append("track %d %s" % [int(record.num), "start" if index == 0 else "end"])
+			spots.append((_pos(points[index]) * 100.0).round())
+	## [gap in cm, text] per pair, to sort by gap.
+	var found: Array = []
+	for i: int in range(spots.size()):
+		for j: int in range(i + 1, spots.size()):
+			var gap: float = spots[i].distance_to(spots[j])
+			## Half a centimetre of slack: large map coordinates are not exact in single precision.
+			if nums[i] == nums[j] or gap < 0.5 or gap > NEAR_MISS_DISTANCE * 100.0 + 0.5:
+				continue
+			found.append([gap, "%s and %s are %d cm apart" % [labels[i], labels[j], maxi(1, roundi(gap))]])
+	found.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	var result: Array[String] = []
+	for entry: Array in found:
+		result.append(entry[1])
+	return result
+
 #region Helpers
+## Direction of travel arriving at a track end along its own track, in plan view. `end`: 0 = start, 1 = end.
+##
+## The curve handle at the end point gives the real direction of the rails there: it points back into the
+## track, so arriving runs against it. The straight line from the neighbouring point is only the fallback
+## for points without a handle. In a tight curve the two differ a lot: MPSB tracks 11 and 12 meet dead
+## straight, but point to point they seemed to turn by 61.8°, so a save on 2026-12-18 cut the line there.
+static func _arriving_direction(point: Dictionary, neighbour: Dictionary, end: int) -> Vector3:
+	var handle: Variant = point.get("handleOut" if end == 0 else "handleIn")
+	if handle is Array and handle.size() == 3:
+		var into_track := Vector3(float(handle[0]), 0.0, float(handle[2]))
+		if not into_track.is_zero_approx():
+			return -into_track
+	var direction: Vector3 = _pos(point) - _pos(neighbour)
+	return Vector3(direction.x, 0.0, direction.z)
+
 ## Change of direction between two plan-view directions, 0° = straight on, 180° = turning back.
 static func _turn_degrees(from: Vector3, to: Vector3) -> float:
 	if from.is_zero_approx() or to.is_zero_approx():

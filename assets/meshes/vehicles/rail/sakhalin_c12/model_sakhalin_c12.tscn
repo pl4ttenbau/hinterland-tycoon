@@ -7,6 +7,8 @@
 [ext_resource type="PackedScene" path="res://addons/steam_exhaust/steam_exhaust.tscn" id="5_exhaust"]
 [ext_resource type="Script" uid="uid://dg4qw56elbav5" path="res://game/gamescripts/nodes/vehicle/movement/mpsb_12_chimney_exhaust.gd" id="6_driver"]
 [ext_resource type="Texture2D" uid="uid://boo7hugeeng6u" path="res://assets/textures/particles/smoke/smoke3.png" id="7_smoke"]
+[ext_resource type="Script" uid="uid://iegrwmr7ochk" path="res://game/gamescripts/nodes/vehicle/vehicle_lamps.gd" id="8_f3q5w"]
+[ext_resource type="Script" uid="uid://dpv1b64ryvang" path="res://game/gamescripts/nodes/vehicle/vehicle_lamp_3d.gd" id="9_0gakk"]
 
 [sub_resource type="BoxShape3D" id="Box_loco"]
 size = Vector3(2.83, 3.9, 10.2)
@@ -133,3 +135,26 @@ draw_pass_1 = SubResource("QuadMesh_mqdw6")
 [node name="Camera3D" type="Camera3D" parent="." unique_id=1240634572]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.0255401, 3.1, -2.4969094)
 metadata/cam_name = &"CAM_VEHICLE"
+
+[node name="VehicleLamps" type="Node3D" parent="." unique_id=288397893]
+script = ExtResource("8_f3q5w")
+metadata/_custom_type_script = "uid://iegrwmr7ochk"
+
+[node name="VehicleLamp3D" type="Node3D" parent="VehicleLamps" unique_id=482027674]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2899706, -4.292721)
+script = ExtResource("9_0gakk")
+kind = 0
+beam = true
+metadata/_custom_type_script = "uid://dpv1b64ryvang"
+
+[node name="VehicleLamp3D2" type="Node3D" parent="VehicleLamps" unique_id=135539537]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1167648, 1.626931, -4.8501444)
+script = ExtResource("9_0gakk")
+diameter = 0.13
+metadata/_custom_type_script = "uid://dpv1b64ryvang"
+
+[node name="VehicleLamp3D3" type="Node3D" parent="VehicleLamps" unique_id=983333621]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.117, 1.627, -4.85)
+script = ExtResource("9_0gakk")
+diameter = 0.13
+metadata/_custom_type_script = "uid://dpv1b64ryvang"

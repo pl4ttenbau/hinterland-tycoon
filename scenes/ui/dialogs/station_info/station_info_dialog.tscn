@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/dialogs/station_info/station_stops_list.tscn" id="2_stops"]
 [ext_resource type="PackedScene" path="res://scenes/ui/dialogs/station_info/station_coverage_list.tscn" id="3_coverage"]
 [ext_resource type="PackedScene" path="res://scenes/ui/dialogs/station_info/station_stock_view.tscn" id="4_stock"]
+[ext_resource type="PackedScene" path="res://scenes/ui/dialogs/lines/line_list.tscn" id="5_lines"]
 [ext_resource type="Script" path="res://game/gamescripts/ui/dialogs/station_info/station_info_dialog.gd" id="1_info"]
 
 [node name="StationInfoDialog" type="Control"]
@@ -74,6 +75,11 @@ visible = false
 layout_mode = 2
 
 [node name="Inventory" parent="Center/Panel/Padding/Content/StationTabs" instance=ExtResource("4_stock")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="Lines" parent="Center/Panel/Padding/Content/StationTabs" instance=ExtResource("5_lines")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2

@@ -99,9 +99,10 @@ func fixture() -> Array:
 		"extension": {"keep": 4}, "points": [
 			{"pos": [1, 2, 3], "fork": {"connectiveTracks": [8]}, "custom": "keep"},
 			{"pos": [8, 3, 4], "station": {"name": "keep"}}
-			## Track 8 runs straight into the start of the saved line 7 (world (10, 5, -3), see make_line), so the
+			## Track 8 runs straight into the start of the saved line 7 (world (10, 5, -3), see make_line), along
+			## the way its rails leave there (handleOut (2, 6, 12) in world scale), so the
 			## fork 7 -> 8 is what the geometry calls for and survives the fork regeneration on save.
-		]}, {"num": 8, "name": "Unseen", "type": "750_MM", "points": [{"pos": [4, 5, -3]}, {"pos": [10, 5, -3]}]}]
+		]}, {"num": 8, "name": "Unseen", "type": "750_MM", "points": [{"pos": [9, 5, -9]}, {"pos": [10, 5, -3]}]}]
 
 func make_line(tree: SceneTree) -> EditorInfrLine3D:
 	var line: EditorInfrLine3D = EditorInfrLine3D.ofRail(7, "Edited")
@@ -139,6 +140,13 @@ func test_rail_forks_on_save(tree: SceneTree) -> bool:
 	check(data[0].points[2].fork.connectiveTracks.map(func(n: Variant) -> int: return int(n)) == [2], "The fork is rebuilt on the new end")
 	check(data[1].points[0].fork.connectiveTracks.map(func(n: Variant) -> int: return int(n)) == [1], "The track it meets gets its fork too")
 	check(not data[0].points[0].has("fork") and not data[1].points[1].has("fork"), "Open ends get no fork")
+	## An end moved 10 cm off its neighbour still saves, but the save says so.
+	line.curve.set_point_position(2, Vector3(9.9, 0, 0))
+	var near: EditorActionResult = store.save_lines(path, lines, EnumInfrDomain.RAIL)
+	check(near.ok and near.notice.contains("track 1 end and track 2 start are 10 cm apart"), "A save warns about track ends that almost meet")
+	line.curve.set_point_position(2, Vector3(10, 0, 0))
+	near = store.save_lines(path, lines, EnumInfrDomain.RAIL)
+	check(near.ok and near.notice.is_empty(), "Joined exactly again, the warning is gone")
 	## A fork with more than its track list is hand-made meaning and still blocks.
 	var records: Array = InfrJsonStore.read_records(path).records
 	records[0].points[2].fork["static"] = true

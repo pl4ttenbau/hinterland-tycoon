@@ -27,18 +27,20 @@ func _check(condition: bool, message: String) -> void:
 
 func _run() -> bool:
 	var daylight: Node3D = load("res://assets/packed/environment/day_environment.tscn").instantiate()
-	var environment: Environment = daylight.get_node("Sky3D").environment
+	var environment: Environment = daylight.get_node("GameLighting").environment
 	_check(environment.tonemap_mode == Environment.TONE_MAPPER_AGX, "Shared daylight uses AgX")
 	_check(not environment.ssao_enabled and not environment.sdfgi_enabled,
 		"The default daylight avoids costly ambient occlusion and GI")
 	_check(not environment.fog_enabled and not environment.volumetric_fog_enabled,
 		"The saved editor environment has no fog")
 	get_tree().root.add_child(daylight)
-	var runtime_environment: Environment = daylight.get_node("Sky3D").environment
+	var runtime_environment: Environment = daylight.get_node("GameLighting").environment
 	_check(runtime_environment.fog_enabled, "Play enables ordinary distance fog")
 	_check(not environment.fog_enabled and runtime_environment != environment,
 		"Runtime fog leaves the shared authoring resource unchanged")
 	_check(not daylight.has_node("ReflectionProbe"), "No origin-only reflection probe")
+	_check(not daylight.has_node("EditorLighting"), "The game drops the editor lighting")
+	_check(daylight.get_node("GameLighting") is Sky3D, "The game keeps the Sky3D lighting")
 	# In the game the sky follows the session's clock: 20:30 on the clock is 20.5 hours in Sky3D.
 	var clock_before: GameClock = Managers.clock
 	var clock := GameClock.new()
@@ -46,7 +48,7 @@ func _run() -> bool:
 	Managers.clock = clock
 	await get_tree().process_frame
 	await get_tree().process_frame
-	var sky: Sky3D = daylight.get_node("Sky3D")
+	var sky: Sky3D = daylight.get_node("GameLighting")
 	_check(is_equal_approx(sky.current_time, 20.5), "The sky follows the game clock to 20:30: %s" % sky.current_time)
 	_check(not sky.game_time_enabled, "Sky3D's own clock stays off in the game")
 	# The fog follows the sun: the saved colour at noon, the night colour at 23:00.
@@ -76,7 +78,7 @@ func _run() -> bool:
 	var placed: DayEnvironment = load("res://assets/packed/environment/day_environment.tscn").instantiate()
 	map_root.add_child(placed)
 	get_tree().root.add_child(map_root)
-	var tod: TimeOfDay = (placed.get_node("Sky3D") as Sky3D).tod
+	var tod: TimeOfDay = (placed.get_node("GameLighting") as Sky3D).tod
 	_check(is_equal_approx(rad_to_deg(tod.latitude), sachalin.x) and is_equal_approx(rad_to_deg(tod.longitude), sachalin.y),
 		"The Sachalin sky is computed for Sachalin: %s, %s" % [rad_to_deg(tod.latitude), rad_to_deg(tod.longitude)])
 	_check(is_equal_approx(tod.utc, sachalin.y / 15.0), "Local solar time, longitude / 15: %s" % tod.utc)

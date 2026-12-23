@@ -4,16 +4,18 @@
 [ext_resource type="Script" uid="uid://0ou2op0l50qf" path="res://addons/Basic FPS Player/Src/basic_player_startup.gd" id="2_fps"]
 [ext_resource type="Script" uid="uid://cbhvwirshj8vf" path="res://game/gamescripts/nodes/inventory/inventory_container.gd" id="3_inventory"]
 [ext_resource type="Script" path="res://game/gamescripts/nodes/player/player_control.gd" id="4_control"]
+[ext_resource type="Script" path="res://game/gamescripts/nodes/player/player_flashlight.gd" id="5_flashlight"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_mg4js"]
 radius = 0.3
 height = 1.76
 
-[node name="PlayerAvatar" type="Node3D" unique_id=521537048 node_paths=PackedStringArray("walking_body", "walking_camera", "control")]
+[node name="PlayerAvatar" type="Node3D" unique_id=521537048 node_paths=PackedStringArray("walking_body", "walking_camera", "control", "flashlight")]
 script = ExtResource("1_avatar")
 walking_body = NodePath("WalkingBody")
 walking_camera = NodePath("WalkingBody/Head/Camera3D")
 control = NodePath("Control")
+flashlight = NodePath("WalkingBody/Head/Camera3D/Flashlight")
 
 [node name="WalkingBody" type="CharacterBody3D" parent="." unique_id=196254571]
 input_ray_pickable = false
@@ -33,6 +35,21 @@ current = true
 fov = 55.0
 far = 750.0
 metadata/cam_name = &"CAM_PLAYER"
+
+[node name="Flashlight" type="SpotLight3D" parent="WalkingBody/Head/Camera3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, -0.3, 0)
+visible = false
+light_color = Color(1, 0.94, 0.82, 1)
+light_energy = 3.0
+shadow_enabled = true
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+distance_fade_length = 10.0
+spot_range = 35.0
+spot_attenuation = 1.5
+spot_angle = 24.0
+spot_angle_attenuation = 1.6
+script = ExtResource("5_flashlight")
 
 [node name="Inventory" type="Node" parent="." unique_id=134791975]
 script = ExtResource("3_inventory")

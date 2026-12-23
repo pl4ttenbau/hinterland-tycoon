@@ -37,3 +37,8 @@ func calc_offset_to_previous(i_in_train: int)-> float:
 	var half_other_length: float = veh_before.vehicle_obj.veh_type.length_metres /2
 	return half_own_length + half_other_length
 #endregion
+
+## Clicked in the world (VehicleCollider): the player gets into the train.
+func on_click() -> bool:
+	var player: PlayerAvatar = GlobalState.player
+	return is_instance_valid(player) and player.control.enter_vehicle(self)

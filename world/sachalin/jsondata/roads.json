@@ -1,6 +1,6 @@
 [
 	{
-		"num": 1,
+		"num": 1.0,
 		"name": "JS Prospekt Mira Southern",
 		"points": [
 			{
@@ -22,7 +22,7 @@
 		]
 	},
 	{
-		"num": 2,
+		"num": 2.0,
 		"name": "JS Prospekt Mira Mid-Southern",
 		"points": [
 			{
@@ -43,7 +43,7 @@
 		]
 	},
 	{
-		"num": 3,
+		"num": 3.0,
 		"name": "JS Prospekt Mira Mid-Northern",
 		"points": [
 			{
@@ -64,7 +64,7 @@
 		]
 	},
 	{
-		"num": 4,
+		"num": 4.0,
 		"name": "JS Prospekt Mira Northern",
 		"points": [
 			{
@@ -88,7 +88,7 @@
 		]
 	},
 	{
-		"num": 5,
+		"num": 5.0,
 		"name": "JS Prospekt Mira Northernmost",
 		"points": [
 			{
@@ -133,7 +133,7 @@
 		]
 	},
 	{
-		"num": 6,
+		"num": 6.0,
 		"name": "JS Lenin Street S",
 		"points": [
 			{
@@ -155,7 +155,7 @@
 		]
 	},
 	{
-		"num": 7,
+		"num": 7.0,
 		"name": "JS Lenin Street M",
 		"points": [
 			{
@@ -176,7 +176,7 @@
 		]
 	},
 	{
-		"num": 8,
+		"num": 8.0,
 		"name": "JS Lenin Street N",
 		"points": [
 			{
@@ -201,7 +201,7 @@
 		]
 	},
 	{
-		"num": 9,
+		"num": 9.0,
 		"name": "JS Railway Street",
 		"points": [
 			{
@@ -228,7 +228,7 @@
 		]
 	},
 	{
-		"num": 10,
+		"num": 10.0,
 		"name": "JS Cosmonaut Popovich Str. S",
 		"points": [
 			{
@@ -252,7 +252,7 @@
 		]
 	},
 	{
-		"num": 11,
+		"num": 11.0,
 		"name": "JS Communist Alley W",
 		"points": [
 			{
@@ -275,7 +275,7 @@
 		]
 	},
 	{
-		"num": 12,
+		"num": 12.0,
 		"name": "JS Communist Alley M",
 		"points": [
 			{
@@ -299,7 +299,7 @@
 		]
 	},
 	{
-		"num": 13,
+		"num": 13.0,
 		"name": "JS Communist Alley E",
 		"points": [
 			{
@@ -333,7 +333,7 @@
 		"autosmooth": true
 	},
 	{
-		"num": 14,
+		"num": 14.0,
 		"name": "JS Komsomolsk Str. S",
 		"points": [
 			{
@@ -358,7 +358,7 @@
 		]
 	},
 	{
-		"num": 15,
+		"num": 15.0,
 		"name": "JS Komsomolsk Str. N",
 		"points": [
 			{
@@ -383,7 +383,7 @@
 		]
 	},
 	{
-		"num": 16,
+		"num": 16.0,
 		"name": "JS Victory Alley W",
 		"points": [
 			{
@@ -405,7 +405,7 @@
 		]
 	},
 	{
-		"num": 17,
+		"num": 17.0,
 		"name": "JS Victory Alley E",
 		"points": [
 			{
@@ -427,7 +427,7 @@
 		]
 	},
 	{
-		"num": 18,
+		"num": 18.0,
 		"name": "JS Bumachnaja Str.",
 		"points": [
 			{
@@ -448,7 +448,7 @@
 		]
 	},
 	{
-		"num": 19,
+		"num": 19.0,
 		"name": "JS Mountain Str. W",
 		"points": [
 			{
@@ -470,7 +470,7 @@
 		]
 	},
 	{
-		"num": 20,
+		"num": 20.0,
 		"name": "JS-Ocha Main Street 1",
 		"points": [
 			{
@@ -504,7 +504,7 @@
 		]
 	},
 	{
-		"num": 21,
+		"num": 21.0,
 		"name": "JS-Ocha Main Street 2",
 		"points": [
 			{
@@ -529,7 +529,7 @@
 		]
 	},
 	{
-		"num": 22,
+		"num": 22.0,
 		"name": "JS-Ocha Main Street 3",
 		"points": [
 			{
@@ -568,7 +568,7 @@
 		]
 	},
 	{
-		"num": 23,
+		"num": 23.0,
 		"name": "JS-Ocha Main Street 4",
 		"points": [
 			{
@@ -601,7 +601,7 @@
 		]
 	},
 	{
-		"num": 24,
+		"num": 24.0,
 		"name": "JS-Ocha Main Street 8",
 		"points": [
 			{
@@ -634,7 +634,7 @@
 		]
 	},
 	{
-		"num": 25,
+		"num": 25.0,
 		"name": "Sokol Main Str. S",
 		"points": [
 			{
@@ -659,7 +659,7 @@
 		]
 	},
 	{
-		"num": 26,
+		"num": 26.0,
 		"name": "Sokol Main Str. N",
 		"points": [
 			{
@@ -685,7 +685,7 @@
 		]
 	},
 	{
-		"num": 27,
+		"num": 27.0,
 		"name": "JS-Ocha Main Street 9",
 		"points": [
 			{
@@ -707,7 +707,7 @@
 		]
 	},
 	{
-		"num": 28,
+		"num": 28.0,
 		"name": "JS-Ocha Main Street 10: Bridge",
 		"points": [
 			{
@@ -725,7 +725,7 @@
 		]
 	},
 	{
-		"num": 29,
+		"num": 29.0,
 		"name": "Dolinsk Lenina",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -754,7 +754,7 @@
 		]
 	},
 	{
-		"num": 30,
+		"num": 30.0,
 		"name": "Dolinsk Lenina",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -792,7 +792,7 @@
 		]
 	},
 	{
-		"num": 31,
+		"num": 31.0,
 		"name": "Dolinsk Lenina",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -827,7 +827,7 @@
 		]
 	},
 	{
-		"num": 32,
+		"num": 32.0,
 		"name": "Dolinsk Komsomolskaya",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -853,7 +853,7 @@
 		]
 	},
 	{
-		"num": 33,
+		"num": 33.0,
 		"name": "Dolinsk Komsomolskaya",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -897,7 +897,7 @@
 		]
 	},
 	{
-		"num": 34,
+		"num": 34.0,
 		"name": "Dolinsk Komsomolskaya",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -932,7 +932,7 @@
 		]
 	},
 	{
-		"num": 35,
+		"num": 35.0,
 		"name": "Dolinsk Prospekt Pobedy",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -970,7 +970,7 @@
 		]
 	},
 	{
-		"num": 36,
+		"num": 36.0,
 		"name": "JS-Ocha Main Street 15",
 		"points": [
 			{
@@ -1019,7 +1019,7 @@
 		]
 	},
 	{
-		"num": 37,
+		"num": 37.0,
 		"name": "Starodubskoje Soviet Street",
 		"points": [
 			{
@@ -1045,7 +1045,7 @@
 		]
 	},
 	{
-		"num": 38,
+		"num": 38.0,
 		"name": "Starodubskoje Embarkment Street",
 		"points": [
 			{
@@ -1071,7 +1071,7 @@
 		]
 	},
 	{
-		"num": 39,
+		"num": 39.0,
 		"name": "JS-Ocha Main Street 16",
 		"points": [
 			{
@@ -1108,7 +1108,7 @@
 		]
 	},
 	{
-		"num": 40,
+		"num": 40.0,
 		"name": "JS-Ocha Main Street 17: Bridge",
 		"points": [
 			{
@@ -1126,7 +1126,7 @@
 		]
 	},
 	{
-		"num": 41,
+		"num": 41.0,
 		"name": "JS-Ocha Main Street 18",
 		"points": [
 			{
@@ -1159,7 +1159,7 @@
 		]
 	},
 	{
-		"num": 42,
+		"num": 42.0,
 		"name": "JS-Ocha Main Street 19;  Bridge",
 		"points": [
 			{
@@ -1177,7 +1177,7 @@
 		]
 	},
 	{
-		"num": 43,
+		"num": 43.0,
 		"name": "JS-Ocha Main Street 19:  Bridge",
 		"points": [
 			{
@@ -1216,7 +1216,7 @@
 		]
 	},
 	{
-		"num": 44,
+		"num": 44.0,
 		"name": "JS Holmsk Street Townwards",
 		"points": [
 			{
@@ -1241,7 +1241,7 @@
 		]
 	},
 	{
-		"num": 45,
+		"num": 45.0,
 		"name": "JS Holmsk Street Outwards",
 		"points": [
 			{
@@ -1267,7 +1267,7 @@
 		]
 	},
 	{
-		"num": 46,
+		"num": 46.0,
 		"name": "JS Udarnaja Street Townwards",
 		"points": [
 			{
@@ -1307,7 +1307,7 @@
 		]
 	},
 	{
-		"num": 47,
+		"num": 47.0,
 		"name": "Vladimirovka Bridge",
 		"points": [
 			{
@@ -1325,7 +1325,7 @@
 		]
 	},
 	{
-		"num": 48,
+		"num": 48.0,
 		"name": "JS Udarnaja Street Outwards",
 		"points": [
 			{
@@ -1353,7 +1353,7 @@
 		]
 	},
 	{
-		"num": 49,
+		"num": 49.0,
 		"name": "Old Holmsk Street By Dalee",
 		"points": [
 			{
@@ -1409,7 +1409,7 @@
 		]
 	},
 	{
-		"num": 50,
+		"num": 50.0,
 		"name": "Old Holmsk Street Mt. Kirov Climb 1",
 		"points": [
 			{
@@ -1473,7 +1473,7 @@
 		]
 	},
 	{
-		"num": 51,
+		"num": 51.0,
 		"name": "Old Holmsk Street Mt. Kirov Climb 1",
 		"points": [
 			{
@@ -1506,7 +1506,7 @@
 		]
 	},
 	{
-		"num": 52,
+		"num": 52.0,
 		"name": "Old Holmsk Street Mt. Seroshevskovo Pass",
 		"points": [
 			{
@@ -1548,7 +1548,7 @@
 		]
 	},
 	{
-		"num": 53,
+		"num": 53.0,
 		"name": "Old Holmsk Street Mt. Pochtovaya",
 		"points": [
 			{
@@ -1599,7 +1599,7 @@
 		]
 	},
 	{
-		"num": 54,
+		"num": 54.0,
 		"name": "Old Holmsk Street Mt. Gorkovskaja",
 		"points": [
 			{
@@ -1653,7 +1653,7 @@
 		]
 	},
 	{
-		"num": 55,
+		"num": 55.0,
 		"name": "Old Holmsk Street Mt. Chistovodnaja",
 		"points": [
 			{
@@ -1722,7 +1722,7 @@
 		]
 	},
 	{
-		"num": 56,
+		"num": 56.0,
 		"name": "Old Holmsk Street Mt. Dekabrskaya",
 		"points": [
 			{
@@ -1773,7 +1773,7 @@
 		]
 	},
 	{
-		"num": 57,
+		"num": 57.0,
 		"name": "Old Holmsk Street Pjatrechnje E",
 		"points": [
 			{
@@ -1816,7 +1816,7 @@
 		]
 	},
 	{
-		"num": 58,
+		"num": 58.0,
 		"name": "Old Holmsk Street Mt. Vichristaja",
 		"points": [
 			{
@@ -1877,7 +1877,7 @@
 		]
 	},
 	{
-		"num": 59,
+		"num": 59.0,
 		"name": "Old Holmsk Street Mt. Cholmskij",
 		"points": [
 			{
@@ -1931,7 +1931,7 @@
 		]
 	},
 	{
-		"num": 60,
+		"num": 60.0,
 		"name": "Old Holmsk Street Mt. Lagernaja",
 		"points": [
 			{
@@ -1976,7 +1976,7 @@
 		]
 	},
 	{
-		"num": 61,
+		"num": 61.0,
 		"name": "Cholmsk Railway Street (Upper)",
 		"points": [
 			{
@@ -2018,7 +2018,7 @@
 		]
 	},
 	{
-		"num": 62,
+		"num": 62.0,
 		"name": "Cholmsk Railway Street (Lower)",
 		"points": [
 			{
@@ -2042,7 +2042,7 @@
 		]
 	},
 	{
-		"num": 63,
+		"num": 63.0,
 		"name": "Cholmsk Admiral Makarov Street",
 		"points": [
 			{
@@ -2066,7 +2066,7 @@
 		]
 	},
 	{
-		"num": 64,
+		"num": 64.0,
 		"name": "Cholmsk Locomotive Street",
 		"points": [
 			{
@@ -2090,7 +2090,7 @@
 		]
 	},
 	{
-		"num": 65,
+		"num": 65.0,
 		"name": "Cholmsk Soviet Street N",
 		"points": [
 			{
@@ -2118,7 +2118,7 @@
 		]
 	},
 	{
-		"num": 66,
+		"num": 66.0,
 		"name": "Cholmsk Soviet Street S",
 		"points": [
 			{
@@ -2152,7 +2152,7 @@
 		]
 	},
 	{
-		"num": 67,
+		"num": 67.0,
 		"name": "Cholmsk Soviet Street Bridge",
 		"points": [
 			{
@@ -2170,7 +2170,7 @@
 		]
 	},
 	{
-		"num": 68,
+		"num": 68.0,
 		"name": "Cholmsk First May Street",
 		"points": [
 			{
@@ -2209,7 +2209,7 @@
 		]
 	},
 	{
-		"num": 69,
+		"num": 69.0,
 		"name": "Cholmsk Heroes Street",
 		"points": [
 			{
@@ -2236,7 +2236,7 @@
 		]
 	},
 	{
-		"num": 70,
+		"num": 70.0,
 		"name": "Poljakovo Suburb Street",
 		"points": [
 			{
@@ -2264,7 +2264,7 @@
 		]
 	},
 	{
-		"num": 71,
+		"num": 71.0,
 		"name": "Cholmsk-Pravda Embankment Street",
 		"points": [
 			{
@@ -2310,7 +2310,7 @@
 		]
 	},
 	{
-		"num": 72,
+		"num": 72.0,
 		"name": "Pravda Central Street",
 		"points": [
 			{
@@ -2341,7 +2341,7 @@
 		]
 	},
 	{
-		"num": 73,
+		"num": 73.0,
 		"name": "Pravda Station Street",
 		"points": [
 			{
@@ -2373,7 +2373,7 @@
 		]
 	},
 	{
-		"num": 74,
+		"num": 74.0,
 		"name": "Pravda Station Street: Bridge",
 		"points": [
 			{
@@ -2392,7 +2392,7 @@
 		]
 	},
 	{
-		"num": 75,
+		"num": 75.0,
 		"name": "Plotinnaja Street",
 		"points": [
 			{
@@ -2443,7 +2443,7 @@
 		]
 	},
 	{
-		"num": 76,
+		"num": 76.0,
 		"name": "Ptatiorechnje-Chaplanovo Street N",
 		"points": [
 			{
@@ -2493,7 +2493,7 @@
 		]
 	},
 	{
-		"num": 77,
+		"num": 77.0,
 		"name": "Ptatiorechnje-Chaplanovo Street S",
 		"points": [
 			{
@@ -2552,7 +2552,7 @@
 		]
 	},
 	{
-		"num": 78,
+		"num": 78.0,
 		"name": "Chaplanovo Lumber Street",
 		"points": [
 			{
@@ -2580,7 +2580,7 @@
 		]
 	},
 	{
-		"num": 80,
+		"num": 80.0,
 		"name": "Novoalexandr. Kluch Street",
 		"points": [
 			{
@@ -2611,7 +2611,7 @@
 		]
 	},
 	{
-		"num": 81,
+		"num": 81.0,
 		"name": "Highway Novoalexandr.-Kluch",
 		"points": [
 			{
@@ -2676,7 +2676,7 @@
 		]
 	},
 	{
-		"num": 82,
+		"num": 82.0,
 		"name": "Kluch Soviet Street",
 		"points": [
 			{
@@ -2711,7 +2711,7 @@
 		]
 	},
 	{
-		"num": 83,
+		"num": 83.0,
 		"name": "Kluch Soviet Street Extension",
 		"points": [
 			{
@@ -2730,7 +2730,7 @@
 		]
 	},
 	{
-		"num": 84,
+		"num": 84.0,
 		"name": "Highway Kluch-Sinegorsk: Bridge",
 		"points": [
 			{
@@ -2748,7 +2748,7 @@
 		]
 	},
 	{
-		"num": 85,
+		"num": 85.0,
 		"name": "Highway Kluch-Sinegorsk By Sanatornoje",
 		"points": [
 			{
@@ -2790,7 +2790,7 @@
 		]
 	},
 	{
-		"num": 86,
+		"num": 86.0,
 		"name": "Highway Kluch-Sinegorsk By Teplovodsk",
 		"points": [
 			{
@@ -2832,7 +2832,7 @@
 		]
 	},
 	{
-		"num": 87,
+		"num": 87.0,
 		"name": "Highway Kluch-Sinegorsk By Sinegorsk",
 		"points": [
 			{
@@ -2871,7 +2871,7 @@
 		]
 	},
 	{
-		"num": 88,
+		"num": 88.0,
 		"name": "Sinegorsk Valley Street",
 		"points": [
 			{
@@ -2910,7 +2910,7 @@
 		]
 	},
 	{
-		"num": 89,
+		"num": 89.0,
 		"name": "Sinegorsk Curve Street",
 		"points": [
 			{
@@ -2928,7 +2928,7 @@
 		]
 	},
 	{
-		"num": 90,
+		"num": 90.0,
 		"name": "Colmsk Forestry Street S",
 		"points": [
 			{
@@ -2952,7 +2952,7 @@
 		]
 	},
 	{
-		"num": 91,
+		"num": 91.0,
 		"name": "Colmsk Forestry Street Bridge",
 		"points": [
 			{
@@ -2970,7 +2970,7 @@
 		]
 	},
 	{
-		"num": 92,
+		"num": 92.0,
 		"name": "Colmsk Forestry Street S",
 		"points": [
 			{
@@ -3000,7 +3000,7 @@
 		]
 	},
 	{
-		"num": 93,
+		"num": 93.0,
 		"name": "Colmsk School Street",
 		"points": [
 			{
@@ -3024,7 +3024,7 @@
 		]
 	},
 	{
-		"num": 94,
+		"num": 94.0,
 		"name": "Colmsk Victory Street",
 		"points": [
 			{
@@ -3052,7 +3052,7 @@
 		]
 	},
 	{
-		"num": 95,
+		"num": 95.0,
 		"name": "Khomutovo Northwards",
 		"points": [
 			{
@@ -3098,7 +3098,7 @@
 		]
 	},
 	{
-		"num": 96,
+		"num": 96.0,
 		"name": "Khomutovo-Listvenichnoe",
 		"points": [
 			{
@@ -3138,7 +3138,7 @@
 		]
 	},
 	{
-		"num": 97,
+		"num": 97.0,
 		"name": "Listvenichnoe Bridge",
 		"hide": true,
 		"points": [
@@ -3157,7 +3157,7 @@
 		]
 	},
 	{
-		"num": 98,
+		"num": 98.0,
 		"name": "Listvenichnoe-Dachnoe",
 		"points": [
 			{
@@ -3214,7 +3214,7 @@
 		]
 	},
 	{
-		"num": 99,
+		"num": 99.0,
 		"name": "Dachnoe Northwards",
 		"points": [
 			{
@@ -3256,7 +3256,7 @@
 		]
 	},
 	{
-		"num": 100,
+		"num": 100.0,
 		"name": "Dachnoe Southwards",
 		"points": [
 			{
@@ -3290,7 +3290,7 @@
 		]
 	},
 	{
-		"num": 101,
+		"num": 101.0,
 		"name": "Dachnoe Southwards",
 		"points": [
 			{
@@ -3336,7 +3336,7 @@
 		]
 	},
 	{
-		"num": 102,
+		"num": 102.0,
 		"name": "Korsakov Northwards",
 		"points": [
 			{
@@ -3384,7 +3384,7 @@
 		]
 	},
 	{
-		"num": 103,
+		"num": 103.0,
 		"name": "Korsakov Station Str.",
 		"points": [
 			{
@@ -3414,7 +3414,7 @@
 		]
 	},
 	{
-		"num": 104,
+		"num": 104.0,
 		"name": "Korsakov October Str.",
 		"points": [
 			{
@@ -3442,7 +3442,7 @@
 		]
 	},
 	{
-		"num": 105,
+		"num": 105.0,
 		"name": "Korsakov 1st May Str.",
 		"points": [
 			{
@@ -3467,7 +3467,7 @@
 		]
 	},
 	{
-		"num": 106,
+		"num": 106.0,
 		"name": "Korsakov Brick Str.",
 		"points": [
 			{
@@ -3491,7 +3491,7 @@
 		]
 	},
 	{
-		"num": 107,
+		"num": 107.0,
 		"name": "Korsakov-Prigorodnoe W",
 		"points": [
 			{
@@ -3533,7 +3533,7 @@
 		]
 	},
 	{
-		"num": 108,
+		"num": 108.0,
 		"name": "Korsakov-Prigorodnoe E",
 		"points": [
 			{
@@ -3587,7 +3587,7 @@
 		]
 	},
 	{
-		"num": 109,
+		"num": 109.0,
 		"name": "Korsakov Red Fleet Str.",
 		"points": [
 			{
@@ -3608,7 +3608,7 @@
 		]
 	},
 	{
-		"num": 110,
+		"num": 110.0,
 		"name": "Korsakov Matrosova Str.",
 		"points": [
 			{
@@ -3636,7 +3636,7 @@
 		]
 	},
 	{
-		"num": 111,
+		"num": 111.0,
 		"name": "Korsakov Park Str.",
 		"points": [
 			{
@@ -3666,7 +3666,7 @@
 		]
 	},
 	{
-		"num": 112,
+		"num": 112.0,
 		"name": "Korsakov Circle Str. S",
 		"points": [
 			{
@@ -3691,7 +3691,7 @@
 		]
 	},
 	{
-		"num": 113,
+		"num": 113.0,
 		"name": "Korsakov Circle Str. N",
 		"points": [
 			{
@@ -3723,7 +3723,7 @@
 		]
 	},
 	{
-		"num": 114,
+		"num": 114.0,
 		"name": "Korsakov Circle Str. E",
 		"points": [
 			{
@@ -3751,7 +3751,7 @@
 		]
 	},
 	{
-		"num": 115,
+		"num": 115.0,
 		"name": "Korsakov Red Army Str. N",
 		"points": [
 			{
@@ -3778,7 +3778,7 @@
 		]
 	},
 	{
-		"num": 116,
+		"num": 116.0,
 		"name": "Korsakov Red Army Str. S",
 		"points": [
 			{
@@ -3799,7 +3799,7 @@
 		]
 	},
 	{
-		"num": 117,
+		"num": 117.0,
 		"name": "Korsakov Machines Str.",
 		"points": [
 			{
@@ -3824,7 +3824,7 @@
 		]
 	},
 	{
-		"num": 118,
+		"num": 118.0,
 		"name": "Korsakov Artillery Str.",
 		"points": [
 			{
@@ -3846,7 +3846,7 @@
 		]
 	},
 	{
-		"num": 119,
+		"num": 119.0,
 		"name": "Korsakov Nechaev Str.",
 		"points": [
 			{
@@ -3874,7 +3874,7 @@
 		]
 	},
 	{
-		"num": 120,
+		"num": 120.0,
 		"name": "Dachnoe Eastwards",
 		"points": [
 			{
@@ -3917,7 +3917,7 @@
 		]
 	},
 	{
-		"num": 121,
+		"num": 121.0,
 		"name": "Osinovka Valley Road W",
 		"points": [
 			{
@@ -3989,7 +3989,7 @@
 		]
 	},
 	{
-		"num": 122,
+		"num": 122.0,
 		"name": "Osinovka Valley Road Tambovskoe Stretch",
 		"points": [
 			{
@@ -4045,7 +4045,7 @@
 		]
 	},
 	{
-		"num": 123,
+		"num": 123.0,
 		"name": "Podorovka Stream Road W",
 		"points": [
 			{
@@ -4106,7 +4106,7 @@
 		]
 	},
 	{
-		"num": 124,
+		"num": 124.0,
 		"name": "Podorovka Stream Road E",
 		"points": [
 			{
@@ -4163,7 +4163,7 @@
 		]
 	},
 	{
-		"num": 125,
+		"num": 125.0,
 		"name": "J-S Eastern Street",
 		"hide": true,
 		"points": [
@@ -4182,7 +4182,7 @@
 		]
 	},
 	{
-		"num": 126,
+		"num": 126.0,
 		"name": "J-S Eastern Bridge",
 		"points": [
 			{
@@ -4200,7 +4200,7 @@
 		]
 	},
 	{
-		"num": 127,
+		"num": 127.0,
 		"name": "Highway JS-Troitskoje",
 		"points": [
 			{
@@ -4278,7 +4278,7 @@
 		]
 	},
 	{
-		"num": 128,
+		"num": 128.0,
 		"name": "Highway Troitskoje-Uspenskoje",
 		"points": [
 			{
@@ -4348,7 +4348,7 @@
 		]
 	},
 	{
-		"num": 129,
+		"num": 129.0,
 		"name": "Highway Uspenskoje-Petropavlovskoe Bridge",
 		"points": [
 			{
@@ -4406,7 +4406,7 @@
 		]
 	},
 	{
-		"num": 130,
+		"num": 130.0,
 		"name": "Petropavlovskoe Bridge",
 		"hide": true,
 		"points": [
@@ -4425,7 +4425,7 @@
 		]
 	},
 	{
-		"num": 131,
+		"num": 131.0,
 		"name": "Petropavlovskoe Bridge-Crossing",
 		"points": [
 			{
@@ -4452,7 +4452,7 @@
 		]
 	},
 	{
-		"num": 132,
+		"num": 132.0,
 		"name": "Petropavlovskoe Central Road",
 		"points": [
 			{
@@ -4495,7 +4495,7 @@
 		]
 	},
 	{
-		"num": 133,
+		"num": 133.0,
 		"name": "Petropavlovskoe-Aniva",
 		"points": [
 			{
@@ -4551,7 +4551,7 @@
 		]
 	},
 	{
-		"num": 134,
+		"num": 134.0,
 		"name": "Aniva Kalinina Street",
 		"points": [
 			{
@@ -4586,7 +4586,7 @@
 		]
 	},
 	{
-		"num": 135,
+		"num": 135.0,
 		"name": "Aniva Zarechnaja Street N",
 		"points": [
 			{
@@ -4617,7 +4617,7 @@
 		]
 	},
 	{
-		"num": 136,
+		"num": 136.0,
 		"name": "Aniva Zarechnaja Street S",
 		"points": [
 			{
@@ -4673,7 +4673,7 @@
 		]
 	},
 	{
-		"num": 137,
+		"num": 137.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -4712,7 +4712,7 @@
 		]
 	},
 	{
-		"num": 138,
+		"num": 138.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -4748,7 +4748,7 @@
 		]
 	},
 	{
-		"num": 139,
+		"num": 139.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -4792,7 +4792,7 @@
 		]
 	},
 	{
-		"num": 140,
+		"num": 140.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -4843,7 +4843,7 @@
 		]
 	},
 	{
-		"num": 141,
+		"num": 141.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -4902,7 +4902,7 @@
 		]
 	},
 	{
-		"num": 142,
+		"num": 142.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -4966,7 +4966,7 @@
 		]
 	},
 	{
-		"num": 143,
+		"num": 143.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -5045,7 +5045,7 @@
 		]
 	},
 	{
-		"num": 144,
+		"num": 144.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -5109,7 +5109,7 @@
 		]
 	},
 	{
-		"num": 145,
+		"num": 145.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -5168,7 +5168,7 @@
 		]
 	},
 	{
-		"num": 146,
+		"num": 146.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -5212,7 +5212,7 @@
 		]
 	},
 	{
-		"num": 147,
+		"num": 147.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -5276,7 +5276,7 @@
 		]
 	},
 	{
-		"num": 148,
+		"num": 148.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -5315,7 +5315,7 @@
 		]
 	},
 	{
-		"num": 149,
+		"num": 149.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -5361,7 +5361,7 @@
 		]
 	},
 	{
-		"num": 150,
+		"num": 150.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -5405,7 +5405,7 @@
 		]
 	},
 	{
-		"num": 151,
+		"num": 151.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -5461,7 +5461,7 @@
 		]
 	},
 	{
-		"num": 152,
+		"num": 152.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -5520,7 +5520,7 @@
 		]
 	},
 	{
-		"num": 153,
+		"num": 153.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -5584,7 +5584,7 @@
 		]
 	},
 	{
-		"num": 154,
+		"num": 154.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -5638,7 +5638,7 @@
 		]
 	},
 	{
-		"num": 155,
+		"num": 155.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -5707,7 +5707,7 @@
 		]
 	},
 	{
-		"num": 156,
+		"num": 156.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -5748,7 +5748,7 @@
 		]
 	},
 	{
-		"num": 157,
+		"num": 157.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -5779,7 +5779,7 @@
 		]
 	},
 	{
-		"num": 158,
+		"num": 158.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -5825,7 +5825,7 @@
 		]
 	},
 	{
-		"num": 159,
+		"num": 159.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -5904,7 +5904,7 @@
 		]
 	},
 	{
-		"num": 160,
+		"num": 160.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -5940,7 +5940,7 @@
 		]
 	},
 	{
-		"num": 161,
+		"num": 161.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -5976,7 +5976,7 @@
 		]
 	},
 	{
-		"num": 162,
+		"num": 162.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -6040,7 +6040,7 @@
 		]
 	},
 	{
-		"num": 163,
+		"num": 163.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -6064,7 +6064,7 @@
 		]
 	},
 	{
-		"num": 164,
+		"num": 164.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -6118,7 +6118,7 @@
 		]
 	},
 	{
-		"num": 165,
+		"num": 165.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -6174,7 +6174,7 @@
 		]
 	},
 	{
-		"num": 166,
+		"num": 166.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -6210,7 +6210,7 @@
 		]
 	},
 	{
-		"num": 167,
+		"num": 167.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -6271,7 +6271,7 @@
 		]
 	},
 	{
-		"num": 168,
+		"num": 168.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -6320,7 +6320,7 @@
 		]
 	},
 	{
-		"num": 169,
+		"num": 169.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -6344,7 +6344,7 @@
 		]
 	},
 	{
-		"num": 170,
+		"num": 170.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -6403,7 +6403,7 @@
 		]
 	},
 	{
-		"num": 171,
+		"num": 171.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -6487,7 +6487,7 @@
 		]
 	},
 	{
-		"num": 172,
+		"num": 172.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -6531,7 +6531,7 @@
 		]
 	},
 	{
-		"num": 173,
+		"num": 173.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -6552,7 +6552,7 @@
 		]
 	},
 	{
-		"num": 174,
+		"num": 174.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -6621,7 +6621,7 @@
 		]
 	},
 	{
-		"num": 175,
+		"num": 175.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -6680,7 +6680,7 @@
 		]
 	},
 	{
-		"num": 176,
+		"num": 176.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -6741,12 +6741,15 @@
 			{
 				"pos": [-1392.64, 31.82, -952.27],
 				"handleIn": [1.321, 0.034, 3.267],
-				"handleOut": [0.0, 0.0, 0.0]
+				"handleOut": [0.0, 0.0, 0.0],
+				"cross": {
+					"autoConnectiveRoads": [332]
+				}
 			}
 		]
 	},
 	{
-		"num": 177,
+		"num": 177.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -6812,7 +6815,7 @@
 		]
 	},
 	{
-		"num": 178,
+		"num": 178.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -6856,7 +6859,7 @@
 		]
 	},
 	{
-		"num": 179,
+		"num": 179.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -6902,7 +6905,7 @@
 		]
 	},
 	{
-		"num": 180,
+		"num": 180.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -6961,7 +6964,7 @@
 		]
 	},
 	{
-		"num": 181,
+		"num": 181.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -7045,7 +7048,7 @@
 		]
 	},
 	{
-		"num": 182,
+		"num": 182.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -7154,7 +7157,7 @@
 		]
 	},
 	{
-		"num": 183,
+		"num": 183.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -7243,7 +7246,7 @@
 		]
 	},
 	{
-		"num": 184,
+		"num": 184.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -7327,7 +7330,7 @@
 		]
 	},
 	{
-		"num": 185,
+		"num": 185.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -7411,7 +7414,7 @@
 		]
 	},
 	{
-		"num": 186,
+		"num": 186.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -7475,7 +7478,7 @@
 		]
 	},
 	{
-		"num": 187,
+		"num": 187.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -7516,7 +7519,7 @@
 		]
 	},
 	{
-		"num": 188,
+		"num": 188.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -7550,7 +7553,7 @@
 		]
 	},
 	{
-		"num": 189,
+		"num": 189.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -7574,7 +7577,7 @@
 		]
 	},
 	{
-		"num": 190,
+		"num": 190.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -7618,7 +7621,7 @@
 		]
 	},
 	{
-		"num": 191,
+		"num": 191.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -7659,7 +7662,7 @@
 		]
 	},
 	{
-		"num": 192,
+		"num": 192.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -7705,7 +7708,7 @@
 		]
 	},
 	{
-		"num": 193,
+		"num": 193.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -7746,7 +7749,7 @@
 		]
 	},
 	{
-		"num": 194,
+		"num": 194.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -7787,7 +7790,7 @@
 		]
 	},
 	{
-		"num": 195,
+		"num": 195.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -7841,7 +7844,7 @@
 		]
 	},
 	{
-		"num": 196,
+		"num": 196.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -7890,7 +7893,7 @@
 		]
 	},
 	{
-		"num": 197,
+		"num": 197.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -7946,7 +7949,7 @@
 		]
 	},
 	{
-		"num": 198,
+		"num": 198.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -7977,7 +7980,7 @@
 		]
 	},
 	{
-		"num": 199,
+		"num": 199.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -8021,7 +8024,7 @@
 		]
 	},
 	{
-		"num": 200,
+		"num": 200.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -8070,7 +8073,7 @@
 		]
 	},
 	{
-		"num": 201,
+		"num": 201.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -8114,7 +8117,7 @@
 		]
 	},
 	{
-		"num": 202,
+		"num": 202.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -8183,7 +8186,7 @@
 		]
 	},
 	{
-		"num": 203,
+		"num": 203.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -8247,7 +8250,7 @@
 		]
 	},
 	{
-		"num": 204,
+		"num": 204.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -8273,7 +8276,7 @@
 		]
 	},
 	{
-		"num": 205,
+		"num": 205.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -8312,7 +8315,7 @@
 		]
 	},
 	{
-		"num": 206,
+		"num": 206.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -8373,7 +8376,7 @@
 		]
 	},
 	{
-		"num": 207,
+		"num": 207.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -8452,7 +8455,7 @@
 		]
 	},
 	{
-		"num": 208,
+		"num": 208.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -8526,7 +8529,7 @@
 		]
 	},
 	{
-		"num": 209,
+		"num": 209.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -8585,7 +8588,7 @@
 		]
 	},
 	{
-		"num": 210,
+		"num": 210.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -8634,7 +8637,7 @@
 		]
 	},
 	{
-		"num": 211,
+		"num": 211.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -8673,7 +8676,7 @@
 		]
 	},
 	{
-		"num": 212,
+		"num": 212.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -8732,7 +8735,7 @@
 		]
 	},
 	{
-		"num": 213,
+		"num": 213.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -8756,7 +8759,7 @@
 		]
 	},
 	{
-		"num": 214,
+		"num": 214.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -8780,7 +8783,7 @@
 		]
 	},
 	{
-		"num": 215,
+		"num": 215.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -8834,7 +8837,7 @@
 		]
 	},
 	{
-		"num": 216,
+		"num": 216.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -8858,7 +8861,7 @@
 		]
 	},
 	{
-		"num": 217,
+		"num": 217.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -8922,7 +8925,7 @@
 		]
 	},
 	{
-		"num": 218,
+		"num": 218.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -8978,7 +8981,7 @@
 		]
 	},
 	{
-		"num": 219,
+		"num": 219.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -9042,7 +9045,7 @@
 		]
 	},
 	{
-		"num": 220,
+		"num": 220.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -9106,7 +9109,7 @@
 		]
 	},
 	{
-		"num": 221,
+		"num": 221.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -9145,7 +9148,7 @@
 		]
 	},
 	{
-		"num": 222,
+		"num": 222.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -9176,7 +9179,7 @@
 		]
 	},
 	{
-		"num": 223,
+		"num": 223.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -9240,7 +9243,7 @@
 		]
 	},
 	{
-		"num": 224,
+		"num": 224.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -9289,7 +9292,7 @@
 		]
 	},
 	{
-		"num": 225,
+		"num": 225.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -9338,7 +9341,7 @@
 		]
 	},
 	{
-		"num": 226,
+		"num": 226.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -9402,7 +9405,7 @@
 		]
 	},
 	{
-		"num": 227,
+		"num": 227.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -9453,7 +9456,7 @@
 		]
 	},
 	{
-		"num": 228,
+		"num": 228.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -9517,7 +9520,7 @@
 		]
 	},
 	{
-		"num": 229,
+		"num": 229.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -9571,7 +9574,7 @@
 		]
 	},
 	{
-		"num": 230,
+		"num": 230.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -9620,7 +9623,7 @@
 		]
 	},
 	{
-		"num": 231,
+		"num": 231.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -9669,7 +9672,7 @@
 		]
 	},
 	{
-		"num": 232,
+		"num": 232.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -9693,7 +9696,7 @@
 		]
 	},
 	{
-		"num": 233,
+		"num": 233.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -9772,7 +9775,7 @@
 		]
 	},
 	{
-		"num": 234,
+		"num": 234.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -9843,7 +9846,7 @@
 		]
 	},
 	{
-		"num": 235,
+		"num": 235.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -9894,7 +9897,7 @@
 		]
 	},
 	{
-		"num": 239,
+		"num": 239.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -9918,7 +9921,7 @@
 		]
 	},
 	{
-		"num": 240,
+		"num": 240.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -10012,7 +10015,7 @@
 		]
 	},
 	{
-		"num": 241,
+		"num": 241.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -10075,13 +10078,13 @@
 				"handleIn": [5.596, -0.023, -0.191],
 				"handleOut": [0.0, 0.0, 0.0],
 				"cross": {
-					"autoConnectiveRoads": [242]
+					"autoConnectiveRoads": [242, 309]
 				}
 			}
 		]
 	},
 	{
-		"num": 242,
+		"num": 242.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -10091,7 +10094,7 @@
 				"handleIn": [0.0, 0.0, 0.0],
 				"handleOut": [-3.348, 0.022, 0.026],
 				"cross": {
-					"autoConnectiveRoads": [241]
+					"autoConnectiveRoads": [241, 309]
 				}
 			},
 			{
@@ -10109,13 +10112,13 @@
 				"handleIn": [3.598, -0.022, 0.009],
 				"handleOut": [0.0, 0.0, 0.0],
 				"cross": {
-					"autoConnectiveRoads": [243]
+					"autoConnectiveRoads": [243, 310]
 				}
 			}
 		]
 	},
 	{
-		"num": 243,
+		"num": 243.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -10125,7 +10128,7 @@
 				"handleIn": [0.0, 0.0, 0.0],
 				"handleOut": [-3.439, 0.014, -0.007],
 				"cross": {
-					"autoConnectiveRoads": [242]
+					"autoConnectiveRoads": [242, 310]
 				}
 			},
 			{
@@ -10184,7 +10187,7 @@
 		]
 	},
 	{
-		"num": 244,
+		"num": 244.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -10263,7 +10266,7 @@
 		]
 	},
 	{
-		"num": 245,
+		"num": 245.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -10287,7 +10290,7 @@
 		]
 	},
 	{
-		"num": 246,
+		"num": 246.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -10311,7 +10314,7 @@
 		]
 	},
 	{
-		"num": 247,
+		"num": 247.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -10352,7 +10355,7 @@
 		]
 	},
 	{
-		"num": 248,
+		"num": 248.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -10391,7 +10394,7 @@
 		]
 	},
 	{
-		"num": 249,
+		"num": 249.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -10435,7 +10438,7 @@
 		]
 	},
 	{
-		"num": 250,
+		"num": 250.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -10481,7 +10484,7 @@
 		]
 	},
 	{
-		"num": 251,
+		"num": 251.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -10522,7 +10525,7 @@
 		]
 	},
 	{
-		"num": 252,
+		"num": 252.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -10558,7 +10561,7 @@
 		]
 	},
 	{
-		"num": 253,
+		"num": 253.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -10602,7 +10605,7 @@
 		]
 	},
 	{
-		"num": 254,
+		"num": 254.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -10643,7 +10646,7 @@
 		]
 	},
 	{
-		"num": 255,
+		"num": 255.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -10707,7 +10710,7 @@
 		]
 	},
 	{
-		"num": 256,
+		"num": 256.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -10748,7 +10751,7 @@
 		]
 	},
 	{
-		"num": 258,
+		"num": 258.0,
 		"name": "Dolinsk Prospekt Pobedy",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -10786,7 +10789,7 @@
 		]
 	},
 	{
-		"num": 259,
+		"num": 259.0,
 		"name": "Dolinsk Prospekt Pobedy",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -10812,7 +10815,7 @@
 		]
 	},
 	{
-		"num": 260,
+		"num": 260.0,
 		"name": "Dolinsk Sevastyanova",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -10841,7 +10844,7 @@
 		]
 	},
 	{
-		"num": 261,
+		"num": 261.0,
 		"name": "Dolinsk Sevastyanova",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -10879,7 +10882,7 @@
 		]
 	},
 	{
-		"num": 262,
+		"num": 262.0,
 		"name": "Dolinsk Sevastyanova",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -10905,7 +10908,7 @@
 		]
 	},
 	{
-		"num": 263,
+		"num": 263.0,
 		"name": "Sokol Lenina",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -10934,7 +10937,7 @@
 		]
 	},
 	{
-		"num": 264,
+		"num": 264.0,
 		"name": "Sokol Lenina",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -10972,7 +10975,7 @@
 		]
 	},
 	{
-		"num": 265,
+		"num": 265.0,
 		"name": "Sokol Lenina",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -11001,7 +11004,7 @@
 		]
 	},
 	{
-		"num": 266,
+		"num": 266.0,
 		"name": "Sokol Lenina",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -11030,7 +11033,7 @@
 		]
 	},
 	{
-		"num": 267,
+		"num": 267.0,
 		"name": "Sokol Shirokaya",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -11059,7 +11062,7 @@
 		]
 	},
 	{
-		"num": 268,
+		"num": 268.0,
 		"name": "Sokol Shirokaya",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -11094,7 +11097,7 @@
 		]
 	},
 	{
-		"num": 269,
+		"num": 269.0,
 		"name": "Sokol Lesnaya",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -11123,7 +11126,7 @@
 		]
 	},
 	{
-		"num": 270,
+		"num": 270.0,
 		"name": "Sokol Lesnaya",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -11158,7 +11161,7 @@
 		]
 	},
 	{
-		"num": 271,
+		"num": 271.0,
 		"name": "Sokol Small housing lane",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -11190,7 +11193,7 @@
 		]
 	},
 	{
-		"num": 272,
+		"num": 272.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -11234,7 +11237,7 @@
 		]
 	},
 	{
-		"num": 273,
+		"num": 273.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -11268,7 +11271,7 @@
 		]
 	},
 	{
-		"num": 274,
+		"num": 274.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -11307,7 +11310,7 @@
 		]
 	},
 	{
-		"num": 275,
+		"num": 275.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -11351,7 +11354,7 @@
 		]
 	},
 	{
-		"num": 276,
+		"num": 276.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -11385,7 +11388,7 @@
 		]
 	},
 	{
-		"num": 277,
+		"num": 277.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -11416,7 +11419,7 @@
 		]
 	},
 	{
-		"num": 278,
+		"num": 278.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -11447,7 +11450,7 @@
 		]
 	},
 	{
-		"num": 279,
+		"num": 279.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -11481,7 +11484,7 @@
 		]
 	},
 	{
-		"num": 280,
+		"num": 280.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -11540,7 +11543,7 @@
 		]
 	},
 	{
-		"num": 281,
+		"num": 281.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -11601,7 +11604,7 @@
 		]
 	},
 	{
-		"num": 282,
+		"num": 282.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -11655,7 +11658,7 @@
 		]
 	},
 	{
-		"num": 283,
+		"num": 283.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -11724,7 +11727,7 @@
 		]
 	},
 	{
-		"num": 284,
+		"num": 284.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -11788,7 +11791,7 @@
 		]
 	},
 	{
-		"num": 285,
+		"num": 285.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -11829,7 +11832,7 @@
 		]
 	},
 	{
-		"num": 286,
+		"num": 286.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -11893,7 +11896,7 @@
 		]
 	},
 	{
-		"num": 287,
+		"num": 287.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -11977,7 +11980,7 @@
 		]
 	},
 	{
-		"num": 288,
+		"num": 288.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12036,7 +12039,7 @@
 		]
 	},
 	{
-		"num": 289,
+		"num": 289.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12115,7 +12118,7 @@
 		]
 	},
 	{
-		"num": 290,
+		"num": 290.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12156,7 +12159,7 @@
 		]
 	},
 	{
-		"num": 291,
+		"num": 291.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12197,7 +12200,7 @@
 		]
 	},
 	{
-		"num": 292,
+		"num": 292.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12261,7 +12264,7 @@
 		]
 	},
 	{
-		"num": 293,
+		"num": 293.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12325,7 +12328,7 @@
 		]
 	},
 	{
-		"num": 294,
+		"num": 294.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12379,7 +12382,7 @@
 		]
 	},
 	{
-		"num": 295,
+		"num": 295.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12433,7 +12436,7 @@
 		]
 	},
 	{
-		"num": 296,
+		"num": 296.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12507,7 +12510,7 @@
 		]
 	},
 	{
-		"num": 297,
+		"num": 297.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12581,7 +12584,7 @@
 		]
 	},
 	{
-		"num": 298,
+		"num": 298.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12640,7 +12643,7 @@
 		]
 	},
 	{
-		"num": 299,
+		"num": 299.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12686,7 +12689,7 @@
 		]
 	},
 	{
-		"num": 300,
+		"num": 300.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12722,7 +12725,7 @@
 		]
 	},
 	{
-		"num": 301,
+		"num": 301.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12778,7 +12781,7 @@
 		]
 	},
 	{
-		"num": 302,
+		"num": 302.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12809,7 +12812,7 @@
 		]
 	},
 	{
-		"num": 303,
+		"num": 303.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12853,7 +12856,7 @@
 		]
 	},
 	{
-		"num": 304,
+		"num": 304.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12917,7 +12920,7 @@
 		]
 	},
 	{
-		"num": 305,
+		"num": 305.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12961,7 +12964,7 @@
 		]
 	},
 	{
-		"num": 306,
+		"num": 306.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -13002,7 +13005,7 @@
 		]
 	},
 	{
-		"num": 307,
+		"num": 307.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -13043,7 +13046,7 @@
 		]
 	},
 	{
-		"num": 308,
+		"num": 308.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -13090,6 +13093,789 @@
 				"pos": [709.57, 31.30, -1414.55],
 				"handleIn": [3.171, 0.002, -2.736],
 				"handleOut": [0.0, 0.0, 0.0]
+			}
+		]
+	},
+	{
+		"num": 309.0,
+		"name": "Drawn road",
+		"type": "rural_road",
+		"autosmooth": true,
+		"points": [
+			{
+				"pos": [276.43, 31.43, -1412.29],
+				"handleIn": [0.0, 0.0, 0.0],
+				"handleOut": [-0.063, 0.01, -3.43],
+				"cross": {
+					"autoConnectiveRoads": [241, 242]
+				}
+			},
+			{
+				"pos": [276.24, 31.46, -1422.58],
+				"handleIn": [0.004, -0.004, 3.523],
+				"handleOut": [-0.004, 0.004, -3.719]
+			},
+			{
+				"pos": [276.43, 31.45, -1434.05],
+				"handleIn": [-0.06, -0.008, 3.573],
+				"handleOut": [0.052, 0.007, -3.136]
+			},
+			{
+				"pos": [276.58, 31.50, -1442.88],
+				"handleIn": [0.041, -0.03, 3.067],
+				"handleOut": [-0.045, 0.032, -3.335]
+			},
+			{
+				"pos": [276.12, 31.65, -1453.32],
+				"handleIn": [0.154, -0.049, 3.48],
+				"handleOut": [0.0, 0.0, 0.0],
+				"cross": {
+					"autoConnectiveRoads": [311, 312]
+				}
+			}
+		]
+	},
+	{
+		"num": 310.0,
+		"name": "Drawn road",
+		"type": "rural_road",
+		"autosmooth": true,
+		"points": [
+			{
+				"pos": [242.12, 31.54, -1412.13],
+				"handleIn": [0.0, 0.0, 0.0],
+				"handleOut": [0.118, 0.028, -3.468],
+				"cross": {
+					"autoConnectiveRoads": [242, 243]
+				}
+			},
+			{
+				"pos": [242.47, 31.62, -1422.53],
+				"handleIn": [-0.029, -0.037, 3.628],
+				"handleOut": [0.032, 0.041, -3.977]
+			},
+			{
+				"pos": [242.25, 31.78, -1435.04],
+				"handleIn": [0.056, -0.045, 3.774],
+				"handleOut": [-0.047, 0.037, -3.12]
+			},
+			{
+				"pos": [242.15, 31.88, -1443.59],
+				"handleIn": [0.01, -0.049, 2.682],
+				"handleOut": [-0.009, 0.044, -2.384]
+			},
+			{
+				"pos": [242.17, 32.05, -1450.34],
+				"handleIn": [-0.009, -0.057, 2.252],
+				"handleOut": [0.0, 0.0, 0.0],
+				"cross": {
+					"autoConnectiveRoads": [311]
+				}
+			}
+		]
+	},
+	{
+		"num": 311.0,
+		"name": "Drawn road",
+		"type": "rural_road",
+		"autosmooth": true,
+		"points": [
+			{
+				"pos": [242.17, 32.05, -1450.34],
+				"handleIn": [0.0, 0.0, 0.0],
+				"handleOut": [-0.203, 0.087, -1.993],
+				"cross": {
+					"autoConnectiveRoads": [310]
+				}
+			},
+			{
+				"pos": [241.57, 32.31, -1456.32],
+				"handleIn": [0.045, -0.087, 2.067],
+				"handleOut": [-0.048, 0.093, -2.218]
+			},
+			{
+				"pos": [241.96, 32.59, -1463.23],
+				"handleIn": [-0.882, -0.052, 1.749],
+				"handleOut": [0.76, 0.045, -1.505]
+			},
+			{
+				"pos": [245.91, 32.63, -1466.52],
+				"handleIn": [-1.783, 0.032, 0.56],
+				"handleOut": [2.574, -0.046, -0.808]
+			},
+			{
+				"pos": [256.56, 32.20, -1465.60],
+				"handleIn": [-3.29, 0.127, -0.849],
+				"handleOut": [3.08, -0.119, 0.795]
+			},
+			{
+				"pos": [265.12, 31.89, -1461.79],
+				"handleIn": [-2.925, 0.087, -1.743],
+				"handleOut": [3.56, -0.106, 2.122]
+			},
+			{
+				"pos": [276.12, 31.65, -1453.32],
+				"handleIn": [-3.667, 0.082, -2.822],
+				"handleOut": [0.0, 0.0, 0.0],
+				"cross": {
+					"autoConnectiveRoads": [309, 312]
+				}
+			}
+		]
+	},
+	{
+		"num": 312.0,
+		"name": "Drawn road",
+		"type": "rural_road",
+		"autosmooth": true,
+		"points": [
+			{
+				"pos": [276.12, 31.65, -1453.32],
+				"handleIn": [0.0, 0.0, 0.0],
+				"handleOut": [1.978, 0.015, -0.46],
+				"cross": {
+					"autoConnectiveRoads": [309, 311]
+				}
+			},
+			{
+				"pos": [282.05, 31.69, -1454.70],
+				"handleIn": [-2.234, 0.009, 0.222],
+				"handleOut": [2.814, -0.012, -0.28]
+			},
+			{
+				"pos": [291.71, 31.54, -1454.41],
+				"handleIn": [-3.295, 0.033, -0.201],
+				"handleOut": [3.464, -0.035, 0.211]
+			},
+			{
+				"pos": [302.35, 31.49, -1453.43],
+				"handleIn": [-3.547, 0.016, -0.325],
+				"handleOut": [0.0, 0.0, 0.0]
+			}
+		]
+	},
+	{
+		"num": 314.0,
+		"name": "Kostromskoje Main village road 2",
+		"type": "rural_road",
+		"autosmooth": false,
+		"points": [
+			{
+				"pos": [-1442.90, 34.14, -1525.00],
+				"handleIn": [0.0, 0.0, 0.0],
+				"handleOut": [0.0, -0.269, 3.167],
+				"cross": {
+					"autoConnectiveRoads": [313, 325]
+				}
+			},
+			{
+				"pos": [-1442.90, 32.98, -1515.50],
+				"handleIn": [0.0, 0.345, -3.167],
+				"handleOut": [0.0, -0.345, 3.167]
+			},
+			{
+				"pos": [-1442.90, 32.08, -1506.00],
+				"handleIn": [0.0, 0.26, -3.167],
+				"handleOut": [0.0, 0.0, 0.0],
+				"cross": {
+					"autoConnectiveRoads": [315, 326]
+				}
+			}
+		]
+	},
+	{
+		"num": 315.0,
+		"name": "Kostromskoje Main village road 3",
+		"type": "rural_road",
+		"autosmooth": false,
+		"points": [
+			{
+				"pos": [-1442.90, 32.08, -1506.00],
+				"handleIn": [0.0, 0.0, 0.0],
+				"handleOut": [0.0, -1.106, 13.5],
+				"cross": {
+					"autoConnectiveRoads": [314, 326]
+				}
+			},
+			{
+				"pos": [-1442.90, 31.86, -1465.50],
+				"handleIn": [0.0, -0.025, -13.5],
+				"handleOut": [0.0, 0.007, 4.0]
+			},
+			{
+				"pos": [-1442.90, 31.35, -1443.38],
+				"handleIn": [0.0, 0.086, -9.375],
+				"handleOut": [0.0, -0.086, 9.375]
+			},
+			{
+				"pos": [-1442.90, 31.45, -1417.50],
+				"handleIn": [0.0, 0.004, -6.5],
+				"handleOut": [0.0, 0.0, 0.0],
+				"cross": {
+					"autoConnectiveRoads": [316, 319, 320]
+				}
+			}
+		]
+	},
+	{
+		"num": 316.0,
+		"name": "Kostromskoje Main village road 4",
+		"type": "rural_road",
+		"autosmooth": false,
+		"points": [
+			{
+				"pos": [-1442.90, 31.45, -1417.50],
+				"handleIn": [0.0, 0.0, 0.0],
+				"handleOut": [0.0, -0.004, 6.5],
+				"cross": {
+					"autoConnectiveRoads": [315, 319, 320]
+				}
+			},
+			{
+				"pos": [-1462.78, 31.66, -1402.00],
+				"handleIn": [9.958, -0.554, -4.417],
+				"handleOut": [-9.958, 0.554, 4.417]
+			},
+			{
+				"pos": [-1482.90, 32.00, -1387.50],
+				"handleIn": [0.167, 0.0, -5.833],
+				"handleOut": [-0.333, 0.0, 11.667]
+			},
+			{
+				"pos": [-1484.90, 31.64, -1347.50],
+				"handleIn": [2.333, 0.458, -15.0],
+				"handleOut": [0.0, 0.0, 0.0],
+				"cross": {
+					"autoConnectiveRoads": [317, 322]
+				}
+			}
+		]
+	},
+	{
+		"num": 317.0,
+		"name": "Kostromskoje Main village road 5",
+		"type": "rural_road",
+		"autosmooth": false,
+		"points": [
+			{
+				"pos": [-1484.90, 31.64, -1347.50],
+				"handleIn": [0.0, 0.0, 0.0],
+				"handleOut": [-1.167, -0.229, 7.5],
+				"cross": {
+					"autoConnectiveRoads": [316, 322]
+				}
+			},
+			{
+				"pos": [-1491.02, 31.46, -1320.00],
+				"handleIn": [2.458, -0.144, -9.583],
+				"handleOut": [-2.458, 0.144, 9.583]
+			},
+			{
+				"pos": [-1496.90, 31.36, -1297.50],
+				"handleIn": [1.0, 0.023, -4.167],
+				"handleOut": [0.0, 0.0, 0.0],
+				"cross": {
+					"autoConnectiveRoads": [329]
+				}
+			}
+		]
+	},
+	{
+		"num": 318.0,
+		"name": "Kostromskoje Central cross street 1",
+		"type": "rural_road",
+		"autosmooth": false,
+		"points": [
+			{
+				"pos": [-1520.90, 31.26, -1417.50],
+				"handleIn": [0.0, 0.0, 0.0],
+				"handleOut": [3.333, 0.0, 0.0]
+			},
+			{
+				"pos": [-1510.90, 31.26, -1417.50],
+				"handleIn": [-3.333, -0.001, 0.0],
+				"handleOut": [0.0, 0.0, 0.0],
+				"cross": {
+					"autoConnectiveRoads": [319]
+				}
+			}
+		]
+	},
+	{
+		"num": 319.0,
+		"name": "Kostromskoje Central cross street 2",
+		"type": "rural_road",
+		"autosmooth": false,
+		"points": [
+			{
+				"pos": [-1510.90, 31.26, -1417.50],
+				"handleIn": [0.0, 0.0, 0.0],
+				"handleOut": [11.333, 0.004, 0.0],
+				"cross": {
+					"autoConnectiveRoads": [318]
+				}
+			},
+			{
+				"pos": [-1476.90, 31.44, -1417.50],
+				"handleIn": [-11.333, -0.263, 0.0],
+				"handleOut": [5.667, 0.131, 0.0]
+			},
+			{
+				"pos": [-1459.90, 31.33, -1417.50],
+				"handleIn": [-5.667, 0.065, 0.0],
+				"handleOut": [5.667, -0.065, 0.0]
+			},
+			{
+				"pos": [-1442.90, 31.45, -1417.50],
+				"handleIn": [-5.667, -0.061, 0.0],
+				"handleOut": [0.0, 0.0, 0.0],
+				"cross": {
+					"autoConnectiveRoads": [315, 316, 320]
+				}
+			}
+		]
+	},
+	{
+		"num": 320.0,
+		"name": "Kostromskoje Central cross street 3",
+		"type": "rural_road",
+		"autosmooth": false,
+		"points": [
+			{
+				"pos": [-1442.90, 31.45, -1417.50],
+				"handleIn": [0.0, 0.0, 0.0],
+				"handleOut": [6.333, 0.068, 0.0],
+				"cross": {
+					"autoConnectiveRoads": [315, 316, 319]
+				}
+			},
+			{
+				"pos": [-1423.90, 31.48, -1417.50],
+				"handleIn": [-6.333, -0.1, 0.0],
+				"handleOut": [6.333, 0.1, 0.0]
+			},
+			{
+				"pos": [-1404.90, 31.68, -1417.50],
+				"handleIn": [-6.333, -0.021, 0.0],
+				"handleOut": [0.0, 0.0, 0.0]
+			}
+		]
+	},
+	{
+		"num": 322.0,
+		"name": "Kostromskoje South cross street 1",
+		"type": "rural_road",
+		"autosmooth": false,
+		"points": [
+			{
+				"pos": [-1484.90, 31.64, -1347.50],
+				"handleIn": [0.0, 0.0, 0.0],
+				"handleOut": [7.0, -0.003, 0.667],
+				"cross": {
+					"autoConnectiveRoads": [316, 317]
+				}
+			},
+			{
+				"pos": [-1462.90, 31.83, -1343.50],
+				"handleIn": [-7.167, 0.075, 0.167],
+				"handleOut": [3.583, -0.038, -0.083]
+			},
+			{
+				"pos": [-1453.34, 31.55, -1345.31],
+				"handleIn": [-3.146, 0.018, 0.979],
+				"handleOut": [3.146, -0.018, -0.979]
+			},
+			{
+				"pos": [-1441.90, 32.05, -1348.50],
+				"handleIn": [-4.833, -0.198, 1.0],
+				"handleOut": [0.0, 0.0, 0.0],
+				"cross": {
+					"autoConnectiveRoads": [323]
+				}
+			}
+		]
+	},
+	{
+		"num": 323.0,
+		"name": "Kostromskoje South cross street 2",
+		"type": "rural_road",
+		"autosmooth": false,
+		"points": [
+			{
+				"pos": [-1441.90, 32.05, -1348.50],
+				"handleIn": [0.0, 0.0, 0.0],
+				"handleOut": [4.833, 0.198, -1.0],
+				"cross": {
+					"autoConnectiveRoads": [322]
+				}
+			},
+			{
+				"pos": [-1422.09, 31.89, -1352.31],
+				"handleIn": [-7.271, 0.311, 1.354],
+				"handleOut": [7.271, -0.311, -1.354]
+			},
+			{
+				"pos": [-1404.90, 31.44, -1355.50],
+				"handleIn": [-3.083, -0.031, 0.583],
+				"handleOut": [0.0, 0.0, 0.0]
+			}
+		]
+	},
+	{
+		"num": 325.0,
+		"name": "Kostromskoje Station access",
+		"type": "rural_road",
+		"autosmooth": false,
+		"points": [
+			{
+				"pos": [-1442.90, 34.14, -1525.00],
+				"handleIn": [0.0, 0.0, 0.0],
+				"handleOut": [-3.367, -0.34, 0.0],
+				"cross": {
+					"autoConnectiveRoads": [313, 314]
+				}
+			},
+			{
+				"pos": [-1453.00, 32.98, -1525.00],
+				"handleIn": [3.367, 0.412, 0.0],
+				"handleOut": [0.0, 0.0, 0.0]
+			}
+		]
+	},
+	{
+		"num": 326.0,
+		"name": "Kostromskoje East housing street 1",
+		"type": "rural_road",
+		"autosmooth": false,
+		"points": [
+			{
+				"pos": [-1442.90, 32.08, -1506.00],
+				"handleIn": [0.0, 0.0, 0.0],
+				"handleOut": [5.0, -0.105, 0.0],
+				"cross": {
+					"autoConnectiveRoads": [314, 315]
+				}
+			},
+			{
+				"pos": [-1427.90, 31.75, -1506.00],
+				"handleIn": [-5.0, -0.045, 0.0],
+				"handleOut": [5.0, 0.045, 0.0]
+			},
+			{
+				"pos": [-1412.90, 32.05, -1506.00],
+				"handleIn": [-5.0, -0.132, 0.0],
+				"handleOut": [10.0, 0.264, 0.0]
+			},
+			{
+				"pos": [-1382.90, 32.09, -1506.00],
+				"handleIn": [-10.0, -0.014, 0.0],
+				"handleOut": [0.0, 0.0, 0.0],
+				"cross": {
+					"autoConnectiveRoads": [327, 328]
+				}
+			}
+		]
+	},
+	{
+		"num": 327.0,
+		"name": "Kostromskoje East housing street 2",
+		"type": "rural_road",
+		"autosmooth": false,
+		"points": [
+			{
+				"pos": [-1382.90, 32.09, -1506.00],
+				"handleIn": [0.0, 0.0, 0.0],
+				"handleOut": [6.667, 0.009, 0.0],
+				"cross": {
+					"autoConnectiveRoads": [326, 328]
+				}
+			},
+			{
+				"pos": [-1362.90, 32.61, -1506.00],
+				"handleIn": [-6.667, -0.596, 0.0],
+				"handleOut": [0.0, 0.0, 0.0]
+			}
+		]
+	},
+	{
+		"num": 328.0,
+		"name": "Kostromskoje East housing south lane",
+		"type": "rural_road",
+		"autosmooth": false,
+		"points": [
+			{
+				"pos": [-1382.90, 32.09, -1506.00],
+				"handleIn": [0.0, 0.0, 0.0],
+				"handleOut": [0.0, 0.071, 7.167],
+				"cross": {
+					"autoConnectiveRoads": [326, 327]
+				}
+			},
+			{
+				"pos": [-1382.90, 34.53, -1484.50],
+				"handleIn": [0.0, -0.67, -7.167],
+				"handleOut": [0.0, 0.335, 3.583]
+			},
+			{
+				"pos": [-1382.90, 33.98, -1473.75],
+				"handleIn": [0.0, 0.415, -3.583],
+				"handleOut": [0.0, -0.415, 3.583]
+			},
+			{
+				"pos": [-1382.90, 32.94, -1463.00],
+				"handleIn": [0.0, 0.164, -3.583],
+				"handleOut": [0.0, 0.0, 0.0]
+			}
+		]
+	},
+	{
+		"num": 329,
+		"name": "Drawn road",
+		"type": "rural_road",
+		"autosmooth": true,
+		"points": [
+			{
+				"pos": [-1496.90, 31.36, -1297.50],
+				"handleIn": [0.0, 0.0, 0.0],
+				"handleOut": [-1.114, -0.014, 3.12],
+				"cross": {
+					"autoConnectiveRoads": [317]
+				}
+			},
+			{
+				"pos": [-1500.24, 31.32, -1288.14],
+				"handleIn": [1.762, 0.013, -2.814],
+				"handleOut": [-1.856, -0.014, 2.964]
+			},
+			{
+				"pos": [-1507.96, 31.28, -1280.27],
+				"handleIn": [2.54, 0.001, -1.909],
+				"handleOut": [-1.973, -0.001, 1.483]
+			},
+			{
+				"pos": [-1513.82, 31.30, -1277.11],
+				"handleIn": [1.734, -0.003, -1.54],
+				"handleOut": [-2.014, 0.003, 1.789]
+			},
+			{
+				"pos": [-1518.98, 31.29, -1269.77],
+				"handleIn": [1.408, 0.001, -2.62],
+				"handleOut": [-1.41, -0.001, 2.624]
+			},
+			{
+				"pos": [-1522.27, 31.29, -1261.38],
+				"handleIn": [0.821, 0.006, -2.907],
+				"handleOut": [-0.839, -0.006, 2.971]
+			},
+			{
+				"pos": [-1523.92, 31.26, -1252.12],
+				"handleIn": [0.216, -0.003, -2.985],
+				"handleOut": [-0.199, 0.003, 2.753]
+			},
+			{
+				"pos": [-1523.67, 31.30, -1244.12],
+				"handleIn": [-0.159, -0.006, -2.482],
+				"handleOut": [0.139, 0.005, 2.17]
+			},
+			{
+				"pos": [-1523.08, 31.30, -1238.03],
+				"handleIn": [-0.297, 0.002, -1.993],
+				"handleOut": [0.29, -0.002, 1.949]
+			},
+			{
+				"pos": [-1521.92, 31.29, -1232.29],
+				"handleIn": [-0.387, 0.004, -1.913],
+				"handleOut": [0.0, 0.0, 0.0],
+				"cross": {
+					"autoConnectiveRoads": [330]
+				}
+			}
+		]
+	},
+	{
+		"num": 330,
+		"name": "Drawn road",
+		"type": "rural_road",
+		"autosmooth": true,
+		"points": [
+			{
+				"pos": [-1521.92, 31.29, -1232.29],
+				"handleIn": [0.0, 0.0, 0.0],
+				"handleOut": [0.778, -0.003, 3.01],
+				"cross": {
+					"autoConnectiveRoads": [329]
+				}
+			},
+			{
+				"pos": [-1519.59, 31.28, -1223.26],
+				"handleIn": [-1.225, 0.004, -2.904],
+				"handleOut": [1.287, -0.005, 3.051]
+			},
+			{
+				"pos": [-1514.25, 31.26, -1214.46],
+				"handleIn": [-1.988, -0.004, -2.934],
+				"handleOut": [2.128, 0.004, 3.141]
+			},
+			{
+				"pos": [-1507.15, 31.31, -1205.04],
+				"handleIn": [-2.359, -0.008, -3.011],
+				"handleOut": [2.236, 0.007, 2.853]
+			},
+			{
+				"pos": [-1500.46, 31.31, -1196.83],
+				"handleIn": [-1.9, 0.008, -2.855],
+				"handleOut": [1.81, -0.007, 2.72]
+			},
+			{
+				"pos": [-1495.93, 31.26, -1188.34],
+				"handleIn": [-1.364, 0.003, -2.845],
+				"handleOut": [1.325, -0.002, 2.764]
+			},
+			{
+				"pos": [-1492.36, 31.29, -1180.00],
+				"handleIn": [-1.12, 0.0, -3.152],
+				"handleOut": [1.392, 0.0, 3.918]
+			},
+			{
+				"pos": [-1488.50, 31.25, -1166.53],
+				"handleIn": [-1.144, 0.005, -4.257],
+				"handleOut": [1.022, -0.004, 3.802]
+			},
+			{
+				"pos": [-1485.78, 31.26, -1155.68],
+				"handleIn": [-0.549, 0.003, -3.35],
+				"handleOut": [0.462, -0.002, 2.819]
+			},
+			{
+				"pos": [-1485.16, 31.24, -1147.79],
+				"handleIn": [-0.499, 0.002, -2.67],
+				"handleOut": [0.536, -0.002, 2.863]
+			},
+			{
+				"pos": [-1482.54, 31.25, -1139.07],
+				"handleIn": [-0.871, -0.003, -2.908],
+				"handleOut": [0.0, 0.0, 0.0],
+				"cross": {
+					"autoConnectiveRoads": [331]
+				}
+			}
+		]
+	},
+	{
+		"num": 331,
+		"name": "Drawn road",
+		"type": "rural_road",
+		"autosmooth": true,
+		"points": [
+			{
+				"pos": [-1482.54, 31.25, -1139.07],
+				"handleIn": [0.0, 0.0, 0.0],
+				"handleOut": [1.619, 0.015, 3.89],
+				"cross": {
+					"autoConnectiveRoads": [330]
+				}
+			},
+			{
+				"pos": [-1477.69, 31.29, -1127.40],
+				"handleIn": [-1.932, -0.006, -3.807],
+				"handleOut": [1.995, 0.006, 3.931]
+			},
+			{
+				"pos": [-1470.70, 31.28, -1115.87],
+				"handleIn": [-2.555, 0.001, -4.003],
+				"handleOut": [2.865, -0.001, 4.489]
+			},
+			{
+				"pos": [-1461.25, 31.29, -1101.80],
+				"handleIn": [-2.796, 0.002, -4.501],
+				"handleOut": [2.471, -0.001, 3.978]
+			},
+			{
+				"pos": [-1454.67, 31.28, -1090.31],
+				"handleIn": [-2.291, 0.003, -3.957],
+				"handleOut": [2.462, -0.003, 4.252]
+			},
+			{
+				"pos": [-1446.95, 31.27, -1077.11],
+				"handleIn": [-2.301, 0.004, -4.025],
+				"handleOut": [1.92, -0.003, 3.358]
+			},
+			{
+				"pos": [-1441.76, 31.26, -1067.82],
+				"handleIn": [-1.615, -0.006, -3.397],
+				"handleOut": [1.83, 0.007, 3.848]
+			},
+			{
+				"pos": [-1436.71, 31.31, -1055.12],
+				"handleIn": [-1.682, -0.019, -4.232],
+				"handleOut": [0.0, 0.0, 0.0],
+				"cross": {
+					"autoConnectiveRoads": [332]
+				}
+			}
+		]
+	},
+	{
+		"num": 332,
+		"name": "Drawn road",
+		"type": "rural_road",
+		"autosmooth": true,
+		"points": [
+			{
+				"pos": [-1436.71, 31.31, -1055.12],
+				"handleIn": [0.0, 0.0, 0.0],
+				"handleOut": [1.639, 0.0, 3.187],
+				"cross": {
+					"autoConnectiveRoads": [331]
+				}
+			},
+			{
+				"pos": [-1431.79, 31.31, -1045.56],
+				"handleIn": [-1.715, -0.003, -3.23],
+				"handleOut": [1.786, 0.003, 3.364]
+			},
+			{
+				"pos": [-1426.19, 31.33, -1035.33],
+				"handleIn": [-1.527, -0.007, -3.696],
+				"handleOut": [1.636, 0.008, 3.96]
+			},
+			{
+				"pos": [-1422.46, 31.36, -1022.47],
+				"handleIn": [-1.65, -0.009, -4.248],
+				"handleOut": [1.733, 0.009, 4.464]
+			},
+			{
+				"pos": [-1415.91, 31.38, -1009.21],
+				"handleIn": [-1.972, -0.021, -4.122],
+				"handleOut": [1.703, 0.019, 3.561]
+			},
+			{
+				"pos": [-1411.27, 31.47, -999.19],
+				"handleIn": [-1.368, -0.009, -3.408],
+				"handleOut": [1.366, 0.009, 3.403]
+			},
+			{
+				"pos": [-1407.71, 31.44, -988.77],
+				"handleIn": [-1.375, 0.012, -3.598],
+				"handleOut": [1.52, -0.013, 3.978]
+			},
+			{
+				"pos": [-1402.46, 31.39, -976.38],
+				"handleIn": [-1.715, -0.013, -4.174],
+				"handleOut": [1.735, 0.013, 4.224]
+			},
+			{
+				"pos": [-1397.36, 31.51, -963.58],
+				"handleIn": [-1.684, -0.076, -4.128],
+				"handleOut": [1.588, 0.072, 3.893]
+			},
+			{
+				"pos": [-1392.64, 31.82, -952.27],
+				"handleIn": [-1.573, -0.102, -3.769],
+				"handleOut": [0.0, 0.0, 0.0],
+				"cross": {
+					"autoConnectiveRoads": [176]
+				}
 			}
 		]
 	}

@@ -3,7 +3,8 @@ extends RefCounted
 ## there; TownList shows one row per town and redraws on its refresh timer. 7d-1b: T opens the
 ## TownsDialog, which shows the session's towns. 7d-2a: "Show town…" or activating a row opens the
 ## TownDialog on top. 7d-2b: the town screen lists the town's stations (TownStationList). 7d-2c: and
-## shows its figures (TownFigures), refreshed on the station list's tick.
+## shows its figures (TownFigures), refreshed on the station list's tick. Activating a station opens its
+## StationInfoDialog on top.
 ##
 ## No map: towns and interchanges are made here and given to the list (use_given). Only test_dialog
 ## sets GlobalState.towns, as the dialog's list reads the session, and puts the old list back.
@@ -22,7 +23,7 @@ func check(condition: bool, message: String) -> void:
 func run(scene_tree: SceneTree) -> int:
 	tree = scene_tree
 	GameTypes.ensure_initialized()
-	for test: StringName in [&"test_town_stations", &"test_rows", &"test_list", &"test_key", &"test_dialog", &"test_open_town", &"test_station_rows", &"test_station_list", &"test_figure_values", &"test_figures_on_screen"]:
+	for test: StringName in [&"test_town_stations", &"test_rows", &"test_list", &"test_key", &"test_dialog", &"test_open_town", &"test_station_rows", &"test_station_list", &"test_figure_values", &"test_connected_share", &"test_figures_on_screen", &"test_open_station", &"test_pick_stop"]:
 		if await call(test) != true:
 			check(false, "%s aborted" % test)
 	print("Town list tests: %d passed, %d failures" % [passed, failures])
@@ -262,20 +263,49 @@ func test_station_list() -> bool:
 # 7d-2c: population, picked up, gave up and satisfaction as shown; dashes where there is nothing to say.
 func test_figure_values() -> bool:
 	var js: TownData = _town("Jushno-Sachalinsk")
-	js.totalPops = 1240
-	check(TownFigures.values(js) == PackedStringArray(["1240", "0", "0", "—"]), "Nobody counted yet: no satisfaction: %s" % [TownFigures.values(js)])
+	check(TownFigures.values(js) == PackedStringArray(["0", "—", "0", "0", "—"]), "Nobody counted yet: no satisfaction: %s" % [TownFigures.values(js)])
 	js.picked_up = 5
 	js.gave_up = 1
-	check(TownFigures.values(js) == PackedStringArray(["1240", "5", "1", "83%"]), "5 of 6 picked up: %s" % [TownFigures.values(js)])
-	check(TownFigures.values(null) == PackedStringArray(["—", "—", "—", "—"]), "No town, only dashes")
+	check(TownFigures.values(js) == PackedStringArray(["0", "—", "5", "1", "83%"]), "5 of 6 picked up: %s" % [TownFigures.values(js)])
+	check(TownFigures.values(null) == PackedStringArray(["—", "—", "—", "—", "—"]), "No town, only dashes")
 	check(TownFigures.percent(1.0) == "100%" and TownFigures.percent(0.0) == "0%" and TownFigures.percent(-1.0) == "—",
 		"Whole percent, dash for nothing counted")
 	return true
 
+# A town's population is the people in its houses, and the share of them with a station in reach. Houses
+# without data are left out.
+func test_connected_share() -> bool:
+	var js: TownData = _town("Jushno-Sachalinsk")
+	check(js.population() == 0 and js.connected_share() == -1.0, "A town without houses has no people and no share")
+	var station := InterchangeData.new()
+	var houses: Array[Residence3D] = [_house(js, 6, station), _house(js, 10, null), Residence3D.new()]
+	js.res_bld_containers.assign(houses)
+	check(js.population() == 16, "Everyone in its houses: %d" % js.population())
+	check(is_equal_approx(js.connected_share(), 0.375), "6 of 16 people: %f" % js.connected_share())
+	check(TownFigures.values(js)[1] == "38%", "Shown as whole percent: %s" % TownFigures.values(js)[1])
+	houses[0].res_bld_obj.connected_interchange = null
+	check(TownFigures.values(js)[1] == "0%", "Nobody has a station")
+	for house: Residence3D in houses:
+		house.free()
+	return true
+
+## A house of `town` with `people` in it, using `station` (null: none in reach).
+func _house(town: TownData, people: int, station: InterchangeData) -> Residence3D:
+	var type := ResBldType.new("test_house", "House", people)
+	type.pops = [people, 0] as Array[int]
+	var data := ResidenceBuildingData.new(town.num, type)
+	# The constructor registers every house in the session; this one is only for the test.
+	GlobalState.res_blds.erase(data)
+	data.connected_interchange = station
+	var house := Residence3D.new()
+	house.res_bld_obj = data
+	return house
+
 # 7d-2c: the town screen shows the figures and updates them on the station list's tick.
 func test_figures_on_screen() -> bool:
 	var js: TownData = _town("Jushno-Sachalinsk")
-	js.totalPops = 300
+	var home: Residence3D = _house(js, 300, null)
+	js.res_bld_containers.append(home)
 	js.picked_up = 3
 	js.gave_up = 1
 	var viewport := SubViewport.new()
@@ -288,11 +318,12 @@ func test_figures_on_screen() -> bool:
 	await tree.process_frame
 
 	var figures: TownFigures = screen.get_node("%Figures")
-	check(_figure_texts(figures) == ["Population", "300", "Picked up", "3", "Gave up", "1", "Satisfaction", "75%"],
+	check(_figure_texts(figures) == ["Population", "300", "With a station", "0%", "Picked up", "3", "Gave up", "1", "Satisfaction", "75%"],
 		"Figures shown: %s" % [_figure_texts(figures)])
 	js.picked_up = 9
 	stations.get_node("%RefreshTimer").timeout.emit()
-	check(_figure_texts(figures)[3] == "9" and _figure_texts(figures)[7] == "90%", "The tick shows the new counts: %s" % [_figure_texts(figures)])
+	check(_figure_texts(figures)[5] == "9" and _figure_texts(figures)[9] == "90%", "The tick shows the new counts: %s" % [_figure_texts(figures)])
+	home.free()
 	viewport.free()
 	return true
 
@@ -301,3 +332,73 @@ func _figure_texts(figures: TownFigures) -> Array[String]:
 	for child: Node in figures.get_children():
 		texts.append((child as Label).text)
 	return texts
+
+
+# Activating a station on the town screen opens its StationInfoDialog on top, at its first stop; closing
+# it returns to the town screen. The selection survives the list's redraw. A station without stops opens
+# nothing.
+func test_open_station() -> bool:
+	var js: TownData = _town("Jushno-Sachalinsk")
+	var hbf: InterchangeData = _station(js, "HBF", 2, [EnumInfrDomain.RAIL, EnumInfrDomain.ROAD])
+	for stop: AbstractStation in hbf.stops:
+		stop.interchange = hbf
+	var empty: InterchangeData = _station(js, "Empty", 0, [])
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(1280, 720)
+	tree.root.add_child(viewport)
+	var screen := TownDialog.create(js)
+	var list: TownStationList = screen.get_node("%Stations")
+	list.use_given = true
+	list.interchanges = [hbf, empty] as Array[InterchangeData]
+	viewport.add_child(screen)
+	await tree.process_frame
+
+	var table: Tree = list.get_node("%StationsTable")
+	var empty_row: TreeItem = table.get_root().get_child(0)
+	var hbf_row: TreeItem = table.get_root().get_child(1)
+	check(empty_row.get_text(TownStationList.Column.NAME) == "Empty" and hbf_row.get_text(TownStationList.Column.NAME) == "HBF",
+		"Rows: Empty, HBF")
+	hbf_row.select(TownStationList.Column.NAME)
+	list.refresh()
+	var selected: TreeItem = table.get_selected()
+	check(selected != null and selected.get_metadata(TownStationList.Column.NAME) == hbf, "HBF stays selected after a redraw")
+
+	table.item_activated.emit()
+	var dialog := UiState.current_diag as StationInfoDialog
+	check(dialog != null and dialog.stop == hbf.stops[0], "Activating HBF opens its dialog at its first stop")
+	if dialog != null:
+		dialog.close_all()
+		await tree.process_frame
+	check(UiState.current_diag == screen, "Closing the station dialog returns to the town screen")
+	check(screen.show_station(empty) == null and UiState.current_diag == screen, "A station without stops opens nothing")
+	check(screen.show_station(null) == null, "No station, no dialog")
+	viewport.free()
+	return true
+
+
+# In the station dialog's Stops tab, clicking another stop makes it the current one: it moves to the top
+# as "This stop", and a pending removal confirmation is dropped. The current stop cannot be picked.
+func test_pick_stop() -> bool:
+	var js: TownData = _town("Jushno-Sachalinsk")
+	var hbf: InterchangeData = _station(js, "HBF", 0, [EnumInfrDomain.RAIL, EnumInfrDomain.ROAD])
+	for stop: AbstractStation in hbf.stops:
+		stop.interchange = hbf
+	var rail: AbstractStation = hbf.stops[0]
+	var road: AbstractStation = hbf.stops[1]
+	var dialog := StationInfoDialog.create(rail)
+	tree.root.add_child(dialog)
+	await tree.process_frame
+	var list: StationStopsList = dialog.get_node("%Stops")
+	check(list.item_count == 2 and list.get_item_metadata(0) == rail and list.get_item_metadata(1) == road,
+		"The clicked rail stop first, then the road stop")
+	check(not list.is_item_selectable(0) and list.is_item_selectable(1), "Only the other stop can be picked")
+
+	dialog._confirming = true
+	list.select(1)
+	list.item_selected.emit(1)
+	check(dialog.stop == road, "Picking the road stop makes it the current stop")
+	check(list.get_item_metadata(0) == road and list.get_item_metadata(1) == rail, "It moves to the top")
+	check(not dialog._confirming and (dialog.get_node("%RemoveStop") as Button).text == "Remove this stop",
+		"A pending removal confirmation is dropped")
+	dialog.free()
+	return true

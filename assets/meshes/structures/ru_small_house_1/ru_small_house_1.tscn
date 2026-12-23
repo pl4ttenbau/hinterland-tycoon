@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://dkhwar1057erm"]
 
 [ext_resource type="Script" uid="uid://0dm7tfhu5lup" path="res://game/gamescripts/nodes/structures/residence_3d.gd" id="1_2rkfr"]
-[ext_resource type="Script" uid="uid://chalq0opfem2r" path="res://game/gamescripts/nodes/structures/res_bld_collider.gd" id="3_ie41q"]
+[ext_resource type="Script" uid="uid://bjj02tduewuut" path="res://game/gamescripts/nodes/common/clickable_collider.gd" id="3_ie41q"]
 [ext_resource type="PackedScene" uid="uid://yreqf23wgyym" path="res://assets/meshes/structures/ru_small_house_1/model_ru_small_house_1.tscn" id="3_vey7f"]
 [ext_resource type="Script" uid="uid://dbn62d6fvquef" path="res://game/gamescripts/nodes/structures/residence_door.gd" id="door_marker"]
 
@@ -15,7 +15,7 @@ metadata/_custom_type_script = "uid://0dm7tfhu5lup"
 
 [node name="ResBldCollider" type="StaticBody3D" parent="." unique_id=503471992]
 script = ExtResource("3_ie41q")
-metadata/_custom_type_script = "uid://chalq0opfem2r"
+metadata/_custom_type_script = "uid://bjj02tduewuut"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="ResBldCollider" unique_id=1573024691]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.028113365, 3.775794, 0.017216116)

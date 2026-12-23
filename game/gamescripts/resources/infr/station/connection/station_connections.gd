@@ -16,6 +16,14 @@ signal new_connection(is_industry: bool)
 func _init(_parent: GameEntityData = null) -> void:
 	self.parent = _parent
 
+## How many people live in the connected homes: everyone who can start or end a trip here.
+func residents() -> int:
+	var count: int = 0
+	for connection: StationResidentialConnection in houses:
+		if is_instance_valid(connection.house) and connection.house.res_bld_obj != null:
+			count += connection.house.res_bld_obj.population()
+	return count
+
 #region Add Connection
 func connect_house(house: Residence3D, reachable: Array[AbstractStation] = []):
 	for existing: StationResidentialConnection in houses:

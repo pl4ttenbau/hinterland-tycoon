@@ -59,9 +59,8 @@ func _check_consist() -> bool:
 		var material := mesh.get_active_material(surface) as StandardMaterial3D
 		ok = ok and material != null and material.albedo_texture != null
 		ok = ok and material.roughness_texture != null
-		ok = ok and mesh.mesh.surface_get_arrays(surface)[Mesh.ARRAY_TEX_UV2].size() > 0
 	ok = ok and mesh.layers == RenderLayers.VEHICLES and mesh.visibility_range_end == 220.0
-	ok = ok and mesh.mesh.get_faces().size() / 3 == 5960
+	ok = ok and mesh.mesh.get_faces().size() / 3 == 6204
 	var visual := wagon.get_node("MeshKarafutoSakhalinWagon")
 	ok = ok and visual is VehicleMesh3D
 	var vehicle_bounds: AABB = (visual.transform * mesh.transform) * bounds

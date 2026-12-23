@@ -12,10 +12,6 @@ func shoot_ray(world_xz: Vector2) -> TerrainRaycastResult:
 	return self._handle_ray(ray_result)
 	
 func _handle_ray(ray_result: Dictionary) -> TerrainRaycastResult:
-	var collider: Node3D = ray_result.get("collider") as Node3D
 	var result: TerrainRaycastResult = TerrainRaycastResult.new()
 	result.pos = ray_result.get("position")
-	if collider:
-		if collider is ClickableCollider:
-			result.hit_object = collider.get_click_ref()
 	return result

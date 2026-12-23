@@ -175,17 +175,33 @@ script = ExtResource("1_3qcwk")
 metadata/_custom_type_script = "uid://djbnfqrei1eq"
 
 [node name="HouseBody" type="MeshInstance3D" parent="." unique_id=2081720813]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.015708447, 0, 0.008581638)
+layers = 8
+visibility_range_end = 330.0
+visibility_range_end_margin = 33.0
 mesh = SubResource("ArrayMesh_ojtpa")
 skeleton = NodePath("")
 
 [node name="HouseRoof" type="MeshInstance3D" parent="." unique_id=2109245824]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.015708447, 0, 0.008581638)
+layers = 8
+visibility_range_end = 330.0
+visibility_range_end_margin = 33.0
 mesh = SubResource("ArrayMesh_dgth2")
 skeleton = NodePath("")
 
 [node name="ShaftMetal" type="MeshInstance3D" parent="." unique_id=111043575]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.015708447, 0, 0.008581638)
+layers = 8
+visibility_range_end = 330.0
+visibility_range_end_margin = 33.0
 mesh = SubResource("ArrayMesh_dvflx")
 skeleton = NodePath("")
 
 [node name="ShaftFences" type="MeshInstance3D" parent="." unique_id=789561641]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.015708447, 0, 0.008581638)
+layers = 8
+visibility_range_end = 330.0
+visibility_range_end_margin = 33.0
 mesh = SubResource("ArrayMesh_xuahf")
 skeleton = NodePath("")

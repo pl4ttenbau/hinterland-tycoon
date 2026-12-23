@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dkjwwmkbxo38y" path="res://game/gamescripts/nodes/industry/industry3d.gd" id="1_1jdkd"]
 [ext_resource type="PackedScene" uid="uid://dq5cjkesfcmqi" path="res://assets/meshes/industry/warehouse_1/mesh/mesh_warehouse_1.tscn" id="2_jk2i7"]
-[ext_resource type="Script" uid="uid://byfh10jnd57t6" path="res://game/gamescripts/resources/structures/industry/industry_collider.gd" id="3_fwiqu"]
+[ext_resource type="Script" uid="uid://bjj02tduewuut" path="res://game/gamescripts/nodes/common/clickable_collider.gd" id="3_fwiqu"]
 [ext_resource type="Script" uid="uid://cbhvwirshj8vf" path="res://game/gamescripts/nodes/inventory/inventory_container.gd" id="4_0h862"]
 [ext_resource type="Script" uid="uid://dq7weqlqjc2rw" path="res://game/gamescripts/resources/goods/inventory/goods_inventory.gd" id="5_358e6"]
 [ext_resource type="Script" uid="uid://b32yxvwpw1jv7" path="res://game/gamescripts/nodes/industry/industry_production.gd" id="6_358e6"]
@@ -34,7 +34,7 @@ metadata/_custom_type_script = "uid://dkjwwmkbxo38y"
 visible = false
 physics_material_override = SubResource("PhysicsMaterial_8embk")
 script = ExtResource("3_fwiqu")
-metadata/_custom_type_script = "uid://byfh10jnd57t6"
+metadata/_custom_type_script = "uid://bjj02tduewuut"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="ClickableCollider" unique_id=2038817139]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.178101, 2.27271, 0.408142)

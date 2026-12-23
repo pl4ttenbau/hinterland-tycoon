@@ -6,6 +6,8 @@ var company := CompanyData.new()
 @export var walking_body: BasicFpsPlayer
 @export var walking_camera: Camera3D
 @export var control: PlayerControl
+## The torch on the walking camera (F while walking); hidden while walking is suspended.
+@export var flashlight: PlayerFlashlight
 
 var _station_overlaps: Dictionary[RailStation3D, int] = {}
 var _walking_suspensions: Array[Node] = []
@@ -69,6 +71,8 @@ func suspend_walking(owner: Node) -> void:
 		_walking_process_mode = walking_body.process_mode
 	_walking_suspensions.append(owner)
 	walking_body.process_mode = Node.PROCESS_MODE_DISABLED
+	if is_instance_valid(flashlight):
+		flashlight.suspended = true
 
 
 func resume_walking(owner: Node) -> void:
@@ -77,6 +81,8 @@ func resume_walking(owner: Node) -> void:
 	_walking_suspensions.erase(owner)
 	if _walking_suspensions.is_empty():
 		walking_body.process_mode = _walking_process_mode
+		if is_instance_valid(flashlight):
+			flashlight.suspended = false
 
 
 func current_station() -> RailStation3D:

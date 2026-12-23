@@ -1,5 +1,7 @@
-## Name, town and the Stops / Coverage / Inventory tabs of a clicked stop.
-## Each tab is its own scene and fills itself from the stop.
+## Name, town and the Stops / Coverage / Inventory / Lines tabs of a clicked stop.
+## Each tab is its own scene and fills itself from the stop. Clicking another stop in the Stops tab
+## makes it the current stop (show_stop()). While open, the homes the station serves are tinted green
+## and its industries orange in the world (CoverageHighlight).
 ##
 ## "Remove this stop" erases the clicked stop (StopEraser), and the station with it when it was the
 ## last one. Two presses: the first says what goes and what is lost and turns the button into
@@ -7,9 +9,21 @@
 ## visits the stop.
 class_name StationInfoDialog extends ModalGameDialog
 
+const SCENE_PATH = "res://scenes/ui/dialogs/station_info/station_info_dialog.tscn"
+
 var stop: AbstractStation
 ## The first press of "Remove this stop" happened; the next one erases.
 var _confirming: bool = false
+## Tints the buildings the station serves in the world while the dialog is open.
+var _coverage := CoverageHighlight.new()
+
+## The dialog for `shown`, ready to add to the tree. Opened by clicking a stop in the world
+## (RailStop3D and BusStop3D, on_click()) or a station on the town screen (TownDialog).
+static func create(shown: AbstractStation) -> StationInfoDialog:
+	var dialog := (load(SCENE_PATH) as PackedScene).instantiate() as StationInfoDialog
+	dialog.stop = shown
+	return dialog
+
 
 func _ready() -> void:
 	# 1. Wiring.
@@ -18,17 +32,43 @@ func _ready() -> void:
 	if stop == null:
 		close_all()
 		return
+	(%Stops as StationStopsList).stop_picked.connect(show_stop)
+	tree_exiting.connect(_coverage.clear)
 	# 2. Identity: the full name, town included ("Wernigerode-HBF", see StationNames), so the town
 	#    heading above it would only repeat the town.
-	title_text = stop.get_display_name()
 	%TownName.visible = false
 	%StationNameInset.add_theme_constant_override("margin_left", 0)
-	# 3. Content: each tab fills itself from the stop.
+	# 3. Content.
+	show_stop(stop)
+	# 4. Focus.
+	%CloseButton.grab_focus()
+
+
+## Make `shown` the current stop: "This stop" in the Stops tab, the one "Remove this stop" removes.
+## Every tab fills itself from it again. A pending removal confirmation was for the previous stop,
+## so it is dropped.
+func show_stop(shown: AbstractStation) -> void:
+	if shown == null:
+		return
+	stop = shown
+	_confirming = false
+	%RemoveStop.text = "Remove this stop"
+	clear_status()
+	title_text = stop.get_display_name()
 	(%Stops as StationStopsList).show_stops(stop)
 	(%Coverage as StationCoverageList).show_coverage(stop)
 	(%Inventory as StationStockView).show_inventory(stop)
-	# 4. Focus.
-	%CloseButton.grab_focus()
+	_show_lines()
+	_coverage.show(stop)
+
+
+## The Lines tab: the Line Manager's table with only the lines that stop at this station, so the player sees
+## why people wait here: no line, no vehicles on it, or one that comes too rarely.
+func _show_lines() -> void:
+	var list: LineList = %Lines
+	list.filter = func(line: TransitLine) -> bool: return line.calls_at_station(stop)
+	(list.get_node("%NoLines") as Label).text = "No line stops here yet. Make one in the Line Manager (L)."
+	list.refresh()
 
 
 ## First press: say what will go and ask again. Second press: erase and close.

@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/theme/textures/lamp_off.svg" id="2_lamp"]
 
 [node name="SpeedInfo" type="CenterContainer"]
-custom_minimum_size = Vector2(208, 170)
+custom_minimum_size = Vector2(320, 170)
 script = ExtResource("1_mhucp")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="."]
@@ -106,3 +106,49 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"CabStatusLabel"
 text = "Forward"
+
+[node name="LightsControl" type="VBoxContainer" parent="VBoxContainer/Switches"]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Nameplate" type="Label" parent="VBoxContainer/Switches/LightsControl"]
+layout_mode = 2
+theme_type_variation = &"NameplateLabel"
+text = "Lights"
+horizontal_alignment = 1
+
+[node name="ButtonCenter" type="CenterContainer" parent="VBoxContainer/Switches/LightsControl"]
+layout_mode = 2
+
+[node name="LightsButton" type="Button" parent="VBoxContainer/Switches/LightsControl/ButtonCenter"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+theme_type_variation = &"RoundButton"
+toggle_mode = true
+text = "F"
+tooltip_text = "Lights on or off (F)"
+
+[node name="StatusCenter" type="CenterContainer" parent="VBoxContainer/Switches/LightsControl"]
+layout_mode = 2
+
+[node name="StatusRow" type="HBoxContainer" parent="VBoxContainer/Switches/LightsControl/StatusCenter"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="LightsLamp" type="TextureRect" parent="VBoxContainer/Switches/LightsControl/StatusCenter/StatusRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("2_lamp")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="LightsStatus" type="Label" parent="VBoxContainer/Switches/LightsControl/StatusCenter/StatusRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"CabStatusLabel"
+text = "Off"

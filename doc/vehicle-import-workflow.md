@@ -15,7 +15,9 @@ the game project. Inspect the closest existing vehicle before implementing one.
    approved smooth/custom normals and keep special adjustable materials separate.
 3. Export selected geometry only as glTF with separate textures and binary data.
    Disable cameras, lights and animation for a static merged vehicle. Keep only
-   the UV set used by the atlas in the export copy. Use metres, Y-up and Godot
+   the finished material UVs in the export copy. Prepare primary atlas UV0 using
+   the shared instructions below; preserve documented additional UV channels.
+   Use metres, Y-up and Godot
    forward -Z. Measure the couplers instead of inferring length from the cab/body.
    Center their envelope longitudinally for the game's half-length spacing.
    Do not raise the entire mesh to its lowest vertex: wheel flanges intentionally
@@ -25,6 +27,7 @@ the game project. Inspect the closest existing vehicle before implementing one.
    `Camera3D`, `VehicleDrivingParticles` and shared chimney-exhaust bridge.
    Wire the cylinder controller's `locomotive`, its particle nodes and the chimney
    controller's `locomotive`. Measure outlet positions and driving-wheel diameter.
+   Place the motor vehicle's lamps in a `VehicleLamps` node (see Lamps below).
 5. Inspect the imported material in Godot. Check UVs, normal strength, texture
    dimensions and channels. Import success alone does not prove material parity:
    this importer drops the atlas's per-pixel specular response from
@@ -82,6 +85,8 @@ Vehicle root (Node3D with rail_vehicle_3d.gd / RailVehicle3D)
   VehicleCollider (StaticBody3D with vehicle_collider.gd)
     CollisionShape3D (BoxShape3D fitted to the vehicle body)
   Camera3D (motor vehicles only)
+  VehicleLamps (VehicleLamps, motor vehicles only)
+    LampFrontLeft, LampFrontTop, LampRearLeft, ... (VehicleLamp3D)
   DrivingParticles / exhaust controllers (when applicable)
 ```
 
@@ -114,8 +119,8 @@ scene UIDs and imported node names when modifying a vehicle.
 ### Collider, camera and effects contracts
 
 `VehicleCollider` is a direct child of the rail vehicle root. Its script extends
-`ClickableCollider` and resolves `vehicle3d` from its parent; `get_click_ref()`
-returns a VEHICLE reference using `vehicle_obj.num`. The MPSB open scene also
+`ClickableCollider` and resolves `vehicle3d` from its parent; a click on it
+reaches `RailVehicle3D.on_click()`, which boards the train. The MPSB open scene also
 serializes `vehicle3d = NodePath("..")`; newer examples rely on the getter.
 Many wrappers set `visible = false` on the collider; this does not disable
 physics picking. Fit the box dimensions and offset from measured geometry.
@@ -131,6 +136,45 @@ pointing to the root and `child_particles` listing its particle nodes. It binds
 to the owning train's movement speed outside the editor. Steam chimney effects
 have their own shared controller; copy a matching locomotive's wiring and
 measure outlet positions rather than applying a generic particle setup.
+
+### Lamps
+
+Motor vehicles carry their lamps in the model scene, because on a train each lamp
+must move with its own carriage. The contract:
+
+- One `VehicleLamps` node (script `vehicle_lamps.gd`, class `VehicleLamps`) right
+  below the model root, named exactly `VehicleLamps`. The lights find it by that
+  name; a plain Node3D with the same name does not count.
+- One `VehicleLamp3D` per lamp directly inside it, never rotated or scaled. Lamps
+  anywhere else never light up and show an editor warning.
+- Place each lamp on the centre of its glass, at the glass surface: the script adds
+  an emissive disc 1 cm in front of the node, and in the editor a cone pointing the
+  way the lamp shines.
+- `end`: `FRONT` for the model's −Z end, `REAR` for +Z (`EnumVehicleEnd`). A lamp
+  shines out of its end only.
+- `kind`: `HEAD` (white only), `TAIL` (red only) or `HEAD_AND_TAIL` (white when its
+  end leads, red when it trails). Use HEAD/TAIL where the real vehicle has separate
+  white lamps and red markers (V60, TG16); switchable lamps elsewhere (V100, TU6A).
+- `diameter`: the glass diameter in metres.
+- `height`: only for rectangular glass (the ET50's roof lamps); `diameter` is then the
+  width. 0 means round.
+- `beam`: one lamp per end at most, usually the top or centre lamp; it adds a
+  SpotLight3D lighting the track ahead. Lights are costly at night, so never more.
+- Names: `Lamp<End><Position>` with left/right as seen by the driver facing out of
+  that end, e.g. `LampFrontLeft` at −X, `LampRearLeft` at +X.
+- Ends without modelled lamps (a cab door end, the MPSB 12's cab) get none, and
+  unpowered wagons get no lamps. On a train only the two outer ends light up:
+  `VehicleLightsControl` works out which end leads and switches the lamps.
+
+Measure positions from the mesh, not by eye in the viewport. Modelled lamps show
+up as rings of vertices at one depth on the end face (centre and radius give
+position and diameter). Lamps painted only into the texture (V60) need an end-on
+orthographic render with the base colour texture on its UV set, read against a
+metric grid; take the depth from the face behind them. Add the model with its
+lamp count per end to `_test_model_lamps` in `tests/vehicle_lights_suite.gd`.
+
+A second cab camera for driving in reverse uses `RailVehicleCamera3D` with
+`end = REAR`; the switch between cab cameras is not built yet.
 
 ### Catalog and runtime composition
 
@@ -230,6 +274,10 @@ integration test. The user also confirmed that all three manual controls work
 in the running game.
 
 ## Default reusable vehicle exporter (2026-11-25)
+
+Follow the shared [UV0 and separate material atlas instructions](/home/cornelinux/Dokumente/Assets/3D/Generation/BlenderCodex/docs/workflows/export.md#uv0-and-separate-material-atlases) before configuring an export. Keep the primary finished atlas on UV0 for new atlas-based exports. For a mesh with different source UV maps per material, transfer each material's polygon-corner coordinates into the finished map before removing working UVs. Preserve separate material slots, glass settings and independent atlases. Inspect the emitted channel bindings and visually check every material in Godot.
+
+The current reusable exporter accepts one `atlas_uv` per component and verifies that explicit UV Map nodes use it. It does not automatically consolidate different per-material source UV maps. Prepare a derivative with the correct shared map, or extend the reusable exporter for that case; do not prune unmatched maps or flatten the material separation. Assets explicitly retaining extra UV sets, such as ET50's route sign and the Karafuto coach, keep those documented bindings unless an asset-specific change is requested. The current one-UV validation cannot represent those exceptions without an extension.
 
 Use `tools/vehicles/export_vehicle.py` for **all future vehicle exports**. The
 user explicitly requested this as the remembered default. It generalizes the
@@ -469,6 +517,148 @@ fixture independently of this mandatory pair.
   then stopped that run and opened the gameplay wrapper in the connected editor.
   Reference checker reports 16 errors/23 warnings elsewhere, none for C12.
   No map purchase session or large test suite run for this WIP deployment.
+
+## Field railway dram — WIP integration
+
+Key `field_railway_dram` uses the user-prepared inherited mesh beneath
+`assets/meshes/vehicles/rail/field_railway_dram/model_field_railway_dram.tscn`.
+Unpowered, 600 mm, AGGREGATE capacity 1, empty mass .34 t, provisional 15 km/h;
+formula price DM 2,000. Source project notes cite an Oving sketch with .75 m³
+volume and approximately 340 kg empty; their trial 1.2 t load is rounded down
+to one integer game unit. Speed is WIP balancing, not a verified historical limit.
+
+The original mesh's rolling tread centres are .725041 m apart. The external
+instance alone is scaled X=.82753939 for 600 mm, shifted Y=-.003921 to seat the
+treads (retaining the lower flanges), and Z=+.02255 to centre the coupling pins.
+Pin centres at source Z=-1.3106/+1.2655 give catalog spacing 2.5761 m; dangling
+link tips are excluded. The body collider covers the tub rather than the links.
+No driving camera, tipping animation or new preview is needed.
+
+One mesh, two adjustable tub/frame materials, 1,992 triangles. Both UV channels
+are retained because the material textures use TEXCOORD_1. Source blend, glTF,
+textures, inherited scene and user preview remain unchanged; hashes and detailed
+measurements are in `import_report.json`. The separate 760 mm Workers & Resources
+export in the source project is not used by this deployment.
+
+Quick actual-scene check passed: catalog/price, exact depot filtering, materials,
+collider, 600 mm tread placement and adjacent coupling-pin alignment. The wrapper
+also loads in the connected Godot editor. No map play session or broad test suite.
+
+## O&K Platform Wagon — WIP integration, 2026-12-21
+
+Key `ok_600mm_platform_wagon`, display name `O&K Platform Wagon`. Unpowered,
+600 mm only, one general FREIGHT space as requested. The inherited
+`mesh_ok_600_mm_platform_wagon.tscn` and `ok_3206_merged` mesh retain their UIDs,
+Vehicles layer, 180/18 m visibility range, single material and UV0. The supplied
+glTF, binary, three atlas images and editable Blender source are preserved.
+3,684 triangles, albedo/packed metallic-roughness/OpenGL normal maps; imported
+normal strength 0.85. Texture provenance includes CC0 ambientCG Wood006, with
+original weathering authored for this model; see `import_report.json` and source
+`Vehicles/rail/ok_3206_platform_wagon/MAKER.md`.
+
+Geometry is already fitted to 600 mm nominal tread centres (X=±0.3), tread Y=0
+and flanges down to −0.022. No mesh transform correction is required. Coupling
+pins are centred at Z=±1.30 and Y=.425; use 2.60 m catalog spacing rather than
+the projecting drawgear's 2.73 m overall envelope. Deck is 1.20 × 2.24 m, with
+top Y=.57; overall width 1.271 m and stake height 1.59 m. The clickable box
+covers deck/stakes, excluding couplers. No driving camera on this wagon.
+
+WIP balancing: maximum 15 km/h, matching the dram; estimated empty mass 0.5 t
+(no prototype tare established). One freight space gives formula price DM 2,000.
+The model represents the O&K catalogue Fig. 3206 600 mm wagon; catalogue payload
+and related model proportions are not equivalent to the chosen game capacity.
+
+Focused check passed: catalog/price, one FREIGHT space, exact 600 mm depot filter,
+scene/collider, atlas material, absence of driving camera, tread and adjacent
+coupling-pin alignment, factory spawning behind the MKD-35. No broad suite or
+map play session. Reference checker has no issues for this wagon; unrelated
+addon issues remain. Preview is user-supplied.
+
+## MKD-35 / MD54 field railway tractor — integrated, 2026-12-21
+
+Key `mkd_35_rail_tractor`, Soviet 600 mm field railway diesel tractor (MKD-35 is
+listed as an alternative name of the MD54 on railgallery.ru; MD54-4 units were
+built by the Istye machine works, e.g. 1969). No source with operating data was
+found. Catalog values are provisional: 26 kW from the "35" (35 hp, as the D-35
+tractor diesel of that size class), 4.0 t, 12 km/h; price from `price_for()`
+(DM 30,000, tractive effort estimated from the mass). Replace when a source turns up.
+
+Measured again from the user's corrected UV0 glTF:
+coupler tips ±2.175 m (length 4.35 m, centred), treads at Y=0 with flanges to
+−0.022 m, flange inner faces ±0.28–0.305 m (600 mm). The export has the bonnet at
++Z, so `model_mkd_35_rail_tractor.tscn` turns the mesh 180° about Y: the bonnet
+leads at −Z. In that wrapper frame: bonnet lamps (±0.435, 1.563, −1.906),
+diameter 0.16; one cab-back lamp (0.46, 1.901, 1.304), 0.15; exhaust pipe top
+(−0.2, 2.1, −0.6); driver's seat centre (0.32, –, 0.75), camera at (0.32, 1.75, 0.6).
+The inherited mesh scene overrides the glTF node `mkd_35`; if the re-export
+renames it, update `mesh/mesh_mkd_35_rail_tractor.tscn`.
+
+The user's corrected export from
+`/home/cornelinux/Dokumente/Assets/3D/Vehicles/rail/mkd_35_rail_tractor/blend/mkd_35_rail_tractor_merged_uv0.blend`
+uses only TEXCOORD_0. One mesh, 8,587 triangles, eleven authored material slots
+sharing body/running-gear colour and roughness atlases. Kept the supplied export
+and source untouched. The inherited mesh overrides window surface 7 with a tinted
+alpha material: the glTF's transmission extension alone leaves opaque windows in
+Godot, obscuring the driving camera. Keep this override when re-exporting, checking
+that surface 7 is still the window glass.
+
+Quick actual-scene check passed: catalog and formula price, exact 600 mm depot
+filtering, factory spawn with the field railway dram, all atlas textures, glass,
+camera/collider, lamp head/tail states and exhaust wiring, forward movement,
+braking, and rail-head placement. Wrapper opens in the connected editor with no
+reported errors. No map play session or broad test suite. The project reference
+checker still reports unrelated addon reference/duplicate-UID issues; none concern
+this vehicle. Export hashes, measurements and check summary: `import_report.json`.
+
+## Sakhalin A20-7 railcar — WIP integration, 2026-12-21
+
+Key `sakhalin_a20_7_railcar`, display name `Sakhalin A20-7 Railcar`.
+The user's inherited `mesh_sakhalin_a_20_7_railcar.tscn` and imported node `A20-7`
+are retained, with their UIDs, Vehicles layer and 220/22 m visibility range.
+One merged mesh, two Body/Glass materials, 19,806 triangles and UV0; all three
+4096² atlas images, glTF and binary remain unchanged. The inherited scene adds
+a transparent Glass override on surface 1, retaining its albedo, normal and
+packed roughness/metallic textures. Godot does not reproduce glTF transmission
+alone, so this override keeps the cab windows usable from the driving camera.
+
+The model measures 16.2 m between the outer coupler faces, centred at Z=±8.1;
+treads are at Y=0, flanges at −0.028 m, height 3.901 m and width 2.94 m. Its
+original 1067 mm wheel geometry is adapted to the game's 1000 mm Sakhalin gauge
+with an X-only wrapper scale of `1000/1067`; the editable source and imported
+mesh retain their original dimensions. Longitudinal coupling spacing is unchanged.
+The clickable box excludes the projecting couplers. The front cab camera is at
+(.440487, 2.42, −6.97), with a rear-facing cab camera at Z=+6.97. Front is −Z.
+Both ends have one roof headlight/beam, paired lower head/tail lamps, and two
+small upper white markers, aligned from the source model's lamp geometry.
+The source has no identified exhaust outlet, so no smoke emitter is placed.
+
+Historical identification: [RailGallery A20-7](https://railgallery.ru/railcar/143986/)
+identifies the KiHa 2000 family car at Kholmsk. [Kostanov, chapter IV](https://vff-s.narod.ru/sakh/tp/t04.htm)
+describes eight old Sakhalin railcars rebuilt with diesels and mechanical
+transmissions during 1958–1960; it does not identify this car's engine or rating.
+Use DIESEL for the Soviet-era reconstruction. **User-proposed WIP figures,
+not verified A20-7 specifications:** 70 km/h, 75 kW (about 102 PS), 22 t empty,
+80 passengers including an estimated 40 seated. Formula price: DM 138,600.
+Length 16.2 m and historical gauge 1067 mm have high confidence; empty mass has
+medium confidence, speed and power medium–low confidence, capacity is estimated.
+Diesel-mechanical transmission has high confidence. Introduction to Soviet service
+in 1958–1960 has high confidence for the fleet, not for this individual unit.
+The game uses the total passenger capacity of 80; the 40 seated passengers,
+transmission and introduction dates are recorded in the import report and these
+notes because the current vehicle data has no corresponding runtime fields.
+The related KiHa 41000's 20 t empty weight in
+[Japan Railway & Transport Review 56](https://www.ejrcf.or.jp/jrtr/jrtr56/36_46.html)
+is contextual evidence only; the user-proposed 22 t is used for this rebuild.
+Exact engine, mass, capacity, speed, original Japanese number and rebuild details
+remain research items; retain the stated confidence levels.
+
+Focused actual-scene check passed: catalog/price, passenger capacity, exact
+1000 mm depot filtering, factory spawn with the Sakhalin passenger coach,
+coupling-envelope spacing, gauge adaptation, atlas textures/glass, collider,
+both cameras, head/tail lamp states, forward/reverse movement, braking and
+rail-head placement. No map play session or broad suite. The project reference
+checker reports existing unrelated addon issues, with no A20-7 issues.
+See `import_report.json` for hashes and the check summary. Preview is user-supplied.
 
 ## Trams
 

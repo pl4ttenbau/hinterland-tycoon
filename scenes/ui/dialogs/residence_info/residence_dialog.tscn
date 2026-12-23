@@ -1,0 +1,69 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://debfh21jesa8u" path="res://scenes/ui/dialogs/default_dialog.tscn" id="1_frame"]
+[ext_resource type="Script" path="res://game/gamescripts/ui/dialogs/residence_info/residence_dialog.gd" id="2_script"]
+[ext_resource type="Script" path="res://game/gamescripts/ui/dialogs/common/section_header.gd" id="3_header"]
+
+[node name="ResidenceDialog" instance=ExtResource("1_frame")]
+script = ExtResource("2_script")
+dialog_key = "ResidenceDialog"
+title_text = "House"
+
+[node name="Headline" parent="Panel/Padding/Layout" index="0"]
+text = "House"
+
+[node name="Figures" type="GridContainer" parent="Panel/Padding/Layout/Content" index="0"]
+layout_mode = 2
+theme_override_constants/h_separation = 24
+columns = 2
+
+[node name="TownLabel" type="Label" parent="Panel/Padding/Layout/Content/Figures"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Town"
+
+[node name="TownValue" type="Label" parent="Panel/Padding/Layout/Content/Figures"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ResidentsLabel" type="Label" parent="Panel/Padding/Layout/Content/Figures"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Residents"
+
+[node name="ResidentsValue" type="Label" parent="Panel/Padding/Layout/Content/Figures"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="StationHeader" type="HBoxContainer" parent="Panel/Padding/Layout/Content" index="1"]
+layout_mode = 2
+script = ExtResource("3_header")
+title = "Station"
+
+[node name="ShowStation" type="Button" parent="Panel/Padding/Layout/Content/StationHeader"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ManagementButton"
+disabled = true
+tooltip_text = "Open the station at the selected stop. A double-click on a stop does the same."
+text = "Show station…"
+
+[node name="StationName" type="Label" parent="Panel/Padding/Layout/Content" index="2"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="ReachableStops" type="ItemList" parent="Panel/Padding/Layout/Content" index="3"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 2
+size_flags_vertical = 3
+fixed_icon_size = Vector2i(22, 22)
+
+[node name="NoStation" type="Label" parent="Panel/Padding/Layout/Content" index="4"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+autowrap_mode = 3
+text = "No station in walking reach: nobody living here can travel yet."

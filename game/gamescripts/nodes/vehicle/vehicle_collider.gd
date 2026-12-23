@@ -1,3 +1,5 @@
+## The body of a rail vehicle, a direct child of its RailVehicle3D. Clicking it boards the train
+## (RailVehicle3D.on_click()). A class of its own because StationArea notices trains by it.
 class_name VehicleCollider extends ClickableCollider
 
 @export var vehicle3d: RailVehicle3D:
@@ -8,7 +10,3 @@ class_name VehicleCollider extends ClickableCollider
 			return null
 		else:
 			return self.get_parent_node_3d() as RailVehicle3D
-
-func get_click_ref() -> ClickRef:
-	var num: int = self.vehicle3d.vehicle_obj.num
-	return ClickRef.new(EnumEntityType.VEHICLE, num)

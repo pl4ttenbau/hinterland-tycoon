@@ -12,12 +12,6 @@ class_name TownSignPanel extends PanelContainer
 	set(value):
 		town_name = value
 		%TownNameLabel.text = value
-		
-@export var pops_amount: int:
-	get(): return pops_amount
-	set(value):
-		pops_amount = value
-		%PopsAmountLabel.text = str(value)
 
 func _set_town(_town3d: Town3D):
 	self.town3d = _town3d
@@ -26,5 +20,3 @@ func _set_town(_town3d: Town3D):
 		return
 	if town3d.town.town_name:
 		self.town_name = town3d.town.town_name
-	if town3d.town.totalPops:
-		self.pops_amount = town3d.town.totalPops

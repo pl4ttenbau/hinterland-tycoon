@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bvqxrlsw8usx8" path="res://game/gamescripts/nodes/infr/station/building/rail_platform_3d.gd" id="1_pjj2v"]
 [ext_resource type="PackedScene" uid="uid://6o3g8lb8wjmf" path="res://assets/meshes/infr/stops/passenger_platform/mesh/mesh_passenger_platform.tscn" id="2_visual"]
-[ext_resource type="Script" uid="uid://3luml11nug4p" path="res://game/gamescripts/nodes/infr/station/station_collider.gd" id="5_tqp2s"]
+[ext_resource type="Script" uid="uid://bjj02tduewuut" path="res://game/gamescripts/nodes/common/clickable_collider.gd" id="5_tqp2s"]
 [ext_resource type="Script" uid="uid://b1nlr066px1bg" path="res://game/gamescripts/nodes/infr/station/building/station_platform_surface.gd" id="7_0cmdo"]
 [ext_resource type="PackedScene" uid="uid://bl6q0ko1pyurs" path="res://assets/meshes/goods/platform/passenger/passenger3.tscn" id="8_013s3"]
 
@@ -16,6 +16,12 @@ size = Vector3(16.579529, 1.826587, 6.1153564)
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_pjj2v"]
 size = Vector2(15.5, 5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_shelter_click"]
+size = Vector3(5.12, 3.4, 3.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_board_click"]
+size = Vector3(2.4, 2.46, 0.4)
 
 [node name="PassengerPlatform" type="Node3D" unique_id=914846890 node_paths=PackedStringArray("platform_mesh")]
 script = ExtResource("1_pjj2v")
@@ -32,6 +38,20 @@ metadata/_custom_type_script = "uid://bjj02tduewuut"
 [node name="StationShape3D" type="CollisionShape3D" parent="StationBody" unique_id=1287350243]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.98322046, -0.20379636, -6.442322)
 shape = SubResource("BoxShape3D_65b5o")
+
+[node name="BuildingClick" type="StaticBody3D" parent="."]
+collision_layer = 524288
+collision_mask = 0
+script = ExtResource("5_tqp2s")
+metadata/_custom_type_script = "uid://bjj02tduewuut"
+
+[node name="ShelterShape3D" type="CollisionShape3D" parent="BuildingClick"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.71, 2.4, -5.69)
+shape = SubResource("BoxShape3D_shelter_click")
+
+[node name="BoardShape3D" type="CollisionShape3D" parent="BuildingClick"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.635, 1.9, -4.995)
+shape = SubResource("BoxShape3D_board_click")
 
 [node name="PlatformSurface" type="MeshInstance3D" parent="." unique_id=169949895 node_paths=PackedStringArray("station_building")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.04036808, 0.6766765, -4.934172)

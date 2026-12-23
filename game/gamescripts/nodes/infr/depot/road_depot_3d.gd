@@ -31,3 +31,10 @@ func align_to_road(path: Path3D) -> bool:
 	var endpoint: Vector3 = path.to_global(path.curve.sample_baked(0.0 if from_start else length))
 	var along_road: Vector3 = path.to_global(path.curve.sample_baked(sample_distance if from_start else length - sample_distance))
 	return place_entrance($RoadEntrance, endpoint, along_road - endpoint)
+
+## Clicked in the world (ClickableCollider): open the buy dialog of this depot (SpawnAction).
+func on_click() -> bool:
+	if depot == null:
+		return false
+	SignalBus.request_road_vehicle_spawn.emit(depot)
+	return true
