@@ -1,5 +1,26 @@
 [gd_resource type="Terrain3DMaterial" format=3 uid="uid://bdtxotl8myxft"]
 
+[sub_resource type="Gradient" id="Gradient_ja7d3"]
+offsets = PackedFloat32Array(0.2, 1)
+colors = PackedColorArray(1, 1, 1, 1, 0, 0, 0, 1)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_e8740"]
+noise_type = 2
+frequency = 0.03
+cellular_jitter = 3.0
+cellular_return_type = 0
+domain_warp_enabled = true
+domain_warp_type = 1
+domain_warp_amplitude = 50.0
+domain_warp_fractal_type = 2
+domain_warp_fractal_lacunarity = 1.5
+domain_warp_fractal_gain = 1.0
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_3s4pa"]
+noise = SubResource("FastNoiseLite_e8740")
+color_ramp = SubResource("Gradient_ja7d3")
+seamless = true
+
 [resource]
 _shader_parameters = {
 &"bias_distance": null,
@@ -8,15 +29,20 @@ _shader_parameters = {
 &"distant_normal_scale": null,
 &"flat_terrain_normals": null,
 &"general_uniforms": null,
+&"macro_variation": null,
 &"macro_variation1": Color(0.84, 0.89, 0.83, 1),
 &"macro_variation2": Color(1, 0.93, 0.8, 1),
+&"macro_variation_slope": null,
 &"mipmap_bias": null,
 &"mipmaps": null,
+&"noise1_angle": null,
+&"noise1_offset": null,
 &"noise1_scale": 0.12,
 &"noise2_scale": 0.36,
+&"noise_texture": SubResource("NoiseTexture2D_3s4pa"),
 &"private": null
 }
 world_background = 0
-projection_enabled = true
 macro_variation_enabled = true
+projection_enabled = true
 show_region_grid = true
