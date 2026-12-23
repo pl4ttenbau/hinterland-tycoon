@@ -2,6 +2,9 @@ doc/messtisch*
 **/bin/
 # PathMesh3D ships its compiled libraries in bin/; its build by-products are ignored further down.
 !/addons/PathMesh3D/bin/
+# Terrain3D's libraries too. Godot on Windows leaves "~" copies of loaded libraries beside them.
+!/addons/terrain_3d/bin/
+/addons/terrain_3d/bin/~*
 # Godot 4+ specific ignores
 .godot/
 /android/
