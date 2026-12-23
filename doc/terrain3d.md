@@ -9,16 +9,17 @@ keep our own changes out of it, because an update replaces it completely.
 Every map has a terrain material (`world/<map>/mapscenes/terrain/terrain_mat_<map>.tres` or `.res`; the
 default map keeps it inside `terrain_default.tscn`). It holds our macro variation colours and noise scales.
 
-**What happens:** the editor's copy of a material can lose these settings. We saw it on 2026-12-23, right
-after `terrain_mat_tumauzd.tres` had been restored from git while the editor was open. The file was fine,
-only the copy in memory was empty.
+**What happens:** when a material file changes on disk while the editor is open, Godot reloads it silently
+(it only asks about scenes), and Terrain3D 1.1.0 then loses these settings in memory. Reproduced on 2026-12-23
+with `terrain_mat_tumauzd.tres`: writing the file again with the same content was enough.
 
 **How to spot it:** the ground suddenly looks brighter and flatter. Without our settings both variation
 colours are white, so the variation is gone. There is no error message.
 
-**Why it matters:** saving then writes the empty material to disk. It can even hit another map: on the same
-day, saving Tumauzd's terrain also emptied Franzburger's material, which had been open earlier in that
-session. We think it is the same problem, but have not proven it.
+**Why it matters:** the next save writes the loss to disk. In the experiment, all settings in the file were
+overwritten with Terrain3D's defaults. It can even hit another map: on the same day, saving Tumauzd's terrain
+removed all settings from Franzburger's material, which had been open earlier in that session. That is
+probably the same problem, but we have not reproduced that case.
 
 **What to do:**
 
@@ -39,12 +40,11 @@ the heights, painted textures and colours. Each file has a format version. Terra
 formats, but always writes format 1.10; its log says "will be upgraded to v1.100 upon save". The new format
 mainly adds an empty slot for a compressed colour map.
 
-The first save with 1.1.0 rewrites **all** terrain files of that map, even after a single brush stroke
-(Tumauzd: all 25). In that test the terrain stayed the same apart from the stroke, and the files grew by
-about 0.1 %.
+The first save with 1.1.0 rewrites **all** terrain files of that map, even if nothing was edited (Tumauzd:
+all 25). In that test the terrain itself stayed the same, and the files grew by about 0.1 %.
 
 Git stores every rewritten file again, and the terrain files of all maps are about 217 MB. So do not convert
-maps on purpose; each one converts when it is edited anyway.
+maps on purpose; each one converts when it is edited anyway. If you only looked at a map, do not save it.
 
 Leave **Regions > Advanced > Color Compress Mode** off. It is experimental, and it stores a second copy of
 the colours in every terrain file.
