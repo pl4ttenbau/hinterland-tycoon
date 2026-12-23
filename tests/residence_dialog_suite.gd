@@ -1,6 +1,6 @@
 extends RefCounted
 ## ResidenceDialog: clicking a house shows its kind, town, residents and its station with the stops in
-## reach. No map: a town, houses and a station are made here; GlobalState is put back afterwards.
+## reach. The other way round, a station's Coverage tab shows how many people live in its homes. No map: a town, houses and a station are made here; GlobalState is put back afterwards.
 
 var tree: SceneTree
 var passed: int = 0
@@ -18,7 +18,7 @@ func run(context: SceneTree) -> int:
 	GameTypes.ensure_initialized()
 	var old_towns: Array[TownData] = GlobalState.towns
 	var old_mode: Enums.UiMode = UiState.ui_mode
-	for test: Callable in [_test_population, _test_connected, _test_unconnected, _test_open_station, _test_click]:
+	for test: Callable in [_test_population, _test_connected, _test_unconnected, _test_open_station, _test_station_residents, _test_click]:
 		if await test.call() != true:
 			check(false, "%s aborted" % test.get_method())
 	GlobalState.towns = old_towns
@@ -133,6 +133,34 @@ func _test_open_station() -> bool:
 		await tree.process_frame
 	check((dialog.get_node("%NoStation") as Label).visible and button.disabled, "A removed station is gone from the house")
 	dialog.free()
+	return true
+
+
+## The Coverage tab of the station dialog adds up the residents of the connected homes.
+func _test_station_residents() -> bool:
+	check(StationCoverageList.homes_label(12, 340) == "12 homes · 340 residents", "Homes and residents")
+	check(StationCoverageList.homes_label(1, 1) == "1 home · 1 resident", "One of each")
+	check(StationCoverageList.homes_label(0, 0) == "No connected homes", "None at all")
+
+	var house := _house()
+	var station := _connect(house)
+	var views: Array[Residence3D] = []
+	for index: int in range(3):
+		var view := Residence3D.new()
+		# The third home has no data yet: it counts as a home, but nobody lives there.
+		if index < 2:
+			view.res_bld_obj = house
+		views.append(view)
+		station.connections.connect_house(view)
+	check(station.connections.residents() == 16, "Two homes of 8 people: %d" % station.connections.residents())
+	var dialog := StationInfoDialog.create(station.stops[0])
+	tree.root.add_child(dialog)
+	await tree.process_frame
+	var coverage: ItemList = dialog.get_node("%Coverage")
+	check(coverage.get_item_text(0) == "3 homes · 16 residents", "The tab shows both: %s" % coverage.get_item_text(0))
+	dialog.free()
+	for view: Residence3D in views:
+		view.free()
 	return true
 
 
