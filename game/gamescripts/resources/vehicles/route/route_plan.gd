@@ -19,6 +19,16 @@ func references_road_nodes(road_num: int) -> bool:
 	return false
 
 
+## Whether vehicles on this plan stop at stop `stop_num`, as a passenger sees it: unlike references_stop(),
+## driving through without stopping (EnumStopService.PASS_THROUGH) doesn't count.
+func calls_at(stop_num: int) -> bool:
+	for point: RoutePoint in points:
+		if point != null and point.kind == RoutePoint.Kind.STOP and point.target_num == stop_num \
+				and point.service != EnumStopService.PASS_THROUGH:
+			return true
+	return false
+
+
 ## Whether the plan visits stop `stop_num`: such a stop must not be erased under it (StopEraser).
 func references_stop(stop_num: int) -> bool:
 	for point: RoutePoint in points:

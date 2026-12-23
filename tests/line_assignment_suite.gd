@@ -27,7 +27,7 @@ func run(scene_tree: SceneTree) -> int:
 	var old_vehicles: VehiclePlacer = Managers.vehicles
 	var old_lines: LineStore = Managers.lines
 	await _setup()
-	for test: StringName in [&"test_assign", &"test_refused", &"test_release", &"test_remove_line", &"test_freed_vehicle", &"test_route_dialog", &"test_lines_dialog", &"test_vehicles_dialog", &"test_scrap", &"test_scrap_confirmation", &"test_scrap_from_list", &"test_line_actions", &"test_line_route_update", &"test_line_route_dialog", &"test_new_line", &"test_line_vehicles", &"test_line_color", &"test_line_picker"]:
+	for test: StringName in [&"test_assign", &"test_refused", &"test_release", &"test_remove_line", &"test_freed_vehicle", &"test_route_dialog", &"test_lines_dialog", &"test_station_lines", &"test_vehicles_dialog", &"test_scrap", &"test_scrap_confirmation", &"test_scrap_from_list", &"test_line_actions", &"test_line_route_update", &"test_line_route_dialog", &"test_new_line", &"test_line_vehicles", &"test_line_color", &"test_line_picker"]:
 		if await call(test) != true:
 			check(false, "%s aborted" % test)
 	manager.free()
@@ -233,6 +233,53 @@ func test_lines_dialog() -> bool:
 	viewport.free()
 	car.free()
 	return true
+
+## The Lines tab of the station dialog lists the lines that stop anywhere at the station: also at its other
+## stop, but not those that only drive through or go elsewhere.
+func test_station_lines() -> bool:
+	var store := LineStore.new()
+	Managers.lines = store
+	var station := InterchangeData.new()
+	for num: int in [501, 502]:
+		var stop := RoadStationData.new(num)
+		stop.interchange = station
+		station.stops.append(stop)
+	var here: TransitLine = _line_to(store, "Here", 501)
+	_line_to(store, "Other platform", 502)
+	var through: TransitLine = _line_to(store, "Express", 501)
+	through.plan.points[0].service = EnumStopService.PASS_THROUGH
+	_line_to(store, "Elsewhere", 503)
+	check(here.calls_at_station(station.stops[1]), "The station counts, not the single stop")
+	check(through.references_stop(501) and not through.calls_at_station(station.stops[0]), "Driving through is no call")
+
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(1280, 720)
+	tree.root.add_child(viewport)
+	var dialog := StationInfoDialog.create(station.stops[0])
+	viewport.add_child(dialog)
+	var list: LineList = dialog.get_node("%Lines")
+	var table: Tree = list.get_node("%LinesTable")
+	var names: Array[String] = []
+	for row: TreeItem in table.get_root().get_children():
+		names.append(row.get_text(LineList.Column.NAME))
+	check(names == (["Here", "Other platform"] as Array[String]), "The lines of this station: %s" % [names])
+	store.remove(here.num)
+	check(table.get_root().get_child_count() == 1, "A removed line drops out")
+	var lone := RoadStationData.new(504)
+	dialog.show_stop(lone)
+	check(not list.get_node("%LinesTable").visible and (list.get_node("%NoLines") as Label).text.begins_with("No line stops here"),
+		"A stop without lines says so")
+	viewport.free()
+	return true
+
+## A road line in `store` with a single stop, `stop_num`.
+func _line_to(store: LineStore, line_name: String, stop_num: int) -> TransitLine:
+	var point := RoutePoint.new()
+	point.kind = RoutePoint.Kind.STOP
+	point.target_num = stop_num
+	var plan := RoutePlan.new()
+	plan.points = [point] as Array[RoutePoint]
+	return store.create(EnumInfrDomain.ROAD, plan, line_name)
 
 ## The Vehicles dialog lists every vehicle with its kind, line and status.
 func test_vehicles_dialog() -> bool:

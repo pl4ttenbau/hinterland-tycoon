@@ -1,4 +1,4 @@
-## Name, town and the Stops / Coverage / Inventory tabs of a clicked stop.
+## Name, town and the Stops / Coverage / Inventory / Lines tabs of a clicked stop.
 ## Each tab is its own scene and fills itself from the stop. Clicking another stop in the Stops tab
 ## makes it the current stop (show_stop()). While open, the homes the station serves are tinted green
 ## and its industries orange in the world (CoverageHighlight).
@@ -58,7 +58,17 @@ func show_stop(shown: AbstractStation) -> void:
 	(%Stops as StationStopsList).show_stops(stop)
 	(%Coverage as StationCoverageList).show_coverage(stop)
 	(%Inventory as StationStockView).show_inventory(stop)
+	_show_lines()
 	_coverage.show(stop)
+
+
+## The Lines tab: the Line Manager's table with only the lines that stop at this station, so the player sees
+## why people wait here: no line, no vehicles on it, or one that comes too rarely.
+func _show_lines() -> void:
+	var list: LineList = %Lines
+	list.filter = func(line: TransitLine) -> bool: return line.calls_at_station(stop)
+	(list.get_node("%NoLines") as Label).text = "No line stops here yet. Make one in the Line Manager (L)."
+	list.refresh()
 
 
 ## First press: say what will go and ask again. Second press: erase and close.

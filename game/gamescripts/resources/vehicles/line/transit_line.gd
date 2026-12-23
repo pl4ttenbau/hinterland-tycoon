@@ -41,3 +41,15 @@ func display_name() -> String:
 ## Whether the line's route visits stop `stop_num` (StopEraser refuses to erase it then).
 func references_stop(stop_num: int) -> bool:
 	return plan != null and plan.references_stop(stop_num)
+
+
+## Whether the line's vehicles stop at the station of `stop`: at any stop of its interchange, or at `stop`
+## itself when it has none. Lines that only drive through don't count.
+func calls_at_station(stop: AbstractStation) -> bool:
+	if plan == null or stop == null:
+		return false
+	var stops: Array[AbstractStation] = stop.interchange.stops if stop.interchange != null else ([stop] as Array[AbstractStation])
+	for candidate: AbstractStation in stops:
+		if candidate != null and plan.calls_at(candidate.num):
+			return true
+	return false
