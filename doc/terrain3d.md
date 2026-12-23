@@ -1,0 +1,69 @@
+# Terrain3D
+
+The maps' terrain uses the [Terrain3D](https://github.com/TokisanGames/Terrain3D) addon in
+`addons/terrain_3d`, version 1.1.0 since 2026-12-23. The folder is an unmodified copy of the release:
+keep our own changes out of it, because an update replaces it completely.
+
+## Terrain materials can lose their settings in the editor
+
+Every map has a terrain material (`world/<map>/mapscenes/terrain/terrain_mat_<map>.tres` or `.res`; the
+default map keeps it inside `terrain_default.tscn`). It holds our macro variation colours and noise scales.
+
+**What happens:** the editor's copy of a material can lose these settings. We saw it on 2026-12-23, right
+after `terrain_mat_tumauzd.tres` had been restored from git while the editor was open. The file was fine,
+only the copy in memory was empty.
+
+**How to spot it:** the ground suddenly looks brighter and flatter. Without our settings both variation
+colours are white, so the variation is gone. There is no error message.
+
+**Why it matters:** saving then writes the empty material to disk. It can even hit another map: on the same
+day, saving Tumauzd's terrain also emptied Franzburger's material, which had been open earlier in that
+session. We think it is the same problem, but have not proven it.
+
+**What to do:**
+
+1. Do not save. Close the editor, choose "Don't save" and open it again.
+2. If it was saved already, close the editor and restore the material from git.
+
+**How to avoid it:**
+
+- Close the editor before anything else changes terrain files: switching branches, pulling, restoring
+  files, or scripts.
+- After saving terrain, run `git status --short world`. Only the map you edited should be listed.
+- `sh tests/run-tests.sh terrain_material` checks that every map's material still has its settings.
+
+## Saving converts a whole map
+
+A map's terrain is split into square regions, one file each (`world/<map>/heightdata/terrain3d_*.res`), with
+the heights, painted textures and colours. Each file has a format version. Terrain3D 1.1.0 reads the older
+formats, but always writes format 1.10; its log says "will be upgraded to v1.100 upon save". The new format
+mainly adds an empty slot for a compressed colour map.
+
+The first save with 1.1.0 rewrites **all** terrain files of that map, even after a single brush stroke
+(Tumauzd: all 25). In that test the terrain stayed the same apart from the stroke, and the files grew by
+about 0.1 %.
+
+Git stores every rewritten file again, and the terrain files of all maps are about 217 MB. So do not convert
+maps on purpose; each one converts when it is edited anyway.
+
+Leave **Regions > Advanced > Color Compress Mode** off. It is experimental, and it stores a second copy of
+the colours in every terrain file.
+
+## Ground height in code
+
+Use `terrain.data.get_surface_height(position)`, or `WorldMapScene.get_height_at()`. It blends the terrain
+points around the position, so it matches the visible ground. Since 1.1.0 `get_height()` only returns the
+raw value of a single point, so on slopes things would float or sink. Off the terrain the height is NaN:
+check it with `is_finite()`.
+
+## Water
+
+All maps use planes with our own shader, `assets/packed/shaders/water_lite/water_lite.gdshader`. We do not
+use the ocean that comes with Terrain3D.
+
+## Updating the addon
+
+1. Compare the new release with `addons/terrain_3d` and read its list of API changes.
+2. Close Godot, delete the old folder and copy the new one in. Copying over the old one would leave files
+   behind that the new version no longer has.
+3. Run the tests, then look at the ground, grass, water and parked vehicles on a few maps.

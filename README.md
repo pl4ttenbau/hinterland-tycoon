@@ -92,6 +92,7 @@ Gameplay code lives in `game/`, shared scenes in `scenes/`, regional content in 
 
 - [Automated tests and running individual suites](tests/README.md)
 - [World services](doc/world-services.md)
+- [Terrain3D: updating, saving and pitfalls](doc/terrain3d.md)
 - [Train movement and dynamics](doc/rail-movement.md)
 - [Passenger transit](doc/passenger-transit.md)
 - [Industry production](doc/industry-production.md)
