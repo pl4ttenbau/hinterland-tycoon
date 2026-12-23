@@ -18,7 +18,7 @@ func run(context: SceneTree) -> int:
 	GameTypes.ensure_initialized()
 	var old_towns: Array[TownData] = GlobalState.towns
 	var old_mode: Enums.UiMode = UiState.ui_mode
-	for test: Callable in [_test_population, _test_connected, _test_unconnected, _test_click]:
+	for test: Callable in [_test_population, _test_connected, _test_unconnected, _test_open_station, _test_click]:
 		if await test.call() != true:
 			check(false, "%s aborted" % test.get_method())
 	GlobalState.towns = old_towns
@@ -93,7 +93,45 @@ func _test_unconnected() -> bool:
 	check((dialog.get_node("%NoStation") as Label).visible, "Says that no station is in reach")
 	check(not (dialog.get_node("%ReachableStops") as ItemList).visible
 		and not (dialog.get_node("%StationName") as Label).visible, "No empty station or list")
+	check((dialog.get_node("%ShowStation") as Button).disabled and dialog.chosen_stop() == null,
+		"Without a station there is nothing to open")
 	check((dialog.get_node("%TownValue") as Label).text == "—", "A dash for an unknown town")
+	dialog.free()
+	return true
+
+
+## A double-click on a stop, or "Show station…", opens the station dialog on top; closing it returns
+## here with the station read again, as a stop may have been removed there.
+func _test_open_station() -> bool:
+	var house := _house()
+	var station := _connect(house)
+	var dialog := ResidenceDialog.create(house)
+	tree.root.add_child(dialog)
+	await tree.process_frame
+	var stops: ItemList = dialog.get_node("%ReachableStops")
+	var button: Button = dialog.get_node("%ShowStation")
+
+	check(not button.disabled, "The station can be opened")
+	button.pressed.emit()
+	var opened := UiState.current_diag as StationInfoDialog
+	check(opened != null and opened.stop == station.stops[0], "Nothing selected: opens at the nearest stop")
+	if opened != null:
+		opened.close_all()
+		await tree.process_frame
+	check(UiState.current_diag == dialog, "Closing it returns to the house")
+
+	stops.select(1)
+	check(dialog.chosen_stop() == station.stops[1], "The button follows the selected stop")
+	stops.item_activated.emit(1)
+	opened = UiState.current_diag as StationInfoDialog
+	check(opened != null and opened.stop == station.stops[1], "A double-click opens that stop")
+	# As if the player had removed the station there.
+	house.connected_interchange = null
+	house.reachable_stops.clear()
+	if opened != null:
+		opened.close_all()
+		await tree.process_frame
+	check((dialog.get_node("%NoStation") as Label).visible and button.disabled, "A removed station is gone from the house")
 	dialog.free()
 	return true
 

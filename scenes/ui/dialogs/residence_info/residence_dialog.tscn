@@ -40,6 +40,14 @@ layout_mode = 2
 script = ExtResource("3_header")
 title = "Station"
 
+[node name="ShowStation" type="Button" parent="Panel/Padding/Layout/Content/StationHeader"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ManagementButton"
+disabled = true
+tooltip_text = "Open the station at the selected stop. A double-click on a stop does the same."
+text = "Show station…"
+
 [node name="StationName" type="Label" parent="Panel/Padding/Layout/Content" index="2"]
 unique_name_in_owner = true
 layout_mode = 2
