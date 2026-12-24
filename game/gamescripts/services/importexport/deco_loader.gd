@@ -30,14 +30,16 @@ func load_deco_splines():
 	for spline_dict in JSON.parse_string(json_str).splines:
 		self.splines.append(DecoSplineData.from_dict(spline_dict))
 	
-func spawn_deco_splines() -> void:
+func spawn_deco_splines(world: WorldMapScene) -> void:
 	for spline_obj in self.splines:
 		var outer_spline := spline_obj.spawn()
+		# Before add_child, so the mesh is not first built with the heights from the JSON.
+		outer_spline.follow_ground(world.get_height_at)
 		self.outer_splines.append(outer_spline)
 		self.add_child(outer_spline)
 #endregion	
 
 #region Event Callbacks
-func _on_world_spawned(_container: WorldMapScene):
-	spawn_deco_splines()
+func _on_world_spawned(container: WorldMapScene):
+	spawn_deco_splines(container)
 #endregion
