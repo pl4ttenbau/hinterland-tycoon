@@ -14,9 +14,10 @@ content_margin_bottom = 10.0
 script = ExtResource("2_script")
 dialog_key = "WorldDialog"
 title_text = "World"
+preferred_height = 800.0
 
 [node name="Panel" parent="." index="0"]
-custom_minimum_size = Vector2(980, 650)
+custom_minimum_size = Vector2(980, 0)
 
 [node name="Headline" parent="Panel/Padding/Layout" index="0"]
 text = "World"

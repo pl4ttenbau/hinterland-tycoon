@@ -20,6 +20,10 @@ const STATUS_STYLES: Dictionary = {
 ## Leave this null when canceling. Set it before closing to return a selection.
 @export var diag_result: Variant
 @export var dialog_key: String
+## The height the panel would like to have, in pixels (0: as high as its content needs). On a screen too small
+## for it the panel gets lower, so title and buttons stay visible; the lists inside then show fewer rows. Use this
+## instead of a minimum height on the Panel, which would stick out of a small screen.
+@export var preferred_height: float = 0.0
 
 @export var title_text: String = "Dialog":
 	set(value):
@@ -34,6 +38,9 @@ const STATUS_STYLES: Dictionary = {
 		var button := get_node_or_null("%OkButton") as Button
 		if button != null:
 			button.text = value
+
+## Free space kept above and below a dialog with a preferred_height, together.
+const SCREEN_MARGIN: float = 40.0
 
 var _closing := false
 
@@ -54,6 +61,9 @@ func _enter_tree() -> void:
 	if not Engine.is_editor_hint():
 		UiState.register_dialog(self)
 		_wire_cancel_button()
+		_fit_to_screen()
+		if not get_viewport().size_changed.is_connected(_fit_to_screen):
+			get_viewport().size_changed.connect(_fit_to_screen)
 
 
 ## The shared frames carry a %CancelButton that closes without a result. Wired
@@ -68,6 +78,15 @@ func _wire_cancel_button() -> void:
 func _exit_tree() -> void:
 	if not Engine.is_editor_hint():
 		UiState.unregister_dialog(self)
+		if get_viewport().size_changed.is_connected(_fit_to_screen):
+			get_viewport().size_changed.disconnect(_fit_to_screen)
+
+
+## Give the panel its preferred_height, or what the screen has room for. Again whenever the window changes size.
+func _fit_to_screen() -> void:
+	var panel := get_node_or_null("Panel") as Control
+	if panel != null and preferred_height > 0.0:
+		panel.custom_minimum_size.y = minf(preferred_height, get_viewport_rect().size.y - SCREEN_MARGIN)
 
 
 ## Shows a message in the dialog's %Status line: errors, results, the current
