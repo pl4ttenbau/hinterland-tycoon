@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/gamescripts/ui/dialogs/towns/towns_tab.gd" id="1_script"]
+[ext_resource type="Script" path="res://game/gamescripts/ui/dialogs/common/section_header.gd" id="2_header"]
+[ext_resource type="PackedScene" path="res://scenes/ui/dialogs/towns/town_list.tscn" id="3_list"]
+
+[node name="TownsTab" type="VBoxContainer"]
+script = ExtResource("1_script")
+
+[node name="TownsHeader" type="HBoxContainer" parent="."]
+layout_mode = 2
+script = ExtResource("2_header")
+title = "All towns"
+
+[node name="ShowTown" type="Button" parent="TownsHeader"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ManagementButton"
+disabled = true
+tooltip_text = "Open the selected town's screen. A double-click on a town does the same."
+text = "Show town…"
+
+[node name="TownList" parent="." instance=ExtResource("3_list")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3

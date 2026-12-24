@@ -1,5 +1,5 @@
 ## A table of every town: its name, how many stations it has and how many passengers wait at them
-## (lines plan 7d-1a). The TownsDialog (7d-1b) shows it; activating a row opens the town screen (7d-2a).
+## (lines plan 7d-1a). The TownsTab of the WorldDialog shows it; activating a row opens the town screen (7d-2a).
 ##
 ## Unlike the LineList, this DataTable redraws itself every REFRESH_SECONDS while it is shown. Waiting
 ## passengers change all the time (new ones spawn, vehicles pick them up, others give up), and watching

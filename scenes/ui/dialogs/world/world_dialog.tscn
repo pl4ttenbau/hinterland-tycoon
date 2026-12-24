@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://debfh21jesa8u" path="res://scenes/ui/dialogs/default_dialog.tscn" id="1_frame"]
+[ext_resource type="Script" path="res://game/gamescripts/ui/dialogs/world/world_dialog.gd" id="2_script"]
+[ext_resource type="PackedScene" path="res://scenes/ui/dialogs/towns/towns_tab.tscn" id="3_towns"]
+
+[node name="WorldDialog" instance=ExtResource("1_frame")]
+script = ExtResource("2_script")
+dialog_key = "WorldDialog"
+title_text = "World"
+
+[node name="Panel" parent="." index="0"]
+custom_minimum_size = Vector2(720, 560)
+
+[node name="Headline" parent="Panel/Padding/Layout" index="0"]
+text = "World"
+
+[node name="WorldTabs" type="TabContainer" parent="Panel/Padding/Layout/Content" index="0"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Towns" parent="Panel/Padding/Layout/Content/WorldTabs" instance=ExtResource("3_towns")]
+unique_name_in_owner = true
+layout_mode = 2

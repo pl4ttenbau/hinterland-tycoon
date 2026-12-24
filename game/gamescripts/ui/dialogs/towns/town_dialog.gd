@@ -1,4 +1,4 @@
-## One town on its own screen (lines plan 7d-2), opened from the town list (TownsDialog) on top of it;
+## One town on its own screen (lines plan 7d-2), opened from the town list (TownsTab) on top of it;
 ## closing it returns to the list.
 ##
 ## Headed with the town's name (7d-2a). First its figures: population, passengers picked up and given

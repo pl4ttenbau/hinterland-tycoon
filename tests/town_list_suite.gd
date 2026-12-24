@@ -1,7 +1,7 @@
 extends RefCounted
 ## Town list (lines plan 7d-1a): TownStationsFinder counts a town's interchanges and the passengers waiting
-## there; TownList shows one row per town and redraws on its refresh timer. 7d-1b: T opens the
-## TownsDialog, which shows the session's towns. 7d-2a: "Show town…" or activating a row opens the
+## there; TownList shows one row per town and redraws on its refresh timer. M opens the
+## WorldDialog, whose Towns tab (TownsTab) shows the session's towns. 7d-2a: "Show town…" or activating a row opens the
 ## TownDialog on top. 7d-2b: the town screen lists the town's stations (TownStationList). 7d-2c: and
 ## shows its figures (TownFigures), refreshed on the station list's tick. Activating a station opens its
 ## StationInfoDialog on top.
@@ -170,31 +170,33 @@ func test_sorting() -> bool:
 	viewport.free()
 	return true
 
-# 7d-1b: T is the town list's key, and no other action listens to it.
+# M opens the WorldDialog, whose first tab is the town list, and no other action listens to it.
 func test_key() -> bool:
 	var key := InputEventKey.new()
-	key.physical_keycode = KEY_T
+	key.physical_keycode = KEY_M
 	key.pressed = true
-	check(key.is_action(&"show_towns"), "T opens the town list")
+	check(key.is_action(&"show_world"), "M opens the world dialog")
 	var others: Array[StringName] = []
 	for action: StringName in InputMap.get_actions():
-		if action != &"show_towns" and not str(action).begins_with("ui_") and key.is_action(action):
+		if action != &"show_world" and not str(action).begins_with("ui_") and key.is_action(action):
 			others.append(action)
-	check(others.is_empty(), "No other game action uses T: %s" % [others])
+	check(others.is_empty(), "No other game action uses M: %s" % [others])
 	return true
 
-# 7d-1b: the dialog shows the session's towns (GlobalState.towns) in its list.
+# The Towns tab shows the session's towns (GlobalState.towns) in its list.
 func test_dialog() -> bool:
 	var old_towns: Array[TownData] = GlobalState.towns
 	GlobalState.towns = [_town("Korsakov"), _town("Jushno-Sachalinsk")] as Array[TownData]
 	var viewport := SubViewport.new()
 	viewport.size = Vector2i(1280, 720)
 	tree.root.add_child(viewport)
-	var dialog := TownsDialog.create()
+	var dialog := WorldDialog.create()
 	viewport.add_child(dialog)
 	await tree.process_frame
-	var list: TownList = dialog.get_node("%TownList")
+	var tab: TownsTab = dialog.get_node("%Towns")
+	var list: TownList = tab.get_node("%TownList")
 	var rows: Array[TreeItem] = list.get_node("%TownsTable").get_root().get_children()
+	check((dialog.get_node("%WorldTabs") as TabContainer).get_tab_title(0) == "Towns", "The first tab is Towns")
 	check(rows.size() == 2, "The dialog lists the session's two towns: %d" % rows.size())
 	if rows.size() == 2:
 		check(rows[0].get_text(TownList.Column.NAME) == "Jushno-Sachalinsk" and rows[1].get_text(TownList.Column.NAME) == "Korsakov",
@@ -213,11 +215,12 @@ func test_open_town() -> bool:
 	var viewport := SubViewport.new()
 	viewport.size = Vector2i(1280, 720)
 	tree.root.add_child(viewport)
-	var dialog := TownsDialog.create()
+	var dialog := WorldDialog.create()
 	viewport.add_child(dialog)
 	await tree.process_frame
-	var list: TownList = dialog.get_node("%TownList")
-	var button: Button = dialog.get_node("%ShowTown")
+	var tab: TownsTab = dialog.get_node("%Towns")
+	var list: TownList = tab.get_node("%TownList")
+	var button: Button = tab.get_node("%ShowTown")
 	check(button.disabled, "Show town waits for a selection")
 
 	list.select_town(korsakov)
@@ -237,7 +240,7 @@ func test_open_town() -> bool:
 	check(screen != null and screen.town == korsakov, "Activating the row opens the screen too")
 	if screen != null:
 		screen.free()
-	check(dialog.show_town(null) == null, "No town, no screen")
+	check(tab.show_town(null) == null, "No town, no screen")
 	viewport.free()
 	GlobalState.towns = old_towns
 	return true
