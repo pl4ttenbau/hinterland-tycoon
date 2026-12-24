@@ -6,20 +6,20 @@
     "end_piece": "rural_wood_fence_1/rural_fence_end_post.tscn",
     "end_piece_at": "start",
     "height_metres": 1.24,
-    "view_distance_metres": 300
+    "view_distance_metres": 260
   },
   {
     "key": "concrete_wall_1",
     "name": "Concrete wall",
     "mesh": "concrete_wall_1/concrete_wall_1.tscn",
     "height_metres": 1.67,
-    "view_distance_metres": 300
+    "view_distance_metres": 260
   },
   {
     "key": "soviet_concrete_fence",
     "name": "Soviet concrete fence",
     "mesh": "soviet_concrete_fence/soviet_concrete_fence.res",
     "height_metres": 2.48,
-    "view_distance_metres": 300
+    "view_distance_metres": 260
   }
 ]
