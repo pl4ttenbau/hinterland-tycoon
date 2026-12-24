@@ -1,26 +1,69 @@
 # Terrain3D
 
 The maps' terrain uses the [Terrain3D](https://github.com/TokisanGames/Terrain3D) addon in
-`addons/terrain_3d`, version 1.1.0 since 2026-12-23. The folder is a copy of the release with **one patched
-file**, see below. Keep other changes of our own out of it, because an update replaces it completely.
+`addons/terrain_3d`, version 1.1.0 since 2026-12-23. The folder is a copy of the release with **our own debug
+libraries**, see below. Keep other changes of our own out of it, because an update replaces it completely.
 
-## Our patched library
+## Our patched libraries
 
-`addons/terrain_3d/bin/libterrain.linux.debug.x86_64.so` is our own build of 1.1.0. It contains one fix, from
-`tools/terrain/patches/terrain3d-material-reload.patch`: terrain materials keep their settings when Godot
-reloads them (next section). The debug library is the one the editor uses, and the bug only matters there.
+We build the 64-bit debug library of 1.1.0 ourselves, for Linux (`libterrain.linux.debug.x86_64.so`) and Windows
+(`libterrain.windows.debug.x86_64.dll`), both in `addons/terrain_3d/bin/`. The debug library is the one the
+editor uses, and both bugs we fix only matter there. Each fix is its own patch in `tools/terrain/patches/`:
 
-- **Windows, macOS:** still the official libraries, so the editor there still has the bug.
+| Patch | What it fixes | Linux | Windows |
+|---|---|---|---|
+| `terrain3d-material-reload.patch` | Terrain materials lose their settings when Godot reloads them | since 2026-12-23 | since 2026-12-24 |
+| `terrain3d-single-click.patch` | One click with a sparse mesh (a bush, a tree) places nothing | since 2026-12-24 | since 2026-12-24 |
+
+- **macOS, Windows on ARM:** still the official libraries, so the editor there still has both bugs.
 - **Linux:** the build needs glibc 2.38 or newer (Ubuntu 24.04, Mint 22). On older systems, use the official
   library from the release and be careful with terrain materials.
 
-To build it again, get the source with `git clone --branch v1.1.0-stable --recurse-submodules`, apply the
-patch with `git apply` and run `scons platform=linux arch=x86_64 target=template_debug`. Once a Terrain3D
-release has the fix, use the official library again and delete the patch.
+**To build them again,** close Godot and run this from the project folder. For a newer Terrain3D, use its tag:
+
+```sh
+HTC=$PWD
+git clone --branch v1.1.0-stable --recurse-submodules https://github.com/TokisanGames/Terrain3D ../terrain3d-build
+cd ../terrain3d-build
+git apply "$HTC"/tools/terrain/patches/*.patch
+scons platform=linux arch=x86_64 target=template_debug
+scons platform=windows arch=x86_64 target=template_debug
+for LIB in linux.debug.x86_64.so windows.debug.x86_64.dll; do
+	cat "project/addons/terrain_3d/bin/libterrain.$LIB" > "$HTC/addons/terrain_3d/bin/libterrain.$LIB"
+done
+```
+
+The Windows library is built on Linux too, with the MinGW compiler. Install it once with
+`sudo apt install g++-mingw-w64-x86-64-posix`.
+
+If a patch does not apply to a newer version, the code around it has changed. Check first whether the bug is
+fixed there; if not, make the same small change by hand (the sections below say what and why) and save it as
+the new patch with `git diff -- <file>`.
+
+## One click places one mesh
+
+This section is about the official 1.1.0 library. The single-click patch fixes it.
+
+**What happens:** with a small brush and a sparse mesh, a click places nothing. An object only appears after
+dragging for a while, wherever the brush is by then, so a single bush cannot be put at an exact place.
+
+**Why:** brush size, strength and the mesh's density say how many objects one brush step places. Below one,
+Terrain3D places one object every N steps and counts the steps. Every click restarts the count, which is meant
+to make the first click place one, but `_update_density_count()` in `src/terrain_3d_instancer.h` raises the
+counter before checking it. So the first step only counts as "step 1 of N".
+
+**The fix:** `++counter % interval` becomes `counter++ % interval`. The first step of a click places one object,
+and dragging places the next one after N more steps, as before.
+
+**How to test it:** pick `bush2`, set the brush size to 1 and the strength to 33 %, and click without moving
+the mouse. Every click must place exactly one bush.
+
+**Exact placement:** the object lands at a random point inside the brush circle, up to 50 cm away at size 1.
+Set the size to 0.1 for 5 cm.
 
 ## Terrain materials can lose their settings in the editor
 
-This section is about the official 1.1.0 library. With our patched one, the experiment below no longer loses
+This section is about the official 1.1.0 library. With the material-reload patch, the experiment below no longer loses
 anything, neither in memory nor in the saved file.
 
 Every map has a terrain material (`world/<map>/mapscenes/terrain/terrain_mat_<map>.tres` or `.res`; the
@@ -32,7 +75,8 @@ with `terrain_mat_tumauzd.tres`: writing the file again with the same content wa
 
 **Why:** Godot loads the file into a temporary material and hands its settings to the open one. Terrain3D
 keeps a reference to that dictionary instead of a copy, and empties it when the temporary material is freed.
-Terrain3D then fills in its defaults. The patch stores a copy.
+Terrain3D then fills in its defaults. The patch stores a copy (`_set_shader_parameters()` in
+`src/terrain_3d_material.cpp`).
 
 **How to spot it:** the ground suddenly looks brighter and flatter. Without our settings both variation
 colours are white, so the variation is gone. There is no error message.
@@ -111,6 +155,8 @@ use the ocean that comes with Terrain3D.
 1. Compare the new release with `addons/terrain_3d` and read its list of API changes.
 2. Close Godot, delete the old folder and copy the new one in. Copying over the old one would leave files
    behind that the new version no longer has.
-3. If the new version does not have the material fix yet, build it with our patch again. Otherwise delete the
-   patch and the section about it.
+3. Check for each patch in `tools/terrain/patches/` whether the new version has the fix. If so, delete the patch
+   and its section here. If any patch is left, build the libraries again (see "Our patched libraries"); otherwise
+   keep the official ones.
 4. Run the tests, then look at the ground, grass, water and parked vehicles on a few maps.
+5. Place a single bush with one click (see "One click places one mesh").
