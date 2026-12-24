@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" uid="uid://dbegcmeyngyia" path="res://assets/meshes/infr/bridge/truss_bridge/truss_bridge_wide.tscn" id="7_d2b5l"]
 [ext_resource type="PackedScene" uid="uid://cw6iatn6uigjw" path="res://assets/meshes/industry/production_hall/deco_production_hall.tscn" id="10_k68gg"]
 [ext_resource type="Script" uid="uid://g6bsjtyavuig" path="res://game/gamescripts/nodes/world/collections/world_industries.gd" id="10_m7gyt"]
+[ext_resource type="Script" uid="uid://exijcktehofk" path="res://game/gamescripts/nodes/deco/path_deco_3d.gd" id="10_okvmk"]
 [ext_resource type="PackedScene" uid="uid://hpd8av52bwn" path="res://assets/meshes/industry/warehouse_1/warehouse_1_static.tscn" id="11_i30eu"]
 [ext_resource type="PackedScene" path="res://assets/meshes/vehicles/road/zil_157_covered_truck/static_zil_157_covered_truck.tscn" id="11_v3uwx"]
 [ext_resource type="PackedScene" uid="uid://bkox8ym3do2eb" path="res://assets/packed/environment/day_environment.tscn" id="12_a4xbj"]
@@ -49,6 +50,20 @@
 [ext_resource type="Script" uid="uid://c3s2otuv0xj5t" path="res://game/gamescripts/nodes/infr/editor/editor_infr_line_3d.gd" id="47_k68gg"]
 [ext_resource type="PackedScene" uid="uid://bkilj26rbwvya" path="res://assets/meshes/deco/kung_p10/deco_kung_p10.tscn" id="48_v3uwx"]
 [ext_resource type="PackedScene" uid="uid://dy4dkpmarxa52" path="res://assets/meshes/vehicles/road/bus_laz_695/static_bus_laz_965.tscn" id="50_okvmk"]
+
+[sub_resource type="Curve3D" id="Curve3D_li5fb"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5.442505, 0.02009201, -3.68396, 0, 0, 0, 0, 0, 0, 11.119629, -0.0023231506, -6.928467, 0, 0, 0, 0, 0, 0, 18.141663, 0.021102905, -9.606689, 0, 0, 0, 0, 0, 0, 23.50592, 0.01008606, -12.845703, 0, 0, 0, 0, 0, 0, 27.726196, 0.0246315, -16.926025, 0, 0, 0, 0, 0, 0, 30.863037, 0.018802643, -22.298462, 0, 0, 0, 0, 0, 0, 33.667908, 0.028202057, -28.58667, 0, 0, 0, 0, 0, 0, 35.483032, 0.02135849, -35.544067, 0, 0, 0, 0, 0, 0, 36.112, -0.0043945313, -43.8219, 0, 0, 0, 0, 0, 0, 36.244263, 0.01777649, -52.147217, 0, 0, 0, 0, 0, 0, 36.244324, 0.009567261, -56.40625),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 12
+
+[sub_resource type="Curve3D" id="Curve3D_2i44n"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -3.9434204, -0.013101578, -6.9613037, 0, 0, 0, 0, 0, 0, -8.005432, -0.03494072, -14.694458, 0, 0, 0, 0, 0, 0, -11.735168, -0.02208519, -21.833374, 0, 0, 0, 0, 0, 0, -14.704041, -0.02523613, -27.774658, 0, 0, 0, 0, 0, 0, -16.795715, -0.051965714, -32.15576),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0)
+}
+point_count = 6
 
 [sub_resource type="Curve3D" id="Curve3D_k68gg"]
 _data = {
@@ -170,6 +185,18 @@ transform = Transform3D(0.9728531, 0, -0.23142335, 0, 1, 0, 0.23142335, 0, 0.972
 transform = Transform3D(0.72568667, 0, 0.68802536, 0, 1, 0, -0.68802536, 0, 0.72568667, 563.7047, 25.52344, -1007.35004)
 
 [node name="PaperFactory" type="Node" parent="Deco/Dolinsk" unique_id=1106247678]
+
+[node name="PathDeco" type="Path3D" parent="Deco/Dolinsk/PaperFactory" unique_id=1836600615]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 705.5682, 31.091572, -1406.8247)
+curve = SubResource("Curve3D_li5fb")
+script = ExtResource("10_okvmk")
+type_key = &"soviet_concrete_fence"
+
+[node name="PathDeco2" type="Path3D" parent="Deco/Dolinsk/PaperFactory" unique_id=1230663615]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 705.5172, 31.094505, -1406.9296)
+curve = SubResource("Curve3D_2i44n")
+script = ExtResource("10_okvmk")
+type_key = &"soviet_concrete_fence"
 
 [node name="ProductionHall" parent="Deco/Dolinsk/PaperFactory" unique_id=472586027 instance=ExtResource("10_k68gg")]
 transform = Transform3D(0.8826756, 0, 0.4699828, 0, 1, 0, -0.4699828, 0, 0.8826756, 708.63605, 31.071756, -1436.5344)
