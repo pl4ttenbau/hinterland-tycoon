@@ -1,7 +1,8 @@
 extends RefCounted
 ## The Industries tab of the WorldDialog: IndustryList's rows (type, total production, how much was transported,
 ## how full the storage is), sorting by fullness, and the link: a click on the name opens the IndustryDialog on
-## top of the WorldDialog. TransportCredit: which industries a delivery is credited to.
+## top of the WorldDialog. TransportCredit: which industries a delivery is credited to. IndustryConnectionFinder:
+## the possible sources and targets of an industry.
 ##
 ## No map: two industries are made here, each at its own interchange with 60 units of room.
 
@@ -36,7 +37,7 @@ func run(scene_tree: SceneTree) -> int:
 	for view: Industry3D in views:
 		spawner.storage.add_container(view)
 
-	for test: StringName in [&"test_rows", &"test_list", &"test_links", &"test_transport_credit"]:
+	for test: StringName in [&"test_rows", &"test_list", &"test_links", &"test_transport_credit", &"test_connections"]:
 		if await call(test) != true:
 			check(false, "%s aborted" % test)
 
@@ -139,4 +140,35 @@ func test_transport_credit() -> bool:
 	check(is_equal_approx(carpenter.transported_total, 15.0), "Goods they don't make and cargo put back count for nobody")
 	TransportCredit.credit(&"boards", {storage_id: 500.0}, 0)
 	check(carpenter.transported_share() == 1.0 and sawmill.transported_share() == 1.0, "Never more than was made")
+	return true
+
+func _site(industry_name: String, real_km: float, requires: Array[TransformedGood], produces: Array[TransformedGood]) -> IndustryData:
+	var position := Vector3(real_km * 1000.0 * GameConstants.MAP_DISTANCE_SCALE, 0, 0)
+	return IndustryData.new(industry_name, position, IndustryType.new(industry_name, industry_name, null, 0, requires, produces))
+
+## A bakery between farms and shops: its sources and targets, nearest first, in real kilometres; goods the taker can
+## do without are optional, and industries with nothing in common don't appear.
+func test_connections() -> bool:
+	var needs: Array[TransformedGood] = TransformedGood.of_dict({"grains": 2})
+	needs.append(TransformedGood.new("milk", 1.0, 0.5))
+	var bakery: IndustryData = _site("Bakery", 0.0, needs, TransformedGood.of_dict({"bread": 1}))
+	var far_farm: IndustryData = _site("Far farm", 5.0, TransformedGood.of_dict({}), TransformedGood.of_dict({"grains": 1}))
+	var near_farm: IndustryData = _site("Near farm", 2.0, TransformedGood.of_dict({}), TransformedGood.of_dict({"milk": 1, "grains": 1}))
+	var shop: IndustryData = _site("Shop", 3.0, TransformedGood.of_dict({"bread": 1}), TransformedGood.of_dict({}))
+	var mine: IndustryData = _site("Mine", 1.0, TransformedGood.of_dict({}), TransformedGood.of_dict({"coal": 1}))
+	var all: Array[IndustryData] = [far_farm, bakery, shop, mine, near_farm]
+
+	var sources: Array[PossibleIndustryConnection] = IndustryConnectionFinder.sources_of(bakery, all)
+	var seen: Array[String] = []
+	for source: PossibleIndustryConnection in sources:
+		seen.append("%s %s %.1f %s" % [source.good, source.partner.ind_name, source.distance_km, source.optional])
+	check(seen == (["grains Near farm 2.0 false", "milk Near farm 2.0 true", "grains Far farm 5.0 false"] as Array[String]), "Sources: %s" % [seen])
+	var targets: Array[PossibleIndustryConnection] = IndustryConnectionFinder.targets_of(bakery, all)
+	check(targets.size() == 1 and targets[0].partner == shop and targets[0].good == &"bread"
+		and targets[0].direction == PossibleIndustryConnection.Direction.TO, "The shop is the only target")
+	var from_farm: Array[PossibleIndustryConnection] = IndustryConnectionFinder.targets_of(near_farm, all)
+	check(from_farm.size() == 2 and from_farm[1].good == &"milk" and from_farm[1].optional, "Seen from the farm, the bakery's milk is optional too")
+	check(IndustryConnectionFinder.sources_of(mine, all).is_empty() and IndustryConnectionFinder.targets_of(mine, all).is_empty(), "Nobody here needs coal")
+	for industry: IndustryData in all:
+		GlobalState.industries.erase(industry)
 	return true
