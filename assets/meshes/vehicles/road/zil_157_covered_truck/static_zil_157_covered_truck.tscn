@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://c4hpucuv83f7e" path="res://assets/meshes/vehicles/road/zil_157_covered_truck/mesh/mesh_zil_157_covered_truck.tscn" id="1_mesh"]
+
+[sub_resource type="BoxShape3D" id="Box_static"]
+size = Vector3(2.379556, 2.890226, 6.684)
+
+[node name="StaticZil157CoveredTruck" type="Node3D"]
+
+[node name="MeshZil157CoveredTruck" parent="." instance=ExtResource("1_mesh")]
+
+[node name="ZIL_157_Covered" parent="MeshZil157CoveredTruck" index="0"]
+layers = 32
+
+[node name="Chassis" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Chassis"]
+position = Vector3(0, 1.445113, 0)
+shape = SubResource("Box_static")
+
+[editable path="MeshZil157CoveredTruck"]

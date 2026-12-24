@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://cw6iatn6uigjw"]
+
+[ext_resource type="PackedScene" uid="uid://cd3dxxkjmysev" path="res://assets/meshes/industry/production_hall/mesh/building_mesh_production_hall.tscn" id="2_l8h7o"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_qwrwv"]
+size = Vector3(28.505447, 7.872986, 16.011475)
+
+[node name="ProductionHall" type="Node3D" unique_id=472586027]
+
+[node name="BuildingMeshProductionHall" parent="." unique_id=1693204699 instance=ExtResource("2_l8h7o")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15226555, 0)
+
+[node name="IndustryCollider" type="StaticBody3D" parent="." unique_id=868848604]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="IndustryCollider" unique_id=1134302406]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08635712, 3.832018, -0.041381836)
+shape = SubResource("BoxShape3D_qwrwv")

@@ -9,6 +9,8 @@ extends RefCounted
 ##
 ## Only the materials are loaded, not the maps. The default map keeps its material inside its scene.
 
+## Written by the save test; tmp/ is not in git.
+const SAVED_PATH := "res://tmp/terrain_material_save_test.tres"
 const DEFAULT_SCENE := "res://world/default/mapscenes/terrain_default.tscn"
 ## Settings every map sets itself, with Terrain3D's defaults: white colours, so no variation at all. A map
 ## at a default has lost its setting, just like one without it ("null" in the file).
@@ -30,7 +32,7 @@ func check(condition: bool, message: String) -> void:
 		push_error(message)
 
 func run(_context: SceneTree) -> int:
-	for test: Callable in [_test_loss_is_noticed, _test_map_materials, _test_default_map]:
+	for test: Callable in [_test_loss_is_noticed, _test_save_without_terrain, _test_map_materials, _test_default_map]:
 		if test.call() != true:
 			check(false, "%s aborted" % test.get_method())
 	print("Terrain material tests: %d passed, %d failures" % [passed, failed])
@@ -62,6 +64,22 @@ func _test_loss_is_noticed() -> bool:
 	var healthy: Dictionary = {&"macro_variation1": Color(0.84, 0.89, 0.83), &"macro_variation2": Color(1, 0.93, 0.8),
 		&"noise1_scale": 0.12, &"noise2_scale": 0.36}
 	check(_lost(healthy).is_empty(), "Our own settings are fine: %s" % [_lost(healthy)])
+	return true
+
+## A map in an editor tab that was never shown is saved like this: its material has no terrain and no shader yet.
+## The official 1.1.0 library then throws all settings away; ours has terrain3d-hidden-tab-save.patch.
+## The log shows 'Parameter "shader" is null' here: expected, that is the missing shader.
+func _test_save_without_terrain() -> bool:
+	DirAccess.make_dir_recursive_absolute(SAVED_PATH.get_base_dir())
+	var material := Terrain3DMaterial.new()
+	material.set("_shader_parameters", {&"macro_variation1": Color(0.84, 0.89, 0.83),
+		&"macro_variation2": Color(1, 0.93, 0.8), &"noise1_scale": 0.12, &"noise2_scale": 0.36})
+	check(material.save(SAVED_PATH) == OK, "A material can be saved without a terrain")
+	# From the file, not the cached material.
+	var saved := ResourceLoader.load(SAVED_PATH, "", ResourceLoader.CACHE_MODE_IGNORE) as Terrain3DMaterial
+	check(saved != null and _missing(saved).is_empty(),
+		"Saving a map that was never shown keeps its settings. If not, Terrain3D's library lacks our patch: doc/terrain3d.md")
+	DirAccess.remove_absolute(SAVED_PATH)
 	return true
 
 func _test_map_materials() -> bool:

@@ -8,14 +8,15 @@ libraries**, see below. Keep other changes of our own out of it, because an upda
 
 We build the 64-bit debug library of 1.1.0 ourselves, for Linux (`libterrain.linux.debug.x86_64.so`) and Windows
 (`libterrain.windows.debug.x86_64.dll`), both in `addons/terrain_3d/bin/`. The debug library is the one the
-editor uses, and both bugs we fix only matter there. Each fix is its own patch in `tools/terrain/patches/`:
+editor uses, and the bugs we fix only matter there. Each fix is its own patch in `tools/terrain/patches/`:
 
 | Patch | What it fixes | Linux | Windows |
 |---|---|---|---|
 | `terrain3d-material-reload.patch` | Terrain materials lose their settings when Godot reloads them | since 2026-12-23 | since 2026-12-24 |
+| `terrain3d-hidden-tab-save.patch` | Saving a map whose tab was never shown removes its material's settings | since 2026-12-24 | since 2026-12-24 |
 | `terrain3d-single-click.patch` | One click with a sparse mesh (a bush, a tree) places nothing | since 2026-12-24 | since 2026-12-24 |
 
-- **macOS, Windows on ARM:** still the official libraries, so the editor there still has both bugs.
+- **macOS, Windows on ARM:** still the official libraries, so the editor there still has all of these bugs.
 - **Linux:** the build needs glibc 2.38 or newer (Ubuntu 24.04, Mint 22). On older systems, use the official
   library from the release and be careful with terrain materials.
 
@@ -73,6 +74,8 @@ default map keeps it inside `terrain_default.tscn`). It holds our macro variatio
 (it only asks about scenes), and Terrain3D 1.1.0 then loses these settings in memory. Reproduced on 2026-12-23
 with `terrain_mat_tumauzd.tres`: writing the file again with the same content was enough.
 
+There is a second way, with its own patch and section: "Saving a map that was never shown" below.
+
 **Why:** Godot loads the file into a temporary material and hands its settings to the open one. Terrain3D
 keeps a reference to that dictionary instead of a copy, and empties it when the temporary material is freed.
 Terrain3D then fills in its defaults. The patch stores a copy (`_set_shader_parameters()` in
@@ -82,9 +85,8 @@ Terrain3D then fills in its defaults. The patch stores a copy (`_set_shader_para
 colours are white, so the variation is gone. There is no error message.
 
 **Why it matters:** the next save writes the loss to disk. In the experiment, all settings in the file were
-overwritten with Terrain3D's defaults. It can even hit another map: on the same day, saving Tumauzd's terrain
-removed all settings from Franzburger's material, which had been open earlier in that session. That is
-probably the same problem, but we have not reproduced that case.
+overwritten with Terrain3D's defaults. On the same day, saving Tumauzd's terrain removed all settings from
+Franzburger's material. That was probably the second bug, described in the next section.
 
 **What to do:**
 
@@ -97,6 +99,24 @@ probably the same problem, but we have not reproduced that case.
   files, or scripts.
 - After saving terrain, run `git status --short world`. Only the map you edited should be listed.
 - `sh tests/run-tests.sh terrain_material` checks that every map's material still has its settings.
+
+## Saving a map that was never shown
+
+This section is about the official 1.1.0 library. The hidden-tab-save patch fixes it.
+
+**What happens:** a map is open in a tab that was not shown since the editor started, and Godot saves all open
+scenes, for example after a file was moved or renamed. The map's material file then loses all its settings.
+Most likely this emptied Sachalin's material on 2026-12-24, when a script was moved.
+
+**Why:** when saving a material, Terrain3D removes the settings its shader does not have. The shader is only
+built when the map is first shown. Before that there is none, so every setting counts as unknown.
+
+**The fix:** `Terrain3DMaterial::save()` in `src/terrain_3d_material.cpp` only removes settings while a terrain
+uses the material.
+
+**How to test it:** `sh tests/run-tests.sh terrain_material` saves a material without a terrain.
+
+**Without the patch:** close the map tabs before moving or renaming files and before "Save All Scenes".
 
 ## Saving converts a whole map
 

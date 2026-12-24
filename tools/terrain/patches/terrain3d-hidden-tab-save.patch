@@ -1,0 +1,17 @@
+diff --git a/src/terrain_3d_material.cpp b/src/terrain_3d_material.cpp
+index ded75ca..1ccf88b 100644
+--- a/src/terrain_3d_material.cpp
++++ b/src/terrain_3d_material.cpp
+@@ -1184,8 +1184,10 @@ Error Terrain3DMaterial::save(const String &p_path) {
+ 		}
+ 	}
+ 
+-	// Remove saved shader params that don't exist in either shader
+-	Array keys = _shader_params.keys();
++	// Remove saved shader params that don't exist in either shader.
++	// Only while a terrain uses this material: in an editor tab that was never shown there is no shader yet, so
++	// param_list is empty and every setting would be removed.
++	Array keys = _terrain ? _shader_params.keys() : Array();
+ 	for (const StringName &name : keys) {
+ 		bool has = false;
+ 		for (const Dictionary &dict : param_list) {

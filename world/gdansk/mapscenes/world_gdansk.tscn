@@ -7,7 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://bt7v82puopvu3" path="res://world/gdansk/mapscenes/towns_gdansk.tscn" id="5_towns"]
 [ext_resource type="PackedScene" uid="uid://ca4ssx4ps5u6" path="res://world/gdansk/mapscenes/editorobjects_gdansk.tscn" id="6_editor"]
 [ext_resource type="PackedScene" path="res://world/gdansk/mapscenes/industries_gdansk.tscn" id="7_industries"]
-[ext_resource type="Script" uid="uid://bg2vjcvo5b3ar" path="res://game/gamescripts/services/importexport/deco_loader.gd" id="8_deco"]
+[ext_resource type="Script" uid="uid://bg2vjcvo5b3ar" path="res://game/gamescripts/nodes/world/collections/world_deco.gd" id="8_deco"]
 [ext_resource type="Script" uid="uid://byq8dj7pajain" path="res://game/gamescripts/nodes/marker/world_cursor.gd" id="9_cursor"]
 [ext_resource type="Script" uid="uid://b3731raomqh8x" path="res://addons/hinterland_tools/editor_cache.gd" id="10_cache"]
 

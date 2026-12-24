@@ -1,1239 +1,250 @@
 {
-  "config": "/home/cornelinux/.godotproj/hinterland-tycoon/tools/vehicles/configs/zil_157_covered_truck.json",
-  "assembly_blend": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/road/zil_157_covered_truck/exports/zil_157_covered_truck_godot.blend",
-  "components": [
+  "key": "zil_157_covered_truck",
+  "source_blend": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/road/zil_157_covered_truck/blend/zil_157_lowpoly_v16_covered.blend",
+  "source_sha256": "baaa2182a016a4685f3a255446a1f552891c4c8c8068140f4b12b39c819883a3",
+  "source_modified": false,
+  "export_config": "tools/vehicles/configs/zil_157_covered_truck.json",
+  "reexported": false,
+  "user_export_preserved": true,
+  "meshes": 1,
+  "materials": {
+    "shader": "mesh/zil_157_atlas.gdshader",
+    "surface_channels": {
+      "R": "specular",
+      "G": "roughness",
+      "B": "metallic"
+    },
+    "specular_red_matches_exported_specular_alpha": true,
+    "rear_glass_clearcoat": 0.16,
+    "rear_glass_clearcoat_roughness": 0.23,
+    "normal_strength": 1,
+    "limitation": "Blender canvas sheen extension is not reproduced; opaque glazing retained as authored."
+  },
+  "triangles": 13843,
+  "atlas_uv": "TEXCOORD_0",
+  "bounds_xyz_metres": [
+    [
+      -1.189777732,
+      1.189777732
+    ],
+    [
+      0,
+      2.890225649
+    ],
+    [
+      -3.342,
+      3.342
+    ]
+  ],
+  "nose": "+Z",
+  "axles_rear_to_front": [
     {
-      "object": "Bed side catches",
-      "name": "Bed side catches",
-      "triangles": 90,
-      "material_count": 1,
-      "atlas_uv": "ZIL157_Atlas",
-      "source": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/road/zil_157_covered_truck/blend/zil_157_lowpoly_v16_covered.blend",
-      "sha256": "baaa2182a016a4685f3a255446a1f552891c4c8c8068140f4b12b39c819883a3",
-      "geometry_uv_normals_sha256": "64ea88c5a4bf4e2d276a25c2fe6da6462db091104cfa01c4f32063e0129a8224",
+      "z": -2.245323,
+      "hub_y": 0.544866,
+      "track_width": 1.875059,
+      "radius": 0.544857
+    },
+    {
+      "z": -1.136164,
+      "hub_y": 0.544866,
+      "track_width": 1.875059,
+      "radius": 0.544857
+    },
+    {
+      "z": 2.41354,
+      "hub_y": 0.544857,
+      "track_width": 1.874545,
+      "radius": 0.544857
+    }
+  ],
+  "measured_source_wheels": {
+    "Front wheel Left": {
       "bounds_xyz": [
         [
-          -0.5903840065002441,
-          0.6144997477531433
+          0.685024082660675,
+          1.1895209550857544
         ],
         [
-          0.33871760964393616,
-          0.8589555025100708
+          0.0,
+          1.0897130966186523
         ],
         [
-          0.713556170463562,
-          0.8130525946617126
+          1.8686833381652832,
+          2.9583966732025146
         ]
       ]
     },
-    {
-      "object": "Bed underframe",
-      "name": "Bed underframe",
-      "triangles": 371,
-      "material_count": 1,
-      "atlas_uv": "ZIL157_Atlas",
-      "source": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/road/zil_157_covered_truck/blend/zil_157_lowpoly_v16_covered.blend",
-      "sha256": "baaa2182a016a4685f3a255446a1f552891c4c8c8068140f4b12b39c819883a3",
-      "geometry_uv_normals_sha256": "5991e01c5ba9e6b280e780fab20f2bd62b272895a4edf7f321f19d156ceecce6",
+    "Front wheel Right": {
       "bounds_xyz": [
         [
-          -0.23248913884162903,
-          0.2288789004087448
+          -1.1895209550857544,
+          -0.6850241422653198
         ],
         [
-          -0.4232774078845978,
-          1.581572413444519
+          0.0,
+          1.0897130966186523
         ],
         [
-          0.36922210454940796,
-          0.6893568634986877
+          1.8686833381652832,
+          2.9583966732025146
         ]
       ]
     },
-    {
-      "object": "Bonnet leading edge",
-      "name": "Bonnet leading edge",
-      "triangles": 190,
-      "material_count": 1,
-      "atlas_uv": "ZIL157_Atlas",
-      "source": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/road/zil_157_covered_truck/blend/zil_157_lowpoly_v16_covered.blend",
-      "sha256": "baaa2182a016a4685f3a255446a1f552891c4c8c8068140f4b12b39c819883a3",
-      "geometry_uv_normals_sha256": "da3e19358fc2bcc347991d655c459b7fb66b35ab7bf60589bd5791e9a67019ec",
+    "Middle wheel Left": {
       "bounds_xyz": [
         [
-          -0.21207685768604279,
-          0.20662875473499298
+          0.685280978679657,
+          1.1897777318954468
         ],
         [
-          -1.87126624584198,
-          -1.7051944732666016
+          9.130452781391796e-06,
+          1.0897222757339478
         ],
         [
-          0.8114242553710938,
-          0.9107663631439209
+          -1.6810201406478882,
+          -0.5913071036338806
         ]
       ]
     },
-    {
-      "object": "Bonnet side panels",
-      "name": "Bonnet side panels",
-      "triangles": 415,
-      "material_count": 1,
-      "atlas_uv": "ZIL157_Atlas",
-      "source": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/road/zil_157_covered_truck/blend/zil_157_lowpoly_v16_covered.blend",
-      "sha256": "baaa2182a016a4685f3a255446a1f552891c4c8c8068140f4b12b39c819883a3",
-      "geometry_uv_normals_sha256": "5fc4cb48dcdd7ccd24b52ba9c41521ec43ddb8615d6e91fadaaea96d538fd678",
+    "Middle wheel Right": {
       "bounds_xyz": [
         [
-          -0.3815157413482666,
-          0.3785569965839386
+          -1.1897777318954468,
+          -0.685280978679657
         ],
         [
-          -1.7057440280914307,
-          -1.1358014345169067
+          9.130452781391796e-06,
+          1.0897222757339478
         ],
         [
-          0.49934378266334534,
-          0.836929202079773
+          -1.6810201406478882,
+          -0.5913071036338806
         ]
       ]
     },
-    {
-      "object": "Bonnet top",
-      "name": "Bonnet top",
-      "triangles": 228,
-      "material_count": 1,
-      "atlas_uv": "ZIL157_Atlas",
-      "source": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/road/zil_157_covered_truck/blend/zil_157_lowpoly_v16_covered.blend",
-      "sha256": "baaa2182a016a4685f3a255446a1f552891c4c8c8068140f4b12b39c819883a3",
-      "geometry_uv_normals_sha256": "c5dbf857f69dabfea8dc17aad93c22ffd7984df918b59d94940cedb8d58a91bd",
+    "Rear wheel Left": {
       "bounds_xyz": [
         [
-          -0.363683819770813,
-          0.36415761709213257
+          0.685280978679657,
+          1.1897777318954468
         ],
         [
-          -1.7079379558563232,
-          -1.1378824710845947
+          9.130452781391796e-06,
+          1.0897222757339478
         ],
         [
-          0.8105398416519165,
-          0.9323204755783081
+          -2.790179491043091,
+          -1.700466275215149
         ]
       ]
     },
-    {
-      "object": "Cab door hinges",
-      "name": "Cab door hinges",
-      "triangles": 72,
-      "material_count": 1,
-      "atlas_uv": "ZIL157_Atlas",
-      "source": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/road/zil_157_covered_truck/blend/zil_157_lowpoly_v16_covered.blend",
-      "sha256": "baaa2182a016a4685f3a255446a1f552891c4c8c8068140f4b12b39c819883a3",
-      "geometry_uv_normals_sha256": "89bc4380706b9928d26e6e882a6d03a763c4ef9c8caf422a44e1e4be8613a308",
+    "Rear wheel Right": {
       "bounds_xyz": [
         [
-          -0.41890475153923035,
-          0.41557973623275757
+          -1.1897777318954468,
+          -0.685280978679657
         ],
         [
-          -1.0235377550125122,
-          -1.0079948902130127
+          9.130452781391796e-06,
+          1.0897222757339478
         ],
         [
-          0.560266375541687,
-          0.8929486274719238
-        ]
-      ]
-    },
-    {
-      "object": "Cab shell \u00b7 rebuilt",
-      "name": "Cab shell \u00b7 rebuilt",
-      "triangles": 1266,
-      "material_count": 1,
-      "atlas_uv": "ZIL157_Atlas",
-      "source": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/road/zil_157_covered_truck/blend/zil_157_lowpoly_v16_covered.blend",
-      "sha256": "baaa2182a016a4685f3a255446a1f552891c4c8c8068140f4b12b39c819883a3",
-      "geometry_uv_normals_sha256": "6f04e7adf6bfc277672bd86b2a22cdd3e7123c99c4ae444a78bb30b4077fff80",
-      "bounds_xyz": [
-        [
-          -0.4555000066757202,
-          0.45350000262260437
-        ],
-        [
-          -1.1619999408721924,
-          -0.4359999895095825
-        ],
-        [
-          0.4490000009536743,
-          1.246999979019165
-        ]
-      ]
-    },
-    {
-      "object": "Canvas bow 01",
-      "name": "Canvas bow 01",
-      "triangles": 100,
-      "material_count": 1,
-      "atlas_uv": "ZIL157_Atlas",
-      "source": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/road/zil_157_covered_truck/blend/zil_157_lowpoly_v16_covered.blend",
-      "sha256": "baaa2182a016a4685f3a255446a1f552891c4c8c8068140f4b12b39c819883a3",
-      "geometry_uv_normals_sha256": "fd085c1baf5b8d720ed172d5d000415e8a5177b7718f743bf144fda61ddc1bd4",
-      "bounds_xyz": [
-        [
-          -0.5519999861717224,
-          0.5760000348091125
-        ],
-        [
-          -0.40799999237060547,
-          -0.37199997901916504
-        ],
-        [
-          0.718999981880188,
-          1.5339999198913574
-        ]
-      ]
-    },
-    {
-      "object": "Canvas bow 02",
-      "name": "Canvas bow 02",
-      "triangles": 100,
-      "material_count": 1,
-      "atlas_uv": "ZIL157_Atlas",
-      "source": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/road/zil_157_covered_truck/blend/zil_157_lowpoly_v16_covered.blend",
-      "sha256": "baaa2182a016a4685f3a255446a1f552891c4c8c8068140f4b12b39c819883a3",
-      "geometry_uv_normals_sha256": "4dca7187b717b62718d9e92feadddad88c3911e7cc28b7021ba7844248ee0be3",
-      "bounds_xyz": [
-        [
-          -0.5519999861717224,
-          0.5760000348091125
-        ],
-        [
-          0.07200000435113907,
-          0.1080000028014183
-        ],
-        [
-          0.718999981880188,
-          1.5339999198913574
-        ]
-      ]
-    },
-    {
-      "object": "Canvas bow 03",
-      "name": "Canvas bow 03",
-      "triangles": 100,
-      "material_count": 1,
-      "atlas_uv": "ZIL157_Atlas",
-      "source": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/road/zil_157_covered_truck/blend/zil_157_lowpoly_v16_covered.blend",
-      "sha256": "baaa2182a016a4685f3a255446a1f552891c4c8c8068140f4b12b39c819883a3",
-      "geometry_uv_normals_sha256": "d80892d2c81b686ce1d443386a04fc903a0b496c2454319a8d14ea6048ba9351",
-      "bounds_xyz": [
-        [
-          -0.5519999861717224,
-          0.5760000348091125
-        ],
-        [
-          0.5619999766349792,
-          0.5979999899864197
-        ],
-        [
-          0.718999981880188,
-          1.5339999198913574
-        ]
-      ]
-    },
-    {
-      "object": "Canvas bow 04",
-      "name": "Canvas bow 04",
-      "triangles": 100,
-      "material_count": 1,
-      "atlas_uv": "ZIL157_Atlas",
-      "source": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/road/zil_157_covered_truck/blend/zil_157_lowpoly_v16_covered.blend",
-      "sha256": "baaa2182a016a4685f3a255446a1f552891c4c8c8068140f4b12b39c819883a3",
-      "geometry_uv_normals_sha256": "1ad06c79c454d8c26956fcce602d63d7f31d62f4030f6ced3d8274dce05bbb3a",
-      "bounds_xyz": [
-        [
-          -0.5519999861717224,
-          0.5760000348091125
-        ],
-        [
-          1.0419999361038208,
-          1.0779999494552612
-        ],
-        [
-          0.718999981880188,
-          1.5339999198913574
-        ]
-      ]
-    },
-    {
-      "object": "Canvas bow 05",
-      "name": "Canvas bow 05",
-      "triangles": 100,
-      "material_count": 1,
-      "atlas_uv": "ZIL157_Atlas",
-      "source": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/road/zil_157_covered_truck/blend/zil_157_lowpoly_v16_covered.blend",
-      "sha256": "baaa2182a016a4685f3a255446a1f552891c4c8c8068140f4b12b39c819883a3",
-      "geometry_uv_normals_sha256": "16b030f517578ab42973e29d5d1ce2e41cbfcc6845a92f271f27b2a11b623acb",
-      "bounds_xyz": [
-        [
-          -0.5519999861717224,
-          0.5760000348091125
-        ],
-        [
-          1.5230000019073486,
-          1.559000015258789
-        ],
-        [
-          0.718999981880188,
-          1.5339999198913574
-        ]
-      ]
-    },
-    {
-      "object": "Canvas bow mounts",
-      "name": "Canvas bow mounts",
-      "triangles": 330,
-      "material_count": 1,
-      "atlas_uv": "ZIL157_Atlas",
-      "source": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/road/zil_157_covered_truck/blend/zil_157_lowpoly_v16_covered.blend",
-      "sha256": "baaa2182a016a4685f3a255446a1f552891c4c8c8068140f4b12b39c819883a3",
-      "geometry_uv_normals_sha256": "03db470edbb4cdec06e42f0ad388d702508d0e2619881ea6e4c8508c740ca889",
-      "bounds_xyz": [
-        [
-          -0.5655403733253479,
-          0.5893527865409851
-        ],
-        [
-          -0.41150543093681335,
-          1.563565731048584
-        ],
-        [
-          0.7134408354759216,
-          0.9033074378967285
-        ]
-      ]
-    },
-    {
-      "object": "Canvas cover \u00b7 fitted",
-      "name": "Canvas cover \u00b7 fitted",
-      "triangles": 352,
-      "material_count": 2,
-      "atlas_uv": "ZIL157_Atlas",
-      "source": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/road/zil_157_covered_truck/blend/zil_157_lowpoly_v16_covered.blend",
-      "sha256": "baaa2182a016a4685f3a255446a1f552891c4c8c8068140f4b12b39c819883a3",
-      "geometry_uv_normals_sha256": "159a936230e38ef4639969ccecbfcbfb0ab9b4fce9fa62eaf2ddc222f59fb0b1",
-      "bounds_xyz": [
-        [
-          -0.5717999935150146,
-          0.59579998254776
-        ],
-        [
-          -0.43700000643730164,
-          1.6086000204086304
-        ],
-        [
-          0.8650000095367432,
-          1.5394999980926514
-        ]
-      ]
-    },
-    {
-      "object": "Canvas hem return \u00b7 tucked with lower backing",
-      "name": "Canvas hem return \u00b7 tucked with lower backing",
-      "triangles": 72,
-      "material_count": 2,
-      "atlas_uv": "ZIL157_Atlas",
-      "source": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/road/zil_157_covered_truck/blend/zil_157_lowpoly_v16_covered.blend",
-      "sha256": "baaa2182a016a4685f3a255446a1f552891c4c8c8068140f4b12b39c819883a3",
-      "geometry_uv_normals_sha256": "3f6b374809a913f899b5bc2a112029325061cabbb3b9f83a1169f2c471d0d845",
-      "bounds_xyz": [
-        [
-          -0.5717999935150146,
-          0.59579998254776
-        ],
-        [
-          -0.4336000084877014,
-          1.6086000204086304
-        ],
-        [
-          0.7099999785423279,
-          0.906000018119812
-        ]
-      ]
-    },
-    {
-      "object": "Cargo bed",
-      "name": "Cargo bed",
-      "triangles": 775,
-      "material_count": 1,
-      "atlas_uv": "ZIL157_Atlas",
-      "source": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/road/zil_157_covered_truck/blend/zil_157_lowpoly_v16_covered.blend",
-      "sha256": "baaa2182a016a4685f3a255446a1f552891c4c8c8068140f4b12b39c819883a3",
-      "geometry_uv_normals_sha256": "8e0730c5d605bb999f39971e8a1d577086b017af3ca0fde46ade56b27222ec99",
-      "bounds_xyz": [
-        [
-          -0.5959731936454773,
-          0.6197856664657593
-        ],
-        [
-          -0.42476052045822144,
-          1.5778335332870483
-        ],
-        [
-          0.6172446012496948,
-          1.2063634395599365
-        ]
-      ]
-    },
-    {
-      "object": "Chassis frame",
-      "name": "Chassis frame",
-      "triangles": 140,
-      "material_count": 1,
-      "atlas_uv": "ZIL157_Atlas",
-      "source": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/road/zil_157_covered_truck/blend/zil_157_lowpoly_v16_covered.blend",
-      "sha256": "baaa2182a016a4685f3a255446a1f552891c4c8c8068140f4b12b39c819883a3",
-      "geometry_uv_normals_sha256": "151314531b5c3a9538a1bead0106c3c5a1c0f3557d4e4572e2430be8bea1f3ca",
-      "bounds_xyz": [
-        [
-          -0.38379207253456116,
-          0.38040876388549805
-        ],
-        [
-          -1.9144742488861084,
-          1.5463721752166748
-        ],
-        [
-          0.38635337352752686,
-          0.5040807127952576
-        ]
-      ]
-    },
-    {
-      "object": "Fenders and supports",
-      "name": "Fenders and supports",
-      "triangles": 1324,
-      "material_count": 1,
-      "atlas_uv": "ZIL157_Atlas",
-      "source": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/road/zil_157_covered_truck/blend/zil_157_lowpoly_v16_covered.blend",
-      "sha256": "baaa2182a016a4685f3a255446a1f552891c4c8c8068140f4b12b39c819883a3",
-      "geometry_uv_normals_sha256": "a0484c68165fb9d46e59a9845cff879df5cdaefb0078a41726f061fd71e2f39b",
-      "bounds_xyz": [
-        [
-          -0.5656389594078064,
-          0.5657728910446167
-        ],
-        [
-          -1.8048322200775146,
-          -1.031238317489624
-        ],
-        [
-          0.36032798886299133,
-          0.67903071641922
-        ]
-      ]
-    },
-    {
-      "object": "Front axle",
-      "name": "Front axle",
-      "triangles": 56,
-      "material_count": 1,
-      "atlas_uv": "ZIL157_Atlas",
-      "source": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/road/zil_157_covered_truck/blend/zil_157_lowpoly_v16_covered.blend",
-      "sha256": "baaa2182a016a4685f3a255446a1f552891c4c8c8068140f4b12b39c819883a3",
-      "geometry_uv_normals_sha256": "8f4282ef2c538e9dc63918bef6f5cc8026f3cca0a4e918ec40280698fe753726",
-      "bounds_xyz": [
-        [
-          -0.39000001549720764,
-          0.38600000739097595
-        ],
-        [
-          -1.594904899597168,
-          -1.4589049816131592
-        ],
-        [
-          0.19300000369548798,
-          0.32899999618530273
-        ]
-      ]
-    },
-    {
-      "object": "Front bumper assembly",
-      "name": "Front bumper assembly",
-      "triangles": 321,
-      "material_count": 1,
-      "atlas_uv": "ZIL157_Atlas",
-      "source": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/road/zil_157_covered_truck/blend/zil_157_lowpoly_v16_covered.blend",
-      "sha256": "baaa2182a016a4685f3a255446a1f552891c4c8c8068140f4b12b39c819883a3",
-      "geometry_uv_normals_sha256": "78e3884a78b68cc793846b91af9b746979ae536cabd53bbe120b6f33b2a606b9",
-      "bounds_xyz": [
-        [
-          -0.5124738216400146,
-          0.5124437212944031
-        ],
-        [
-          -2.033006191253662,
-          -1.8450242280960083
-        ],
-        [
-          0.32875189185142517,
-          0.5067608952522278
-        ]
-      ]
-    },
-    {
-      "object": "Front wheel Left",
-      "name": "Front wheel Left",
-      "triangles": 552,
-      "material_count": 1,
-      "atlas_uv": "ZIL157_Atlas",
-      "source": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/road/zil_157_covered_truck/blend/zil_157_lowpoly_v16_covered.blend",
-      "sha256": "baaa2182a016a4685f3a255446a1f552891c4c8c8068140f4b12b39c819883a3",
-      "geometry_uv_normals_sha256": "160aa7238e2dfc20505c852ea0a5a19ce3bbf99216d932a5e5a7199433dc8e2b",
-      "bounds_xyz": [
-        [
-          0.37160998582839966,
-          0.6466100215911865
-        ],
-        [
-          -1.8239049911499023,
-          -1.2299048900604248
-        ],
-        [
-          -0.03595498204231262,
-          0.5580450296401978
-        ]
-      ]
-    },
-    {
-      "object": "Front wheel Right",
-      "name": "Front wheel Right",
-      "triangles": 552,
-      "material_count": 1,
-      "atlas_uv": "ZIL157_Atlas",
-      "source": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/road/zil_157_covered_truck/blend/zil_157_lowpoly_v16_covered.blend",
-      "sha256": "baaa2182a016a4685f3a255446a1f552891c4c8c8068140f4b12b39c819883a3",
-      "geometry_uv_normals_sha256": "b1b38f597d30c7dcedcd96259b92fb21625d46633d8593d774e4292231df7bf4",
-      "bounds_xyz": [
-        [
-          -0.6502000093460083,
-          -0.3752000033855438
-        ],
-        [
-          -1.8239049911499023,
-          -1.2299048900604248
-        ],
-        [
-          -0.03595498204231262,
-          0.5580450296401978
-        ]
-      ]
-    },
-    {
-      "object": "Fuel tank and toolbox assembly",
-      "name": "Fuel tank and toolbox assembly",
-      "triangles": 383,
-      "material_count": 1,
-      "atlas_uv": "ZIL157_Atlas",
-      "source": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/road/zil_157_covered_truck/blend/zil_157_lowpoly_v16_covered.blend",
-      "sha256": "baaa2182a016a4685f3a255446a1f552891c4c8c8068140f4b12b39c819883a3",
-      "geometry_uv_normals_sha256": "c1d36bc8f09fd9fe0f0e15247b306291c616f7e283ad389086d822e846094964",
-      "bounds_xyz": [
-        [
-          -0.6133589744567871,
-          0.6097710132598877
-        ],
-        [
-          -0.4122557044029236,
-          0.11313443630933762
-        ],
-        [
-          0.3814350366592407,
-          0.6338732242584229
-        ]
-      ]
-    },
-    {
-      "object": "Interior bed seat brackets",
-      "name": "Interior bed seat brackets",
-      "triangles": 34,
-      "material_count": 1,
-      "atlas_uv": "ZIL157_Atlas",
-      "source": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/road/zil_157_covered_truck/blend/zil_157_lowpoly_v16_covered.blend",
-      "sha256": "baaa2182a016a4685f3a255446a1f552891c4c8c8068140f4b12b39c819883a3",
-      "geometry_uv_normals_sha256": "64d4698d823822d0341e000d845bd771b293ecc1d60963c2b3cdd456e16036ef",
-      "bounds_xyz": [
-        [
-          -0.517361581325531,
-          0.5411739945411682
-        ],
-        [
-          0.08361846208572388,
-          1.0667858123779297
-        ],
-        [
-          0.9217588305473328,
-          1.0916842222213745
-        ]
-      ]
-    },
-    {
-      "object": "Interior folded seats",
-      "name": "Interior folded seats",
-      "triangles": 44,
-      "material_count": 1,
-      "atlas_uv": "ZIL157_Atlas",
-      "source": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/road/zil_157_covered_truck/blend/zil_157_lowpoly_v16_covered.blend",
-      "sha256": "baaa2182a016a4685f3a255446a1f552891c4c8c8068140f4b12b39c819883a3",
-      "geometry_uv_normals_sha256": "42f3e4adc7015b28abe2c5c347d9c88dd05ec506fff71aa0752e293442b7b89f",
-      "bounds_xyz": [
-        [
-          -0.512352466583252,
-          0.5358973145484924
-        ],
-        [
-          0.0858660489320755,
-          1.0662765502929688
-        ],
-        [
-          0.8580641150474548,
-          1.0868695974349976
-        ]
-      ]
-    },
-    {
-      "object": "Left door \u00b7 rebuilt",
-      "name": "Left door \u00b7 rebuilt",
-      "triangles": 539,
-      "material_count": 1,
-      "atlas_uv": "ZIL157_Atlas",
-      "source": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/road/zil_157_covered_truck/blend/zil_157_lowpoly_v16_covered.blend",
-      "sha256": "baaa2182a016a4685f3a255446a1f552891c4c8c8068140f4b12b39c819883a3",
-      "geometry_uv_normals_sha256": "cb4cb385554c8968212af1ef8175157ebef9e4a25e790b14afc6a6776fc9cfb4",
-      "bounds_xyz": [
-        [
-          0.3808964192867279,
-          0.4873407483100891
-        ],
-        [
-          -1.0149999856948853,
-          -0.5720000267028809
-        ],
-        [
-          0.4819999933242798,
-          1.1089999675750732
-        ]
-      ]
-    },
-    {
-      "object": "Left fender marker light",
-      "name": "Left fender marker light",
-      "triangles": 72,
-      "material_count": 1,
-      "atlas_uv": "ZIL157_Atlas",
-      "source": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/road/zil_157_covered_truck/blend/zil_157_lowpoly_v16_covered.blend",
-      "sha256": "baaa2182a016a4685f3a255446a1f552891c4c8c8068140f4b12b39c819883a3",
-      "geometry_uv_normals_sha256": "fc93090c54820f6fb5a23d3cfcb099b79570b92836b902107c5cd384b83e0931",
-      "bounds_xyz": [
-        [
-          0.4090000092983246,
-          0.4390000104904175
-        ],
-        [
-          -1.7209999561309814,
-          -1.687000036239624
-        ],
-        [
-          0.6307204365730286,
-          0.6690000295639038
-        ]
-      ]
-    },
-    {
-      "object": "Left headlamp assembly",
-      "name": "Left headlamp assembly",
-      "triangles": 300,
-      "material_count": 1,
-      "atlas_uv": "ZIL157_Atlas",
-      "source": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/road/zil_157_covered_truck/blend/zil_157_lowpoly_v16_covered.blend",
-      "sha256": "baaa2182a016a4685f3a255446a1f552891c4c8c8068140f4b12b39c819883a3",
-      "geometry_uv_normals_sha256": "1862f39af8a9627d1835a17ec93e273a0af521ccef788609c616a9cf030bc24d",
-      "bounds_xyz": [
-        [
-          0.21799999475479126,
-          0.3580000102519989
-        ],
-        [
-          -1.8131999969482422,
-          -1.6390000581741333
-        ],
-        [
-          0.5692281723022461,
-          0.7795318961143494
-        ]
-      ]
-    },
-    {
-      "object": "Left mirror",
-      "name": "Left mirror",
-      "triangles": 96,
-      "material_count": 1,
-      "atlas_uv": "ZIL157_Atlas",
-      "source": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/road/zil_157_covered_truck/blend/zil_157_lowpoly_v16_covered.blend",
-      "sha256": "baaa2182a016a4685f3a255446a1f552891c4c8c8068140f4b12b39c819883a3",
-      "geometry_uv_normals_sha256": "c4d20e187c084c27ac5fe0ebc94c71bd19ebdd9410b72287e3b77340df43a66f",
-      "bounds_xyz": [
-        [
-          0.41588762402534485,
-          0.5748590230941772
-        ],
-        [
-          -1.0111573934555054,
-          -0.9522202014923096
-        ],
-        [
-          0.8738425374031067,
-          1.018059492111206
-        ]
-      ]
-    },
-    {
-      "object": "Lower radiator shroud",
-      "name": "Lower radiator shroud",
-      "triangles": 36,
-      "material_count": 1,
-      "atlas_uv": "ZIL157_Atlas",
-      "source": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/road/zil_157_covered_truck/blend/zil_157_lowpoly_v16_covered.blend",
-      "sha256": "baaa2182a016a4685f3a255446a1f552891c4c8c8068140f4b12b39c819883a3",
-      "geometry_uv_normals_sha256": "7e621b5db1b4865d580dc31f56b37ab04cdff842c05c2930f1f1284ee2c65604",
-      "bounds_xyz": [
-        [
-          -0.1201174259185791,
-          0.12483277916908264
-        ],
-        [
-          -1.7646758556365967,
-          -1.2607530355453491
-        ],
-        [
-          0.4292151927947998,
-          0.5343939065933228
-        ]
-      ]
-    },
-    {
-      "object": "Middle axle",
-      "name": "Middle axle",
-      "triangles": 56,
-      "material_count": 1,
-      "atlas_uv": "ZIL157_Atlas",
-      "source": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/road/zil_157_covered_truck/blend/zil_157_lowpoly_v16_covered.blend",
-      "sha256": "baaa2182a016a4685f3a255446a1f552891c4c8c8068140f4b12b39c819883a3",
-      "geometry_uv_normals_sha256": "ffd90069588311238e0c6cee8ceadcc0cd19bd846c319674bcfd9e6368f90e4b",
-      "bounds_xyz": [
-        [
-          -0.39000001549720764,
-          0.38600000739097595
-        ],
-        [
-          0.3400300145149231,
-          0.47602999210357666
-        ],
-        [
-          0.19300000369548798,
-          0.32899999618530273
-        ]
-      ]
-    },
-    {
-      "object": "Middle wheel Left",
-      "name": "Middle wheel Left",
-      "triangles": 552,
-      "material_count": 1,
-      "atlas_uv": "ZIL157_Atlas",
-      "source": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/road/zil_157_covered_truck/blend/zil_157_lowpoly_v16_covered.blend",
-      "sha256": "baaa2182a016a4685f3a255446a1f552891c4c8c8068140f4b12b39c819883a3",
-      "geometry_uv_normals_sha256": "b84465059fc2b5d0e15c4c7e1d3d95d6a26fec4585a087d9807dd13c705244dc",
-      "bounds_xyz": [
-        [
-          0.37174999713897705,
-          0.6467499732971191
-        ],
-        [
-          0.11103001236915588,
-          0.7050299644470215
-        ],
-        [
-          -0.03595000505447388,
-          0.5580499768257141
-        ]
-      ]
-    },
-    {
-      "object": "Middle wheel Right",
-      "name": "Middle wheel Right",
-      "triangles": 552,
-      "material_count": 1,
-      "atlas_uv": "ZIL157_Atlas",
-      "source": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/road/zil_157_covered_truck/blend/zil_157_lowpoly_v16_covered.blend",
-      "sha256": "baaa2182a016a4685f3a255446a1f552891c4c8c8068140f4b12b39c819883a3",
-      "geometry_uv_normals_sha256": "1ad399e02e4fc9b101e3eb573633b6dd208bedac3a0b90e90a718a6c05db3036",
-      "bounds_xyz": [
-        [
-          -0.6503399610519409,
-          -0.37533998489379883
-        ],
-        [
-          0.11103001236915588,
-          0.7050299644470215
-        ],
-        [
-          -0.03595000505447388,
-          0.5580499768257141
-        ]
-      ]
-    },
-    {
-      "object": "Radiator assembly",
-      "name": "Radiator assembly",
-      "triangles": 264,
-      "material_count": 1,
-      "atlas_uv": "ZIL157_Atlas",
-      "source": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/road/zil_157_covered_truck/blend/zil_157_lowpoly_v16_covered.blend",
-      "sha256": "baaa2182a016a4685f3a255446a1f552891c4c8c8068140f4b12b39c819883a3",
-      "geometry_uv_normals_sha256": "e1ddbdcc5da9e33e8848d4584abcdf67bdc846e4a76800c39c77f8a9f5e5cb00",
-      "bounds_xyz": [
-        [
-          -0.21780000627040863,
-          0.2142000049352646
-        ],
-        [
-          -1.8919999599456787,
-          -1.66897714138031
-        ],
-        [
-          0.4860000014305115,
-          0.8220000267028809
-        ]
-      ]
-    },
-    {
-      "object": "Rear axle",
-      "name": "Rear axle",
-      "triangles": 56,
-      "material_count": 1,
-      "atlas_uv": "ZIL157_Atlas",
-      "source": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/road/zil_157_covered_truck/blend/zil_157_lowpoly_v16_covered.blend",
-      "sha256": "baaa2182a016a4685f3a255446a1f552891c4c8c8068140f4b12b39c819883a3",
-      "geometry_uv_normals_sha256": "6885af121c15c7fbc2200a707aba90083f18388fa56ae1d7ca091cd01ee13475",
-      "bounds_xyz": [
-        [
-          -0.39000001549720764,
-          0.38600000739097595
-        ],
-        [
-          0.944629967212677,
-          1.0806299448013306
-        ],
-        [
-          0.19300000369548798,
-          0.32899999618530273
-        ]
-      ]
-    },
-    {
-      "object": "Rear cab window \u00b7 seal and glass",
-      "name": "Rear cab window \u00b7 seal and glass",
-      "triangles": 170,
-      "material_count": 2,
-      "atlas_uv": "ZIL157_Atlas",
-      "source": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/road/zil_157_covered_truck/blend/zil_157_lowpoly_v16_covered.blend",
-      "sha256": "baaa2182a016a4685f3a255446a1f552891c4c8c8068140f4b12b39c819883a3",
-      "geometry_uv_normals_sha256": "4f556be84051db4a5cc91f311a2182f240df43e761e7f09c3f288c8625b4c0d2",
-      "bounds_xyz": [
-        [
-          -0.19040001928806305,
-          0.1884000152349472
-        ],
-        [
-          -0.4747360050678253,
-          -0.4409486949443817
-        ],
-        [
-          0.9515999555587769,
-          1.092400074005127
-        ]
-      ]
-    },
-    {
-      "object": "Rear wheel Left",
-      "name": "Rear wheel Left",
-      "triangles": 552,
-      "material_count": 1,
-      "atlas_uv": "ZIL157_Atlas",
-      "source": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/road/zil_157_covered_truck/blend/zil_157_lowpoly_v16_covered.blend",
-      "sha256": "baaa2182a016a4685f3a255446a1f552891c4c8c8068140f4b12b39c819883a3",
-      "geometry_uv_normals_sha256": "74b6b753795ff6f548be2899fcb51e2943831e5ee188bab8ffb869ee86bbedaf",
-      "bounds_xyz": [
-        [
-          0.37174999713897705,
-          0.6467499732971191
-        ],
-        [
-          0.7156299948692322,
-          1.3096299171447754
-        ],
-        [
-          -0.03595000505447388,
-          0.5580499768257141
-        ]
-      ]
-    },
-    {
-      "object": "Rear wheel Right",
-      "name": "Rear wheel Right",
-      "triangles": 552,
-      "material_count": 1,
-      "atlas_uv": "ZIL157_Atlas",
-      "source": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/road/zil_157_covered_truck/blend/zil_157_lowpoly_v16_covered.blend",
-      "sha256": "baaa2182a016a4685f3a255446a1f552891c4c8c8068140f4b12b39c819883a3",
-      "geometry_uv_normals_sha256": "ba54afa209e27e3fc18f6352f616efd20a9df8a933bc935564e011625a321d73",
-      "bounds_xyz": [
-        [
-          -0.6503399610519409,
-          -0.37533998489379883
-        ],
-        [
-          0.7156299948692322,
-          1.3096299171447754
-        ],
-        [
-          -0.03595000505447388,
-          0.5580499768257141
-        ]
-      ]
-    },
-    {
-      "object": "Right door \u00b7 rebuilt",
-      "name": "Right door \u00b7 rebuilt",
-      "triangles": 541,
-      "material_count": 1,
-      "atlas_uv": "ZIL157_Atlas",
-      "source": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/road/zil_157_covered_truck/blend/zil_157_lowpoly_v16_covered.blend",
-      "sha256": "baaa2182a016a4685f3a255446a1f552891c4c8c8068140f4b12b39c819883a3",
-      "geometry_uv_normals_sha256": "8f2100d4a9e6043407bd1b330d9ca98f1cd675fe9e0d713385048a5f150586ba",
-      "bounds_xyz": [
-        [
-          -0.48934075236320496,
-          -0.38289642333984375
-        ],
-        [
-          -1.0149999856948853,
-          -0.5720000267028809
-        ],
-        [
-          0.4819999933242798,
-          1.1089999675750732
-        ]
-      ]
-    },
-    {
-      "object": "Right fender marker light",
-      "name": "Right fender marker light",
-      "triangles": 72,
-      "material_count": 1,
-      "atlas_uv": "ZIL157_Atlas",
-      "source": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/road/zil_157_covered_truck/blend/zil_157_lowpoly_v16_covered.blend",
-      "sha256": "baaa2182a016a4685f3a255446a1f552891c4c8c8068140f4b12b39c819883a3",
-      "geometry_uv_normals_sha256": "3aa430c535b5fa884d0be1b9ef211987d3acd48fa48230fc2546868675f3d2fb",
-      "bounds_xyz": [
-        [
-          -0.4424999952316284,
-          -0.4124999940395355
-        ],
-        [
-          -1.7209999561309814,
-          -1.687000036239624
-        ],
-        [
-          0.630747377872467,
-          0.6690000295639038
-        ]
-      ]
-    },
-    {
-      "object": "Right headlamp assembly",
-      "name": "Right headlamp assembly",
-      "triangles": 300,
-      "material_count": 1,
-      "atlas_uv": "ZIL157_Atlas",
-      "source": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/road/zil_157_covered_truck/blend/zil_157_lowpoly_v16_covered.blend",
-      "sha256": "baaa2182a016a4685f3a255446a1f552891c4c8c8068140f4b12b39c819883a3",
-      "geometry_uv_normals_sha256": "3096f8cb969700591307ddba5d3ac3d99e9f3176eeff39469371b655e5b7b758",
-      "bounds_xyz": [
-        [
-          -0.3619999885559082,
-          -0.22200000286102295
-        ],
-        [
-          -1.8131999969482422,
-          -1.6390000581741333
-        ],
-        [
-          0.5692920088768005,
-          0.7795318961143494
-        ]
-      ]
-    },
-    {
-      "object": "Right mirror",
-      "name": "Right mirror",
-      "triangles": 90,
-      "material_count": 1,
-      "atlas_uv": "ZIL157_Atlas",
-      "source": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/road/zil_157_covered_truck/blend/zil_157_lowpoly_v16_covered.blend",
-      "sha256": "baaa2182a016a4685f3a255446a1f552891c4c8c8068140f4b12b39c819883a3",
-      "geometry_uv_normals_sha256": "9e1b97456b4bee0e731215fdc495eb418578e3173c727a97c9af1cceae9a8469",
-      "bounds_xyz": [
-        [
-          -0.5784470438957214,
-          -0.41950684785842896
-        ],
-        [
-          -1.0100791454315186,
-          -0.9522202014923096
-        ],
-        [
-          0.874481737613678,
-          1.018059492111206
-        ]
-      ]
-    },
-    {
-      "object": "Running boards and steps",
-      "name": "Running boards and steps",
-      "triangles": 146,
-      "material_count": 1,
-      "atlas_uv": "ZIL157_Atlas",
-      "source": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/road/zil_157_covered_truck/blend/zil_157_lowpoly_v16_covered.blend",
-      "sha256": "baaa2182a016a4685f3a255446a1f552891c4c8c8068140f4b12b39c819883a3",
-      "geometry_uv_normals_sha256": "1ab9cc052430f578a684005bb1f916b2895da91d67ad1f036a4b7f861500a7fc",
-      "bounds_xyz": [
-        [
-          -0.5628666877746582,
-          0.5592787265777588
-        ],
-        [
-          -1.02902352809906,
-          -0.477785587310791
-        ],
-        [
-          0.35465094447135925,
-          0.49120110273361206
-        ]
-      ]
-    },
-    {
-      "object": "Tailgate assembly",
-      "name": "Tailgate assembly",
-      "triangles": 242,
-      "material_count": 1,
-      "atlas_uv": "ZIL157_Atlas",
-      "source": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/road/zil_157_covered_truck/blend/zil_157_lowpoly_v16_covered.blend",
-      "sha256": "baaa2182a016a4685f3a255446a1f552891c4c8c8068140f4b12b39c819883a3",
-      "geometry_uv_normals_sha256": "73e5e3a07968d0d434c77e6b7c425bf5bd0a4c8f8ba697ca809848c00b2ae498",
-      "bounds_xyz": [
-        [
-          -0.5894913077354431,
-          0.6133037209510803
-        ],
-        [
-          1.5622730255126953,
-          1.5936990976333618
-        ],
-        [
-          0.6497708559036255,
-          0.8997546434402466
-        ]
-      ]
-    },
-    {
-      "object": "Tailgate hinges",
-      "name": "Tailgate hinges",
-      "triangles": 70,
-      "material_count": 1,
-      "atlas_uv": "ZIL157_Atlas",
-      "source": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/road/zil_157_covered_truck/blend/zil_157_lowpoly_v16_covered.blend",
-      "sha256": "baaa2182a016a4685f3a255446a1f552891c4c8c8068140f4b12b39c819883a3",
-      "geometry_uv_normals_sha256": "fc3c780f2c55fb5248c35b44238096b3f111e72226a34087baef660b4296ec3d",
-      "bounds_xyz": [
-        [
-          -0.42083925008773804,
-          0.43771010637283325
-        ],
-        [
-          1.5904099941253662,
-          1.5951275825500488
-        ],
-        [
-          0.6596176028251648,
-          0.6948374509811401
-        ]
-      ]
-    },
-    {
-      "object": "Tailgate latch bar",
-      "name": "Tailgate latch bar",
-      "triangles": 50,
-      "material_count": 1,
-      "atlas_uv": "ZIL157_Atlas",
-      "source": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/road/zil_157_covered_truck/blend/zil_157_lowpoly_v16_covered.blend",
-      "sha256": "baaa2182a016a4685f3a255446a1f552891c4c8c8068140f4b12b39c819883a3",
-      "geometry_uv_normals_sha256": "843d526220f3523bd55174c54a1ea6fcfde56fb8a3df02721b58e586ba9879fe",
-      "bounds_xyz": [
-        [
-          -0.48757702112197876,
-          0.4839107394218445
-        ],
-        [
-          1.5913137197494507,
-          1.6104260683059692
-        ],
-        [
-          0.8263621926307678,
-          0.8481833338737488
-        ]
-      ]
-    },
-    {
-      "object": "Windscreen frame",
-      "name": "Windscreen frame",
-      "triangles": 344,
-      "material_count": 1,
-      "atlas_uv": "ZIL157_Atlas",
-      "source": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/road/zil_157_covered_truck/blend/zil_157_lowpoly_v16_covered.blend",
-      "sha256": "baaa2182a016a4685f3a255446a1f552891c4c8c8068140f4b12b39c819883a3",
-      "geometry_uv_normals_sha256": "a22a55b7d702cad1329ad178f5940943589c8ac9974fc47723cd853811e3819e",
-      "bounds_xyz": [
-        [
-          -0.3589876592159271,
-          0.36062145233154297
-        ],
-        [
-          -1.070304274559021,
-          -0.9495558738708496
-        ],
-        [
-          0.9473333358764648,
-          1.1725928783416748
-        ]
-      ]
-    },
-    {
-      "object": "Windscreen glass",
-      "name": "Windscreen glass",
-      "triangles": 34,
-      "material_count": 1,
-      "atlas_uv": "ZIL157_Atlas",
-      "source": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/road/zil_157_covered_truck/blend/zil_157_lowpoly_v16_covered.blend",
-      "sha256": "baaa2182a016a4685f3a255446a1f552891c4c8c8068140f4b12b39c819883a3",
-      "geometry_uv_normals_sha256": "92857c38927c19a8a9a4cae67bda4e8d4a0604254f83b4ec6b6e0c6d6f853900",
-      "bounds_xyz": [
-        [
-          -0.3454696238040924,
-          0.34710344672203064
-        ],
-        [
-          -1.07048761844635,
-          -0.9648878574371338
-        ],
-        [
-          0.9623310565948486,
-          1.1725928783416748
-        ]
-      ]
-    },
-    {
-      "object": "Wipers and mounts",
-      "name": "Wipers and mounts",
-      "triangles": 90,
-      "material_count": 1,
-      "atlas_uv": "ZIL157_Atlas",
-      "source": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/road/zil_157_covered_truck/blend/zil_157_lowpoly_v16_covered.blend",
-      "sha256": "baaa2182a016a4685f3a255446a1f552891c4c8c8068140f4b12b39c819883a3",
-      "geometry_uv_normals_sha256": "cd232b48e23dd3716b30c868b7c3999171eb6b86f6838eb17da916e81c106d66",
-      "bounds_xyz": [
-        [
-          -0.18721865117549896,
-          0.18358376622200012
-        ],
-        [
-          -1.025693416595459,
-          -0.9851288795471191
-        ],
-        [
-          1.0705995559692383,
-          1.1820435523986816
+          -2.790179491043091,
+          -1.700466275215149
         ]
       ]
     }
-  ],
-  "meshes": 1,
-  "materials": 3,
-  "triangles": 13843,
-  "assembly_bounds_xyz": [
-    [
-      -0.6503399610519409,
-      0.6467499732971191
-    ],
-    [
-      -2.033006191253662,
-      1.6104260683059692
-    ],
-    [
-      -0.03595498204231262,
-      1.5394999980926514
-    ]
-  ],
-  "runtime_bounds_xyz": [
-    [
-      -1.1897777318954468,
-      1.1897777318954468
-    ],
-    [
-      -3.3420000076293945,
-      3.3420000076293945
-    ],
-    [
-      0.0,
-      2.890225648880005
-    ]
-  ],
-  "road_placement": {
-    "origin_xyz": [
-      -0.0017949963609377544,
-      -0.21129006147384644,
-      -0.03595498204231262
-    ],
-    "scale": 1.8345339020541778,
-    "atlas_uv": "ZIL157_Atlas"
   },
-  "max_corner_normal_error_degrees": 0.7135413248547696,
-  "godot_forward": "+Z (Blender -Y)",
-  "sources_preserved": true,
-  "assembly_saved_reopened": true,
-  "gltf_reimport_verified": true,
-  "atlas_uv_only": true,
-  "gltf": "/home/cornelinux/.godotproj/hinterland-tycoon/assets/meshes/vehicles/road/zil_157_covered_truck/mesh/zil_157_covered_truck.gltf",
-  "textures": [
-    "tex/zil_157_srm.png",
-    "tex/zil_157_n.png",
-    "tex/zil_157_d.png",
-    "tex/zil_157_srm-1.png"
+  "playable_scene": "vehicle_zil_157_covered_truck.tscn",
+  "decorative_scene": "static_zil_157_covered_truck.tscn",
+  "road_chassis": {
+    "size_xyz": [
+      2.379556,
+      2.140226,
+      6.684
+    ],
+    "centre_xyz": [
+      0,
+      1.820113,
+      0
+    ]
+  },
+  "deco_collider": {
+    "size_xyz": [
+      2.379556,
+      2.890226,
+      6.684
+    ],
+    "centre_xyz": [
+      0,
+      1.445113,
+      0
+    ],
+    "physics_layer": "World",
+    "render_layer": "Deco (32)"
+  },
+  "operating_specs": {
+    "maximum_speed_kmh": 65,
+    "motor_power_kw": 76.5,
+    "catalog_mass_tonnes": 5.54,
+    "mass_basis": "Equipped/curb mass; dry tare not established separately",
+    "payload_tonnes": 4.5,
+    "offroad_payload_tonnes_reference_only": 2.5,
+    "game_freight_capacity": 10,
+    "capacity_basis": "Game balance choice, independent of payload tonnes",
+    "purchase_price_dm": 18100,
+    "fuel": "Petrol; current enum has no petrol member, so motor_type UNKNOWN",
+    "traction": "Existing factory rear-axle traction; no new six-wheel-drive simulation"
+  },
+  "sources": [
+    {
+      "url": "https://s1.avtoclassika.com/uploads/docs/car/19/docs/spare-parts-catalog-zil-157-doc.pdf",
+      "supports": "Original 104 PS engine and 4.5 t on-road payload"
+    },
+    {
+      "url": "https://www.kskdivniy.ru/museum/eksponaty/zil-157/",
+      "supports": "65 km/h, 4.5 t road and 2.5 t dirt-road payload"
+    },
+    {
+      "url": "https://paintpit.ru/zil-157-tehniceskie-harakteristiki/",
+      "supports": "5,540 kg curb mass and original 76.5 kW (104 PS) engine"
+    }
   ],
-  "notes": [
-    "Covered v16 geometry and baked atlas. Uniformly scaled to the saved side drawing\u2019s 6.684 m overall length.",
-    "The origin is on the measured tire tread plane, laterally aligned with the mean wheel centerline and longitudinally centered between the outer extents."
-  ]
+  "resource_sha256": {
+    "mesh/zil_157_covered_truck.gltf": "062bf9b047c2427eec2aa274ce82dfc47f160e52f0066f0eedad47f5fd5398b8",
+    "mesh/zil_157_covered_truck.bin": "69572615abfa84e379bac85faffd207823f8d664cfa3d882fcfa295ee171acbf",
+    "mesh/tex/zil_157_srm.png": "1e4ecec31d25b1b174deeace611f94dd697b1878875dc8edc728597aeaca0f64",
+    "mesh/tex/zil_157_n.png": "fdd1b63330178c82e3b31c3d70bf4404975ac1116329df900e410cbb9dba89c5",
+    "mesh/tex/zil_157_d.png": "b5ce242aa7db45d238f075e9b31be5c80209d55d0bb249a9dcf0c615c3de7409",
+    "mesh/tex/zil_157_srm-1.png": "102cea82a6c0578359ecccd9236dc35b7d5564711bf78b38b31596d4a4ecf6d0"
+  },
+  "credits": {
+    "creator": "Labus",
+    "url": "https://sketchfab.com/JLabus",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution_file": "CREDITS.md",
+    "modifications": "Cab/geometry, covered cargo bed, finish/atlas, Godot setup"
+  },
+  "verification": {
+    "passed": true,
+    "checks": [
+      "road catalog and price",
+      "three measured axles and six factory wheels",
+      "chassis clearance",
+      "shared atlas shader textures and rear clearcoat",
+      "camera and freight inventory",
+      "safe parking",
+      "static prop has no driving setup",
+      "deco render layer",
+      "static collider physics ray"
+    ],
+    "both_scenes_loaded_in_connected_editor": true,
+    "scene_reference_issues": [],
+    "unrelated_project_reference_errors": 13,
+    "map_driving_session": false,
+    "broad_test_suite": false,
+    "source_inspection": "Wheel bounds and material links saved successfully; Blender process timed out during shutdown after inspection."
+  },
+  "preview": "User creates preview.png; none generated."
 }

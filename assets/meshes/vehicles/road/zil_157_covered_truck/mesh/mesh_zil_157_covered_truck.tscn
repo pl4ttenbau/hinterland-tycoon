@@ -1,0 +1,43 @@
+[gd_scene format=3 uid="uid://c4hpucuv83f7e"]
+
+[ext_resource type="PackedScene" uid="uid://cjmmxriy58fyy" path="res://assets/meshes/vehicles/road/zil_157_covered_truck/mesh/zil_157_covered_truck.gltf" id="1_woqt7"]
+[ext_resource type="Script" uid="uid://bi0j5magigg3g" path="res://game/gamescripts/nodes/vehicle/vehicle_mesh_3d.gd" id="2_t7tq6"]
+
+[ext_resource type="Shader" path="res://assets/meshes/vehicles/road/zil_157_covered_truck/mesh/zil_157_atlas.gdshader" id="3_shader"]
+[ext_resource type="Texture2D" path="res://assets/meshes/vehicles/road/zil_157_covered_truck/mesh/tex/zil_157_d.png" id="4_albedo"]
+[ext_resource type="Texture2D" path="res://assets/meshes/vehicles/road/zil_157_covered_truck/mesh/tex/zil_157_srm-1.png" id="5_surface"]
+[ext_resource type="Texture2D" path="res://assets/meshes/vehicles/road/zil_157_covered_truck/mesh/tex/zil_157_n.png" id="6_normal"]
+
+[sub_resource type="ShaderMaterial" id="Material_vehicle"]
+resource_name = "ZIL-157 vehicle atlas"
+shader = ExtResource("3_shader")
+shader_parameter/albedo_map = ExtResource("4_albedo")
+shader_parameter/surface_map = ExtResource("5_surface")
+shader_parameter/normal_map = ExtResource("6_normal")
+
+[sub_resource type="ShaderMaterial" id="Material_canvas"]
+resource_name = "ZIL-157 canvas atlas"
+shader = ExtResource("3_shader")
+shader_parameter/albedo_map = ExtResource("4_albedo")
+shader_parameter/surface_map = ExtResource("5_surface")
+shader_parameter/normal_map = ExtResource("6_normal")
+
+[sub_resource type="ShaderMaterial" id="Material_rear_glass"]
+resource_name = "ZIL-157 rear glass atlas"
+shader = ExtResource("3_shader")
+shader_parameter/albedo_map = ExtResource("4_albedo")
+shader_parameter/surface_map = ExtResource("5_surface")
+shader_parameter/normal_map = ExtResource("6_normal")
+shader_parameter/clearcoat_amount = 0.16
+shader_parameter/clearcoat_roughness = 0.23
+
+[node name="MeshZil157CoveredTruck" unique_id=297157540 instance=ExtResource("1_woqt7")]
+script = ExtResource("2_t7tq6")
+
+[node name="ZIL_157_Covered" parent="." index="0" unique_id=25662614]
+layers = 64
+visibility_range_end = 200.0
+visibility_range_end_margin = 20.0
+surface_material_override/0 = SubResource("Material_vehicle")
+surface_material_override/1 = SubResource("Material_canvas")
+surface_material_override/2 = SubResource("Material_rear_glass")

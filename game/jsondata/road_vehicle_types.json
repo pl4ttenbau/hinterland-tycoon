@@ -111,5 +111,22 @@
 		"mass_tonnes": 6.29,
 		"payload_tonnes": null,
 		"motor_power_kw": 69.87
+	},
+	{
+		"key": "zil_157_covered_truck",
+		"purchase_price": 18100,
+		"display_name": "ZIL-157 (Covered)",
+		"model_scene_path": "res://assets/meshes/vehicles/road/zil_157_covered_truck/vehicle_zil_157_covered_truck.tscn",
+		"usable_infr": {},
+		"has_motor": true,
+		"motor_type": "UNKNOWN",
+		"max_speed_kmh": 65.0,
+		"capacity": {
+			"cat": "FREIGHT",
+			"amount": 10.0
+		},
+		"mass_tonnes": 5.54,
+		"payload_tonnes": 4.5,
+		"motor_power_kw": 76.5
 	}
 ]

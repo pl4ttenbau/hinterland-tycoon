@@ -14,7 +14,7 @@
 [ext_resource type="PackedScene" path="res://assets/meshes/structures/old_city_house_bakery/editor_old_city_house_bakery.tscn" id="21_uau4w"]
 [ext_resource type="PackedScene" uid="uid://bvjmkuicpsgx7" path="res://assets/meshes/industry/industrial_silo/industrial_silo_static.tscn" id="23_bhs12"]
 [ext_resource type="PackedScene" path="res://assets/meshes/structures/half_timbered_2/editor_half_timbered_2.tscn" id="23_vbllm"]
-[ext_resource type="Script" uid="uid://bg2vjcvo5b3ar" path="res://game/gamescripts/services/importexport/deco_loader.gd" id="24_uau4w"]
+[ext_resource type="Script" uid="uid://bg2vjcvo5b3ar" path="res://game/gamescripts/nodes/world/collections/world_deco.gd" id="24_uau4w"]
 [ext_resource type="PackedScene" path="res://assets/meshes/structures/ddr_ew_65/editor_ddr_ew_65.tscn" id="25_7yvfe"]
 [ext_resource type="PackedScene" uid="uid://6r7as6v5u5xq" path="res://assets/meshes/deco/tractor/tractor.tscn" id="28_giarj"]
 [ext_resource type="PackedScene" uid="uid://dngwf3sue7eob" path="res://assets/meshes/vehicles/road/belaz_dumper/static_belaz_dumper.tscn" id="29_2arlh"]
@@ -46,7 +46,6 @@
 [ext_resource type="PackedScene" path="res://assets/meshes/structures/harz_house_1/editor_harz_house_1.tscn" id="53_ksq05"]
 [ext_resource type="PackedScene" uid="uid://ce7uwh35i56pf" path="res://assets/meshes/deco/wooden_pier/wooden_pier.tscn" id="53_mxweq"]
 [ext_resource type="PackedScene" path="res://assets/meshes/structures/city_row_house_1/editor_city_row_house_1.tscn" id="53_nynls"]
-[ext_resource type="PackedScene" path="res://assets/meshes/deco/rural_wood_fence_1/rural_fence_end_post.tscn" id="53_vbllm"]
 [ext_resource type="PackedScene" path="res://assets/meshes/structures/city_corner_house/editor_city_corner_house.tscn" id="55_c72m3"]
 [ext_resource type="PackedScene" path="res://assets/meshes/structures/city_house_4/editor_city_house_4.tscn" id="56_4subv"]
 [ext_resource type="Script" uid="uid://byq8dj7pajain" path="res://game/gamescripts/nodes/marker/world_cursor.gd" id="56_c72m3"]
@@ -57,6 +56,7 @@
 [ext_resource type="PackedScene" uid="uid://d0xb4aat57wrt" path="res://assets/meshes/deco/village_well/village_well.tscn" id="57_uh36v"]
 [ext_resource type="PackedScene" uid="uid://po7alkcqti68" path="res://assets/meshes/vehicles/road/gaz_aa_truck/static_gaz_aa_truck.tscn" id="58_l1cl3"]
 [ext_resource type="PackedScene" uid="uid://l1kdpxervhb6" path="res://world/harzmountains/mapscenes/editorobjects_harzmountains.tscn" id="59_uau4w"]
+[ext_resource type="Script" uid="uid://exijcktehofk" path="res://game/gamescripts/nodes/deco/path_deco_3d.gd" id="60_pathdeco"]
 [ext_resource type="Script" uid="uid://b3731raomqh8x" path="res://addons/hinterland_tools/editor_cache.gd" id="61_uau4w"]
 [ext_resource type="PackedScene" uid="uid://b82twlvcceu4x" path="res://assets/meshes/deco/substation/substation.tscn" id="63_76csh"]
 [ext_resource type="PackedScene" uid="uid://im3qmv7naoyb" path="res://assets/meshes/infr/bridge/truss_bridge/truss_bridge.tscn" id="63_th5q3"]
@@ -66,6 +66,55 @@
 [ext_resource type="PackedScene" uid="uid://df81rrarupdip" path="res://assets/meshes/structures/village_house_3/editor_village_house_3.tscn" id="71_gf88f"]
 [ext_resource type="PackedScene" path="res://assets/meshes/structures/city_house_2/editor_city_house_2.tscn" id="77_r10ie"]
 
+[sub_resource type="Curve3D" id="Curve3D_deco11"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 14.1, -0.1, -10.2, 0, 0, 0, 0, 0, 0, 45.7, -0.4, -26.6, 0, 0, 0, 0, 0, 0, 81.6, -0.7, -51.7),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
+[sub_resource type="Curve3D" id="Curve3D_deco09"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -34.2, 0.045, 15, 0, 0, 0, 0, 0, 0, -55.3, -0.26, 25.3),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="Curve3D_deco10"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8.5, -0.4, -2, 0, 0, 0, 0, 0, 0, 18.1, -0.7, -5.4),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="Curve3D_deco12"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -34, 0, 3.6),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="Curve3D" id="Curve3D_deco01"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -27.2, 0.3, -7.2, 0, 0, 0, 0, 0, 0, -43.9, 0.5, -13.1, 0, 0, 0, 0, 0, 0, -59.5, 0.7, -16.3, 0, 0, 0, 0, 0, 0, -67.8, 0.7, -14.4, 0, 0, 0, 0, 0, 0, -83.1, 0.9, -9.1),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0)
+}
+point_count = 6
+
+[sub_resource type="Curve3D" id="Curve3D_deco07"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 15.7, 0.2, 10.8, 0, 0, 0, 0, 0, 0, 35.5, 0.1, 22.1, 0, 0, 0, 0, 0, 0, 56.6, -0.3, 27.2),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
+[sub_resource type="Curve3D" id="Curve3D_deco08"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6.1, -0.2, -18.5, 0, 0, 0, 0, 0, 0, 17.1, -0.4, -44.4, 0, 0, 0, 0, 0, 0, 20.9, -0.3, -67.8),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_eoc0b"]
 albedo_texture = ExtResource("16_eoc0b")
 uv1_scale = Vector3(0.1, 0.1, 0.1)
@@ -74,6 +123,55 @@ uv1_triplanar_sharpness = 0.517632
 
 [sub_resource type="BoxMesh" id="BoxMesh_tqln3"]
 size = Vector3(6, 20, 50)
+
+[sub_resource type="Curve3D" id="Curve3D_deco04"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -2, 10.2, 0, 0, 0, 0, 0, 0, 1.3, -1.8, 18.7, 0, 0, 0, 0, 0, 0, 4.8, -3.5, 26.9),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
+[sub_resource type="Curve3D" id="Curve3D_deco05"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 17.5, -3.8, -13.6),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="Curve3D" id="Curve3D_deco06"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -7.6, 0.2, 12.5, 0, 0, 0, 0, 0, 0, -11.2, 0.4, 25.9, 0, 0, 0, 0, 0, 0, -13.5, 0.9, 42),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
+[sub_resource type="Curve3D" id="Curve3D_deco03"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -8, -0.2, 41.7, 0, 0, 0, 0, 0, 0, -12.4, -0.4, 94.2, 0, 0, 0, 0, 0, 0, -24.5, -0.4, 137.6),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
+[sub_resource type="Curve3D" id="Curve3D_deco02"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -6.7, -1.247, 25.5, 0, 0, 0, 0, 0, 0, -10.7, -1.948, 38.8, 0, 0, 0, 0, 0, 0, -14.4, -3.232, 55.7),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
+[sub_resource type="Curve3D" id="Curve3D_deco13"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, -0.741, -6),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="Curve3D" id="Curve3D_deco14"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 11.3, -0.83, -7.5),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
 
 [node name="WorldContainer" type="Node" unique_id=1408180421 node_paths=PackedStringArray("terrain")]
 script = ExtResource("1_1ass2")
@@ -1274,6 +1372,13 @@ visible = false
 [node name="HasserodeBridge" parent="Deco/Hasserode" unique_id=1774063643 instance=ExtResource("63_th5q3")]
 transform = Transform3D(0.9806351, 0, -0.19584346, 0, 1, 0, 0.19584346, 0, 0.9806351, 2581.8074, 9.122862, 1780.9264)
 
+[node name="HasserodeFence1" type="Path3D" parent="Deco/Hasserode" unique_id=1942878830]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2762.5, 8, 1712.3)
+curve = SubResource("Curve3D_deco11")
+script = ExtResource("60_pathdeco")
+type_key = &"rural_wood_fence_1"
+metadata/_custom_type_script = "uid://exijcktehofk"
+
 [node name="Wernigerode" type="Node" parent="Deco" unique_id=1998076140]
 
 [node name="HBF" type="Node" parent="Deco/Wernigerode" unique_id=819050522]
@@ -1361,6 +1466,27 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3133.2275, 5.1900477, 1309.50
 [node name="CarBeetle2" parent="Deco/Wernigerode" unique_id=572753798 instance=ExtResource("56_x5l52")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3132.8374, 5.19869, 1303.5455)
 
+[node name="WernigerodeWall1" type="Path3D" parent="Deco/Wernigerode" unique_id=166002632]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3135, 5.137, 1190.5)
+curve = SubResource("Curve3D_deco09")
+script = ExtResource("60_pathdeco")
+type_key = &"concrete_wall_1"
+metadata/_custom_type_script = "uid://exijcktehofk"
+
+[node name="WernigerodeFence1" type="Path3D" parent="Deco/Wernigerode" unique_id=771947321]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3086.3, 6.8, 1366.9)
+curve = SubResource("Curve3D_deco10")
+script = ExtResource("60_pathdeco")
+type_key = &"rural_wood_fence_1"
+metadata/_custom_type_script = "uid://exijcktehofk"
+
+[node name="WernigerodeWall2" type="Path3D" parent="Deco/Wernigerode" unique_id=1562190362]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3116, 5.3, 1306.3)
+curve = SubResource("Curve3D_deco12")
+script = ExtResource("60_pathdeco")
+type_key = &"concrete_wall_1"
+metadata/_custom_type_script = "uid://exijcktehofk"
+
 [node name="Noeschenrode" type="Node" parent="Deco" unique_id=1460874592]
 
 [node name="Bauwagen6" parent="Deco/Noeschenrode" unique_id=1667527551 instance=ExtResource("35_5l13i")]
@@ -1430,6 +1556,27 @@ transform = Transform3D(-0.55109257, 0, -0.8344441, 0, 1, 0, 0.8344441, 0, -0.55
 
 [node name="Andreaskreuz2" parent="Deco/Darlingerode" unique_id=755363910 instance=ExtResource("66_tmg1i")]
 transform = Transform3D(0.5306591, 0, 0.8475854, 0, 1, 0, -0.8475854, 0, 0.5306591, 2258.7683, 9.06828, 1133.9471)
+
+[node name="DarlingerodeFence1" type="Path3D" parent="Deco/Darlingerode" unique_id=345906055]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2353.1, 8.9, 1214.9)
+curve = SubResource("Curve3D_deco01")
+script = ExtResource("60_pathdeco")
+type_key = &"rural_wood_fence_1"
+metadata/_custom_type_script = "uid://exijcktehofk"
+
+[node name="DarlingerodeFence2" type="Path3D" parent="Deco/Darlingerode" unique_id=1208697360]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2295.7, 8.4, 1123.3)
+curve = SubResource("Curve3D_deco07")
+script = ExtResource("60_pathdeco")
+type_key = &"rural_wood_fence_1"
+metadata/_custom_type_script = "uid://exijcktehofk"
+
+[node name="DarlingerodeFence3" type="Path3D" parent="Deco/Darlingerode" unique_id=692059121]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2390.5, 7.4, 1148.5)
+curve = SubResource("Curve3D_deco08")
+script = ExtResource("60_pathdeco")
+type_key = &"rural_wood_fence_1"
+metadata/_custom_type_script = "uid://exijcktehofk"
 
 [node name="DreiAnnenHohne_Schierke" type="Node" parent="Deco" unique_id=424457317]
 
@@ -1528,6 +1675,13 @@ transform = Transform3D(0.992056, 0.125801, 0, -0.125801, 0.992056, 0, 0, 0, 1, 
 [node name="UazJeep3" parent="Deco/BrockenPeak" unique_id=1789201751 instance=ExtResource("42_p6hwa")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 969.475, 350.831, 2274.1)
 
+[node name="BrockenPeakFence1" type="Path3D" parent="Deco/BrockenPeak" unique_id=1728795689]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 942.2, 348.2, 2248.8)
+curve = SubResource("Curve3D_deco04")
+script = ExtResource("60_pathdeco")
+type_key = &"rural_wood_fence_1"
+metadata/_custom_type_script = "uid://exijcktehofk"
+
 [node name="ElbingerodeRuebelandQuarries" type="Node" parent="Deco" unique_id=692690601]
 
 [node name="BelazDumperStatic" parent="Deco/ElbingerodeRuebelandQuarries" unique_id=781364710 instance=ExtResource("29_2arlh")]
@@ -1603,6 +1757,20 @@ transform = Transform3D(0.7208778, 0, 0.6930622, 0, 1, 0, -0.6930622, 0, 0.72087
 
 [node name="Statue1" parent="Deco/Ilsenburg" unique_id=1436603720 instance=ExtResource("46_o6yo0")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1708.8225, 7.6839027, 963.8437)
+
+[node name="IlsenburgFence1" type="Path3D" parent="Deco/Ilsenburg" unique_id=1160220412]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1443.4, 22.2, 1271.5)
+curve = SubResource("Curve3D_deco05")
+script = ExtResource("60_pathdeco")
+type_key = &"rural_wood_fence_1"
+metadata/_custom_type_script = "uid://exijcktehofk"
+
+[node name="IlsenburgFence2" type="Path3D" parent="Deco/Ilsenburg" unique_id=1392590016]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1676.5, 9, 1049.6)
+curve = SubResource("Curve3D_deco06")
+script = ExtResource("60_pathdeco")
+type_key = &"rural_wood_fence_1"
+metadata/_custom_type_script = "uid://exijcktehofk"
 
 [node name="Koenigshuette" type="Node" parent="Deco" unique_id=1964143549]
 
@@ -1719,6 +1887,13 @@ transform = Transform3D(0.4832671, 0, 0.87547296, 0, 1, 0, -0.87547296, 0, 0.483
 [node name="StaticGazAaTruck" parent="Deco/Minsleben_Silstedt" unique_id=1050309447 instance=ExtResource("58_l1cl3")]
 transform = Transform3D(0.62683505, 0, 0.779152, 0, 1, 0, -0.779152, 0, 0.62683505, 3693.0366, 3.5783944, 769.8868)
 
+[node name="MinslebenFence1" type="Path3D" parent="Deco/Minsleben_Silstedt" unique_id=1939067056]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3632.5, 3.8, 703)
+curve = SubResource("Curve3D_deco03")
+script = ExtResource("60_pathdeco")
+type_key = &"rural_wood_fence_1"
+metadata/_custom_type_script = "uid://exijcktehofk"
+
 [node name="DAH" type="Node3D" parent="Deco" unique_id=2085120274]
 
 [node name="DAHShedTimber" parent="Deco/DAH" unique_id=344084717 instance=ExtResource("51_mxweq")]
@@ -1727,20 +1902,29 @@ transform = Transform3D(-0.7373938, 0, 0.67546314, 0, 1, 0, -0.67546314, 0, -0.7
 [node name="DAHShedCart" parent="Deco/DAH" unique_id=358123723 instance=ExtResource("52_tmg1i")]
 transform = Transform3D(-0.58850116, 0, 0.80849636, 0, 1, 0, -0.80849636, 0, -0.58850116, 2476.2686, 52.86396, 2782.4492)
 
-[node name="DAHFieldEndPost1" parent="Deco/DAH" unique_id=802682950 instance=ExtResource("53_vbllm")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2479, 52.28, 2746)
-
-[node name="DAHFieldEndPost2" parent="Deco/DAH" unique_id=1094524696 instance=ExtResource("53_vbllm")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2488, 51.539, 2740)
-
-[node name="DAHFieldEndPost3" parent="Deco/DAH" unique_id=256982604 instance=ExtResource("53_vbllm")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2491.7, 51.194, 2737.5)
-
-[node name="DAHFieldEndPost4" parent="Deco/DAH" unique_id=201592554 instance=ExtResource("53_vbllm")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2503, 50.364, 2730)
-
 [node name="DAHShedTractor" parent="Deco/DAH" unique_id=1915594888 instance=ExtResource("28_giarj")]
 transform = Transform3D(-0.666276, 0, 0.74570525, 0, 1, 0, -0.74570525, 0, -0.666276, 2486, 52.49711, 2775)
+
+[node name="DAHFence1" type="Path3D" parent="Deco/DAH" unique_id=943273364]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2465.3, 47.228, 2952.2)
+curve = SubResource("Curve3D_deco02")
+script = ExtResource("60_pathdeco")
+type_key = &"rural_wood_fence_1"
+metadata/_custom_type_script = "uid://exijcktehofk"
+
+[node name="DAHFence2" type="Path3D" parent="Deco/DAH" unique_id=1692545167]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2479, 52.28, 2746)
+curve = SubResource("Curve3D_deco13")
+script = ExtResource("60_pathdeco")
+type_key = &"rural_wood_fence_1"
+metadata/_custom_type_script = "uid://exijcktehofk"
+
+[node name="DAHFence3" type="Path3D" parent="Deco/DAH" unique_id=1212538666]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2491.7, 51.194, 2737.5)
+curve = SubResource("Curve3D_deco14")
+script = ExtResource("60_pathdeco")
+type_key = &"rural_wood_fence_1"
+metadata/_custom_type_script = "uid://exijcktehofk"
 
 [node name="Industries" type="Node" parent="." unique_id=1891145259 node_paths=PackedStringArray("world_scene")]
 script = ExtResource("47_wmk8x")

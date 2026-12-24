@@ -18,6 +18,7 @@ var line_node_markers: InfrLineNodeMarkers
 var road_axle_gizmo: EditorNode3DGizmoPlugin
 
 var drawing = InfrDrawingTool.new()
+var path_deco_drawing := PathDecoDrawingTool.new()
 var interchange_authoring := preload("res://addons/hinterland_tools/infr/interchange_authoring.gd").new()
 var station_dialog: ConfirmationDialog
 
@@ -40,6 +41,7 @@ func _enter_tree() -> void:
 	self.add_tool_buttons()
 	# add bottom panel
 	self.editor_signals.terrain_clicked.connect(self.drawing.add_point)
+	self.editor_signals.terrain_clicked.connect(self.path_deco_drawing.add_point)
 	self.add_control_to_bottom_panel(self.map_panel, "HinterlandTycoon")
 	_connect_editor_events()
 	# The plugin may be enabled after a map is already open.
@@ -64,6 +66,7 @@ static func create_tool_buttons(panel: Control) -> Dictionary[Enums.EnumEditorTo
 		Enums.EnumEditorTool.SELECT_OBJECT: panel.get_node("%SelectObject"),
 		Enums.EnumEditorTool.CREATE_INTERCHANGE: panel.get_node("%CreateInterchange"),
 		Enums.EnumEditorTool.ADD_STOP: panel.get_node("%AddStop"),
+		Enums.EnumEditorTool.CREATE_PATH_DECO: panel.get_node("%CreatePathDeco"),
 	}
 	var group := ButtonGroup.new()
 	group.allow_unpress = true
@@ -82,6 +85,7 @@ func add_tool_buttons() -> void:
 	editor_signals.tram_track_change_requested.connect(_on_tram_track_change_requested)
 	tool_buttons[Enums.EnumEditorTool.CREATE_ROAD].toggled.connect(_on_draw_toggled.bind(EnumInfrDomain.ROAD))
 	tool_buttons[Enums.EnumEditorTool.CREATE_RAIL].toggled.connect(_on_draw_toggled.bind(EnumInfrDomain.RAIL))
+	tool_buttons[Enums.EnumEditorTool.CREATE_PATH_DECO].toggled.connect(_on_path_deco_toggled)
 	for tool: Enums.EnumEditorTool in tool_buttons:
 		if tool != Enums.EnumEditorTool.NONE:
 			# Defer until the shared ButtonGroup has released the previous tool.
@@ -90,6 +94,15 @@ func add_tool_buttons() -> void:
 func is_tool_active(tool: Enums.EnumEditorTool) -> bool:
 	var button: Button = tool_buttons.get(tool)
 	return is_instance_valid(button) and button.button_pressed
+
+## The drawing tool that gets clicks and keys now: InfrDrawingTool for roads and rails, PathDecoDrawingTool
+## for fences. Both have the same methods for that. Null while no drawing tool is selected.
+func _active_drawing() -> RefCounted:
+	if is_tool_active(Enums.EnumEditorTool.CREATE_ROAD) or is_tool_active(Enums.EnumEditorTool.CREATE_RAIL):
+		return self.drawing
+	if is_tool_active(Enums.EnumEditorTool.CREATE_PATH_DECO):
+		return self.path_deco_drawing
+	return null
 
 func _exit_tree() -> void:
 	print("Deactivating HinterlandTycoon plugin")
@@ -121,29 +134,29 @@ func _forward_3d_gui_input(camera: Camera3D, event: InputEvent) -> AfterGUIInput
 	if is_instance_valid(self.active_world) and _station_tool_active():
 		return _forward_station_input(camera, event)
 	# Leave selection and camera navigation to Godot when the tool is inactive.
-	if not is_instance_valid(self.active_world) or not (is_tool_active(Enums.EnumEditorTool.BUILD_TOWN) or is_tool_active(Enums.EnumEditorTool.CREATE_ROAD) or is_tool_active(Enums.EnumEditorTool.CREATE_RAIL) or self._selection_active()):
+	var active_drawing: RefCounted = _active_drawing()
+	if not is_instance_valid(self.active_world) or not (is_tool_active(Enums.EnumEditorTool.BUILD_TOWN) or active_drawing != null or self._selection_active()):
 		return AFTER_GUI_INPUT_PASS
 	if self._selection_active():
 		return self._forward_selection_input(camera, event)
-	var drawing_active: bool = is_tool_active(Enums.EnumEditorTool.CREATE_ROAD) or is_tool_active(Enums.EnumEditorTool.CREATE_RAIL)
-	if drawing_active and _handle_drawing_key(event):
+	if active_drawing != null and _handle_drawing_key(event, active_drawing):
 		return AFTER_GUI_INPUT_STOP
-	return _forward_terrain_input(camera, event, drawing_active)
+	return _forward_terrain_input(camera, event, active_drawing)
 
-func _handle_drawing_key(event: InputEvent) -> bool:
+func _handle_drawing_key(event: InputEvent, active_drawing: RefCounted) -> bool:
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER:
-			self.drawing.finish(self.get_undo_redo())
+			active_drawing.finish(self.get_undo_redo())
 			return true
 		if event.keycode == KEY_BACKSPACE:
-			self.drawing.remove_last()
+			active_drawing.remove_last()
 			return true
 		if event.keycode == KEY_ESCAPE:
-			self.drawing.begin(self.active_world, self.drawing.domain)
+			active_drawing.restart()
 			return true
 	return false
 
-func _forward_terrain_input(camera: Camera3D, event: InputEvent, drawing_active: bool) -> AfterGUIInput:
+func _forward_terrain_input(camera: Camera3D, event: InputEvent, active_drawing: RefCounted) -> AfterGUIInput:
 	var terrain: Terrain3D = self.active_world.terrain
 	if not is_instance_valid(terrain):
 		return AFTER_GUI_INPUT_PASS
@@ -151,25 +164,25 @@ func _forward_terrain_input(camera: Camera3D, event: InputEvent, drawing_active:
 		return AFTER_GUI_INPUT_PASS
 	var mouse_event: InputEventMouse = event as InputEventMouse
 	if mouse_event.alt_pressed or mouse_event.ctrl_pressed or mouse_event.shift_pressed or mouse_event.meta_pressed or (event is InputEventMouseMotion and event.button_mask & (MOUSE_BUTTON_MASK_RIGHT | MOUSE_BUTTON_MASK_MIDDLE)):
-		if drawing_active:
-			self.drawing.hide_pointer()
+		if active_drawing != null:
+			active_drawing.hide_pointer()
 		return AFTER_GUI_INPUT_PASS
 	terrain.set_camera(camera)
 	# Terrain3D's intersection can be one frame behind, so update on motion too.
 	var point: Vector3 = terrain.get_intersection(camera.project_ray_origin(mouse_event.position), camera.project_ray_normal(mouse_event.position), true)
 	var terrain_valid: bool = point.is_finite() and point.z < 3.4e38
-	if drawing_active:
-		self.drawing.update_pointer(camera, mouse_event.position, point, terrain_valid)
+	if active_drawing != null:
+		active_drawing.update_pointer(camera, mouse_event.position, point, terrain_valid)
 	if event is InputEventMouseButton:
-		return _accept_terrain_click(event, point, terrain_valid, drawing_active)
+		return _accept_terrain_click(event, point, terrain_valid, active_drawing)
 	return AFTER_GUI_INPUT_PASS
 
-func _accept_terrain_click(event: InputEventMouseButton, point: Vector3, terrain_valid: bool, drawing_active: bool) -> AfterGUIInput:
+func _accept_terrain_click(event: InputEventMouseButton, point: Vector3, terrain_valid: bool, active_drawing: RefCounted) -> AfterGUIInput:
 	# Modifier clicks are reserved for editor selection and navigation.
 	if event.button_index == MOUSE_BUTTON_LEFT and event.pressed and not (event.alt_pressed or event.ctrl_pressed or event.shift_pressed or event.meta_pressed):
 		# Terrain3D uses an extreme Z value or NaN when the ray misses.
-		if terrain_valid or (drawing_active and self.drawing.placement_valid):
-			self.editor_signals.terrain_clicked.emit(point if terrain_valid else self.drawing.placement)
+		if terrain_valid or (active_drawing != null and active_drawing.placement_valid):
+			self.editor_signals.terrain_clicked.emit(point if terrain_valid else active_drawing.placement)
 			# Prevent this placement click from also selecting an editor object.
 			return AFTER_GUI_INPUT_STOP
 	return AFTER_GUI_INPUT_PASS
@@ -200,6 +213,7 @@ func _disconnect_world() -> void:
 		station_dialog.queue_free()
 		station_dialog = null
 	self.drawing.clear()
+	self.path_deco_drawing.clear()
 	if is_instance_valid(self.line_node_markers):
 		self.line_node_markers.clear()
 	if self.editor_signals.terrain_clicked.is_connected(self._on_terrain_clicked):
@@ -220,11 +234,18 @@ func _on_draw_toggled(enabled: bool, domain: StringName) -> void:
 	elif self.drawing.domain == domain:
 		self.drawing.clear()
 
+func _on_path_deco_toggled(enabled: bool) -> void:
+	if enabled and is_instance_valid(self.active_world):
+		self.path_deco_drawing.begin(self.active_world)
+	else:
+		self.path_deco_drawing.clear()
+
 func _on_free_tool_pressed() -> void:
 	for tool: Enums.EnumEditorTool in tool_buttons:
 		if tool != Enums.EnumEditorTool.NONE:
 			tool_buttons[tool].set_pressed_no_signal(false)
 	self.drawing.clear()
+	self.path_deco_drawing.clear()
 	self._update_tool_status()
 
 func _update_tool_status() -> void:
@@ -238,10 +259,12 @@ func _update_tool_status() -> void:
 	elif is_tool_active(Enums.EnumEditorTool.CREATE_ROAD) or is_tool_active(Enums.EnumEditorTool.CREATE_RAIL):
 		var selected: String = "Create Road" if is_tool_active(Enums.EnumEditorTool.CREATE_ROAD) else "Create Rail"
 		self.tool_status.text = selected + " · Click terrain to add points; green sphere snaps to an endpoint · Enter: finish · Backspace: remove last point · Esc: cancel draft"
+	elif is_tool_active(Enums.EnumEditorTool.CREATE_PATH_DECO):
+		self.tool_status.text = "Create Path Deco · Click terrain to add points · Enter: finish · Backspace: remove last point · Esc: cancel draft · Choose the type afterwards in the Inspector"
 	elif is_tool_active(Enums.EnumEditorTool.BUILD_TOWN):
 		self.tool_status.text = "Build Town · Click terrain to pick a position (placement is not implemented yet) · Click Build Town again to leave the tool."
 	else:
-		self.tool_status.text = "No tool selected · Select Create Road or Create Rail to start drawing."
+		self.tool_status.text = "No tool selected · Select Create Road, Create Rail or Create Path Deco to start drawing."
 
 func _on_cache_save_requested(cache: Node3D, domain: StringName) -> void:
 	if not is_instance_valid(cache) or not is_instance_valid(self.active_world) or cache.get_parent() != self.active_world or cache != EditorCache.find(self.active_world):
