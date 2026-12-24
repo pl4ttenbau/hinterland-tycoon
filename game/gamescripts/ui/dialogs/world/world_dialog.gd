@@ -6,6 +6,9 @@
 ## tabs are hidden and it draws no panel, which would be one frame too many around the tables.
 class_name WorldDialog extends ModalGameDialog
 
+## The tabs, in the order of the pages in the scene.
+enum Page { TOWNS, INDUSTRIES, PASSENGERS }
+
 const SCENE_PATH = "res://scenes/ui/dialogs/world/world_dialog.tscn"
 
 @onready var _tabs: CategoryTabs = %Tabs
@@ -16,8 +19,20 @@ static func create() -> WorldDialog:
 	return (load(SCENE_PATH) as PackedScene).instantiate() as WorldDialog
 
 
+## Show the trips from and to `town` that nobody served. Asked for in a town's window, which mostly lies on top of an
+## open WorldDialog: that one is used again, so windows don't pile up (world, town, world, town ...).
+static func show_unserved_trips(town: TownData) -> WorldDialog:
+	var dialog := UiState.find_dialog(WorldDialog) as WorldDialog
+	if dialog == null:
+		dialog = create()
+		(Engine.get_main_loop() as SceneTree).root.add_child(dialog)
+	dialog._tabs.current_tab = Page.PASSENGERS
+	(dialog.get_node("%Passengers") as PassengersTab).filter_by(town)
+	return dialog
+
+
 func _ready() -> void:
-	# In the order of the pages in the scene.
+	# In the order of Page.
 	_tabs.add_tab("Towns", preload("res://assets/icons/icon_town_white.png"), "Stations and waiting passengers")
 	_tabs.add_tab("Industries", preload("res://assets/icons/icon_industry_white.png"), "Production and transport")
 	_tabs.add_tab("Passengers", preload("res://assets/icons/icon_passenger_white.png"), "Unserved trips")

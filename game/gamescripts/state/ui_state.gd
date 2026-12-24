@@ -77,6 +77,14 @@ func unregister_dialog(dialog: GameDialog) -> void:
 	_open_dialogs.erase(dialog)
 
 
+## The open dialog of this class, also when others lie on top of it; null if there is none.
+func find_dialog(type: Script) -> GameDialog:
+	for dialog: GameDialog in _open_dialogs:
+		if is_instance_of(dialog, type):
+			return dialog
+	return null
+
+
 func is_world_input_blocked() -> bool:
 	return in_main_menu or current_diag != null or movement_blocked
 

@@ -23,6 +23,13 @@ layout_mode = 2
 script = ExtResource("3_header")
 title = "Figures"
 
+[node name="UnservedTrips" type="Button" parent="Panel/Padding/Layout/Content/FiguresHeader" index="0"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ManagementButton"
+tooltip_text = "Show who wanted to travel from or to this town and didn't get there, and why."
+text = "Unserved trips…"
+
 [node name="Figures" type="GridContainer" parent="Panel/Padding/Layout/Content" index="1"]
 unique_name_in_owner = true
 layout_mode = 2

@@ -1,6 +1,6 @@
 extends RefCounted
 ## The Passengers tab of the WorldDialog: UnservedTripList's rows (from, to, passengers, why), their order, the town
-## filter, the redraw on the timer and the links to the towns. How failed trips are counted is tested in
+## filter, the redraw on the timer, the links to the towns and the way back from a town's window. How failed trips are counted is tested in
 ## passenger_spawning_suite.gd.
 ##
 ## No map: three towns and their failed trips are made here and put into the session for the run.
@@ -29,7 +29,7 @@ func run(scene_tree: SceneTree) -> int:
 	viewport = SubViewport.new()
 	viewport.size = Vector2i(1280, 720)
 	tree.root.add_child(viewport)
-	for test: StringName in [&"test_rows", &"test_order", &"test_tab", &"test_links", &"test_no_session"]:
+	for test: StringName in [&"test_rows", &"test_order", &"test_tab", &"test_links", &"test_town_button", &"test_no_session"]:
 		Managers.unserved_trips = UnservedTrips.new()
 		if await call(test) != true:
 			check(false, "%s aborted" % test)
@@ -43,7 +43,7 @@ func run(scene_tree: SceneTree) -> int:
 func _open_dialog() -> WorldDialog:
 	var dialog := WorldDialog.create()
 	viewport.add_child(dialog)
-	(dialog.get_node("%Tabs") as CategoryTabs).current_tab = 2
+	(dialog.get_node("%Tabs") as CategoryTabs).current_tab = WorldDialog.Page.PASSENGERS
 	return dialog
 
 func test_rows() -> bool:
@@ -126,6 +126,38 @@ func test_links() -> bool:
 	viewport.remove_child(dialog)
 	dialog.free()
 	return true
+
+## "Unserved trips…" in a town's window closes it and shows the tab, filtered to that town: in the WorldDialog
+## underneath if there is one, else in a new one.
+func test_town_button() -> bool:
+	Managers.unserved_trips.record(barth, velgast, UnservedTrip.Reason.WAITED, 1)
+	Managers.unserved_trips.record(barth, aniva, UnservedTrip.Reason.WAITED, 1)
+	var dialog := WorldDialog.create()
+	viewport.add_child(dialog)
+	var screen: TownDialog = (dialog.get_node("%Towns") as TownsTab).show_town(velgast)
+	(screen.get_node("%UnservedTrips") as Button).pressed.emit()
+	await tree.process_frame
+	check(not is_instance_valid(screen) and UiState.current_diag == dialog, "The town's window closes, the same world dialog is back")
+	_check_filtered(dialog)
+	viewport.remove_child(dialog)
+	dialog.free()
+
+	screen = TownDialog.create(velgast)
+	viewport.add_child(screen)
+	(screen.get_node("%UnservedTrips") as Button).pressed.emit()
+	await tree.process_frame
+	dialog = UiState.current_diag as WorldDialog
+	check(dialog != null, "Without a world dialog, one opens")
+	if dialog != null:
+		_check_filtered(dialog)
+		dialog.free()
+	return true
+
+func _check_filtered(dialog: WorldDialog) -> void:
+	var tab: PassengersTab = dialog.get_node("%Passengers")
+	var table: Tree = tab.get_node("%UnservedTripList").get_node("%TripsTable")
+	check((dialog.get_node("%Pages") as TabContainer).get_current_tab_control() == tab, "It shows the Passengers tab")
+	check((tab.get_node("%TownFilter") as OptionButton).text == "Velgast" and table.get_root().get_child_count() == 1, "with only Velgast's trip")
 
 func test_no_session() -> bool:
 	Managers.unserved_trips = null

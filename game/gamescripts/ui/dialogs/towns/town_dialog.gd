@@ -5,6 +5,8 @@
 ## up, satisfaction (TownFigures, 7d-2c). Below, its stations with the kinds of stops and the passengers
 ## waiting at each (TownStationList, 7d-2b). Both redraw every few seconds on the station list's tick.
 ## A double-click or Enter on a station opens its StationInfoDialog on top; closing it returns here.
+##
+## "Unserved trips…" closes this window and shows the WorldDialog's Passengers tab, filtered to this town.
 class_name TownDialog extends ModalGameDialog
 
 const SCENE_PATH = "res://scenes/ui/dialogs/towns/town_dialog.tscn"
@@ -32,7 +34,14 @@ func _ready() -> void:
 	_stations.refreshed.connect(_figures.refresh)
 	_stations.station_activated.connect(show_station)
 	_stations.refresh()
+	%UnservedTrips.disabled = town == null
+	%UnservedTrips.pressed.connect(show_unserved_trips)
 	%CancelButton.grab_focus()
+
+
+func show_unserved_trips() -> void:
+	close_all()
+	WorldDialog.show_unserved_trips(town)
 
 
 ## Open `station`'s dialog on top of the town screen, at its first stop; returns it (null without a
