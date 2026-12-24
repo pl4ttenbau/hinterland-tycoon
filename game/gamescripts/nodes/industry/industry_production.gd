@@ -116,7 +116,7 @@ static func run_batch(recipe: IndustryType, inventory: GoodsInventory,
 		if company != null:
 			company.record_delivery(delivered, 0, 0.0, site)
 		if site is Industry3D and site.industry != null:
-			site.industry.produced_total += _total_amount(plan.outputs)
+			site.industry.record_production(_total_amount(plan.outputs))
 		# A good reaches the end of its chain when the recipe consumes it without producing anything.
 		if closest_town != null and plan.outputs.is_empty():
 			closest_town.wealth += _total_amount(plan.inputs) * WEALTH_PER_CONSUMED_UNIT

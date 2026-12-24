@@ -395,13 +395,31 @@ func test_putting_back_is_no_delivery() -> bool:
 	plant_stop.inventory().change_stack(&"coal", -1, 2)
 	var coal := func(amount: float) -> InventoryStack: return InventoryStack.new(&"coal", amount)
 	var mine_id: int = mine_stop.inventory().get_instance_id()
+	# The mine at that stop has made 10 coal; deliveries elsewhere are credited to it (TransportCredit).
+	var old_industries: IndustrySpawner = Managers.industries
+	var spawner := IndustrySpawner.new()
+	Managers.industries = spawner
+	var mine := IndustryData.new("TEST_MINE", Vector3.ZERO, IndustryType.new("TEST_MINE", "Test mine", null, 0, [], TransformedGood.of_dict({"coal": 1})))
+	mine.record_production(10.0)
+	var interchange := InterchangeData.new()
+	interchange.inventory = mine_stop.inventory()
+	interchange.connections.connect_industry(mine)
+	var mine_view := Industry3D.new()
+	mine_view.industry = mine
+	spawner.storage.add_container(mine_view)
 
 	check(InventoryTransferService.transfer(mine_stop, truck, coal.call(4), 4).is_empty(), "The truck loads 4 coal at the mine stop")
 	check(is_equal_approx(truck.inventory().deliveries.origins.amount_from(&"coal", mine_id), 4.0), "The truck remembers where it loaded")
 	InventoryTransferService.transfer(truck, mine_stop, coal.call(2), 2)
 	check(mine_stop.inventory().deliveries.delivered_amount(&"coal") == 0.0, "Unloading at the same stop is no delivery")
+	check(mine.transported_total == 0.0, "Neither loading nor putting back counts as transported")
 	InventoryTransferService.transfer(truck, plant_stop, coal.call(2), 2)
 	check(is_equal_approx(plant_stop.inventory().deliveries.delivered_amount(&"coal"), 2.0), "Unloading at another stop is a delivery")
+	check(is_equal_approx(mine.transported_share(), 0.2), "2 of the mine's 10 coal were transported: %.2f" % mine.transported_share())
+	spawner.storage.remove_runtime_industry(mine_view)
+	mine_view.free()
+	Managers.industries = old_industries
+	spawner.free()
 
 	# A detour through the player's bag doesn't hide where the coal came from.
 	InventoryTransferService.transfer(mine_stop, truck, coal.call(2), 2)

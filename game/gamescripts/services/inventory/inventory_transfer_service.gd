@@ -44,9 +44,8 @@ static func _validate_stock(source: InventoryEndpoint, stack: InventoryStack, am
 	return ""
 
 ## Keep the carriers' CargoOrigins in step with `amount` of cargo `key` moving from `source` to
-## `target`. Returns how much of it came from the target's own inventory: cargo put back where it
-## was loaded.
-static func _track_origins(source: InventoryEndpoint, target: InventoryEndpoint, key: StringName, amount: float) -> float:
+## `target`. Returns where it was loaded: origin inventory instance id → amount.
+static func _track_origins(source: InventoryEndpoint, target: InventoryEndpoint, key: StringName, amount: float) -> Dictionary:
 	var target_id: int = target.inventory().get_instance_id()
 	var parts: Dictionary
 	# Carriers (InventoryRoles.CARRIERS) remember where their cargo came from; hand those records on.
@@ -57,7 +56,7 @@ static func _track_origins(source: InventoryEndpoint, target: InventoryEndpoint,
 		parts = {source.inventory().get_instance_id(): amount}
 	if InventoryRoles.is_carrier(target.entity_type):
 		target.inventory().deliveries.origins.add(key, parts)
-	return float(parts.get(target_id, 0.0))
+	return parts
 
 ## Keep the passengers' origins (where they first boarded, for their fare: PassengerFares) in step
 ## with `amount` passengers of `key` for `destination` moving from `source` to `target`. Unlike cargo,
@@ -150,13 +149,15 @@ static func transfer(source: InventoryEndpoint, target: InventoryEndpoint, stack
 	transaction.change(from, key, destination, -amount).change(to, key, destination, amount)
 	var bookkeeping := func() -> void:
 		var good: BaseGoodsType = GameTypes.resource_types[key]
-		var put_back: float = _track_origins(source, target, key, amount) if good.is_cargo() else 0.0
+		var origins: Dictionary = _track_origins(source, target, key, amount) if good.is_cargo() else {}
 		# Delivered cargo moved on stays delivered (a stop's delivered stock loaded onwards).
 		var moved_delivery: float = minf(amount, pending_cargo)
 		# A company vehicle unloading at a stop or an industry delivers (InventoryRoles.counts_as_delivery).
 		if company != null and good.is_cargo() and InventoryRoles.counts_as_delivery(source.entity_type, target.entity_type):
 			# Only what didn't come from this very place is delivered; the rest is just put back.
-			moved_delivery = maxf(0.0, amount - put_back)
+			var target_id: int = to.get_instance_id()
+			moved_delivery = maxf(0.0, amount - float(origins.get(target_id, 0.0)))
+			TransportCredit.credit(key, origins, target_id)
 		to.deliveries.mark_delivered(key, moved_delivery)
 		# Passengers taken on from a stop count as picked up for its town (lines 7c, TownSatisfaction).
 		if good.is_passenger() and destination >= 0:
