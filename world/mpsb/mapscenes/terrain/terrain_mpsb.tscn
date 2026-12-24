@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://7cwc6ja1jrn2"]
 
 [ext_resource type="Terrain3DMaterial" uid="uid://e7xqm4l7b5dq" path="res://world/mpsb/mapscenes/terrain/terrain_mat_mpsb.res" id="1_b6nfv"]
-[ext_resource type="Terrain3DAssets" uid="uid://bm1sl0reyqaud" path="res://world/mpsb/mapscenes/terrain/terrain_assets_mpsb.res" id="2_b6nfv"]
+[ext_resource type="Terrain3DAssets" uid="uid://bm1sl0reyqaud" path="res://world/mpsb/mapscenes/terrain/terrain_assets_mpsb.tres" id="2_b6nfv"]
 [ext_resource type="Material" path="res://assets/packed/shaders/water_lite/materials/water_universal.tres" id="3_d8a4r"]
 
 [ext_resource type="PackedScene" path="res://assets/packed/CustomTerrain3DParticles.tscn" id="20_grass"]

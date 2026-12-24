@@ -1,0 +1,13 @@
+diff --git a/src/terrain_3d_instancer.h b/src/terrain_3d_instancer.h
+index a6b9515..e16c950 100644
+--- a/src/terrain_3d_instancer.h
++++ b/src/terrain_3d_instancer.h
+@@ -114,7 +114,7 @@ inline uint32_t Terrain3DInstancer::_update_density_count(const uint32_t p_id, c
+ 	if (p_density < 1.f) {
+ 		uint32_t &counter = _density_counters[p_id];
+ 		const uint32_t interval = uint32_t(1.f / p_density);
+-		return uint32_t(++counter % interval == 0);
++		return uint32_t(counter++ % interval == 0); // Post-increment: the first call after a reset places one
+ 	}
+ 	return uint32_t(p_density);
+ }

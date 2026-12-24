@@ -22,8 +22,11 @@ func _enter_tree() -> void:
 #endregion
 
 #region Terrain Getters
+## The ground as it is drawn: Terrain3D's get_surface_height() blends the terrain points around the position.
+## Not get_height(): since Terrain3D 1.1.0 that is only the raw value of a single point, so on slopes things
+## would float or sink, most on maps with wide vertex spacing. NaN where there is no terrain.
 func get_height_at(abs_pos: Vector3) -> float:
-	return self.terrain.data.get_height(abs_pos)
+	return self.terrain.data.get_surface_height(abs_pos)
 
 func get_pos_at_height(abs_pos: Vector3) -> Vector3:
 	return Vector3(abs_pos.x, get_height_at(abs_pos), abs_pos.z)

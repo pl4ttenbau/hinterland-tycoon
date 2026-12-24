@@ -1,7 +1,7 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://5u6bdrd3foye"]
 
-[ext_resource type="Terrain3DMaterial" path="res://world/tumauzd/mapscenes/terrain/terrain_mat_tumauzd.tres" id="1_3o1rc"]
-[ext_resource type="Terrain3DAssets" path="res://world/tumauzd/mapscenes/terrain/terrain_assets_tumauzd.res" id="2_uotu3"]
+[ext_resource type="Terrain3DMaterial" uid="uid://bay6jgkhrofhd" path="res://world/tumauzd/mapscenes/terrain/terrain_mat_tumauzd.tres" id="1_3o1rc"]
+[ext_resource type="Terrain3DAssets" uid="uid://c10siesh2gj7m" path="res://world/tumauzd/mapscenes/terrain/terrain_assets_tumauzd.tres" id="2_uotu3"]
 [ext_resource type="Material" path="res://world/tumauzd/mapscenes/terrain/water_tumauzd.tres" id="3_uisv3"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_x18tp"]

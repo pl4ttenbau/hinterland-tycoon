@@ -34,7 +34,7 @@ func _generate() -> Error:
 
 	var world_dir: String = "res://world/" + world_key
 	var data_dir: String = world_dir.path_join("heightdata")
-	var assets_path: String = world_dir.path_join("mapscenes/terrain/terrain_assets_%s.res" % world_key)
+	var assets_path: String = world_dir.path_join("mapscenes/terrain/terrain_assets_%s.tres" % world_key)
 	if not DirAccess.dir_exists_absolute(data_dir) or not ResourceLoader.exists(assets_path):
 		return _fail("Cannot find terrain data and texture assets for %s." % world_key)
 

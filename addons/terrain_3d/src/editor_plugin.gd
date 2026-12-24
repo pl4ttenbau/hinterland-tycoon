@@ -6,6 +6,7 @@ extends EditorPlugin
 
 # Includes
 const Terrain3DUI: Script = preload("res://addons/terrain_3d/src/ui.gd")
+const ExportPlugin: Script = preload("res://addons/terrain_3d/src/export_plugin.gd")
 const ASSET_DOCK: String = "res://addons/terrain_3d/src/asset_dock.tscn"
 const ASSET_DOCK_45: String = "res://addons/terrain_3d/src/asset_dock_45.tscn"
 
@@ -18,8 +19,10 @@ var asset_dock: PanelContainer
 var current_region_position: Vector2
 var mouse_global_position: Vector3 = Vector3.ZERO
 var godot_editor_window: Window # The Godot Editor window
+var godot_editor_viewport_container: Node # The Node3DEditorViewportContainer that contains all viewports
 var viewport: SubViewport # Viewport the mouse was last in
 var mouse_in_main: bool = false # Helper to track when mouse is in the editor vp
+var export_plugin: EditorExportPlugin = ExportPlugin.new()
 
 # Terrain
 var terrain: Terrain3D
@@ -48,6 +51,18 @@ func _init() -> void:
 	EditorInterface.get_inspector().mouse_entered.connect(func(): mouse_in_main = false)
 
 
+func get_editor_viewport_container() -> Node:
+	if godot_editor_viewport_container:
+		return godot_editor_viewport_container
+	# 4.8 could also use this option
+	# EditorInterface.get_dock_by_name("3D").find_child("*Node3DEditorViewportContainer*", true, false)
+	var node: Node = EditorInterface.get_editor_viewport_3d(0)
+	while node != null and node.get_class() != "Node3DEditorViewportContainer":
+		node = node.get_parent()
+	godot_editor_viewport_container = node
+	return node
+
+
 func _enter_tree() -> void:
 	if debug:
 		print("Terrain3DEditorPlugin: _enter_tree")
@@ -65,6 +80,8 @@ func _enter_tree() -> void:
 	else:
 		asset_dock = load(ASSET_DOCK_45).instantiate()
 	asset_dock.initialize(self)
+	export_plugin.plugin = self
+	add_export_plugin(export_plugin)
 
 
 func _exit_tree() -> void:
@@ -77,6 +94,7 @@ func _exit_tree() -> void:
 
 	scene_changed.disconnect(_on_scene_changed)
 	godot_editor_window.focus_entered.disconnect(_on_godot_focus_entered)
+	remove_export_plugin(export_plugin)
 
 
 func _on_godot_focus_entered() -> void:
@@ -190,19 +208,22 @@ func _forward_3d_gui_input(p_viewport_camera: Camera3D, p_event: InputEvent) -> 
 
 	ui.update_decal()
 
-	# If region tool, grab mouse position without considering height
-	if editor.get_tool() == Terrain3DEditor.REGION:
-		var t = -Vector3(0, 1, 0).dot(camera_pos) / Vector3(0, 1, 0).dot(camera_dir)
-		mouse_global_position = (camera_pos + t * camera_dir)
-	else:
+	# DEPRECATED - Remove 1.2 - If region tool, grab mouse position without considering height
+	#if editor.get_tool() == Terrain3DEditor.REGION:
+		#var t = -Vector3(0, 1, 0).dot(camera_pos) / Vector3(0, 1, 0).dot(camera_dir)
+		#mouse_global_position = (camera_pos + t * camera_dir)
+	#else:
 	#Else look for intersection with terrain
-		var intersection_point: Vector3 = terrain.get_intersection(camera_pos, camera_dir, true)
-		if intersection_point.z > 3.4e38 or is_nan(intersection_point.y): # max double or nan
-			return AFTER_GUI_INPUT_PASS
-		mouse_global_position = intersection_point
+	var intersection_point: Vector3 = terrain.get_intersection(camera_pos, camera_dir, true)
+	if intersection_point.z > 3.4e38 or is_nan(intersection_point.y): # max double or nan
+		return AFTER_GUI_INPUT_PASS
+	mouse_global_position = intersection_point
 	
 	## Handle mouse movement
 	if p_event is InputEventMouseMotion:
+
+		if ui.live_info_panel:
+			ui.live_info_panel.update(mouse_global_position)
 
 		if _input_mode != -1: # Not cam rotation
 			## Update region highlight
@@ -352,15 +373,15 @@ func consume_hotkey(p_event: InputEventKey) -> bool:
 	# Handle non-repeatable keys
 	match p_event.keycode:
 		KEY_1, KEY_KP_1:
-			terrain.material.set_show_region_grid(!terrain.material.get_show_region_grid())
+			terrain.set_show_region_grid(!terrain.get_show_region_grid())
 		KEY_2, KEY_KP_2:
 			terrain.label_distance = 4096.0 if is_zero_approx(terrain.label_distance) else 0.0 
 		KEY_3, KEY_KP_3:
-			terrain.material.set_show_contours(!terrain.material.get_show_contours())
+			terrain.material.set_show_contours(!terrain.get_show_contours())
 		KEY_4, KEY_KP_4:
-			terrain.material.set_show_instancer_grid(!terrain.material.get_show_instancer_grid())
+			terrain.set_show_slope(!terrain.get_show_slope())
 		KEY_5, KEY_KP_5:
-			terrain.material.set_show_vertex_grid(!terrain.material.get_show_vertex_grid())
+			terrain.set_show_vertex_grid(!terrain.get_show_vertex_grid())
 		KEY_E:
 			ui.toolbar.get_button("AddRegion").set_pressed(true)
 		KEY_R:

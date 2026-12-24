@@ -158,7 +158,7 @@ func rebuild() -> void:
 func clear_along_rail(points: PackedVector3Array, half_width: float) -> void:
 	if grass_areas == null or grass_areas.coverage_is_empty or not is_instance_valid(terrain) or terrain.data == null:
 		return
-	for cell: Vector2i in _rail_clearance.clear_along(points, half_width, grass_areas, terrain.data.get_height):
+	for cell: Vector2i in _rail_clearance.clear_along(points, half_width, grass_areas, terrain.data.get_surface_height):
 		if _tiles.has(cell):
 			var tile: GPUParticles3D = _tiles[cell]
 			_set_tile_coverage(tile, cell)
@@ -274,7 +274,7 @@ func _process(delta: float) -> void:
 	if not is_instance_valid(camera):
 		return
 	var pos: Vector3 = camera.global_position
-	var ground_height: float = terrain.data.get_height(pos)
+	var ground_height: float = terrain.data.get_surface_height(pos)
 	var near_ground: bool = is_finite(ground_height) and absf(pos.y - ground_height) < maximum_camera_height
 	for tile: GPUParticles3D in _tiles.values():
 		tile.visible = near_ground
