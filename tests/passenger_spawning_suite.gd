@@ -28,7 +28,7 @@ func run(scene_tree: SceneTree) -> int:
 	_setup()
 
 	# An aborted test counts as a failure, while cleanup still restores all globals.
-	for test: StringName in [&"test_weighted_choice", &"test_trip_planning", &"test_direct_spawning"]:
+	for test: StringName in [&"test_weighted_choice", &"test_trip_planning", &"test_failed_trips", &"test_unserved_trips", &"test_direct_spawning"]:
 		if call(test) != true:
 			check(false, "%s aborted" % test)
 	host.free()
@@ -148,6 +148,120 @@ func test_trip_planning() -> bool:
 	stops[1].interchange = destination_interchange
 	planner.refresh([origin])
 	check(planner.plan() == null, "A lone residence cannot create a trip to itself")
+	return true
+
+# A trip that can't start says who wanted to go where and what was missing.
+func test_failed_trips() -> bool:
+	var near: Residence3D = _house(2, 1, stops[0])
+	var lonely: Residence3D = _house(5, 2)
+	var remote: Residence3D = _house(3, 3)
+	var planner := PassengerTripPlanner.new()
+	planner.refresh([near, lonely])
+	_choose_origin(planner, near.res_bld_obj)
+	check(planner.plan() == null and planner.failure == UnservedTrip.Reason.NO_STATION_TO
+		and planner.origin == near.res_bld_obj and planner.destination == lonely.res_bld_obj, "No station at the target")
+	_choose_origin(planner, lonely.res_bld_obj)
+	check(planner.plan() == null and planner.failure == UnservedTrip.Reason.NO_STATION_FROM
+		and planner.origin == lonely.res_bld_obj and planner.destination == near.res_bld_obj, "No station at home; the target is known all the same")
+	planner.refresh([lonely, remote])
+	check(planner.plan() == null and planner.failure == UnservedTrip.Reason.NO_STATION, "No station at either end")
+
+	var neighbour: Residence3D = _house(1, 1, stops[0])
+	planner.refresh([near, neighbour])
+	check(planner.plan() == null and planner.failure == UnservedTrip.Reason.NONE, "Neighbours of one station walk: no failed trip")
+	planner.refresh([near])
+	check(planner.plan() == null and planner.failure == UnservedTrip.Reason.NONE, "Nobody else to visit: no failed trip")
+
+	# The spawner announces it, and also a trip that finds the stop full.
+	var heard: Array[int] = []
+	var listener := func(_origin: ResidenceBuildingData, _destination: ResidenceBuildingData, reason: int) -> void: heard.append(reason)
+	SignalBus.trip_failed.connect(listener)
+	var spawner := StationGoodsSpawner.new()
+	spawner.has_map_selected = true
+	GlobalState.loaded_map = MapData.new()
+	GlobalState.res_bld_containers = [lonely, remote]
+	check(not spawner.spawn_rnd_passenger() and heard == ([UnservedTrip.Reason.NO_STATION] as Array[int]), "The missing stations are announced: %s" % [heard])
+	var other_end: Residence3D = _house(2, 2, stops[1])
+	GlobalState.res_bld_containers = [near, other_end]
+	for end: InterchangeData in [interchange, destination_interchange]:
+		end.inventory.amount_max = 0.0
+	check(not spawner.spawn_rnd_passenger() and heard.back() == UnservedTrip.Reason.STOP_FULL, "A full stop is announced: %s" % [heard])
+	for end: InterchangeData in [interchange, destination_interchange]:
+		end.inventory.amount_max = 60.0
+	check(spawner.spawn_rnd_passenger() and heard.size() == 2, "A trip that starts announces nothing")
+	for end: InterchangeData in [interchange, destination_interchange]:
+		for row: InventoryStack in end.inventory.stacks(true):
+			end.inventory.change_stack(row.good_key, row.destination_interchange, -row.amount)
+	SignalBus.trip_failed.disconnect(listener)
+	spawner.free()
+	for house: Residence3D in [near, lonely, remote, neighbour, other_end]:
+		house.free()
+	return true
+
+# UnservedTrips adds failed trips up per pair of towns and reason, tells a missing line from a long wait, and
+# forgets them after a few days.
+func test_unserved_trips() -> bool:
+	var old_clock: GameClock = Managers.clock
+	var old_transit: PassengerTransitManager = Managers.passenger_transit
+	Managers.clock = GameClock.new()
+	var transit := PassengerTransitManager.new()
+	transit.lines = LineStore.new()
+	host.add_child(transit)
+	Managers.passenger_transit = transit
+	var barth: TownData = TownData.of("Barth", Vector2.ZERO)
+	var velgast: TownData = TownData.of("Velgast", Vector2.ZERO)
+	var aniva: TownData = TownData.of("Aniva", Vector2.ZERO)
+	interchange.connected_town = barth
+	destination_interchange.connected_town = velgast
+	Managers.interchanges.by_num = {interchange.num: interchange, destination_interchange.num: destination_interchange}
+	var trips := UnservedTrips.new()
+
+	trips.count_gave_up(interchange, destination_interchange.num, 2)
+	trips.count_gave_up(interchange, destination_interchange.num, 1)
+	var bus := Node.new()
+	host.add_child(bus)
+	var route := TransitRoute.of(EnumInfrDomain.ROAD, false)
+	route.add_visit(interchange.num, 0.0)
+	route.add_visit(destination_interchange.num, 60.0)
+	route.close(0.0)
+	transit.register_route(bus, route)
+	trips.count_gave_up(interchange, destination_interchange.num, 5)
+	trips.count_gave_up(interchange, 4711, 9)
+	var all: Array[UnservedTrip] = trips.get_all()
+	check(all.size() == 2 and all[0].amount() == 5 and all[0].reason == UnservedTrip.Reason.WAITED, "With a bus they waited too long; most passengers first")
+	check(all.size() == 2 and all[1].amount() == 3 and all[1].reason == UnservedTrip.Reason.NO_LINE
+		and all[1].from == barth and all[1].to == velgast, "Before it, no line went there; a removed station counts nowhere")
+
+	GlobalState.towns.append_array([barth, aniva] as Array[TownData])
+	var home: Residence3D = _house(1, 0)
+	home.res_bld_obj.town_num = aniva.num
+	var target: Residence3D = _house(1, 0)
+	target.res_bld_obj.town_num = barth.num
+	trips.count_failed(home.res_bld_obj, target.res_bld_obj, UnservedTrip.Reason.NO_STATION_FROM)
+	var of_aniva: Array[UnservedTrip] = trips.get_all(aniva)
+	check(of_aniva.size() == 1 and of_aniva[0].from == aniva and of_aniva[0].to == barth, "Filtered by the town it starts in")
+	check(trips.get_all(barth).size() == 3 and trips.get_all(velgast).size() == 2, "Filtered by the town at either end")
+
+	Managers.clock.skip_minutes(GameClock.MINUTES_PER_DAY * (UnservedTrips.KEEP_DAYS - 1))
+	trips.count_gave_up(interchange, destination_interchange.num, 1)
+	check(trips.get_all()[0].amount() == 6, "Days are added up: %d" % trips.get_all()[0].amount())
+	Managers.clock.skip_minutes(GameClock.MINUTES_PER_DAY)
+	all = trips.get_all()
+	check(all.size() == 1 and all[0].amount() == 1, "The first day is forgotten, the later one still counts")
+
+	GlobalState.towns.erase(barth)
+	GlobalState.towns.erase(aniva)
+	interchange.connected_town = null
+	destination_interchange.connected_town = null
+	Managers.interchanges.by_num = {}
+	transit.unregister_route(bus)
+	bus.free()
+	home.free()
+	target.free()
+	Managers.clock.free()
+	Managers.clock = old_clock
+	Managers.passenger_transit = old_transit
+	transit.free()
 	return true
 
 # Exercise the actual timer callback and verify direct destination-aware stock.

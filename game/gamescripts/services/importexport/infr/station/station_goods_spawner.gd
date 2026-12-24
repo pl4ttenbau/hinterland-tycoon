@@ -16,12 +16,27 @@ func _ready() -> void:
 	_patience_rng.randomize()
 
 ## One attempt per existing timer tick. Failed plans create no passenger and are
-## not retried, so unconnected destinations retain their intended discard chance.
+## not retried, so unconnected destinations retain their intended discard chance; they are announced
+## on SignalBus.trip_failed (UnservedTrips counts them).
 func spawn_rnd_passenger() -> bool:
 	if not has_map_selected or GlobalState.loaded_map == null:
 		return false
 	passenger_planner.refresh(GlobalState.res_bld_containers)
-	return spawn_passenger(passenger_planner.plan())
+	var request: PassengerSpawnRequest = passenger_planner.plan()
+	if spawn_passenger(request):
+		return true
+	var reason: UnservedTrip.Reason = passenger_planner.failure
+	if request != null and _is_full(request.origin_stop):
+		reason = UnservedTrip.Reason.STOP_FULL
+	if reason != UnservedTrip.Reason.NONE:
+		SignalBus.trip_failed.emit(passenger_planner.origin, passenger_planner.destination, reason)
+	return false
+
+## Whether `stop` takes passengers but has no room for one more.
+func _is_full(stop: AbstractStation) -> bool:
+	var view: InventoryEntity3D = stop.get_inventory_view()
+	var component: InventoryContainer = InventoryContainer.find_on(view) if is_instance_valid(view) else null
+	return component != null and component.accepts(&"passenger") and component.free_capacity(&"passenger") < 1
 
 ## Add one passenger to origin stock, tagged with the destination interchange.
 func spawn_passenger(request: PassengerSpawnRequest) -> bool:

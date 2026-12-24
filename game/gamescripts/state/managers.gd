@@ -29,6 +29,8 @@ func are_world_services_initialized() -> bool:
 ## Transit lines: routes several vehicles share (LineStore). Data only, so no scene node: the world
 ## services create a fresh store per session.
 var lines: LineStore
+## Passenger trips that failed lately, by town (UnservedTrips). Data only, fresh per session like the lines.
+var unserved_trips: UnservedTrips
 #endregion
 
 #region Time

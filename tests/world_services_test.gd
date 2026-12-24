@@ -28,6 +28,7 @@ func _on_local_initialized(coordinator: WorldServicesCoordinator) -> void:
 	self.check(Managers.vehicles == coordinator.vehicles and Managers.industries == coordinator.industries and Managers.map_spawner == coordinator.map_spawner, "Remaining world services are registered")
 	self.check(Managers.construction == coordinator.construction, "Construction is registered with the session")
 	self.check(Managers.prospecting == coordinator.prospecting, "Prospecting is registered with the session")
+	self.check(Managers.unserved_trips != null, "Failed passenger trips are counted from the start")
 	self.check(coordinator.town_buildings.has_res_bld_types_loaded, "Late subscribers use persistent type readiness")
 	self.check(not coordinator.world_timer.is_stopped() and not coordinator.passenger_timer.is_stopped(), "Timers start after wiring")
 	# World pause (economy plan 1d): the simulation stops, the tools keep running.
@@ -148,7 +149,7 @@ func test_service_lifecycle() -> bool:
 	self.check(replacement.initialize() == ERR_ALREADY_IN_USE, "A second active session cannot replace service registrations")
 	self.check(Managers.world_services == coordinator, "Rejected session preserves active services")
 	self.remove_child(coordinator)
-	self.check(not Managers.are_world_services_initialized() and Managers.rails == null and Managers.towns == null, "Unmounting clears session registrations")
+	self.check(not Managers.are_world_services_initialized() and Managers.rails == null and Managers.towns == null and Managers.unserved_trips == null, "Unmounting clears session registrations")
 	self.check(Managers.construction == null, "Unmounting releases the construction manager")
 	self.check(Managers.prospecting == null, "Unmounting releases the prospecting manager")
 	self.check(Managers.map_list_loader == map_list_loader, "Application services survive session cleanup")

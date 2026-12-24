@@ -12,6 +12,10 @@ class ResidenceChoice extends RefCounted:
 		inhabitants = population
 
 var random := RandomNumberGenerator.new()
+## Who the last plan() was about, and why it failed (NONE: it did not, or there was nobody to travel).
+var origin: ResidenceBuildingData
+var destination: ResidenceBuildingData
+var failure: UnservedTrip.Reason = UnservedTrip.Reason.NONE
 var _choices: Array[ResidenceChoice] = []
 var _total_inhabitants: int = 0
 
@@ -56,14 +60,25 @@ func choose_residence(exclude: ResidenceBuildingData = null) -> ResidenceBuildin
 
 ## Resolve exactly one origin and one destination. A missing connection discards
 ## this attempt; picking again until success would silently bias disconnected areas.
+## `failure` then says what was missing. The destination is drawn even when the origin has no stop, so
+## the failed trip is known in full. A trip within one interchange is no failure: they walk.
 func plan() -> PassengerSpawnRequest:
-	var origin: ResidenceBuildingData = choose_residence()
-	var origin_stop: AbstractStation = _connected_stop(origin)
-	if origin_stop == null:
+	failure = UnservedTrip.Reason.NONE
+	origin = choose_residence()
+	destination = choose_residence(origin) if origin != null else null
+	if destination == null:
 		return null
-	var destination: ResidenceBuildingData = choose_residence(origin)
+	var origin_stop: AbstractStation = _connected_stop(origin)
 	var destination_stop: AbstractStation = _connected_stop(destination)
-	if destination_stop == null or destination_stop.interchange.num == origin_stop.interchange.num:
+	if origin_stop == null or destination_stop == null:
+		if origin_stop != null:
+			failure = UnservedTrip.Reason.NO_STATION_TO
+		elif destination_stop != null:
+			failure = UnservedTrip.Reason.NO_STATION_FROM
+		else:
+			failure = UnservedTrip.Reason.NO_STATION
+		return null
+	if destination_stop.interchange.num == origin_stop.interchange.num:
 		return null
 	return PassengerSpawnRequest.new(origin, destination, origin_stop, destination_stop.interchange)
 
