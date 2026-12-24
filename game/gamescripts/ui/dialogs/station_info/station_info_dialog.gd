@@ -27,21 +27,16 @@ static func create(shown: AbstractStation) -> StationInfoDialog:
 
 func _ready() -> void:
 	# 1. Wiring.
-	%CloseButton.pressed.connect(close_all)
 	%RemoveStop.pressed.connect(_on_remove_pressed)
 	if stop == null:
 		close_all()
 		return
 	(%Stops as StationStopsList).stop_picked.connect(show_stop)
 	tree_exiting.connect(_coverage.clear)
-	# 2. Identity: the full name, town included ("Wernigerode-HBF", see StationNames), so the town
-	#    heading above it would only repeat the town.
-	%TownName.visible = false
-	%StationNameInset.add_theme_constant_override("margin_left", 0)
-	# 3. Content.
+	# 2. Content. The title is the full name, town included ("Wernigerode-HBF", see StationNames).
 	show_stop(stop)
-	# 4. Focus.
-	%CloseButton.grab_focus()
+	# 3. Focus.
+	%CancelButton.grab_focus()
 
 
 ## Make `shown` the current stop: "This stop" in the Stops tab, the one "Remove this stop" removes.

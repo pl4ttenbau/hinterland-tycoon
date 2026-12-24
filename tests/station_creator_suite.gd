@@ -212,13 +212,13 @@ func test_rail_confirmation() -> bool:
 	check(visual.transform.is_equal_approx(Transform3D.IDENTITY), "Passenger mesh scene starts at identity")
 	check(tint.albedo_color.is_equal_approx(Color("#39c962")) and transform.origin.is_equal_approx(placement.position),
 		"Rail confirmation shows the green platform at the track position")
-	var yes: Button = dialog.get_node("%OkButton")
-	var no: Button = yes.get_parent().get_child(1)
-	check(yes.text.begins_with("Yes") and no.text == "No", "Rail construction offers Yes and No")
-	no.pressed.emit()
+	var build: Button = dialog.get_node("%OkButton")
+	var cancel: Button = dialog.get_node("%CancelButton")
+	check(build.visible and build.text.begins_with("Build platform") and cancel.text == "Cancel", "Rail construction offers Build platform and Cancel")
+	cancel.pressed.emit()
 	await get_tree().process_frame
 	check(not is_instance_valid(preview) and services.interchanges.stops_by_num.size() == before
-		and player.company.cash == cash, "No clears the preview without placing or charging for the stop")
+		and player.company.cash == cash, "Cancel clears the preview without placing or charging for the stop")
 	BuildTools.start(EnumBuildTool.CREATE_STOP)
 	dialog = UiState.current_diag as StationCreatorDialog
 	if dialog == null:
@@ -248,7 +248,7 @@ func test_rail_confirmation() -> bool:
 	await get_tree().process_frame
 	var stop := services.interchanges.stops_by_num.get(next_stop) as RailStationData
 	check(stop != null and not is_instance_valid(dialog) and player.company.cash == cash - CompanyData.STOP_COST,
-		"Yes places the rail stop, charges once and closes the preview")
+		"Build platform places the rail stop, charges once and closes the preview")
 	if stop == null:
 		_free_placement_player(player, handler)
 		return false

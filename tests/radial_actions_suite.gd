@@ -295,6 +295,13 @@ func _test_train_composition() -> void:
 	first = list.get_child(1) as TrainCompositionVehicleRow
 	(first.get_node("%BtnRemove") as Button).pressed.emit()
 	check(dialog.vehicle_rows.rows.size() == 1 and dialog.vehicle_rows.rows[0].index == 0, "Removing a row reindexes the draft")
+	# A refused order keeps the dialog open and says why.
+	dialog.purchase = func(_order: TrainVehicleListDto) -> String: return "Not enough money."
+	var buy := dialog.get_node("%OkButton") as Button
+	var status := dialog.get_node("%Status") as Label
+	check(buy.visible and not buy.disabled and buy.text.begins_with("Buy train ·"), "The buy button names the price: %s" % buy.text)
+	buy.pressed.emit()
+	check(status.visible and status.text == "Not enough money." and not dialog.is_queued_for_deletion(), "A refused order stays open with the reason")
 	var escape := InputEventAction.new()
 	escape.action = "ui_cancel"
 	escape.pressed = true

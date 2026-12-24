@@ -305,13 +305,11 @@ func test_station_dialogs(rail_link: RailStop3D, bus: BusStop3D) -> bool:
 		if dialog == null:
 			continue
 		var headline: Label = dialog.get_node("%Headline")
-		var city: Label = dialog.get_node("%TownName")
 		var tabs: TabContainer = dialog.get_node("%StationTabs")
 		var stops: ItemList = dialog.get_node("%Stops")
 		var coverage: ItemList = dialog.get_node("%Coverage")
 		var goods: ItemList = dialog.get_node("%Inventory/%InventoryList")
 		check(headline.text == bus.station.get_display_name(), "Station dialog shows the full name: %s" % headline.text)
-		check(not city.visible, "The town is part of the title, not a heading of its own")
 		check(tabs.get_tab_title(0) == "Stops" and tabs.get_tab_title(1) == "Coverage"
 			and tabs.get_tab_title(2) == "Inventory", "The dialog keeps stops, coverage, and stock in separate tabs")
 		check(stops.item_count == 2, "Station dialog lists both physical stops")
@@ -333,7 +331,7 @@ func test_station_dialogs(rail_link: RailStop3D, bus: BusStop3D) -> bool:
 		var passenger_row: String = goods.get_item_text(goods.item_count - 1)
 		check(passenger_row.contains(bus.station.get_display_name()), "Passenger destinations show the full name, town included: %s" % passenger_row)
 		inventory.change_stack(&"passenger", bus.station.interchange.num, -1)
-		dialog.get_node("%CloseButton").pressed.emit()
+		dialog.get_node("%CancelButton").pressed.emit()
 		check(dialog.is_queued_for_deletion(), "Close button dismisses the station dialog")
 		dialog.free()
 	handler.free()

@@ -1,22 +1,47 @@
 # Create a dialog from the default scene
 
-1. In Godot's FileSystem dock, right-click [default_dialog.tscn](../scenes/ui/dialogs/default_dialog.tscn) and choose **New Inherited Scene**. Rename the root and save the scene under `scenes/ui/dialogs/`.
-2. Set the root's **Dialog Key** to a name unique to your dialog. Set **Title Text** for the in-game heading and edit the inherited **Headline** label to preview that title in the editor.
+Every dialog inherits [default_dialog.tscn](../scenes/ui/dialogs/default_dialog.tscn). It holds the panel, the
+title, the status line and the button row, so all dialogs look and behave the same, and a change there reaches
+all of them. Don't build these parts again in a dialog's own scene.
+
+1. In Godot's FileSystem dock, right-click `default_dialog.tscn` and choose **New Inherited Scene**. Rename the root and save the scene under `scenes/ui/dialogs/`.
+2. Replace the script on the root with your own (see below). Set **Dialog Key** to a name unique to your dialog. Set **Title Text** for the in-game title and give the inherited **Headline** label the same text, as a preview in the editor. Write titles normally ("Create station"); the label shows them in capitals.
 3. Add your controls under **Content**. It stacks its children vertically. Set **Panel → Layout → Custom Minimum Size → X** if you need a wider panel. The panel centers itself and grows with the visible content.
-4. **CancelButton** already closes the dialog, and Escape uses the same close behavior. Change the button's **Text** to *Cancel* for a form. For a confirmation action, make **OkButton** visible, set **Success Btn Text** and the button's preview text, and connect its `pressed` signal. Put any additional actions under **Buttons**. For validation feedback, set the text of **Status** and show it.
+4. **CancelButton** closes the dialog without a result, and so does Escape. Change its **Text** to *Cancel* if the dialog has an OK button. Put more actions under **Buttons**, or, if they belong to one section, into that section's heading.
 
-## Confirmation and results
+## Which class to extend
 
-Replace the script on the inherited root with one that extends `GameDialog`, or use `ModalGameDialog` to suspend player controls and show the cursor while the dialog is open. A confirm handler can set `diag_result` and call `close_all()` once it has validated the input.
+| Class | For |
+| --- | --- |
+| `ModalGameDialog` | Showing something. Suspends the player controls and shows the cursor. |
+| `ConfirmDialog` | A form or a question: the OK button calls `submit()`. |
+| `MessageConfirmDialog` | A plain yes/no question. No scene of your own needed, use `create()`. |
+| `TextInputDialog` | Asking for one line of text. |
+
+For a `ConfirmDialog`, make **OkButton** visible and name the action on it ("Build platform", not "Yes" or "OK").
+The button is already connected. Do the work in `submit()`: return an error to show it in the status line and keep
+the dialog open, or `""` to close it. `close_with()` closes with a result:
 
 ```gdscript
-extends ModalGameDialog
+class_name RenameDialog extends ConfirmDialog
 
-func _on_ok_button_pressed() -> void:
-	diag_result = true
-	close_all()
+func submit() -> String:
+	if %NameField.text.is_empty():
+		return "Enter a name."
+	close_with(%NameField.text)
+	return ""
 ```
 
-Instantiate the scene from your action handler, connect its `closed(result)` signal if you need the result, and add it to the game tree. The default result when the player cancels is `null`.
+Instantiate the scene from your action handler, connect its `closed(result)` signal if you need the result, and
+add it to the game tree. For something clicked in the world use `GameDialog.open()`, which does nothing while
+another dialog is open. The result is `null` when the player cancels.
+
+## Shared parts
+
+- **Messages:** `show_status(message, tone)` for errors, results and hints, `clear_status()` to hide the line.
+- **Section headings:** `SectionHeader`, an HBoxContainer with a title. Buttons added to it sit on the same row, next to what they act on.
+- **Tables:** extend `DataTable` and say what the columns and rows are. It keeps the selection when it redraws. See [TownList](../game/gamescripts/ui/dialogs/towns/town_list.gd).
+- **Buttons:** the theme variations `PrimaryButton` for the main action, `DangerButton` for removing something, `ManagementButton` for everything else.
+- **Colors and font sizes** come from the theme. Avoid overrides in the scene.
 
 See [RouteDialog](../scenes/ui/dialogs/route/route_dialog.tscn) for a working example with tabs and extra footer buttons. For tabbed dialogs with wrapping text, leave **Use Hidden Tabs for Min Size** off so the active tab determines the panel height.

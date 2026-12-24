@@ -1,113 +1,52 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" uid="uid://debfh21jesa8u" path="res://scenes/ui/dialogs/default_dialog.tscn" id="1_frame"]
+[ext_resource type="Script" path="res://game/gamescripts/ui/dialogs/station_info/station_info_dialog.gd" id="1_info"]
 [ext_resource type="PackedScene" path="res://scenes/ui/dialogs/station_info/station_stops_list.tscn" id="2_stops"]
 [ext_resource type="PackedScene" path="res://scenes/ui/dialogs/station_info/station_coverage_list.tscn" id="3_coverage"]
 [ext_resource type="PackedScene" path="res://scenes/ui/dialogs/station_info/station_stock_view.tscn" id="4_stock"]
 [ext_resource type="PackedScene" path="res://scenes/ui/dialogs/lines/line_list.tscn" id="5_lines"]
-[ext_resource type="Script" path="res://game/gamescripts/ui/dialogs/station_info/station_info_dialog.gd" id="1_info"]
 
-[node name="StationInfoDialog" type="Control"]
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+[node name="StationInfoDialog" instance=ExtResource("1_frame")]
 script = ExtResource("1_info")
+dialog_key = "StationInfoDialog"
+title_text = "Station"
 
-[node name="Center" type="CenterContainer" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="Panel" type="PanelContainer" parent="Center"]
+[node name="Panel" parent="." index="0"]
 custom_minimum_size = Vector2(620, 0)
-layout_mode = 2
 
-[node name="Padding" type="MarginContainer" parent="Center/Panel"]
-layout_mode = 2
-theme_override_constants/margin_left = 24
-theme_override_constants/margin_top = 20
-theme_override_constants/margin_right = 24
-theme_override_constants/margin_bottom = 20
-
-[node name="Content" type="VBoxContainer" parent="Center/Panel/Padding"]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="StationIdentity" type="VBoxContainer" parent="Center/Panel/Padding/Content"]
-layout_mode = 2
-theme_override_constants/separation = 2
-
-[node name="TownName" type="Label" parent="Center/Panel/Padding/Content/StationIdentity"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-autowrap_mode = 2
-
-[node name="StationNameInset" type="MarginContainer" parent="Center/Panel/Padding/Content/StationIdentity"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/margin_left = 14
-
-[node name="Headline" type="Label" parent="Center/Panel/Padding/Content/StationIdentity/StationNameInset"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 32
+[node name="Headline" parent="Panel/Padding/Layout" index="0"]
 text = "Station"
 autowrap_mode = 2
 
-[node name="StationTabs" type="TabContainer" parent="Center/Panel/Padding/Content"]
+[node name="StationTabs" type="TabContainer" parent="Panel/Padding/Layout/Content" index="0"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 254)
 layout_mode = 2
 
-[node name="Stops" parent="Center/Panel/Padding/Content/StationTabs" instance=ExtResource("2_stops")]
+[node name="Stops" parent="Panel/Padding/Layout/Content/StationTabs" instance=ExtResource("2_stops")]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="Coverage" parent="Center/Panel/Padding/Content/StationTabs" instance=ExtResource("3_coverage")]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-
-[node name="Inventory" parent="Center/Panel/Padding/Content/StationTabs" instance=ExtResource("4_stock")]
+[node name="Coverage" parent="Panel/Padding/Layout/Content/StationTabs" instance=ExtResource("3_coverage")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 
-[node name="Lines" parent="Center/Panel/Padding/Content/StationTabs" instance=ExtResource("5_lines")]
+[node name="Inventory" parent="Panel/Padding/Layout/Content/StationTabs" instance=ExtResource("4_stock")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 
-[node name="Status" type="Label" parent="Center/Panel/Padding/Content"]
+[node name="Lines" parent="Panel/Padding/Layout/Content/StationTabs" instance=ExtResource("5_lines")]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(320, 0)
 layout_mode = 2
-theme_type_variation = &"MutedLabel"
-autowrap_mode = 3
 
-[node name="Footer" type="HBoxContainer" parent="Center/Panel/Padding/Content"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="RemoveStop" type="Button" parent="Center/Panel/Padding/Content/Footer"]
+[node name="RemoveStop" type="Button" parent="Panel/Padding/Layout/Buttons" index="0"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 2
 theme_type_variation = &"DangerButton"
 tooltip_text = "Erase the stop you clicked. The station goes with its last stop. No refund."
 text = "Remove this stop"
-
-[node name="Spacer" type="Control" parent="Center/Panel/Padding/Content/Footer"]
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="CloseButton" type="Button" parent="Center/Panel/Padding/Content/Footer"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Close"
