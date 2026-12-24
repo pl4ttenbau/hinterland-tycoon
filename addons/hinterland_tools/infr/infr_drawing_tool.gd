@@ -65,6 +65,11 @@ func clear() -> void:
 	candidate = null
 	placement_valid = false
 
+## Drop the draft and start over, still with the same map and domain.
+func restart() -> void:
+	if is_instance_valid(world):
+		begin(world, domain)
+
 func refresh_endpoints() -> void:
 	endpoints.clear()
 	if not is_instance_valid(world):

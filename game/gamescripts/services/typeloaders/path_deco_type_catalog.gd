@@ -9,6 +9,8 @@ class_name PathDecoTypeCatalog extends RefCounted
 const CATALOG_PATH := "res://game/jsondata/path_deco_types.json"
 ## Mesh and end piece paths in the JSON are relative to this folder.
 const MESH_ROOT := "res://assets/meshes/deco/paths/"
+## What a newly drawn line starts as; the type is then chosen in the Inspector.
+const DEFAULT_KEY := &"rural_wood_fence_1"
 
 static var _types: Dictionary[StringName, PathDecoType] = {}
 static var _is_loaded: bool = false

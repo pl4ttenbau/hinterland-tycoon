@@ -31,6 +31,7 @@ func test_shipped_catalog() -> bool:
 	check(problems.is_empty(), "The shipped catalog has no problems: %s" % "; ".join(problems))
 	check(types.size() == _shipped().size(), "Every entry is loaded")
 	check(PathDecoTypeCatalog.get_keys() == types.keys(), "The catalog lists the keys of the JSON")
+	check(types.has(PathDecoTypeCatalog.DEFAULT_KEY), "The type of newly drawn fences exists")
 	for type: PathDecoType in types.values():
 		check(type.mesh.get_aabb().size.z > type.mesh.get_aabb().size.x, "%s lies along Z, as PathMesh3D needs it" % type.key)
 		var top: float = type.mesh.get_aabb().end.y

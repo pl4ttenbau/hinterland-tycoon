@@ -72,7 +72,7 @@ func test_short_curves() -> bool:
 	check(GroundCurve.follow(single, _hill).point_count == 1, "A single point stays a single point")
 	return true
 
-## The real fence scene on a real terrain, as DecoSpawner does it. The ramp rises 1 m per 10 m along X.
+## The real fence scene on a real terrain, as WorldDeco does it. The ramp rises 1 m per 10 m along X.
 func test_deco_spline_on_terrain() -> bool:
 	var previous_world: WorldMapScene = GlobalState.world_container
 	var world := WorldMapScene.new()

@@ -34,7 +34,7 @@ func test_toolbar(tree: SceneTree) -> bool:
 			check(not buttons[tool].tooltip_text.is_empty(), "%s has a tooltip" % buttons[tool].text)
 	check(not buttons[Enums.EnumEditorTool.BUILD_TOWN].visible, "Build Town is hidden until town placement exists")
 	check(not buttons[Enums.EnumEditorTool.NONE].toggle_mode, "Free Tool is a one-shot action")
-	for tool: Enums.EnumEditorTool in [Enums.EnumEditorTool.CREATE_ROAD, Enums.EnumEditorTool.CREATE_RAIL, Enums.EnumEditorTool.CREATE_INTERCHANGE]:
+	for tool: Enums.EnumEditorTool in [Enums.EnumEditorTool.CREATE_ROAD, Enums.EnumEditorTool.CREATE_RAIL, Enums.EnumEditorTool.CREATE_INTERCHANGE, Enums.EnumEditorTool.CREATE_PATH_DECO]:
 		check(buttons[tool].icon != null, "%s shows its icon" % buttons[tool].text)
 	buttons[Enums.EnumEditorTool.CREATE_RAIL].button_pressed = true
 	check(not buttons[Enums.EnumEditorTool.CREATE_RAIL].flat and buttons[Enums.EnumEditorTool.CREATE_ROAD].flat,
