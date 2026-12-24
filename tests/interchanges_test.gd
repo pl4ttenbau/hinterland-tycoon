@@ -270,6 +270,10 @@ func test_live_industry_recipe(collider: ClickableCollider, production: Industry
 	var inputs: ItemList = dialog.get_node("%IndustryConsumption").get_node("%GoodsTable")
 	var outputs: ItemList = dialog.get_node("%IndustryProduction").get_node("%GoodsTable")
 	check(inputs.get_item_text(0).contains("9 in stock"), "Industry dialog sees the delivery before the batch")
+	var industry: IndustryData = dialog.industry_view.industry
+	var headline: Label = dialog.get_node("%Headline")
+	check(headline.text == (industry.ind_name if industry.ind_name != "" else industry.ind_type.name) and headline.uppercase,
+		"The shared frame's title names the industry: %s" % headline.text)
 
 	# Fire the real timer without waiting for five seconds of wall time.
 	var timer: Timer = production.get_child(0)
@@ -277,6 +281,8 @@ func test_live_industry_recipe(collider: ClickableCollider, production: Industry
 	check(inputs.get_item_text(0).contains("0 in stock"), "The input table refreshes after consumption")
 	check(outputs.get_item_text(0).contains("3 in stock"), "The output table refreshes after production")
 
+	dialog.get_node("%CancelButton").pressed.emit()
+	check(dialog.is_queued_for_deletion(), "The frame's Close button dismisses the industry dialog")
 	dialog.free()
 	handler.free()
 	return true
