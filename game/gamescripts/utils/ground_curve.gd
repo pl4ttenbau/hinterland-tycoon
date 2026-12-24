@@ -7,6 +7,8 @@ class_name GroundCurve extends RefCounted
 ## Largest distance between two height samples, in metres. Close enough to follow the bumps of a meadow,
 ## while a fence of 100 m still needs only about 100 points.
 const DEFAULT_STEP: float = 1.0
+## Closer than this, a cut counts as being on a point, in metres.
+const SAME_POINT_DISTANCE: float = 0.001
 
 ## A new curve with the same horizontal course as `source`, but standing on the ground. `source` stays as
 ## it is, so it can be laid down again after the terrain or its points changed.
@@ -29,6 +31,43 @@ static func follow(source: Curve3D, height_at: Callable, step: float = DEFAULT_S
 		for piece: int in range(pieces):
 			_add_on_ground(result, _sample(source, section, float(piece) / pieces), height_at)
 	_add_on_ground(result, source.get_point_position(source.point_count - 1), height_at)
+	return result
+
+## Length of a curve without handles, such as the result of follow(). Curve3D.get_baked_length() is only close
+## to it, because baking rounds off the corners a little.
+static func length_of(line: Curve3D) -> float:
+	var length: float = 0.0
+	for index: int in range(1, line.point_count):
+		length += line.get_point_position(index - 1).distance_to(line.get_point_position(index))
+	return length
+
+## Cuts a curve without handles into pieces at the given distances from its start, in rising order. Each piece
+## begins at the point where the one before it ends.
+static func split(line: Curve3D, cuts: PackedFloat32Array) -> Array[Curve3D]:
+	var pieces: Array[Curve3D] = [_empty_like(line)]
+	var walked: float = 0.0
+	var next_cut: int = 0
+	for index: int in range(line.point_count):
+		var to: Vector3 = line.get_point_position(index)
+		if index > 0:
+			var from: Vector3 = line.get_point_position(index - 1)
+			var section: float = from.distance_to(to)
+			while next_cut < cuts.size() and cuts[next_cut] < walked + section - SAME_POINT_DISTANCE:
+				var joint: Vector3 = from
+				# A cut on an existing point uses that one; a second point in the same place has no direction.
+				if cuts[next_cut] > walked + SAME_POINT_DISTANCE:
+					joint = from.lerp(to, (cuts[next_cut] - walked) / section)
+					pieces[-1].add_point(joint)
+				pieces.append(_empty_like(line))
+				pieces[-1].add_point(joint)
+				next_cut += 1
+			walked += section
+		pieces[-1].add_point(to)
+	return pieces
+
+static func _empty_like(line: Curve3D) -> Curve3D:
+	var result := Curve3D.new()
+	result.bake_interval = line.bake_interval
 	return result
 
 static func _add_on_ground(result: Curve3D, point: Vector3, height_at: Callable) -> void:

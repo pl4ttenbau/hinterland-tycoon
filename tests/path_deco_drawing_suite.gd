@@ -90,7 +90,7 @@ func test_finish_and_undo() -> bool:
 	check(fence.to_global(fence.curve.get_point_position(2)).is_equal_approx(Vector3(140, 14, 80)), "Every point is where it was clicked")
 	await get_tree().process_frame
 	await get_tree().process_frame
-	check(fence.ground_curve.point_count == 71 and fence._path_mesh.mesh != null, "The fence follows the ground and shows its mesh")
+	check(fence.ground_curve.point_count == 71 and fence._sections.size() == 1, "The fence follows the ground and shows its mesh")
 	history.undo.undo()
 	check(deco.get_child_count() == 0, "Undo removes the fence")
 	history.undo.redo()

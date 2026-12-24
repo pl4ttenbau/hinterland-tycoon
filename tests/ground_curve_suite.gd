@@ -16,7 +16,7 @@ func check(ok: bool, message: String) -> void:
 
 func _run() -> void:
 	get_tree().create_timer(30.0).timeout.connect(func() -> void: get_tree().quit(1))
-	for method: String in ["test_hill_between_points", "test_curved_section", "test_missing_ground", "test_short_curves"]:
+	for method: String in ["test_hill_between_points", "test_curved_section", "test_missing_ground", "test_split", "test_short_curves"]:
 		check(call(method) == true, method + " completes without a runtime error")
 	print("Ground curve tests: %d checks, %d failures" % [checks, failures])
 	get_tree().quit(1 if failures else 0)
@@ -62,6 +62,25 @@ func test_missing_ground() -> bool:
 	var result: Curve3D = GroundCurve.follow(source, hole)
 	check(result.get_point_position(0).y == 2.0, "On the terrain the ground counts")
 	check(result.get_point_position(10).y == 7.0, "Without terrain the authored height counts")
+	return true
+
+func test_split() -> bool:
+	var line := Curve3D.new()
+	for x: int in range(11):
+		line.add_point(Vector3(x, 0, 0))
+	check(is_equal_approx(GroundCurve.length_of(line), 10.0), "The length is measured from point to point")
+	check(GroundCurve.split(line, []).size() == 1, "Without cuts it stays one piece")
+	# Between two points, on a point, and twice within one section.
+	var pieces: Array[Curve3D] = GroundCurve.split(line, [2.5, 4.0, 7.2, 7.8])
+	check(pieces.size() == 5, "Four cuts make five pieces: %d" % pieces.size())
+	var ends: Array[float] = [0.0, 2.5, 4.0, 7.2, 7.8, 10.0]
+	for index: int in range(mini(pieces.size(), 5)):
+		var piece: Curve3D = pieces[index]
+		var first: float = piece.get_point_position(0).x
+		var last: float = piece.get_point_position(piece.point_count - 1).x
+		check(absf(first - ends[index]) < 0.001 and absf(last - ends[index + 1]) < 0.001, "Piece %d runs from %f to %f" % [index, first, last])
+		check(absf(GroundCurve.length_of(piece) - (last - first)) < 0.001, "Piece %d has no detours" % index)
+	check(pieces[1].point_count == 3, "No point is doubled at a cut: %d" % pieces[1].point_count)
 	return true
 
 func test_short_curves() -> bool:

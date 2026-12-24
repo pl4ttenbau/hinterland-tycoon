@@ -76,9 +76,27 @@ static func _read_type(entry: Variant, problems: Array[String]) -> PathDecoType:
 	if type.mesh == null:
 		problems.append("%s: no usable mesh at %s%s" % [type.key, MESH_ROOT, entry.get("mesh")])
 		return null
+	if entry.has("far_mesh") and not _read_far_mesh(type, entry, problems):
+		return null
 	if entry.has("end_piece") and not _read_end_piece(type, entry, problems):
 		return null
 	return type
+
+static func _read_far_mesh(type: PathDecoType, entry: Dictionary, problems: Array[String]) -> bool:
+	type.far_mesh = _load_mesh(entry["far_mesh"])
+	if type.far_mesh == null:
+		problems.append("%s: no usable far_mesh at %s%s" % [type.key, MESH_ROOT, entry["far_mesh"]])
+		return false
+	# With another length the posts would jump to other places when the meshes switch.
+	if absf(PathDecoType.tile_length(type.far_mesh) - PathDecoType.tile_length(type.mesh)) > 0.01:
+		problems.append("%s: far_mesh must be as long as mesh" % type.key)
+		return false
+	var metres: Variant = entry.get("far_from_metres")
+	if not (metres is float or metres is int) or metres <= 0 or metres >= type.view_distance_metres:
+		problems.append("%s: far_from_metres must be between zero and view_distance_metres" % type.key)
+		return false
+	type.far_from_metres = metres
+	return true
 
 static func _read_end_piece(type: PathDecoType, entry: Dictionary, problems: Array[String]) -> bool:
 	type.end_piece = _load_resource(entry["end_piece"]) as PackedScene

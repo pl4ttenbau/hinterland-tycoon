@@ -16,7 +16,7 @@ func check(ok: bool, message: String) -> void:
 
 func _run() -> void:
 	get_tree().create_timer(30.0).timeout.connect(func() -> void: get_tree().quit(1))
-	for method: String in ["test_shipped_catalog", "test_materials", "test_end_pieces", "test_broken_entries"]:
+	for method: String in ["test_shipped_catalog", "test_materials", "test_far_mesh", "test_end_pieces", "test_broken_entries"]:
 		check(call(method) == true, method + " completes without a runtime error")
 	print("Path deco type tests: %d checks, %d failures" % [checks, failures])
 	get_tree().quit(1 if failures else 0)
@@ -45,6 +45,16 @@ func test_materials() -> bool:
 			check(mesh.surface_get_material(surface) != null, "%s has a material on surface %d" % [key, surface])
 	return true
 
+func test_far_mesh() -> bool:
+	var soviet: PathDecoType = PathDecoTypeCatalog.get_type(&"soviet_concrete_fence")
+	check(soviet != null and soviet.far_mesh != null and soviet.far_from_metres > 0.0, "The Soviet fence has a far mesh")
+	if soviet == null or soviet.far_mesh == null:
+		return false
+	check(soviet.far_mesh.get_faces().size() < soviet.mesh.get_faces().size(), "It has fewer triangles")
+	check(soviet.far_mesh.surface_get_material(0) != null, "It has a material")
+	check(PathDecoTypeCatalog.get_type(&"concrete_wall_1").far_mesh == null, "The wall has none")
+	return true
+
 func test_end_pieces() -> bool:
 	var wood: PathDecoType = PathDecoTypeCatalog.get_type(&"rural_wood_fence_1")
 	check(wood != null and wood.has_end_piece_at_start() and not wood.has_end_piece_at_end(), "The wooden fence gets a post at its start only")
@@ -54,7 +64,9 @@ func test_end_pieces() -> bool:
 
 func test_broken_entries() -> bool:
 	var good: Dictionary = _shipped()[0]
-	var changes: Array[Dictionary] = [{"key": ""}, {"mesh": "gone.tscn"}, {"end_piece": "gone.tscn"}, {"end_piece_at": "middle"}, {"view_distance_metres": 0}, {"height_metres": -1}]
+	var changes: Array[Dictionary] = [{"key": ""}, {"mesh": "gone.tscn"}, {"end_piece": "gone.tscn"}, {"end_piece_at": "middle"}, {"view_distance_metres": 0}, {"height_metres": -1},
+		{"far_mesh": "gone.tscn", "far_from_metres": 60}, {"far_mesh": good["mesh"]}, {"far_mesh": good["mesh"], "far_from_metres": 5000},
+		{"far_mesh": "concrete_wall_1/concrete_wall_1.tscn", "far_from_metres": 60}]
 	for change: Dictionary in changes:
 		var problems: Array[String] = []
 		var types := PathDecoTypeCatalog.read_types([good.merged(change, true)], problems)

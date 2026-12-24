@@ -16,12 +16,22 @@ var key: StringName
 var display_name: String
 ## The piece that is repeated, lying along its Z axis, with its materials already in it.
 var mesh: Mesh
+## A simpler version of it for the distance, exactly as long. Null if the mesh is light enough as it is.
+var far_mesh: Mesh
+## Where the far mesh takes over.
+var far_from_metres: float
 ## Closes an open end, e.g. the last post of a fence whose tile has only one post. Null if not needed.
 var end_piece: PackedScene
 var end_piece_at: StringName = AT_START
 var view_distance_metres: float
 ## From the ground to the top. Sizes the preview in the editor; the mesh itself is not scaled by it.
 var height_metres: float
+
+## How much of a line one tile takes, as PathMesh3D measures it: from the mesh's origin, even if its geometry
+## starts later.
+static func tile_length(tile: Mesh) -> float:
+	var bounds: AABB = tile.get_aabb()
+	return maxf(0.0, bounds.end.z) - minf(0.0, bounds.position.z)
 
 func has_end_piece_at_start() -> bool:
 	return self.end_piece != null and self.end_piece_at != AT_END

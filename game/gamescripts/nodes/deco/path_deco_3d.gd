@@ -8,8 +8,8 @@ class_name PathDeco3D extends GroundPath3D
 
 ## Used for the editor's band while no type is chosen.
 const DEFAULT_HEIGHT_METRES: float = 1.0
-## The mesh fades out over the last tenth of its view distance instead of vanishing at once.
-const FADE_SHARE: float = 0.1
+## Long lines are built in stretches of about this length, see PathDecoSection.
+const SECTION_METRES: float = 50.0
 ## A line whose ends are closer together than this goes all the way round and has no open end.
 const CLOSED_DISTANCE_METRES: float = 0.1
 
@@ -19,10 +19,8 @@ const CLOSED_DISTANCE_METRES: float = 0.1
 		type_key = value
 		_rebuild()
 
-## Repeats the type's mesh along `_mesh_path`. Both are made here and not saved.
-var _path_mesh: PathMesh3D
-## PathMesh3D reads its curve from a Path3D node. That cannot be this node, whose curve is the drawn one.
-var _mesh_path: Path3D
+## Show the mesh, one after the other along the line. Made here and not saved. Empty while there is no mesh.
+var _sections: Array[PathDecoSection] = []
 ## The type's end piece at the first and at the last point; null where there is none. Not saved either.
 var _start_piece: Node3D
 var _end_piece: Node3D
@@ -55,36 +53,35 @@ func _rebuild() -> void:
 
 ## PathMesh3D needs room for at least one whole tile, and reports an error otherwise.
 func _fits_mesh(mesh: Mesh) -> bool:
-	var bounds: AABB = mesh.get_aabb()
-	# As PathMesh3D measures it: a tile reaches from its origin, even if its geometry starts later.
-	var tile_length: float = maxf(0.0, bounds.end.z) - minf(0.0, bounds.position.z)
-	return ground_curve.point_count >= 2 and ground_curve.get_baked_length() >= tile_length
+	return ground_curve.point_count >= 2 and ground_curve.get_baked_length() >= PathDecoType.tile_length(mesh)
 
 #region Mesh
 ## Null takes the mesh away.
 func _show_mesh(type: PathDecoType) -> void:
-	if type == null:
-		if _path_mesh != null:
-			_path_mesh.mesh = null
-		return
-	if _path_mesh == null:
-		_create_path_mesh()
-	_mesh_path.curve = ground_curve
-	if _path_mesh.mesh != type.mesh:
-		_path_mesh.mesh = type.mesh
-	_path_mesh.visibility_range_end = type.view_distance_metres
-	_path_mesh.visibility_range_end_margin = type.view_distance_metres * FADE_SHARE
+	var stretches: Array[Curve3D] = []
+	if type != null:
+		stretches = _split_between_tiles(PathDecoType.tile_length(type.mesh))
+	while _sections.size() > stretches.size():
+		_sections.pop_back().free()
+	while _sections.size() < stretches.size():
+		var section := PathDecoSection.new()
+		# Internal and without an owner: not in the scene tree dock, never saved.
+		add_child(section, false, Node.INTERNAL_MODE_BACK)
+		_sections.append(section)
+	for index: int in range(stretches.size()):
+		_sections[index].show_type(type, stretches[index])
 
-func _create_path_mesh() -> void:
-	_path_mesh = PathMesh3D.new()
-	_path_mesh.name = "PathMesh3D"
-	_path_mesh.layers = RenderLayers.DECO
-	_mesh_path = Path3D.new()
-	_mesh_path.name = "GroundPath"
-	_path_mesh.add_child(_mesh_path)
-	_path_mesh.path_3d = _mesh_path
-	# Internal and without an owner: not in the scene tree dock, never saved.
-	add_child(_path_mesh, false, Node.INTERNAL_MODE_BACK)
+## Cuts the line into stretches of about SECTION_METRES, but only where one tile ends and the next begins.
+## PathMesh3D fits as many whole tiles as it can and stretches them to fill the line; cut anywhere else, every
+## stretch would have tiles of another length.
+func _split_between_tiles(tile: float) -> Array[Curve3D]:
+	var length: float = GroundCurve.length_of(ground_curve)
+	var tiles: int = maxi(1, floori(length / tile))
+	var count: int = clampi(roundi(length / SECTION_METRES), 1, tiles)
+	var cuts := PackedFloat32Array()
+	for index: int in range(1, count):
+		cuts.append(roundf(float(index) * tiles / count) * length / tiles)
+	return GroundCurve.split(ground_curve, cuts)
 #endregion
 
 #region End pieces
@@ -133,15 +130,14 @@ func _upright_basis(at_start: bool) -> Basis:
 			return Basis.looking_at(along)
 	return Basis.IDENTITY
 
-## Same layer and view distance as the mesh, or a lonely post would stay when the fence fades out.
+## Same layer and view distance as the mesh, or a lonely post would stay when the fence disappears.
 func _apply_visibility(piece: Node3D, type: PathDecoType) -> void:
 	var visuals: Array[Node] = piece.find_children("*", "GeometryInstance3D", true, false)
 	if piece is GeometryInstance3D:
 		visuals.push_front(piece)
 	for visual: GeometryInstance3D in visuals:
 		visual.layers = RenderLayers.DECO
-		visual.visibility_range_end = type.view_distance_metres
-		visual.visibility_range_end_margin = type.view_distance_metres * FADE_SHARE
+		PathDecoSection.show_until(visual, type.view_distance_metres)
 #endregion
 
 #region Editor preview

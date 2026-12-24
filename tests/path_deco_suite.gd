@@ -4,6 +4,7 @@ extends Node
 
 const WOOD := &"rural_wood_fence_1"
 const WALL := &"concrete_wall_1"
+const SOVIET := &"soviet_concrete_fence"
 
 var failures: int = 0
 var checks: int = 0
@@ -19,7 +20,7 @@ func check(ok: bool, message: String) -> void:
 
 func _run() -> void:
 	get_tree().create_timer(30.0).timeout.connect(func() -> void: get_tree().quit(1))
-	for method: String in ["test_mesh", "test_too_short", "test_end_post", "test_end_piece_places", "test_closed_line", "test_editor_band", "test_saving", "test_dropdown"]:
+	for method: String in ["test_mesh", "test_too_short", "test_sections", "test_far_mesh", "test_end_post", "test_end_piece_places", "test_closed_line", "test_editor_band", "test_saving", "test_dropdown"]:
 		check(await call(method) == true, method + " completes without a runtime error")
 	print("Path deco tests: %d checks, %d failures" % [checks, failures])
 	get_tree().quit(1 if failures else 0)
@@ -34,7 +35,10 @@ func _fence(type_key: StringName, length: float) -> PathDeco3D:
 	return fence
 
 func _shown_mesh(fence: PathDeco3D) -> Mesh:
-	return fence._path_mesh.mesh if fence._path_mesh != null else null
+	return fence._sections[0].near_mesh.mesh if not fence._sections.is_empty() else null
+
+func _section_length(fence: PathDeco3D, index: int) -> float:
+	return fence._sections[index].curve.get_baked_length()
 
 func _settle() -> void:
 	await get_tree().process_frame
@@ -46,13 +50,13 @@ func test_mesh() -> bool:
 	await _settle()
 	var wood: PathDecoType = PathDecoTypeCatalog.get_type(WOOD)
 	check(_shown_mesh(fence) == wood.mesh, "The fence shows the mesh of its type")
-	check(fence._path_mesh.path_3d == fence._mesh_path and fence._mesh_path.curve == fence.ground_curve, "The mesh runs along the ground line")
-	check(fence._path_mesh.visibility_range_end == wood.view_distance_metres, "The view distance comes from the type")
+	check(fence._sections.size() == 1 and absf(_section_length(fence, 0) - 20.0) < 0.1, "The mesh runs along the ground line")
+	check(fence._sections[0].near_mesh.visibility_range_end == wood.view_distance_metres, "The view distance comes from the type")
 	fence.type_key = WALL
 	check(_shown_mesh(fence) == PathDecoTypeCatalog.get_type(WALL).mesh, "Another type shows another mesh")
 	fence.curve.add_point(Vector3(20, 0, 10))
 	await _settle()
-	check(absf(fence._mesh_path.curve.get_baked_length() - 30.0) < 0.1, "The mesh follows a longer line")
+	check(absf(_section_length(fence, 0) - 30.0) < 0.1, "The mesh follows a longer line")
 	fence.type_key = &""
 	check(_shown_mesh(fence) == null, "Without a type there is no mesh")
 	fence.free()
@@ -69,6 +73,45 @@ func test_too_short() -> bool:
 	fence.curve.set_point_position(1, Vector3(2, 0, 0))
 	await _settle()
 	check(_shown_mesh(fence) == null, "It goes again when the line gets too short")
+	fence.free()
+	return true
+
+## Long lines are built in stretches, which must join between two tiles.
+func test_sections() -> bool:
+	var fence: PathDeco3D = _fence(WALL, 163.0)
+	add_child(fence)
+	await _settle()
+	check(fence._sections.size() == 3, "163 m are built in three stretches: %d" % fence._sections.size())
+	# What PathMesh3D makes of the whole line: as many tiles as fit, stretched to fill it.
+	var tile: float = 163.0 / floorf(163.0 / PathDecoType.tile_length(fence.get_type().mesh))
+	var end: Vector3 = Vector3.ZERO
+	for index: int in range(fence._sections.size()):
+		var section: PathDecoSection = fence._sections[index]
+		var tiles: float = _section_length(fence, index) / tile
+		check(absf(tiles - roundf(tiles)) < 0.01, "Stretch %d has whole tiles: %f" % [index, tiles])
+		check(section.curve.get_point_position(0).is_equal_approx(end), "Stretch %d starts where the last one ended" % index)
+		end = section.curve.get_point_position(section.curve.point_count - 1)
+	check(end.is_equal_approx(Vector3(163, 0, 0)), "The last one reaches the end of the line: %s" % end)
+	fence.curve.set_point_position(1, Vector3(40, 0, 0))
+	await _settle()
+	check(fence._sections.size() == 1, "A shorter line needs fewer")
+	fence.free()
+	return true
+
+func test_far_mesh() -> bool:
+	var fence: PathDeco3D = _fence(SOVIET, 20.0)
+	add_child(fence)
+	await _settle()
+	var type: PathDecoType = fence.get_type()
+	var section: PathDecoSection = fence._sections[0]
+	check(section.far_mesh != null and section.far_mesh.mesh == type.far_mesh, "The far mesh is built as well")
+	if section.far_mesh == null:
+		return false
+	check(section.near_mesh.visibility_range_end == type.far_from_metres and section.far_mesh.visibility_range_begin == type.far_from_metres, "One takes over from the other")
+	check(section.near_mesh.visibility_range_end_margin == section.far_mesh.visibility_range_begin_margin, "Both switch at the same moment")
+	check(section.far_mesh.visibility_range_end == type.view_distance_metres, "The far mesh is shown up to the view distance")
+	fence.type_key = WALL
+	check(section.far_mesh == null and section.near_mesh.visibility_range_end == fence.get_type().view_distance_metres, "A type without a far mesh shows its mesh all the way")
 	fence.free()
 	return true
 

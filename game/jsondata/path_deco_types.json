@@ -18,7 +18,9 @@
   {
     "key": "soviet_concrete_fence",
     "name": "Soviet concrete fence",
-    "mesh": "soviet_concrete_fence/soviet_concrete_fence.res",
+    "mesh": "soviet_concrete_fence/lod0/soviet_concrete_fence.tscn",
+    "far_mesh": "soviet_concrete_fence/lod1/soviet_concrete_fence.tscn",
+    "far_from_metres": 60,
     "height_metres": 2.48,
     "view_distance_metres": 260
   }

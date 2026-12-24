@@ -1,0 +1,5 @@
+[gd_scene format=3 uid="uid://c352qqpe4pbr8"]
+
+[ext_resource type="PackedScene" uid="uid://igb8kxn3lvvk" path="res://assets/meshes/deco/paths/soviet_concrete_fence/lod1/soviet_concrete_fence.gltf" id="1_qovj6"]
+
+[node name="soviet_concrete_fence" unique_id=1778034508 instance=ExtResource("1_qovj6")]
