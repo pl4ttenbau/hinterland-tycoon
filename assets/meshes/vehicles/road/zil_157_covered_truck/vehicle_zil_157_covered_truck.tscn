@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://c4hpucuv83f7e" path="res://assets/meshes/vehicles/road/zil_157_covered_truck/mesh/mesh_zil_157_covered_truck.tscn" id="1_mesh"]
+[ext_resource type="Script" path="res://game/gamescripts/nodes/vehicle/road/road_vehicle_model_3d.gd" id="2_model"]
+[ext_resource type="Script" path="res://game/gamescripts/nodes/vehicle/road/road_vehicle_axle_3d.gd" id="3_axle"]
+
+[sub_resource type="BoxShape3D" id="Box_chassis"]
+size = Vector3(2.379556, 2.140226, 6.684)
+
+[node name="Zil157CoveredTruck" type="Node3D" node_paths=PackedStringArray("chassis")]
+script = ExtResource("2_model")
+chassis = NodePath("Chassis/CollisionShape3D")
+
+[node name="MeshZil157CoveredTruck" parent="." instance=ExtResource("1_mesh")]
+
+[node name="Chassis" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Chassis"]
+position = Vector3(0, 1.820113, 0)
+shape = SubResource("Box_chassis")
+
+[node name="RearAxle" type="Marker3D" parent="."]
+position = Vector3(0, 0.544866, -2.245323)
+script = ExtResource("3_axle")
+track_width = 1.875059
+wheel_radius = 0.544857
+
+[node name="MiddleAxle" type="Marker3D" parent="."]
+position = Vector3(0, 0.544866, -1.136164)
+script = ExtResource("3_axle")
+track_width = 1.875059
+wheel_radius = 0.544857
+
+[node name="FrontAxle" type="Marker3D" parent="."]
+position = Vector3(0, 0.544857, 2.413540)
+script = ExtResource("3_axle")
+track_width = 1.874545
+wheel_radius = 0.544857

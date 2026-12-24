@@ -273,6 +273,57 @@ Forward driving, braking and reversal are covered by the production-controller
 integration test. The user also confirmed that all three manual controls work
 in the running game.
 
+## ZIL-157 covered truck — road vehicle and static decoration, 2026-12-24
+
+Key `zil_157_covered_truck`, display name `ZIL-157 (Covered)`, in the road
+catalog. Playable scene: `road/zil_157_covered_truck/vehicle_zil_157_covered_truck.tscn`.
+Decorative scene: `road/zil_157_covered_truck/static_zil_157_covered_truck.tscn`.
+Both instance the user's inherited `mesh/mesh_zil_157_covered_truck.tscn`, keeping
+its UID, imported node `ZIL_157_Covered`, 200/20 m visibility and original export.
+One mesh, three vehicle/canvas/rear-glass surfaces, 13,843 triangles, UV0 and
+tangents. Original glTF, binary, four texture files and Blender master are intact.
+See `CREDITS.md`: based on ZIL157 by Labus, CC BY 4.0, with substantial geometry,
+finish and covered-bed modifications. Keep that attribution with distributed assets.
+
+The road wrapper follows `RoadVehicleModel3D`, with an assigned chassis shape
+and three `RoadVehicleAxle3D` markers. +Z is forward, tyres rest at Y=0, root
+scale/rotation are identity. Dimensions are 2.379556 × 2.890226 × 6.684 m.
+Measured axle centres Z=−2.245323/−1.136164/+2.413540, radius .544857 m,
+rear/middle track 1.875059 m and front track 1.874545 m. These positions follow
+the exported mesh rather than replacing them with prototype dimensions.
+The chassis box starts at Y=.75 to preserve wheel ground clearance. The factory
+creates six raycast wheels, driving camera, freight inventory and vehicle physics;
+its existing rear-axle traction rule remains in use, rather than a new 6×6 model.
+The decorative scene has one full-height static box on World, Deco render layer
+32, and no driving controller, axle markers, camera or inventory. Shared visuals
+retain the same atlas materials across both versions.
+
+The small atlas shader preserves R=specular, G=roughness, B=metallic and the
+normal map. Godot's standard glTF importer ignores the specular texture. The
+exported metallic/roughness image's red channel exactly matches the separate
+specular image's alpha; verified across every pixel. Rear-glass clearcoat .16,
+roughness .23 is also restored. Canvas's Blender sheen extension is not reproduced;
+its authored base colour, roughness, metallic and specular maps are preserved.
+The existing opaque atlas glazing is retained; the road factory uses its standard
+external driving camera.
+
+Operating data uses original ZIL-157 figures: 65 km/h, 76.5 kW (104 PS), 4.5 t
+road payload. The [original parts catalogue](https://s1.avtoclassika.com/uploads/docs/car/19/docs/spare-parts-catalog-zil-157-doc.pdf)
+lists the 104 PS engine; the [museum specification](https://www.kskdivniy.ru/museum/eksponaty/zil-157/)
+supports 65 km/h and 4.5 t on roads / 2.5 t off-road. The 5.54 t catalog mass
+uses the commonly published equipped/curb mass, not a separately established
+dry tare. Ten FREIGHT game units are a balance choice, independent of payload
+tonnes; formula price DM 18,100. Fuel is petrol; `motor_type` remains UNKNOWN
+because the current shared enum has no petrol member. Do not label it diesel.
+
+Focused checks passed: catalog/price, authored chassis/axles, six factory wheels,
+camera/inventory, atlas bindings and shader uniforms, rear clearcoat, safe parking,
+deco-only setup/layer, and a real physics ray hitting the decorative collider.
+Both scenes load through the connected editor. No map driving session or broad
+suite. Reference checker has no ZIL issues; existing unrelated addon issues remain.
+The user creates `preview.png`; none generated. Measurements, hashes and source
+attribution are recorded in the vehicle's `import_report.json`.
+
 ## Default reusable vehicle exporter (2026-11-25)
 
 Follow the shared [UV0 and separate material atlas instructions](/home/cornelinux/Dokumente/Assets/3D/Generation/BlenderCodex/docs/workflows/export.md#uv0-and-separate-material-atlases) before configuring an export. Keep the primary finished atlas on UV0 for new atlas-based exports. For a mesh with different source UV maps per material, transfer each material's polygon-corner coordinates into the finished map before removing working UVs. Preserve separate material slots, glass settings and independent atlases. Inspect the emitted channel bindings and visually check every material in Godot.
