@@ -1,4 +1,5 @@
 @tool
+@icon("res://assets/icons/icon_dialog_ui.svg")
 ## Shared registration, Escape handling and result delivery for gameplay dialogs.
 class_name GameDialog extends Control
 
