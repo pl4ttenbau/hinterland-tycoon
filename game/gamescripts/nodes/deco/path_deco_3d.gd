@@ -10,6 +10,8 @@ class_name PathDeco3D extends GroundPath3D
 const DEFAULT_HEIGHT_METRES: float = 1.0
 ## The mesh fades out over the last tenth of its view distance instead of vanishing at once.
 const FADE_SHARE: float = 0.1
+## A line whose ends are closer together than this goes all the way round and has no open end.
+const CLOSED_DISTANCE_METRES: float = 0.1
 
 ## Key of a PathDecoType, from path_deco_types.json.
 @export var type_key: StringName:
@@ -21,6 +23,9 @@ const FADE_SHARE: float = 0.1
 var _path_mesh: PathMesh3D
 ## PathMesh3D reads its curve from a Path3D node. That cannot be this node, whose curve is the drawn one.
 var _mesh_path: Path3D
+## The type's end piece at the first and at the last point; null where there is none. Not saved either.
+var _start_piece: Node3D
+var _end_piece: Node3D
 ## Editor only, while there is no mesh to show.
 var _preview: GroundLinePreview
 
@@ -44,6 +49,7 @@ func _rebuild() -> void:
 	var type: PathDecoType = get_type()
 	var has_mesh: bool = type != null and _fits_mesh(type.mesh)
 	_show_mesh(type if has_mesh else null)
+	_show_end_pieces(type if has_mesh else null)
 	if Engine.is_editor_hint():
 		_show_preview(not has_mesh, type.height_metres if type != null else DEFAULT_HEIGHT_METRES)
 
@@ -79,6 +85,63 @@ func _create_path_mesh() -> void:
 	_path_mesh.path_3d = _mesh_path
 	# Internal and without an owner: not in the scene tree dock, never saved.
 	add_child(_path_mesh, false, Node.INTERNAL_MODE_BACK)
+#endregion
+
+#region End pieces
+## The repeated mesh leaves an open end where its last tile has no post of its own; the type says where.
+## Null takes the pieces away.
+func _show_end_pieces(type: PathDecoType) -> void:
+	var is_open: bool = type != null and not _is_closed()
+	_start_piece = _update_piece(_start_piece, type.end_piece if is_open and type.has_end_piece_at_start() else null)
+	_end_piece = _update_piece(_end_piece, type.end_piece if is_open and type.has_end_piece_at_end() else null)
+	for piece: Node3D in [_start_piece, _end_piece]:
+		if piece == null:
+			continue
+		var at_start: bool = piece == _start_piece
+		var end: int = 0 if at_start else ground_curve.point_count - 1
+		piece.transform = Transform3D(_upright_basis(at_start), ground_curve.get_point_position(end))
+		_apply_visibility(piece, type)
+
+func _is_closed() -> bool:
+	var first: Vector3 = ground_curve.get_point_position(0)
+	var last: Vector3 = ground_curve.get_point_position(ground_curve.point_count - 1)
+	return first.distance_to(last) < CLOSED_DISTANCE_METRES
+
+## Keeps `piece` if it already is an instance of `scene`: while a point is dragged, only its place changes.
+func _update_piece(piece: Node3D, scene: PackedScene) -> Node3D:
+	if piece != null:
+		if scene != null and piece.scene_file_path == scene.resource_path:
+			return piece
+		piece.free()
+	if scene == null:
+		return null
+	var created: Node3D = scene.instantiate()
+	# Internal and without an owner, like the mesh: never saved.
+	add_child(created, false, Node.INTERNAL_MODE_BACK)
+	return created
+
+## Turned like the tiles, which have their -Z axis along the line, but upright: a post does not lean on a
+## slope. Points right above each other give no direction, so the next one further along is used.
+func _upright_basis(at_start: bool) -> Basis:
+	var last: int = ground_curve.point_count - 1
+	var end: Vector3 = ground_curve.get_point_position(0 if at_start else last)
+	for step: int in range(1, last + 1):
+		var inner: Vector3 = ground_curve.get_point_position(step if at_start else last - step)
+		var along: Vector3 = inner - end if at_start else end - inner
+		along.y = 0.0
+		if along.length() > 0.01:
+			return Basis.looking_at(along)
+	return Basis.IDENTITY
+
+## Same layer and view distance as the mesh, or a lonely post would stay when the fence fades out.
+func _apply_visibility(piece: Node3D, type: PathDecoType) -> void:
+	var visuals: Array[Node] = piece.find_children("*", "GeometryInstance3D", true, false)
+	if piece is GeometryInstance3D:
+		visuals.push_front(piece)
+	for visual: GeometryInstance3D in visuals:
+		visual.layers = RenderLayers.DECO
+		visual.visibility_range_end = type.view_distance_metres
+		visual.visibility_range_end_margin = type.view_distance_metres * FADE_SHARE
 #endregion
 
 #region Editor preview

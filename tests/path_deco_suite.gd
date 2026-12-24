@@ -19,7 +19,7 @@ func check(ok: bool, message: String) -> void:
 
 func _run() -> void:
 	get_tree().create_timer(30.0).timeout.connect(func() -> void: get_tree().quit(1))
-	for method: String in ["test_mesh", "test_too_short", "test_editor_band", "test_saving", "test_dropdown"]:
+	for method: String in ["test_mesh", "test_too_short", "test_end_post", "test_end_piece_places", "test_closed_line", "test_editor_band", "test_saving", "test_dropdown"]:
 		check(await call(method) == true, method + " completes without a runtime error")
 	print("Path deco tests: %d checks, %d failures" % [checks, failures])
 	get_tree().quit(1 if failures else 0)
@@ -69,6 +69,65 @@ func test_too_short() -> bool:
 	fence.curve.set_point_position(1, Vector3(2, 0, 0))
 	await _settle()
 	check(_shown_mesh(fence) == null, "It goes again when the line gets too short")
+	fence.free()
+	return true
+
+## The wooden fence is open at its start.
+func test_end_post() -> bool:
+	var fence: PathDeco3D = _fence(WOOD, 20.0)
+	fence.curve.set_point_position(1, Vector3(20, 5, 0)) # uphill
+	add_child(fence)
+	await _settle()
+	var post: Node3D = fence._start_piece
+	check(post != null and fence._end_piece == null, "One post, at the start")
+	if post == null:
+		return false
+	check(post.position.is_zero_approx(), "It stands on the first point: %s" % post.position)
+	check(post.basis.y.is_equal_approx(Vector3.UP), "It is upright on a slope")
+	check((-post.basis.z).is_equal_approx(Vector3.RIGHT), "It is turned along the fence")
+	var visual: GeometryInstance3D = post.find_children("*", "GeometryInstance3D", true, false)[0]
+	check(visual.layers == RenderLayers.DECO, "It is on the deco layer")
+	check(visual.visibility_range_end == fence.get_type().view_distance_metres, "It disappears together with the fence")
+	fence.curve.set_point_position(0, Vector3(0, 0, 4))
+	await _settle()
+	check(fence._start_piece == post and post.position.is_equal_approx(Vector3(0, 0, 4)), "The same post moves with the point")
+	fence.type_key = WALL
+	check(fence._start_piece == null, "A type without an end piece takes it away")
+	fence.type_key = WOOD
+	check(fence._start_piece != null, "It comes back with the type")
+	fence.curve.set_point_position(1, Vector3(1, 0, 4))
+	await _settle()
+	check(fence._start_piece == null, "No lonely post on a line too short for the fence")
+	fence.free()
+	return true
+
+func test_end_piece_places() -> bool:
+	var fence: PathDeco3D = _fence(WOOD, 20.0)
+	add_child(fence)
+	await _settle()
+	# A copy: the type in the catalog is shared with the other tests.
+	var type := PathDecoType.new()
+	type.end_piece = fence.get_type().end_piece
+	type.view_distance_metres = 100.0
+	type.end_piece_at = PathDecoType.AT_END
+	fence._show_end_pieces(type)
+	check(fence._start_piece == null and fence._end_piece != null, "Only at the end")
+	type.end_piece_at = PathDecoType.AT_BOTH
+	fence._show_end_pieces(type)
+	check(fence._start_piece != null and fence._end_piece != null, "At both ends")
+	if fence._end_piece != null:
+		check(fence._end_piece.position.is_equal_approx(Vector3(20, 0, 0)), "The second one stands on the last point")
+		check((-fence._end_piece.basis.z).is_equal_approx(Vector3.RIGHT), "It is turned along the fence too")
+	fence.free()
+	return true
+
+func test_closed_line() -> bool:
+	var fence: PathDeco3D = _fence(WOOD, 20.0)
+	fence.curve.add_point(Vector3(20, 0, 20))
+	fence.curve.add_point(Vector3.ZERO)
+	add_child(fence)
+	await _settle()
+	check(_shown_mesh(fence) != null and fence._start_piece == null, "A fence all the way round has no open end")
 	fence.free()
 	return true
 
