@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://cj7eqw8kkicjm" path="res://game/gamescripts/nodes/deco/deco_spline3d.gd" id="1_spline"]
+[ext_resource type="ArrayMesh" path="res://assets/meshes/deco/paths/soviet_concrete_fence/soviet_concrete_fence.res" id="2_fence"]
+
+[sub_resource type="Curve3D" id="Curve3D_preview"]
+resource_local_to_scene = true
+_data = {
+"points": PackedVector3Array(0, 0, 0, 2, 0, 0, 0, 0, 0, -1.6, 0, 0, 1.7, 0, 0, 5, 0, 0, -1.25, 0, -1, 0, 0, 0, 10, 0, 2.4),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[node name="SovietConcreteFenceSpline" type="Node3D"]
+script = ExtResource("1_spline")
+
+[node name="PathMesh3D" type="PathMesh3D" parent="." node_paths=PackedStringArray("path_3d")]
+path_3d = NodePath("Path3D")
+mesh = ExtResource("2_fence")
+surface_0/distribution = 0
+surface_0/alignment = 0
+surface_0/warp_along_curve = true
+surface_0/sample_cubic = false
+surface_0/tilt = false
+visibility_range_end = 300.0
+visibility_range_end_margin = 30.0
+
+[node name="Path3D" type="Path3D" parent="PathMesh3D"]
+curve = SubResource("Curve3D_preview")

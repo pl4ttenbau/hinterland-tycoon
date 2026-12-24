@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c2fvm3hmbg3sf"
-path.s3tc="res://.godot/imported/tex_concrete_wall_1_n.png-8ee3de8911f38fe443996e7d7ef71314.s3tc.ctex"
+path.s3tc="res://.godot/imported/tex_concrete_wall_1_n.png-e9cd6d7072df9be31c8ded76c055c0e9.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/meshes/deco/concrete_wall_1/tex_concrete_wall_1_n.png"
-dest_files=["res://.godot/imported/tex_concrete_wall_1_n.png-8ee3de8911f38fe443996e7d7ef71314.s3tc.ctex"]
+source_file="res://assets/meshes/deco/paths/concrete_wall_1/tex_concrete_wall_1_n.png"
+dest_files=["res://.godot/imported/tex_concrete_wall_1_n.png-e9cd6d7072df9be31c8ded76c055c0e9.s3tc.ctex"]
 
 [params]
 
@@ -27,7 +27,7 @@ compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=1
-roughness/src_normal="res://assets/meshes/deco/concrete_wall_1/tex_concrete_wall_1_n.png"
+roughness/src_normal="res://assets/meshes/deco/paths/concrete_wall_1/tex_concrete_wall_1_n.png"
 process/channel_remap/red=0
 process/channel_remap/green=1
 process/channel_remap/blue=2

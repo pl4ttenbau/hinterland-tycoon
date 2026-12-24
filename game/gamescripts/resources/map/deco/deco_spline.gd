@@ -1,7 +1,7 @@
 @icon("res://assets/icons/icon_deco_white.png")
 class_name DecoSplineData extends GameEntityData
 
-const SCENE_PATH_TEMPLATE = "res://assets/meshes/deco/%s/%s_spline.tscn"
+const SCENE_PATH_TEMPLATE = "res://assets/meshes/deco/paths/%s/%s_spline.tscn"
 
 @export var type_key: StringName
 @export var position: Vector3

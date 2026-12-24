@@ -33,10 +33,11 @@ var _update_requested: bool = false
 ## The terrain data this line listens to for sculpting.
 var _watched_ground: Terrain3DData
 
-func _init() -> void:
-	curve_changed.connect(request_update)
-
+## Connected here and not in _init(): a subclass with an _init() of its own would replace that one, and
+## its line would silently stop following changes of the curve.
 func _enter_tree() -> void:
+	if not curve_changed.is_connected(request_update):
+		curve_changed.connect(request_update)
 	set_notify_transform(true)
 	request_update()
 
@@ -64,7 +65,12 @@ func _update() -> void:
 	_watch_ground(ground)
 	# Without ground to follow, the points in between are made all the same, at the drawn heights.
 	ground_curve = GroundCurve.follow(curve, _ground_height_at.bind(ground if follow_ground else null))
+	_on_ground_curve_updated()
 	ground_curve_changed.emit()
+
+## For subclasses: rebuild what is shown along `ground_curve`.
+func _on_ground_curve_updated() -> void:
+	pass
 
 ## The terrain of the map this line stands on. Null outside a map, e.g. in a scene opened on its own.
 func _find_ground() -> Terrain3DData:

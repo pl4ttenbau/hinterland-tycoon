@@ -1,0 +1,112 @@
+## Fences and walls placed on a map (PathDeco3D). How they follow the ground is tested in ground_path.
+## godot --headless --path . --script res://tests/path_deco_test.gd -- --no-mcp
+extends Node
+
+const WOOD := &"rural_wood_fence_1"
+const WALL := &"concrete_wall_1"
+
+var failures: int = 0
+var checks: int = 0
+
+func _ready() -> void:
+	_run.call_deferred()
+
+func check(ok: bool, message: String) -> void:
+	checks += 1
+	if not ok:
+		failures += 1
+		push_error(message)
+
+func _run() -> void:
+	get_tree().create_timer(30.0).timeout.connect(func() -> void: get_tree().quit(1))
+	for method: String in ["test_mesh", "test_too_short", "test_editor_band", "test_saving", "test_dropdown"]:
+		check(await call(method) == true, method + " completes without a runtime error")
+	print("Path deco tests: %d checks, %d failures" % [checks, failures])
+	get_tree().quit(1 if failures else 0)
+
+## A line of the given length along X. Without a map around it, it stays at the drawn height.
+func _fence(type_key: StringName, length: float) -> PathDeco3D:
+	var fence := PathDeco3D.new()
+	fence.type_key = type_key
+	fence.curve = Curve3D.new()
+	fence.curve.add_point(Vector3.ZERO)
+	fence.curve.add_point(Vector3(length, 0, 0))
+	return fence
+
+func _shown_mesh(fence: PathDeco3D) -> Mesh:
+	return fence._path_mesh.mesh if fence._path_mesh != null else null
+
+func _settle() -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+func test_mesh() -> bool:
+	var fence: PathDeco3D = _fence(WOOD, 20.0)
+	add_child(fence)
+	await _settle()
+	var wood: PathDecoType = PathDecoTypeCatalog.get_type(WOOD)
+	check(_shown_mesh(fence) == wood.mesh, "The fence shows the mesh of its type")
+	check(fence._path_mesh.path_3d == fence._mesh_path and fence._mesh_path.curve == fence.ground_curve, "The mesh runs along the ground line")
+	check(fence._path_mesh.visibility_range_end == wood.view_distance_metres, "The view distance comes from the type")
+	fence.type_key = WALL
+	check(_shown_mesh(fence) == PathDecoTypeCatalog.get_type(WALL).mesh, "Another type shows another mesh")
+	fence.curve.add_point(Vector3(20, 0, 10))
+	await _settle()
+	check(absf(fence._mesh_path.curve.get_baked_length() - 30.0) < 0.1, "The mesh follows a longer line")
+	fence.type_key = &""
+	check(_shown_mesh(fence) == null, "Without a type there is no mesh")
+	fence.free()
+	return true
+
+func test_too_short() -> bool:
+	var fence: PathDeco3D = _fence(WALL, 2.0)
+	add_child(fence)
+	await _settle()
+	check(_shown_mesh(fence) == null, "No mesh on a line shorter than one wall panel")
+	fence.curve.set_point_position(1, Vector3(8, 0, 0))
+	await _settle()
+	check(_shown_mesh(fence) != null, "It appears once the line is long enough")
+	fence.curve.set_point_position(1, Vector3(2, 0, 0))
+	await _settle()
+	check(_shown_mesh(fence) == null, "It goes again when the line gets too short")
+	fence.free()
+	return true
+
+## Tests do not run as the editor, so the band is asked for directly.
+func test_editor_band() -> bool:
+	var fence: PathDeco3D = _fence(WALL, 2.0)
+	add_child(fence)
+	await _settle()
+	check(fence._preview == null, "The game shows no band")
+	fence._show_preview(true, 1.67)
+	var band: AABB = fence._preview.mesh.get_aabb()
+	check(absf(band.size.x - 1.92) < 0.01 and absf(band.size.y - 1.67) < 0.01, "The band is as long and high as the wall: %s" % band)
+	fence._show_preview(false, 1.67)
+	check(fence._preview.mesh.get_surface_count() == 0, "The band disappears when there is a mesh")
+	fence.free()
+	return true
+
+## Only the drawn curve and the settings belong in the map file.
+func test_saving() -> bool:
+	var fence: PathDeco3D = _fence(WOOD, 20.0)
+	add_child(fence)
+	await _settle()
+	var scene := PackedScene.new()
+	check(scene.pack(fence) == OK, "A fence can be saved")
+	check(scene.get_state().get_node_count() == 1, "The generated mesh is not saved")
+	fence.free()
+	var loaded: PathDeco3D = scene.instantiate()
+	add_child(loaded)
+	await _settle()
+	check(loaded.type_key == WOOD and loaded.curve.point_count == 2, "Type and drawn curve are loaded")
+	check(_shown_mesh(loaded) != null, "A loaded fence builds its mesh again")
+	loaded.free()
+	return true
+
+func test_dropdown() -> bool:
+	var fence := PathDeco3D.new()
+	for property: Dictionary in fence.get_property_list():
+		if property.name == "type_key":
+			check(property.hint == PROPERTY_HINT_ENUM and WALL in property.hint_string.split(","), "The Inspector offers the types: %s" % property.hint_string)
+	fence.free()
+	return true

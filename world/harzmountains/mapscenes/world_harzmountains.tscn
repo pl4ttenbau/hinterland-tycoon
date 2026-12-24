@@ -46,7 +46,7 @@
 [ext_resource type="PackedScene" path="res://assets/meshes/structures/harz_house_1/editor_harz_house_1.tscn" id="53_ksq05"]
 [ext_resource type="PackedScene" uid="uid://ce7uwh35i56pf" path="res://assets/meshes/deco/wooden_pier/wooden_pier.tscn" id="53_mxweq"]
 [ext_resource type="PackedScene" path="res://assets/meshes/structures/city_row_house_1/editor_city_row_house_1.tscn" id="53_nynls"]
-[ext_resource type="PackedScene" path="res://assets/meshes/deco/rural_wood_fence_1/rural_fence_end_post.tscn" id="53_vbllm"]
+[ext_resource type="PackedScene" path="res://assets/meshes/deco/paths/rural_wood_fence_1/rural_fence_end_post.tscn" id="53_vbllm"]
 [ext_resource type="PackedScene" path="res://assets/meshes/structures/city_corner_house/editor_city_corner_house.tscn" id="55_c72m3"]
 [ext_resource type="PackedScene" path="res://assets/meshes/structures/city_house_4/editor_city_house_4.tscn" id="56_4subv"]
 [ext_resource type="Script" uid="uid://byq8dj7pajain" path="res://game/gamescripts/nodes/marker/world_cursor.gd" id="56_c72m3"]
