@@ -7,6 +7,10 @@ class_name IndustryData extends GameEntityData
 ## Player-built mines draw from these shared deposit cells.
 @export_storage var mine_reserves: Array[MineralReserve] = []
 
+## Everything this industry has made since the map was loaded, all goods added together, in units.
+## IndustryProduction adds to it with every finished batch; the Industries tab of the WorldDialog shows it.
+var produced_total: float = 0.0
+
 ## Assigned from the town centers on this map when the industry is placed.
 var closest_town: TownData
 

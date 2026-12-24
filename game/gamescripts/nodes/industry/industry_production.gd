@@ -33,7 +33,8 @@ func run_cycle() -> BatchResult:
 ## a recipe with only inputs is a consumer that simply removes those goods.
 ## Boost inputs (TransformedGood.boost) are optional: a batch that finds them in stock uses them and
 ## makes more. When the bigger batch would not fit, it runs without them and leaves them in stock.
-## `site` is the industry, named with the payment for delivered cargo so it can be shown there.
+## `site` is the industry, named with the payment for delivered cargo so it can be shown there. What the
+## batch makes is added to its produced_total.
 static func run_batch(recipe: IndustryType, inventory: GoodsInventory,
 		reserves: Array[MineralReserve] = [], depletion_factor: float = 1.0,
 		closest_town: TownData = null, site: Node3D = null) -> BatchResult:
@@ -114,6 +115,8 @@ static func run_batch(recipe: IndustryType, inventory: GoodsInventory,
 		var company := CompanyData.current()
 		if company != null:
 			company.record_delivery(delivered, 0, 0.0, site)
+		if site is Industry3D and site.industry != null:
+			site.industry.produced_total += _total_amount(plan.outputs)
 		# A good reaches the end of its chain when the recipe consumes it without producing anything.
 		if closest_town != null and plan.outputs.is_empty():
 			closest_town.wealth += _total_amount(plan.inputs) * WEALTH_PER_CONSUMED_UNIT

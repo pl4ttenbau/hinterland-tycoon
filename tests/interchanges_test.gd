@@ -277,9 +277,13 @@ func test_live_industry_recipe(collider: ClickableCollider, production: Industry
 
 	# Fire the real timer without waiting for five seconds of wall time.
 	var timer: Timer = production.get_child(0)
+	var made_before: float = industry.produced_total
 	timer.timeout.emit()
 	check(inputs.get_item_text(0).contains("0 in stock"), "The input table refreshes after consumption")
 	check(outputs.get_item_text(0).contains("3 in stock"), "The output table refreshes after production")
+	check(is_equal_approx(industry.produced_total - made_before, 3.0), "The batch counts into the sawmill's total: %.1f" % industry.produced_total)
+	timer.timeout.emit()
+	check(is_equal_approx(industry.produced_total - made_before, 3.0), "Without lumber nothing is made or counted")
 
 	dialog.get_node("%CancelButton").pressed.emit()
 	check(dialog.is_queued_for_deletion(), "The frame's Close button dismisses the industry dialog")
