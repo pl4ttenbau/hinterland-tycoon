@@ -65,8 +65,8 @@ func test_town_stations() -> bool:
 func test_rows() -> bool:
 	var js: TownData = _town("Jushno-Sachalinsk")
 	var all: Array[InterchangeData] = [_interchange(js, 4), _interchange(js, 0)]
-	check(TownList.row(js, all) == PackedStringArray(["Jushno-Sachalinsk", "2", "4"]), "Row: %s" % [TownList.row(js, all)])
-	check(TownList.row(_town("Dolinsk"), all) == PackedStringArray(["Dolinsk", "0", "0"]), "A town without stations")
+	check(TownList.row(js, all) == PackedStringArray(["Jushno-Sachalinsk", "2", "4", "—"]), "Row: %s" % [TownList.row(js, all)])
+	check(TownList.row(_town("Dolinsk"), all) == PackedStringArray(["Dolinsk", "0", "0", "—"]), "A town without stations")
 
 	var names: Array[String] = []
 	var towns: Array[TownData] = [_town("town 10"), null, _town("Korsakov"), _town("Town 2"), _town("aniva")]

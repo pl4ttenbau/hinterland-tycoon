@@ -135,11 +135,12 @@ func selected_entry() -> Variant:
 	return _entry_of(_selected_key) if _selected_key != null else null
 
 
-## Select an entry's row, like a click on it. Nothing happens if it has no row.
+## Select an entry's row, like a click on it, and scroll there. Nothing happens if it has no row.
 func select_entry(entry: Variant) -> void:
 	for item: TreeItem in _table.get_root().get_children():
 		if item.get_metadata(0) == _key_of(entry):
 			item.select(0)
+			_table.scroll_to_item(item)
 			_on_item_selected()
 			return
 
@@ -256,7 +257,8 @@ func _on_column_title_clicked(column: int, mouse_button: int) -> void:
 	refresh()
 
 
-## Numbers start with the highest: the player looks for the most people waiting, not the fewest.
+## Numbers start with the highest: the player looks for the most people waiting, not the fewest. Override for a
+## column where the lowest matters most, such as a distance.
 func _starts_descending(column: int) -> bool:
 	for entry: Variant in _entries():
 		if not _sort_value(entry, column, _cells(entry)[column]) is String:

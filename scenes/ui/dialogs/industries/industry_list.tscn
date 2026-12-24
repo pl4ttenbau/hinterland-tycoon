@@ -8,7 +8,7 @@ script = ExtResource("1_script")
 
 [node name="IndustriesTable" type="Tree" parent="."]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 260)
+custom_minimum_size = Vector2(0, 100)
 layout_mode = 2
 size_flags_vertical = 3
 

@@ -37,7 +37,7 @@ func run(scene_tree: SceneTree) -> int:
 	for view: Industry3D in views:
 		spawner.storage.add_container(view)
 
-	for test: StringName in [&"test_rows", &"test_list", &"test_links", &"test_transport_credit", &"test_connections"]:
+	for test: StringName in [&"test_rows", &"test_list", &"test_links", &"test_transport_credit", &"test_connections", &"test_connection_list", &"test_small_screen", &"test_distance"]:
 		if await call(test) != true:
 			check(false, "%s aborted" % test)
 
@@ -67,9 +67,9 @@ func test_rows() -> bool:
 	carpenter.produced_total = 319.6
 	carpenter.transported_total = 79.9
 	var cells: PackedStringArray = IndustryList.row(carpenter, views[0].get_inventory())
-	check(cells == PackedStringArray(["VEB Holz", "Carpenter", "320", "25 %", "75 %"]), "Row: %s" % [cells])
+	check(cells == PackedStringArray(["VEB Holz", "Carpenter", "320", "25 %", "75 %", "—"]), "Row: %s" % [cells])
 	cells = IndustryList.row(views[1].industry, null)
-	check(cells == PackedStringArray(["Sawmill", "Sawmill", "0", "—", "—"]), "Nothing made yet, no storage: %s" % [cells])
+	check(cells == PackedStringArray(["Sawmill", "Sawmill", "0", "—", "—", "—"]), "Nothing made yet, no storage: %s" % [cells])
 	carpenter.ind_name = "Carpenter"
 	carpenter.produced_total = 0.0
 	carpenter.transported_total = 0.0
@@ -142,11 +142,11 @@ func test_transport_credit() -> bool:
 	check(carpenter.transported_share() == 1.0 and sawmill.transported_share() == 1.0, "Never more than was made")
 	return true
 
-func _site(industry_name: String, real_km: float, requires: Array[TransformedGood], produces: Array[TransformedGood]) -> IndustryData:
-	var position := Vector3(real_km * 1000.0 * GameConstants.MAP_DISTANCE_SCALE, 0, 0)
+func _site(industry_name: String, km: float, requires: Array[TransformedGood], produces: Array[TransformedGood]) -> IndustryData:
+	var position := Vector3(km * 1000.0, 0, 0)
 	return IndustryData.new(industry_name, position, IndustryType.new(industry_name, industry_name, null, 0, requires, produces))
 
-## A bakery between farms and shops: its sources and targets, nearest first, in real kilometres; goods the taker can
+## A bakery between farms and shops: its sources and targets, nearest first, in kilometres; goods the taker can
 ## do without are optional, and industries with nothing in common don't appear.
 func test_connections() -> bool:
 	var needs: Array[TransformedGood] = TransformedGood.of_dict({"grains": 2})
@@ -171,4 +171,100 @@ func test_connections() -> bool:
 	check(IndustryConnectionFinder.sources_of(mine, all).is_empty() and IndustryConnectionFinder.targets_of(mine, all).is_empty(), "Nobody here needs coal")
 	for industry: IndustryData in all:
 		GlobalState.industries.erase(industry)
+	return true
+
+## Below the industries, the selected one's connections; a click on a partner selects it above and shows its own.
+## Runs last: it adds a shop, two kilometres away, that buys boards.
+func test_connection_list() -> bool:
+	_industry("Shop", TransformedGood.of_dict({"boards": 1}), TransformedGood.of_dict({}), 1.0)
+	var shop: IndustryData = views[2].industry
+	shop.pos = Vector3(2000.0, 0, 0)
+	Managers.industries.storage.add_container(views[2])
+	var dialog := WorldDialog.create()
+	viewport.add_child(dialog)
+	(dialog.get_node("%Tabs") as CategoryTabs).current_tab = 1
+	await tree.process_frame
+	var tab: IndustriesTab = dialog.get_node("%Industries")
+	var list: IndustryList = tab.get_node("%IndustryList")
+	var header: SectionHeader = tab.get_node("%ConnectionsHeader")
+	var connections: ConnectionList = tab.get_node("%ConnectionList")
+	var table: Tree = connections.get_node("%ConnectionsTable")
+	var note: Label = connections.get_node("%NoConnections")
+	check(note.visible and note.text == ConnectionList.NOTHING_SELECTED and not table.visible, "Without a selection it says what to do")
+
+	list.select_industry(views[1].industry)
+	var rows: Array[TreeItem] = table.get_root().get_children()
+	check(header.title == "Connections of Sawmill" and rows.size() == 1, "The sawmill has one connection: %d" % rows.size())
+	if rows.size() == 1:
+		var texts: Array[String] = []
+		for column: int in range(ConnectionList.TITLES.size()):
+			texts.append(rows[0].get_text(column))
+		check(texts == (["Boards", "to", "Shop", "2.0 km"] as Array[String]), "Its boards could go to the shop: %s" % [texts])
+		connections._click_cell(rows[0], ConnectionList.Column.PARTNER)
+	check(list.selected_entry() == views[2] and header.title == "Connections of Shop", "A click on the shop selects it above")
+	rows = table.get_root().get_children()
+	check(rows.size() == 2 and rows[0].get_text(ConnectionList.Column.DIRECTION) == "from", "The shop has two sources: %d" % rows.size())
+
+	Managers.industries.storage.remove_runtime_industry(views[0])
+	list.refresh()
+	check(table.get_root().get_child_count() == 1, "A closed industry drops out on the next redraw")
+	Managers.industries.storage.add_container(views[0])
+	viewport.remove_child(dialog)
+	dialog.free()
+	return true
+
+## The dialog has its preferred height where there is room, and on a small screen gets lower instead of sticking out,
+## so that the Close button stays in reach. The connections are open here: the tallest page.
+func test_small_screen() -> bool:
+	var dialog := WorldDialog.create()
+	viewport.add_child(dialog)
+	(dialog.get_node("%Tabs") as CategoryTabs).current_tab = 1
+	var panel: Control = dialog.get_node("Panel")
+	var button: Control = dialog.get_node("%CancelButton")
+	(dialog.get_node("%Industries/%IndustryList") as IndustryList).select_industry(views[2].industry)
+	for height: int in [1080, 768, 720, 600]:
+		viewport.size = Vector2i(1280, height)
+		for frame: int in range(3):
+			await tree.process_frame
+		var wanted: float = minf(dialog.preferred_height, height - GameDialog.SCREEN_MARGIN)
+		check(is_equal_approx(panel.size.y, wanted), "On a screen %d high the dialog is %.0f high: %.0f" % [height, wanted, panel.size.y])
+		check(panel.global_position.y >= 0.0 and button.get_global_rect().end.y <= height, "Title and Close button are visible at %d" % height)
+	viewport.size = Vector2i(1280, 720)
+	viewport.remove_child(dialog)
+	dialog.free()
+	return true
+
+## Towns and industries show how far they are from the player, in game world kilometres with one decimal; sorted by it,
+## the nearest comes first.
+func test_distance() -> bool:
+	var km: float = 1000.0
+	var old_player: PlayerAvatar = GlobalState.player
+	var player := PlayerAvatar.new()
+	player.control = PlayerControl.new()
+	player.control.avatar = player
+	player.walking_camera = Camera3D.new()
+	viewport.add_child(player.walking_camera)
+	# 300 m up in the air: height must not count.
+	player.walking_camera.global_position = Vector3(3.0 * km, 300.0, 0)
+	GlobalState.player = player
+	var town := TownData.new()
+	town.town_name = "Dolinsk"
+	town.pos_xz = Vector2(3.0 * km, 4.26 * km)
+	check(TownList.row(town, [])[TownList.Column.DISTANCE] == "4.3 km", "The town: %s" % [TownList.row(town, [])])
+
+	# The shop is at 2 km, the two others at 0.
+	var list: IndustryList = load("res://scenes/ui/dialogs/industries/industry_list.tscn").instantiate()
+	viewport.add_child(list)
+	var table: Tree = list.get_node("%IndustriesTable")
+	table.column_title_clicked.emit(IndustryList.Column.DISTANCE, MOUSE_BUTTON_LEFT)
+	var texts: Array[String] = []
+	for item: TreeItem in table.get_root().get_children():
+		texts.append(item.get_text(IndustryList.Column.DISTANCE))
+	check(texts == (["1.0 km", "3.0 km", "3.0 km"] as Array[String]), "Nearest first: %s" % [texts])
+
+	GlobalState.player = old_player
+	list.free()
+	player.walking_camera.free()
+	player.control.free()
+	player.free()
 	return true

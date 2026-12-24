@@ -1,3 +1,4 @@
+@icon("res://assets/icons/icon_industry_connection_white.svg")
 ## A delivery that would make sense between two industries, seen from one of them: `partner` makes `good` and this
 ## industry needs it (a source), or the other way round (a target). Only a possibility from their recipes; whether
 ## anything drives there is another matter. IndustryConnectionFinder makes them.
@@ -11,7 +12,7 @@ enum Direction { FROM, TO }
 var direction: Direction
 var good: StringName
 var partner: IndustryData
-## Straight line between the two in real kilometres, as passenger fares count them.
+## Straight line between the two in kilometres of the game world (MapDistance).
 var distance_km: float
 ## Whoever receives the good can also run without it (TransformedGood.boost).
 var optional: bool

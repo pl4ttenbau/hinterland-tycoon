@@ -1,3 +1,4 @@
+@icon("res://assets/icons/icon_industry_connection_finder_white.svg")
 ## Finds the possible sources and targets of an industry from the recipes: who makes what it needs, and who needs
 ## what it makes. Nearest first, without a limit on distance: the maps are small, and the only buyer of a good may
 ## be the far one.
@@ -30,7 +31,7 @@ static func _find(direction: PossibleIndustryConnection.Direction, industry: Ind
 		var taker: IndustryData = industry if is_source else partner
 		var goods: Dictionary[StringName, bool] = _shared_goods(maker.ind_type, taker.ind_type)
 		for good: StringName in goods:
-			found.append(PossibleIndustryConnection.new(direction, good, partner, distance_km(industry, partner), goods[good]))
+			found.append(PossibleIndustryConnection.new(direction, good, partner, MapDistance.km_between(industry.pos, partner.pos), goods[good]))
 	found.sort_custom(func(a: PossibleIndustryConnection, b: PossibleIndustryConnection) -> bool:
 		# At the same distance (several goods of one partner) by good, so the order never changes.
 		return a.distance_km < b.distance_km if a.distance_km != b.distance_km else String(a.good) < String(b.good))
@@ -49,8 +50,3 @@ static func _shared_goods(maker: IndustryType, taker: IndustryType) -> Dictionar
 		if made.has(key):
 			shared[key] = input.is_boost() and shared.get(key, true)
 	return shared
-
-
-## Straight line on the map between two industries, in real kilometres.
-static func distance_km(a: IndustryData, b: IndustryData) -> float:
-	return Vector2(a.pos.x, a.pos.z).distance_to(Vector2(b.pos.x, b.pos.z)) / GameConstants.MAP_DISTANCE_SCALE / 1000.0

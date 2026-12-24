@@ -60,8 +60,14 @@ func place_at(world_position: Vector3) -> void:
 	walking_body.velocity = Vector3.ZERO
 
 
+## Where the walking body is. It stays behind while the player drives: see current_position().
 func walking_position() -> Vector3:
 	return walking_body.global_position
+
+
+## Where the player is now: on foot, or in the vehicle they are driving or riding in.
+func current_position() -> Vector3:
+	return control.interaction_anchor().global_position
 
 
 func suspend_walking(owner: Node) -> void:
