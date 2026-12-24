@@ -5,7 +5,6 @@
 [ext_resource type="PackedScene" uid="uid://bkcga6762i70" path="res://assets/meshes/deco/lenin/lenin.tscn" id="3_5urta"]
 [ext_resource type="PackedScene" path="res://assets/meshes/structures/polish_house_5/editor_polish_house_5.tscn" id="3_283bc"]
 [ext_resource type="PackedScene" uid="uid://bfvytlmrf77kk" path="res://world/sachalin/mapscenes/towns_sachalin.tscn" id="3_d7nwm"]
-[ext_resource type="PackedScene" uid="uid://icjp48xb261d" path="res://assets/meshes/deco/ruined_house_2/ruined_house_2.tscn" id="3_l52iu"]
 [ext_resource type="PackedScene" uid="uid://im3qmv7naoyb" path="res://assets/meshes/infr/bridge/truss_bridge/truss_bridge.tscn" id="3_v0uy5"]
 [ext_resource type="Script" uid="uid://bg2vjcvo5b3ar" path="res://game/gamescripts/services/importexport/deco_loader.gd" id="4_d4unt"]
 [ext_resource type="PackedScene" uid="uid://d0xb4aat57wrt" path="res://assets/meshes/deco/village_well/village_well.tscn" id="4_k68gg"]
@@ -13,8 +12,10 @@
 [ext_resource type="Script" uid="uid://bseoc0cy4oqv8" path="res://game/gamescripts/nodes/world/collections/world_houses.gd" id="5_s8rb4"]
 [ext_resource type="PackedScene" path="res://assets/meshes/structures/ru_stalinka_1/editor_ru_stalinka_1.tscn" id="6_ounbw"]
 [ext_resource type="PackedScene" uid="uid://dbegcmeyngyia" path="res://assets/meshes/infr/bridge/truss_bridge/truss_bridge_wide.tscn" id="7_d2b5l"]
+[ext_resource type="PackedScene" uid="uid://cw6iatn6uigjw" path="res://assets/meshes/industry/production_hall/deco_production_hall.tscn" id="10_k68gg"]
 [ext_resource type="Script" uid="uid://g6bsjtyavuig" path="res://game/gamescripts/nodes/world/collections/world_industries.gd" id="10_m7gyt"]
 [ext_resource type="PackedScene" uid="uid://hpd8av52bwn" path="res://assets/meshes/industry/warehouse_1/warehouse_1_static.tscn" id="11_i30eu"]
+[ext_resource type="PackedScene" path="res://assets/meshes/vehicles/road/zil_157_covered_truck/static_zil_157_covered_truck.tscn" id="11_v3uwx"]
 [ext_resource type="PackedScene" uid="uid://bkox8ym3do2eb" path="res://assets/packed/environment/day_environment.tscn" id="12_a4xbj"]
 [ext_resource type="PackedScene" uid="uid://du7j51h025uyf" path="res://assets/meshes/deco/statue_1/statue_1.tscn" id="12_g3yqc"]
 [ext_resource type="PackedScene" uid="uid://bek8pierb4jsv" path="res://assets/meshes/deco/gantry_crane_long/gantry_crane_long.tscn" id="12_ijdao"]
@@ -153,9 +154,6 @@ transform = Transform3D(0.4357024, 0, 0.90009075, 0, 1, 0, -0.90009075, 0, 0.435
 
 [node name="Dolinsk" type="Node" parent="Deco" unique_id=2066502291]
 
-[node name="RuinedHouse2" parent="Deco/Dolinsk" unique_id=129345511 instance=ExtResource("3_l52iu")]
-transform = Transform3D(0.9544152, 0, 0.29848215, 0, 1, 0, -0.29848215, 0, 0.9544152, 710.8772, 31.06002, -1471.5074)
-
 [node name="Lenin5" parent="Deco/Dolinsk" unique_id=1087820499 instance=ExtResource("3_5urta")]
 transform = Transform3D(0.99276453, 0, 0.120077305, 0, 1, 0, -0.120077305, 0, 0.99276453, 767.4465, 31.018187, -1468.5581)
 
@@ -170,6 +168,14 @@ transform = Transform3D(0.9728531, 0, -0.23142335, 0, 1, 0, 0.23142335, 0, 0.972
 
 [node name="SouthernRailBridge2" parent="Deco/Dolinsk" unique_id=624556930 instance=ExtResource("28_fsnnl")]
 transform = Transform3D(0.72568667, 0, 0.68802536, 0, 1, 0, -0.68802536, 0, 0.72568667, 563.7047, 25.52344, -1007.35004)
+
+[node name="PaperFactory" type="Node" parent="Deco/Dolinsk" unique_id=1106247678]
+
+[node name="ProductionHall" parent="Deco/Dolinsk/PaperFactory" unique_id=472586027 instance=ExtResource("10_k68gg")]
+transform = Transform3D(0.8826756, 0, 0.4699828, 0, 1, 0, -0.4699828, 0, 0.8826756, 708.63605, 31.071756, -1436.5344)
+
+[node name="StaticZil157CoveredTruck" parent="Deco/Dolinsk/PaperFactory" unique_id=921324345 instance=ExtResource("11_v3uwx")]
+transform = Transform3D(0.9728821, 0, -0.23130165, 0, 1, 0, 0.23130165, 0, 0.9728821, 734.2702, 30.96575, -1445.0708)
 
 [node name="Cholmsk" type="Node" parent="Deco" unique_id=1468026601]
 
