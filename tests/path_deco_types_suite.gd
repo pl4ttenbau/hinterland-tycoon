@@ -58,6 +58,8 @@ func test_far_mesh() -> bool:
 func test_end_pieces() -> bool:
 	var wood: PathDecoType = PathDecoTypeCatalog.get_type(&"rural_wood_fence_1")
 	check(wood != null and wood.has_end_piece_at_start() and not wood.has_end_piece_at_end(), "The wooden fence gets a post at its start only")
+	var soviet: PathDecoType = PathDecoTypeCatalog.get_type(&"soviet_concrete_fence")
+	check(soviet != null and soviet.has_end_piece_at_start() and not soviet.has_end_piece_at_end(), "So does the Soviet fence")
 	var wall: PathDecoType = PathDecoTypeCatalog.get_type(&"concrete_wall_1")
 	check(wall != null and not wall.has_end_piece_at_start() and not wall.has_end_piece_at_end(), "The wall needs no end piece")
 	return true

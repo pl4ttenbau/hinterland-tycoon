@@ -21,6 +21,8 @@
     "mesh": "soviet_concrete_fence/lod0/soviet_concrete_fence.tscn",
     "far_mesh": "soviet_concrete_fence/lod1/soviet_concrete_fence.tscn",
     "far_from_metres": 60,
+    "end_piece": "soviet_concrete_fence/lod0/soviet_concrete_fence_end_post.gltf",
+    "end_piece_at": "start",
     "height_metres": 2.48,
     "view_distance_metres": 260
   }
