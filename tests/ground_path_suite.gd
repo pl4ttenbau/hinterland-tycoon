@@ -19,7 +19,7 @@ func check(ok: bool, message: String) -> void:
 func _run() -> void:
 	get_tree().create_timer(30.0).timeout.connect(func() -> void: get_tree().quit(1))
 	var previous_world: WorldMapScene = GlobalState.world_container
-	for method: String in ["test_follows_ground", "test_moved_and_turned", "test_switched_off", "test_sculpting", "test_place_on_ground", "test_outside_a_map"]:
+	for method: String in ["test_follows_ground", "test_moved_and_turned", "test_switched_off", "test_sculpting", "test_place_on_ground", "test_smooth", "test_outside_a_map"]:
 		_create_world()
 		updates = 0
 		check(await call(method) == true, method + " completes without a runtime error")
@@ -127,6 +127,41 @@ func test_place_on_ground() -> bool:
 	check(path.curve.point_count == 2, "No points are added to the drawn curve")
 	check(absf(path.to_global(path.curve.get_point_position(1)).y - 6.0) < 0.01, "The drawn points are on the ground")
 	return true
+
+func test_smooth() -> bool:
+	var path: GroundPath3D = _path()
+	path.curve.add_point(Vector3(60, 90, 80)) # a right-angled corner at (60, 40), at very different heights
+	world.add_child(path)
+	await _settle()
+	var corner := Vector2(60, 40)
+	check(_farthest_outside(path) < 0.01, "Without Smooth the line turns a sharp corner")
+	path.smooth = true
+	await _settle()
+	var bulge: float = _farthest_outside(path)
+	check(bulge > 0.5, "With Smooth it bends around the corner: %f" % bulge)
+	var nearest: float = INF
+	for index: int in range(path.ground_curve.point_count):
+		var point: Vector3 = path.ground_curve.get_point_position(index)
+		nearest = minf(nearest, corner.distance_to(Vector2(point.x, point.z)))
+		if index % 10 == 0:
+			check(absf(point.y - point.x / 10.0) < 0.01, "The bend is on the ground too: %s" % point)
+	check(nearest < 0.01, "It still runs through the drawn point")
+	check(path.curve.get_point_out(1) == Vector3.ZERO, "The drawn curve gets no handles")
+	path.do_place_on_ground()
+	await _settle()
+	check(absf(_farthest_outside(path) - bulge) < 0.01, "Place On Ground does not change the bend")
+	path.smooth = false
+	await _settle()
+	check(_farthest_outside(path) < 0.01, "Switched off, the sharp corner is back")
+	return true
+
+## How far the line leaves the sharp corner's two straight sides (x up to 60, z from 40) on the outside.
+func _farthest_outside(path: GroundPath3D) -> float:
+	var farthest: float = 0.0
+	for index: int in range(path.ground_curve.point_count):
+		var point: Vector3 = path.ground_curve.get_point_position(index)
+		farthest = maxf(farthest, maxf(point.x - 60.0, 40.0 - point.z))
+	return farthest
 
 func test_outside_a_map() -> bool:
 	var path: GroundPath3D = _path()

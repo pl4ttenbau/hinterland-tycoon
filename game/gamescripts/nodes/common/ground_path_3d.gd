@@ -21,6 +21,13 @@ signal ground_curve_changed()
 		follow_ground = value
 		request_update()
 
+## Runs in a bend through the drawn points instead of turning a sharp corner at each. The drawn curve stays
+## as it is, so this can be switched back. A point with handles of its own keeps them.
+@export var smooth: bool = false:
+	set(value):
+		smooth = value
+		request_update()
+
 ## Moves the drawn points onto the terrain. Only makes them easier to grab in the editor; the line itself
 ## is on the ground anyway. Not undoable, like the other editor tools: the map's history is in git.
 @export_tool_button("Place On Ground", "ToolMove")
@@ -64,9 +71,24 @@ func _update() -> void:
 	var ground: Terrain3DData = _find_ground()
 	_watch_ground(ground)
 	# Without ground to follow, the points in between are made all the same, at the drawn heights.
-	ground_curve = GroundCurve.follow(curve, _ground_height_at.bind(ground if follow_ground else null))
+	ground_curve = GroundCurve.follow(_smoothed_curve() if smooth else curve, _ground_height_at.bind(ground if follow_ground else null))
 	_on_ground_curve_updated()
 	ground_curve_changed.emit()
+
+## A copy of the drawn curve with handles that make it bend like our roads and tracks.
+func _smoothed_curve() -> Curve3D:
+	if curve == null:
+		return null
+	var smoothed: Curve3D = curve.duplicate()
+	# The size of a bend depends on the distances between the points. On the ground the drawn heights must not
+	# count there, or Place On Ground would change where the line runs. So they are left out meanwhile.
+	if follow_ground:
+		for index: int in range(curve.point_count):
+			smoothed.set_point_position(index, curve.get_point_position(index) * Vector3(1, 0, 1))
+	InfrUtils.smooth_curve3d(smoothed, true)
+	for index: int in range(curve.point_count):
+		smoothed.set_point_position(index, curve.get_point_position(index))
+	return smoothed
 
 ## For subclasses: rebuild what is shown along `ground_curve`.
 func _on_ground_curve_updated() -> void:
