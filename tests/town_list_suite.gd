@@ -196,7 +196,7 @@ func test_dialog() -> bool:
 	var tab: TownsTab = dialog.get_node("%Towns")
 	var list: TownList = tab.get_node("%TownList")
 	var rows: Array[TreeItem] = list.get_node("%TownsTable").get_root().get_children()
-	check((dialog.get_node("%WorldTabs") as TabContainer).get_tab_title(0) == "Towns", "The first tab is Towns")
+	check((dialog.get_node("%Pages") as TabContainer).get_current_tab_control() == tab and (dialog.get_node("%Tabs") as CategoryTabs).current_tab == 0, "The dialog opens on Towns")
 	check(rows.size() == 2, "The dialog lists the session's two towns: %d" % rows.size())
 	if rows.size() == 2:
 		check(rows[0].get_text(TownList.Column.NAME) == "Jushno-Sachalinsk" and rows[1].get_text(TownList.Column.NAME) == "Korsakov",

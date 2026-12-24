@@ -233,6 +233,10 @@ Town list (lines 7d): `sh tests/run-tests.sh town_list` checks the station and
 waiting-passenger counts per town, sorting, selection, the 3 s refresh timer,
 the M key and the Towns tab of the WorldDialog.
 
+Industry list: `sh tests/run-tests.sh industry_list` checks the Industries tab of
+the WorldDialog: its rows, sorting by fullness, the clickable names and
+which industries a delivery is credited to (TransportCredit).
+
 Train routing step 1: `sh tests/run-tests.sh rail_stop_places` checks where a train
 stands at a rail stop (centred, one place per direction) and its leading vehicle's stop target.
 

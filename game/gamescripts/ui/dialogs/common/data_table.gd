@@ -7,6 +7,9 @@
 ## A click on a column header sorts by that column: numbers highest first, text A to Z. A second click turns
 ## the order around, a third goes back to the list's own order. An arrow in the header shows it.
 ##
+## Single cells can be links (_is_link()): shown in the accent colour with a hand cursor, a click opens
+## something, while a click anywhere else in the row only selects it.
+##
 ## A list extends this and says what is in it: _titles(), _entries() and _cells() are needed, the other
 ## functions under "For subclasses" only where the default does not fit. Its scene has this script's class on
 ## a VBoxContainer with these children, found by type, so their names are free:
@@ -40,6 +43,9 @@ func _ready() -> void:
 	_table.item_selected.connect(_on_item_selected)
 	_table.item_activated.connect(_on_item_activated)
 	_table.column_title_clicked.connect(_on_column_title_clicked)
+	# Deferred: the tree is still busy with the click and refuses changes until it is done.
+	_table.item_mouse_selected.connect(_on_item_mouse_selected, CONNECT_DEFERRED)
+	_table.gui_input.connect(_on_table_input)
 	if _timer != null:
 		_timer.wait_time = _refresh_seconds()
 		_timer.timeout.connect(refresh)
@@ -107,6 +113,16 @@ func _on_entry_selected(_entry: Variant) -> void:
 	pass
 
 
+## Whether this cell is a link. _on_link_clicked() then says what it opens.
+func _is_link(_entry: Variant, _column: int) -> bool:
+	return false
+
+
+## A link was clicked.
+func _on_link_clicked(_entry: Variant, _column: int) -> void:
+	pass
+
+
 ## A row was double-clicked or confirmed with Enter.
 func _on_entry_activated(_entry: Variant) -> void:
 	pass
@@ -145,6 +161,32 @@ func _on_item_activated() -> void:
 #endregion
 
 
+#region Links
+func _on_item_mouse_selected(at: Vector2, mouse_button: int) -> void:
+	if mouse_button == MOUSE_BUTTON_LEFT:
+		_click_cell(_table.get_item_at_position(at), _table.get_column_at_position(at))
+
+
+func _click_cell(item: TreeItem, column: int) -> void:
+	if item == null or column < 0:
+		return
+	var entry: Variant = _entry_of(item.get_metadata(0))
+	if entry != null and _is_link(entry, column):
+		_on_link_clicked(entry, column)
+
+
+## The hand cursor over a link.
+func _on_table_input(event: InputEvent) -> void:
+	if not event is InputEventMouseMotion:
+		return
+	var item: TreeItem = _table.get_item_at_position(event.position)
+	var column: int = _table.get_column_at_position(event.position)
+	var entry: Variant = _entry_of(item.get_metadata(0)) if item != null and column >= 0 else null
+	var over_link: bool = entry != null and _is_link(entry, column)
+	_table.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if over_link else Control.CURSOR_ARROW
+#endregion
+
+
 #region Drawing
 ## Redraw every row with the current entries, keeping the same one selected. Rows are rebuilt as a whole;
 ## with a few dozen of them that is simpler than tracking each one, and fast enough.
@@ -173,6 +215,8 @@ func _add_row(root: TreeItem, entry: Variant, cells: PackedStringArray) -> void:
 	var item: TreeItem = _table.create_item(root)
 	for column: int in range(cells.size()):
 		item.set_text(column, cells[column])
+		if _is_link(entry, column):
+			item.set_custom_color(column, _table.get_theme_color(&"font_color", &"AccentLabel"))
 	var key: Variant = _key_of(entry)
 	item.set_metadata(0, key)
 	_decorate(item, entry)

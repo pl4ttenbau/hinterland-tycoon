@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/gamescripts/ui/dialogs/industries/industries_tab.gd" id="1_script"]
+[ext_resource type="Script" path="res://game/gamescripts/ui/dialogs/common/section_header.gd" id="2_header"]
+[ext_resource type="PackedScene" path="res://scenes/ui/dialogs/industries/industry_list.tscn" id="3_list"]
+
+[node name="IndustriesTab" type="VBoxContainer"]
+script = ExtResource("1_script")
+
+[node name="IndustriesHeader" type="HBoxContainer" parent="."]
+layout_mode = 2
+script = ExtResource("2_header")
+title = "All industries"
+
+[node name="IndustryList" parent="." instance=ExtResource("3_list")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3

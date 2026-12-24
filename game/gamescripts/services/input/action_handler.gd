@@ -47,7 +47,7 @@ func _on_action_triggered(action_name: String) -> bool:
 	return false
 
 
-## C opens the company dialog, L the line list, V the vehicle list, M the world (towns, later industries).
+## C opens the company dialog, L the line list, V the vehicle list, M the world (towns, industries).
 ## New lists become tabs there instead of taking another key. Screens are reached by keys (later a Tab menu),
 ## not by new radial-menu entries: the ring is for what the player can do right here and now.
 ## P pauses the world or lets it run (WorldPause), also with a dialog open.
