@@ -51,15 +51,26 @@ func record(from: TownData, to: TownData, reason: UnservedTrip.Reason, amount: i
 #endregion
 
 
-## The failed trips of the last days, most passengers first; with `town` only those from or to it.
+## The failed trips of the last days, most passengers first, equal ones by name; with `town` only those from or to it.
 func get_all(town: TownData = null) -> Array[UnservedTrip]:
 	_drop_old_days()
 	var result: Array[UnservedTrip] = []
 	for trip: UnservedTrip in _trips.values():
 		if town == null or trip.touches(town):
 			result.append(trip)
-	result.sort_custom(func(a: UnservedTrip, b: UnservedTrip) -> bool: return a.amount() > b.amount())
+	result.sort_custom(_comes_first)
 	return result
+
+
+## Many trips have the same few passengers. Without a fixed order among them, rows would swap places on every redraw.
+static func _comes_first(a: UnservedTrip, b: UnservedTrip) -> bool:
+	if a.amount() != b.amount():
+		return a.amount() > b.amount()
+	if a.from != b.from:
+		return a.from.town_name.naturalnocasecmp_to(b.from.town_name) < 0
+	if a.to != b.to:
+		return a.to.town_name.naturalnocasecmp_to(b.to.town_name) < 0
+	return a.reason < b.reason
 
 
 ## Done when someone looks; until then a few old numbers do no harm.

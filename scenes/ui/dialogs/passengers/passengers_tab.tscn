@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/gamescripts/ui/dialogs/passengers/passengers_tab.gd" id="1_script"]
+[ext_resource type="Script" path="res://game/gamescripts/ui/dialogs/common/section_header.gd" id="2_header"]
+[ext_resource type="PackedScene" path="res://scenes/ui/dialogs/passengers/unserved_trip_list.tscn" id="3_list"]
+
+[node name="PassengersTab" type="VBoxContainer"]
+script = ExtResource("1_script")
+
+[node name="TripsHeader" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("2_header")
+title = "Unserved trips"
+
+[node name="TownFilter" type="OptionButton" parent="TripsHeader"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Show only the trips from or to one town."
+
+[node name="UnservedTripList" parent="." instance=ExtResource("3_list")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3

@@ -146,6 +146,7 @@ network or the rules needs to change.
 - **Trips that failed.** `UnservedTrips` (`Managers.unserved_trips`) remembers for 3 game days who didn't
   make it: from town, to town, how many and why (`UnservedTrip.Reason`). It counts passengers who gave up and,
   through `SignalBus.trip_failed`, trips that never started for lack of a station or room at the stop.
+  The Passengers tab of the World dialog (M) lists them, for all towns or one (`UnservedTripList`).
 - **Riding and driving by hand.** Board a running service to ride along. **Take controls** ends
   the current run and hands over driving. **Set line** while driving by hand assigns a line whose
   plan waits in the background. **Open Doors** serves the stop by the line's rules and advances the

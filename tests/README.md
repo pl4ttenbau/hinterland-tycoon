@@ -238,6 +238,9 @@ the WorldDialog: its rows, sorting by fullness, the clickable names and
 which industries a delivery is credited to (TransportCredit), and the possible
 sources and targets shown below the selected industry (ConnectionList).
 
+Unserved trips: `sh tests/run-tests.sh unserved_trip_list` checks the Passengers tab
+of the WorldDialog: its rows and their order, the town filter and the clickable towns.
+
 Train routing step 1: `sh tests/run-tests.sh rail_stop_places` checks where a train
 stands at a rail stop (centred, one place per direction) and its leading vehicle's stop target.
 
