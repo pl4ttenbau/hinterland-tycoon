@@ -1,4 +1,4 @@
-## Fences and walls stand on the ground (GroundCurve, DecoSpline3D.follow_ground).
+## Fences and walls stand on the ground (GroundCurve). On a real terrain: see ground_path.
 ## godot --headless --path . --script res://tests/ground_curve_test.gd -- --no-mcp
 extends Node
 
@@ -16,7 +16,7 @@ func check(ok: bool, message: String) -> void:
 
 func _run() -> void:
 	get_tree().create_timer(30.0).timeout.connect(func() -> void: get_tree().quit(1))
-	for method: String in ["test_hill_between_points", "test_curved_section", "test_missing_ground", "test_short_curves", "test_deco_spline_on_terrain"]:
+	for method: String in ["test_hill_between_points", "test_curved_section", "test_missing_ground", "test_short_curves"]:
 		check(call(method) == true, method + " completes without a runtime error")
 	print("Ground curve tests: %d checks, %d failures" % [checks, failures])
 	get_tree().quit(1 if failures else 0)
@@ -70,31 +70,4 @@ func test_short_curves() -> bool:
 	var single := Curve3D.new()
 	single.add_point(Vector3(3, 0, 0))
 	check(GroundCurve.follow(single, _hill).point_count == 1, "A single point stays a single point")
-	return true
-
-## The real fence scene on a real terrain, as WorldDeco does it. The ramp rises 1 m per 10 m along X.
-func test_deco_spline_on_terrain() -> bool:
-	var previous_world: WorldMapScene = GlobalState.world_container
-	var world := WorldMapScene.new()
-	var terrain := Terrain3D.new()
-	terrain.vertex_spacing = 10.0
-	world.add_child(terrain)
-	world.terrain = terrain
-	get_tree().root.add_child(world)
-	var image := Image.create(256, 256, false, Image.FORMAT_RF)
-	for x: int in range(256):
-		image.fill_rect(Rect2i(x, 0, 1, 256), Color(x, 0, 0, 1))
-	terrain.data.import_images([image, null, null], Vector3.ZERO, 0.0, 1.0)
-
-	var data := DecoSplineData.from_dict({"type": "rural_wood_fence_1",
-		"points": [{"pos": [20.0, 30.0, 40.0]}, {"pos": [60.0, 30.0, 40.0]}]})
-	var fence: DecoSpline3D = data.spawn()
-	fence.follow_ground(world.get_height_at)
-	world.add_child(fence)
-	var shown: Curve3D = fence.get_node("PathMesh3D/Path3D").curve
-	check(shown.point_count == 41, "The fence got its ground points: %d" % shown.point_count)
-	check(absf(shown.sample_baked(15.0).y - 3.5) < 0.1, "The fence stands on the ramp: %f" % shown.sample_baked(15.0).y)
-	check(data.points[0].y == 30.0, "The map data is not changed")
-	world.free()
-	GlobalState.world_container = previous_world
 	return true

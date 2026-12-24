@@ -30,7 +30,7 @@
 [ext_resource type="PackedScene" uid="uid://dy4dkpmarxa52" path="res://assets/meshes/vehicles/road/bus_laz_695/static_bus_laz_965.tscn" id="18_ta3th"]
 [ext_resource type="PackedScene" uid="uid://cc2d8wpx0yy86" path="res://assets/meshes/vehicles/road/uaz_jeep/static_uaz_jeep.tscn" id="19_ogyq1"]
 [ext_resource type="PackedScene" uid="uid://bijjccja3y731" path="res://assets/meshes/industry/warehouse_wooden/warehouse_wooden_static.tscn" id="24_jmxgc"]
-[ext_resource type="Script" uid="uid://bg2vjcvo5b3ar" path="res://game/gamescripts/services/importexport/deco_loader.gd" id="29_dmvyx"]
+[ext_resource type="Script" uid="uid://bg2vjcvo5b3ar" path="res://game/gamescripts/nodes/world/collections/world_deco.gd" id="29_dmvyx"]
 [ext_resource type="PackedScene" path="res://assets/meshes/structures/city_row_house_1/editor_city_row_house_1.tscn" id="30_ieus2"]
 [ext_resource type="PackedScene" path="res://assets/meshes/structures/half_timbered_barn/editor_half_timbered_barn.tscn" id="31_0h4wj"]
 [ext_resource type="PackedScene" path="res://assets/meshes/structures/thatched_house_1/editor_thatched_house_1.tscn" id="32_ldvym"]

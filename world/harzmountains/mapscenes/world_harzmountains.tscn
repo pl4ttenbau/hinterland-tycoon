@@ -14,7 +14,7 @@
 [ext_resource type="PackedScene" path="res://assets/meshes/structures/old_city_house_bakery/editor_old_city_house_bakery.tscn" id="21_uau4w"]
 [ext_resource type="PackedScene" uid="uid://bvjmkuicpsgx7" path="res://assets/meshes/industry/industrial_silo/industrial_silo_static.tscn" id="23_bhs12"]
 [ext_resource type="PackedScene" path="res://assets/meshes/structures/half_timbered_2/editor_half_timbered_2.tscn" id="23_vbllm"]
-[ext_resource type="Script" uid="uid://bg2vjcvo5b3ar" path="res://game/gamescripts/services/importexport/deco_loader.gd" id="24_uau4w"]
+[ext_resource type="Script" uid="uid://bg2vjcvo5b3ar" path="res://game/gamescripts/nodes/world/collections/world_deco.gd" id="24_uau4w"]
 [ext_resource type="PackedScene" path="res://assets/meshes/structures/ddr_ew_65/editor_ddr_ew_65.tscn" id="25_7yvfe"]
 [ext_resource type="PackedScene" uid="uid://6r7as6v5u5xq" path="res://assets/meshes/deco/tractor/tractor.tscn" id="28_giarj"]
 [ext_resource type="PackedScene" uid="uid://dngwf3sue7eob" path="res://assets/meshes/vehicles/road/belaz_dumper/static_belaz_dumper.tscn" id="29_2arlh"]

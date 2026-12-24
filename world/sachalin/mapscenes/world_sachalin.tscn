@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" path="res://assets/meshes/structures/polish_house_5/editor_polish_house_5.tscn" id="3_283bc"]
 [ext_resource type="PackedScene" uid="uid://bfvytlmrf77kk" path="res://world/sachalin/mapscenes/towns_sachalin.tscn" id="3_d7nwm"]
 [ext_resource type="PackedScene" uid="uid://im3qmv7naoyb" path="res://assets/meshes/infr/bridge/truss_bridge/truss_bridge.tscn" id="3_v0uy5"]
-[ext_resource type="Script" uid="uid://bg2vjcvo5b3ar" path="res://game/gamescripts/services/importexport/deco_loader.gd" id="4_d4unt"]
+[ext_resource type="Script" uid="uid://bg2vjcvo5b3ar" path="res://game/gamescripts/nodes/world/collections/world_deco.gd" id="4_d4unt"]
 [ext_resource type="PackedScene" uid="uid://d0xb4aat57wrt" path="res://assets/meshes/deco/village_well/village_well.tscn" id="4_k68gg"]
 [ext_resource type="PackedScene" uid="uid://de1384lyaej3j" path="res://assets/meshes/structures/ru_kruschovka_1/editor_ru_kruschovka_1.tscn" id="5_m4w4l"]
 [ext_resource type="Script" uid="uid://bseoc0cy4oqv8" path="res://game/gamescripts/nodes/world/collections/world_houses.gd" id="5_s8rb4"]

@@ -22,7 +22,6 @@ const INDUSTRY := &"INDUSTRY"
 const FORK := &"FORK"
 const GOOD := &"GOOD"
 const DECO_STATIC := &"DECO_STATIC"
-const DECO_SPLINE := &"DECO_SPLINE"
 ## A station in the passenger's sense: the named group of stops that belong together ("Stralsund
 ## Hbf": its platforms and the bus stops in front), sharing one stock and one name (InterchangeData).
 ## Passengers travel between interchanges; vehicles only ever stand at its stops.
@@ -32,7 +31,7 @@ const TRAM_TRACK := &"TRAM_TRACK"
 const TRAM_DEPOT := &"TRAM_DEPOT"
 
 const ALL: Array[StringName] = [PLAYER, VEHICLE, TRAIN, RAIL, RAIL_DEPOT, ROAD, ROAD_DEPOT, STOP, TOWN,
-	RESIDENCIAL, INDUSTRY, FORK, GOOD, DECO_STATIC, DECO_SPLINE, INTERCHANGE, MARKER, TRAM_TRACK, TRAM_DEPOT]
+	RESIDENCIAL, INDUSTRY, FORK, GOOD, DECO_STATIC, INTERCHANGE, MARKER, TRAM_TRACK, TRAM_DEPOT]
 
 static func is_valid(value: Variant) -> bool:
 	return (value is String or value is StringName) and StringName(value) in ALL

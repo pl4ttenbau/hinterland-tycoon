@@ -24,7 +24,7 @@ const LANDSCAPE: int = 1 << 2
 const BUILDINGS: int = 1 << 3
 ## Layer 5, "Infrs": tracks, roads, signals and route markers.
 const INFRS: int = 1 << 4
-## Layer 6, "Deco": decoration splines and props.
+## Layer 6, "Deco": fences, walls and props.
 const DECO: int = 1 << 5
 ## Layer 7, "Vehicles": everything that moves, rail and road vehicles and their effects (exhaust plumes).
 ## Spawned vehicles are moved onto it by RailVehicle3D.of_vehicle_obj and RoadVehicleFactory, whatever

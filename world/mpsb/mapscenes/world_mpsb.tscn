@@ -35,7 +35,7 @@
 [ext_resource type="PackedScene" uid="uid://d0xb4aat57wrt" path="res://assets/meshes/deco/village_well/village_well.tscn" id="40_rrrix"]
 [ext_resource type="PackedScene" uid="uid://icjp48xb261d" path="res://assets/meshes/deco/ruined_house_2/ruined_house_2.tscn" id="40_v0v3v"]
 [ext_resource type="PackedScene" path="res://assets/meshes/structures/wooden_shack/editor_wooden_shack.tscn" id="41_nawyd"]
-[ext_resource type="Script" uid="uid://bg2vjcvo5b3ar" path="res://game/gamescripts/services/importexport/deco_loader.gd" id="42_sdc0u"]
+[ext_resource type="Script" uid="uid://bg2vjcvo5b3ar" path="res://game/gamescripts/nodes/world/collections/world_deco.gd" id="42_sdc0u"]
 [ext_resource type="PackedScene" uid="uid://vmtodxubdw7" path="res://assets/meshes/industry/windmill_2/windmill_2_static.tscn" id="42_vqub3"]
 [ext_resource type="PackedScene" uid="uid://dn7pc6dlp7jl8" path="res://assets/meshes/deco/city_gate/city_gate.tscn" id="43_bn6oj"]
 [ext_resource type="PackedScene" path="res://assets/meshes/structures/city_house_2/editor_city_house_2.tscn" id="45_hw0ba"]

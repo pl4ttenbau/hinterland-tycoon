@@ -11,7 +11,6 @@ func are_world_services_initialized() -> bool:
 @export var map_list_loader: MapLoader
 @export var map_spawner: MapSpawner
 
-@export var deco: WorldDeco
 #endregion
 
 #region Infrastructure
