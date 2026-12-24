@@ -62,6 +62,15 @@ func _cells(line: Variant) -> PackedStringArray:
 	return row(line, LineAssignment.vehicles_of(line).size(), frequency_of(line))
 
 
+## "every 90 s" and "every 3 min" sort by the seconds behind them. No vehicle at all counts as the longest
+## wait, so those lines come first: they are the ones that need the player.
+func _sort_value(line: Variant, column: int, text: String) -> Variant:
+	if column != Column.FREQUENCY:
+		return super(line, column, text)
+	var route: TransitRoute = _route_of(line)
+	return route.headway if route != null else INF
+
+
 func _decorate(item: TreeItem, line: Variant) -> void:
 	item.set_icon(Column.NAME, LineColors.swatch(line.color))
 
@@ -84,9 +93,14 @@ func _on_entry_selected(line: Variant) -> void:
 ## than two passenger stops) or there is no passenger network (tests, tools). Read when the table is
 ## drawn; the modal dialog doesn't follow later laps.
 static func frequency_of(line: TransitLine) -> String:
-	var transit: PassengerTransitManager = Managers.passenger_transit
-	var route: TransitRoute = transit.line_route(line.num) if is_instance_valid(transit) else null
+	var route: TransitRoute = _route_of(line)
 	return TransitHeadway.label(route.headway, line.lap_seconds > 0.0) if route != null else "—"
+
+
+## The passenger network's route for `line`, or null.
+static func _route_of(line: TransitLine) -> TransitRoute:
+	var transit: PassengerTransitManager = Managers.passenger_transit
+	return transit.line_route(line.num) if is_instance_valid(transit) else null
 
 
 ## The cells of `line`'s row: "Ring", "Road" (or "Tram", "Rail"), "8", "3", "every 3 min".

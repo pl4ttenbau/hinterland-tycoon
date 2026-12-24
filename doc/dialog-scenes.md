@@ -40,7 +40,7 @@ another dialog is open. The result is `null` when the player cancels.
 
 - **Messages:** `show_status(message, tone)` for errors, results and hints, `clear_status()` to hide the line.
 - **Section headings:** `SectionHeader`, an HBoxContainer with a title. Buttons added to it sit on the same row, next to what they act on.
-- **Tables:** extend `DataTable` and say what the columns and rows are. It keeps the selection when it redraws. See [TownList](../game/gamescripts/ui/dialogs/towns/town_list.gd).
+- **Tables:** extend `DataTable` and say what the columns and rows are. It keeps the selection when it redraws and sorts when a column header is clicked. See [TownList](../game/gamescripts/ui/dialogs/towns/town_list.gd).
 - **Buttons:** the theme variations `PrimaryButton` for the main action, `DangerButton` for removing something, `ManagementButton` for everything else.
 - **Colors and font sizes** come from the theme. Avoid overrides in the scene.
 

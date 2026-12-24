@@ -4,6 +4,9 @@
 ## It does what all of them need: the columns, the redraw that keeps the same entry selected, the note shown
 ## instead of an empty table, and, for lists whose numbers change all the time, a redraw every few seconds.
 ##
+## A click on a column header sorts by that column: numbers highest first, text A to Z. A second click turns
+## the order around, a third goes back to the list's own order. An arrow in the header shows it.
+##
 ## A list extends this and says what is in it: _titles(), _entries() and _cells() are needed, the other
 ## functions under "For subclasses" only where the default does not fit. Its scene has this script's class on
 ## a VBoxContainer with these children, found by type, so their names are free:
@@ -20,6 +23,11 @@ signal refreshed
 var _selected_key: Variant = null
 ## A redraw selects the same entry again; that is no new selection.
 var _refreshing: bool = false
+## The column the player sorts by (-1: none, the order _entries() gives), and which way round.
+var _sort_column: int = -1
+var _sort_descending: bool = false
+## How often that header was clicked: 1 first order, 2 turned around.
+var _sort_clicks: int = 0
 
 @onready var _table: Tree = _child_of_type(Tree)
 @onready var _empty: Label = _child_of_type(Label)
@@ -31,6 +39,7 @@ func _ready() -> void:
 	_set_up_columns()
 	_table.item_selected.connect(_on_item_selected)
 	_table.item_activated.connect(_on_item_activated)
+	_table.column_title_clicked.connect(_on_column_title_clicked)
 	if _timer != null:
 		_timer.wait_time = _refresh_seconds()
 		_timer.timeout.connect(refresh)
@@ -54,6 +63,12 @@ func _entries() -> Array:
 ## The texts of an entry's row, one per column.
 func _cells(_entry: Variant) -> PackedStringArray:
 	return PackedStringArray()
+
+
+## What to sort an entry's row by in this column; `text` is its cell. Numbers are compared as numbers, texts
+## as people read them ("Town 2" before "Town 10"). Override where the text sorts wrongly ("every 3 min").
+func _sort_value(_entry: Variant, _column: int, text: String) -> Variant:
+	return text.to_float() if text.is_valid_float() else text
 
 
 ## Least width of a column in pixels.
@@ -138,8 +153,12 @@ func refresh() -> void:
 	_table.clear()
 	var root: TreeItem = _table.create_item()
 	var entries: Array = _entries()
+	var rows: Array[Dictionary] = []
 	for entry: Variant in entries:
-		_add_row(root, entry)
+		rows.append({entry = entry, cells = _cells(entry), place = rows.size()})
+	_sort_rows(rows)
+	for shown: Dictionary in rows:
+		_add_row(root, shown.entry, shown.cells)
 	_refreshing = false
 	_empty.visible = entries.is_empty()
 	_table.visible = not entries.is_empty()
@@ -150,9 +169,8 @@ func refresh() -> void:
 	refreshed.emit()
 
 
-func _add_row(root: TreeItem, entry: Variant) -> void:
+func _add_row(root: TreeItem, entry: Variant, cells: PackedStringArray) -> void:
 	var item: TreeItem = _table.create_item(root)
-	var cells: PackedStringArray = _cells(entry)
 	for column: int in range(cells.size()):
 		item.set_text(column, cells[column])
 	var key: Variant = _key_of(entry)
@@ -173,6 +191,63 @@ func _set_up_columns() -> void:
 		_table.set_column_title_alignment(column, HORIZONTAL_ALIGNMENT_LEFT)
 		_table.set_column_expand(column, column == _wide_column())
 		_table.set_column_custom_minimum_width(column, _column_width(column))
+#endregion
+
+
+#region Sorting
+func _on_column_title_clicked(column: int, mouse_button: int) -> void:
+	if mouse_button != MOUSE_BUTTON_LEFT:
+		return
+	if column != _sort_column:
+		_sort_column = column
+		_sort_clicks = 1
+		_sort_descending = _starts_descending(column)
+	elif _sort_clicks == 1:
+		_sort_clicks = 2
+		_sort_descending = not _sort_descending
+	else:
+		_sort_column = -1
+		_sort_clicks = 0
+	_show_sort_arrow()
+	refresh()
+
+
+## Numbers start with the highest: the player looks for the most people waiting, not the fewest.
+func _starts_descending(column: int) -> bool:
+	for entry: Variant in _entries():
+		if not _sort_value(entry, column, _cells(entry)[column]) is String:
+			return true
+	return false
+
+
+## Sorts by the chosen column. Equal rows keep the list's own order (`place`), so they don't swap places on
+## every redraw.
+func _sort_rows(rows: Array[Dictionary]) -> void:
+	if _sort_column < 0:
+		return
+	for shown: Dictionary in rows:
+		shown.value = _sort_value(shown.entry, _sort_column, shown.cells[_sort_column])
+	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var order: int = _compare(a.value, b.value)
+		if order == 0:
+			return a.place < b.place
+		return order > 0 if _sort_descending else order < 0)
+
+
+## -1, 0 or 1. In a column with both (a number, or "—" for none), numbers count as higher than texts.
+func _compare(a: Variant, b: Variant) -> int:
+	if a is String and b is String:
+		return (a as String).naturalnocasecmp_to(b)
+	if a is String or b is String:
+		return -1 if a is String else 1
+	return 0 if a == b else (-1 if a < b else 1)
+
+
+func _show_sort_arrow() -> void:
+	var titles: Array[String] = _titles()
+	for column: int in range(titles.size()):
+		var arrow: String = "" if column != _sort_column else (" ↓" if _sort_descending else " ↑")
+		_table.set_column_title(column, titles[column] + arrow)
 #endregion
 
 

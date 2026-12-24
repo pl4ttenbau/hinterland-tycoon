@@ -23,7 +23,7 @@ func check(condition: bool, message: String) -> void:
 func run(scene_tree: SceneTree) -> int:
 	tree = scene_tree
 	GameTypes.ensure_initialized()
-	for test: StringName in [&"test_town_stations", &"test_rows", &"test_list", &"test_key", &"test_dialog", &"test_open_town", &"test_station_rows", &"test_station_list", &"test_figure_values", &"test_connected_share", &"test_figures_on_screen", &"test_open_station", &"test_pick_stop"]:
+	for test: StringName in [&"test_town_stations", &"test_rows", &"test_list", &"test_sorting", &"test_key", &"test_dialog", &"test_open_town", &"test_station_rows", &"test_station_list", &"test_figure_values", &"test_connected_share", &"test_figures_on_screen", &"test_open_station", &"test_pick_stop"]:
 		if await call(test) != true:
 			check(false, "%s aborted" % test)
 	print("Town list tests: %d passed, %d failures" % [passed, failures])
@@ -125,6 +125,49 @@ func test_list() -> bool:
 
 	viewport.queue_free()
 	await tree.process_frame
+	return true
+
+# A click on a column header sorts (DataTable): numbers highest first, then turned around, then the list's
+# own order again. Equal rows stay in the list's order; the selection and the order survive a redraw.
+func test_sorting() -> bool:
+	var aniva: TownData = _town("Aniva")
+	var korsakov: TownData = _town("Korsakov")
+	var nevelsk: TownData = _town("Nevelsk")
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(800, 600)
+	tree.root.add_child(viewport)
+	var list: TownList = (load("res://scenes/ui/dialogs/towns/town_list.tscn") as PackedScene).instantiate()
+	list.use_given = true
+	list.towns = [nevelsk, korsakov, aniva, _town("Dolinsk")] as Array[TownData]
+	list.interchanges = [_interchange(korsakov, 9), _interchange(nevelsk, 10)] as Array[InterchangeData]
+	viewport.add_child(list)
+	await tree.process_frame
+
+	var table: Tree = list.get_node("%TownsTable")
+	var names := func() -> Array[String]:
+		var shown: Array[String] = []
+		for item: TreeItem in table.get_root().get_children():
+			shown.append(item.get_text(TownList.Column.NAME))
+		return shown
+	var by_name: Array[String] = ["Aniva", "Dolinsk", "Korsakov", "Nevelsk"]
+	list.select_town(korsakov)
+	table.column_title_clicked.emit(TownList.Column.WAITING, MOUSE_BUTTON_LEFT)
+	check(names.call() == (["Nevelsk", "Korsakov", "Aniva", "Dolinsk"] as Array[String]), "Most waiting first, 10 before 9: %s" % [names.call()])
+	check(table.get_column_title(TownList.Column.WAITING) == "Waiting ↓", "The header shows the order")
+	list.refresh()
+	check(names.call()[0] == "Nevelsk" and list.selected_town() == korsakov and table.get_selected().get_text(0) == "Korsakov",
+		"A redraw keeps the order and the selection")
+	table.column_title_clicked.emit(TownList.Column.WAITING, MOUSE_BUTTON_LEFT)
+	check(names.call() == (["Aniva", "Dolinsk", "Korsakov", "Nevelsk"] as Array[String]), "Turned around: fewest first: %s" % [names.call()])
+	table.column_title_clicked.emit(TownList.Column.WAITING, MOUSE_BUTTON_LEFT)
+	check(names.call() == by_name and table.get_column_title(TownList.Column.WAITING) == "Waiting", "The third click goes back to the list's order")
+	table.column_title_clicked.emit(TownList.Column.NAME, MOUSE_BUTTON_LEFT)
+	check(names.call() == by_name, "Names start with A")
+	table.column_title_clicked.emit(TownList.Column.NAME, MOUSE_BUTTON_LEFT)
+	check(names.call()[0] == "Nevelsk", "and turn around to Z")
+	table.column_title_clicked.emit(TownList.Column.STATIONS, MOUSE_BUTTON_RIGHT)
+	check(names.call()[0] == "Nevelsk" and table.get_column_title(TownList.Column.STATIONS) == "Stations", "Only the left button sorts")
+	viewport.free()
 	return true
 
 # 7d-1b: T is the town list's key, and no other action listens to it.
