@@ -66,13 +66,17 @@ func test_rows() -> bool:
 	carpenter.ind_name = "VEB Holz"
 	carpenter.produced_total = 319.6
 	carpenter.transported_total = 79.9
+	carpenter.own_transported_total = 32.0
+	carpenter.wealth = 1234.4
 	var cells: PackedStringArray = IndustryList.row(carpenter, views[0].get_inventory())
-	check(cells == PackedStringArray(["VEB Holz", "Carpenter", "320", "25 %", "75 %", "—"]), "Row: %s" % [cells])
+	check(cells == PackedStringArray(["VEB Holz", "Carpenter", "320", "25 %", "10 %", "DM 1,234", "75 %", "—"]), "Row: %s" % [cells])
 	cells = IndustryList.row(views[1].industry, null)
-	check(cells == PackedStringArray(["Sawmill", "Sawmill", "0", "—", "—", "—"]), "Nothing made yet, no storage: %s" % [cells])
+	check(cells == PackedStringArray(["Sawmill", "Sawmill", "0", "—", "—", "DM 1,000", "—", "—"]), "Nothing made yet, no storage: %s" % [cells])
 	carpenter.ind_name = "Carpenter"
 	carpenter.produced_total = 0.0
 	carpenter.transported_total = 0.0
+	carpenter.own_transported_total = 0.0
+	carpenter.wealth = IndustryData.STARTING_WEALTH
 	return true
 
 func test_list() -> bool:
@@ -90,6 +94,10 @@ func test_list() -> bool:
 	var first := func() -> String: return table.get_root().get_child(0).get_text(IndustryList.Column.NAME)
 	check(table.get_root().get_child_count() == 2 and first.call() == "Carpenter", "One entry per industry, by name")
 
+	views[1].industry.wealth = 20_000.0
+	table.column_title_clicked.emit(IndustryList.Column.WEALTH, MOUSE_BUTTON_LEFT)
+	check(first.call() == "Sawmill", "By wealth, 20,000 comes before 1,000")
+	views[1].industry.wealth = IndustryData.STARTING_WEALTH
 	table.column_title_clicked.emit(IndustryList.Column.FULL, MOUSE_BUTTON_LEFT)
 	check(first.call() == "Carpenter", "75 % comes before 10 %")
 	check(views[1].get_inventory().add(&"lumber", 54.0), "The sawmill's storage fills up")

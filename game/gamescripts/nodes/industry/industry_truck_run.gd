@@ -49,6 +49,26 @@ static func start(for_trip: IndustryTruckTrip) -> IndustryTruckRun:
 	return run
 
 
+## The truck `sender` has under way, or null.
+static func sent_by(sender: Industry3D) -> IndustryTruckRun:
+	if not is_instance_valid(Managers.vehicles):
+		return null
+	for truck: RoadVehicle3D in Managers.vehicles.hired_trucks:
+		for child: Node in truck.get_children():
+			if child is IndustryTruckRun and child.trip.sender == sender:
+				return child
+	return null
+
+
+## For the player: "Truck to Yard: 12 Boards", or "Truck coming back with 12 Boards".
+func describe() -> String:
+	var good: BaseGoodsType = GameTypes.resource_types.get(trip.good)
+	var goods: String = "%d %s" % [roundi(trip.amount), good.get_display_text() if good != null else String(trip.good)]
+	if returning or not is_instance_valid(trip.target):
+		return "Truck coming back with %s" % goods
+	return "Truck to %s: %s" % [IndustryList.name_of(trip.target.industry), goods]
+
+
 func _physics_process(delta: float) -> void:
 	var execution: AbstractRoutePlanExecutor = vehicle.plan_execution
 	if execution.running:

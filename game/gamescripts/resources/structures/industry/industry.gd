@@ -74,6 +74,11 @@ func _not_transported() -> float:
 ## The share of its production that was delivered elsewhere, 1.0 = all; -1 while it has made nothing.
 func transported_share() -> float:
 	return transported_total / produced_total if produced_total > 0.0 else -1.0
+
+
+## The share its own rented trucks delivered, counted like transported_share().
+func own_transported_share() -> float:
+	return own_transported_total / produced_total if produced_total > 0.0 else -1.0
 #endregion
 
 #region Scene Callbacks

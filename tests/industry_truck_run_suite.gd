@@ -171,12 +171,15 @@ func test_goods() -> bool:
 	check(_boards(sender) == 28.0 and drive.vehicle.get_inventory().get_amount("boards") == 12.0, "12 boards are on the truck")
 	check(sender.industry.wealth == wealth - 400.0, "The rent is paid: %.0f" % sender.industry.wealth)
 	check(_boards(target) == 0.0 and sender.industry.own_transported_total == 0.0, "Nothing has arrived yet")
+	check(IndustryTruckRun.sent_by(sender) == drive and IndustryTruckRun.sent_by(target) == null, "It is found by its sender")
+	check(IndustriesTab.title_for(sender) == "Connections of Sawmill · Truck to Yard: 12 Boards", "The Industries tab says where it goes: %s" % IndustriesTab.title_for(sender))
 	check(await _finish(drive) == ([true] as Array[bool]), "The truck delivers")
 	check(_boards(target) == 12.0 and _boards(sender) == 28.0, "The yard has the 12 boards")
 	check(sender.industry.wealth == wealth + 800.0, "The sender earned 1,200: %.0f" % sender.industry.wealth)
 	check(sender.industry.own_transported_total == 12.0 and sender.industry.transported_total == 0.0, "It counts as the sender's own transport, not the player's")
 	check(target.get_inventory().deliveries.delivered_amount(&"boards") == 0.0, "The player won't be paid for them")
 	check(player.company.cash == CompanyData.STARTING_CASH and player.company.cargo_delivered == 0.0, "nor has been")
+	check(IndustriesTab.title_for(sender) == "Connections of Sawmill", "Nothing under way any more")
 	sender.industry.record_transport(100.0)
 	check(sender.industry.transported_total == 28.0, "Both kinds of transport together are never more than was made")
 	GlobalState.player = old_player
@@ -222,6 +225,7 @@ func test_cannot_go_on() -> bool:
 	for frame: int in range(4):
 		await tree.physics_frame
 	check(is_instance_valid(truck) and drive.returning, "It turns back")
+	check(drive.describe() == "Truck coming back with 12 Boards", drive.describe())
 	truck.plan_execution.stop(truck, "This one too")
 	check(await _finish(drive, 4) == ([false] as Array[bool]), "Not delivered")
 	check(_boards(sender) == 40.0, "The boards are back all the same")
