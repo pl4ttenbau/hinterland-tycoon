@@ -145,6 +145,8 @@ func _on_build_picker_closed(result: Variant, picker: GameDialog) -> void:
 func _start_build_choice(choice: BuildChoice) -> void:
 	if choice.is_tool():
 		BuildTools.start(choice.tool)
+	elif choice.definition is StationFacilityType:
+		FacilityPlacement.start(GlobalState.world_container, choice)
 	else:
 		MinePlacement.start(GlobalState.world_container, choice)
 

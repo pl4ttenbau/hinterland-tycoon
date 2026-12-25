@@ -1,7 +1,7 @@
 # Idea: station buildings
 
-*Noted 2026-12-25, first mentioned 2026-12-01. In progress: choosing a site and the values per station are
-done, but no station building can be built in the game yet.*
+*Noted 2026-12-25, first mentioned 2026-12-01. In progress: the station house can be built. The goods
+building is still missing.*
 
 The player places buildings near a station: a shelter, a waiting room, a station hall. Passengers there
 
@@ -21,9 +21,18 @@ The player places buildings near a station: a shelter, a waiting room, a station
   again; several add up. How waiting works: [passenger-waiting.md](passenger-waiting.md).
 - **"Near a station"** has a precedent: a new stop joins an existing station within 50 m
   (`StationCreator.JOIN_RADIUS`).
-- **Names.** `StationBuilding3D` and `station_buildings.json` exist, but mean the *platforms*. A hall that raises
-  patience is something new and needs a clear name of its own.
-- **A first model:** `building_altefaehr_bahnhofsgebaeude.tscn`, with collision and placement shape.
+- **Names.** In the code these buildings are *station facilities*, because `StationBuilding3D` and
+  `station_buildings.json` already mean the platforms.
+- **Building one:** `FacilityPlacement` shows the preview, `StationFacilityBuilder` finds the station, charges the price
+  and puts the building up, and `StationFacility3D` gives the station its benefit for as long as it stands.
+
+## Adding a building
+
+1. A scene with a `StationFacility3D` root, a collision body and a `Constructable` child (example:
+   `building_altefaehr_bahnhofsgebaeude.tscn`). A `preview.png` next to it shows up in the build menu.
+2. An entry in `game/jsondata/station_facilities.json` with its scenes, `cost`, and `benefit`: `patience_minutes`,
+   `passenger_room`, `cargo_room`.
+3. A button in `scenes/ui/dialogs/build/build_option_list.tscn` with that key.
 
 ## Decided (user, 2026-12-25)
 
@@ -48,7 +57,8 @@ missing: saying *what* is in the way.
    20 minutes loses about half of its passengers. With 24 it would be about a third.
 2. **A limit.** Without one, enough waiting rooms make service unimportant. Does each further building add less?
 3. **How near** is near? A new stop joins a station within 50 m (`StationCreator.JOIN_RADIUS`).
-4. **Saving.** Buildings the player places have to be saved with the game once there are savegames.
+4. **A station that is torn down.** Its building stays standing without a use. Should a new station nearby take it over?
+5. **Saving.** Buildings the player places have to be saved with the game once there are savegames.
 
 ## Related
 

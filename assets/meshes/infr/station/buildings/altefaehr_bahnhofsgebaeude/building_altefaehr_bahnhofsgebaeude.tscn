@@ -1,7 +1,8 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/meshes/infr/station/buildings/altefaehr_bahnhofsgebaeude/mesh/mesh_altefaehr_bahnhofsgebaeude.tscn" id="1_mesh"]
 [ext_resource type="Script" uid="uid://cua2yjqrf5bhm" path="res://game/gamescripts/resources/structures/constructable.gd" id="2_constructable"]
+[ext_resource type="Script" path="res://game/gamescripts/nodes/infr/station/building/station_facility_3d.gd" id="3_facility"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_walls"]
 size = Vector3(10.7, 6.8, 9.7)
@@ -10,6 +11,7 @@ size = Vector3(10.7, 6.8, 9.7)
 size = Vector3(11.3, 9.7, 11.7)
 
 [node name="BuildingAltefaehrBahnhofsgebaeude" type="Node3D"]
+script = ExtResource("3_facility")
 
 [node name="MeshAltefaehrBahnhofsgebaeude" parent="." instance=ExtResource("1_mesh")]
 

@@ -48,6 +48,8 @@ mouse wheel turns it by 5 degrees (1 with Shift), R by 45.
 Press Enter to choose a resource at the selected point, then select Build mine.
 The mine produces that resource through the normal industry inventory, with
 output scaled by local richness. Escape cancels the current placement attempt.
+Station house under Station is placed the same way, within 50 m of a stop. The preview
+names the station it will belong to, and Enter builds it at once.
 The session's ConstructionManager decides whether a building may stand somewhere
 (`site_error()`). The rules are small functions in `SiteRules`: the ground is not
 too steep, tracks are at least 2.5 m away, and nothing solid is in the way. They use

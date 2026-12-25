@@ -1,0 +1,20 @@
+## A building the player can add to a station: a station house, later a goods shed. Listed in
+## game/jsondata/station_facilities.json (StationFacilityCatalog).
+##
+## "Facility", because StationBuilding3D already means the platforms.
+class_name StationFacilityType extends BuildableType
+
+## What it does for its station.
+@export var benefit: StationBenefit
+
+
+## The benefit in words, one line each: "Passengers wait 6 min longer".
+func describe() -> String:
+	var lines: PackedStringArray = []
+	if benefit.patience_seconds > 0.0:
+		lines.append("Passengers wait %s min longer" % InventoryPresentation.quantity(benefit.patience_seconds / 60.0))
+	if benefit.passenger_room > 0.0:
+		lines.append("Room for %s more passengers" % InventoryPresentation.quantity(benefit.passenger_room))
+	if benefit.cargo_room > 0.0:
+		lines.append("Room for %s more units of cargo" % InventoryPresentation.quantity(benefit.cargo_room))
+	return "\n".join(lines)

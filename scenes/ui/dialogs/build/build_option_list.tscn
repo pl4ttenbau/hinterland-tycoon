@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/icons/actions/rail_signal.svg" id="6"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/actions/road_marker.svg" id="7"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/actions/rail_marker.svg" id="8"]
+[ext_resource type="Script" path="res://game/gamescripts/ui/dialogs/build/build_facility_button.gd" id="9"]
 
 [node name="Options" type="VBoxContainer"]
 script = ExtResource("1")
@@ -28,6 +29,11 @@ layout_mode = 2
 text = "Create stop"
 icon = ExtResource("4")
 tool = &"CREATE_STOP"
+
+[node name="StationHouse" parent="Station" instance=ExtResource("2")]
+layout_mode = 2
+script = ExtResource("9")
+building_key = "altefaehr_station_house"
 
 [node name="Rail" type="VBoxContainer" parent="."]
 visible = false
