@@ -12,10 +12,12 @@ class_name SpeedometerControl extends Control
 ## Speed at full needle deflection: the "12" mark on the dial.
 const MAX_SPEED_KMH: float = 120.0
 
-## Needle angles in degrees at 0 and at MAX_SPEED_KMH, matching the dial's printed arc.
+## Needle angles in degrees at 0 and at MAX_SPEED_KMH, matching the dial's printed arc. They only fit together with
+## the needle's pivot in the scene (SpeedLine's position, the centre of that arc). Measured on the picture on
+## 2026-12-25, within 2 km/h at every mark; before, the needle showed 33 at 40 km/h.
 ## Exported so the needle can be lined up with the artwork in the editor.
-@export_range(-180.0, 180.0) var zero_angle_degrees: float = -35.0
-@export_range(-180.0, 180.0) var max_angle_degrees: float = 35.0
+@export_range(-180.0, 180.0) var zero_angle_degrees: float = -35.3
+@export_range(-180.0, 180.0) var max_angle_degrees: float = 41.5
 
 ## Train the player is driving; null while on foot.
 var train: Train3D
