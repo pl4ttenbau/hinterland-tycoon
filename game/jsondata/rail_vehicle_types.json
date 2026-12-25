@@ -29,7 +29,7 @@
 			"cat": "PASSENGER",
 			"amount": 65
 		},
-		"length_metres": 13.107,
+		"length_metres": 11.813,
 		"motor_power_kw": 74,
 		"mass_tonnes": 6.2
 	},
@@ -67,7 +67,7 @@
 			"cat": "PASSENGER",
 			"amount": 45
 		},
-		"length_metres": 11.764,
+		"length_metres": 12.919,
 		"motor_power_kw": null,
 		"mass_tonnes": 10.0
 	},

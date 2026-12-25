@@ -7,7 +7,7 @@
 [ext_resource type="Script" uid="uid://dpv1b64ryvang" path="res://game/gamescripts/nodes/vehicle/vehicle_lamp_3d.gd" id="lamp_script"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_s4m0o"]
-size = Vector3(2.5, 3.3, 11.668)
+size = Vector3(2.5, 3.3, 11.813)
 
 [node name="VehicleModel3D" type="Node3D" unique_id=1221912797]
 script = ExtResource("1_ygfmm")
