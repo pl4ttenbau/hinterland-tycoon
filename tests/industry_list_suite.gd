@@ -37,7 +37,7 @@ func run(scene_tree: SceneTree) -> int:
 	for view: Industry3D in views:
 		spawner.storage.add_container(view)
 
-	for test: StringName in [&"test_rows", &"test_list", &"test_links", &"test_transport_credit", &"test_connections", &"test_connection_list", &"test_small_screen", &"test_distance"]:
+	for test: StringName in [&"test_rows", &"test_list", &"test_links", &"test_transport_credit", &"test_connections", &"test_all_connections", &"test_connection_list", &"test_small_screen", &"test_distance"]:
 		if await call(test) != true:
 			check(false, "%s aborted" % test)
 
@@ -171,6 +171,40 @@ func test_connections() -> bool:
 	check(IndustryConnectionFinder.sources_of(mine, all).is_empty() and IndustryConnectionFinder.targets_of(mine, all).is_empty(), "Nobody here needs coal")
 	for industry: IndustryData in all:
 		GlobalState.industries.erase(industry)
+	return true
+
+## Every producer with every taker of the map: the most waiting at the producer first, then the nearest. A sawmill's
+## yard at the forest's own station shares its storage, so nothing has to be carried there.
+func test_all_connections() -> bool:
+	var before: int = views.size()
+	var none: Array[TransformedGood] = TransformedGood.of_dict({})
+	var for_shop: Array[TransformedGood] = TransformedGood.of_dict({"boards": 1})
+	for_shop.append(TransformedGood.new("lumber", 1.0, 0.5))
+	_industry("Forest", none, TransformedGood.of_dict({"lumber": 1}), 40.0)
+	_industry("Mill", TransformedGood.of_dict({"lumber": 1}), TransformedGood.of_dict({"boards": 1}), 1.0)
+	_industry("Kiosk", for_shop, none, 1.0)
+	_industry("Yard", TransformedGood.of_dict({"lumber": 1}), none, 1.0)
+	var all: Array[Industry3D] = views.slice(before)
+	all[1].industry.pos = Vector3(4000.0, 0, 0)
+	all[2].industry.pos = Vector3(1000.0, 0, 0)
+	interchanges[before].connections.connect_industry(all[3].industry)
+
+	var seen := func() -> Array[String]:
+		var texts: Array[String] = []
+		for connection: PossibleIndustryConnection in IndustryConnectionFinder.all_between(all):
+			texts.append("%s %s-%s %.1f km %.0f %s" % [connection.good, connection.industry.ind_name, connection.partner.ind_name,
+				connection.distance_km, connection.waiting, connection.optional])
+		return texts
+	var expected: Array[String] = ["lumber Forest-Kiosk 1.0 km 40 true", "lumber Forest-Mill 4.0 km 40 false", "boards Mill-Kiosk 3.0 km 0 false"]
+	check(seen.call() == expected, "Pairs: %s" % [seen.call()])
+	check(all[1].get_inventory().add(&"boards", 50.0), "The mill has made boards")
+	check(seen.call()[0] == "boards Mill-Kiosk 3.0 km 50 false", "Now its boards come first: %s" % [seen.call()])
+
+	for view: Industry3D in all:
+		GlobalState.industries.erase(view.industry)
+		views.erase(view)
+		view.free()
+	interchanges.resize(before)
 	return true
 
 ## Below the industries, the selected one's connections; a click on a partner selects it above and shows its own.
