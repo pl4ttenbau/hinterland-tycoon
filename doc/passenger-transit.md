@@ -133,7 +133,7 @@ network or the rules needs to change.
 ## Open points
 
 - **Room for changing passengers.** Passengers who get off to change wait in the interchange's
-  shared stock (60 by default). If it is full, they stay on the vehicle and get off at a later stop.
+  shared stock (room for 30 at bus and tram stops, 60 with a platform). If it is full, they stay on the vehicle and get off at a later stop.
 - **Passengers nobody can carry.** Spawning does not ask whether a target is reachable on running
   routes. Those passengers wait and give up like everyone else, after one game day on average. How long
   passengers wait, who never gives up and where failed trips are counted:

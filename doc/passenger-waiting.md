@@ -17,8 +17,9 @@ up, who never does, and where the player sees it. Which vehicle they take is in
    are drawn by population, so large towns travel more (`PassengerTripPlanner`).
 2. **They walk to a stop near their home.** Without a stop near home or near the destination, the trip fails at once.
    If both are served by the same interchange, they walk and nothing is counted.
-3. **They need room at the stop.** An interchange holds 60 passengers
-   (`InterchangeData.DEFAULT_INVENTORY_CAPACITY`), more with buildings. If it is full, the trip fails too.
+3. **They need room at the stop.** A station with a platform holds 60 passengers
+   (`InterchangeData.DEFAULT_INVENTORY_CAPACITY`), one with only bus and tram stops 30 (`ROAD_STOP_PASSENGERS`), more
+   with buildings. If it is full, the trip fails too.
 4. **They wait,** whether or not a line goes to their destination.
 5. **They get on** a vehicle that brings them closer, or **give up** and go home.
 
@@ -82,7 +83,7 @@ does not change it. Skipping time with the debug key N doesn't either: the clock
   | `WAITED`: a line goes there, but they gave up | more or larger vehicles, a shorter line |
   | `NO_LINE`: they gave up, and no line goes there | a line |
   | `NO_STATION_FROM`, `NO_STATION_TO`, `NO_STATION` | a stop near their home, near the destination, or both |
-  | `STOP_FULL`: no room at the stop | more frequent vehicles there |
+  | `STOP_FULL`: no room at the stop | more frequent vehicles, or a station house |
 
   Solved problems stay in the list for up to 3 days. The number no longer growing already shows that it worked.
 - **Satisfaction** (town window): of those who waited at the town's stops, the share that was picked up
@@ -102,7 +103,7 @@ For code: `SignalBus.passengers_gave_up` (they waited) and `SignalBus.trip_faile
 
 - **Too many people give up everywhere:** raise `PASSENGER_PATIENCE_SECONDS`.
 - **Stops are always full:** with more patience more people wait at the same time, at a stop without service three
-  times as many as with 4 minutes. Then raise the stops' capacity (60) before lowering patience.
+  times as many as with 4 minutes. Then raise the stops' capacity (30 and 60) before lowering patience.
 - **Choosing between lines** uses numbers of its own (`TransitCostModel.WAIT_COST_PER_SECOND`), not patience.
 
 ## Ideas, not built
