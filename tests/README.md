@@ -36,6 +36,9 @@ TIMEOUT means the suite never quit and was stopped after 120 s, usually because
 a script error ended `_run()` before `quit()`. It exits with a nonzero status if
 any suite fails.
 
+`sh tests/run-tests.sh next` runs the tests listed in the git-ignored `tests/next.txt`,
+one name per line.
+
 Station creator checks:
 
 ```sh
