@@ -37,10 +37,9 @@ The player places buildings near a station: a shelter, a waiting room, a station
 
 ## Checking the site
 
-`ConstructionManager` (`Managers.construction`) already is the shared placement service, used by `MinePlacement`.
-`site_error()` lays the building's placement shape (`Constructable`) on the chosen spot and refuses it when it
-touches anything solid. The station buildings should use and extend it instead of getting checks of their own. Missing
-so far: turning the building, a limit for slopes, and saying *what* is in the way.
+`ConstructionManager.site_error()` is the shared check, used by `MinePlacement` too. Its rules are in `SiteRules`: even
+ground, distance to tracks, nothing solid in the way. "Near a station" would be an extra rule passed along for these
+buildings only. Still missing: turning the building in the preview, and saying *what* is in the way.
 
 ## Open questions
 

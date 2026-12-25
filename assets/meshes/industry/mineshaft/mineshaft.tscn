@@ -33,6 +33,7 @@ transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 0, 0)
 script = ExtResource("9_constructable")
 visual_model = NodePath("../MeshMineshaft")
 placement_collision_shape = NodePath("../IndustryCollider/CollisionShape3D")
+max_height_difference = 5.0
 
 [node name="IndustryCollider" type="StaticBody3D" parent="." unique_id=113687436]
 script = ExtResource("4_acou4")

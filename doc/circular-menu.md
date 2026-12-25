@@ -46,8 +46,12 @@ move an opaque green model over the terrain and see nearby survey results.
 Press Enter to choose a resource at the selected point, then select Build mine.
 The mine produces that resource through the normal industry inventory, with
 output scaled by local richness. Escape cancels the current placement attempt.
-The session's ConstructionManager checks terrain and uses the collision shape
-assigned to `Constructable` to test the proposed footprint.
+The session's ConstructionManager decides whether a building may stand somewhere
+(`site_error()`). The rules are small functions in `SiteRules`: the ground is not
+too steep, tracks are at least 2.5 m away, and nothing solid is in the way. They use
+the collision shape assigned to `Constructable`, which also sets how uneven the
+ground may be (`max_height_difference`). `SiteRules` explains how to add a rule,
+for all buildings or just for one kind.
 An industry or station scene with no direct `Constructable` child shows a
 configuration warning in the Godot editor.
 
