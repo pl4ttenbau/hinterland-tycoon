@@ -1,83 +1,48 @@
 ## Owns the preview and confirmation for one attempt to place a mine chosen in the build picker.
-class_name MinePlacement extends Node
+class_name MinePlacement extends BuildingPlacement
 
 const RESOURCE_DIALOG := preload("res://scenes/ui/dialogs/build/mine_resource_dialog.tscn")
 const FULL_RICHNESS_BATCH: float = 4.0
 
-var _world: WorldMapScene
-var _building: Industry3D
-var _definition: IndustryBuildingType
-
 
 static func start(world: WorldMapScene, selection: BuildChoice) -> bool:
-	if not is_instance_valid(world) or not is_instance_valid(world.terrain) \
-			or not is_instance_valid(Managers.construction) or not is_instance_valid(Managers.prospecting):
-		return false
-	var placement := MinePlacement.new()
-	placement._world = world
-	world.add_child(placement)
-	placement._start_preview(selection)
-	return true
+	return MinePlacement.new().begin(world, selection)
 
 
-func _start_preview(selection: BuildChoice) -> void:
-	if not _can_open_dialog():
-		queue_free()
-		return
-	var building: Node = selection.building.instantiate()
-	var model: Node = selection.preview.instantiate()
-	if not building is Industry3D or not model is Node3D:
-		building.free()
-		model.free()
-		queue_free()
-		return
-
-	_building = building
-	_definition = selection.definition
-	var preview := BuildPreview.new()
-	preview.terrain = _world.terrain
-	preview.construction = Managers.construction
-	preview.model = model
-	preview.model.transform = selection.model_transform
-	preview.validate_site = _site_error
-	preview.site_changed.connect(_show_survey.bind(preview))
-	preview.closed.connect(_preview_closed.bind(preview), CONNECT_ONE_SHOT)
-	add_child(preview)
+func _services_ready() -> bool:
+	return is_instance_valid(Managers.prospecting)
 
 
-func _show_survey(position: Vector3, preview: BuildPreview) -> void:
+func _is_suitable(building: Node) -> bool:
+	return building is Industry3D and _definition is IndustryBuildingType
+
+
+func _on_site_changed(position: Vector3) -> void:
 	var readings: Dictionary[String, float] = Managers.prospecting.readings_near(Vector2(position.x, position.z))
 	var details: PackedStringArray = []
 	for resource: String in readings:
 		details.append("%s %s" % [ProspectDialog.resource_name(resource), ProspectDialog.richness_text(readings[resource])])
-	preview.set_site_detail("Unsurveyed" if details.is_empty() else "Survey · " + " · ".join(details))
+	_preview.set_site_detail("Unsurveyed" if details.is_empty() else "Survey · " + " · ".join(details))
 
 
-func _preview_closed(result: Variant, preview: BuildPreview) -> void:
-	# Keep the same handoff for confirmation. The selected point stays fixed through this stage.
-	if result is Vector3:
-		preview.tree_exited.connect(_open_resource_dialog.bind(result), CONNECT_ONE_SHOT | CONNECT_DEFERRED)
-	else:
-		queue_free()
-
-
-func _open_resource_dialog(position: Vector3) -> void:
+func _on_placement_chosen(placement: Transform3D) -> void:
 	if not _can_open_dialog():
 		queue_free()
 		return
 	var dialog := RESOURCE_DIALOG.instantiate() as MineResourceDialog
 	# Use the exact selected location. A nearby survey is only a preview of the site.
 	dialog.construction_cost = _definition.construction_cost
-	dialog.readings = Managers.prospecting.get_traces_at_pos(Vector2(position.x, position.z))
-	dialog.on_submit = _build_mine.bind(position, dialog)
+	dialog.readings = Managers.prospecting.get_traces_at_pos(Vector2(placement.origin.x, placement.origin.z))
+	dialog.on_submit = _build_mine.bind(placement, dialog)
 	dialog.closed.connect(_finish, CONNECT_ONE_SHOT)
 	add_child(dialog)
 
 
 ## The resource dialog's submit handler. Returns why the mine cannot be built,
 ## or "" after building it and closing the dialog.
-func _build_mine(resource: String, position: Vector3, dialog: MineResourceDialog) -> String:
-	var problem: String = _site_error(position)
+func _build_mine(resource: String, placement: Transform3D, dialog: MineResourceDialog) -> String:
+	var position: Vector3 = placement.origin
+	var problem: String = _site_error(placement)
 	if not problem.is_empty():
 		return problem
 	var richness: float = dialog.readings.get(resource, 0.0)
@@ -95,29 +60,18 @@ func _build_mine(resource: String, position: Vector3, dialog: MineResourceDialog
 	var recipe := IndustryType.new("MINE", "%s mine" % ProspectDialog.resource_name(resource), _definition, 20)
 	recipe.produces.append(TransformedGood.new(resource, FULL_RICHNESS_BATCH * richness))
 	var view: Industry3D = _building
+	view.basis = _building_transform(placement).basis
 	_building = null
 	Managers.industries.place_runtime_industry(view, recipe, position, reserves)
 	dialog.close_all()
 	return ""
 
 
-func _site_error(position: Vector3) -> String:
-	if not is_instance_valid(Managers.industries) or not is_instance_valid(Managers.construction) \
-			or not is_instance_valid(Managers.prospecting) or not is_instance_valid(_building):
+func _site_error(placement: Transform3D) -> String:
+	if not is_instance_valid(Managers.industries):
 		return "Industry construction is unavailable here."
-	return Managers.construction.site_error(_world, _building, Transform3D(_building.basis, position))
-
-
-func _can_open_dialog() -> bool:
-	return _world == GlobalState.world_container and is_instance_valid(_world.terrain) \
-		and is_instance_valid(Managers.construction) and is_instance_valid(Managers.prospecting) \
-		and UiState.current_diag == null and not UiState.in_main_menu
+	return super(placement)
 
 
 func _finish(_result: Variant) -> void:
 	queue_free()
-
-
-func _exit_tree() -> void:
-	if is_instance_valid(_building):
-		_building.free()

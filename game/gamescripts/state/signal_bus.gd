@@ -86,6 +86,12 @@ signal place_note(note: String, site: Node3D, refused: bool)
 @warning_ignore("unused_signal")
 signal passengers_gave_up(interchange: InterchangeData, target_num: int, amount: int)
 
+## Someone living in `origin` wanted to go to `destination`, but could not even start waiting: no station
+## near one of the houses, or no room at the stop. `reason` is an UnservedTrip.Reason (an int here, so this
+## autoload needs no gameplay class). UnservedTrips counts them.
+@warning_ignore("unused_signal")
+signal trip_failed(origin: ResidenceBuildingData, destination: ResidenceBuildingData, reason: int)
+
 ## `amount` passengers boarded a carrier (vehicle, train or the player) from the stop stock `stock`,
 ## an interchange's shared inventory (InventoryTransferService.transfer()). Town satisfaction counts
 ## them (lines plan 7c, TownSatisfaction).

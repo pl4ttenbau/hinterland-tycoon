@@ -29,7 +29,7 @@ starts. The resolved recipe lives on the industry instance and is used by
 production, the industry dialog and transport routing.
 
 Estates produce a combined 0.04–0.10 cargo units per five-second batch,
-or about 29–72 cargo units in 30 game days at the default clock pace.
+or about 170–430 cargo units in 30 game days at the default clock pace.
 Farm and Ranch recipes have also been reduced to early agricultural rates.
 Future upgrades can increase the capacity and specialize production while
 retaining the original estate and farm buildings. Seasonal production and

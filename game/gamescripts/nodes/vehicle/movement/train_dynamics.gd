@@ -27,7 +27,7 @@ const BRAKE_BUILD_UP_SECONDS: float = 3.0
 const MIN_PLANNING_DECELERATION: float = 0.05
 
 var max_speed_mps: float = LEGACY_MAX_SPEED_MPS
-## Current mass of the whole consist: service mass of every vehicle. Cargo is not added yet.
+## Current mass of the whole consist: service mass of every vehicle, plus the load (add_load()).
 var mass_kg: float = 0.0
 ## Rated engine power summed over all motors.
 var power_w: float = 0.0
@@ -60,9 +60,7 @@ static func of_types(types: Array[VehicleTypeData]) -> TrainDynamics:
 	for veh_type: VehicleTypeData in types:
 		if _positive(veh_type.max_speed_kmh):
 			slowest = minf(slowest, RailPhysics.kmh_to_mps(float(veh_type.max_speed_kmh)))
-		## Vehicles run in working order: fuel, water and sand count, so use the service mass.
-		var running_tonnes: Variant = veh_type.get_service_mass_tonnes()
-		var vehicle_kg: float = (float(running_tonnes) if running_tonnes != null else DEFAULT_VEHICLE_MASS_TONNES) * 1000.0
+		var vehicle_kg: float = vehicle_mass_kg(veh_type)
 		dynamics.mass_kg += vehicle_kg
 		## Braked mass: authored (0 = unbraked), else the default share of this vehicle's mass.
 		var braked: Variant = veh_type.braked_mass_tonnes
@@ -81,12 +79,9 @@ static func of_types(types: Array[VehicleTypeData]) -> TrainDynamics:
 		var power_known: bool = _positive(veh_type.motor_power_kw)
 		if power_known:
 			dynamics.power_w += float(veh_type.motor_power_kw) * 1000.0
-		## Shares the pricing estimate: authored effort, otherwise adhesion of the adhesive service mass.
-		## The adhesion limit is not applied on top of authored values: published starting efforts already
-		## are what the wheels can transmit, often at a better μ than the game's cautious estimate.
-		var effort_kn: Variant = RailVehicleTypeData.PRICING.tractive_effort_for(veh_type)
-		if effort_kn != null:
-			dynamics.tractive_effort_n += float(effort_kn) * 1000.0
+		var effort_n: float = _starting_effort(veh_type)
+		if effort_n > 0.0:
+			dynamics.tractive_effort_n += effort_n
 		elif not power_known:
 			dynamics.has_unspecified_motor = true
 	if is_finite(slowest):
@@ -96,6 +91,29 @@ static func of_types(types: Array[VehicleTypeData]) -> TrainDynamics:
 	if freight_wagons > passenger_wagons:
 		dynamics.strahl_k = RailPhysics.STRAHL_K_MIXED_FREIGHT
 	return dynamics
+
+## Count in what is on board. The brakes grow with the load, like load-dependent brakes do, so a full train stops
+## as well as an empty one; the load only makes it harder to pull. Otherwise a small wagon with a heavy load, whose
+## brakes are catalogued for its empty mass, would hardly stop at all.
+func add_load(load_kg: float) -> void:
+	if load_kg <= 0.0 or self.mass_kg <= 0.0:
+		return
+	self.braked_mass_kg *= (self.mass_kg + load_kg) / self.mass_kg
+	self.mass_kg += load_kg
+
+## Mass of one vehicle in working order: fuel, water and sand count, so it is the service mass.
+static func vehicle_mass_kg(veh_type: VehicleTypeData) -> float:
+	var running_tonnes: Variant = veh_type.get_service_mass_tonnes()
+	return (float(running_tonnes) if running_tonnes != null else DEFAULT_VEHICLE_MASS_TONNES) * 1000.0
+
+## Starting tractive effort of one motor vehicle in newtons: authored, otherwise what the wheels can transmit
+## (RailPhysics.adhesion_limit); 0 if the catalog knows neither effort nor mass. The adhesion limit is not applied
+## on top of authored values: published starting efforts already are what the wheels can transmit.
+static func _starting_effort(veh_type: VehicleTypeData) -> float:
+	if veh_type.tractive_effort_kn != null:
+		return float(veh_type.tractive_effort_kn) * 1000.0 if _positive(veh_type.tractive_effort_kn) else 0.0
+	var adhesive_tonnes: Variant = veh_type.get_adhesive_mass_tonnes()
+	return RailPhysics.adhesion_limit(float(adhesive_tonnes) * 1000.0) if _positive(adhesive_tonnes) else 0.0
 
 #region Forces
 ## Tractive effort at the rail for the given speed and throttle (0..1): the starting effort up to the
@@ -121,6 +139,33 @@ func traction_acceleration(speed_mps: float) -> float:
 		return 0.0
 	return maxf(0.0, RailPhysics.acceleration(self.mass_kg, speed_mps, self.traction_force(speed_mps),
 		self.resistance_force(speed_mps), 0.0, 0.0, self.mass_factor))
+
+## Fastest speed the motors reach with this consist on a slope (in per mille, 0: level): the slowest vehicle's
+## limit, or less when the train is too heavy for it, but never less than the creeping of TrainMovement
+## (HILL_CRAWL_MPS). 0 without a motor.
+func reachable_speed(slope_permille: float = 0.0) -> float:
+	if not self.has_motor or self.mass_kg <= 0.0:
+		return 0.0
+	var balanced: float = RailPhysics.balancing_speed(self.traction_force, self.resistance_force,
+		RailPhysics.grade_force(self.mass_kg, slope_permille), self.max_speed_mps)
+	return maxf(balanced, minf(TrainMovement.HILL_CRAWL_MPS, self.max_speed_mps))
+
+## Time from standing to `speed_mps` on level track, driven like TrainMovement.update_speed drives: the power is
+## notched up and the driver never uses more than DRIVER_MAX_ACCELERATION. INF if it takes longer than an hour.
+func seconds_to_speed(speed_mps: float) -> float:
+	const STEP: float = 0.25
+	const LONGEST: float = 3600.0
+	var seconds: float = 0.0
+	var v: float = 0.0
+	while v < speed_mps:
+		seconds += STEP
+		if seconds > LONGEST:
+			return INF
+		var throttle: float = minf(1.0, seconds / TrainMovement.NOTCH_UP_SECONDS)
+		var acceleration: float = RailPhysics.acceleration(self.mass_kg, v, self.traction_force(v, throttle),
+			self.resistance_force(v), 0.0, 0.0, self.mass_factor)
+		v = maxf(0.0, v + minf(acceleration, TrainMovement.DRIVER_MAX_ACCELERATION) * STEP)
+	return seconds
 #endregion
 
 #region Brakes

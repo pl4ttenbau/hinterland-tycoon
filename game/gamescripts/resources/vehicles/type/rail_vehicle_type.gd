@@ -3,6 +3,8 @@ class_name RailVehicleTypeData extends VehicleTypeData
 
 const SCENE_PATH_FORMAT = "res://assets/meshes/vehicles/rail/%s/vehicle_%s.tscn"
 const PREVIEW_PATH_FORMAT = "res://assets/meshes/vehicles/rail/%s/preview.png"
+## Taken by tools/vehicles/side_views.sh, all at the same scale.
+const SIDE_VIEW_PATH_FORMAT = "res://assets/meshes/vehicles/rail/%s/sideview.png"
 const PRICING = preload("res://game/jsondata/rail_vehicle_pricing.tres")
 
 ## A required tender is spawned immediately behind this locomotive, never selected separately.
@@ -41,3 +43,6 @@ func get_mesh_path() -> String:
 
 func get_preview_img_path() -> String:
 	return PREVIEW_PATH_FORMAT % self.key
+
+func get_side_view_path() -> String:
+	return SIDE_VIEW_PATH_FORMAT % self.key

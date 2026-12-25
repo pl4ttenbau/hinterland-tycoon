@@ -28,6 +28,8 @@ assets/textures/roads/_source/
 
 # Local test logs
 /tmp/
+# Which tests `sh tests/run-tests.sh next` runs
+/tests/next.txt
 **/insp
 
 # Local agent instructions (machine-specific paths)

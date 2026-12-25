@@ -9,6 +9,8 @@ var is_initialized: bool = false
 var _registered_services: Dictionary = {}
 ## This session's lines. Not a node like the services above, so not in _registered_services.
 var _lines: LineStore
+## This session's failed passenger trips, made like the lines.
+var _unserved_trips: UnservedTrips
 ## Floating "+DM" texts where money is earned, made in _register_services().
 var _income_popups: IncomePopups
 ## This session's game clock (economy plan 1), made in _register_services(), started in
@@ -93,6 +95,8 @@ func _register_services() -> void:
 	# A fresh store per session, so a new game starts without the last game's lines.
 	self._lines = LineStore.new()
 	Managers.lines = self._lines
+	self._unserved_trips = UnservedTrips.new()
+	Managers.unserved_trips = self._unserved_trips
 	# Shows the money earned where it is earned (economy plan 3d); one per session.
 	if not is_instance_valid(self._income_popups):
 		self._income_popups = IncomePopups.new()
@@ -150,6 +154,9 @@ func _wire_towns() -> void:
 	# How each town's stops serve their passengers (lines 7c).
 	self._listen(SignalBus.passengers_boarded, TownSatisfaction.count_boarded)
 	self._listen(SignalBus.passengers_gave_up, TownSatisfaction.count_gave_up)
+	# Where people wanted to go in vain.
+	self._listen(SignalBus.passengers_gave_up, self._unserved_trips.count_gave_up)
+	self._listen(SignalBus.trip_failed, self._unserved_trips.count_failed)
 	self._listen(SignalBus.res_bld_types_loaded, self.town_buildings._on_res_bld_types_loaded)
 	self._listen(self.towns.towns_registered, self.town_buildings._on_map_towns_loaded)
 
@@ -278,6 +285,9 @@ func _unregister_services() -> void:
 	if Managers.lines == self._lines:
 		Managers.lines = null
 	self._lines = null
+	if Managers.unserved_trips == self._unserved_trips:
+		Managers.unserved_trips = null
+	self._unserved_trips = null
 	if Managers.clock == self._clock:
 		Managers.clock = null
 	if Managers.world_services == self:

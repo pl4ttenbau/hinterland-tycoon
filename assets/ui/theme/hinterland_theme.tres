@@ -636,6 +636,60 @@ color = Color(0.4, 0.4745098, 0.41568628, 1)
 thickness = 2
 vertical = true
 
+[sub_resource type="StyleBoxFlat" id="Table_header"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0.1882353, 0.24313726, 0.19215687, 1)
+border_width_bottom = 2
+border_color = Color(0.59607846, 0.63529414, 0.5294118, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+
+[sub_resource type="StyleBoxFlat" id="Table_header_hover"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0.25882354, 0.34117648, 0.24313726, 1)
+border_width_bottom = 2
+border_color = Color(0.9019608, 0.7294118, 0.39607844, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+
+[sub_resource type="StyleBoxFlat" id="Table_row_hover"]
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+bg_color = Color(0.25882354, 0.34117648, 0.24313726, 0.7)
+border_color = Color(0, 0, 0, 0)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="Table_row_hover_selected"]
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+bg_color = Color(0.38431373, 0.4862745, 0.33333334, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.9019608, 0.7294118, 0.39607844, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="FontVariation" id="Font_heading_spaced"]
+base_font = ExtResource("7_wb1s4")
+spacing_glyph = 2
+
 [resource]
 resource_name = "Hinterland — Green Enamel"
 default_font_size = 20
@@ -726,7 +780,7 @@ HSlider/styles/slider = SubResource("StyleBoxFlat_wn7e4")
 HeadingLabel/base_type = &"Label"
 HeadingLabel/colors/font_color = Color(0.93333334, 0.9019608, 0.80784315, 1)
 HeadingLabel/font_sizes/font_size = 30
-HeadingLabel/fonts/font = ExtResource("7_wb1s4")
+HeadingLabel/fonts/font = SubResource("Font_heading_spaced")
 HeadlineLabel/base_type = &"HeadingLabel"
 HeadlineLabel/styles/normal = SubResource("StyleBoxFlat_headline_underline")
 InstrumentPanel/base_type = &"PanelContainer"
@@ -915,16 +969,27 @@ Tree/colors/caret_color = Color(0.9019608, 0.7294118, 0.39607844, 1)
 Tree/colors/default_color = Color(0.93333334, 0.9019608, 0.80784315, 1)
 Tree/colors/font_color = Color(0.93333334, 0.9019608, 0.80784315, 1)
 Tree/colors/font_disabled_color = Color(0.60784316, 0.6627451, 0.60784316, 1)
+Tree/colors/font_hovered_color = Color(0.93333334, 0.9019608, 0.80784315, 1)
+Tree/colors/font_hovered_selected_color = Color(0.93333334, 0.9019608, 0.80784315, 1)
 Tree/colors/font_placeholder_color = Color(0.60784316, 0.6627451, 0.60784316, 1)
 Tree/colors/font_selected_color = Color(0.93333334, 0.9019608, 0.80784315, 1)
+Tree/colors/guide_color = Color(0.29803923, 0.35686275, 0.2784314, 0.6)
 Tree/colors/selection_color = Color(0.3254902, 0.41960785, 0.28235295, 1)
+Tree/colors/title_button_color = Color(0.76, 0.79, 0.71, 1)
 Tree/constants/v_separation = 8
+Tree/font_sizes/title_button_font_size = 18
 Tree/styles/cursor = SubResource("StyleBoxFlat_hyidq")
 Tree/styles/cursor_unfocused = SubResource("StyleBoxEmpty_pwiaa")
 Tree/styles/focus = SubResource("StyleBoxFlat_hyidq")
+Tree/styles/hovered = SubResource("Table_row_hover")
+Tree/styles/hovered_selected = SubResource("Table_row_hover_selected")
+Tree/styles/hovered_selected_focus = SubResource("Table_row_hover_selected")
 Tree/styles/panel = SubResource("StyleBoxTexture_tcl3a")
 Tree/styles/selected = SubResource("StyleBoxFlat_jqw7u")
 Tree/styles/selected_focus = SubResource("StyleBoxFlat_jqw7u")
+Tree/styles/title_button_hover = SubResource("Table_header_hover")
+Tree/styles/title_button_normal = SubResource("Table_header")
+Tree/styles/title_button_pressed = SubResource("Table_header_hover")
 VBoxContainer/constants/separation = 10
 VScrollBar/styles/grabber = SubResource("Scroll_vertical_normal")
 VScrollBar/styles/grabber_highlight = SubResource("Scroll_vertical_hover")

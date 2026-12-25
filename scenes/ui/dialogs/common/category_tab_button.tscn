@@ -91,6 +91,7 @@ stretch_mode = 5
 [node name="Captions" type="VBoxContainer" parent="Margin/Row"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
 mouse_filter = 2
 theme_override_constants/separation = 0
 
@@ -101,6 +102,7 @@ mouse_filter = 2
 theme_override_colors/font_color = Color(0.9333333, 0.9019608, 0.8078431, 1)
 theme_override_font_sizes/font_size = 24
 text = "Category"
+text_overrun_behavior = 3
 
 [node name="Subtitle" type="Label" parent="Margin/Row/Captions"]
 unique_name_in_owner = true
@@ -108,6 +110,7 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.6745098, 0.7254902, 0.6431373, 1)
 theme_override_font_sizes/font_size = 16
+text_overrun_behavior = 3
 
 [node name="Indicator" type="ColorRect" parent="."]
 unique_name_in_owner = true

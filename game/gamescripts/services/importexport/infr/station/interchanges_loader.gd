@@ -138,6 +138,7 @@ func register_stop(stop: AbstractStation, interchange_num: int) -> Error:
 		return ERR_ALREADY_EXISTS
 	stop.interchange = self.by_num[interchange_num]
 	stop.interchange.stops.append(stop)
+	stop.interchange.update_room()
 	self.stops_by_num[stop.num] = stop
 	return OK
 
@@ -159,6 +160,7 @@ func unregister_stop(stop: AbstractStation) -> bool:
 		return false
 	interchange.stops.erase(stop)
 	if not interchange.stops.is_empty():
+		interchange.update_room()
 		return false
 	_disconnect_interchange(interchange)
 	self.interchanges.erase(interchange)

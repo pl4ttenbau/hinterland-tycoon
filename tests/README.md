@@ -36,6 +36,9 @@ TIMEOUT means the suite never quit and was stopped after 120 s, usually because
 a script error ended `_run()` before `quit()`. It exits with a nonzero status if
 any suite fails.
 
+`sh tests/run-tests.sh next` runs the tests listed in the git-ignored `tests/next.txt`,
+one name per line.
+
 Station creator checks:
 
 ```sh
@@ -231,7 +234,21 @@ See `doc/circular-menu.md` for the supported actions and owned control.
 
 Town list (lines 7d): `sh tests/run-tests.sh town_list` checks the station and
 waiting-passenger counts per town, sorting, selection, the 3 s refresh timer,
-the T key and the TownsDialog.
+the M key and the Towns tab of the WorldDialog.
+
+Industry list: `sh tests/run-tests.sh industry_list` checks the Industries tab of
+the WorldDialog: its rows, sorting by fullness, the clickable names and
+which industries a delivery is credited to (TransportCredit), and the possible
+sources and targets shown below the selected industry (ConnectionList), and the Goods tab:
+all pairs of the map with what waits at the producer, and the filter by good.
+
+Compose train: `sh tests/run-tests.sh train_composition` checks the train shown from the side, adding,
+moving and removing vehicles, the catalog's filter (all, locomotives, wagons), the figures of
+the train (length, speed, room, whether the locomotive can pull it, also uphill), long trains and small screens.
+
+Unserved trips: `sh tests/run-tests.sh unserved_trip_list` checks the Passengers tab
+of the WorldDialog: its rows and their order, the town filter, the clickable towns and
+the "Unserved trips…" button of a town's window.
 
 Train routing step 1: `sh tests/run-tests.sh rail_stop_places` checks where a train
 stands at a rail stop (centred, one place per direction) and its leading vehicle's stop target.

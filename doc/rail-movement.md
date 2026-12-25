@@ -14,12 +14,12 @@ notification:
 | Quantity | Source |
 | --- | --- |
 | Maximum speed | Slowest `max_speed_kmh` in the consist; 6 m/s (the former fixed speed) if none is known |
-| Mass | Sum of service masses (`service_mass_tonnes`, else `mass_tonnes`); 10 t for a vehicle without mass |
-| Traction force | `min(tractive effort, 0.8 · power / v)`, summed over powered vehicles; the tractive effort uses the [pricing estimate](vehicle-pricing.md) (adhesive mass × 9.81 × 0.25) when not authored |
+| Mass | Sum of service masses (`service_mass_tonnes`, else `mass_tonnes`); 10 t for a vehicle without mass. Plus the load: 75 kg per passenger, 0.5 t per unit of cargo (`GameConstants`); the brakes grow with it, so a full train stops like an empty one |
+| Traction force | `min(tractive effort, 0.8 · power / v)`, summed over powered vehicles; when not authored, the tractive effort is what the wheels can transmit: adhesive mass × 9.81 × 0.30 (`RailPhysics.DEFAULT_ADHESION`; [prices](vehicle-pricing.md) keep their own 0.25) |
 | Throttle | Opens from idle to full over 8 s (`NOTCH_UP_SECONDS`), shut while braking, releasing brakes or standing without a target |
 | Running resistance | Strahl: `2.5 + k · ((v_kmh + 12) / 10)²` ‰ of the weight; k = 0.033 (passenger), 0.05 when freight wagons dominate |
 | Rotating mass | ξ = 1.2 for locomotives running light, 1.06 for trains |
-| Acceleration | `(traction − resistance) / (ξ · mass)`, but at most 0.2 m/s² (`DRIVER_MAX_ACCELERATION`: drivers do not use full pull on light consists); the train settles where traction equals resistance if its target is out of reach; 0.3 m/s² for a motor without any data; zero for an unpowered consist |
+| Acceleration | `(traction − resistance − slope) / (ξ · mass)`, but at most 0.3 m/s² (`DRIVER_MAX_ACCELERATION`: drivers do not use full pull on light consists); the train settles where traction equals resistance if its target is out of reach; 0.3 m/s² for a motor without any data; zero for an unpowered consist |
 | Brake percentage | Σ `braked_mass_tonnes` / mass; 65 % of a vehicle's mass when not catalogued, 0 for unbraked vehicles |
 | Full brake | Brake percentage / 100 m/s² (0.65 by default), plus resistance; only when running over the planned stopping curve |
 | Service braking | 50 % of the full brake: the brake control, lowering the target, and stopping ahead |
@@ -27,7 +27,18 @@ notification:
 
 The formulas live in the stateless `RailPhysics` helper; `TrainDynamics` only collects
 the consist's numbers. Stop planning uses the service brakes alone (never less than
-0.05 m/s²), so trains stop slightly early rather than late. Gradients are not fed in yet.
+0.05 m/s²), so trains stop slightly early rather than late.
+
+### Slopes
+
+`TrainMovement.get_slope_permille()` is the slope under the train, each vehicle counted with its weight;
+its force is `m · g · slope`. Uphill it works against the locomotive, downhill it helps; the top speed still holds.
+
+- **Scaled:** slopes count with `MAP_DISTANCE_SCALE` (0.66). The maps shorten distances but not heights, so
+  their hills are steeper than the real ones. 83 ‰ in the Harz counts as 55 ‰.
+- **Never stuck:** a train too heavy for a hill creeps up at 5 km/h (`HILL_CRAWL_MPS`) instead of blocking the line.
+- **Only while driving:** trains brake as on level track. Stop planning knows no slopes, so
+  otherwise they would run past signals and stops downhill.
 
 The driving panel's speedometer has a fixed 0–120 km/h scale (the dial's 0–12 marks × 10).
 

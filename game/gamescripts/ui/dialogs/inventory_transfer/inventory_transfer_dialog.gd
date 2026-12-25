@@ -16,7 +16,7 @@ var _selection_service := InventorySelectionService.new()
 ## its selected row as the source; the move buttons name their own direction.
 var _active_side: int = 0
 
-@onready var _panel: PanelContainer = %Panel
+@onready var _panel: PanelContainer = $Panel
 @onready var _tabs: InventoryCategoryTabs = %Tabs
 @onready var _left: InventoryTransferPanel = %LeftPanel
 @onready var _right: InventoryTransferPanel = %RightPanel
@@ -51,7 +51,6 @@ func _connect_signals() -> void:
 	_move_right.pressed.connect(_on_move_right_pressed)
 	_move_left.pressed.connect(_on_move_left_pressed)
 	%RefreshButton.pressed.connect(_refresh_available)
-	%CloseButton.pressed.connect(close_all)
 
 ## Grow with the window, but keep a margin around the panel.
 func _resize_dialog() -> void:

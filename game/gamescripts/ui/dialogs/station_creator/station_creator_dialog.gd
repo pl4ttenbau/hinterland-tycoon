@@ -65,12 +65,11 @@ func _ready() -> void:
 		_road_options.setup(placement.right_direction, placement.direction)
 		_update_road_preview(_road_options.direction())
 	# 4. Buttons: the action and its cost; a new station needs a town.
-	var action: String = "Yes" if rail_placement else ("Add stop" if adding else "Create station")
+	var action: String = "Build platform" if rail_placement else ("Add stop" if adding else "Create station")
 	_confirm_button.text = "%s · %s" % [action, CompanyData.format_cash(CompanyData.STOP_COST)]
 	_confirm_button.disabled = not adding and not _new_station.has_towns()
 	if _confirm_button.disabled:
 		show_status("No towns are available for this station.", StatusTone.ERROR)
-	%CancelButton.text = "No" if rail_placement else "Cancel"
 	# 5. Focus: the first field the player is likely to change.
 	if not adding:
 		_new_station.focus()

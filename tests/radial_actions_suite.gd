@@ -278,23 +278,16 @@ func _test_train_composition() -> void:
 	var dialog := spawn_action.show_compose_train_diag()
 	check(UiState.current_diag == dialog and UiState.movement_blocked, "Train composition uses the shared modal lifecycle")
 	var catalog := dialog.get_node("%AddableVehiclesList") as VehicleListUi
-	var add := dialog.get_node("%AddVehicleButton") as Button
 	for key: String in ["loco_faur", "wismar_railbus"]:
 		catalog.selection_changed.emit(key)
-		add.pressed.emit()
-	await get_tree().process_frame
-	var list := dialog.get_node("%TrainVehicleList")
-	var second := list.get_child(2) as TrainCompositionVehicleRow
-	(second.get_node("%BtnUp") as Button).pressed.emit()
-	check(dialog.vehicle_rows.rows[0].veh_type_key == "wismar_railbus", "The row moves up in the draft")
-	await get_tree().process_frame
-	var first := list.get_child(1) as TrainCompositionVehicleRow
-	(first.get_node("%BtnDown") as Button).pressed.emit()
-	check(dialog.vehicle_rows.rows[0].veh_type_key == "loco_faur", "The row moves down in the draft")
-	await get_tree().process_frame
-	first = list.get_child(1) as TrainCompositionVehicleRow
-	(first.get_node("%BtnRemove") as Button).pressed.emit()
-	check(dialog.vehicle_rows.rows.size() == 1 and dialog.vehicle_rows.rows[0].index == 0, "Removing a row reindexes the draft")
+	check(dialog.vehicle_rows.rows.size() == 2, "A click in the catalog adds a vehicle")
+	# A refused order keeps the dialog open and says why.
+	dialog.purchase = func(_order: TrainVehicleListDto) -> String: return "Not enough money."
+	var buy := dialog.get_node("%OkButton") as Button
+	var status := dialog.get_node("%Status") as Label
+	check(buy.visible and not buy.disabled and buy.text.begins_with("Buy train ·"), "The buy button names the price: %s" % buy.text)
+	buy.pressed.emit()
+	check(status.visible and status.text == "Not enough money." and not dialog.is_queued_for_deletion(), "A refused order stays open with the reason")
 	var escape := InputEventAction.new()
 	escape.action = "ui_cancel"
 	escape.pressed = true
@@ -631,6 +624,17 @@ func _confirm_coal_mine(preview: BuildPreview, world: WorldMapScene, camera: Cam
 	preview._update_preview(center)
 	check(preview._site_detail.text == "Unsurveyed", "A blind site can still be selected")
 	var selected_position: Vector3 = preview.model.global_position
+	check(preview._problem.text.is_empty() and preview._tint.albedo_color == BuildPreview.FREE_COLOR, "A free site is green: %s" % preview._problem.text)
+	var turn := InputEventAction.new()
+	turn.action = "turn_building"
+	turn.pressed = true
+	preview._input(turn)
+	var wheel := InputEventMouseButton.new()
+	wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	wheel.pressed = true
+	preview._input(wheel)
+	check(is_equal_approx(preview.turn, 40.0), "R and the mouse wheel turn the building: %f" % preview.turn)
+	check(preview.model.global_position.is_equal_approx(selected_position), "Turning keeps it in place")
 	var enter := InputEventAction.new()
 	enter.action = "ui_enter"
 	enter.pressed = true
@@ -674,6 +678,7 @@ func _confirm_coal_mine(preview: BuildPreview, world: WorldMapScene, camera: Cam
 		return
 	var mine: Industry3D = spawner.storage.get_containers()[0]
 	check(mine.global_position.is_equal_approx(selected_position), "The live mine occupies the selected site")
+	check(absf(rad_to_deg(mine.global_basis.get_euler().y) - 40.0) < 0.01, "It is turned like the preview: %f" % rad_to_deg(mine.global_basis.get_euler().y))
 	check(mine.industry.ind_type.produces.size() == 1 and GameTypes.get_ind_type("COAL_MINE").produces[0].res_modifier == 4.0, "The site recipe has one output and preserves the authored coal mine recipe")
 	var production: IndustryProduction = mine.get_node("Production")
 	var starting_reserves: float = MineralReserve.total(mine.industry.mine_reserves)
@@ -709,11 +714,12 @@ func _test_occupied_mine_site(handler: ActionHandler, camera: Camera3D, center: 
 	await get_tree().physics_frame
 	camera.look_at_from_position(site + Vector3.UP * 45.0, site, Vector3.FORWARD)
 	preview._update_preview(center)
+	check(preview._problem.text.contains("overlap") and preview._tint.albedo_color == BuildPreview.BLOCKED_COLOR, "An occupied site is red and says why before anything is pressed")
 	var enter := InputEventAction.new()
 	enter.action = "ui_enter"
 	enter.pressed = true
 	preview._input(enter)
-	check(UiState.current_diag == preview and preview._site_detail.text.contains("overlap"), "A mine footprint cannot overlap an existing mine")
+	check(UiState.current_diag == preview and preview._problem.text.contains("overlap"), "A mine footprint cannot overlap an existing mine")
 	preview.close_all()
 	await get_tree().process_frame
 

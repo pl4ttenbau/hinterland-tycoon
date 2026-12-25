@@ -6,7 +6,8 @@ class_name RailVehiclePricing extends Resource
 @export_range(0.0, 10000.0) var price_per_kw: float = 250.0
 @export_range(0.0, 10000.0) var price_per_kn: float = 1000.0
 ## Adhesion coefficient for estimating starting effort from the mass on driven axles when the catalog
-## states no tractive effort. Keep it in step with RailPhysics.DEFAULT_ADHESION.
+## states no tractive effort. For prices only: how trains drive is tuned with RailPhysics.DEFAULT_ADHESION,
+## and that shouldn't change what a locomotive costs.
 @export_range(0.01, 1.0) var estimated_adhesion: float = 0.25
 
 @export_group("Transport capacity")

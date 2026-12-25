@@ -1,17 +1,17 @@
-## Offers one industry building. Its preview is an optional preview.png next to
+## Offers one building, here an industry; BuildFacilityButton offers those for stations. Its preview is an optional preview.png next to
 ## the building scene, so adding one needs no scene change here.
 class_name BuildOptionButton extends BuildPickerOption
 
 @export var building_key: String
 
-var _definition: IndustryBuildingType
+var _definition: BuildableType
 var _building_scene: PackedScene
 var _preview_scene: PackedScene
 var _model_transform := Transform3D.IDENTITY
 
 
 func _ready() -> void:
-	_definition = GameTypes.industry_buildings.get(building_key)
+	_definition = _find_definition()
 	if _definition == null or _definition.construction_cost < 0:
 		hide()
 		return
@@ -33,6 +33,11 @@ func _ready() -> void:
 		if component.visual_model != null:
 			_model_transform = component.visual_model.transform
 	building.free()
+
+
+## Override for buildings from another catalog. Null hides the button.
+func _find_definition() -> BuildableType:
+	return GameTypes.industry_buildings.get(building_key)
 
 
 func _on_pressed() -> void:

@@ -1,14 +1,13 @@
 ## One vehicle type in the catalog list: name, optional preview.png and price. A
 ## "~" before the price marks an estimate (pulling strength not yet catalogued).
-## Clicking announces the type on SignalBus.dialog_vehicle_selection; every item
-## listens and highlights itself only when it was the one chosen.
+## Clicking announces the type on SignalBus.dialog_vehicle_selection, each time again:
+## a click adds the vehicle to the train. The item under the mouse is highlighted.
 class_name VehicleListItemUi extends PanelContainer
 
 signal clicked()
 
 @export_storage var parent_list: VehicleListUi
 @export_storage var is_ready: bool = false
-@export var is_highlighted: bool = false
 
 @export var headline_text: String:
 	get(): return headline_text
@@ -26,7 +25,8 @@ signal clicked()
 #region Initialization
 func _ready() -> void:
 	self.clicked.connect(Callable(self, "_on_button_pressed"))
-	SignalBus.dialog_vehicle_selection.connect(Callable(self, "_on_vehicle_selected"))
+	mouse_entered.connect(func() -> void: %SelectedHighlighting.visible = true)
+	mouse_exited.connect(func() -> void: %SelectedHighlighting.visible = false)
 	self.is_ready = true
 
 func set_vehicle_image():
@@ -53,28 +53,14 @@ func set_vehicle_price() -> void:
 		%PurchasePriceLabel.tooltip_text += "\nPulling strength is estimated from empty mass; actual tractive effort is not yet catalogued."
 #endregion
 
-#region Highlighting
-func highlight():
-	self.is_highlighted = true
-	%SelectedHighlighting.visible = true
-
-func unhighlight():
-	%SelectedHighlighting.visible = false
-#endregion
-
 #region Callbacks & Events
 func _on_button_pressed() -> void:
 	Loggie.info("Vehicle Selected: %s" % self.headline_text)
 	SignalBus.dialog_vehicle_selection.emit(self.veh_type_key)
 	
-func _on_vehicle_selected(_veh_type_key: String):
-	if (_veh_type_key == self.veh_type_key):
-		self.highlight()
-	elif self.is_highlighted:
-		self.unhighlight()
-	
 func _gui_input(event: InputEvent) -> void:
-	if (event is InputEventMouseButton and event.pressed) or (event is InputEventScreenTouch and event.is_pressed()):
+	# Only the left button: the wheel scrolls the list. A touch arrives as a left click too (Godot emulates it).
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		self.clicked.emit()
 		get_viewport().set_input_as_handled()
 #endregion

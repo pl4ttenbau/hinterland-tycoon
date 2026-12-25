@@ -24,10 +24,18 @@ signal stock_changed(key: StringName, destination: int, delta: float)
 ## The one capacity value is authored by scenes. Until
 ## 2026-12-01 BaseGoodsStorage.max_storage kept a copy that nothing read.
 @export var amount_max: float
+## Room on top of amount_max, for passengers and cargo separately: the buildings of a station (InterchangeData).
+var extra_passengers: float = 0.0
+var extra_cargo: float = 0.0
+## At most this many of amount_max for passengers: a bus stop has less room for people than for cargo.
+var passenger_limit: float = INF
 ## How much it holds now: read straight from the storage, never stored twice (until 2026-12-01 a copy
 ## refreshed on every change).
 var amount_used: float:
 	get: return storage.current_storage if storage != null else 0.0
+## The whole room in one allowance: always ask this rather than amount_max.
+func capacity(of_passengers: bool = false) -> float:
+	return minf(amount_max, passenger_limit) + extra_passengers if of_passengers else amount_max + extra_cargo
 ## Used space in one allowance; amount_used remains the aggregate for stock accounting.
 func used_capacity(of_passengers: bool = false) -> float:
 	if storage == null:

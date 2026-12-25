@@ -1,7 +1,11 @@
 @icon("res://assets/icons/icon_station_white.png")
 class_name InterchangeData extends GameEntityData
 
+## Room without any building: this many passengers and as many units of cargo.
 const DEFAULT_INVENTORY_CAPACITY: float = 60.0
+## A station of bus and tram stops only, without a platform, has room for fewer passengers (user, 2026-12-25): the small
+## shelter fills up, which makes a station house worth it.
+const ROAD_STOP_PASSENGERS: float = 30.0
 
 @export var interchange_name: String
 @export var town_num: int = -1
@@ -15,6 +19,40 @@ func display_name() -> String:
 @export var connections: StationConnections = StationConnections.new(self)
 ## Every stop in this interchange accesses this same stock and capacity.
 @export var inventory: GoodsInventory
+## What the buildings of this station do for it, one entry per building; they add up. Change it with add_benefit() and
+## remove_benefit(), which keep the room in the inventory in step (update_room()).
+var benefits: Array[StationBenefit] = []
+
+#region Buildings
+func add_benefit(benefit: StationBenefit) -> void:
+	benefits.append(benefit)
+	update_room()
+
+## For a building that is torn down. Goods and people that no longer find room stay; only nothing new comes in until
+## there is room again.
+func remove_benefit(benefit: StationBenefit) -> void:
+	benefits.erase(benefit)
+	update_room()
+
+## How long passengers wait here on average before they give up, in seconds of world time (PassengerPatience).
+func patience_seconds() -> float:
+	var total: float = GameConstants.PASSENGER_PATIENCE_SECONDS
+	for benefit: StationBenefit in benefits:
+		total += benefit.patience_seconds
+	return total
+
+## Work out the room from the stops and buildings again. Also called when a stop joins or leaves (InterchangesLoader).
+func update_room() -> void:
+	var has_platform: bool = stops.any(func(stop: AbstractStation) -> bool: return stop is RailStationData)
+	inventory.passenger_limit = INF if has_platform or stops.is_empty() else ROAD_STOP_PASSENGERS
+	var passengers: float = 0.0
+	var cargo: float = 0.0
+	for benefit: StationBenefit in benefits:
+		passengers += benefit.passenger_room
+		cargo += benefit.cargo_room
+	inventory.extra_passengers = passengers
+	inventory.extra_cargo = cargo
+#endregion
 
 ## Catchment is the union of physical stops, not a radius around a centroid.
 func reachable_stops(position: Vector3, radius: float = 200.0) -> Array[AbstractStation]:

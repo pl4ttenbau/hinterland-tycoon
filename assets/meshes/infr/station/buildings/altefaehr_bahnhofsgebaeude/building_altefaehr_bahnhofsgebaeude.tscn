@@ -1,0 +1,33 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/meshes/infr/station/buildings/altefaehr_bahnhofsgebaeude/mesh/mesh_altefaehr_bahnhofsgebaeude.tscn" id="1_mesh"]
+[ext_resource type="Script" uid="uid://cua2yjqrf5bhm" path="res://game/gamescripts/resources/structures/constructable.gd" id="2_constructable"]
+[ext_resource type="Script" path="res://game/gamescripts/nodes/infr/station/building/station_facility_3d.gd" id="3_facility"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_walls"]
+size = Vector3(10.7, 6.8, 9.7)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_placement"]
+size = Vector3(11.3, 9.7, 11.7)
+
+[node name="BuildingAltefaehrBahnhofsgebaeude" type="Node3D"]
+script = ExtResource("3_facility")
+
+[node name="MeshAltefaehrBahnhofsgebaeude" parent="." instance=ExtResource("1_mesh")]
+
+[node name="Constructable3D" type="Node" parent="." node_paths=PackedStringArray("visual_model", "placement_collision_shape")]
+script = ExtResource("2_constructable")
+visual_model = NodePath("../MeshAltefaehrBahnhofsgebaeude")
+placement_collision_shape = NodePath("../StaticBody3D/PlacementShape")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="."]
+
+[node name="Walls" type="CollisionShape3D" parent="StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.53, 3.4, 0.2)
+shape = SubResource("BoxShape3D_walls")
+
+[node name="PlacementShape" type="CollisionShape3D" parent="StaticBody3D"]
+editor_description = "Only for choosing a site: the whole building with its roof edges and porch. Disabled, so that nobody bumps into the air below the roof edge."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.53, 4.85, 0.72)
+shape = SubResource("BoxShape3D_placement")
+disabled = true

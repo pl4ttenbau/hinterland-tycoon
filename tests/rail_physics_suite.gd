@@ -20,14 +20,14 @@ func run(scene_tree: SceneTree) -> int:
 	return 1 if failures > 0 else 0
 
 func test_traction() -> bool:
-	## 34 t on driven axles at μ 0.25: 34 000 · 9.81 · 0.25 = 83 385 N.
-	check(near(RailPhysics.adhesion_limit(34000.0), 83385.0), "Adhesion limit is μ · m · g")
+	## 28 t on driven axles at μ 0.30: 28 000 · 9.81 · 0.30 = 82 404 N.
+	check(near(RailPhysics.adhesion_limit(28000.0), 82404.0), "Adhesion limit is μ · m · g")
 	## 400 kW at 80 % and 10 m/s: 32 kN; below 1 m/s the curve is flat at 320 kN.
 	check(near(RailPhysics.power_limit(400000.0, 10.0), 32000.0), "Power limit is η · P / v")
 	check(near(RailPhysics.power_limit(400000.0, 0.0), 320000.0), "Power limit stays finite at standstill")
-	## Authored 100 kN, adhesion 83 kN: the wheels slip first.
-	check(near(RailPhysics.tractive_effort(0.0, 400000.0, 100000.0, 34000.0), 83385.0), "Adhesion caps an over-strong motor")
-	check(near(RailPhysics.tractive_effort(10.0, 400000.0, 100000.0, 34000.0), 32000.0), "Power takes over at speed")
+	## Authored 100 kN, adhesion 82 kN: the wheels slip first.
+	check(near(RailPhysics.tractive_effort(0.0, 400000.0, 100000.0, 28000.0), 82404.0), "Adhesion caps an over-strong motor")
+	check(near(RailPhysics.tractive_effort(10.0, 400000.0, 100000.0, 28000.0), 32000.0), "Power takes over at speed")
 	check(near(RailPhysics.tractive_effort(10.0, 400000.0, 100000.0, 0.0, 0.5), 16000.0), "Throttle scales the effort")
 	check(is_zero_approx(RailPhysics.tractive_effort(5.0, 0.0)), "Nothing driving means no effort")
 	## 320 kW at the rail meets 100 kN at 3.2 m/s.

@@ -54,9 +54,14 @@ const STOP_REACHED_METRES: float = 0.5
 const BRAKE_RELEASE_SECONDS: float = 2.0
 ## Most acceleration the driver asks traction for. Physics says what a locomotive *can* do: a light
 ## Saxon IV K manages 1.1 m/s² at full regulator and cutoff, right at the slipping limit. Drivers never
-## run like that; passenger trains are driven at about 0.3–0.5 m/s², and a narrow-gauge steam train
-## pulls away far more gently. Heavy trains stay below this anyway, because their pull runs out first.
-const DRIVER_MAX_ACCELERATION: float = 0.2
+## run like that; passenger trains are driven at about 0.3–0.5 m/s². This is the gentle end of it (0.2 until
+## 2026-12-25, which felt slow on level track). Heavy trains stay below it anyway: their pull runs out first.
+const DRIVER_MAX_ACCELERATION: float = 0.3
+## A train too heavy for a hill still creeps up at this speed (5 km/h), so it never gets stuck and blocks the line.
+## Not physics but a game rule: think of the driver sanding the rails.
+const HILL_CRAWL_MPS: float = 5.0 / GameConstants.KMH_PER_MPS
+## How quickly a train that can't start on a hill gets to HILL_CRAWL_MPS, in m/s².
+const HILL_CRAWL_ACCELERATION: float = 0.05
 
 ## Elapsed engine time since start, preserving the former motor API.
 var running_time: int:
@@ -120,11 +125,13 @@ func stop() -> void:
 	self.stopped.emit()
 
 #region Speed
-## Consist limits are read on demand, so coupling and splitting need no notification.
+## Consist limits are read on demand, so coupling, splitting and loading need no notification.
 func get_dynamics() -> TrainDynamics:
 	if not is_instance_valid(self.train):
 		return TrainDynamics.new()
-	return TrainDynamics.of_vehicles(self.train.vehicles)
+	var dynamics: TrainDynamics = TrainDynamics.of_vehicles(self.train.vehicles)
+	dynamics.add_load(self.train.load_kg())
+	return dynamics
 
 func get_max_speed_mps() -> float:
 	return self.get_dynamics().max_speed_mps
@@ -255,10 +262,39 @@ func get_signal_authority() -> float:
 			return entry[0] - lead_half - RailSignalBlocks.STOP_MARGIN_METRES - front
 	return INF
 
+## Slope under the train along its way, in per mille: positive uphill, negative downhill. Each vehicle counts with
+## its own weight on its own piece of track, so a long train feels a short ramp only in part. The load belongs to
+## the whole train, not to a wagon, so it is as if spread over all vehicles.
+##
+## Slopes count with MAP_DISTANCE_SCALE: the maps shorten the way between two places, but not the height between
+## them, so the hills on the map are steeper than the ones they stand for.
+func get_slope_permille() -> float:
+	var path: ActiveRailVehiclePath = self.get_active_path()
+	if path == null or path.curve == null or not is_instance_valid(self.train):
+		return 0.0
+	var way: float = path.curve.get_baked_length()
+	var weighted: float = 0.0
+	var mass: float = 0.0
+	for veh3d: RailVehicle3D in self.train.vehicles:
+		var veh_type: VehicleTypeData = veh3d.vehicle_obj.veh_type
+		var centre: float = self.get_vehicle_distance(veh3d)
+		# Measured over the vehicle's length (at least 2 m), which also evens out small bumps in the track.
+		var half: float = maxf(veh_type.length_metres, 2.0) * 0.5
+		var rear: float = clampf(centre - half, 0.0, way)
+		var front: float = clampf(centre + half, 0.0, way)
+		if front - rear < 0.5:
+			continue
+		var climb: float = path.curve.sample_baked(front).y - path.curve.sample_baked(rear).y
+		var vehicle_kg: float = TrainDynamics.vehicle_mass_kg(veh_type)
+		weighted += vehicle_kg * climb / (front - rear)
+		mass += vehicle_kg
+	return weighted / mass * 1000.0 * GameConstants.MAP_DISTANCE_SCALE if mass > 0.0 else 0.0
+
 ## Accelerate towards the driver's target, or brake for the target, the brake control or the authority end.
 ## Every step solves the equation of motion (RailPhysics.acceleration) for the forces acting right now:
-## traction through the notched-up throttle, running resistance, and the brakes when slowing down.
-## Gradients are not fed in yet (grade 0); tracks do not expose their slope to movement so far.
+## traction through the notched-up throttle, running resistance, slopes, and the brakes when slowing down.
+## Slopes only count while driving. When braking, the driver brakes as much harder or softer as the slope needs,
+## so the train stops as on level track: stop planning knows no slopes, and trains would overrun signals downhill.
 func update_speed(delta_seconds: float) -> void:
 	if self.derailed or not self.is_started:
 		return
@@ -289,14 +325,20 @@ func update_speed(delta_seconds: float) -> void:
 		## traction too, or resistance would drag the train below its target every tick.
 		## Standing with nothing requested is idling: the throttle stays shut so the next start is gradual.
 		var throttle_goal: float = 1.0 if desired > 0.0 else 0.0
+		## A consist without a motor can't be driven, so it doesn't roll downhill either.
+		var grade: float = RailPhysics.grade_force(dynamics.mass_kg, self.get_slope_permille()) if dynamics.has_motor else 0.0
 		self._throttle = RailPhysics.approach_rate_limited(self._throttle, throttle_goal, 1.0 / NOTCH_UP_SECONDS, delta_seconds)
 		var acceleration: float = RailPhysics.acceleration(dynamics.mass_kg, v,
-			dynamics.traction_force(v, self._throttle), resistance, 0.0, 0.0, dynamics.mass_factor)
+			dynamics.traction_force(v, self._throttle), resistance, grade, 0.0, dynamics.mass_factor)
 		## The driver eases off rather than using everything a light engine has (see DRIVER_MAX_ACCELERATION).
 		acceleration = minf(acceleration, DRIVER_MAX_ACCELERATION)
-		## Never past the target. Below the balancing speed acceleration can turn negative, and the train
-		## settles where traction equals resistance instead of reaching an unreachable target.
-		next = minf(desired, v + acceleration * delta_seconds)
+		## Never past the target, also downhill, and never backwards. Above the balancing speed acceleration
+		## turns negative, so the train settles where traction equals resistance and slope instead of reaching
+		## an unreachable target.
+		next = clampf(v + acceleration * delta_seconds, 0.0, desired)
+		## Full power and still too slow: creep on. The throttle must be open first, so starts stay gradual.
+		if dynamics.has_motor and self._throttle >= 1.0:
+			next = maxf(next, minf(v + HILL_CRAWL_ACCELERATION * delta_seconds, minf(desired, HILL_CRAWL_MPS)))
 	else:
 		## Power off before braking; it is notched up from zero again afterwards.
 		self._throttle = 0.0

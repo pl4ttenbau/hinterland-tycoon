@@ -4,14 +4,14 @@ class_name BuildChoice extends RefCounted
 
 ## The placement tool to start; NONE for a building.
 var tool: StringName = EnumBuildTool.NONE
-var definition: IndustryBuildingType
+var definition: BuildableType
 var building: PackedScene
 var preview: PackedScene
 ## Local transform of the building's visual model, applied to the preview.
 var model_transform := Transform3D.IDENTITY
 
 
-static func of_building(building_type: IndustryBuildingType, building_scene: PackedScene,
+static func of_building(building_type: BuildableType, building_scene: PackedScene,
 		preview_scene: PackedScene, transform: Transform3D) -> BuildChoice:
 	var choice := BuildChoice.new()
 	choice.definition = building_type

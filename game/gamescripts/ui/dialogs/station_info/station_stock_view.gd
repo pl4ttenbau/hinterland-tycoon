@@ -29,9 +29,9 @@ func _refresh() -> void:
 	_capacity.text = "%s · Passengers %s / %s · Cargo %s / %s" % [
 		caption,
 		InventoryPresentation.quantity(_inventory.used_capacity(true)),
-		InventoryPresentation.quantity(_inventory.amount_max),
+		InventoryPresentation.quantity(_inventory.capacity(true)),
 		InventoryPresentation.quantity(_inventory.used_capacity(false)),
-		InventoryPresentation.quantity(_inventory.amount_max),
+		InventoryPresentation.quantity(_inventory.capacity(false)),
 	]
 	for passengers: bool in [false, true]:
 		for stack: InventoryStack in _inventory.stacks(passengers):

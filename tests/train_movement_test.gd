@@ -39,6 +39,8 @@ func _run() -> void:
 		self.check(false, "Production train spawn test did not finish")
 	if self._test_movement() != true:
 		self.check(false, "Movement test did not finish")
+	if self._test_slopes() != true:
+		self.check(false, "Slope test did not finish")
 	print("Train movement tests: %d passed, %d failures" % [self.passed, self.failures])
 	self.get_tree().quit.call_deferred(0 if self.failures == 0 else 1)
 
@@ -165,11 +167,14 @@ func _test_coupling(placer: VehiclePlacer, train: Train3D, track: RailTrackData)
 	if dialog == null:
 		return false
 	var dialog_panel: Control = dialog.get_node("Panel")
+	# Dialogs never get larger than the window, so give the test a window of a known size.
+	get_tree().root.size = Vector2i(1280, 720)
 	await get_tree().process_frame
 	await get_tree().process_frame
-	check(dialog_panel.size.x >= 700.0 and dialog_panel.size.y >= 500.0
-		and (dialog_panel.position + dialog_panel.size * 0.5).is_equal_approx(dialog.size * 0.5),
-		"The expanded coupling panel remains centered")
+	# The container places the panel on whole pixels, so an odd height leaves its centre half a pixel off.
+	var off_centre: Vector2 = (dialog_panel.position + dialog_panel.size * 0.5 - dialog.size * 0.5).abs()
+	check(dialog_panel.size.x >= 700.0 and dialog_panel.size.y >= 500.0 and off_centre.x <= 1.0 and off_centre.y <= 1.0,
+		"The expanded coupling panel remains centered: panel %s at %s in %s" % [dialog_panel.size, dialog_panel.position, dialog.size])
 	check(dialog.dialog_key == "TrainCouplingDialog" and UiState.movement_blocked, "Coupling is a modal game dialog")
 	dialog._consist.list.item_selected.emit(1)
 	dialog._preview_split(true)
@@ -328,6 +333,11 @@ func _test_movement() -> bool:
 	self.check(is_equal_approx(dynamics.stopping_distance(5.0), 25.0 / (2.0 * service) + 5.0 * TrainDynamics.brake_response_seconds()),
 		"Stopping distance follows the consist's brakes and their build-up")
 	self.check(is_equal_approx(dynamics.approach_speed(dynamics.stopping_distance(5.0)), 5.0), "Approach speed is the inverse of stopping distance")
+	## Without an authored effort the wheels' grip decides, and that is not the grip prices are estimated with.
+	engine_type.tractive_effort_kn = null
+	self.check(is_equal_approx(movement.get_dynamics().traction_force(0.0), 20000.0 * GameConstants.GRAVITY * RailPhysics.DEFAULT_ADHESION),
+		"Without a catalogued effort the train pulls what its wheels can transmit")
+	engine_type.tractive_effort_kn = 10.0
 	movement.speed.target = 0.5
 	movement.update_speed(1.0)
 	self.check(is_zero_approx(movement.speed_mps), "Target requests before startup do not move the train")
@@ -397,3 +407,84 @@ func _test_movement() -> bool:
 	controller_host.free()
 	train.free()
 	return true
+
+## Uphill trains get slower, too heavy ones creep instead of getting stuck, and braking is the same as on the level.
+func _test_slopes() -> bool:
+	var train: Train3D = load(Train3D.EMPTY_SCENE_PATH).instantiate()
+	var movement: TrainMovement = train.movement
+	## 10 kN on 20 t, 36 km/h, as in _test_movement().
+	var engine_type := VehicleTypeData.new()
+	engine_type.has_motor = true
+	engine_type.max_speed_kmh = 36
+	engine_type.mass_tonnes = 20.0
+	engine_type.tractive_effort_kn = 10.0
+	engine_type.motor_power_kw = 1000.0
+	engine_type.length_metres = 10.0
+	train.add_vehicle(self.make_vehicle(train, engine_type), true)
+	var path := ActiveRailVehiclePath.new()
+	path.movement = movement
+	movement.active_path = path
+	movement.m_passed_since_start = 100.0
+
+	## 50 ‰ on the map count as 33. The curve is a bit longer than its flat length.
+	path.curve = self._slope(50.0)
+	self.check(absf(movement.get_slope_permille() - 33.0) < 0.1, "Uphill counts scaled: %.1f ‰" % movement.get_slope_permille())
+	path.curve = self._slope(-50.0)
+	self.check(absf(movement.get_slope_permille() + 33.0) < 0.1, "Downhill is negative: %.1f ‰" % movement.get_slope_permille())
+
+	var level: float = self._speed_after(movement, 0.0, 0.0, 25.0)
+	var uphill: float = self._speed_after(movement, 50.0, 0.0, 25.0)
+	var downhill: float = self._speed_after(movement, -50.0, 0.0, 25.0)
+	self.check(uphill > TrainMovement.HILL_CRAWL_MPS and uphill < level * 0.7, "Uphill it starts much slower: %.2f, level %.2f m/s" % [uphill, level])
+	self.check(downhill >= level, "Downhill at least as quick: %.2f m/s" % downhill)
+	self.check(is_equal_approx(self._speed_after(movement, -100.0, 0.0, 90.0), 10.0), "but never above the top speed")
+
+	## 100 ‰: 13 kN, more than the engine has.
+	self.check(is_equal_approx(self._speed_after(movement, 100.0, 0.0, 60.0), TrainMovement.HILL_CRAWL_MPS), "Too steep to start: it creeps up")
+	self.check(is_equal_approx(self._speed_after(movement, 100.0, 10.0, 120.0), TrainMovement.HILL_CRAWL_MPS), "Arriving at full speed, it slows down to the same")
+
+	## Braking for 3 s from 5 m/s.
+	var braked: Array[float] = []
+	for permille: float in [0.0, 100.0, -100.0]:
+		braked.append(self._speed_after(movement, permille, 5.0, 3.0, true))
+	self.check(braked[0] < 5.0 and is_equal_approx(braked[0], braked[1]) and is_equal_approx(braked[0], braked[2]), "Brakes work the same on every slope: %s" % [braked])
+
+	## 16 passengers and 20 units of cargo: 1.2 t + 10 t.
+	var empty: TrainDynamics = movement.get_dynamics()
+	var stock: GoodsInventory = InventoryContainer.find_on(train).own_inventory()
+	self.check(stock.add(&"passenger", 16.0) and stock.add(&"coal", 20.0), "Load the train")
+	var loaded: TrainDynamics = movement.get_dynamics()
+	self.check(is_equal_approx(loaded.mass_kg, empty.mass_kg + 11200.0), "The load counts: %.0f kg" % loaded.mass_kg)
+	self.check(is_equal_approx(loaded.planning_deceleration(), empty.planning_deceleration()), "The loaded train brakes as well as the empty one")
+	self.check(self._speed_after(movement, 0.0, 0.0, 25.0) < level, "but starts slower")
+	self.check(self._speed_after(movement, 50.0, 0.0, 25.0) < uphill, "and climbs slower")
+	self.check(stock.remove(&"passenger", 16.0) and stock.remove(&"coal", 20.0) and is_equal_approx(movement.get_dynamics().mass_kg, empty.mass_kg), "Unloaded, it weighs what it did")
+
+	engine_type.has_motor = false
+	self.check(is_zero_approx(self._speed_after(movement, -100.0, 0.0, 20.0)), "Without a motor nothing rolls away")
+	movement.stop()
+	movement.active_path = null
+	path.free()
+	train.free()
+	return true
+
+## A straight track, 2 km long, rising by `permille`.
+func _slope(permille: float) -> Curve3D:
+	var curve := Curve3D.new()
+	curve.add_point(Vector3.ZERO)
+	curve.add_point(Vector3(0, 2000.0 * permille / 1000.0, -2000))
+	return curve
+
+## The speed after driving at full power (or braking) on a slope for some time. The train doesn't move along, so it
+## stays on the slope.
+func _speed_after(movement: TrainMovement, permille: float, start_speed: float, seconds: float, brake: bool = false) -> float:
+	movement.active_path.curve = self._slope(permille)
+	movement.stop()
+	movement.start()
+	movement.speed.target = 1.0
+	movement.speed.brake_applied = brake
+	movement.speed.current = start_speed / 10.0
+	self.simulate(movement, seconds, false)
+	var reached: float = movement.speed_mps
+	movement.speed.brake_applied = false
+	return reached

@@ -42,12 +42,20 @@ Station holds Create stop, Rail holds Connect tracks and Place rail signal, Road
 holds Place road marker (a two-sided marker: choose Both in its dialog). Tools
 that cannot be used where the player stands are hidden, and a tab with nothing
 usable shows "Nothing to build here." Select Mine under Industry to
-move an opaque green model over the terrain and see nearby survey results.
+move an opaque model over the terrain and see nearby survey results. It is green
+where the building may stand and red where it may not, with the reason below. The
+mouse wheel turns it by 5 degrees (1 with Shift), R by 45.
 Press Enter to choose a resource at the selected point, then select Build mine.
 The mine produces that resource through the normal industry inventory, with
 output scaled by local richness. Escape cancels the current placement attempt.
-The session's ConstructionManager checks terrain and uses the collision shape
-assigned to `Constructable` to test the proposed footprint.
+Station house under Station is placed the same way, within 50 m of a stop. The preview
+names the station it will belong to, and Enter builds it at once.
+The session's ConstructionManager decides whether a building may stand somewhere
+(`site_error()`). The rules are small functions in `SiteRules`: the ground is not
+too steep, tracks are at least 2.5 m away, and nothing solid is in the way. They use
+the collision shape assigned to `Constructable`, which also sets how uneven the
+ground may be (`max_height_difference`). `SiteRules` explains how to add a rule,
+for all buildings or just for one kind.
 An industry or station scene with no direct `Constructable` child shows a
 configuration warning in the Godot editor.
 

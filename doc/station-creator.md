@@ -36,7 +36,7 @@ Choose **Left** or **Right** facing from the track start toward its end. **Hide
 platform** previews only the stopping point and leaves the finished stop's sign
 and catchment active. Each interchange can build one platform per track, including
 hidden platforms.
-**Yes** places the platform for the displayed price. **No** or **Esc** clears the
+**Build platform** places the platform for the displayed price. **Cancel** or **Esc** clears the
 preview. The platform and mesh scenes live under `assets/meshes/infr/stops` and
 are registered in `game/jsondata/station_buildings.json`. Each platform scene
 instances the same mesh scene used by its preview.

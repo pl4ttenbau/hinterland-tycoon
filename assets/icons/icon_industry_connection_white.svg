@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Two industries and a possible (dashed) way between them. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <path fill="#ffffff" d="M2 15V4h3v5l4-3v3l4-3v9z"/>
+  <path fill="#ffffff" d="M19 29V18h3v5l4-3v3l4-3v9z"/>
+  <path fill="none" stroke="#ffffff" stroke-width="2.5" stroke-dasharray="3.5 2.5" d="M7.500 18v6.500h9"/>
+</svg>

@@ -1,5 +1,5 @@
-## Opened by clicking an industry: its name and type, the stop or interchange it
-## trades through, what it produces and consumes per batch with the current
+## Opened by clicking an industry: headed with its name, below that its type, the stop or
+## interchange it trades through, what it produces and consumes per batch with the current
 ## stock, and for mines the reserves left in the deposit. Stock and reserves
 ## update live while the dialog is open.
 class_name IndustryDialog extends ModalGameDialog
@@ -34,10 +34,12 @@ func _ready() -> void:
 	# Reserves have no change signal, so mines poll them every frame.
 	%MineReserves.visible = not _reserves.is_empty()
 	set_process(not _reserves.is_empty())
-	%NameAndTypeBox.industry = industry
+	# The dialog is about this one industry, so its name is the title. Unnamed ones go by their type.
+	title_text = industry.ind_name if not industry.ind_name.is_empty() else _recipe.name
+	%TypeLabel.text = _recipe.name
+	%TypeLabel.visible = title_text != _recipe.name
 	%IndustryStationList.industry = industry
-	%CloseButton.pressed.connect(close_all)
-	%CloseButton.grab_focus()
+	%CancelButton.grab_focus()
 
 	# Both recipe tables read the same stock as the production cycle.
 	if _inventory != null:

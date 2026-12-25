@@ -47,9 +47,11 @@ const MASS_FACTOR_WAGON: float = 1.03
 const MASS_FACTOR_LOCOMOTIVE: float = 1.2
 
 ## Adhesion coefficient μ between driven wheel and rail when starting. Dry clean rail allows ~0.33,
-## wet or leafy rail drops to 0.1 and below. 0.25 matches RailVehiclePricing.estimated_adhesion and is a
-## fair "average weather, sand available" value for older diesel and steam locomotives.
-const DEFAULT_ADHESION: float = 0.25
+## wet or leafy rail drops to 0.1 and below. 0.30 is dry rail with sand: a little generous for older diesel and
+## steam locomotives, so that they get up the maps' steep lines. It decides which hills a train can climb;
+## on the level it hardly matters, there the driver holds back (TrainMovement.DRIVER_MAX_ACCELERATION).
+## Prices keep an estimate of their own (RailVehiclePricing.estimated_adhesion).
+const DEFAULT_ADHESION: float = 0.30
 
 ## Share of engine power that reaches the rail. Losses are in the transmission (hydraulic converter,
 ## generator/motors, gearbox) and auxiliaries (cooling fans, compressor, lighting).

@@ -1,4 +1,5 @@
 @tool
+@icon("res://assets/icons/icon_dialog_ui.svg")
 ## Shared registration, Escape handling and result delivery for gameplay dialogs.
 class_name GameDialog extends Control
 
@@ -19,6 +20,10 @@ const STATUS_STYLES: Dictionary = {
 ## Leave this null when canceling. Set it before closing to return a selection.
 @export var diag_result: Variant
 @export var dialog_key: String
+## The height the panel would like to have, in pixels (0: as high as its content needs). On a screen too small
+## for it the panel gets lower, so title and buttons stay visible; the lists inside then show fewer rows. Use this
+## instead of a minimum height on the Panel, which would stick out of a small screen.
+@export var preferred_height: float = 0.0
 
 @export var title_text: String = "Dialog":
 	set(value):
@@ -34,7 +39,12 @@ const STATUS_STYLES: Dictionary = {
 		if button != null:
 			button.text = value
 
+## Free space kept above and below a dialog, together, and the same beside it.
+const SCREEN_MARGIN: float = 40.0
+
 var _closing := false
+## The size the panel asks for in its scene, before a small screen limits it.
+var _wanted_size := Vector2(-1, -1)
 
 
 ## Show `dialog` for something clicked in the world, unless another dialog is open already: a click must
@@ -53,6 +63,9 @@ func _enter_tree() -> void:
 	if not Engine.is_editor_hint():
 		UiState.register_dialog(self)
 		_wire_cancel_button()
+		_fit_to_screen()
+		if not get_viewport().size_changed.is_connected(_fit_to_screen):
+			get_viewport().size_changed.connect(_fit_to_screen)
 
 
 ## The shared frames carry a %CancelButton that closes without a result. Wired
@@ -67,6 +80,21 @@ func _wire_cancel_button() -> void:
 func _exit_tree() -> void:
 	if not Engine.is_editor_hint():
 		UiState.unregister_dialog(self)
+		if get_viewport().size_changed.is_connected(_fit_to_screen):
+			get_viewport().size_changed.disconnect(_fit_to_screen)
+
+
+## Give the panel the size its scene asks for (its minimum size, or preferred_height), or what the screen has room
+## for. Again whenever the window changes size. Content that can't get smaller still sticks out, so lists should
+## scroll and texts wrap or end in "…".
+func _fit_to_screen() -> void:
+	var panel := get_node_or_null("Panel") as Control
+	if panel == null:
+		return
+	if _wanted_size.x < 0.0:
+		_wanted_size = Vector2(panel.custom_minimum_size.x, maxf(panel.custom_minimum_size.y, preferred_height))
+	var room: Vector2 = get_viewport_rect().size - Vector2(SCREEN_MARGIN, SCREEN_MARGIN)
+	panel.custom_minimum_size = _wanted_size.min(room).max(Vector2.ZERO)
 
 
 ## Shows a message in the dialog's %Status line: errors, results, the current

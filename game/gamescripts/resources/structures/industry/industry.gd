@@ -20,6 +20,30 @@ var _station_connection: WeakRef = null
 
 static var _last_ind_num: int = 0
 
+#region Statistics
+## Everything this industry has made since the map was loaded, all goods added together, in units. The
+## Industries tab of the WorldDialog shows these numbers.
+var produced_total: float = 0.0
+## How much of that company vehicles have delivered somewhere else.
+var transported_total: float = 0.0
+
+
+## A batch is finished (IndustryProduction).
+func record_production(amount: float) -> void:
+	produced_total += amount
+
+
+## Goods made here were delivered elsewhere (TransportCredit). Never counts more than was made: a station can also
+## pass on the same good from another place.
+func record_transport(amount: float) -> void:
+	transported_total = minf(produced_total, transported_total + amount)
+
+
+## The share of its production that was delivered elsewhere, 1.0 = all; -1 while it has made nothing.
+func transported_share() -> float:
+	return transported_total / produced_total if produced_total > 0.0 else -1.0
+#endregion
+
 #region Scene Callbacks
 func _init(_ind_type_str: String, _pos: Vector3, site_recipe: IndustryType = null):
 	super(EnumEntityType.INDUSTRY)

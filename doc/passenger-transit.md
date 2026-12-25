@@ -133,16 +133,11 @@ network or the rules needs to change.
 ## Open points
 
 - **Room for changing passengers.** Passengers who get off to change wait in the interchange's
-  shared stock (60 by default). If it is full, they stay on the vehicle and get off at a later stop.
+  shared stock (room for 30 at bus and tram stops, 60 with a platform). If it is full, they stay on the vehicle and get off at a later stop.
 - **Passengers nobody can carry.** Spawning does not ask whether a target is reachable on running
-  routes. Waiting passengers give up instead (lines 7, `PassengerPatience`, on the spawner's tick in
-  `StationGoodsSpawner.send_home()`): in world time each one leaves with chance 1 − e^(−t / 240 s)
-  (`GameConstants.PASSENGER_PATIENCE_SECONDS`), so on average after 4 real minutes. Passengers on
-  board never give up, and neither do those whose only way is a line without vehicles
-  (`PassengerTransitManager.running_network()` compared with `network()`). Every row that loses
-  someone is announced on `SignalBus.passengers_gave_up`. Towns count passengers picked up at their
-  stops and those who gave up there (`TownSatisfaction`, `TownData.satisfaction()`); the town screen
-  that shows them is still to come (`doc/handoff-town-screen.md`).
+  routes. Those passengers wait and give up like everyone else, after one game day on average. How long
+  passengers wait, who never gives up and where failed trips are counted:
+  [passenger-waiting.md](passenger-waiting.md).
 - **Riding and driving by hand.** Board a running service to ride along. **Take controls** ends
   the current run and hands over driving. **Set line** while driving by hand assigns a line whose
   plan waits in the background. **Open Doors** serves the stop by the line's rules and advances the

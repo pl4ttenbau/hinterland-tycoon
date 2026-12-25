@@ -33,7 +33,8 @@ func run_cycle() -> BatchResult:
 ## a recipe with only inputs is a consumer that simply removes those goods.
 ## Boost inputs (TransformedGood.boost) are optional: a batch that finds them in stock uses them and
 ## makes more. When the bigger batch would not fit, it runs without them and leaves them in stock.
-## `site` is the industry, named with the payment for delivered cargo so it can be shown there.
+## `site` is the industry, named with the payment for delivered cargo so it can be shown there. What the
+## batch makes is added to its produced_total.
 static func run_batch(recipe: IndustryType, inventory: GoodsInventory,
 		reserves: Array[MineralReserve] = [], depletion_factor: float = 1.0,
 		closest_town: TownData = null, site: Node3D = null) -> BatchResult:
@@ -114,6 +115,8 @@ static func run_batch(recipe: IndustryType, inventory: GoodsInventory,
 		var company := CompanyData.current()
 		if company != null:
 			company.record_delivery(delivered, 0, 0.0, site)
+		if site is Industry3D and site.industry != null:
+			site.industry.record_production(_total_amount(plan.outputs))
 		# A good reaches the end of its chain when the recipe consumes it without producing anything.
 		if closest_town != null and plan.outputs.is_empty():
 			closest_town.wealth += _total_amount(plan.inputs) * WEALTH_PER_CONSUMED_UNIT
@@ -138,7 +141,7 @@ class BatchPlan:
 			outputs[key] = made[key] * (1.0 + gain)
 
 ## COMPLETED when the plan fits the inventory, STORAGE_FULL when its outputs would overfill it.
-## Passengers and cargo have separate allowances of amount_max each.
+## Passengers and cargo have separate allowances (GoodsInventory.capacity()).
 static func _check_space(plan: BatchPlan, inventory: GoodsInventory) -> BatchResult:
 	for of_passengers: bool in [false, true]:
 		var change_in_used_space: float = _category_amount(plan.outputs, of_passengers) - _category_amount(plan.inputs, of_passengers)
@@ -146,8 +149,8 @@ static func _check_space(plan: BatchPlan, inventory: GoodsInventory) -> BatchRes
 		if not is_finite(final_used_space):
 			return BatchResult.INVALID_RECIPE
 		# Previously overfilled inventories can still run batches that drain that allowance.
-		if change_in_used_space > 0.0 and (inventory.amount_max <= 0.0 \
-				or final_used_space > inventory.amount_max + CAPACITY_EPSILON):
+		var capacity: float = inventory.capacity(of_passengers)
+		if change_in_used_space > 0.0 and (capacity <= 0.0 or final_used_space > capacity + CAPACITY_EPSILON):
 			return BatchResult.STORAGE_FULL
 	return BatchResult.COMPLETED
 

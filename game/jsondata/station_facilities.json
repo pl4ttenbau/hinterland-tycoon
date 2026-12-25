@@ -1,0 +1,14 @@
+[
+	{
+		"key": "altefaehr_station_house",
+		"display_name": "Station house",
+		"scene_path": "res://assets/meshes/infr/station/buildings/altefaehr_bahnhofsgebaeude/building_altefaehr_bahnhofsgebaeude.tscn",
+		"preview_scene_path": "res://assets/meshes/infr/station/buildings/altefaehr_bahnhofsgebaeude/mesh/mesh_altefaehr_bahnhofsgebaeude.tscn",
+		"cost": 15000,
+		"benefit": {
+			"patience_minutes": 6,
+			"passenger_room": 60,
+			"cargo_room": 0
+		}
+	}
+]

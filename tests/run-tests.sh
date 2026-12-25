@@ -1,8 +1,19 @@
 #!/bin/sh
 set -eu
 
+project_dir=$(CDPATH= cd "$(dirname "$0")/.." && pwd)
+
 verbose=
 only=
+# Accepts road_vehicle, road_vehicle_test, or a path like tests/road_vehicle_test.gd.
+add_test() {
+    name=${1##*/}
+    name=${name%.gd}
+    name=${name%.tscn}
+    case "$name" in *_test) ;; *) name=${name}_test ;; esac
+    only="$only $name"
+}
+
 for arg in "$@"; do
     case "$arg" in
         -v|--verbose) verbose=--verbose ;;
@@ -11,6 +22,7 @@ for arg in "$@"; do
             printf '%s\n' '  -v, --verbose  pass --verbose to Godot (e.g. to list leaked instances)' \
                 '  TEST           run only these tests, e.g. road_vehicle or road_vehicle_test' \
                 '                 (such a run keeps the other logs in tmp/)' \
+                '  next           run the tests listed in tests/next.txt (git-ignored, one name per line)' \
                 '' \
                 'Resource limits (environment variables):' \
                 '  TEST_NICE=10        CPU priority of the Godot runs, 0-19 (default 10: the desktop stays responsive)' \
@@ -18,19 +30,24 @@ for arg in "$@"; do
                 '  TEST_MEMORY=4G      hard RAM cap; a run above it is killed and FAILs (needs systemd-run --user)'
             exit 0
             ;;
+        next)
+            # The tests to run next, one name per line, so a long list needs no long command.
+            next_list="$project_dir/tests/next.txt"
+            next_names=$(cat "$next_list" 2>/dev/null || true)
+            # Without this an empty list would run every test.
+            if [ -z "$next_names" ]; then
+                printf 'No tests listed in %s\n' "$next_list" >&2
+                exit 2
+            fi
+            for next_name in $next_names; do add_test "$next_name"; done
+            ;;
         -*) printf 'Unknown option: %s\n' "$arg" >&2; exit 2 ;;
         *)
-            # Accept road_vehicle, road_vehicle_test, or a path like tests/road_vehicle_test.gd.
-            name=${arg##*/}
-            name=${name%.gd}
-            name=${name%.tscn}
-            case "$name" in *_test) ;; *) name=${name}_test ;; esac
-            only="$only $name"
+            add_test "$arg"
             ;;
     esac
 done
 
-project_dir=$(CDPATH= cd "$(dirname "$0")/.." && pwd)
 cd "$project_dir"
 
 for name in $only; do
@@ -106,7 +123,8 @@ for test in tests/*_test.gd tests/*_test.tscn; do
             ;;
     esac
 
-    set -- "$godot_bin" --headless --path . ${verbose:+"$verbose"} "$@" -- --no-mcp
+    # The game's frame limit (project.godot) would only make the tests wait.
+    set -- "$godot_bin" --max-fps 0 --headless --path . ${verbose:+"$verbose"} "$@" -- --no-mcp
     if command -v timeout >/dev/null 2>&1; then
         set -- timeout 120s "$@"
     fi

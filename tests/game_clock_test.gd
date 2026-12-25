@@ -107,11 +107,11 @@ func test_advance() -> void:
 	clock.free()
 
 ## The day length comes from the project setting, read when a clock is made; bad values fall back to
-## the default of 6 minutes.
+## the default of 12 minutes.
 func test_day_length_setting() -> void:
 	var setting: String = GameClock.DAY_LENGTH_SETTING
 	var before: Variant = ProjectSettings.get_setting(setting, null)
-	check(is_equal_approx(GameClock.configured_minutes_per_day(), 6.0), "project.godot sets 6 real minutes a day: %s" % GameClock.configured_minutes_per_day())
+	check(is_equal_approx(GameClock.configured_minutes_per_day(), 12.0), "project.godot sets 12 real minutes a day: %s" % GameClock.configured_minutes_per_day())
 	ProjectSettings.set_setting(setting, 4.0)
 	var slow := GameClock.new()
 	ProjectSettings.set_setting(setting, 1.0)

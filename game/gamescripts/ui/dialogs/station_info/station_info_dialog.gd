@@ -1,6 +1,6 @@
 ## Name, town and the Stops / Coverage / Inventory / Lines tabs of a clicked stop.
 ## Each tab is its own scene and fills itself from the stop. Clicking another stop in the Stops tab
-## makes it the current stop (show_stop()). While open, the homes the station serves are tinted green
+## makes it the current stop (show_stop()). Below the stops are the station's buildings (StationFacilityList). While open, the homes the station serves are tinted green
 ## and its industries orange in the world (CoverageHighlight).
 ##
 ## "Remove this stop" erases the clicked stop (StopEraser), and the station with it when it was the
@@ -27,21 +27,20 @@ static func create(shown: AbstractStation) -> StationInfoDialog:
 
 func _ready() -> void:
 	# 1. Wiring.
-	%CloseButton.pressed.connect(close_all)
 	%RemoveStop.pressed.connect(_on_remove_pressed)
+	# This tab holds two lists, so its node can't just be called "Stops" like the list in it.
+	(%StationTabs as TabContainer).set_tab_title(0, "Stops")
 	if stop == null:
 		close_all()
 		return
 	(%Stops as StationStopsList).stop_picked.connect(show_stop)
+	(%Facilities as StationFacilityList).removal_asked.connect(_on_facility_removal_asked)
+	(%Facilities as StationFacilityList).facility_removed.connect(_on_facility_removed)
 	tree_exiting.connect(_coverage.clear)
-	# 2. Identity: the full name, town included ("Wernigerode-HBF", see StationNames), so the town
-	#    heading above it would only repeat the town.
-	%TownName.visible = false
-	%StationNameInset.add_theme_constant_override("margin_left", 0)
-	# 3. Content.
+	# 2. Content. The title is the full name, town included ("Wernigerode-HBF", see StationNames).
 	show_stop(stop)
-	# 4. Focus.
-	%CloseButton.grab_focus()
+	# 3. Focus.
+	%CancelButton.grab_focus()
 
 
 ## Make `shown` the current stop: "This stop" in the Stops tab, the one "Remove this stop" removes.
@@ -56,6 +55,7 @@ func show_stop(shown: AbstractStation) -> void:
 	clear_status()
 	title_text = stop.get_display_name()
 	(%Stops as StationStopsList).show_stops(stop)
+	(%Facilities as StationFacilityList).show_station(stop.interchange)
 	(%Coverage as StationCoverageList).show_coverage(stop)
 	(%Inventory as StationStockView).show_inventory(stop)
 	_show_lines()
@@ -71,8 +71,24 @@ func _show_lines() -> void:
 	list.refresh()
 
 
+## A building's "Remove" was pressed once. Only one removal is asked about at a time.
+func _on_facility_removal_asked(facility: StationFacility3D) -> void:
+	_confirming = false
+	%RemoveStop.text = "Remove this stop"
+	show_status("Remove the building \"%s\"? No refund." % facility.type.display_name, StatusTone.ACCENT)
+
+
+func _on_facility_removed() -> void:
+	clear_status()
+	# The Inventory tab shows the room, too.
+	(%Inventory as StationStockView).show_inventory(stop)
+	# The pressed button is gone.
+	%CancelButton.grab_focus()
+
+
 ## First press: say what will go and ask again. Second press: erase and close.
 func _on_remove_pressed() -> void:
+	(%Facilities as StationFacilityList).cancel_removal()
 	var error: String = StopEraser.removal_error(stop)
 	if not error.is_empty():
 		_confirming = false

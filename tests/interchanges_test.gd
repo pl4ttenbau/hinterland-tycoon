@@ -270,13 +270,23 @@ func test_live_industry_recipe(collider: ClickableCollider, production: Industry
 	var inputs: ItemList = dialog.get_node("%IndustryConsumption").get_node("%GoodsTable")
 	var outputs: ItemList = dialog.get_node("%IndustryProduction").get_node("%GoodsTable")
 	check(inputs.get_item_text(0).contains("9 in stock"), "Industry dialog sees the delivery before the batch")
+	var industry: IndustryData = dialog.industry_view.industry
+	var headline: Label = dialog.get_node("%Headline")
+	check(headline.text == (industry.ind_name if industry.ind_name != "" else industry.ind_type.name) and headline.uppercase,
+		"The shared frame's title names the industry: %s" % headline.text)
 
 	# Fire the real timer without waiting for five seconds of wall time.
 	var timer: Timer = production.get_child(0)
+	var made_before: float = industry.produced_total
 	timer.timeout.emit()
 	check(inputs.get_item_text(0).contains("0 in stock"), "The input table refreshes after consumption")
 	check(outputs.get_item_text(0).contains("3 in stock"), "The output table refreshes after production")
+	check(is_equal_approx(industry.produced_total - made_before, 3.0), "The batch counts into the sawmill's total: %.1f" % industry.produced_total)
+	timer.timeout.emit()
+	check(is_equal_approx(industry.produced_total - made_before, 3.0), "Without lumber nothing is made or counted")
 
+	dialog.get_node("%CancelButton").pressed.emit()
+	check(dialog.is_queued_for_deletion(), "The frame's Close button dismisses the industry dialog")
 	dialog.free()
 	handler.free()
 	return true
@@ -299,13 +309,11 @@ func test_station_dialogs(rail_link: RailStop3D, bus: BusStop3D) -> bool:
 		if dialog == null:
 			continue
 		var headline: Label = dialog.get_node("%Headline")
-		var city: Label = dialog.get_node("%TownName")
 		var tabs: TabContainer = dialog.get_node("%StationTabs")
 		var stops: ItemList = dialog.get_node("%Stops")
 		var coverage: ItemList = dialog.get_node("%Coverage")
 		var goods: ItemList = dialog.get_node("%Inventory/%InventoryList")
 		check(headline.text == bus.station.get_display_name(), "Station dialog shows the full name: %s" % headline.text)
-		check(not city.visible, "The town is part of the title, not a heading of its own")
 		check(tabs.get_tab_title(0) == "Stops" and tabs.get_tab_title(1) == "Coverage"
 			and tabs.get_tab_title(2) == "Inventory", "The dialog keeps stops, coverage, and stock in separate tabs")
 		check(stops.item_count == 2, "Station dialog lists both physical stops")
@@ -327,7 +335,7 @@ func test_station_dialogs(rail_link: RailStop3D, bus: BusStop3D) -> bool:
 		var passenger_row: String = goods.get_item_text(goods.item_count - 1)
 		check(passenger_row.contains(bus.station.get_display_name()), "Passenger destinations show the full name, town included: %s" % passenger_row)
 		inventory.change_stack(&"passenger", bus.station.interchange.num, -1)
-		dialog.get_node("%CloseButton").pressed.emit()
+		dialog.get_node("%CancelButton").pressed.emit()
 		check(dialog.is_queued_for_deletion(), "Close button dismisses the station dialog")
 		dialog.free()
 	handler.free()

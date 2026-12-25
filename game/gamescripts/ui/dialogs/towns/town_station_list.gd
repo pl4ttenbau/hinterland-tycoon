@@ -1,19 +1,17 @@
 ## The stations of one town in a table (lines plan 7d-2b): name, the kinds of stops there and how many
 ## passengers wait. Shown on the town screen (TownDialog).
 ##
-## Like the TownList it redraws itself every REFRESH_SECONDS while shown: the waiting numbers are what
-## the player watches here, to see which station gets too little service. A double-click or Enter on a
-## row opens that station (station_activated; TownDialog opens the StationInfoDialog). The selected row
-## stays selected across redraws.
+## Like the TownList it redraws itself every REFRESH_SECONDS while shown: the waiting numbers are what the
+## player watches here, to see which station gets too little service. The town screen refreshes its figures
+## on the same tick (`refreshed`). A double-click or Enter on a row opens that station (station_activated;
+## TownDialog opens the StationInfoDialog). The selected row stays selected across redraws.
 ##
 ## Stations are interchanges (TownStationsFinder): a bus stop with a shelter on each side of the
 ## street is one station. The name is the interchange's own, without the town: the screen is about
 ## that town already, so "HBF" says enough. Sorted by name, so rows don't swap places while the
 ## numbers change.
-class_name TownStationList extends VBoxContainer
+class_name TownStationList extends DataTable
 
-## Every redraw, after the rows are drawn: the town screen refreshes its figures on the same tick.
-signal refreshed
 ## A row was double-clicked or confirmed with Enter.
 signal station_activated(station: InterchangeData)
 
@@ -31,67 +29,30 @@ var town: TownData = null
 var interchanges: Array[InterchangeData] = []
 ## Set to use `interchanges` as given, even when empty.
 var use_given: bool = false
-## The selected station (null: none), reselected after each redraw.
-var _selected: InterchangeData = null
-
-@onready var _table: Tree = %StationsTable
-@onready var _empty: Label = %NoStations
-@onready var _timer: Timer = %RefreshTimer
 
 
-func _ready() -> void:
-	_table.columns = TITLES.size()
-	_table.column_titles_visible = true
-	_table.hide_root = true
-	_table.select_mode = Tree.SELECT_ROW
-	for column: int in range(TITLES.size()):
-		_table.set_column_title(column, TITLES[column])
-		_table.set_column_title_alignment(column, HORIZONTAL_ALIGNMENT_LEFT)
-		_table.set_column_expand(column, column == Column.NAME)
-		_table.set_column_custom_minimum_width(column, 180 if column == Column.NAME else 90)
-	_table.item_selected.connect(_on_item_selected)
-	_table.item_activated.connect(_on_item_activated)
-	_timer.wait_time = REFRESH_SECONDS
-	_timer.timeout.connect(refresh)
-	visibility_changed.connect(_on_visibility_changed)
-	_on_visibility_changed()
+func _titles() -> Array[String]:
+	return TITLES
 
 
-func _on_item_selected() -> void:
-	var item: TreeItem = _table.get_selected()
-	_selected = item.get_metadata(Column.NAME) if item != null else null
+func _column_width(column: int) -> int:
+	return 180 if column == Column.NAME else 90
 
 
-func _on_item_activated() -> void:
-	var item: TreeItem = _table.get_selected()
-	if item != null:
-		station_activated.emit(item.get_metadata(Column.NAME))
+func _refresh_seconds() -> float:
+	return REFRESH_SECONDS
 
 
-func _on_visibility_changed() -> void:
-	if is_visible_in_tree():
-		refresh()
-		_timer.start()
-	else:
-		_timer.stop()
+func _entries() -> Array:
+	return sorted(TownStationsFinder.of(town, _interchanges()))
 
 
-## Redraw every row with the current numbers.
-func refresh() -> void:
-	_table.clear()
-	var root: TreeItem = _table.create_item()
-	var stations: Array[InterchangeData] = sorted(TownStationsFinder.of(town, _interchanges()))
-	for station: InterchangeData in stations:
-		var item: TreeItem = _table.create_item(root)
-		var cells: PackedStringArray = row(station)
-		for column: int in range(cells.size()):
-			item.set_text(column, cells[column])
-		item.set_metadata(Column.NAME, station)
-		if station == _selected:
-			item.select(Column.NAME)
-	_empty.visible = stations.is_empty()
-	_table.visible = not stations.is_empty()
-	refreshed.emit()
+func _cells(station: Variant) -> PackedStringArray:
+	return row(station)
+
+
+func _on_entry_activated(station: Variant) -> void:
+	station_activated.emit(station)
 
 
 func _interchanges() -> Array[InterchangeData]:

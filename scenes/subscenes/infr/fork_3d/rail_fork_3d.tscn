@@ -6,11 +6,15 @@
 [ext_resource type="ArrayMesh" uid="uid://6h75nq3x8brc" path="res://assets/meshes/infr/rail/fork/switch_signal_1.obj" id="4_4fs07"]
 [ext_resource type="Script" uid="uid://bjj02tduewuut" path="res://game/gamescripts/nodes/common/clickable_collider.gd" id="5_e868m"]
 [ext_resource type="ArrayMesh" uid="uid://xgf6275jo6f8" path="res://assets/meshes/markers/arrow/fork_arrow.obj" id="6_1ruhq"]
+[ext_resource type="Texture2D" path="res://assets/meshes/infr/rail/fork/tex_switch_signal_1_e.svg" id="7_glow"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7b3yp"]
 albedo_texture = ExtResource("2_3yhdj")
 normal_enabled = true
 normal_texture = ExtResource("3_b3l4r")
+emission_enabled = true
+emission_energy_multiplier = 2.0
+emission_texture = ExtResource("7_glow")
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_7b3yp"]
 
