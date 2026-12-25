@@ -65,6 +65,62 @@ _data = {
 }
 point_count = 6
 
+[sub_resource type="Curve3D" id="Curve3D_diqku"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -0.15258789, -0.01563263, -3.4578247, 0, 0, 0, 0, 0, 0, -2.1851196, -0.0277462, -8.314514, 0, 0, 0, 0, 0, 0, -4.9506836, -0.0417099, -11.594727, 0, 0, 0, 0, 0, 0, -7.0668945, -0.255373, -13.852905),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
+}
+point_count = 5
+
+[sub_resource type="Curve3D" id="Curve3D_0pjok"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.6967163, 0.016773224, 3.3191528, 0, 0, 0, 0, 0, 0, 4.062195, 0.021892548, 5.923706, 0, 0, 0, 0, 0, 0, 11.011963, 0.072366714, 8.469788, 0, 0, 0, 0, 0, 0, 16.367432, 0.08670235, 9.24469, 0, 0, 0, 0, 0, 0, 22.218384, 0.11527252, 8.433105, 0, 0, 0, 0, 0, 0, 35.145203, 0.16450691, 5.404663, 0, 0, 0, 0, 0, 0, 47.278076, 0.2591362, 2.2271118, 0, 0, 0, 0, 0, 0, 56.612915, 0.40252686, 0.5527344),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 9
+
+[sub_resource type="Curve3D" id="Curve3D_q8tfg"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1.2017212, -0.023529053, -18.631256, 0, 0, 0, 0, 0, 0, 2.5684814, 0.023212433, -34.966553, 0, 0, 0, 0, 0, 0, 3.5125122, -0.016410828, -49.277252, 0, 0, 0, 0, 0, 0, 4.463867, -0.014907837, -60.642975, 0, 0, 0, 0, 0, 0, 5.109741, -0.008178711, -73.4238, 0, 0, 0, 0, 0, 0, 4.9509277, -0.016849518, -83.80917),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 7
+
+[sub_resource type="Curve3D" id="Curve3D_kchhe"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -4.0238647, -0.0004348755, -6.3127136, 0, 0, 0, 0, 0, 0, -7.739197, 0.029632568, -11.782379, 0, 0, 0, 0, 0, 0, -11.847717, 0.06528854, -17.709106, 0, 0, 0, 0, 0, 0, -17.252563, 0.040309906, -24.573547, 0, 0, 0, 0, 0, 0, -22.798828, 0.06318283, -31.384308, 0, 0, 0, 0, 0, 0, -28.485718, 0.036888123, -37.658356, 0, 0, 0, 0, 0, 0, -35.134155, 0.001739502, -44.951538, 0, 0, 0, 0, 0, 0, -43.21167, 0.0012931824, -53.475708, 0, 0, 0, 0, 0, 0, -52.047974, 0.016929626, -62.06543),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 10
+
+[sub_resource type="Curve3D" id="Curve3D_pxjoy"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -0.3890381, 0.010341644, 7.1407547, 0, 0, 0, 0, 0, 0, -0.62786865, 0.016412735, 17.55587, 0, 0, 0, 0, 0, 0, -1.0740051, -0.0053958893, 26.168053, 0, 0, 0, 0, 0, 0, -2.1389465, -0.036714554, 35.99315, 0, 0, 0, 0, 0, 0, -2.823578, 0.00182724, 44.517258, 0, 0, 0, 0, 0, 0, -3.2217407, -0.043130875, 51.964172),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 7
+
+[sub_resource type="Curve3D" id="Curve3D_um041"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1.1659546, 0.009857178, 14.077454, 0, 0, 0, 0, 0, 0, 1.909668, 0.033107758, 30.15683, 0, 0, 0, 0, 0, 0, 2.069641, 0.04399872, 46.358795, 0, 0, 0, 0, 0, 0, 2.1489258, 0.01612854, 63.991974, 0, 0, 0, 0, 0, 0, 2.423523, 0.004371643, 80.02994, 0, 0, 0, 0, 0, 0, 1.9519043, 0.014038086, 94.4162, 0, 0, 0, 0, 0, 0, 1.7409668, -0.0051231384, 109.82907),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 8
+
+[sub_resource type="Curve3D" id="Curve3D_d88x0"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -0.07183838, -0.1693325, 9.184692, 0, 0, 0, 0, 0, 0, -0.034179688, -0.19444466, 21.3891, 0, 0, 0, 0, 0, 0, -0.25372314, 0.017181396, 34.9093, 0, 0, 0, 0, 0, 0, -0.20227051, -0.07308006, 46.659546, 0, 0, 0, 0, 0, 0, -0.04840088, -0.033044815, 57.04364, 0, 0, 0, 0, 0, 0, -0.2477417, 0.05490303, 66.75134, 0, 0, 0, 0, 0, 0, -0.5734863, 0.08269882, 74.09412, 0, 0, 0, 0, 0, 0, -0.8289795, 0.09431076, 80.628174),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 9
+
+[sub_resource type="Curve3D" id="Curve3D_nnqlp"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2.2488403, 0.04682541, 7.610962, 0, 0, 0, 0, 0, 0, 4.8636475, 0.12782669, 15.552734, 0, 0, 0, 0, 0, 0, 7.2648315, 0.17893219, 22.474121, 0, 0, 0, 0, 0, 0, 10.347412, 0.05357933, 30.207397, 0, 0, 0, 0, 0, 0, 13.369934, -0.08586502, 37.82715, 0, 0, 0, 0, 0, 0, 16.875977, 0.011831284, 45.197876, 0, 0, 0, 0, 0, 0, 21.431274, 0.18182373, 54.173462, 0, 0, 0, 0, 0, 0, 25.555298, 0.21090317, 62.948853, 0, 0, 0, 0, 0, 0, 28.209778, 0.15288734, 68.971924),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 10
+
 [sub_resource type="Curve3D" id="Curve3D_k68gg"]
 _data = {
 "points": PackedVector3Array(0, 0, 0, 0.032470703, 0.03184255, -1.1714681, 0, 0, 0, -0.015962085, 0.042650074, 1.3600456, 0.022174088, -0.05924831, -1.8893379, 0.09741211, 0.09552765, -3.5144043, 0.099336304, 0.09801916, 2.3522942, -0.1083762, -0.10693919, -2.5663598, 0.068359375, -0.51348495, -10.27417, 0.40341115, -0.01938515, 2.6733294, -0.40864575, 0.019636689, -2.7080183, -0.5769043, -0.45941544, -18.326904, 0.8813336, -0.041289, 2.733904, -0.9626381, 0.045097977, -2.986111, -2.3825684, -0.3963127, -26.417358, 1.6032566, -0.066739656, 2.9480374, -1.6776344, 0.06983583, -3.084802, -6.27063, -0.18852615, -35.508423, 1.8315315, 0.14119284, 2.8029163, -1.5926307, -0.122775964, -2.4373102, -12.312744, 0.0126953125, -44.49243, 1.7383071, 0.21210808, 2.1071017, -1.7802333, -0.21722388, -2.1579225, -16.676636, -0.8280678, -51.369385, 2.1933048, 0.14579016, 1.5039964, -1.9522767, -0.1297689, -1.3387183, -22.909912, -1.2653198, -57.260376, 2.0438232, 0.12980016, 0.974528, 0, 0, 0, -29.041382, -1.6547203, -60.18396),
@@ -422,6 +478,18 @@ transform = Transform3D(0.79547346, 0, 0.60598844, 0, 1, 0, -0.60598844, 0, 0.79
 
 [node name="Airport" type="Node" parent="Deco/Sokol" unique_id=461075433]
 
+[node name="PathDeco" type="Path3D" parent="Deco/Sokol/Airport" unique_id=457352868]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 637.9158, 31.358603, -699.15436)
+curve = SubResource("Curve3D_diqku")
+script = ExtResource("10_okvmk")
+type_key = &"soviet_concrete_fence"
+
+[node name="PathDeco2" type="Path3D" parent="Deco/Sokol/Airport" unique_id=210346964]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 640.0139, 31.343052, -693.7065)
+curve = SubResource("Curve3D_0pjok")
+script = ExtResource("10_okvmk")
+type_key = &"soviet_concrete_fence"
+
 [node name="StaticOldMig" parent="Deco/Sokol/Airport" unique_id=1584680811 instance=ExtResource("22_v3uwx")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 708.15826, 31.505836, -895.9084)
 
@@ -509,6 +577,42 @@ metadata/gps_latitude = 47.15278
 metadata/gps_longitude = 142.76167
 metadata/location_source = "https://aerotab.ru/airport/XHSR/"
 metadata/historical_note = "Starorusskoye / DOSAAF airfield; existence in the 1960s remains unverified."
+
+[node name="PathDeco" type="Path3D" parent="Deco" unique_id=1800803511]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 606.4134, 31.592701, -343.06006)
+curve = SubResource("Curve3D_q8tfg")
+script = ExtResource("10_okvmk")
+type_key = &"rural_wood_fence_1"
+
+[node name="PathDeco2" type="Path3D" parent="Deco" unique_id=1403083585]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 594.246, 31.437798, -252.55423)
+curve = SubResource("Curve3D_kchhe")
+script = ExtResource("10_okvmk")
+type_key = &"rural_wood_fence_1"
+
+[node name="PathDeco3" type="Path3D" parent="Deco" unique_id=1454879193]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 490.9838, 31.221928, 86.40416)
+curve = SubResource("Curve3D_pxjoy")
+script = ExtResource("10_okvmk")
+type_key = &"concrete_wall_1"
+
+[node name="PathDeco4" type="Path3D" parent="Deco" unique_id=573386594]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 577.3786, 31.18032, 393.0949)
+curve = SubResource("Curve3D_um041")
+script = ExtResource("10_okvmk")
+type_key = &"soviet_concrete_fence"
+
+[node name="PathDeco5" type="Path3D" parent="Deco" unique_id=184174205]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 640.10803, 31.437845, 905.34357)
+curve = SubResource("Curve3D_d88x0")
+script = ExtResource("10_okvmk")
+type_key = &"rural_wood_fence_1"
+
+[node name="PathDeco6" type="Path3D" parent="Deco" unique_id=1445583932]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 620.34863, 31.21592, 1263.5883)
+curve = SubResource("Curve3D_nnqlp")
+script = ExtResource("10_okvmk")
+type_key = &"rural_wood_fence_1"
 
 [node name="Residences" type="Node" parent="." unique_id=1451456311 node_paths=PackedStringArray("world_scene")]
 script = ExtResource("5_s8rb4")
