@@ -18,7 +18,7 @@ up, who never does, and where the player sees it. Which vehicle they take is in
 2. **They walk to a stop near their home.** Without a stop near home or near the destination, the trip fails at once.
    If both are served by the same interchange, they walk and nothing is counted.
 3. **They need room at the stop.** An interchange holds 60 passengers
-   (`InterchangeData.DEFAULT_INVENTORY_CAPACITY`). If it is full, the trip fails too.
+   (`InterchangeData.DEFAULT_INVENTORY_CAPACITY`), more with buildings. If it is full, the trip fails too.
 4. **They wait,** whether or not a line goes to their destination.
 5. **They get on** a vehicle that brings them closer, or **give up** and go home.
 
@@ -27,7 +27,8 @@ afresh there: how long they waited before doesn't matter.
 
 ## Giving up
 
-The rule is `PassengerPatience`, the number is `GameConstants.PASSENGER_PATIENCE_SECONDS` (720).
+The rule is `PassengerPatience`, the number is `GameConstants.PASSENGER_PATIENCE_SECONDS` (720). Buildings at a station
+can raise it there (`InterchangeData.patience_seconds()`); the tables below are for a station without any.
 
 Passengers have no timer of their own. The game only stores "12 people for Hauptbahnhof", not when each one came.
 So in every stretch of time each waiting passenger leaves with the same small chance:

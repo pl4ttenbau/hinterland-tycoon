@@ -1,6 +1,7 @@
 # Idea: station buildings
 
-*Noted 2026-12-25, first mentioned 2026-12-01. An idea for later: nothing is designed or built yet.*
+*Noted 2026-12-25, first mentioned 2026-12-01. In progress: choosing a site and the values per station are
+done, but no station building can be built in the game yet.*
 
 The player places buildings near a station: a shelter, a waiting room, a station hall. Passengers there
 
@@ -15,15 +16,14 @@ The player places buildings near a station: a shelter, a waiting room, a station
 
 ## What already exists
 
-- **Patience.** `PassengerPatience.leaving()` and `leave_chance()` already take the patience as a parameter.
-  `StationGoodsSpawner.send_home()` goes through the interchanges one by one, so it could pass a value per
-  interchange instead of the general 12 minutes. How waiting works: [passenger-waiting.md](passenger-waiting.md).
-- **Room.** All stops of an interchange share one stock, with room for 60
-  (`InterchangeData.DEFAULT_INVENTORY_CAPACITY`, set as `inventory.amount_max`). A building could raise it.
+- **Patience and room per station.** A `StationBenefit` says what one building adds: seconds of patience, room for
+  passengers, room for cargo. `InterchangeData.add_benefit()` adds it to a station and `remove_benefit()` takes it away
+  again; several add up. How waiting works: [passenger-waiting.md](passenger-waiting.md).
 - **"Near a station"** has a precedent: a new stop joins an existing station within 50 m
   (`StationCreator.JOIN_RADIUS`).
 - **Names.** `StationBuilding3D` and `station_buildings.json` exist, but mean the *platforms*. A hall that raises
-  patience would be something new and needs a clear name of its own.
+  patience is something new and needs a clear name of its own.
+- **A first model:** `building_altefaehr_bahnhofsgebaeude.tscn`, with collision and placement shape.
 
 ## Decided (user, 2026-12-25)
 
@@ -33,7 +33,7 @@ The player places buildings near a station: a shelter, a waiting room, a station
 - **Goods get the same** with buildings of their own. Room for people and room for cargo become separate numbers.
 - **Shorter waiting without buildings, maybe:** once they exist, the general 12 minutes can come down again. A bare
   stop then loses more passengers, and a building earns that time back.
-- **Models:** the passenger building exists but is not in the project yet. The goods building still has to be made.
+- **Models:** the passenger building is in the project (Altefähr). The goods building still has to be made.
 
 ## Checking the site
 

@@ -141,7 +141,7 @@ class BatchPlan:
 			outputs[key] = made[key] * (1.0 + gain)
 
 ## COMPLETED when the plan fits the inventory, STORAGE_FULL when its outputs would overfill it.
-## Passengers and cargo have separate allowances of amount_max each.
+## Passengers and cargo have separate allowances (GoodsInventory.capacity()).
 static func _check_space(plan: BatchPlan, inventory: GoodsInventory) -> BatchResult:
 	for of_passengers: bool in [false, true]:
 		var change_in_used_space: float = _category_amount(plan.outputs, of_passengers) - _category_amount(plan.inputs, of_passengers)
@@ -149,8 +149,8 @@ static func _check_space(plan: BatchPlan, inventory: GoodsInventory) -> BatchRes
 		if not is_finite(final_used_space):
 			return BatchResult.INVALID_RECIPE
 		# Previously overfilled inventories can still run batches that drain that allowance.
-		if change_in_used_space > 0.0 and (inventory.amount_max <= 0.0 \
-				or final_used_space > inventory.amount_max + CAPACITY_EPSILON):
+		var capacity: float = inventory.capacity(of_passengers)
+		if change_in_used_space > 0.0 and (capacity <= 0.0 or final_used_space > capacity + CAPACITY_EPSILON):
 			return BatchResult.STORAGE_FULL
 	return BatchResult.COMPLETED
 

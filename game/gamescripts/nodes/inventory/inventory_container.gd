@@ -63,7 +63,8 @@ func accepts(key: StringName) -> bool:
 func free_capacity(key: StringName = &"") -> float:
 	var data: GoodsInventory = get_inventory()
 	var good: BaseGoodsType = GameTypes.resource_types.get(key)
-	return maxf(0, data.amount_max - data.used_capacity(good != null and good.is_passenger()))
+	var of_passengers: bool = good != null and good.is_passenger()
+	return maxf(0, data.capacity(of_passengers) - data.used_capacity(of_passengers))
 
 ## Discover only a direct component, avoiding accidental access to a child vehicle's stock.
 static func find_on(_owner: Node) -> InventoryContainer:

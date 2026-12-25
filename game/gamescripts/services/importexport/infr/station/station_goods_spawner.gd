@@ -78,7 +78,8 @@ func _lose_patience() -> void:
 	if seconds > 0.0:
 		send_home(Managers.interchanges.interchanges, Managers.passenger_transit, seconds, _patience_rng)
 
-## Passengers waiting at `interchanges` give up over `seconds` of world time (PassengerPatience):
+## Passengers waiting at `interchanges` give up over `seconds` of world time (PassengerPatience), later where the
+## station has buildings (InterchangeData.patience_seconds()):
 ## each row loses its share, drawn with `rng`, in one transaction per interchange. Exempt are those
 ## whose only way to their target is a line without vehicles (PassengerPatience.protected(), needs
 ## `transit`; without it nobody is exempt). Passengers on board are not in interchange stock, so they
@@ -98,7 +99,7 @@ static func send_home(interchanges: Array[InterchangeData], transit: PassengerTr
 			var target: int = row.destination_interchange
 			if target < 0 or target == interchange.num or PassengerPatience.protected(full, running, interchange.num, target):
 				continue
-			var leaving: int = PassengerPatience.leaving(roundi(row.amount), seconds, rng)
+			var leaving: int = PassengerPatience.leaving(roundi(row.amount), seconds, rng, interchange.patience_seconds())
 			if leaving > 0:
 				transaction.change(stock, row.good_key, target, -leaving)
 				gone.append([target, leaving])

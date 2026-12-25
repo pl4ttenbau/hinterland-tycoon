@@ -134,6 +134,6 @@ static func name_of(industry: IndustryData) -> String:
 
 ## How full the storage is with cargo, 1.0 = full; -1 without a storage.
 static func fullness(inventory: GoodsInventory) -> float:
-	if inventory == null or inventory.amount_max <= 0.0:
+	if inventory == null or inventory.capacity() <= 0.0:
 		return -1.0
-	return inventory.used_capacity() / inventory.amount_max
+	return inventory.used_capacity() / inventory.capacity()
