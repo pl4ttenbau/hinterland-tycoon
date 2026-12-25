@@ -6,7 +6,8 @@
 ##   an interchange left without stops);
 ## - its domain's stop loader and 3D view (AbstractStopLoader.remove_stop());
 ## - the houses and industries it served, which are handed out again among the remaining stations,
-##   as after building a stop (StationCreator.create_stop()).
+##   as after building a stop (StationCreator.create_stop());
+## - the buildings the player added to the station (StationFacility3D), which go when the station goes.
 ##
 ## Refused while a route plan visits the stop, the vehicle's own plan or the copy it is driving, or
 ## while a line's route visits it (removal_error()), like a road that a route uses can't be erased: a
@@ -50,8 +51,8 @@ static func users(stop: AbstractStation) -> Array[Node]:
 static func takes_station(stop: AbstractStation) -> bool:
 	return stop.interchange == null or stop.interchange.stops.size() <= 1
 
-## What erasing `stop` throws away, for the confirmation: "14 passengers, 6 grains" waiting at a
-## station that goes with this stop, or "" when nothing is lost (the station keeps other stops and
+## What erasing `stop` throws away, for the confirmation: "Station house, 14 passengers, 6 grains", the
+## buildings of a station that goes with this stop and what waits there, or "" when nothing is lost (the station keeps other stops and
 ## with them its shared stock, or it is empty).
 static func loss_summary(stop: AbstractStation) -> String:
 	if stop == null or not takes_station(stop):
@@ -60,9 +61,11 @@ static func loss_summary(stop: AbstractStation) -> String:
 	if stock == null:
 		var view: InventoryEntity3D = stop.get_inventory_view()
 		stock = view.get_inventory() if is_instance_valid(view) else null
-	if stock == null:
-		return ""
 	var parts: PackedStringArray = []
+	for facility: StationFacility3D in StationFacilityBuilder.facilities_of(stop.interchange):
+		parts.append(facility.type.display_name)
+	if stock == null:
+		return ", ".join(parts)
 	var passengers: float = 0.0
 	for row: InventoryStack in stock.stacks(true):
 		passengers += row.amount
@@ -84,7 +87,13 @@ static func erase(stop: AbstractStation) -> String:
 	var loader: AbstractStopLoader = _loader(stop)
 	if not is_instance_valid(Managers.interchanges) or loader == null:
 		return "Station services are no longer available."
+	# Asked before the stop lets go of its station.
+	var facilities: Array[StationFacility3D] = []
+	if takes_station(stop):
+		facilities = StationFacilityBuilder.facilities_of(stop.interchange)
 	Managers.interchanges.unregister_stop(stop)
+	for facility: StationFacility3D in facilities:
+		StationFacilityBuilder.remove(facility)
 	loader.remove_stop(stop)
 	# Hand the houses and industries out again among the stations that are left.
 	if is_instance_valid(Managers.world_services):

@@ -31,7 +31,7 @@ func _run() -> void:
 	UiState.in_main_menu = false
 	Managers.construction = ConstructionManager.new()
 	add_child(Managers.construction)
-	for method: String in ["test_catalog", "test_nearest_station", "test_room_of_stops", "test_placing", "test_no_money"]:
+	for method: String in ["test_catalog", "test_nearest_station", "test_room_of_stops", "test_placing", "test_no_money", "test_station_dialog"]:
 		_create_world()
 		check(await call(method) == true, method + " completes without a runtime error")
 		interchanges.free()
@@ -154,6 +154,50 @@ func test_placing() -> bool:
 	second.free()
 	house.free()
 	check(station.inventory.capacity(true) == 30.0 and station.patience_seconds() == GameConstants.PASSENGER_PATIENCE_SECONDS, "Without the house everything is as before")
+	return true
+
+## The Stops tab lists the station's buildings, and "Remove" tears one down on the second press.
+func test_station_dialog() -> bool:
+	var type: StationFacilityType = StationFacilityCatalog.find(HOUSE)
+	check(type.summary() == "+6 min patience · +60 people", "One row says what it adds: %s" % type.summary())
+	var station: InterchangeData = interchanges.by_num[0]
+	var houses: Array[StationFacility3D] = [_house(), _house()]
+	for index: int in houses.size():
+		var place := Transform3D(Basis.IDENTITY, _on_ramp(320.0 + 40.0 * index))
+		check(StationFacilityBuilder.build(type, houses[index], place, station).is_empty(), "The house is built")
+	check(StationFacilityBuilder.facilities_of(station) == houses, "The station knows its two houses")
+	check(StationFacilityBuilder.facilities_of(interchanges.by_num[1]).is_empty(), "The other station has none")
+
+	var dialog := StationInfoDialog.create(station.stops[0])
+	get_tree().root.add_child(dialog)
+	await get_tree().process_frame
+	var list: StationFacilityList = dialog.get_node("%Facilities")
+	var totals: Label = list.get_node("%Totals")
+	var rows: Node = list.get_node("%Rows")
+	var status: Label = dialog.get_node("%Status")
+	check((dialog.get_node("%StationTabs") as TabContainer).get_tab_title(0) == "Stops", "The tab is still called Stops")
+	check(totals.text == "People wait 24 min on average · Room for 150 people and 60 cargo", "Both houses count: %s" % totals.text)
+	check(rows.get_child_count() == 2, "One row per house")
+	if rows.get_child_count() != 2:
+		dialog.free()
+		return true
+	var caption: Label = rows.get_child(0).get_node("%Caption")
+	check(caption.text == "Station house · +6 min patience · +60 people", "The row: %s" % caption.text)
+
+	var remove: Button = rows.get_child(0).get_node("%Remove")
+	remove.pressed.emit()
+	check(remove.text == "Confirm removal" and status.visible and status.text.contains("Station house"), "The first press asks again: %s" % status.text)
+	check(StationFacilityBuilder.facilities_of(station).size() == 2, "and removes nothing")
+	(dialog.get_node("%RemoveStop") as Button).pressed.emit()
+	check(remove.text == "Remove" and dialog._confirming, "Asking about the stop drops the question about the house")
+	remove.pressed.emit()
+	check(not dialog._confirming and remove.text == "Confirm removal", "and the other way round")
+	remove.pressed.emit()
+	check(StationFacilityBuilder.facilities_of(station) == [houses[1]], "The second press removes this house only")
+	check(rows.get_child_count() == 1 and not status.visible, "Its row and the question are gone")
+	check(totals.text == "People wait 18 min on average · Room for 90 people and 60 cargo", "The station offers less: %s" % totals.text)
+	check((dialog.get_node("%Inventory/%Capacity") as Label).text.contains("/ 90"), "also in the Inventory tab")
+	dialog.free()
 	return true
 
 func test_no_money() -> bool:

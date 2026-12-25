@@ -30,7 +30,7 @@ func run(scene_tree: SceneTree) -> int:
 	var old_vehicles: VehiclePlacer = Managers.vehicles
 	var old_catalog: InterchangesLoader = Managers.interchanges
 	_setup()
-	for test: StringName in [&"test_erase_one_of_two", &"test_erase_last", &"test_refused_while_used", &"test_standalone_stop",
+	for test: StringName in [&"test_erase_one_of_two", &"test_erase_last", &"test_refused_while_used", &"test_standalone_stop", &"test_takes_buildings",
 			&"test_station_dialog"]:
 		if await call(test) != true:
 			check(false, "%s aborted" % test)
@@ -155,6 +155,20 @@ func test_standalone_stop() -> bool:
 	var stop: RoadStationData = _stop(4, 3)
 	check(StopEraser.takes_station(stop), "A stop without a station counts as its own station")
 	check(StopEraser.erase(stop) == "" and not Managers.interchanges.stops_by_num.has(4), "A standalone stop can be erased")
+	await tree.process_frame
+	return true
+
+## The buildings the player added to a station stay while it has a stop, and go with its last one.
+func test_takes_buildings() -> bool:
+	var station: InterchangeData = _interchange(12)
+	var first: RoadStationData = _stop(6, 0, station)
+	var last: RoadStationData = _stop(7, 1, station)
+	var type: StationFacilityType = StationFacilityCatalog.find("altefaehr_station_house")
+	var house: StationFacility3D = (load(type.scene_path) as PackedScene).instantiate()
+	check(StationFacilityBuilder.build(type, house, Transform3D.IDENTITY, station) == "", "Fixture: the station has a house")
+	check(StopEraser.erase(first) == "" and StationFacilityBuilder.facilities_of(station) == [house], "The house stays with the other stop")
+	check(StopEraser.loss_summary(last) == "Station house", "Before the last stop goes, the house is named: %s" % StopEraser.loss_summary(last))
+	check(StopEraser.erase(last) == "" and house.is_queued_for_deletion() and not house.is_inside_tree(), "It goes with the last stop")
 	await tree.process_frame
 	return true
 

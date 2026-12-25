@@ -1,4 +1,4 @@
-## Building a facility at a station: which station it belongs to, and paying for it and putting it up.
+## Building a facility at a station and tearing it down: which station it belongs to, paying for it and putting it up.
 class_name StationFacilityBuilder extends RefCounted
 
 ## At most this far from a stop to its walls, in metres; the same distance at which a new stop joins a station.
@@ -38,3 +38,24 @@ static func build(type: StationFacilityType, building: StationFacility3D, placem
 	building.global_transform = placement
 	building.open(type, station)
 	return ""
+
+
+## The buildings of `station`, in the order they were built.
+static func facilities_of(station: InterchangeData) -> Array[StationFacility3D]:
+	var found: Array[StationFacility3D] = []
+	if station == null or not is_instance_valid(Managers.interchanges):
+		return found
+	for child: Node in Managers.interchanges.get_children():
+		var facility := child as StationFacility3D
+		if facility != null and facility.station == station:
+			found.append(facility)
+	return found
+
+
+## Tear `facility` down. No refund, like a stop. People and goods that no longer find room stay
+## (InterchangeData.remove_benefit()).
+static func remove(facility: StationFacility3D) -> void:
+	# Out of the tree at once, which ends its benefit; queue_free() alone would only do that after this frame.
+	if facility.get_parent() != null:
+		facility.get_parent().remove_child(facility)
+	facility.queue_free()

@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/dialogs/station_info/station_coverage_list.tscn" id="3_coverage"]
 [ext_resource type="PackedScene" path="res://scenes/ui/dialogs/station_info/station_stock_view.tscn" id="4_stock"]
 [ext_resource type="PackedScene" path="res://scenes/ui/dialogs/lines/line_list.tscn" id="5_lines"]
+[ext_resource type="PackedScene" path="res://scenes/ui/dialogs/station_info/station_facility_list.tscn" id="6_facilities"]
 
 [node name="StationInfoDialog" instance=ExtResource("1_frame")]
 script = ExtResource("1_info")
@@ -24,7 +25,16 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 254)
 layout_mode = 2
 
-[node name="Stops" parent="Panel/Padding/Layout/Content/StationTabs" instance=ExtResource("2_stops")]
+[node name="StopsTab" type="VBoxContainer" parent="Panel/Padding/Layout/Content/StationTabs"]
+layout_mode = 2
+
+[node name="Stops" parent="Panel/Padding/Layout/Content/StationTabs/StopsTab" instance=ExtResource("2_stops")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 100)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Facilities" parent="Panel/Padding/Layout/Content/StationTabs/StopsTab" instance=ExtResource("6_facilities")]
 unique_name_in_owner = true
 layout_mode = 2
 

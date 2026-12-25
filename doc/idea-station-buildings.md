@@ -25,6 +25,9 @@ The player places buildings near a station: a shelter, a waiting room, a station
   `station_buildings.json` already mean the platforms.
 - **Building one:** `FacilityPlacement` shows the preview, `StationFacilityBuilder` finds the station, charges the price
   and puts the building up, and `StationFacility3D` gives the station its benefit for as long as it stands.
+- **Seeing and removing them:** the Stops tab of the station window lists the buildings with what they add, and the
+  station's totals (`StationFacilityList`). "Remove" there tears one down, without a refund. When a station's last stop
+  is removed, its buildings go too (`StopEraser`); the question before it names them.
 
 ## Adding a building
 
@@ -57,8 +60,7 @@ missing: saying *what* is in the way.
    20 minutes loses about half of its passengers. With 24 it would be about a third.
 2. **A limit.** Without one, enough waiting rooms make service unimportant. Does each further building add less?
 3. **How near** is near? A new stop joins a station within 50 m (`StationCreator.JOIN_RADIUS`).
-4. **A station that is torn down.** Its building stays standing without a use. Should a new station nearby take it over?
-5. **Saving.** Buildings the player places have to be saved with the game once there are savegames.
+4. **Saving.** Buildings the player places have to be saved with the game once there are savegames.
 
 ## Related
 
