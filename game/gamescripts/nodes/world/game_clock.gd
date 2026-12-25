@@ -3,9 +3,9 @@
 ##
 ## Why a clock of its own: vehicles drive at real speed, but an economy needs days (and later months)
 ## to book running costs and profits. So the calendar runs faster than real time, decoupled from how
-## fast things move: one game day takes real_seconds_per_day real seconds, 6 minutes by default,
-## which makes one game minute a quarter of a real second. A bus lap of ten real minutes then takes
-## about one and a half game days.
+## fast things move: one game day takes real_seconds_per_day real seconds, 12 minutes by default,
+## which makes one game minute half a real second. A bus lap of ten real minutes then takes most of a
+## game day.
 ##
 ## The pace is the project setting DAY_LENGTH_SETTING (real minutes per game day), read when a
 ## session's clock is made: change it in the Project Settings or an override.cfg before starting a
@@ -19,7 +19,7 @@
 ## services; a new session starts again at Day 1, START_MINUTE. Not saved yet: there is no savegame.
 class_name GameClock extends Node
 
-## Emitted when the clock shows a new minute (about 4 times a real second at normal speed): the
+## Emitted when the clock shows a new minute (about twice a real second at normal speed): the
 ## HUD redraws its label then. `minutes` = game minutes since Day 1, 00:00.
 signal minute_changed(minutes: int)
 ## Emitted when a new day begins (midnight), with its number (Day 2 is the first one emitted).
@@ -28,8 +28,9 @@ signal day_started(day: int)
 
 ## Project setting: how many real minutes one game day takes at normal speed.
 const DAY_LENGTH_SETTING: String = "hinterland/clock/real_minutes_per_day"
-## Its default when the setting is missing or not above zero. User decision 2026-12-03: 1 day = 2 minutes; 3x slower on 2026-12-19: 6 minutes.
-const DEFAULT_REAL_MINUTES_PER_DAY: float = 6.0
+## Its default when the setting is missing or not above zero. User decision 2026-12-03: 1 day = 2 minutes; 6 minutes since
+## 2026-12-19, 12 since 2026-12-25: a day should feel like a good time, and a trip across the map fit into it.
+const DEFAULT_REAL_MINUTES_PER_DAY: float = 12.0
 const MINUTES_PER_DAY: int = 24 * 60
 ## Time of day a new game starts at, in minutes after midnight: 07:00, so a new game opens with
 ## the morning sun (user decision 2026-12-19; it was midday before Sky3D brought a day/night sky).

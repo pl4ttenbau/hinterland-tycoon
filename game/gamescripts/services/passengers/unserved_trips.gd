@@ -10,8 +10,9 @@
 ## Published as Managers.unserved_trips, a fresh one per session. Data only, so no Node; not saved, like the lines.
 class_name UnservedTrips extends RefCounted
 
-## 3 game days are 18 real minutes at the default pace: long enough to collect telling numbers (one trip is
-## planned every 3 seconds on the whole map), short enough to see that a new line helps.
+## 3 game days are up to 36 real minutes at the default pace: long enough to collect telling numbers (one trip is
+## planned every 3 seconds on the whole map), short enough to see that a new line helps
+## (the number no longer growing already shows that, user 2026-12-25).
 const KEEP_DAYS: int = 3
 
 ## "from to reason" → the trips.

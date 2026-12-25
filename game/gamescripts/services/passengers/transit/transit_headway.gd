@@ -64,7 +64,7 @@ static func drifted(before: float, now: float, fraction: float) -> bool:
 ## How often a vehicle comes, for the player (Line Manager, lines plan 6h): "every 45 s", "every 3 min",
 ## with "≈" while the lap is only estimated (`measured` false), "no vehicles" for INF, "—" when not known.
 ## In world time, the time the player watches the vehicles in, not in game-clock minutes: the clock runs
-## a whole day in two real minutes, so a bus every 30 s would read "every 6 h".
+## a whole day in twelve real minutes, so a bus every 30 s would read "every 1 h".
 static func label(headway: float, measured: bool) -> String:
 	if headway == INF:
 		return "no vehicles"
