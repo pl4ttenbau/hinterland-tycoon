@@ -61,6 +61,10 @@ func test_industry() -> bool:
 	check(mill.wealth == IndustryData.STARTING_WEALTH + 200.0 and other.wealth == IndustryData.STARTING_WEALTH, "Its wealth is its own")
 	mill.wealth = 5.0
 	check(mill.as_owner.money == 5.0, "Both ways it is the same money")
+	check(mill.owned_by == mill.as_owner and other.owned_by == other.as_owner, "At first every industry is its own")
+	var company := CompanyData.new()
+	mill.owned_by = company.as_owner
+	check(mill.owned_by.is_player() and mill.as_owner.kind == EnumOwnerKind.INDUSTRY and mill.wealth == 5.0, "Belonging to the player, it still has money of its own")
 	GlobalState.industries.erase(mill)
 	GlobalState.industries.erase(other)
 	return true

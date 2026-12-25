@@ -34,6 +34,10 @@ const STARTING_WEALTH: float = 1_000.0
 var wealth: float:
 	set(value): as_owner.money = value
 	get(): return as_owner.money
+## Who the industry belongs to, like VehicleData.owned_by. Not the same as as_owner: that is the industry owning things,
+## this is someone owning the industry. At first every industry is its own, also a mine the player has built.
+## Its money and trucks stay its own whoever owns it.
+@export_storage var owned_by: OwnerData = as_owner
 #endregion
 
 #region Statistics
