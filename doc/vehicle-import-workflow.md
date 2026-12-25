@@ -50,6 +50,9 @@ the game project. Inspect the closest existing vehicle before implementing one.
 9. **The user creates `preview.png`.** Leave this file alone unless explicitly
    asked to make it. If asked, capture it in the Godot 3D editor with all gizmos
    hidden, environment enabled, and a well-framed three-quarter view, per AGENTS.
+10. **Side view (rail vehicles).** Run `sh tools/vehicles/side_views.sh`. It photographs every vehicle that has no
+    `sideview.png` yet, from the side and with a transparent background; `sh tools/vehicles/side_views.sh <key>`
+    takes one again.
 
 ## Existing vehicle implementation and default scene layout
 
@@ -71,6 +74,7 @@ assets/meshes/vehicles/rail/<key>/
     mesh_<key>.tscn               # inherited scene based on the imported glTF
   model_<key>.tscn                # RailVehicle3D gameplay scene
   preview.png                    # created by the user unless explicitly requested
+  sideview.png                   # made by tools/vehicles/side_views.sh
 ```
 
 Copy the glTF together with every referenced buffer and image, preserving their
