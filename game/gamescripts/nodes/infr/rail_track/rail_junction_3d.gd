@@ -1,5 +1,7 @@
 @icon("res://assets/icons/nodes_3d/icon_fork.svg")
-## The view of a switch: a switch-signal post and an arrow showing where the switch is set. Clicking
+## The view of a switch: a switch-signal post and an arrow showing where the switch is set. The glass of the post's
+## lantern glows (tex_switch_signal_1_e.svg), so switches are found at night; it lights nothing around it, as a map
+## has far too many switches for real lights. Clicking
 ## it flips the switch (on_click()). Used for rail switches and for tram switches alike: it
 ## only reads the junction and its arms, never a track store, so it works for any domain.
 class_name RailJunction3D extends GameEntity3D

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 1024 1024">
+<!-- What glows on the switch signal: only the frosted glass of tex_switch_signal_1_d.jpg (top right), in the warm
+     white of an oil lamp. The edges lie halfway between the glass and its neighbours in the atlas. -->
+<rect width="1024" height="1024" fill="#000000"/>
+<rect x="526" y="0" width="498" height="353" fill="#ffdf9e"/>
+</svg>
