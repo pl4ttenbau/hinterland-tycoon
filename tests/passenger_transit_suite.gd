@@ -407,7 +407,7 @@ func test_headway_drift() -> bool:
 	manager.free()
 	return true
 
-## Giving up (lines 7a): each waiting passenger leaves with chance 1 − e^(−t / 240 s); whole numbers
+## Giving up (lines 7a): each waiting passenger leaves with chance 1 − e^(−t / patience), here 240 s; whole numbers
 ## drawn one by one; those whose only way is an empty line are protected.
 func test_patience() -> bool:
 	check(PassengerPatience.PATIENCE_SECONDS == GameConstants.PASSENGER_PATIENCE_SECONDS, "Patience comes from GameConstants")

@@ -73,9 +73,11 @@ const PLAYER_WALK_SPEED: float = 4.0
 
 #region Passengers
 ## Average time a waiting passenger stays at a stop before giving up and going home, in seconds of
-## world time (the time the player watches the world run; a game day is two real minutes, so this is
-## two game days). 4 real minutes (user, 2026-12-04). PassengerPatience turns it into a chance to
-## leave per tick; the waiting time is exponential with this mean, so with a vehicle every minute
-## about 12 % give up before it comes, every 3 minutes about 30 %. Station buildings may raise it later.
-const PASSENGER_PATIENCE_SECONDS: float = 240.0
+## world time (the time the player watches the world run). 12 real minutes, one game day (user, 2026-12-25;
+## 4 before): one way across a map takes a train 11 to 17 minutes, so on a far route the next one is a long
+## time coming. PassengerPatience turns it into a chance to leave per tick; the waiting time is exponential
+## with this mean, so with a vehicle every 3 minutes about 12 % give up before it comes, every 10 minutes
+## 32 %, every 20 minutes 51 %. Station buildings may raise it later.
+## The whole picture: doc/passenger-waiting.md.
+const PASSENGER_PATIENCE_SECONDS: float = 720.0
 #endregion

@@ -65,7 +65,7 @@ How passengers decide, wait and give up is documented in `doc/passenger-transit.
 
 ## Ideas noted for later (not part of 7d)
 
-- Station buildings / shelters raise passenger patience (station-buildings idea).
+- Station buildings / shelters raise passenger patience (`doc/idea-station-buildings.md`).
 - Spawning may *prefer* reachable targets (soft bias, never exclude).
 - Walking between nearby stops, and a "closer to the target" fallback when no route chain exists.
 - Rail lines: only road and tram vehicles drive route plans today, so rail > tram > bus only shows

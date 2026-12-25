@@ -5,19 +5,21 @@
 ## waiting passenger leaves with the same small chance, leave_chance(). That makes the waiting time
 ## before giving up exponential with mean PATIENCE_SECONDS: some leave early, most stay a while, a few
 ## very long. Nothing to remember, and it still does what matters:
-## - a stop served every minute loses few (each passenger waits about half a minute on average,
+## - a stop served every three minutes loses few (each passenger waits a minute and a half on average,
 ##   about 1 in 8 gives up in that time; see GameConstants.PASSENGER_PATIENCE_SECONDS);
-## - a stop nobody serves drains away over a few minutes instead of filling up for ever.
+## - a stop nobody serves drains away over half an hour or so instead of filling up for ever.
 ##
 ## Who is exempt is decided by the caller (StationGoodsSpawner, step 7b): passengers on board never
 ## give up, and neither do those whose only way to their target is a line with no vehicle yet (the
 ## player promised it; see protected()).
 ##
+## How it plays and how to tune it: doc/passenger-waiting.md.
+##
 ## Pure rules: no nodes, no clock, the random numbers come in from outside so tests can fix them.
 class_name PassengerPatience extends RefCounted
 
 ## Average time a passenger waits before giving up, in world seconds: GameConstants
-## .PASSENGER_PATIENCE_SECONDS (4 real minutes; the numbers are explained there).
+## .PASSENGER_PATIENCE_SECONDS (12 real minutes; the numbers are explained there).
 const PATIENCE_SECONDS: float = GameConstants.PASSENGER_PATIENCE_SECONDS
 
 
