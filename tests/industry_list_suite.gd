@@ -37,7 +37,7 @@ func run(scene_tree: SceneTree) -> int:
 	for view: Industry3D in views:
 		spawner.storage.add_container(view)
 
-	for test: StringName in [&"test_rows", &"test_list", &"test_links", &"test_transport_credit", &"test_connections", &"test_all_connections", &"test_connection_list", &"test_small_screen", &"test_distance"]:
+	for test: StringName in [&"test_rows", &"test_list", &"test_links", &"test_transport_credit", &"test_connections", &"test_all_connections", &"test_connection_list", &"test_goods_tab", &"test_small_screen", &"test_distance"]:
 		if await call(test) != true:
 			check(false, "%s aborted" % test)
 
@@ -245,6 +245,64 @@ func test_connection_list() -> bool:
 	Managers.industries.storage.add_container(views[0])
 	viewport.remove_child(dialog)
 	dialog.free()
+	return true
+
+## The Goods tab: every pair on the map, filtered by good; a click on either industry opens its window. The shop from
+## the test before is here too, and buys boards from the sawmill and the carpenter, who share a storage.
+func test_goods_tab() -> bool:
+	_industry("Forest", TransformedGood.of_dict({}), TransformedGood.of_dict({"lumber": 1}), 50.0)
+	var forest: Industry3D = views[3]
+	forest.industry.pos = Vector3(-1000.0, 0, 0)
+	Managers.industries.storage.add_container(forest)
+	var dialog := WorldDialog.create()
+	viewport.add_child(dialog)
+	(dialog.get_node("%Tabs") as CategoryTabs).current_tab = WorldDialog.Page.GOODS
+	await tree.process_frame
+	var tab: GoodsTab = dialog.get_node("%Goods")
+	check((dialog.get_node("%Pages") as TabContainer).get_current_tab_control() == tab, "The third tab shows the goods")
+	var filter: OptionButton = tab.get_node("%GoodFilter")
+	var list: GoodsList = tab.get_node("%GoodsList")
+	var table: Tree = list.get_node("%GoodsTable")
+	var timer: Timer = list.get_node("%RefreshTimer")
+	var texts := func(index: int) -> Array[String]:
+		var cells: Array[String] = []
+		for column: int in range(GoodsList.TITLES.size()):
+			cells.append(table.get_root().get_child(index).get_text(column))
+		return cells
+	check(table.get_root().get_child_count() == 4, "Lumber to two, boards from two: %d" % table.get_root().get_child_count())
+	check(texts.call(0) == (["Lumber", "Forest", "Carpenter", "1.0 km", "50"] as Array[String]), "The waiting lumber first: %s" % [texts.call(0)])
+
+	var choices: Array[String] = []
+	for index: int in range(filter.item_count):
+		choices.append(filter.get_item_text(index))
+	check(choices == (["All goods", "Boards", "Lumber"] as Array[String]), "Only goods that have a taker: %s" % [choices])
+	filter.select(1)
+	filter.item_selected.emit(1)
+	check(table.get_root().get_child_count() == 2 and texts.call(0)[GoodsList.Column.TO] == "Shop", "Only the boards")
+	filter.select(0)
+	filter.item_selected.emit(0)
+	check(table.get_root().get_child_count() == 4, "All goods again")
+
+	check(not timer.is_stopped() and forest.get_inventory().add(&"lumber", 5.0), "The forest goes on working")
+	timer.timeout.emit()
+	check(texts.call(0)[GoodsList.Column.WAITING] == "55", "The tick shows it: %s" % [texts.call(0)])
+
+	for column: int in [GoodsList.Column.FROM, GoodsList.Column.TO]:
+		list._click_cell(table.get_root().get_child(0), column)
+		var window: IndustryDialog = UiState.current_diag as IndustryDialog
+		var expected: Industry3D = forest if column == GoodsList.Column.FROM else views[0]
+		check(window != null and window.industry_view == expected, "A click on %s opens its window" % expected.industry.ind_name)
+		if window != null:
+			window.close_all()
+			await tree.process_frame
+	check(UiState.current_diag == dialog, "Closing it returns to the list")
+
+	viewport.remove_child(dialog)
+	dialog.free()
+	Managers.industries.storage.remove_runtime_industry(forest)
+	views.pop_back()
+	interchanges.pop_back()
+	forest.free()
 	return true
 
 ## The dialog has its preferred height where there is room, and on a small screen gets lower instead of sticking out,

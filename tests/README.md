@@ -236,8 +236,8 @@ the M key and the Towns tab of the WorldDialog.
 Industry list: `sh tests/run-tests.sh industry_list` checks the Industries tab of
 the WorldDialog: its rows, sorting by fullness, the clickable names and
 which industries a delivery is credited to (TransportCredit), and the possible
-sources and targets shown below the selected industry (ConnectionList), and all pairs of the map
-with what waits at the producer.
+sources and targets shown below the selected industry (ConnectionList), and the Goods tab:
+all pairs of the map with what waits at the producer, and the filter by good.
 
 Unserved trips: `sh tests/run-tests.sh unserved_trip_list` checks the Passengers tab
 of the WorldDialog: its rows and their order, the town filter, the clickable towns and

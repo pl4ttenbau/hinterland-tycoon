@@ -1,5 +1,6 @@
 ## What there is in the world and where transport is missing; opened with M. One tab each: the towns (TownsTab),
-## the industries (IndustriesTab) and the passengers nobody took along (PassengersTab). The lists that belong to the company (lines, vehicles) keep their own dialogs.
+## the industries (IndustriesTab), the goods they could deliver to each other (GoodsTab) and the passengers nobody
+## took along (PassengersTab). The lists that belong to the company (lines, vehicles) keep their own dialogs.
 ##
 ## Each page is a scene of its own and fills itself, so this dialog only holds them together. The tabs are the
 ## wide ones of the transfer dialog (CategoryTabs). The TabContainer behind them only switches the pages: its own
@@ -7,7 +8,7 @@
 class_name WorldDialog extends ModalGameDialog
 
 ## The tabs, in the order of the pages in the scene.
-enum Page { TOWNS, INDUSTRIES, PASSENGERS }
+enum Page { TOWNS, INDUSTRIES, GOODS, PASSENGERS }
 
 const SCENE_PATH = "res://scenes/ui/dialogs/world/world_dialog.tscn"
 
@@ -32,9 +33,10 @@ static func show_unserved_trips(town: TownData) -> WorldDialog:
 
 
 func _ready() -> void:
-	# In the order of Page.
-	_tabs.add_tab("Towns", preload("res://assets/icons/icon_town_white.png"), "Stations and waiting passengers")
-	_tabs.add_tab("Industries", preload("res://assets/icons/icon_industry_white.png"), "Production and transport")
+	# In the order of Page. Subtitles stay short: a tab is only some 230 px wide and does not clip them.
+	_tabs.add_tab("Towns", preload("res://assets/icons/icon_town_white.png"), "Stations")
+	_tabs.add_tab("Industries", preload("res://assets/icons/icon_industry_white.png"), "Production")
+	_tabs.add_tab("Goods", preload("res://assets/icons/icon_good_white.png"), "Supply & Demand")
 	_tabs.add_tab("Passengers", preload("res://assets/icons/icon_passenger_white.png"), "Unserved trips")
 	_tabs.tab_changed.connect(func(index: int) -> void: _pages.current_tab = index)
 	%CancelButton.grab_focus()

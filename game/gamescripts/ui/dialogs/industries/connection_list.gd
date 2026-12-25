@@ -86,11 +86,16 @@ func _on_entry_activated(connection: Variant) -> void:
 		partner_picked.emit(connection.partner)
 
 
+## "Tools", or "Tools (optional)" if the one who gets them can do without.
+static func good_text(connection: PossibleIndustryConnection) -> String:
+	var good: String = String(connection.good).capitalize()
+	return "%s (optional)" % good if connection.optional else good
+
+
 ## The cells of a row: "Tools (optional)", "from", "VEB Landmaschinen", "2.8 km".
 static func row(connection: PossibleIndustryConnection) -> PackedStringArray:
-	var good: String = String(connection.good).capitalize()
 	return PackedStringArray([
-		"%s (optional)" % good if connection.optional else good,
+		good_text(connection),
 		"to" if connection.direction == PossibleIndustryConnection.Direction.TO else "from",
 		IndustryList.name_of(connection.partner),
 		MapDistance.text(connection.distance_km),

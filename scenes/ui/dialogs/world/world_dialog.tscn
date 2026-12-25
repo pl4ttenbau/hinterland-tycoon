@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/dialogs/industries/industries_tab.tscn" id="4_industries"]
 [ext_resource type="Script" path="res://game/gamescripts/ui/dialogs/common/category_tabs.gd" id="5_tabs"]
 [ext_resource type="PackedScene" path="res://scenes/ui/dialogs/passengers/passengers_tab.tscn" id="6_passengers"]
+[ext_resource type="PackedScene" path="res://scenes/ui/dialogs/industries/goods_tab.tscn" id="7_goods"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_pages"]
 content_margin_top = 4.0
@@ -40,6 +41,11 @@ unique_name_in_owner = true
 layout_mode = 2
 
 [node name="Industries" parent="Panel/Padding/Layout/Content/Pages" instance=ExtResource("4_industries")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="Goods" parent="Panel/Padding/Layout/Content/Pages" instance=ExtResource("7_goods")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2

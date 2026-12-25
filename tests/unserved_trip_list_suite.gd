@@ -74,7 +74,7 @@ func test_tab() -> bool:
 	var dialog: WorldDialog = _open_dialog()
 	await tree.process_frame
 	var tab: PassengersTab = dialog.get_node("%Passengers")
-	check((dialog.get_node("%Pages") as TabContainer).get_current_tab_control() == tab, "The third tab shows the passengers")
+	check((dialog.get_node("%Pages") as TabContainer).get_current_tab_control() == tab, "The last tab shows the passengers")
 	var filter: OptionButton = tab.get_node("%TownFilter")
 	var list: UnservedTripList = tab.get_node("%UnservedTripList")
 	var table: Tree = list.get_node("%TripsTable")
