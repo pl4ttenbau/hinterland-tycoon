@@ -5,7 +5,11 @@ class_name VehiclePlacer extends Node
 @export var trains: Array[Train3D] = []
 @export var start_vehicles_spawned: bool = false
 
+## The player's road vehicles. The vehicle list, the lines and scrapping go by this list.
 var road_vehicles: Array[RoadVehicle3D] = []
+## Trucks the industries have rented for a trip (IndustryTruckRun). Kept apart from the player's, but as solid as they
+## are: whatever asks "is something in the way?" has to look at all_road_vehicles().
+var hired_trucks: Array[RoadVehicle3D] = []
 ## User-facing reason for a rejected depot spawn, read by the selection dialog.
 var last_road_spawn_error: String = ""
 const ROAD_DEPOT_SPAWN_DISTANCE: float = 10.0
@@ -47,11 +51,55 @@ func spawn_road_vehicle(type_key: String, road_numbers: Array[int], backwards: b
 	if start_distance > vehicle.route.curve.get_baked_length():
 		vehicle.free()
 		return null
+	_put_on_road(vehicle, start_distance, road_vehicles)
+	return vehicle
+
+## Everything that drives on the roads: the player's vehicles and the industries' rented trucks.
+func all_road_vehicles() -> Array[RoadVehicle3D]:
+	return road_vehicles + hired_trucks
+
+## A rented truck at road node `from`, in its lane and facing `towards`, another node of the same road. Free for the
+## player and in none of their lists. It stands still until it gets a route. Null when it can't be placed, for example
+## because another vehicle stands there.
+func spawn_hired_truck(type_key: String, from: RoadNode, towards: RoadNode) -> RoadVehicle3D:
+	var paths: Array[Path3D] = _resolve_road_paths([from.parent_line.num])
+	if paths.is_empty():
+		return null
+	var vehicle := RoadVehicle3D.of(type_key)
+	if vehicle == null:
+		return null
+	var backwards: bool = towards.offset() < from.offset()
+	if not vehicle.set_route(paths, backwards):
+		vehicle.free()
+		return null
+	# Distances count in the driving direction. Keep the whole truck on the road when the node is one of its ends.
+	var length: float = vehicle.route.curve.get_baked_length()
+	var room: float = minf(vehicle.dimensions_metres.z * 0.6, length * 0.5)
+	var start: float = clampf(length - from.offset() if backwards else from.offset(), room, length - room)
+	vehicle.hired = true
+	_put_on_road(vehicle, start, hired_trucks)
+	# Nothing for the player to load or unload by hand.
+	vehicle.inventory_component.remove_from_group(InventoryContainer.GROUP)
+	_move_into_lane(vehicle, paths[0])
+	if _is_road_spawn_occupied(vehicle):
+		vehicle.free()
+		return null
+	vehicle.clear_route()
+	return vehicle
+
+## Into the world and into `list`, which it leaves again by itself when it goes.
+func _put_on_road(vehicle: RoadVehicle3D, start_distance: float, list: Array[RoadVehicle3D]) -> void:
 	add_child(vehicle)
 	_place_road_vehicle_at_path_start(vehicle, start_distance)
-	road_vehicles.append(vehicle)
-	vehicle.tree_exiting.connect(func(): road_vehicles.erase(vehicle), CONNECT_ONE_SHOT)
-	return vehicle
+	list.append(vehicle)
+	vehicle.tree_exiting.connect(func(): list.erase(vehicle), CONNECT_ONE_SHOT)
+
+## From the centre line into the right-hand lane it will drive in (RoadVehicleRoute.lane_offset), so it doesn't slide
+## sideways into it when it sets off.
+func _move_into_lane(vehicle: RoadVehicle3D, path: Path3D) -> void:
+	var lane: float = RoadVehicleRoute.lane_on(path, vehicle.dimensions_metres.x * 0.5)
+	var forward: Vector3 = Vector3(vehicle.global_basis.z.x, 0.0, vehicle.global_basis.z.z).normalized()
+	vehicle.global_position += forward.cross(Vector3.UP) * lane
 
 ## Depot cars are parked until the player enters or a driving path is assigned.
 ## Distance is measured along the road, not as a straight offset from its node.
@@ -77,12 +125,8 @@ func spawn_road_vehicle_at_depot(type_key: String, depot: RoadDepotData) -> Road
 	)
 	if vehicle == null:
 		return _reject_road_depot_spawn("Could not spawn: the road must extend at least 10 m from the depot.")
-	# Leave the depot in the right-hand lane the bus will drive (RoadVehicleRoute.lane_offset), so it
-	# doesn't slide sideways into it when it sets off. Done before the occupancy check, which then
-	# measures from where the vehicle really stands.
-	var lane: float = RoadVehicleRoute.lane_on(paths[0], vehicle.dimensions_metres.x * 0.5)
-	var forward: Vector3 = Vector3(vehicle.global_basis.z.x, 0.0, vehicle.global_basis.z.z).normalized()
-	vehicle.global_position += forward.cross(Vector3.UP) * lane
+	# Before the occupancy check, which then measures from where the vehicle really stands.
+	_move_into_lane(vehicle, paths[0])
 	if _is_road_spawn_occupied(vehicle):
 		vehicle.free()
 		return _reject_road_depot_spawn("Move the vehicle at the spawn point before spawning another.")
@@ -94,7 +138,7 @@ func spawn_road_vehicle_at_depot(type_key: String, depot: RoadDepotData) -> Road
 
 ## Include pending spawns before the physics server has registered their shapes.
 func _is_road_spawn_occupied(candidate: RoadVehicle3D) -> bool:
-	for other: RoadVehicle3D in road_vehicles:
+	for other: RoadVehicle3D in all_road_vehicles():
 		if other == candidate or not is_instance_valid(other):
 			continue
 		var clearance: float = (candidate.dimensions_metres.z + other.dimensions_metres.z) * 0.5 + 0.5

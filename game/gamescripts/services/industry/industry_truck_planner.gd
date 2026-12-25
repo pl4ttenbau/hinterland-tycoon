@@ -113,6 +113,7 @@ static func _trip(sender: Industry3D, stock: GoodsInventory, target: Industry3D,
 	trip.good = good
 	trip.amount = load_size
 	trip.truck = truck
+	trip.road = path
 	trip.road_km = road_metres / 1000.0
 	trip.rent = price
 	trip.earnings = earnings

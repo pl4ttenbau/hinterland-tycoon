@@ -57,6 +57,9 @@ var plan_execution := preload("res://game/gamescripts/services/routing/road_plan
 ## LineAssignment only, which also gives the vehicle a copy of the line's plan.
 @export var line_num: int = 0
 
+## An industry has rented it for a trip (IndustryTruckRun): not the player's, who can't get in.
+var hired: bool = false
+
 ## Temporary driving geometry and progress, not a service itinerary or pathfinder.
 var route := RoadVehicleRoute.new()
 var player_driving: bool = false

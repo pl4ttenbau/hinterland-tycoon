@@ -62,7 +62,7 @@ func enter_train(train: Train3D) -> bool:
 
 
 func enter_road_vehicle(vehicle: RoadVehicle3D) -> bool:
-	if not is_instance_valid(vehicle):
+	if not is_instance_valid(vehicle) or vehicle.hired:
 		return false
 	return _board(vehicle, vehicle.camera)
 

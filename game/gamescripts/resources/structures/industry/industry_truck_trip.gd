@@ -9,6 +9,8 @@ var good: StringName
 ## In units; always a full truck.
 var amount: float
 var truck: RoadVehicleTypeData
+## The way there, from the sender's road exit to the target's (RoadPathfinder.find_path()).
+var road: Array[RoadNode] = []
 ## Along the road, in kilometres of the game world (1000 metres = 1 km, as in MapDistance).
 var road_km: float
 ## What the sender pays for the truck, in DM.
