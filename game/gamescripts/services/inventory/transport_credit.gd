@@ -23,7 +23,7 @@ static func credit(key: StringName, parts: Dictionary, target_id: int, target_po
 		for maker: IndustryData in makers:
 			# Paid only for what counted, so goods that others made and this station passed on earn nothing extra.
 			var counted: float = maker.record_transport(float(parts[origin]) * maker.produced_total / made)
-			maker.earn(CargoValue.of(key, counted, maker.pos, target_pos))
+			maker.as_owner.earn(CargoValue.of(key, counted, maker.pos, target_pos))
 
 
 ## The industries that make `key` and put it into the storage with this instance id.

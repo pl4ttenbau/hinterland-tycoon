@@ -3,7 +3,10 @@ class_name IndustryData extends GameEntityData
 
 @export var pos: Vector3
 @export var ind_type: IndustryType
-@export var ind_name: String
+@export var ind_name: String:
+	set(value):
+		ind_name = value
+		as_owner.owner_name = value
 ## Player-built mines draw from these shared deposit cells.
 @export_storage var mine_reserves: Array[MineralReserve] = []
 
@@ -24,19 +27,13 @@ static var _last_ind_num: int = 0
 ## What every industry has at the start, in DM: enough for a first rented truck before anyone has moved its goods.
 const STARTING_WEALTH: float = 1_000.0
 
-## The industry's own money, in DM. It earns when goods it made are delivered (TransportCredit), and pays the rent
-## for its own trucks (IndustryTruckRun). Not the player's money, and not TownData.wealth.
-var wealth: float = STARTING_WEALTH
-
-
-## Paid for delivered goods; how much they are worth is up to CargoValue.
-func earn(amount: float) -> void:
-	wealth += maxf(0.0, amount)
-
-
-## Pay for something; whoever asks checks first whether there is enough.
-func pay(amount: float) -> void:
-	wealth = maxf(0.0, wealth - maxf(0.0, amount))
+## The industry as an owner, of the trucks it rents, with its money.
+@export_storage var as_owner: OwnerData = OwnerData.of(EnumOwnerKind.INDUSTRY, "", STARTING_WEALTH)
+## The money of as_owner, in DM. It earns when goods it made are delivered (TransportCredit; how much is up to
+## CargoValue), and pays the rent for its own trucks (IndustryTruckRun). Not to be confused with TownData.wealth.
+var wealth: float:
+	set(value): as_owner.money = value
+	get(): return as_owner.money
 #endregion
 
 #region Statistics

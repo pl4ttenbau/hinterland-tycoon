@@ -138,7 +138,7 @@ static func _point_at(node: RoadNode) -> RoutePoint:
 #region Goods and money
 ## The sender still has the goods, not counting the player's, and the rent.
 static func _can_send(for_trip: IndustryTruckTrip) -> bool:
-	if not is_instance_valid(for_trip.sender) or for_trip.sender.industry.wealth < for_trip.rent:
+	if not is_instance_valid(for_trip.sender) or not for_trip.sender.industry.as_owner.can_afford(for_trip.rent):
 		return false
 	var stock: GoodsInventory = for_trip.sender.get_inventory()
 	return stock != null and IndustryTruckPlanner.own_stock(stock, for_trip.good) >= for_trip.amount
@@ -154,7 +154,7 @@ static func _load(for_trip: IndustryTruckTrip, into: GoodsInventory) -> bool:
 	transaction.change(stock, for_trip.good, -1, -for_trip.amount).change(into, for_trip.good, -1, for_trip.amount)
 	return transaction.transact(func() -> void:
 		stock.deliveries.restore_delivered(for_trip.good, players)
-		for_trip.sender.industry.pay(for_trip.rent))
+		for_trip.sender.industry.as_owner.spend(for_trip.rent))
 
 
 ## Unload at the target and earn the money. False when it is gone or has no room for the whole load.
@@ -169,7 +169,7 @@ func _unload() -> bool:
 	return transaction.transact(func() -> void:
 		if is_instance_valid(trip.sender):
 			trip.sender.industry.record_own_transport(trip.amount)
-			trip.sender.industry.earn(trip.earnings))
+			trip.sender.industry.as_owner.earn(trip.earnings))
 
 
 ## Put the goods back into the sender's storage, wherever the truck is, and end the trip. Even when the storage is full by
