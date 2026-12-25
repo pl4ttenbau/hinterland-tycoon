@@ -331,6 +331,11 @@ func _test_movement() -> bool:
 	self.check(is_equal_approx(dynamics.stopping_distance(5.0), 25.0 / (2.0 * service) + 5.0 * TrainDynamics.brake_response_seconds()),
 		"Stopping distance follows the consist's brakes and their build-up")
 	self.check(is_equal_approx(dynamics.approach_speed(dynamics.stopping_distance(5.0)), 5.0), "Approach speed is the inverse of stopping distance")
+	## Without an authored effort the wheels' grip decides, and that is not the grip prices are estimated with.
+	engine_type.tractive_effort_kn = null
+	self.check(is_equal_approx(movement.get_dynamics().traction_force(0.0), 20000.0 * GameConstants.GRAVITY * RailPhysics.DEFAULT_ADHESION),
+		"Without a catalogued effort the train pulls what its wheels can transmit")
+	engine_type.tractive_effort_kn = 10.0
 	movement.speed.target = 0.5
 	movement.update_speed(1.0)
 	self.check(is_zero_approx(movement.speed_mps), "Target requests before startup do not move the train")

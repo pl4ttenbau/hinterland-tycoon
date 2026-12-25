@@ -54,9 +54,9 @@ const STOP_REACHED_METRES: float = 0.5
 const BRAKE_RELEASE_SECONDS: float = 2.0
 ## Most acceleration the driver asks traction for. Physics says what a locomotive *can* do: a light
 ## Saxon IV K manages 1.1 m/s² at full regulator and cutoff, right at the slipping limit. Drivers never
-## run like that; passenger trains are driven at about 0.3–0.5 m/s², and a narrow-gauge steam train
-## pulls away far more gently. Heavy trains stay below this anyway, because their pull runs out first.
-const DRIVER_MAX_ACCELERATION: float = 0.2
+## run like that; passenger trains are driven at about 0.3–0.5 m/s². This is the gentle end of it (0.2 until
+## 2026-12-25, which felt slow on level track). Heavy trains stay below it anyway: their pull runs out first.
+const DRIVER_MAX_ACCELERATION: float = 0.3
 
 ## Elapsed engine time since start, preserving the former motor API.
 var running_time: int:

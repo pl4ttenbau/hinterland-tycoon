@@ -15,11 +15,11 @@ notification:
 | --- | --- |
 | Maximum speed | Slowest `max_speed_kmh` in the consist; 6 m/s (the former fixed speed) if none is known |
 | Mass | Sum of service masses (`service_mass_tonnes`, else `mass_tonnes`); 10 t for a vehicle without mass |
-| Traction force | `min(tractive effort, 0.8 · power / v)`, summed over powered vehicles; the tractive effort uses the [pricing estimate](vehicle-pricing.md) (adhesive mass × 9.81 × 0.25) when not authored |
+| Traction force | `min(tractive effort, 0.8 · power / v)`, summed over powered vehicles; when not authored, the tractive effort is what the wheels can transmit: adhesive mass × 9.81 × 0.30 (`RailPhysics.DEFAULT_ADHESION`; [prices](vehicle-pricing.md) keep their own 0.25) |
 | Throttle | Opens from idle to full over 8 s (`NOTCH_UP_SECONDS`), shut while braking, releasing brakes or standing without a target |
 | Running resistance | Strahl: `2.5 + k · ((v_kmh + 12) / 10)²` ‰ of the weight; k = 0.033 (passenger), 0.05 when freight wagons dominate |
 | Rotating mass | ξ = 1.2 for locomotives running light, 1.06 for trains |
-| Acceleration | `(traction − resistance) / (ξ · mass)`, but at most 0.2 m/s² (`DRIVER_MAX_ACCELERATION`: drivers do not use full pull on light consists); the train settles where traction equals resistance if its target is out of reach; 0.3 m/s² for a motor without any data; zero for an unpowered consist |
+| Acceleration | `(traction − resistance) / (ξ · mass)`, but at most 0.3 m/s² (`DRIVER_MAX_ACCELERATION`: drivers do not use full pull on light consists); the train settles where traction equals resistance if its target is out of reach; 0.3 m/s² for a motor without any data; zero for an unpowered consist |
 | Brake percentage | Σ `braked_mass_tonnes` / mass; 65 % of a vehicle's mass when not catalogued, 0 for unbraked vehicles |
 | Full brake | Brake percentage / 100 m/s² (0.65 by default), plus resistance; only when running over the planned stopping curve |
 | Service braking | 50 % of the full brake: the brake control, lowering the target, and stopping ahead |

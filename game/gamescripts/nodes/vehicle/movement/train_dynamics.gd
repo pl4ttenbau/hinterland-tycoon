@@ -81,12 +81,9 @@ static func of_types(types: Array[VehicleTypeData]) -> TrainDynamics:
 		var power_known: bool = _positive(veh_type.motor_power_kw)
 		if power_known:
 			dynamics.power_w += float(veh_type.motor_power_kw) * 1000.0
-		## Shares the pricing estimate: authored effort, otherwise adhesion of the adhesive service mass.
-		## The adhesion limit is not applied on top of authored values: published starting efforts already
-		## are what the wheels can transmit, often at a better μ than the game's cautious estimate.
-		var effort_kn: Variant = RailVehicleTypeData.PRICING.tractive_effort_for(veh_type)
-		if effort_kn != null:
-			dynamics.tractive_effort_n += float(effort_kn) * 1000.0
+		var effort_n: float = _starting_effort(veh_type)
+		if effort_n > 0.0:
+			dynamics.tractive_effort_n += effort_n
 		elif not power_known:
 			dynamics.has_unspecified_motor = true
 	if is_finite(slowest):
@@ -96,6 +93,15 @@ static func of_types(types: Array[VehicleTypeData]) -> TrainDynamics:
 	if freight_wagons > passenger_wagons:
 		dynamics.strahl_k = RailPhysics.STRAHL_K_MIXED_FREIGHT
 	return dynamics
+
+## Starting tractive effort of one motor vehicle in newtons: authored, otherwise what the wheels can transmit
+## (RailPhysics.adhesion_limit); 0 if the catalog knows neither effort nor mass. The adhesion limit is not applied
+## on top of authored values: published starting efforts already are what the wheels can transmit.
+static func _starting_effort(veh_type: VehicleTypeData) -> float:
+	if veh_type.tractive_effort_kn != null:
+		return float(veh_type.tractive_effort_kn) * 1000.0 if _positive(veh_type.tractive_effort_kn) else 0.0
+	var adhesive_tonnes: Variant = veh_type.get_adhesive_mass_tonnes()
+	return RailPhysics.adhesion_limit(float(adhesive_tonnes) * 1000.0) if _positive(adhesive_tonnes) else 0.0
 
 #region Forces
 ## Tractive effort at the rail for the given speed and throttle (0..1): the starting effort up to the
