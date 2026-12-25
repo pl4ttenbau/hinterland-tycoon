@@ -39,6 +39,8 @@ func _run() -> void:
 		self.check(false, "Production train spawn test did not finish")
 	if self._test_movement() != true:
 		self.check(false, "Movement test did not finish")
+	if self._test_slopes() != true:
+		self.check(false, "Slope test did not finish")
 	print("Train movement tests: %d passed, %d failures" % [self.passed, self.failures])
 	self.get_tree().quit.call_deferred(0 if self.failures == 0 else 1)
 
@@ -405,3 +407,73 @@ func _test_movement() -> bool:
 	controller_host.free()
 	train.free()
 	return true
+
+## Uphill trains get slower, too heavy ones creep instead of getting stuck, and braking is the same as on the level.
+func _test_slopes() -> bool:
+	var train: Train3D = load(Train3D.EMPTY_SCENE_PATH).instantiate()
+	var movement: TrainMovement = train.movement
+	## 10 kN on 20 t, 36 km/h, as in _test_movement().
+	var engine_type := VehicleTypeData.new()
+	engine_type.has_motor = true
+	engine_type.max_speed_kmh = 36
+	engine_type.mass_tonnes = 20.0
+	engine_type.tractive_effort_kn = 10.0
+	engine_type.motor_power_kw = 1000.0
+	engine_type.length_metres = 10.0
+	train.add_vehicle(self.make_vehicle(train, engine_type), true)
+	var path := ActiveRailVehiclePath.new()
+	path.movement = movement
+	movement.active_path = path
+	movement.m_passed_since_start = 100.0
+
+	## 50 ‰ on the map: 20 t · 9.81 · 0.05 · 0.66 = 6.5 kN. The curve is a bit longer than its flat length.
+	path.curve = self._slope(50.0)
+	self.check(absf(movement.get_grade_force() - 6475.0) < 20.0, "Uphill pulls back with the scaled slope: %.0f N" % movement.get_grade_force())
+	path.curve = self._slope(-50.0)
+	self.check(absf(movement.get_grade_force() + 6475.0) < 20.0, "Downhill pushes: %.0f N" % movement.get_grade_force())
+
+	var level: float = self._speed_after(movement, 0.0, 0.0, 25.0)
+	var uphill: float = self._speed_after(movement, 50.0, 0.0, 25.0)
+	var downhill: float = self._speed_after(movement, -50.0, 0.0, 25.0)
+	self.check(uphill > TrainMovement.HILL_CRAWL_MPS and uphill < level * 0.7, "Uphill it starts much slower: %.2f, level %.2f m/s" % [uphill, level])
+	self.check(downhill >= level, "Downhill at least as quick: %.2f m/s" % downhill)
+	self.check(is_equal_approx(self._speed_after(movement, -100.0, 0.0, 90.0), 10.0), "but never above the top speed")
+
+	## 100 ‰: 13 kN, more than the engine has.
+	self.check(is_equal_approx(self._speed_after(movement, 100.0, 0.0, 60.0), TrainMovement.HILL_CRAWL_MPS), "Too steep to start: it creeps up")
+	self.check(is_equal_approx(self._speed_after(movement, 100.0, 10.0, 120.0), TrainMovement.HILL_CRAWL_MPS), "Arriving at full speed, it slows down to the same")
+
+	## Braking for 3 s from 5 m/s.
+	var braked: Array[float] = []
+	for permille: float in [0.0, 100.0, -100.0]:
+		braked.append(self._speed_after(movement, permille, 5.0, 3.0, true))
+	self.check(braked[0] < 5.0 and is_equal_approx(braked[0], braked[1]) and is_equal_approx(braked[0], braked[2]), "Brakes work the same on every slope: %s" % [braked])
+
+	engine_type.has_motor = false
+	self.check(is_zero_approx(self._speed_after(movement, -100.0, 0.0, 20.0)), "Without a motor nothing rolls away")
+	movement.stop()
+	movement.active_path = null
+	path.free()
+	train.free()
+	return true
+
+## A straight track, 2 km long, rising by `permille`.
+func _slope(permille: float) -> Curve3D:
+	var curve := Curve3D.new()
+	curve.add_point(Vector3.ZERO)
+	curve.add_point(Vector3(0, 2000.0 * permille / 1000.0, -2000))
+	return curve
+
+## The speed after driving at full power (or braking) on a slope for some time. The train doesn't move along, so it
+## stays on the slope.
+func _speed_after(movement: TrainMovement, permille: float, start_speed: float, seconds: float, brake: bool = false) -> float:
+	movement.active_path.curve = self._slope(permille)
+	movement.stop()
+	movement.start()
+	movement.speed.target = 1.0
+	movement.speed.brake_applied = brake
+	movement.speed.current = start_speed / 10.0
+	self.simulate(movement, seconds, false)
+	var reached: float = movement.speed_mps
+	movement.speed.brake_applied = false
+	return reached

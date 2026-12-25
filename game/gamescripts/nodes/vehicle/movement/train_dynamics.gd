@@ -60,9 +60,7 @@ static func of_types(types: Array[VehicleTypeData]) -> TrainDynamics:
 	for veh_type: VehicleTypeData in types:
 		if _positive(veh_type.max_speed_kmh):
 			slowest = minf(slowest, RailPhysics.kmh_to_mps(float(veh_type.max_speed_kmh)))
-		## Vehicles run in working order: fuel, water and sand count, so use the service mass.
-		var running_tonnes: Variant = veh_type.get_service_mass_tonnes()
-		var vehicle_kg: float = (float(running_tonnes) if running_tonnes != null else DEFAULT_VEHICLE_MASS_TONNES) * 1000.0
+		var vehicle_kg: float = vehicle_mass_kg(veh_type)
 		dynamics.mass_kg += vehicle_kg
 		## Braked mass: authored (0 = unbraked), else the default share of this vehicle's mass.
 		var braked: Variant = veh_type.braked_mass_tonnes
@@ -93,6 +91,11 @@ static func of_types(types: Array[VehicleTypeData]) -> TrainDynamics:
 	if freight_wagons > passenger_wagons:
 		dynamics.strahl_k = RailPhysics.STRAHL_K_MIXED_FREIGHT
 	return dynamics
+
+## Mass of one vehicle in working order: fuel, water and sand count, so it is the service mass.
+static func vehicle_mass_kg(veh_type: VehicleTypeData) -> float:
+	var running_tonnes: Variant = veh_type.get_service_mass_tonnes()
+	return (float(running_tonnes) if running_tonnes != null else DEFAULT_VEHICLE_MASS_TONNES) * 1000.0
 
 ## Starting tractive effort of one motor vehicle in newtons: authored, otherwise what the wheels can transmit
 ## (RailPhysics.adhesion_limit); 0 if the catalog knows neither effort nor mass. The adhesion limit is not applied
