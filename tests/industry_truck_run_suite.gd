@@ -46,7 +46,7 @@ func run(scene_tree: SceneTree) -> int:
 	for frame: int in range(4):
 		await tree.process_frame
 
-	for test: StringName in [&"test_drive", &"test_not_the_players", &"test_in_the_way", &"test_goods", &"test_players_goods", &"test_target_full", &"test_cannot_go_on", &"test_stuck", &"test_cannot_leave"]:
+	for test: StringName in [&"test_drive", &"test_not_the_players", &"test_click", &"test_in_the_way", &"test_goods", &"test_players_goods", &"test_target_full", &"test_cannot_go_on", &"test_stuck", &"test_cannot_leave"]:
 		_make_industries()
 		if await call(test) != true:
 			check(false, "%s aborted" % test)
@@ -154,6 +154,52 @@ func test_not_the_players() -> bool:
 	control.free()
 	player.free()
 	truck.free()
+	return true
+
+## A click on it tells whose it is, what it carries and where it's going; a click on an own truck gets in.
+func test_click() -> bool:
+	sender.industry.ind_name = "VEB Holz"
+	var drive: IndustryTruckRun = IndustryTruckRun.start(_trip(0, 3))
+	var truck: RoadVehicle3D = drive.vehicle
+	var old_player: PlayerAvatar = GlobalState.player
+	var old_camera: Camera3D = GlobalState.active_cam
+	var old_mouse: Input.MouseMode = Input.mouse_mode
+	var player: PlayerAvatar = load("res://scenes/subscenes/player.tscn").instantiate()
+	host.add_child(player)
+	GlobalState.player = player
+	check(truck.on_click(), "The click does something")
+	var dialog := UiState.current_diag as VehicleInfoDialog
+	check(dialog != null and not player.control.is_in_vehicle(), "It opens a dialog instead of getting in")
+	if dialog != null:
+		check(dialog.title_text == truck.vehicle_obj.veh_type.display_name, "Headed with the truck: %s" % dialog.title_text)
+		check(dialog.get_node("%VehicleOwner").text == "VEB Holz", "Whose it is: %s" % dialog.get_node("%VehicleOwner").text)
+		check(dialog.get_node("%Load").text.begins_with("12") and dialog.get_node("%Load").text.ends_with(" Boards"), "What it carries: %s" % dialog.get_node("%Load").text)
+		check(dialog.get_node("%Heading").visible and dialog.get_node("%Heading").text == "Yard", "Where it goes: %s" % dialog.get_node("%Heading").text)
+		check(not truck.on_click(), "No second dialog on top")
+		drive.returning = true
+		dialog.refresh()
+		check(dialog.get_node("%Heading").text == "VEB Holz, bringing the goods back", "It follows the trip: %s" % dialog.get_node("%Heading").text)
+		truck.free()
+		dialog.refresh()
+		await tree.process_frame
+		check(not is_instance_valid(dialog) and UiState.current_diag == null, "It closes when the truck is gone")
+	var own := RoadVehicle3D.of("trabant_601_green")
+	own.freeze = true
+	host.add_child(own)
+	check(own.on_click(), "Nobody's car answers a click, too")
+	dialog = UiState.current_diag as VehicleInfoDialog
+	check(dialog != null and dialog.get_node("%VehicleOwner").text == "Nobody" and dialog.get_node("%Load").text == "Nothing" and not dialog.get_node("%Heading").visible, "It has no owner, load or trip")
+	if dialog != null:
+		dialog.close_all()
+		await tree.process_frame
+	own.owned_by = player.company.as_owner
+	check(own.on_click() and player.control.current_road_vehicle() == own and UiState.current_diag == null, "The player gets into their own")
+	player.control.exit_vehicle()
+	own.free()
+	player.free()
+	GlobalState.player = old_player
+	GlobalState.active_cam = old_camera
+	Input.mouse_mode = old_mouse
 	return true
 
 ## Nothing else is placed where it stands, and its road can't be split under it.

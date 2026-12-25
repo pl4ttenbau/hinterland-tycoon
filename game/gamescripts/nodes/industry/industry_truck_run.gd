@@ -55,10 +55,27 @@ static func sent_by(sender: Industry3D) -> IndustryTruckRun:
 	if not is_instance_valid(Managers.vehicles):
 		return null
 	for truck: RoadVehicle3D in Managers.vehicles.hired_trucks:
-		for child: Node in truck.get_children():
-			if child is IndustryTruckRun and child.trip.sender == sender:
-				return child
+		var run: IndustryTruckRun = of_truck(truck)
+		if run != null and run.trip.sender == sender:
+			return run
 	return null
+
+
+## The trip `truck` is making, or null when it isn't a rented one.
+static func of_truck(truck: Node) -> IndustryTruckRun:
+	for child: Node in truck.get_children():
+		if child is IndustryTruckRun:
+			return child
+	return null
+
+
+## Where it is going, for the player: "Yard", or "Sawmill, bringing the goods back".
+func heading() -> String:
+	if not returning and is_instance_valid(trip.target):
+		return IndustryList.name_of(trip.target.industry)
+	if is_instance_valid(trip.sender):
+		return "%s, bringing the goods back" % IndustryList.name_of(trip.sender.industry)
+	return "Nowhere"
 
 
 ## For the player: "Truck to Yard: 12 Boards", or "Truck coming back with 12 Boards".

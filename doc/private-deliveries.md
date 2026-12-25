@@ -55,7 +55,7 @@ With these, no trip pays from 9 km of road on. 1 km is 1000 metres of the game w
 
 The Industries tab of the World dialog (key M) has the columns "Own trucks" (the share of its production an industry
 delivered itself; "Transported" is the player's share) and "Wealth". For the selected industry, the line above its
-connections says where its truck is heading.
+connections says where its truck is heading. A click on a truck shows whose it is, what it carries and where it's going.
 
 ## The classes
 
@@ -74,6 +74,6 @@ in the way has to use `all_road_vehicles()`.
 
 - **Prices** by supply, demand and distance. Only `CargoValue` has to change.
 - **Owners:** every truck belongs to the industry that rented it (`VehicleData.owned_by`), and the player can only drive
-  their own. A click could show whose it is; industries could belong to someone, too.
+  their own. Industries could belong to someone, too.
 - **Trucks that fit the time** of the map, once there are enough models. `IndustryTruckPlanner.truck_for()` chooses them.
 - A truck for liquids; trucks that park at the industry instead of disappearing.

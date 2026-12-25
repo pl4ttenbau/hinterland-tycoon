@@ -56,6 +56,15 @@ func owns(vehicle: Node3D) -> bool:
 	return whose != null and whose == avatar.company.as_owner
 
 
+## The player clicked `vehicle` (a RoadVehicle3D or a RailVehicle3D) in the world: they get into their own, and see whose
+## it is for any other (VehicleInfoDialog). Returns whether the click did something.
+func click_vehicle(vehicle: Node3D) -> bool:
+	var whole: Node3D = vehicle.train3d if vehicle is RailVehicle3D else vehicle
+	if not is_instance_valid(whole):
+		return false
+	return enter_vehicle(vehicle) if owns(whole) else GameDialog.open(VehicleInfoDialog.create(whole))
+
+
 func enter_vehicle(vehicle: Node3D) -> bool:
 	if vehicle is RoadVehicle3D:
 		return enter_road_vehicle(vehicle)
