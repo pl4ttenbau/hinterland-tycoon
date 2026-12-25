@@ -29,7 +29,6 @@ func _check_consist() -> bool:
 	var picker := VehicleListUi.new()
 	picker.all_vehicle_types = [coach]
 	picker.depot_track = track
-	picker.hide_wagons = false
 	picker.filter()
 	var available := picker.filtered.has(coach)
 	track.infr_type_key = "1000_MM"

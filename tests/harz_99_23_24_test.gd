@@ -39,7 +39,7 @@ func _test_locomotive() -> bool:
 	var picker := VehicleListUi.new()
 	picker.all_vehicle_types = [definition]
 	picker.depot_track = track
-	picker.hide_wagons = true
+	picker.shown = VehicleListUi.Show.LOCOMOTIVES
 	check(picker.filtered.has(definition), "Available in the metre-gauge locomotive picker")
 	track.infr_type_key = "750_MM"
 	picker.filter()

@@ -1,6 +1,6 @@
 extends RefCounted
 ## The TrainCompositionDialog: a click in the catalog adds a vehicle to the train shown from the side, the buttons in
-## the heading move and remove the selected one, long trains scroll, and the dialog fits small screens (GameDialog).
+## the heading move and remove the selected one, the catalog can show only locomotives or only wagons, long trains scroll, and the dialog fits small screens (GameDialog).
 ## Buying is covered by radial_actions_suite.gd.
 
 var passed: int = 0
@@ -22,7 +22,7 @@ func run(scene_tree: SceneTree) -> int:
 	viewport = SubViewport.new()
 	viewport.size = Vector2i(1280, 800)
 	tree.root.add_child(viewport)
-	for test: StringName in [&"test_train", &"test_catalog_clicks", &"test_long_train", &"test_small_screens"]:
+	for test: StringName in [&"test_train", &"test_catalog_clicks", &"test_catalog_filter", &"test_long_train", &"test_small_screens"]:
 		dialog = (load("res://scenes/ui/dialogs/train_composition/train_composition_dialog.tscn") as PackedScene).instantiate()
 		viewport.add_child(dialog)
 		await tree.process_frame
@@ -100,6 +100,37 @@ func test_catalog_clicks() -> bool:
 	check(_shown().size() == 2, "The wheel adds nothing")
 	return true
 
+## The keys the catalog offers right now.
+func _offered() -> Array[String]:
+	var keys: Array[String] = []
+	for item: VehicleListItemUi in dialog.get_node("%AddableVehiclesList").get_node("%ItemsContainer").get_children():
+		keys.append(item.veh_type_key)
+	return keys
+
+## All, Locomotives and Wagons in the catalog's heading: together the last two are exactly the first.
+func test_catalog_filter() -> bool:
+	var all: Array[String] = _offered()
+	var show_all: Button = dialog.get_node("%ShowAll")
+	var show_locomotives: Button = dialog.get_node("%ShowLocomotives")
+	check(show_all.button_pressed and all.has("mpsb_12") and all.has("mpsb_wismar_wagon"), "All vehicles at first")
+	check(not all.has("mpsb_12_tender"), "but no tenders: they come with their locomotive")
+	_add("mpsb_12")
+
+	show_locomotives.button_pressed = true
+	show_locomotives.pressed.emit()
+	var locomotives: Array[String] = _offered()
+	check(not show_all.button_pressed, "Only one filter at a time")
+	check(locomotives.has("mpsb_12") and locomotives.has("wismar_railbus") and not locomotives.has("mpsb_wismar_wagon"), "Locomotives and railcars: %s" % [locomotives])
+	_press("%ShowWagons")
+	var wagons: Array[String] = _offered()
+	check(wagons.has("mpsb_wismar_wagon") and not wagons.has("mpsb_12") and not wagons.has("mpsb_12_tender"), "Wagons, still without tenders: %s" % [wagons])
+	check(locomotives.size() + wagons.size() == all.size(), "Every vehicle is one or the other")
+	check(_keys() == (["mpsb_12"] as Array[String]), "The filter leaves the train alone")
+
+	_press("%ShowAll")
+	check(_offered() == all, "All again")
+	return true
+
 func test_long_train() -> bool:
 	var panel: Control = dialog.get_node("Panel")
 	var width: float = panel.size.x
@@ -124,6 +155,7 @@ func test_small_screens() -> bool:
 		var rect: Rect2 = panel.get_global_rect()
 		check(rect.position.x >= 0.0 and rect.end.x <= screen.x and rect.position.y >= 0.0 and rect.end.y <= screen.y, "It fits %s: %s" % [screen, rect])
 		check(rect.encloses(buy.get_global_rect()), "Buy train is inside at %s" % screen)
+		check(rect.encloses((dialog.get_node("%ShowWagons") as Control).get_global_rect()), "The catalog's filter is inside at %s" % screen)
 		check(items.columns == (2 if screen.x >= 1024 else 1), "Catalog columns at %s: %d" % [screen, items.columns])
 	viewport.size = Vector2i(1280, 800)
 	return true

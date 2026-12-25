@@ -240,7 +240,7 @@ sources and targets shown below the selected industry (ConnectionList), and the 
 all pairs of the map with what waits at the producer, and the filter by good.
 
 Compose train: `sh tests/run-tests.sh train_composition` checks the train shown from the side, adding,
-moving and removing vehicles, long trains and small screens.
+moving and removing vehicles, the catalog's filter (all, locomotives, wagons), long trains and small screens.
 
 Unserved trips: `sh tests/run-tests.sh unserved_trip_list` checks the Passengers tab
 of the WorldDialog: its rows and their order, the town filter, the clickable towns and

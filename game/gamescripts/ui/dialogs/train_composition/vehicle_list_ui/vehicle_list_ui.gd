@@ -1,8 +1,11 @@
 ## The train composition dialog's catalog: every rail vehicle type that fits the
-## depot's track gauge, optionally only powered ones (hide_wagons). Items report
+## depot's track gauge, or only the locomotives or only the wagons of them (shown). Items report
 ## clicks through SignalBus.dialog_vehicle_selection; the list passes them on as
 ## selection_changed. The items stand side by side in as many columns as fit.
 class_name VehicleListUi extends MarginContainer
+
+## Which vehicles the list offers. LOCOMOTIVES are all with an engine of their own, so railcars too.
+enum Show { ALL, LOCOMOTIVES, WAGONS }
 
 const ITEMS_SCENE_PATH = "res://scenes/ui/list/vehicle_list/vehicle_list_item.tscn"
 
@@ -19,10 +22,9 @@ signal selection_changed(veh_type_key: String)
 
 var depot_track: RailTrackData
 
-@export var hide_wagons: bool = false:
-	get(): return hide_wagons
+@export var shown: Show = Show.ALL:
 	set(value):
-		hide_wagons = value
+		shown = value
 		self.filter()
 
 #region Initialization
@@ -55,17 +57,19 @@ func filter():
 			continue
 		if depot_track != null and not InfrType.rail_gauges_compatible(depot_track.infr_type_key, veh_type.usable_infr.subtype):
 			continue
-		if !self.hide_wagons || veh_type.has_motor:
-			self.filtered.append(veh_type)
+		if shown != Show.ALL and veh_type.has_motor != (shown == Show.LOCOMOTIVES):
+			continue
+		self.filtered.append(veh_type)
 	self.vehicles_filtered.emit()
 #endregion
 
 #region Instantization
 func initialize_items():
 	self.clear()
-	# self.filter(self.hide_wagons)
 	for veh_type: VehicleTypeData in self.filtered:
 		self.add_item(self.build_veh_type_item(veh_type))
+	# Another filter shows another list, so start at its top.
+	(%ItemsContainer.get_parent() as ScrollContainer).scroll_vertical = 0
 	
 func build_veh_type_item(veh_type: VehicleTypeData) -> VehicleListItemUi:
 	var item: VehicleListItemUi = load(ITEMS_SCENE_PATH).instantiate()
@@ -89,7 +93,7 @@ func add_item(item: VehicleListItemUi):
 
 #region Callbacks
 func _on_vehicles_filtered():
-	Loggie.info("Locomotive types loaded: %d of %d" % [self.filtered.size(), self.all_vehicle_types.size()])
+	Loggie.info("Vehicle types shown: %d of %d" % [self.filtered.size(), self.all_vehicle_types.size()])
 	self.initialize_items()
 
 func _on_vehicle_selected(veh_type_key: String):

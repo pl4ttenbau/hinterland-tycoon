@@ -1,6 +1,7 @@
 ## Builds a train composition and submits it to the depot for purchase: on top the train seen from the side, below
 ## it the catalog, where a click adds a vehicle to the end. The buttons in the train's heading move or remove the
-## selected vehicle; the one just added is selected. "Buy train" names the price; a refused order keeps the dialog
+## selected vehicle; the one just added is selected. Those in the catalog's heading show all vehicles, only the
+## locomotives or only the wagons. "Buy train" names the price; a refused order keeps the dialog
 ## open with the reason in the status line.
 @warning_ignore("missing_tool")
 class_name TrainCompositionDialog extends ConfirmDialog
@@ -15,11 +16,19 @@ var _selected: TrainVehicleDto = null
 
 func _ready() -> void:
 	%AddableVehiclesList.selection_changed.connect(_add_vehicle)
+	_wire_filter(%ShowAll, VehicleListUi.Show.ALL)
+	_wire_filter(%ShowLocomotives, VehicleListUi.Show.LOCOMOTIVES)
+	_wire_filter(%ShowWagons, VehicleListUi.Show.WAGONS)
 	%MoveForward.pressed.connect(func() -> void: vehicle_rows.move_up(_selected_index()))
 	%MoveBack.pressed.connect(func() -> void: vehicle_rows.move_down(_selected_index()))
 	%RemoveVehicle.pressed.connect(_remove_selected)
 	vehicle_rows.updated.connect(_redraw_train)
 	_redraw_train()
+
+
+## The three buttons share a ButtonGroup (in the scene), so one of them is always pressed.
+func _wire_filter(button: Button, filter: VehicleListUi.Show) -> void:
+	button.pressed.connect(func() -> void: (%AddableVehiclesList as VehicleListUi).shown = filter)
 
 
 func _add_vehicle(vehicle_type: String) -> void:
