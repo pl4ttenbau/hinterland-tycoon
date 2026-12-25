@@ -39,7 +39,8 @@ The player places buildings near a station: a shelter, a waiting room, a station
 
 `ConstructionManager.site_error()` is the shared check, used by `MinePlacement` too. Its rules are in `SiteRules`: even
 ground, distance to tracks, nothing solid in the way. "Near a station" would be an extra rule passed along for these
-buildings only. Still missing: turning the building in the preview, and saying *what* is in the way.
+buildings only. The preview (`BuildPreview`) turns the building and shows red where it cannot stand. Still
+missing: saying *what* is in the way.
 
 ## Open questions
 

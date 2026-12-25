@@ -624,6 +624,17 @@ func _confirm_coal_mine(preview: BuildPreview, world: WorldMapScene, camera: Cam
 	preview._update_preview(center)
 	check(preview._site_detail.text == "Unsurveyed", "A blind site can still be selected")
 	var selected_position: Vector3 = preview.model.global_position
+	check(preview._problem.text.is_empty() and preview._tint.albedo_color == BuildPreview.FREE_COLOR, "A free site is green: %s" % preview._problem.text)
+	var turn := InputEventAction.new()
+	turn.action = "turn_building"
+	turn.pressed = true
+	preview._input(turn)
+	var wheel := InputEventMouseButton.new()
+	wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	wheel.pressed = true
+	preview._input(wheel)
+	check(is_equal_approx(preview.turn, 40.0), "R and the mouse wheel turn the building: %f" % preview.turn)
+	check(preview.model.global_position.is_equal_approx(selected_position), "Turning keeps it in place")
 	var enter := InputEventAction.new()
 	enter.action = "ui_enter"
 	enter.pressed = true
@@ -667,6 +678,7 @@ func _confirm_coal_mine(preview: BuildPreview, world: WorldMapScene, camera: Cam
 		return
 	var mine: Industry3D = spawner.storage.get_containers()[0]
 	check(mine.global_position.is_equal_approx(selected_position), "The live mine occupies the selected site")
+	check(absf(rad_to_deg(mine.global_basis.get_euler().y) - 40.0) < 0.01, "It is turned like the preview: %f" % rad_to_deg(mine.global_basis.get_euler().y))
 	check(mine.industry.ind_type.produces.size() == 1 and GameTypes.get_ind_type("COAL_MINE").produces[0].res_modifier == 4.0, "The site recipe has one output and preserves the authored coal mine recipe")
 	var production: IndustryProduction = mine.get_node("Production")
 	var starting_reserves: float = MineralReserve.total(mine.industry.mine_reserves)
@@ -702,11 +714,12 @@ func _test_occupied_mine_site(handler: ActionHandler, camera: Camera3D, center: 
 	await get_tree().physics_frame
 	camera.look_at_from_position(site + Vector3.UP * 45.0, site, Vector3.FORWARD)
 	preview._update_preview(center)
+	check(preview._problem.text.contains("overlap") and preview._tint.albedo_color == BuildPreview.BLOCKED_COLOR, "An occupied site is red and says why before anything is pressed")
 	var enter := InputEventAction.new()
 	enter.action = "ui_enter"
 	enter.pressed = true
 	preview._input(enter)
-	check(UiState.current_diag == preview and preview._site_detail.text.contains("overlap"), "A mine footprint cannot overlap an existing mine")
+	check(UiState.current_diag == preview and preview._problem.text.contains("overlap"), "A mine footprint cannot overlap an existing mine")
 	preview.close_all()
 	await get_tree().process_frame
 

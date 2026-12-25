@@ -42,7 +42,9 @@ Station holds Create stop, Rail holds Connect tracks and Place rail signal, Road
 holds Place road marker (a two-sided marker: choose Both in its dialog). Tools
 that cannot be used where the player stands are hidden, and a tab with nothing
 usable shows "Nothing to build here." Select Mine under Industry to
-move an opaque green model over the terrain and see nearby survey results.
+move an opaque model over the terrain and see nearby survey results. It is green
+where the building may stand and red where it may not, with the reason below. The
+mouse wheel turns it by 5 degrees (1 with Shift), R by 45.
 Press Enter to choose a resource at the selected point, then select Build mine.
 The mine produces that resource through the normal industry inventory, with
 output scaled by local richness. Escape cancels the current placement attempt.
