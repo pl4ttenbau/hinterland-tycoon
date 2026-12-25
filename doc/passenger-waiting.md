@@ -107,7 +107,7 @@ For code: `SignalBus.passengers_gave_up` (they waited) and `SignalBus.trip_faile
 ## Ideas, not built
 
 - Station buildings raise patience and make room for more people:
-  [idea-station-buildings.md](idea-station-buildings.md).
+  [idea-station-buildings.md](idea-station-buildings.md). The general patience may then become shorter again.
 - People going far wait longer than people going to the next village.
 
 ## Tests

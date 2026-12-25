@@ -25,19 +25,30 @@ The player places buildings near a station: a shelter, a waiting room, a station
 - **Names.** `StationBuilding3D` and `station_buildings.json` exist, but mean the *platforms*. A hall that raises
   patience would be something new and needs a clear name of its own.
 
+## Decided (user, 2026-12-25)
+
+- **Placed anywhere** near the station, not on fixed spots: the buildings are also there to make real stations look
+  more like themselves.
+- **Several buildings add up,** in patience and in room.
+- **Goods get the same** with buildings of their own. Room for people and room for cargo become separate numbers.
+- **Shorter waiting without buildings, maybe:** once they exist, the general 12 minutes can come down again. A bare
+  stop then loses more passengers, and a building earns that time back.
+- **Models:** the passenger building exists but is not in the project yet. The goods building still has to be made.
+
+## Checking the site
+
+`ConstructionManager` (`Managers.construction`) already is the shared placement service, used by `MinePlacement`.
+`site_error()` lays the building's placement shape (`Constructable`) on the chosen spot and refuses it when it
+touches anything solid. The station buildings should use and extend it instead of getting checks of their own. Missing
+so far: turning the building, a limit for slopes, and saying *what* is in the way.
+
 ## Open questions
 
-1. **Placing.** Freely near the station, or on fixed spots next to the platform? Free placing needs a check for
-   roads, tracks, houses and slopes.
-2. **Which buildings.** For example shelter, waiting room, station hall, each with its own price, patience and room.
-   Do several add up, or does only the best one count?
-3. **Passengers or goods too.** `amount_max` applies to passengers and to cargo, each up to the full amount.
-   Raising it for a waiting room would make room for more cargo as well, so the two may need separate limits.
-   A goods shed could then be the counterpart for cargo.
-4. **How much.** With 12 minutes of patience, a train every 20 minutes loses about half of its passengers. With 24 it
-   would be about a third.
-5. **Models.** Which buildings are there already, and which need to be made?
-6. **Saving.** Buildings the player places have to be saved with the game once there are savegames.
+1. **How much** patience and room each building gives, and what it costs. With 12 minutes of patience, a train every
+   20 minutes loses about half of its passengers. With 24 it would be about a third.
+2. **A limit.** Without one, enough waiting rooms make service unimportant. Does each further building add less?
+3. **How near** is near? A new stop joins a station within 50 m (`StationCreator.JOIN_RADIUS`).
+4. **Saving.** Buildings the player places have to be saved with the game once there are savegames.
 
 ## Related
 
