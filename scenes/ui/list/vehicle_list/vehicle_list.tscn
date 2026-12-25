@@ -20,10 +20,11 @@ metadata/_custom_type_script = "uid://b57silj6wixmw"
 layout_mode = 2
 horizontal_scroll_mode = 0
 
-[node name="ItemsContainer" type="VBoxContainer" parent="ScrollContainer" unique_id=407291866]
+[node name="ItemsContainer" type="GridContainer" parent="ScrollContainer" unique_id=407291866]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
+columns = 2
 
 [node name="VehicleListItem" parent="ScrollContainer/ItemsContainer" unique_id=762948329 instance=ExtResource("2_ogo2b")]
 layout_mode = 2

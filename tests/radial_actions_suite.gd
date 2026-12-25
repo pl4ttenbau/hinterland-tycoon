@@ -278,23 +278,9 @@ func _test_train_composition() -> void:
 	var dialog := spawn_action.show_compose_train_diag()
 	check(UiState.current_diag == dialog and UiState.movement_blocked, "Train composition uses the shared modal lifecycle")
 	var catalog := dialog.get_node("%AddableVehiclesList") as VehicleListUi
-	var add := dialog.get_node("%AddVehicleButton") as Button
 	for key: String in ["loco_faur", "wismar_railbus"]:
 		catalog.selection_changed.emit(key)
-		add.pressed.emit()
-	await get_tree().process_frame
-	var list := dialog.get_node("%TrainVehicleList")
-	var second := list.get_child(2) as TrainCompositionVehicleRow
-	(second.get_node("%BtnUp") as Button).pressed.emit()
-	check(dialog.vehicle_rows.rows[0].veh_type_key == "wismar_railbus", "The row moves up in the draft")
-	await get_tree().process_frame
-	var first := list.get_child(1) as TrainCompositionVehicleRow
-	(first.get_node("%BtnDown") as Button).pressed.emit()
-	check(dialog.vehicle_rows.rows[0].veh_type_key == "loco_faur", "The row moves down in the draft")
-	await get_tree().process_frame
-	first = list.get_child(1) as TrainCompositionVehicleRow
-	(first.get_node("%BtnRemove") as Button).pressed.emit()
-	check(dialog.vehicle_rows.rows.size() == 1 and dialog.vehicle_rows.rows[0].index == 0, "Removing a row reindexes the draft")
+	check(dialog.vehicle_rows.rows.size() == 2, "A click in the catalog adds a vehicle")
 	# A refused order keeps the dialog open and says why.
 	dialog.purchase = func(_order: TrainVehicleListDto) -> String: return "Not enough money."
 	var buy := dialog.get_node("%OkButton") as Button

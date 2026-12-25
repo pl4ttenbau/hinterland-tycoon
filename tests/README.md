@@ -239,6 +239,9 @@ which industries a delivery is credited to (TransportCredit), and the possible
 sources and targets shown below the selected industry (ConnectionList), and the Goods tab:
 all pairs of the map with what waits at the producer, and the filter by good.
 
+Compose train: `sh tests/run-tests.sh train_composition` checks the train shown from the side, adding,
+moving and removing vehicles, long trains and small screens.
+
 Unserved trips: `sh tests/run-tests.sh unserved_trip_list` checks the Passengers tab
 of the WorldDialog: its rows and their order, the town filter, the clickable towns and
 the "Unserved trips…" button of a town's window.

@@ -6,7 +6,7 @@ all of them. Don't build these parts again in a dialog's own scene.
 
 1. In Godot's FileSystem dock, right-click `default_dialog.tscn` and choose **New Inherited Scene**. Rename the root and save the scene under `scenes/ui/dialogs/`.
 2. Replace the script on the root with your own (see below). Set **Dialog Key** to a name unique to your dialog. Set **Title Text** for the in-game title and give the inherited **Headline** label the same text, as a preview in the editor. Write titles normally ("Create station"); the label shows them in capitals.
-3. Add your controls under **Content**. It stacks its children vertically. Set **Panel → Layout → Custom Minimum Size → X** if you need a wider panel. The panel centers itself and grows with the visible content. For a tall dialog with lists, set **Preferred Height** on the root node instead of a minimum height on the panel: on a small screen the dialog then gets lower and the lists scroll. Keep the lists' own minimum heights small for that.
+3. Add your controls under **Content**. It stacks its children vertically. Set **Panel → Layout → Custom Minimum Size → X** if you need a wider panel; on a smaller screen it gets narrower by itself. The panel centers itself and grows with the visible content. For a tall dialog with lists, set **Preferred Height** on the root node instead of a minimum height on the panel: on a small screen the dialog then gets lower and the lists scroll. Keep the lists' own minimum heights small for that.
 4. **CancelButton** closes the dialog without a result, and so does Escape. Change its **Text** to *Cancel* if the dialog has an OK button. Put more actions under **Buttons**, or, if they belong to one section, into that section's heading.
 
 ## Which class to extend

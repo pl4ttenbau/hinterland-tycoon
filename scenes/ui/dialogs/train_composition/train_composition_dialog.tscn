@@ -10,44 +10,70 @@ script = ExtResource("2_script")
 dialog_key = "ComposeTrainDialog"
 title_text = "Compose train"
 success_btn_text = "Buy train"
+preferred_height = 760.0
+
+[node name="Panel" parent="." index="0"]
+custom_minimum_size = Vector2(980, 0)
 
 [node name="Headline" parent="Panel/Padding/Layout" index="0"]
 text = "Compose train"
 
-[node name="Columns" type="HBoxContainer" parent="Panel/Padding/Layout/Content" index="0"]
-custom_minimum_size = Vector2(0, 440)
-layout_mode = 2
-size_flags_vertical = 3
-theme_override_constants/separation = 18
-
-[node name="TrainVehicleList" type="VBoxContainer" parent="Panel/Padding/Layout/Content/Columns"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(400, 0)
-layout_mode = 2
-
-[node name="TrainHeader" type="HBoxContainer" parent="Panel/Padding/Layout/Content/Columns/TrainVehicleList"]
+[node name="TrainHeader" type="HBoxContainer" parent="Panel/Padding/Layout/Content" index="0"]
 layout_mode = 2
 script = ExtResource("3_header")
 title = "Train"
 
-[node name="CatalogColumn" type="VBoxContainer" parent="Panel/Padding/Layout/Content/Columns"]
-custom_minimum_size = Vector2(400, 0)
+[node name="MoveForward" type="Button" parent="Panel/Padding/Layout/Content/TrainHeader"]
+unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"ManagementButton"
+disabled = true
+tooltip_text = "Move the selected vehicle towards the front of the train."
+text = "←"
 
-[node name="CatalogHeader" type="HBoxContainer" parent="Panel/Padding/Layout/Content/Columns/CatalogColumn"]
+[node name="MoveBack" type="Button" parent="Panel/Padding/Layout/Content/TrainHeader"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ManagementButton"
+disabled = true
+tooltip_text = "Move the selected vehicle towards the end of the train."
+text = "→"
+
+[node name="RemoveVehicle" type="Button" parent="Panel/Padding/Layout/Content/TrainHeader"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DangerButton"
+disabled = true
+tooltip_text = "Take the selected vehicle out of the train."
+text = "Remove"
+
+[node name="TrainScroll" type="ScrollContainer" parent="Panel/Padding/Layout/Content" index="1"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 136)
+layout_mode = 2
+vertical_scroll_mode = 0
+
+[node name="TrainVehicles" type="HBoxContainer" parent="Panel/Padding/Layout/Content/TrainScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="EmptyNote" type="Label" parent="Panel/Padding/Layout/Content/TrainScroll/TrainVehicles"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Click a vehicle in the catalog to add it. The front of the train is on the left."
+vertical_alignment = 1
+
+[node name="CatalogHeader" type="HBoxContainer" parent="Panel/Padding/Layout/Content" index="2"]
 layout_mode = 2
 script = ExtResource("3_header")
 title = "Catalog"
 
-[node name="AddVehicleButton" type="Button" parent="Panel/Padding/Layout/Content/Columns/CatalogColumn/CatalogHeader"]
+[node name="AddableVehiclesList" parent="Panel/Padding/Layout/Content" index="3" instance=ExtResource("4_catalog")]
 unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"ManagementButton"
-tooltip_text = "Add the selected vehicle to the end of the train."
-text = "Add vehicle"
-
-[node name="AddableVehiclesList" parent="Panel/Padding/Layout/Content/Columns/CatalogColumn" instance=ExtResource("4_catalog")]
-unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 130)
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/margin_left = 0

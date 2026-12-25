@@ -39,10 +39,12 @@ const STATUS_STYLES: Dictionary = {
 		if button != null:
 			button.text = value
 
-## Free space kept above and below a dialog with a preferred_height, together.
+## Free space kept above and below a dialog, together, and the same beside it.
 const SCREEN_MARGIN: float = 40.0
 
 var _closing := false
+## The size the panel asks for in its scene, before a small screen limits it.
+var _wanted_size := Vector2(-1, -1)
 
 
 ## Show `dialog` for something clicked in the world, unless another dialog is open already: a click must
@@ -82,11 +84,17 @@ func _exit_tree() -> void:
 			get_viewport().size_changed.disconnect(_fit_to_screen)
 
 
-## Give the panel its preferred_height, or what the screen has room for. Again whenever the window changes size.
+## Give the panel the size its scene asks for (its minimum size, or preferred_height), or what the screen has room
+## for. Again whenever the window changes size. Content that can't get smaller still sticks out, so lists should
+## scroll and texts wrap or end in "…".
 func _fit_to_screen() -> void:
 	var panel := get_node_or_null("Panel") as Control
-	if panel != null and preferred_height > 0.0:
-		panel.custom_minimum_size.y = minf(preferred_height, get_viewport_rect().size.y - SCREEN_MARGIN)
+	if panel == null:
+		return
+	if _wanted_size.x < 0.0:
+		_wanted_size = Vector2(panel.custom_minimum_size.x, maxf(panel.custom_minimum_size.y, preferred_height))
+	var room: Vector2 = get_viewport_rect().size - Vector2(SCREEN_MARGIN, SCREEN_MARGIN)
+	panel.custom_minimum_size = _wanted_size.min(room).max(Vector2.ZERO)
 
 
 ## Shows a message in the dialog's %Status line: errors, results, the current

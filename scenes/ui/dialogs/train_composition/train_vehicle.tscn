@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/gamescripts/ui/dialogs/train_composition/train_composition_vehicle.gd" id="1_script"]
+
+[sub_resource type="StyleBoxEmpty" id="Style_normal"]
+
+[sub_resource type="StyleBoxFlat" id="Style_hover"]
+bg_color = Color(1, 1, 1, 0.06)
+
+[sub_resource type="StyleBoxFlat" id="Style_selected"]
+bg_color = Color(1, 1, 1, 0.1)
+border_width_bottom = 3
+border_color = Color(0.8745098, 0.7137255, 0.4235294, 1)
+
+[node name="TrainVehicle" type="Button"]
+custom_minimum_size = Vector2(60, 120)
+theme_override_styles/normal = SubResource("Style_normal")
+theme_override_styles/hover = SubResource("Style_hover")
+theme_override_styles/pressed = SubResource("Style_selected")
+theme_override_styles/hover_pressed = SubResource("Style_selected")
+toggle_mode = true
+script = ExtResource("1_script")
+
+[node name="Pictures" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 0

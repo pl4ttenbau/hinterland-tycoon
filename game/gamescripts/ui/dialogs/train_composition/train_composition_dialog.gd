@@ -1,50 +1,88 @@
-## Builds a train composition and submits it to the depot for purchase: the train on the left, the
-## catalog to add vehicles from on the right. "Buy train" names the price; a refused order keeps the
-## dialog open with the reason in the status line.
+## Builds a train composition and submits it to the depot for purchase: on top the train seen from the side, below
+## it the catalog, where a click adds a vehicle to the end. The buttons in the train's heading move or remove the
+## selected vehicle; the one just added is selected. "Buy train" names the price; a refused order keeps the dialog
+## open with the reason in the status line.
 @warning_ignore("missing_tool")
 class_name TrainCompositionDialog extends ConfirmDialog
-
-const VEHICLE_ROW_SCENE_PATH = "res://scenes/ui/dialogs/train_composition/vehicle_row.tscn"
 
 @export var vehicle_rows: TrainVehicleListDto = TrainVehicleListDto.new()
 
 ## Places the order: called with vehicle_rows, returns an error or "" (SpawnAction.spawn_train()).
 var purchase: Callable
-var _selected_vehicle_type: String
+## The vehicle the heading's buttons act on (null: none).
+var _selected: TrainVehicleDto = null
 
 
 func _ready() -> void:
-	%AddVehicleButton.pressed.connect(_on_add_vehicle_pressed)
-	%AddableVehiclesList.selection_changed.connect(_on_vehicle_selected)
-	vehicle_rows.updated.connect(_rebuild_rows)
-	_rebuild_rows()
+	%AddableVehiclesList.selection_changed.connect(_add_vehicle)
+	%MoveForward.pressed.connect(func() -> void: vehicle_rows.move_up(_selected_index()))
+	%MoveBack.pressed.connect(func() -> void: vehicle_rows.move_down(_selected_index()))
+	%RemoveVehicle.pressed.connect(_remove_selected)
+	vehicle_rows.updated.connect(_redraw_train)
+	_redraw_train()
 
 
-## The heading is part of the scene. Only the rows are generated from the draft.
-func _rebuild_rows() -> void:
+func _add_vehicle(vehicle_type: String) -> void:
+	_selected = TrainVehicleDto.of(vehicle_rows.rows.size(), vehicle_type)
+	vehicle_rows.append(_selected)
+
+
+## The next vehicle, or the last one, is selected then: so several can be removed one after the other.
+func _remove_selected() -> void:
+	var index: int = _selected_index()
+	if index < 0:
+		return
+	var rest: Array[TrainVehicleDto] = vehicle_rows.rows.duplicate()
+	rest.remove_at(index)
+	_selected = rest[mini(index, rest.size() - 1)] if not rest.is_empty() else null
+	vehicle_rows.remove(index)
+
+
+func _select(train_veh: TrainVehicleDto) -> void:
+	_selected = train_veh
+	_update_buttons()
+
+
+func _selected_index() -> int:
+	return vehicle_rows.rows.find(_selected) if _selected != null else -1
+
+
+func _redraw_train() -> void:
 	var price: int = vehicle_rows.purchase_price()
 	%OkButton.disabled = price < 0
 	%OkButton.text = "Buy train · %s" % CompanyData.format_cash(price) if price >= 0 else "Buy train"
 	# An error was about the train as it was before this change.
 	clear_status()
-	for child: Node in %TrainVehicleList.get_children():
-		if child is TrainCompositionVehicleRow:
+	for child: Node in %TrainVehicles.get_children():
+		if child is TrainCompositionVehicle:
+			%TrainVehicles.remove_child(child)
 			child.queue_free()
-	var row_scene := load(VEHICLE_ROW_SCENE_PATH) as PackedScene
+	# One group: only one vehicle is selected, and a click on it doesn't deselect it.
+	var group := ButtonGroup.new()
 	for train_veh: TrainVehicleDto in vehicle_rows.rows:
-		var row := row_scene.instantiate() as TrainCompositionVehicleRow
-		row.train_veh = train_veh
-		row.parent_list = vehicle_rows
-		%TrainVehicleList.add_child(row)
+		var vehicle := TrainCompositionVehicle.create(train_veh)
+		vehicle.button_group = group
+		%TrainVehicles.add_child(vehicle)
+		if train_veh == _selected:
+			vehicle.set_pressed_no_signal(true)
+			_scroll_to(vehicle)
+		vehicle.pressed.connect(_select.bind(train_veh))
+	%EmptyNote.visible = vehicle_rows.rows.is_empty()
+	_update_buttons()
 
 
-func _on_vehicle_selected(vehicle_type: String) -> void:
-	_selected_vehicle_type = vehicle_type
+func _update_buttons() -> void:
+	var index: int = _selected_index()
+	%MoveForward.disabled = index <= 0
+	%MoveBack.disabled = index < 0 or index == vehicle_rows.rows.size() - 1
+	%RemoveVehicle.disabled = index < 0
 
 
-func _on_add_vehicle_pressed() -> void:
-	if not _selected_vehicle_type.is_empty():
-		vehicle_rows.append(TrainVehicleDto.of(vehicle_rows.rows.size(), _selected_vehicle_type))
+## A frame later, when the vehicles have their places.
+func _scroll_to(vehicle: TrainCompositionVehicle) -> void:
+	await get_tree().process_frame
+	if is_instance_valid(vehicle) and vehicle.is_inside_tree():
+		(%TrainScroll as ScrollContainer).ensure_control_visible(vehicle)
 
 
 func submit() -> String:

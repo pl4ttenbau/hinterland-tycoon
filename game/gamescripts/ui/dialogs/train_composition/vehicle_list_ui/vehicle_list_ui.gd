@@ -1,10 +1,13 @@
 ## The train composition dialog's catalog: every rail vehicle type that fits the
 ## depot's track gauge, optionally only powered ones (hide_wagons). Items report
-## clicks through SignalBus.dialog_vehicle_selection, so all items can update
-## their highlight; the list passes the choice on as selection_changed.
+## clicks through SignalBus.dialog_vehicle_selection; the list passes them on as
+## selection_changed. The items stand side by side in as many columns as fit.
 class_name VehicleListUi extends MarginContainer
 
 const ITEMS_SCENE_PATH = "res://scenes/ui/list/vehicle_list/vehicle_list_item.tscn"
+
+## Least width of an item, in pixels: preview, name and price side by side.
+const COLUMN_WIDTH: float = 400.0
 
 signal vehicles_filtered()
 
@@ -28,6 +31,8 @@ func _enter_tree() -> void:
 	SignalBus.dialog_vehicle_selection.connect(Callable(self, "_on_vehicle_selected"))
 
 func _ready() -> void:
+	resized.connect(_fit_columns)
+	_fit_columns()
 	if GameTypes.is_initialized:
 		self.load_vehicles()
 	else:
@@ -68,6 +73,9 @@ func build_veh_type_item(veh_type: VehicleTypeData) -> VehicleListItemUi:
 	item.headline_text = veh_type.display_name
 	return item
 #endregion
+
+func _fit_columns() -> void:
+	(%ItemsContainer as GridContainer).columns = maxi(1, int(size.x / COLUMN_WIDTH))
 
 #region Add & Remove Items
 func clear():

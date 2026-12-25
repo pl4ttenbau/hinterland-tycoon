@@ -165,11 +165,14 @@ func _test_coupling(placer: VehiclePlacer, train: Train3D, track: RailTrackData)
 	if dialog == null:
 		return false
 	var dialog_panel: Control = dialog.get_node("Panel")
+	# Dialogs never get larger than the window, so give the test a window of a known size.
+	get_tree().root.size = Vector2i(1280, 720)
 	await get_tree().process_frame
 	await get_tree().process_frame
-	check(dialog_panel.size.x >= 700.0 and dialog_panel.size.y >= 500.0
-		and (dialog_panel.position + dialog_panel.size * 0.5).is_equal_approx(dialog.size * 0.5),
-		"The expanded coupling panel remains centered")
+	# The container places the panel on whole pixels, so an odd height leaves its centre half a pixel off.
+	var off_centre: Vector2 = (dialog_panel.position + dialog_panel.size * 0.5 - dialog.size * 0.5).abs()
+	check(dialog_panel.size.x >= 700.0 and dialog_panel.size.y >= 500.0 and off_centre.x <= 1.0 and off_centre.y <= 1.0,
+		"The expanded coupling panel remains centered: panel %s at %s in %s" % [dialog_panel.size, dialog_panel.position, dialog.size])
 	check(dialog.dialog_key == "TrainCouplingDialog" and UiState.movement_blocked, "Coupling is a modal game dialog")
 	dialog._consist.list.item_selected.emit(1)
 	dialog._preview_split(true)
