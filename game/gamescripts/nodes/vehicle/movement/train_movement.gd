@@ -125,11 +125,13 @@ func stop() -> void:
 	self.stopped.emit()
 
 #region Speed
-## Consist limits are read on demand, so coupling and splitting need no notification.
+## Consist limits are read on demand, so coupling, splitting and loading need no notification.
 func get_dynamics() -> TrainDynamics:
 	if not is_instance_valid(self.train):
 		return TrainDynamics.new()
-	return TrainDynamics.of_vehicles(self.train.vehicles)
+	var dynamics: TrainDynamics = TrainDynamics.of_vehicles(self.train.vehicles)
+	dynamics.add_load(self.train.load_kg())
+	return dynamics
 
 func get_max_speed_mps() -> float:
 	return self.get_dynamics().max_speed_mps
@@ -260,17 +262,19 @@ func get_signal_authority() -> float:
 			return entry[0] - lead_half - RailSignalBlocks.STOP_MARGIN_METRES - front
 	return INF
 
-## Force of the slopes under the train along its way, in newtons: positive uphill, negative downhill. Each vehicle
-## counts with its own weight on its own piece of track, so a long train feels a short ramp only in part.
+## Slope under the train along its way, in per mille: positive uphill, negative downhill. Each vehicle counts with
+## its own weight on its own piece of track, so a long train feels a short ramp only in part. The load belongs to
+## the whole train, not to a wagon, so it is as if spread over all vehicles.
 ##
 ## Slopes count with MAP_DISTANCE_SCALE: the maps shorten the way between two places, but not the height between
 ## them, so the hills on the map are steeper than the ones they stand for.
-func get_grade_force() -> float:
+func get_slope_permille() -> float:
 	var path: ActiveRailVehiclePath = self.get_active_path()
 	if path == null or path.curve == null or not is_instance_valid(self.train):
 		return 0.0
 	var way: float = path.curve.get_baked_length()
-	var force: float = 0.0
+	var weighted: float = 0.0
+	var mass: float = 0.0
 	for veh3d: RailVehicle3D in self.train.vehicles:
 		var veh_type: VehicleTypeData = veh3d.vehicle_obj.veh_type
 		var centre: float = self.get_vehicle_distance(veh3d)
@@ -281,9 +285,10 @@ func get_grade_force() -> float:
 		if front - rear < 0.5:
 			continue
 		var climb: float = path.curve.sample_baked(front).y - path.curve.sample_baked(rear).y
-		var permille: float = climb / (front - rear) * 1000.0 * GameConstants.MAP_DISTANCE_SCALE
-		force += RailPhysics.grade_force(TrainDynamics.vehicle_mass_kg(veh_type), permille)
-	return force
+		var vehicle_kg: float = TrainDynamics.vehicle_mass_kg(veh_type)
+		weighted += vehicle_kg * climb / (front - rear)
+		mass += vehicle_kg
+	return weighted / mass * 1000.0 * GameConstants.MAP_DISTANCE_SCALE if mass > 0.0 else 0.0
 
 ## Accelerate towards the driver's target, or brake for the target, the brake control or the authority end.
 ## Every step solves the equation of motion (RailPhysics.acceleration) for the forces acting right now:
@@ -321,7 +326,7 @@ func update_speed(delta_seconds: float) -> void:
 		## Standing with nothing requested is idling: the throttle stays shut so the next start is gradual.
 		var throttle_goal: float = 1.0 if desired > 0.0 else 0.0
 		## A consist without a motor can't be driven, so it doesn't roll downhill either.
-		var grade: float = self.get_grade_force() if dynamics.has_motor else 0.0
+		var grade: float = RailPhysics.grade_force(dynamics.mass_kg, self.get_slope_permille()) if dynamics.has_motor else 0.0
 		self._throttle = RailPhysics.approach_rate_limited(self._throttle, throttle_goal, 1.0 / NOTCH_UP_SECONDS, delta_seconds)
 		var acceleration: float = RailPhysics.acceleration(dynamics.mass_kg, v,
 			dynamics.traction_force(v, self._throttle), resistance, grade, 0.0, dynamics.mass_factor)

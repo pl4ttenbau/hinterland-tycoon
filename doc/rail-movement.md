@@ -14,7 +14,7 @@ notification:
 | Quantity | Source |
 | --- | --- |
 | Maximum speed | Slowest `max_speed_kmh` in the consist; 6 m/s (the former fixed speed) if none is known |
-| Mass | Sum of service masses (`service_mass_tonnes`, else `mass_tonnes`); 10 t for a vehicle without mass |
+| Mass | Sum of service masses (`service_mass_tonnes`, else `mass_tonnes`); 10 t for a vehicle without mass. Plus the load: 75 kg per passenger, 0.5 t per unit of cargo (`GameConstants`); the brakes grow with it, so a full train stops like an empty one |
 | Traction force | `min(tractive effort, 0.8 · power / v)`, summed over powered vehicles; when not authored, the tractive effort is what the wheels can transmit: adhesive mass × 9.81 × 0.30 (`RailPhysics.DEFAULT_ADHESION`; [prices](vehicle-pricing.md) keep their own 0.25) |
 | Throttle | Opens from idle to full over 8 s (`NOTCH_UP_SECONDS`), shut while braking, releasing brakes or standing without a target |
 | Running resistance | Strahl: `2.5 + k · ((v_kmh + 12) / 10)²` ‰ of the weight; k = 0.033 (passenger), 0.05 when freight wagons dominate |
@@ -31,8 +31,8 @@ the consist's numbers. Stop planning uses the service brakes alone (never less t
 
 ### Slopes
 
-`TrainMovement.get_grade_force()` adds up what the slope under each vehicle does to its weight
-(`m · g · slope`). Uphill it works against the locomotive, downhill it helps; the top speed still holds.
+`TrainMovement.get_slope_permille()` is the slope under the train, each vehicle counted with its weight;
+its force is `m · g · slope`. Uphill it works against the locomotive, downhill it helps; the top speed still holds.
 
 - **Scaled:** slopes count with `MAP_DISTANCE_SCALE` (0.66). The maps shorten distances but not heights, so
   their hills are steeper than the real ones. 83 ‰ in the Harz counts as 55 ‰.

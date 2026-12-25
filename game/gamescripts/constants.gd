@@ -22,6 +22,15 @@ const GRAVITY: float = 9.81
 const KMH_PER_MPS: float = 3.6
 #endregion
 
+#region Weight of the load
+## What a passenger weighs with luggage, in tonnes.
+const PASSENGER_TONNES: float = 0.075
+## What one unit of any cargo weighs, in tonnes. The wagons' capacities don't follow one real unit (a 5 t tipper
+## holds 80 units, a 16 t Rollwagen 26), so this is a balance value: most goods wagons weigh two or three times
+## as much full as empty, the small tippers and open wagons with their large capacities five times or more.
+const CARGO_UNIT_TONNES: float = 0.5
+#endregion
+
 #region Math
 ## A quarter turn in radians, for rotating models across or along a track or road. Exact PI / 2:
 ## earlier local copies used 1.57 or 1.57079, which left buffers, junctions and platforms a few

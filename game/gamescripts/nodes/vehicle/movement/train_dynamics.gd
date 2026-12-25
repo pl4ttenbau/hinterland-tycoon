@@ -27,7 +27,7 @@ const BRAKE_BUILD_UP_SECONDS: float = 3.0
 const MIN_PLANNING_DECELERATION: float = 0.05
 
 var max_speed_mps: float = LEGACY_MAX_SPEED_MPS
-## Current mass of the whole consist: service mass of every vehicle. Cargo is not added yet.
+## Current mass of the whole consist: service mass of every vehicle, plus the load (add_load()).
 var mass_kg: float = 0.0
 ## Rated engine power summed over all motors.
 var power_w: float = 0.0
@@ -91,6 +91,15 @@ static func of_types(types: Array[VehicleTypeData]) -> TrainDynamics:
 	if freight_wagons > passenger_wagons:
 		dynamics.strahl_k = RailPhysics.STRAHL_K_MIXED_FREIGHT
 	return dynamics
+
+## Count in what is on board. The brakes grow with the load, like load-dependent brakes do, so a full train stops
+## as well as an empty one; the load only makes it harder to pull. Otherwise a small wagon with a heavy load, whose
+## brakes are catalogued for its empty mass, would hardly stop at all.
+func add_load(load_kg: float) -> void:
+	if load_kg <= 0.0 or self.mass_kg <= 0.0:
+		return
+	self.braked_mass_kg *= (self.mass_kg + load_kg) / self.mass_kg
+	self.mass_kg += load_kg
 
 ## Mass of one vehicle in working order: fuel, water and sand count, so it is the service mass.
 static func vehicle_mass_kg(veh_type: VehicleTypeData) -> float:

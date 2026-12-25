@@ -426,11 +426,11 @@ func _test_slopes() -> bool:
 	movement.active_path = path
 	movement.m_passed_since_start = 100.0
 
-	## 50 ‰ on the map: 20 t · 9.81 · 0.05 · 0.66 = 6.5 kN. The curve is a bit longer than its flat length.
+	## 50 ‰ on the map count as 33. The curve is a bit longer than its flat length.
 	path.curve = self._slope(50.0)
-	self.check(absf(movement.get_grade_force() - 6475.0) < 20.0, "Uphill pulls back with the scaled slope: %.0f N" % movement.get_grade_force())
+	self.check(absf(movement.get_slope_permille() - 33.0) < 0.1, "Uphill counts scaled: %.1f ‰" % movement.get_slope_permille())
 	path.curve = self._slope(-50.0)
-	self.check(absf(movement.get_grade_force() + 6475.0) < 20.0, "Downhill pushes: %.0f N" % movement.get_grade_force())
+	self.check(absf(movement.get_slope_permille() + 33.0) < 0.1, "Downhill is negative: %.1f ‰" % movement.get_slope_permille())
 
 	var level: float = self._speed_after(movement, 0.0, 0.0, 25.0)
 	var uphill: float = self._speed_after(movement, 50.0, 0.0, 25.0)
@@ -448,6 +448,17 @@ func _test_slopes() -> bool:
 	for permille: float in [0.0, 100.0, -100.0]:
 		braked.append(self._speed_after(movement, permille, 5.0, 3.0, true))
 	self.check(braked[0] < 5.0 and is_equal_approx(braked[0], braked[1]) and is_equal_approx(braked[0], braked[2]), "Brakes work the same on every slope: %s" % [braked])
+
+	## 16 passengers and 20 units of cargo: 1.2 t + 10 t.
+	var empty: TrainDynamics = movement.get_dynamics()
+	var stock: GoodsInventory = InventoryContainer.find_on(train).own_inventory()
+	self.check(stock.add(&"passenger", 16.0) and stock.add(&"coal", 20.0), "Load the train")
+	var loaded: TrainDynamics = movement.get_dynamics()
+	self.check(is_equal_approx(loaded.mass_kg, empty.mass_kg + 11200.0), "The load counts: %.0f kg" % loaded.mass_kg)
+	self.check(is_equal_approx(loaded.planning_deceleration(), empty.planning_deceleration()), "The loaded train brakes as well as the empty one")
+	self.check(self._speed_after(movement, 0.0, 0.0, 25.0) < level, "but starts slower")
+	self.check(self._speed_after(movement, 50.0, 0.0, 25.0) < uphill, "and climbs slower")
+	self.check(stock.remove(&"passenger", 16.0) and stock.remove(&"coal", 20.0) and is_equal_approx(movement.get_dynamics().mass_kg, empty.mass_kg), "Unloaded, it weighs what it did")
 
 	engine_type.has_motor = false
 	self.check(is_zero_approx(self._speed_after(movement, -100.0, 0.0, 20.0)), "Without a motor nothing rolls away")

@@ -194,6 +194,14 @@ static func capacity_of(consist: Array[RailVehicle3D]) -> float:
 			total += capacity.amount
 	return total
 
+## What the goods and passengers on board weigh, in kilograms.
+func load_kg() -> float:
+	var container: InventoryContainer = InventoryContainer.find_on(self)
+	if container == null or container.inventory == null:
+		return 0.0
+	return 1000.0 * (container.inventory.used_capacity(true) * GameConstants.PASSENGER_TONNES
+		+ container.inventory.used_capacity(false) * GameConstants.CARGO_UNIT_TONNES)
+
 static func _capacity_of_vehicle(vehicle: RailVehicle3D) -> GoodsCapacity:
 	if not is_instance_valid(vehicle) or vehicle.vehicle_obj == null or vehicle.vehicle_obj.veh_type == null:
 		return null
