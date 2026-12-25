@@ -1,7 +1,7 @@
 ## Builds a train composition and submits it to the depot for purchase: on top the train seen from the side, below
 ## it the catalog, where a click adds a vehicle to the end. The buttons in the train's heading move or remove the
 ## selected vehicle; the one just added is selected. Those in the catalog's heading show all vehicles, only the
-## locomotives or only the wagons. The line below the train says what it will be like (TrainFigures). "Buy train" names the price; a refused order keeps the dialog
+## locomotives or only the wagons. The line below the train says what it will be like when full (TrainFigures). "Buy train" names the price; a refused order keeps the dialog
 ## open with the reason in the status line.
 @warning_ignore("missing_tool")
 class_name TrainCompositionDialog extends ConfirmDialog

@@ -140,12 +140,15 @@ func traction_acceleration(speed_mps: float) -> float:
 	return maxf(0.0, RailPhysics.acceleration(self.mass_kg, speed_mps, self.traction_force(speed_mps),
 		self.resistance_force(speed_mps), 0.0, 0.0, self.mass_factor))
 
-## Fastest speed the motors reach with this consist on level track: the slowest vehicle's limit, or less when the
-## train is too heavy for it. 0 when nothing moves it.
-func reachable_speed() -> float:
+## Fastest speed the motors reach with this consist on a slope (in per mille, 0: level): the slowest vehicle's
+## limit, or less when the train is too heavy for it, but never less than the creeping of TrainMovement
+## (HILL_CRAWL_MPS). 0 without a motor.
+func reachable_speed(slope_permille: float = 0.0) -> float:
 	if not self.has_motor or self.mass_kg <= 0.0:
 		return 0.0
-	return RailPhysics.balancing_speed(self.traction_force, self.resistance_force, 0.0, self.max_speed_mps)
+	var balanced: float = RailPhysics.balancing_speed(self.traction_force, self.resistance_force,
+		RailPhysics.grade_force(self.mass_kg, slope_permille), self.max_speed_mps)
+	return maxf(balanced, minf(TrainMovement.HILL_CRAWL_MPS, self.max_speed_mps))
 
 ## Time from standing to `speed_mps` on level track, driven like TrainMovement.update_speed drives: the power is
 ## notched up and the driver never uses more than DRIVER_MAX_ACCELERATION. INF if it takes longer than an hour.

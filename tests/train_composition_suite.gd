@@ -143,7 +143,7 @@ func test_figures() -> bool:
 	_add("mpsb_12")
 	# With the tender: 12.9 + 6.5 + 6.6 + 4.2 m. The locomotive is the slowest.
 	check(figures.text == "30 m  ·  25 km/h  ·  45 seats  ·  28 cargo units", "Mixed train: %s" % figures.text)
-	check(pulling.text.begins_with("Up to speed in about") and pulling.theme_type_variation == &"SuccessLabel", "Easily pulled: %s" % pulling.text)
+	check(pulling.text.begins_with("Up to speed in about") and pulling.text.ends_with(" km/h uphill") and pulling.theme_type_variation == &"SuccessLabel", "Easily pulled: %s" % pulling.text)
 
 	# Far too much for the railbus: it still moves, but never gets as fast as the coaches may go.
 	var short := _figures_of("wismar_railbus", "laenderbahn_wagon", 1)
@@ -151,6 +151,14 @@ func test_figures() -> bool:
 	check(is_equal_approx(short.reached_kmh, short.top_speed_kmh) and short.top_speed_kmh > 49.0, "One coach is fine: %.1f" % short.reached_kmh)
 	check(heavy.reached_kmh > 5.0 and heavy.reached_kmh < 45.0 and heavy.pulling_tone() == GameDialog.StatusTone.ACCENT, "Ten are too heavy: %s" % heavy.pulling_text())
 	check(_figures_of("wismar_railbus", "laenderbahn_wagon", 2).start_seconds > short.start_seconds, "More coaches take longer to get up to speed")
+
+	# Uphill, longer trains get slower, until only the creeping is left.
+	var four := _figures_of("mpsb_12", "mpsb_wismar_wagon", 4)
+	var eight := _figures_of("mpsb_12", "mpsb_wismar_wagon", 8)
+	var twenty := _figures_of("mpsb_12", "mpsb_wismar_wagon", 20)
+	check(four.uphill_kmh > eight.uphill_kmh + 2.0 and eight.uphill_kmh > 6.0 and eight.uphill_kmh < 20.0, "Uphill: %.1f with four coaches, %.1f with eight" % [four.uphill_kmh, eight.uphill_kmh])
+	check(is_equal_approx(eight.reached_kmh, 25.0), "On level track eight are no problem")
+	check(is_equal_approx(twenty.uphill_kmh, 5.0) and twenty.pulling_text().ends_with("creeps uphill") and twenty.pulling_tone() == GameDialog.StatusTone.ACCENT, "Twenty creep: %s" % twenty.pulling_text())
 	return true
 
 func _figures_of(locomotive: String, wagon: String, count: int) -> TrainFigures:

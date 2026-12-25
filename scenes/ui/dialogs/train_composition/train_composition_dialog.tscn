@@ -85,7 +85,7 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 2
 mouse_filter = 1
-tooltip_text = "How well the locomotives pull this train, on level track and with empty wagons."
+tooltip_text = "How well the locomotives pull this train when it is full: how quickly it starts on level track, and its speed on a steep hill (25 ‰)."
 
 [node name="CatalogHeader" type="HBoxContainer" parent="Panel/Padding/Layout/Content" index="3"]
 layout_mode = 2
