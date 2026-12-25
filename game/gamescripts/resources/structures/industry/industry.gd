@@ -20,6 +20,20 @@ var _station_connection: WeakRef = null
 
 static var _last_ind_num: int = 0
 
+#region Wealth
+## What every industry has at the start, in DM: enough for a first rented truck before anyone has moved its goods.
+const STARTING_WEALTH: float = 1_000.0
+
+## The industry's own money, in DM. It earns when goods it made are delivered (TransportCredit), and will pay the rent
+## for its own trucks (doc/idea-industry-trucks.md). Not the player's money, and not TownData.wealth.
+var wealth: float = STARTING_WEALTH
+
+
+## Paid for delivered goods; how much they are worth is up to CargoValue.
+func earn(amount: float) -> void:
+	wealth += maxf(0.0, amount)
+#endregion
+
 #region Statistics
 ## Everything this industry has made since the map was loaded, all goods added together, in units. The
 ## Industries tab of the WorldDialog shows these numbers.
@@ -34,9 +48,11 @@ func record_production(amount: float) -> void:
 
 
 ## Goods made here were delivered elsewhere (TransportCredit). Never counts more than was made: a station can also
-## pass on the same good from another place.
-func record_transport(amount: float) -> void:
-	transported_total = minf(produced_total, transported_total + amount)
+## pass on the same good from another place. Returns how much of `amount` counted.
+func record_transport(amount: float) -> float:
+	var counted: float = clampf(amount, 0.0, maxf(0.0, produced_total - transported_total))
+	transported_total += counted
+	return counted
 
 
 ## The share of its production that was delivered elsewhere, 1.0 = all; -1 while it has made nothing.

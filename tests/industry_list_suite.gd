@@ -121,7 +121,8 @@ func test_links() -> bool:
 	return true
 
 ## Boards from a storage that two industries share are credited by what each has made, and never beyond that.
-## Goods nobody there makes, and cargo put back where it was loaded, credit no one.
+## Goods nobody there makes, and cargo put back where it was loaded, credit no one. What is credited is also paid
+## for: the industries' wealth grows with it.
 func test_transport_credit() -> bool:
 	var carpenter: IndustryData = views[0].industry
 	var sawmill: IndustryData = views[1].industry
@@ -130,17 +131,28 @@ func test_transport_credit() -> bool:
 	var storage_id: int = shared.inventory.get_instance_id()
 	carpenter.produced_total = 30.0
 	sawmill.produced_total = 10.0
+	var start: float = IndustryData.STARTING_WEALTH
+	check(carpenter.wealth == start and sawmill.wealth == start, "Every industry starts with the same wealth")
 	TransportCredit.credit(&"boards", {storage_id: 20.0}, 0)
 	check(is_equal_approx(carpenter.transported_total, 15.0) and is_equal_approx(sawmill.transported_total, 5.0),
 		"20 boards, split 3 : 1: %.1f and %.1f" % [carpenter.transported_total, sawmill.transported_total])
+	check(is_equal_approx(carpenter.wealth, start + _worth(15.0)) and is_equal_approx(sawmill.wealth, start + _worth(5.0)),
+		"Each is paid for its share: %.0f and %.0f" % [carpenter.wealth, sawmill.wealth])
 	TransportCredit.credit(&"bread", {storage_id: 2.0}, 0)
 	check(is_equal_approx(carpenter.transported_total, 15.0) and is_equal_approx(sawmill.transported_total, 7.0), "Only the sawmill makes bread")
 	TransportCredit.credit(&"lumber", {storage_id: 5.0}, 0)
 	TransportCredit.credit(&"boards", {storage_id: 5.0}, storage_id)
 	check(is_equal_approx(carpenter.transported_total, 15.0), "Goods they don't make and cargo put back count for nobody")
+	check(is_equal_approx(carpenter.wealth, start + _worth(15.0)), "and earn nothing")
 	TransportCredit.credit(&"boards", {storage_id: 500.0}, 0)
 	check(carpenter.transported_share() == 1.0 and sawmill.transported_share() == 1.0, "Never more than was made")
+	check(is_equal_approx(carpenter.wealth, start + _worth(30.0)) and is_equal_approx(sawmill.wealth, start + _worth(10.0)),
+		"nor paid for more: %.0f and %.0f" % [carpenter.wealth, sawmill.wealth])
 	return true
+
+## What `amount` of the test goods is worth to their maker.
+func _worth(amount: float) -> float:
+	return CargoValue.of(&"boards", amount, Vector3.ZERO, Vector3.INF)
 
 func _site(industry_name: String, km: float, requires: Array[TransformedGood], produces: Array[TransformedGood]) -> IndustryData:
 	var position := Vector3(km * 1000.0, 0, 0)

@@ -1,5 +1,5 @@
 ## Credits delivered cargo to the industries that made it (IndustryData.transported_total), so the Industries tab
-## can show how much of its production each one gets rid of.
+## can show how much of its production each one gets rid of, and pays them for it (IndustryData.wealth).
 ##
 ## A vehicle remembers the storage its cargo was loaded from (CargoOrigins), not the industry: several industries
 ## at one station share that storage. So the cargo is credited to those of them that make the good, in
@@ -9,7 +9,8 @@ class_name TransportCredit extends RefCounted
 
 ## A company vehicle delivered cargo `key`; `parts` says how much came from which storage (instance id →
 ## amount, from CargoOrigins). What came from `target_id`, the storage it was unloaded into, was only put back.
-static func credit(key: StringName, parts: Dictionary, target_id: int) -> void:
+## `target_pos` is where it was unloaded, for its price (CargoValue); Vector3.INF when unknown.
+static func credit(key: StringName, parts: Dictionary, target_id: int, target_pos: Vector3 = Vector3.INF) -> void:
 	for origin: int in parts:
 		if origin == target_id:
 			continue
@@ -20,7 +21,9 @@ static func credit(key: StringName, parts: Dictionary, target_id: int) -> void:
 		if made <= 0.0:
 			continue
 		for maker: IndustryData in makers:
-			maker.record_transport(float(parts[origin]) * maker.produced_total / made)
+			# Paid only for what counted, so goods that others made and this station passed on earn nothing extra.
+			var counted: float = maker.record_transport(float(parts[origin]) * maker.produced_total / made)
+			maker.earn(CargoValue.of(key, counted, maker.pos, target_pos))
 
 
 ## The industries that make `key` and put it into the storage with this instance id.
