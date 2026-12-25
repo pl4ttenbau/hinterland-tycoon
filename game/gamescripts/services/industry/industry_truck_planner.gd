@@ -1,4 +1,4 @@
-## Decides which trip an industry would make with a rented truck of its own (doc/idea-industry-trucks.md): the nearest
+## Decides which trip an industry would make with a rented truck of its own (doc/private-deliveries.md): the nearest
 ## industry that needs one of its goods, has room and can be reached by road, as long as the trip pays.
 ##
 ## Works it out without changing anything; sending the truck is somebody else's job.

@@ -1,4 +1,4 @@
-## Private deliveries: sends the industries' rented trucks (doc/idea-industry-trucks.md): about every two game hours, one industry of the map
+## Private deliveries: sends the industries' rented trucks (doc/private-deliveries.md): about every two game hours, one industry of the map
 ## sends one. Which one is drawn at random, richer ones more often.
 ##
 ## Drawing one instead of asking all keeps it sparing and cheap: only the drawn industry has to look for a way. When it
