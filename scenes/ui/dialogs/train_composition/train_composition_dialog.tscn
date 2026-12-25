@@ -69,7 +69,25 @@ theme_type_variation = &"MutedLabel"
 text = "Click a vehicle in the catalog to add it. The front of the train is on the left."
 vertical_alignment = 1
 
-[node name="CatalogHeader" type="HBoxContainer" parent="Panel/Padding/Layout/Content" index="2"]
+[node name="FiguresRow" type="HFlowContainer" parent="Panel/Padding/Layout/Content" index="2"]
+layout_mode = 2
+theme_override_constants/h_separation = 24
+theme_override_constants/v_separation = 0
+
+[node name="Figures" type="Label" parent="Panel/Padding/Layout/Content/FiguresRow"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 1
+tooltip_text = "Length, top speed of the slowest vehicle, and room for passengers and cargo."
+
+[node name="Pulling" type="Label" parent="Panel/Padding/Layout/Content/FiguresRow"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 1
+tooltip_text = "How well the locomotives pull this train, on level track and with empty wagons."
+
+[node name="CatalogHeader" type="HBoxContainer" parent="Panel/Padding/Layout/Content" index="3"]
 layout_mode = 2
 script = ExtResource("3_header")
 title = "Catalog"
@@ -102,9 +120,9 @@ toggle_mode = true
 button_group = SubResource("ButtonGroup_filter")
 text = "Wagons"
 
-[node name="AddableVehiclesList" parent="Panel/Padding/Layout/Content" index="3" instance=ExtResource("4_catalog")]
+[node name="AddableVehiclesList" parent="Panel/Padding/Layout/Content" index="4" instance=ExtResource("4_catalog")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 130)
+custom_minimum_size = Vector2(0, 100)
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/margin_left = 0

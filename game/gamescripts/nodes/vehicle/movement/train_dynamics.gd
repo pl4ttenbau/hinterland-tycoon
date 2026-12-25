@@ -121,6 +121,30 @@ func traction_acceleration(speed_mps: float) -> float:
 		return 0.0
 	return maxf(0.0, RailPhysics.acceleration(self.mass_kg, speed_mps, self.traction_force(speed_mps),
 		self.resistance_force(speed_mps), 0.0, 0.0, self.mass_factor))
+
+## Fastest speed the motors reach with this consist on level track: the slowest vehicle's limit, or less when the
+## train is too heavy for it. 0 when nothing moves it.
+func reachable_speed() -> float:
+	if not self.has_motor or self.mass_kg <= 0.0:
+		return 0.0
+	return RailPhysics.balancing_speed(self.traction_force, self.resistance_force, 0.0, self.max_speed_mps)
+
+## Time from standing to `speed_mps` on level track, driven like TrainMovement.update_speed drives: the power is
+## notched up and the driver never uses more than DRIVER_MAX_ACCELERATION. INF if it takes longer than an hour.
+func seconds_to_speed(speed_mps: float) -> float:
+	const STEP: float = 0.25
+	const LONGEST: float = 3600.0
+	var seconds: float = 0.0
+	var v: float = 0.0
+	while v < speed_mps:
+		seconds += STEP
+		if seconds > LONGEST:
+			return INF
+		var throttle: float = minf(1.0, seconds / TrainMovement.NOTCH_UP_SECONDS)
+		var acceleration: float = RailPhysics.acceleration(self.mass_kg, v, self.traction_force(v, throttle),
+			self.resistance_force(v), 0.0, 0.0, self.mass_factor)
+		v = maxf(0.0, v + minf(acceleration, TrainMovement.DRIVER_MAX_ACCELERATION) * STEP)
+	return seconds
 #endregion
 
 #region Brakes

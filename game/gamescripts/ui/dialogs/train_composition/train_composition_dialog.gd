@@ -1,7 +1,7 @@
 ## Builds a train composition and submits it to the depot for purchase: on top the train seen from the side, below
 ## it the catalog, where a click adds a vehicle to the end. The buttons in the train's heading move or remove the
 ## selected vehicle; the one just added is selected. Those in the catalog's heading show all vehicles, only the
-## locomotives or only the wagons. "Buy train" names the price; a refused order keeps the dialog
+## locomotives or only the wagons. The line below the train says what it will be like (TrainFigures). "Buy train" names the price; a refused order keeps the dialog
 ## open with the reason in the status line.
 @warning_ignore("missing_tool")
 class_name TrainCompositionDialog extends ConfirmDialog
@@ -77,7 +77,21 @@ func _redraw_train() -> void:
 			_scroll_to(vehicle)
 		vehicle.pressed.connect(_select.bind(train_veh))
 	%EmptyNote.visible = vehicle_rows.rows.is_empty()
+	_show_figures()
 	_update_buttons()
+
+
+## Empty for an empty train, but the line keeps its place, so nothing jumps when the first vehicle is added.
+func _show_figures() -> void:
+	var vehicles: Array[TrainVehicleDto] = vehicle_rows.purchase_rows()
+	%Pulling.visible = not vehicles.is_empty()
+	%Figures.text = ""
+	if vehicles.is_empty():
+		return
+	var figures := TrainFigures.of(vehicles)
+	%Figures.text = figures.summary()
+	%Pulling.text = figures.pulling_text()
+	%Pulling.theme_type_variation = STATUS_STYLES[figures.pulling_tone()]
 
 
 func _update_buttons() -> void:

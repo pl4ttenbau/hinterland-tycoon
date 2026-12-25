@@ -1,6 +1,6 @@
 extends RefCounted
 ## The TrainCompositionDialog: a click in the catalog adds a vehicle to the train shown from the side, the buttons in
-## the heading move and remove the selected one, the catalog can show only locomotives or only wagons, long trains scroll, and the dialog fits small screens (GameDialog).
+## the heading move and remove the selected one, the catalog can show only locomotives or only wagons, the figures below the train (TrainFigures), long trains scroll, and the dialog fits small screens (GameDialog).
 ## Buying is covered by radial_actions_suite.gd.
 
 var passed: int = 0
@@ -22,7 +22,7 @@ func run(scene_tree: SceneTree) -> int:
 	viewport = SubViewport.new()
 	viewport.size = Vector2i(1280, 800)
 	tree.root.add_child(viewport)
-	for test: StringName in [&"test_train", &"test_catalog_clicks", &"test_catalog_filter", &"test_long_train", &"test_small_screens"]:
+	for test: StringName in [&"test_train", &"test_catalog_clicks", &"test_catalog_filter", &"test_figures", &"test_long_train", &"test_small_screens"]:
 		dialog = (load("res://scenes/ui/dialogs/train_composition/train_composition_dialog.tscn") as PackedScene).instantiate()
 		viewport.add_child(dialog)
 		await tree.process_frame
@@ -131,6 +131,34 @@ func test_catalog_filter() -> bool:
 	check(_offered() == all, "All again")
 	return true
 
+## Length, speed and room of the train, and whether the locomotive can pull it.
+func test_figures() -> bool:
+	var figures: Label = dialog.get_node("%Figures")
+	var pulling: Label = dialog.get_node("%Pulling")
+	check(figures.text.is_empty() and not pulling.visible, "Nothing to say about an empty train")
+	_add("mpsb_wismar_wagon")
+	check(pulling.visible and pulling.text == "Needs a locomotive" and pulling.theme_type_variation == &"ErrorLabel", "A wagon alone: %s" % pulling.text)
+	check(figures.text == "13 m  ·  35 km/h  ·  45 seats", "One coach: %s" % figures.text)
+	_add("mpsb_open_wagon")
+	_add("mpsb_12")
+	# With the tender: 12.9 + 6.5 + 6.6 + 4.2 m. The locomotive is the slowest.
+	check(figures.text == "30 m  ·  25 km/h  ·  45 seats  ·  28 cargo units", "Mixed train: %s" % figures.text)
+	check(pulling.text.begins_with("Up to speed in about") and pulling.theme_type_variation == &"SuccessLabel", "Easily pulled: %s" % pulling.text)
+
+	# Far too much for the railbus: it still moves, but never gets as fast as the coaches may go.
+	var short := _figures_of("wismar_railbus", "laenderbahn_wagon", 1)
+	var heavy := _figures_of("wismar_railbus", "laenderbahn_wagon", 10)
+	check(is_equal_approx(short.reached_kmh, short.top_speed_kmh) and short.top_speed_kmh > 49.0, "One coach is fine: %.1f" % short.reached_kmh)
+	check(heavy.reached_kmh > 5.0 and heavy.reached_kmh < 45.0 and heavy.pulling_tone() == GameDialog.StatusTone.ACCENT, "Ten are too heavy: %s" % heavy.pulling_text())
+	check(_figures_of("wismar_railbus", "laenderbahn_wagon", 2).start_seconds > short.start_seconds, "More coaches take longer to get up to speed")
+	return true
+
+func _figures_of(locomotive: String, wagon: String, count: int) -> TrainFigures:
+	var vehicles: Array[TrainVehicleDto] = [TrainVehicleDto.of(0, locomotive)]
+	for index: int in range(count):
+		vehicles.append(TrainVehicleDto.of(index + 1, wagon))
+	return TrainFigures.of(vehicles)
+
 func test_long_train() -> bool:
 	var panel: Control = dialog.get_node("Panel")
 	var width: float = panel.size.x
@@ -148,6 +176,9 @@ func test_small_screens() -> bool:
 	var buy: Control = dialog.get_node("%OkButton")
 	var items: GridContainer = dialog.get_node("%AddableVehiclesList").get_node("%ItemsContainer")
 	_add("mpsb_12")
+	# Seats and cargo too, so the line with the figures is as long as it gets.
+	_add("mpsb_wismar_wagon")
+	_add("mpsb_open_wagon")
 	for screen: Vector2i in [Vector2i(1280, 800), Vector2i(1024, 600), Vector2i(800, 600), Vector2i(640, 600)]:
 		viewport.size = screen
 		for frame: int in range(4):
