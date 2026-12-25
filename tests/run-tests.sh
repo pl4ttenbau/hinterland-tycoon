@@ -106,7 +106,8 @@ for test in tests/*_test.gd tests/*_test.tscn; do
             ;;
     esac
 
-    set -- "$godot_bin" --headless --path . ${verbose:+"$verbose"} "$@" -- --no-mcp
+    # The game's frame limit (project.godot) would only make the tests wait.
+    set -- "$godot_bin" --max-fps 0 --headless --path . ${verbose:+"$verbose"} "$@" -- --no-mcp
     if command -v timeout >/dev/null 2>&1; then
         set -- timeout 120s "$@"
     fi
