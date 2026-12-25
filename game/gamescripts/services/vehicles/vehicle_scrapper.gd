@@ -20,6 +20,8 @@ static func scrap_error(vehicle: Node) -> String:
 		return "The vehicle is no longer available."
 	if not (vehicle is RoadVehicle3D or vehicle is Train3D):
 		return "Only buses, trucks, trams and trains can be scrapped."
+	if vehicle.owned_by != null and not vehicle.owned_by.is_player():
+		return "This vehicle belongs to %s." % vehicle.owned_by.owner_name
 	return ""
 
 

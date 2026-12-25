@@ -49,6 +49,18 @@ var player_driving: bool = false:
 			player_driving = value
 			player_driving_changed.emit()
 
+## Whose train it is: its locomotive's owner, or its first vehicle's when it has none. Setting it goes for all its
+## vehicles (VehicleData.owned_by).
+var owned_by: OwnerData:
+	set(value):
+		for vehicle: RailVehicle3D in vehicles:
+			vehicle.vehicle_obj.owned_by = value
+	get():
+		var leading: RailVehicle3D = locomotive
+		if not is_instance_valid(leading) and not vehicles.is_empty():
+			leading = vehicles.front()
+		return leading.vehicle_obj.owned_by if is_instance_valid(leading) and leading.vehicle_obj != null else null
+
 static func _next_train_num() -> int:
 	Train3D._last_train_num += 1
 	return Train3D._last_train_num

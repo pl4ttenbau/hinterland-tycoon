@@ -65,6 +65,9 @@ func spawn_train(spawn_dto: TrainVehicleListDto) -> String:
 	var train := Managers.vehicles.spawn_train(spawn_dto.rows[0].veh_type_key, start_pos)
 	for index: int in range(1, spawn_dto.rows.size()):
 		train.spawn_wagon(VehicleData.of(spawn_dto.rows[index].veh_type_key))
+	# Last, so that wagons and tenders are included.
+	if company != null:
+		train.owned_by = company.as_owner
 	Loggie.info("Spawned new vehicle in direction: %s" % start_pos.dir)
 	train.movement.place_vehicles()
 	train.movement.start_rollout(train.length_in_m() + TRAIN_DEPOT_CLEARANCE_METRES)

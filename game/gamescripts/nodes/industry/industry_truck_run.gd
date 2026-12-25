@@ -34,7 +34,8 @@ static func start(for_trip: IndustryTruckTrip) -> IndustryTruckRun:
 	var leg: Array[RoadNode] = _first_leg(for_trip.road)
 	if leg.is_empty():
 		return null
-	var truck: RoadVehicle3D = Managers.vehicles.spawn_hired_truck(for_trip.truck.key, leg[0], leg[1])
+	var truck: RoadVehicle3D = Managers.vehicles.spawn_hired_truck(for_trip.truck.key, leg[0], leg[1],
+		for_trip.sender.industry.as_owner)
 	if truck == null:
 		return null
 	if not _drive(truck, for_trip.road.front(), for_trip.road.back()) or not _load(for_trip, truck.get_inventory()):

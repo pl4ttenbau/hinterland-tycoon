@@ -360,6 +360,7 @@ func test_action_dispatch() -> bool:
 	var vehicle := RoadVehicle3D.of("trabant_601_green")
 	vehicle.freeze = true
 	add_child(vehicle)
+	vehicle.owned_by = player.company.as_owner
 	check(player.control.enter_road_vehicle(vehicle), "Fixture boards the road vehicle")
 	check(not BuildTools.available(EnumBuildTool.CREATE_STOP), "Create stop is hidden inside a road vehicle")
 	check(not BuildTools.start(EnumBuildTool.CREATE_STOP), "Starting the tool rechecks vehicle occupancy")

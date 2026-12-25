@@ -699,6 +699,7 @@ func test_vehicle_dialog() -> bool:
 	var truck := RoadVehicle3D.of("ifa_w50_covered")
 	truck.freeze = true
 	host.add_child(truck)
+	truck.owned_by = player.company.as_owner
 	check(player.control.enter_road_vehicle(truck), "Fixture boards the IFA")
 	var driving_mouse := Input.mouse_mode
 	var items: Array[InventoryEndpoint] = InventorySelectionService.new().discover()

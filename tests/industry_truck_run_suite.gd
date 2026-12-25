@@ -143,7 +143,14 @@ func test_not_the_players() -> bool:
 	var player := PlayerAvatar.new()
 	var control := PlayerControl.new()
 	control.avatar = player
-	check(not control.enter_vehicle(truck) and not control.is_in_vehicle(), "The player can't get in")
+	check(truck.owned_by == sender.industry.as_owner, "It belongs to the sawmill")
+	check(not control.owns(truck) and not control.enter_vehicle(truck) and not control.is_in_vehicle(), "The player can't get in")
+	truck.owned_by = null
+	check(not control.owns(truck) and not control.enter_vehicle(truck), "Nor into nobody's truck")
+	truck.owned_by = CompanyData.new().as_owner
+	check(not control.owns(truck), "Nor into another company's")
+	truck.owned_by = player.company.as_owner
+	check(control.owns(truck), "Their own would be fine")
 	control.free()
 	player.free()
 	truck.free()

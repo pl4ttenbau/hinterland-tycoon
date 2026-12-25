@@ -58,10 +58,10 @@ func spawn_road_vehicle(type_key: String, road_numbers: Array[int], backwards: b
 func all_road_vehicles() -> Array[RoadVehicle3D]:
 	return road_vehicles + hired_trucks
 
-## A rented truck at road node `from`, in its lane and facing `towards`, another node of the same road. Free for the
-## player and in none of their lists. It stands still until it gets a route. Null when it can't be placed, for example
+## A truck that `renter` has rented, at road node `from`, in its lane and facing `towards`, another node of the same
+## road. It costs the player nothing and is in none of their lists. It stands still until it gets a route. Null when it can't be placed, for example
 ## because another vehicle stands there.
-func spawn_hired_truck(type_key: String, from: RoadNode, towards: RoadNode) -> RoadVehicle3D:
+func spawn_hired_truck(type_key: String, from: RoadNode, towards: RoadNode, renter: OwnerData) -> RoadVehicle3D:
 	var paths: Array[Path3D] = _resolve_road_paths([from.parent_line.num])
 	if paths.is_empty():
 		return null
@@ -76,7 +76,7 @@ func spawn_hired_truck(type_key: String, from: RoadNode, towards: RoadNode) -> R
 	var length: float = vehicle.route.curve.get_baked_length()
 	var room: float = minf(vehicle.dimensions_metres.z * 0.6, length * 0.5)
 	var start: float = clampf(length - from.offset() if backwards else from.offset(), room, length - room)
-	vehicle.hired = true
+	vehicle.owned_by = renter
 	_put_on_road(vehicle, start, hired_trucks)
 	# Nothing for the player to load or unload by hand.
 	vehicle.inventory_component.remove_from_group(InventoryContainer.GROUP)
@@ -134,6 +134,8 @@ func spawn_road_vehicle_at_depot(type_key: String, depot: RoadDepotData) -> Road
 	if company != null and not company.spend(price):
 		vehicle.free()
 		return _reject_road_depot_spawn(company.spending_error(price))
+	if company != null:
+		vehicle.owned_by = company.as_owner
 	return vehicle
 
 ## Include pending spawns before the physics server has registered their shapes.
@@ -198,6 +200,8 @@ func spawn_tram_at_depot(type_key: String, depot: TramDepotData) -> Train3D:
 	if company != null and not company.spend(price):
 		return _reject_tram_spawn(company.spending_error(price))
 	var train: Train3D = spawn_train(type_key, start_pos)
+	if company != null:
+		train.owned_by = company.as_owner
 	train.movement.place_vehicles()
 	train.movement.start_rollout(train.length_in_m() + TRAM_DEPOT_CLEARANCE_METRES)
 	return train
