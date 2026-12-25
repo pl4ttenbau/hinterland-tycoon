@@ -24,14 +24,19 @@ static var _last_ind_num: int = 0
 ## What every industry has at the start, in DM: enough for a first rented truck before anyone has moved its goods.
 const STARTING_WEALTH: float = 1_000.0
 
-## The industry's own money, in DM. It earns when goods it made are delivered (TransportCredit), and will pay the rent
-## for its own trucks (doc/idea-industry-trucks.md). Not the player's money, and not TownData.wealth.
+## The industry's own money, in DM. It earns when goods it made are delivered (TransportCredit), and pays the rent
+## for its own trucks (IndustryTruckRun). Not the player's money, and not TownData.wealth.
 var wealth: float = STARTING_WEALTH
 
 
 ## Paid for delivered goods; how much they are worth is up to CargoValue.
 func earn(amount: float) -> void:
 	wealth += maxf(0.0, amount)
+
+
+## Pay for something; whoever asks checks first whether there is enough.
+func pay(amount: float) -> void:
+	wealth = maxf(0.0, wealth - maxf(0.0, amount))
 #endregion
 
 #region Statistics
@@ -40,6 +45,8 @@ func earn(amount: float) -> void:
 var produced_total: float = 0.0
 ## How much of that company vehicles have delivered somewhere else.
 var transported_total: float = 0.0
+## How much its own rented trucks have delivered (IndustryTruckRun). Not part of transported_total, the player's share.
+var own_transported_total: float = 0.0
 
 
 ## A batch is finished (IndustryProduction).
@@ -50,9 +57,18 @@ func record_production(amount: float) -> void:
 ## Goods made here were delivered elsewhere (TransportCredit). Never counts more than was made: a station can also
 ## pass on the same good from another place. Returns how much of `amount` counted.
 func record_transport(amount: float) -> float:
-	var counted: float = clampf(amount, 0.0, maxf(0.0, produced_total - transported_total))
+	var counted: float = clampf(amount, 0.0, _not_transported())
 	transported_total += counted
 	return counted
+
+
+## Its own truck delivered goods made here. Both kinds together never count more than was made.
+func record_own_transport(amount: float) -> void:
+	own_transported_total += clampf(amount, 0.0, _not_transported())
+
+
+func _not_transported() -> float:
+	return maxf(0.0, produced_total - transported_total - own_transported_total)
 
 
 ## The share of its production that was delivered elsewhere, 1.0 = all; -1 while it has made nothing.

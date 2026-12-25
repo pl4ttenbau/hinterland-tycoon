@@ -1,6 +1,6 @@
 extends RefCounted
-## IndustryTruckRun: a rented truck drives from one road node to another on its own and disappears there. It is none of
-## the player's vehicles, but it is in the way like one.
+## IndustryTruckRun: a rented truck brings goods from one industry to another and disappears there, or brings them back.
+## It is none of the player's vehicles, but it is in the way like one.
 
 var passed: int = 0
 var failures: int = 0
@@ -8,6 +8,10 @@ var tree: SceneTree
 var host: Node3D
 var road: RoadData
 var network := RoadPathfinder.new()
+var sender: Industry3D
+var target: Industry3D
+## Industries hold their connection weakly, so the suite keeps the interchanges alive.
+var interchanges: Array[InterchangeData] = []
 
 func check(condition: bool, message: String) -> void:
 	if condition:
@@ -21,12 +25,15 @@ func run(scene_tree: SceneTree) -> int:
 	GameTypes.ensure_initialized()
 	var old_roads: RoadsLoader = Managers.roads
 	var old_vehicles: VehiclePlacer = Managers.vehicles
+	var old_industries: IndustrySpawner = Managers.industries
 	host = Node3D.new()
 	tree.root.add_child(host)
 	Managers.roads = RoadsLoader.new()
 	Managers.vehicles = VehiclePlacer.new()
 	host.add_child(Managers.roads)
 	host.add_child(Managers.vehicles)
+	Managers.industries = IndustrySpawner.new()
+	host.add_child(Managers.industries)
 	road = RoadMapper.road_from_data_json({"num": 100, "type": "rural_road", "autosmooth": false, "points": [
 		{"pos": [0, 0, 0]}, {"pos": [0, 0, -30]}, {"pos": [0, 0, -60]}, {"pos": [0, 0, -100]}]})
 	road.build_curve()
@@ -39,25 +46,75 @@ func run(scene_tree: SceneTree) -> int:
 	for frame: int in range(4):
 		await tree.process_frame
 
-	for test: StringName in [&"test_drive", &"test_not_the_players", &"test_in_the_way", &"test_cannot_go_on", &"test_cannot_leave"]:
+	for test: StringName in [&"test_drive", &"test_not_the_players", &"test_in_the_way", &"test_goods", &"test_players_goods", &"test_target_full", &"test_cannot_go_on", &"test_stuck", &"test_cannot_leave"]:
+		_make_industries()
 		if await call(test) != true:
 			check(false, "%s aborted" % test)
+		_clear_industries()
 
 	host.free()
 	Managers.roads = old_roads
 	Managers.vehicles = old_vehicles
+	Managers.industries = old_industries
 	print("Industry truck run tests: %d passed, %d failures" % [passed, failures])
 	return 0 if failures == 0 else 1
 
-## A trip between two nodes of the road. The industries don't matter for the drive.
+## A sawmill with 40 boards and a yard that needs them, each with a storage of its own for 60 units.
+func _make_industries() -> void:
+	sender = _industry("Sawmill", {}, {"boards": 1})
+	target = _industry("Yard", {"boards": 1}, {})
+	sender.get_inventory().add(&"boards", 40.0)
+	sender.industry.record_production(40.0)
+
+func _industry(label: String, requires: Dictionary, produces: Dictionary) -> Industry3D:
+	var recipe := IndustryType.new(label, label, null, 0, TransformedGood.of_dict(requires), TransformedGood.of_dict(produces))
+	var industry := IndustryData.new(label, Vector3.ZERO, recipe)
+	var interchange := InterchangeData.new()
+	interchange.connections.connect_industry(industry)
+	interchange.inventory.amount_max = 60.0
+	interchanges.append(interchange)
+	var view := Industry3D.new()
+	view.industry = industry
+	Managers.industries.storage.add_container(view)
+	return view
+
+func _clear_industries() -> void:
+	for view: Variant in [sender, target]:
+		if is_instance_valid(view):
+			Managers.industries.storage.remove_runtime_industry(view)
+			view.free()
+	interchanges.clear()
+
+func _boards(at: Industry3D) -> float:
+	return at.get_inventory().get_amount("boards")
+
+## Let the truck drive until its trip is over: [true] delivered, [false] brought back, [] still not done.
+func _finish(drive: IndustryTruckRun, frames: int = 2700) -> Array[bool]:
+	var results: Array[bool] = []
+	drive.finished.connect(func(delivered: bool) -> void: results.append(delivered))
+	for frame: int in range(frames):
+		await tree.physics_frame
+		if not results.is_empty():
+			break
+	await tree.process_frame
+	await tree.process_frame
+	return results
+
+## A trip with 12 boards between two nodes of the road, for 400 DM that earn 1,200.
 func _trip(from: int, to: int) -> IndustryTruckTrip:
 	var trip := IndustryTruckTrip.new()
+	trip.sender = sender
+	trip.target = target
+	trip.good = &"boards"
+	trip.amount = 12.0
+	trip.rent = 400.0
+	trip.earnings = 1200.0
 	trip.truck = GameTypes.get_veh_type("ifa_w50_covered") as RoadVehicleTypeData
 	trip.road = network.find_path(road.nodes[from], road.nodes[to])
 	return trip
 
 ## Both ways along the road, from its ends and from the middle: the truck faces the target from the start, gets there and
-## is gone.
+## is gone. Three loads are on the way in all, which the yard has room for.
 func test_drive() -> bool:
 	for ends: Array in [[0, 3], [3, 0], [1, 3]]:
 		var label: String = "From node %d to %d" % ends
@@ -70,19 +127,11 @@ func test_drive() -> bool:
 		var start: Vector3 = truck.global_position
 		check(start.distance_to(road.nodes[ends[0]].position) < 8.0, "%s: it starts at the sender's exit" % label)
 		check(truck.global_basis.z.dot((goal - start).normalized()) > 0.9, "%s: it faces the target" % label)
-		var results: Array[bool] = []
 		var last: Array[Vector3] = [start]
-		drive.finished.connect(func(arrived: bool) -> void:
-			results.append(arrived)
-			last[0] = truck.global_position)
-		for frame: int in range(2700):
-			await tree.physics_frame
-			if not results.is_empty():
-				break
+		drive.finished.connect(func(_delivered: bool) -> void: last[0] = truck.global_position)
+		var results: Array[bool] = await _finish(drive)
 		check(results == ([true] as Array[bool]), "%s: it arrives, and says so once: %s" % [label, results])
 		check(last[0].distance_to(goal) < 8.0, "%s: at the target's exit, %.1f m away" % [label, last[0].distance_to(goal)])
-		await tree.process_frame
-		await tree.process_frame
 		check(not is_instance_valid(truck) and Managers.vehicles.hired_trucks.is_empty(), "%s: then it is gone" % label)
 	return true
 
@@ -111,18 +160,88 @@ func test_in_the_way() -> bool:
 	check(Managers.roads._split_blocker(road) == OK, "Free again without it")
 	return true
 
-## A drive that ends early is reported as such, and the truck goes too.
+## Goods and rent leave the sender with the truck; the target gets the goods and the sender its money on arrival. The
+## company has nothing to do with it.
+func test_goods() -> bool:
+	var player := PlayerAvatar.new()
+	var old_player: PlayerAvatar = GlobalState.player
+	GlobalState.player = player
+	var wealth: float = sender.industry.wealth
+	var drive: IndustryTruckRun = IndustryTruckRun.start(_trip(2, 3))
+	check(_boards(sender) == 28.0 and drive.vehicle.get_inventory().get_amount("boards") == 12.0, "12 boards are on the truck")
+	check(sender.industry.wealth == wealth - 400.0, "The rent is paid: %.0f" % sender.industry.wealth)
+	check(_boards(target) == 0.0 and sender.industry.own_transported_total == 0.0, "Nothing has arrived yet")
+	check(await _finish(drive) == ([true] as Array[bool]), "The truck delivers")
+	check(_boards(target) == 12.0 and _boards(sender) == 28.0, "The yard has the 12 boards")
+	check(sender.industry.wealth == wealth + 800.0, "The sender earned 1,200: %.0f" % sender.industry.wealth)
+	check(sender.industry.own_transported_total == 12.0 and sender.industry.transported_total == 0.0, "It counts as the sender's own transport, not the player's")
+	check(target.get_inventory().deliveries.delivered_amount(&"boards") == 0.0, "The player won't be paid for them")
+	check(player.company.cash == CompanyData.STARTING_CASH and player.company.cargo_delivered == 0.0, "nor has been")
+	sender.industry.record_transport(100.0)
+	check(sender.industry.transported_total == 28.0, "Both kinds of transport together are never more than was made")
+	GlobalState.player = old_player
+	player.free()
+	return true
+
+## Boards the player unloaded at the sender's station stay there, and stay the player's.
+func test_players_goods() -> bool:
+	sender.get_inventory().deliveries.mark_delivered(&"boards", 28.0)
+	var drive: IndustryTruckRun = IndustryTruckRun.start(_trip(0, 3))
+	check(drive != null, "The 12 of its own can go")
+	check(sender.get_inventory().deliveries.delivered_amount(&"boards") == 28.0, "The player's 28 are still marked")
+	if drive != null:
+		drive.vehicle.free()
+	check(IndustryTruckRun.start(_trip(0, 3)) == null and _boards(sender) == 28.0, "The rest is the player's, so no truck leaves")
+	return true
+
+## No room at the target on arrival: the truck turns round and brings the goods home.
+func test_target_full() -> bool:
+	var wealth: float = sender.industry.wealth
+	var drive: IndustryTruckRun = IndustryTruckRun.start(_trip(2, 3))
+	target.get_inventory().add(&"bricks", 55.0)
+	var home: Vector3 = road.nodes[2].position
+	var last: Array[Vector3] = [Vector3.INF]
+	drive.finished.connect(func(_delivered: bool) -> void: last[0] = drive.vehicle.global_position)
+	check(await _finish(drive, 6000) == ([false] as Array[bool]), "It is not delivered")
+	check(last[0].distance_to(home) < 8.0, "The truck came back to the sender, %.1f m from its exit" % last[0].distance_to(home))
+	check(_boards(sender) == 40.0 and _boards(target) == 0.0, "The boards are back")
+	check(sender.industry.wealth == wealth - 400.0 and sender.industry.own_transported_total == 0.0, "Only the rent is gone")
+	return true
+
+## The road ahead is gone: the truck drives back. When it can't do that either, the goods go back without it.
 func test_cannot_go_on() -> bool:
 	var drive: IndustryTruckRun = IndustryTruckRun.start(_trip(0, 3))
 	var truck: RoadVehicle3D = drive.vehicle
-	var results: Array[bool] = []
-	drive.finished.connect(func(arrived: bool) -> void: results.append(arrived))
+	# Far enough from the sender not to count as back already.
+	for frame: int in range(1200):
+		await tree.physics_frame
+		if truck.global_position.z < -30.0:
+			break
+	check(truck.global_position.z < -30.0, "The truck is on its way")
 	truck.plan_execution.stop(truck, "The road is gone")
 	for frame: int in range(4):
 		await tree.physics_frame
-	await tree.process_frame
-	check(results == ([false] as Array[bool]), "Not arrived: %s" % [results])
+	check(is_instance_valid(truck) and drive.returning, "It turns back")
+	truck.plan_execution.stop(truck, "This one too")
+	check(await _finish(drive, 4) == ([false] as Array[bool]), "Not delivered")
+	check(_boards(sender) == 40.0, "The boards are back all the same")
 	check(not is_instance_valid(truck), "The truck is gone")
+	return true
+
+## A truck that doesn't get any further is taken away after a while, and its goods go back.
+func test_stuck() -> bool:
+	var drive: IndustryTruckRun = IndustryTruckRun.start(_trip(0, 3))
+	drive.vehicle.set_physics_process(false)
+	drive.vehicle.freeze = true
+	drive._physics_process(IndustryTruckRun.STUCK_SECONDS - 1.0)
+	check(_boards(sender) == 28.0, "It waits for a while")
+	var results: Array[bool] = []
+	drive.finished.connect(func(delivered: bool) -> void: results.append(delivered))
+	drive._physics_process(2.0)
+	check(results == ([false] as Array[bool]) and _boards(sender) == 40.0, "Then the boards are back")
+	await tree.process_frame
+	await tree.process_frame
+	check(Managers.vehicles.hired_trucks.is_empty(), "and the truck is gone")
 	return true
 
 func test_cannot_leave() -> bool:
@@ -133,4 +252,7 @@ func test_cannot_leave() -> bool:
 	Managers.roads.storage._containers_by_id.erase(100)
 	check(IndustryTruckRun.start(trip) == null and Managers.vehicles.hired_trucks.is_empty(), "The road is gone since the trip was planned")
 	Managers.roads.storage._containers_by_id[100] = view
+	check(_boards(sender) == 40.0 and sender.industry.wealth == IndustryData.STARTING_WEALTH, "Nothing was moved or paid")
+	sender.industry.wealth = 399.0
+	check(IndustryTruckRun.start(_trip(0, 3)) == null, "It can't pay the rent any more")
 	return true
