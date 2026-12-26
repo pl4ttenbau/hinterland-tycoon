@@ -10,5 +10,17 @@
 			"passenger_room": 60,
 			"cargo_room": 0
 		}
+	},
+	{
+		"key": "gartz_goods_shed",
+		"display_name": "Goods shed",
+		"scene_path": "res://assets/meshes/infr/station/buildings/gartz_goods_shed/building_gartz_goods_shed.tscn",
+		"preview_scene_path": "res://assets/meshes/infr/station/buildings/gartz_goods_shed/mesh/mesh_gartz_goods_shed.tscn",
+		"cost": 12000,
+		"benefit": {
+			"patience_minutes": 0,
+			"passenger_room": 0,
+			"cargo_room": 60
+		}
 	}
 ]
