@@ -1,8 +1,8 @@
 @tool
 @icon("res://assets/icons/nodes_3d/icon_data.svg")
 ## EditorInfr: groups the map's reference infrastructure in the EditorObjects scene, with an EditorRails
-## (GeneratedRailLines) and an EditorRoads (GeneratedRoadWays) child. Loading and saving happen on the
-## EditorObjects root and the lines themselves; this node only keeps the layout and hides itself in game.
+## (GeneratedRailLines) and an EditorRoads (GeneratedRoadWays) child. Loading happens on those
+## two, saving on the lines themselves; this node only keeps the layout and hides itself in game.
 class_name GeneratedInfrContainer extends Node3D
 
 func _ready() -> void:
