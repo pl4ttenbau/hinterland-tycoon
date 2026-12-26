@@ -15,5 +15,5 @@ var road: Array[RoadNode] = []
 var road_km: float
 ## What the sender pays for the truck, in DM.
 var rent: float
-## What the sender earns once the goods arrive, in DM (CargoValue).
+## What the target would pay now, in DM. What it really pays is up to the price on arrival (IndustryPrices).
 var earnings: float

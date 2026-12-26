@@ -94,7 +94,7 @@ func test_nearest_target() -> bool:
 	check(trip.sender == maker and trip.target.industry.ind_name == "Near", "The nearest taker is the target")
 	check(trip.good == &"boards" and trip.truck.key == "ifa_w50_covered" and trip.amount == 12.0, "A full IFA W50: %.0f" % trip.amount)
 	check(is_equal_approx(trip.road_km, 1.0) and is_equal_approx(trip.rent, 400.0), "1 km costs 300 + 100: %.0f" % trip.rent)
-	check(is_equal_approx(trip.earnings, 1200.0), "12 units earn 1,200: %.0f" % trip.earnings)
+	check(is_equal_approx(trip.earnings, 4290.0), "12 boards for an empty yard bring 143 %% of 250 DM: %.0f" % trip.earnings)
 	check(maker.get_inventory().get_amount("boards") == 40.0 and maker.industry.wealth == IndustryData.STARTING_WEALTH,
 		"Planning takes nothing and pays nothing")
 	return true
@@ -142,18 +142,25 @@ func test_roads() -> bool:
 	check(_target(maker) == "", "Nor from a sender without a road exit")
 	return true
 
-## The sender has to afford the rent, and earn more than it.
+## The sender has to afford the rent, and earn more than it on top of what the goods are worth at its own door.
 func test_money() -> bool:
-	var maker: Industry3D = _maker("boards", 40.0)
+	var maker: Industry3D = _maker("boards", 24.0)
 	var far: Industry3D = _taker("Too far", 3, "boards")
+	# The yard pays 3,905 for 12 more; the maker wants 2,970 at its door. So 935 are left for the rent.
+	far.get_inventory().add(&"boards", 11.0)
 	maker.industry.wealth = 100_000.0
-	check(_target(maker) == "", "10 km cost 1,300 and earn 1,200: not worth it, however rich")
+	check(_target(maker) == "", "10 km cost 1,300 and bring 935 more: not worth it, however rich")
 	far.industry.road_exit = road.nodes[2]
 	check(_target(maker) == "Too far", "3 km pay")
 	maker.industry.wealth = 599.0
 	check(_target(maker) == "", "but cost 600, which it can't afford")
 	maker.industry.wealth = 600.0
 	check(_target(maker) == "Too far", "Now it can")
+	far.industry.road_exit = road.nodes[3]
+	maker.industry.wealth = 100_000.0
+	far.get_inventory().remove(&"boards", 11.0)
+	maker.get_inventory().add(&"boards", 36.0)
+	check(_target(maker) == "Too far", "A full maker and an empty yard: now even 10 km pay")
 	return true
 
 ## Bulk goods go with the small GAZ-AA, whose rent is smaller too; liquids have no truck yet.

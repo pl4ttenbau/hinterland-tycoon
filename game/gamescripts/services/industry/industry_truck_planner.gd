@@ -1,5 +1,6 @@
 ## Decides which trip an industry would make with a rented truck of its own (doc/private-deliveries.md): the nearest
-## industry that needs one of its goods, has room and can be reached by road, as long as the trip pays.
+## industry that needs one of its goods, has room and can be reached by road, as long as the trip pays: the buyer has to
+## pay more than the sender would take for the goods at its own door (IndustryPrices), by more than the rent.
 ##
 ## Works it out without changing anything; sending the truck is somebody else's job.
 ##
@@ -10,8 +11,8 @@
 class_name IndustryTruckPlanner extends RefCounted
 
 ## The rent for a truck of RENT_UNITS units, in DM: a base fee and a rate per kilometre of road. Smaller and bigger trucks
-## cost in proportion to what they carry (user, 2026-12-25). A full truck earns in the same proportion (CargoValue), so
-## for all of them a trip is no longer worth it from 9 km on.
+## cost in proportion to what they carry (user, 2026-12-25). How far a trip is worth it depends
+## on the prices: cheap goods don't travel as far as expensive ones.
 const RENT_BASE: float = 300.0
 const RENT_PER_KM: float = 100.0
 ## An IFA W50.
@@ -97,14 +98,18 @@ static func _trip(sender: Industry3D, stock: GoodsInventory, target: Industry3D,
 	if target_stock.capacity() - target_stock.used_capacity() < load_size:
 		return null
 
-	var earnings: float = CargoValue.of(good, load_size, sender.industry.pos, target.industry.pos)
+	var earnings: float = IndustryPrices.paid(target.industry, target_stock, good, load_size)
+	# What the goods are worth to the sender: that is what the player would pay for them, without any rent.
+	var worth_here: float = IndustryPrices.wanted(sender.industry, stock, good, load_size)
+	if earnings <= worth_here:
+		return null
 	var path: Array[RoadNode] = network.find_path(sender.industry.road_exit, target.industry.road_exit)
 	var road_metres: float = network.path_length(path)
 	# No road between them at all has no length either.
 	if road_metres < MIN_ROAD_METRES:
 		return null
 	var price: float = rent(load_size, road_metres / 1000.0)
-	if price > sender.industry.wealth or price >= earnings:
+	if price > sender.industry.wealth or price >= earnings - worth_here:
 		return null
 
 	var trip := IndustryTruckTrip.new()

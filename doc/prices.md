@@ -73,7 +73,8 @@ much work is in a good.
    needs them, they stay the player's and can be loaded again. **Written**
 5. Buying: loading costs money, and the producers earn it
    ([CargoPurchase](../game/gamescripts/services/economy/cargo_purchase.gd)). **Written**
-6. The industries' own trucks use the same prices
+6. The industries' own trucks use the same prices, and only drive when that brings more than the rent
+   ([private deliveries](private-deliveries.md)). **Written**
 7. Shops with accounts of their own: they buy the goods and keep what they earn from selling them. Residents pay a bit
    more than the shop did, for example a quarter more; that margin is what the shop lives on. Goods in a storage then get
    a real owner (`OwnerData`) instead of just "sold", so that two shops at one station don't sell each other's goods

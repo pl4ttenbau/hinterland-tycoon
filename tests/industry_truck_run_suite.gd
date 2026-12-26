@@ -100,7 +100,7 @@ func _finish(drive: IndustryTruckRun, frames: int = 2700) -> Array[bool]:
 	await tree.process_frame
 	return results
 
-## A trip with 12 boards between two nodes of the road, for 400 DM that earn 1,200.
+## A trip with 12 boards between two nodes of the road, for 400 DM.
 func _trip(from: int, to: int) -> IndustryTruckTrip:
 	var trip := IndustryTruckTrip.new()
 	trip.sender = sender
@@ -108,7 +108,6 @@ func _trip(from: int, to: int) -> IndustryTruckTrip:
 	trip.good = &"boards"
 	trip.amount = 12.0
 	trip.rent = 400.0
-	trip.earnings = 1200.0
 	trip.truck = GameTypes.get_veh_type("ifa_w50_covered") as RoadVehicleTypeData
 	trip.road = network.find_path(road.nodes[from], road.nodes[to])
 	return trip
@@ -228,7 +227,9 @@ func test_goods() -> bool:
 	check(IndustriesTab.title_for(sender) == "Connections of Sawmill · Truck to Yard: 12 Boards", "The Industries tab says where it goes: %s" % IndustriesTab.title_for(sender))
 	check(await _finish(drive) == ([true] as Array[bool]), "The truck delivers")
 	check(_boards(target) == 12.0 and _boards(sender) == 28.0, "The yard has the 12 boards")
-	check(sender.industry.wealth == wealth + 800.0, "The sender earned 1,200: %.0f" % sender.industry.wealth)
+	# 12 boards into the empty room for 60: 143 % of 250 DM on average.
+	check(is_equal_approx(sender.industry.wealth, wealth - 400.0 + 4290.0), "The sender earned the yard's price, 4,290: %.0f" % sender.industry.wealth)
+	check(target.get_inventory().deliveries.sold_amount(&"boards") == 12.0, "The boards belong to the yard, so the player can't take them")
 	check(sender.industry.own_transported_total == 12.0 and sender.industry.transported_total == 0.0, "It counts as the sender's own transport, not the player's")
 	check(target.get_inventory().deliveries.delivered_amount(&"boards") == 0.0, "The player won't be paid for them")
 	check(player.company.cash == CompanyData.STARTING_CASH and player.company.cargo_delivered == 0.0, "nor has been")

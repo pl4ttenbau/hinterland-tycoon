@@ -178,7 +178,8 @@ static func _load(for_trip: IndustryTruckTrip, into: GoodsInventory) -> bool:
 		for_trip.sender.industry.as_owner.spend(for_trip.rent))
 
 
-## Unload at the target and earn the money. False when it is gone or has no room for the whole load.
+## Sell the goods to the target, at its price of the moment; they are its own then, like those the player sells
+## (DeliveryLedger.sold). False when it is gone or has no room for the whole load.
 func _unload() -> bool:
 	if not is_instance_valid(trip.target):
 		return false
@@ -188,9 +189,11 @@ func _unload() -> bool:
 	var transaction := GoodsTransaction.new()
 	transaction.change(vehicle.get_inventory(), trip.good, -1, -trip.amount).change(stock, trip.good, -1, trip.amount)
 	return transaction.transact(func() -> void:
+		var price: float = IndustryPrices.paid(trip.target.industry, stock, trip.good, trip.amount, trip.amount)
+		stock.deliveries.mark_sold(trip.good, trip.amount)
 		if is_instance_valid(trip.sender):
 			trip.sender.industry.record_own_transport(trip.amount)
-			trip.sender.industry.as_owner.earn(trip.earnings))
+			trip.sender.industry.as_owner.earn(price))
 
 
 ## Put the goods back into the sender's storage, wherever the truck is, and end the trip. Even when the storage is full by
