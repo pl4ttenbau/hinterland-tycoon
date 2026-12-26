@@ -17,7 +17,7 @@ func check(condition: bool, message: String) -> void:
 func run(scene_tree: SceneTree) -> int:
 	root = scene_tree.root
 	MapPaths.use_test_root()
-	for test: Callable in [test_move_and_save, test_deleted_copy, test_new_and_duplicated_houses, test_rejected_saves, test_old_map_layout, test_town_folders, test_picking]:
+	for test: Callable in [test_move_and_save, test_deleted_copy, test_new_and_duplicated_houses, test_rejected_saves, test_old_map_layout, test_town_folders, test_nearest_town, test_picking]:
 		check(test.call() == true, "%s completed without runtime errors" % test.get_method())
 		if is_instance_valid(world):
 			world.free()
@@ -187,6 +187,27 @@ func test_town_folders() -> bool:
 	check(added != null and added.owner == residences, "The new folder is saved with the residences scene")
 	check(ResidenceSceneStore.generate_town_folders(residences).count == 0, "A second press adds nothing")
 	residences.free()
+	return true
+
+## "Assign Nearest Town" on a house in the cache.
+func test_nearest_town() -> bool:
+	build_world("__residences_nearest")
+	var towns: WorldTowns = world.get_node("Towns")
+	towns.get_town3ds()[0].position = Vector3(500, 0, 0)
+	towns.get_town3ds()[1].position = Vector3(20, 0, 30)
+	var cache: Node3D = EditorCache.find(world)
+	# High above the ground, as a house is right after it was dragged in.
+	var house: EditorResidence3D = new_house("New", 0, Vector3(15, 300, 30))
+	cache.add_child(house)
+	var homeless: EditorResidence3D = new_house("Homeless", 0, Vector3(15, 0, 31))
+	cache.add_child(homeless)
+	check(ResidenceSceneStore.nearest_town(world, house).num == 1, "The nearest house with a town decides, not the nearest centre")
+	cache.add_child(new_house("Neighbour", 2, Vector3(16, 0, 30)))
+	check(ResidenceSceneStore.nearest_town(world, house).num == 2, "Houses in the cache count as well")
+	cache.get_node("Neighbour").free()
+	var copy: EditorResidence3D = ResidenceSceneStore.move_to_cache(world, saved_house("1_Alpha/Shack"))
+	check(ResidenceSceneStore.nearest_town(world, copy).num == 2, "A moved house ignores its own hidden original; without other houses the nearest centre decides")
+	check(house.placed_town_num == 0, "Searching changes no house")
 	return true
 
 ## Select Object: a click on a house gives the house, whether it is saved or in the cache.

@@ -15,6 +15,8 @@ signal tram_track_change_requested(line: Node3D, add: bool)
 signal residences_save_requested(cache: Node3D)
 ## A house's "Edit In Cache" button: put an editable copy of it into the cache.
 signal residence_edit_requested(house: Node3D)
+## A house's "Assign Nearest Town" button: set its placed_town_num from the houses around it.
+signal residence_town_requested(house: Node3D)
 
 func _enter_tree() -> void:
 	instance = self

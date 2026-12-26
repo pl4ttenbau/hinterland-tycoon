@@ -19,6 +19,17 @@ func do_edit_in_cache() -> void:
 		return
 	bus.residence_edit_requested.emit(self)
 
+## Sets Placed Town Num to the town of the nearest other house. Works on houses in the EditorCache.
+@export_tool_button("Assign Nearest Town")
+var assign_nearest_town = Callable(self, "do_assign_nearest_town")
+
+func do_assign_nearest_town() -> void:
+	var bus: Node = HinterlandEditorSignals.instance
+	if not is_instance_valid(bus):
+		push_warning("Enable HinterlandTools to assign a town.")
+		return
+	bus.residence_town_requested.emit(self)
+
 ## Replace only the runtime instance; preserve authored children and their overrides.
 func create_runtime() -> Residence3D:
 	if Engine.is_editor_hint() or not is_inside_tree():

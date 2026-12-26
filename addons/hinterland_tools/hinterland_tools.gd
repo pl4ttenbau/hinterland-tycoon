@@ -89,6 +89,7 @@ func add_tool_buttons() -> void:
 	editor_signals.tram_track_change_requested.connect(_on_tram_track_change_requested)
 	editor_signals.residences_save_requested.connect(_on_residences_save_requested)
 	editor_signals.residence_edit_requested.connect(_on_residence_edit_requested)
+	editor_signals.residence_town_requested.connect(_on_residence_town_requested)
 	tool_buttons[Enums.EnumEditorTool.CREATE_ROAD].toggled.connect(_on_draw_toggled.bind(EnumInfrDomain.ROAD))
 	tool_buttons[Enums.EnumEditorTool.CREATE_RAIL].toggled.connect(_on_draw_toggled.bind(EnumInfrDomain.RAIL))
 	tool_buttons[Enums.EnumEditorTool.CREATE_PATH_DECO].toggled.connect(_on_path_deco_toggled)
@@ -386,6 +387,25 @@ func _on_residence_edit_requested(house: Node3D) -> void:
 	EditorInterface.get_selection().add_node(copy)
 	EditorInterface.edit_node(copy)
 	_report_file_status("%s is in the EditorCache. Move it, then press Save Residences on the EditorCache." % copy.name, false)
+
+## A house's "Assign Nearest Town" button.
+func _on_residence_town_requested(house: Node3D) -> void:
+	if not house is EditorResidence3D or not is_instance_valid(self.active_world) or not self.active_world.is_ancestor_of(house):
+		_report_file_status("Open the world map of this house to assign its town.")
+		return
+	# The world scene does not save changes to houses inside the Residences instance.
+	var cache: Node3D = EditorCache.find(self.active_world)
+	if cache == null or not cache.is_ancestor_of(house):
+		_report_file_status("%s is a saved house. Press Edit In Cache first, then assign the town there." % house.name)
+		return
+	var town: TownData = ResidenceSceneStore.nearest_town(self.active_world, house)
+	if town == null:
+		_report_file_status("%s: this map has no towns." % house.name)
+		return
+	house.placed_town_num = town.num
+	house.notify_property_list_changed()
+	EditorInterface.mark_scene_as_unsaved()
+	_report_file_status("%s now belongs to %s (town %d)." % [house.name, town.town_name, town.num], false)
 
 static func _record_exists(path: String, num: int) -> bool:
 	var source: InfrCatalogReadResult = InfrJsonStore.read_records(path)

@@ -43,8 +43,9 @@ The houses of a map are saved in `world/<map>/mapscenes/residences_<map>.tscn`,
 which the world scene shows as **Residences**. That scene has no terrain, so
 houses are placed and moved in the world scene's **EditorCache**:
 
-- **New house:** drag an `editor_<house>.tscn` into **EditorCache** and set its
-  **Placed Town Num**.
+- **New house:** drag an `editor_<house>.tscn` into **EditorCache**, move it into place
+  and press **Assign Nearest Town** in its Inspector. The house gets the town of the
+  nearest other house; **Placed Town Num** can still be changed by hand.
 - **Move a saved house:** choose **Select Object** in the HinterlandTycoon panel and
   double-click the house (or click it and press **Edit In Cache** in its
   Inspector). Its copy appears in the cache and the saved house is hidden. Deleting the copy

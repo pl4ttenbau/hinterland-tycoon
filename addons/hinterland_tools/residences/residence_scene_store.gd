@@ -37,6 +37,35 @@ static func houses_below(parent: Node) -> Array[EditorResidence3D]:
 			if node is EditorResidence3D:
 				houses.append(node)
 	return houses
+
+## The town of the nearest other house, or null if the map has no towns. Neighbouring houses tell more than
+## the town centres: at the edge of a large town, the centre of a small neighbour is often closer.
+## Only while no other house has a valid town does the nearest centre decide.
+static func nearest_town(world: WorldMapScene, house: EditorResidence3D) -> TownData:
+	var towns: WorldTowns = world.get_node_or_null("Towns") as WorldTowns
+	if towns == null:
+		return null
+	var towns_by_num: Dictionary[int, TownData] = {}
+	for town: TownData in towns.get_town_objs():
+		towns_by_num[town.num] = town
+	var best: TownData = null
+	var best_distance: float = INF
+	for other: EditorResidence3D in houses_below(world):
+		# A house hidden for its cached copy still stands at its old place, so it does not count.
+		if other == house or other.has_meta(HIDDEN_META) or not towns_by_num.has(other.placed_town_num):
+			continue
+		var distance: float = _flat_distance(house, other)
+		if distance < best_distance:
+			best_distance = distance
+			best = towns_by_num[other.placed_town_num]
+	if best != null:
+		return best
+	for town3d: Town3D in towns.get_town3ds():
+		var distance: float = _flat_distance(house, town3d)
+		if town3d.town != null and distance < best_distance:
+			best_distance = distance
+			best = town3d.town
+	return best
 #endregion
 
 #region Move To Cache
@@ -130,7 +159,7 @@ static func _find_problem(houses: Array[EditorResidence3D], file_root: Node, tow
 		if house.scene_file_path.is_empty():
 			return "%s is not an instance of a house scene." % house.name
 		if not town_names.has(house.placed_town_num):
-			return "%s has no valid town, set its placed_town_num (now %d)." % [house.name, house.placed_town_num]
+			return "%s has no valid town (now %d), press Assign Nearest Town on it or set Placed Town Num." % [house.name, house.placed_town_num]
 		var source: NodePath = _source_of(house)
 		# Saving it as a new house instead could leave the renamed original standing as a double.
 		if not source.is_empty() and not file_root.has_node(source):
@@ -191,6 +220,11 @@ static func generate_town_folders(residences: WorldResidences) -> EditorActionRe
 #endregion
 
 #region Helper-Methods
+## Distance on the map. Heights are left out: a new house may still float above the terrain.
+static func _flat_distance(a: Node3D, b: Node3D) -> float:
+	var offset: Vector3 = a.global_position - b.global_position
+	return Vector2(offset.x, offset.z).length()
+
 static func _source_of(house: EditorResidence3D) -> NodePath:
 	return house.get_meta(SOURCE_META, NodePath())
 
