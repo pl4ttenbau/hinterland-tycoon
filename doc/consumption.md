@@ -97,15 +97,17 @@ upper limits. Ranches are the exception: they run every 5 real seconds with smal
 
 ## Farms and mines
 
-They need nothing. Fertilizer and tools are optional and only raise the output. They run every 5 real seconds. The
-output is without the optional goods.
+They need nothing. Fertilizer and tools are optional and only raise the output, which is given without them here. Mines,
+forests and oil wells run once per game hour; farms run every 5 real seconds with small amounts.
 
 | Industry | Optional, per day | Makes |
 |---|---|---|
 | Farm | 4.3 fertilizer, 4.3 tools | 17.3 grains, 8.6 beets |
-| Coal Mine | 144 tools | 576 coal |
-| Iron Mine | 144 tools | 864 ore |
-| Quarry | 144 tools | 1152 stone, 432 gravel |
+| Coal Mine | 24 tools | 96 coal |
+| Iron Mine | 24 tools | 144 ore |
+| Quarry | 24 tools | 192 stone, 72 gravel |
+| Forest | – | 240 lumber |
+| Oil Well | – | 216 oil |
 
 ## Who gets paid
 
@@ -155,4 +157,4 @@ uses up the goods.
 - **Shops as merchants:** the shop buys the goods from the player on delivery and keeps the income from its sales.
 - **Two groups of residents:** peasants and bourgeois want different goods, and only fancy houses have bourgeois.
 - **Happiness with consequences:** so far it is only shown.
-- **Prices** by supply and demand.
+- **Prices** by supply and demand: being built, see [Prices](prices.md).

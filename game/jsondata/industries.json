@@ -42,6 +42,7 @@
 		"display_name": "Coal Mine",
 		"building_key": "mineshaft",
 		"workers": 20,
+		"batch_seconds": 30,
 		"requires": [{"good": "tools", "amount": 1, "boost": 0.25}],
 		"produces": [{"good": "coal", "amount": 4}]
 	},
@@ -50,6 +51,7 @@
 		"display_name": "Iron Mine",
 		"building_key": "mineshaft",
 		"workers": 30,
+		"batch_seconds": 30,
 		"requires": [{"good": "tools", "amount": 1, "boost": 0.25}],
 		"produces": [{"good": "ore", "amount": 6}]
 	},
@@ -58,6 +60,7 @@
 		"display_name": "Quarry",
 		"building_key": "mineshaft",
 		"workers": 12,
+		"batch_seconds": 30,
 		"requires": [{"good": "tools", "amount": 1, "boost": 0.25}],
 		"produces": [{"good": "stone", "amount": 8}, {"good": "gravel", "amount": 3}]
 	},
@@ -66,6 +69,7 @@
 		"display_name": "Forest",
 		"building_key": "sawmill",
 		"workers": 9,
+		"batch_seconds": 30,
 		"requires": [],
 		"produces": [{"good": "lumber", "amount": 10}]
 	},
@@ -83,6 +87,7 @@
 		"display_name": "Oil Well",
 		"building_key": "oil_derrick",
 		"workers": 15,
+		"batch_seconds": 30,
 		"requires": [],
 		"produces": [{"good": "oil", "amount": 9}]
 	},

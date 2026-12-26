@@ -367,12 +367,12 @@ func _units(recipe: IndustryType) -> float:
 	return total
 
 
-## Whatever uses up a lot of goods runs once per game hour; farms, ranches and mines every 5 seconds.
+## Whatever uses up a lot of goods runs or makes a lot once per game hour; farms and ranches every 5 seconds.
 func test_pace() -> bool:
 	for key: String in ["SMALL_STORE", "BIG_STORE", "RESTAURANT", "COAL_PLANT", "BUILDERS_YARD", "PRINTING_HOUSE",
-			"BARRACKS", "SAWMILL", "BAKERY", "SMELTER"]:
+			"BARRACKS", "SAWMILL", "BAKERY", "SMELTER", "COAL_MINE", "IRON_MINE", "QUARRY", "FOREST", "OIL_WELL"]:
 		check(GameTypes.get_ind_type(key).batch_seconds == 30.0, "%s runs once per game hour" % key)
-	for key: String in ["COAL_MINE", "FARM", "RANCH"]:
+	for key: String in ["FARM", "RANCH"]:
 		check(GameTypes.get_ind_type(key).batch_seconds == 5.0, "%s runs every 5 seconds" % key)
 	var estate: IndustryType = GameTypes.get_ind_type("ESTATE")
 	estate.batch_seconds = 7.0

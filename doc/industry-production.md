@@ -57,8 +57,8 @@ apart can work separate ground. Rebuilding reuses any worked-out cells.
 Tune **Depletion Factor** on the **Prospecting** node in the World Services scene.
 It defaults to **1.0**, so each cargo unit uses one reserve unit. Doubling the
 factor halves the amount a deposit can deliver. At full richness across the
-whole area, one mine has roughly **34 hours** of uninterrupted production at
-the current five-second batch cadence. Time spent waiting for storage to clear
+whole area, one mine has roughly **200 hours** of uninterrupted production at
+the current pace of one batch per game hour. Time spent waiting for storage to clear
 doesn't use reserves. The final batch ships whatever is left, and the industry
 dialog shows remaining reserves or **Deposit worked out**.
 
