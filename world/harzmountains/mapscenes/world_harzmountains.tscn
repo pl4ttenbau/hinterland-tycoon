@@ -1039,7 +1039,7 @@ ind_name = "Schlachthof Wernigerode"
 metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
 
 [node name="Store_BadHarzburg" type="Marker3D" parent="Industries" unique_id=252206613]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 293.6, 8.4, 569.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 293.6, 8.906937, 569.5)
 gizmo_extents = 10.0
 script = ExtResource("48_76jr6")
 num = 34
@@ -1048,7 +1048,7 @@ ind_name = "Bad Harzburg Konsum"
 metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
 
 [node name="Store_Elbingerode" type="Marker3D" parent="Industries" unique_id=1275486849]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3418.8, 36.26, 2750.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3418.8, 36.041317, 2750)
 gizmo_extents = 10.0
 script = ExtResource("48_76jr6")
 num = 35
@@ -1057,7 +1057,7 @@ ind_name = "Elbingerode Konsum"
 metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
 
 [node name="Store_Braunlage" type="Marker3D" parent="Industries" unique_id=445368808]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 937.1, 57.54, 3889.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 937.1, 58.945343, 3889)
 gizmo_extents = 10.0
 script = ExtResource("48_76jr6")
 num = 36
@@ -1076,6 +1076,7 @@ script = ExtResource("56_c72m3")
 metadata/_custom_type_script = "uid://byq8dj7pajain"
 
 [node name="EditorCache" type="Node3D" parent="." unique_id=1227420988]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2720.8945, 105.07899, 557.28766)
 script = ExtResource("61_uau4w")
 metadata/initialized_roads = true
 metadata/initialized_roads_visible_sources = true
