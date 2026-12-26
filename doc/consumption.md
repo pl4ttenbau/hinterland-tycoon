@@ -111,8 +111,9 @@ forests and oil wells run once per game hour; farms run every 5 real seconds wit
 
 ## Who gets paid
 
-The player is paid for delivered cargo when it is used up, not when it is unloaded: 250 DM per unit
-(`CompanyData.CARGO_UNIT_REWARD`). A shop with few customers therefore pays slowly.
+The player is paid on unloading, by whoever needs the good there, at the [price](prices.md) of the moment. The goods then
+belong to the buyer, and no vehicle can load them again. Where nobody needs them, there is no pay and they stay the
+player's, to be loaded again. Should an industry there use them after all, it pays the base price then.
 
 An industry shares its storage with its station. A shop sells what is stored there even if nobody delivered it, and
 the player gets nothing for that.

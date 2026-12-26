@@ -1,6 +1,8 @@
 ## The company's delivery bookkeeping on one inventory, apart from the stock itself:
-## - delivered: cargo the company unloaded here that waits for a consumer; an industry using it pays
-##   for it (IndustryProduction). Unloaded stock is marked here, used or moved stock unmarked.
+## - sold: cargo an industry here has bought from the company, paid on unloading. It belongs to the buyer: no
+##   vehicle can load it again, so nothing is sold twice.
+## - delivered: cargo the company unloaded where nobody needed it. It is still the company's and can be loaded again.
+##   Should an industry here use it after all, it pays the base price then (IndustryProduction).
 ## - origins: for carriers (vehicles, the player's bag), where their cargo was loaded (CargoOrigins),
 ##   so cargo put back where it came from isn't paid as a delivery (InventoryTransferService).
 ##
@@ -8,7 +10,9 @@
 ## receiver is InventoryRoles' business, not this ledger's.
 class_name DeliveryLedger extends Resource
 
-## Good → delivered amount still waiting for a consumer.
+## Good → amount an industry here has bought.
+@export_storage var sold: Dictionary[StringName, float] = {}
+## Good → amount unloaded here that is still the company's.
 @export_storage var delivered: Dictionary[StringName, float] = {}
 ## Where a carrier's cargo was loaded. Runtime only.
 var origins := CargoOrigins.new()
@@ -18,7 +22,26 @@ func _init() -> void:
 	resource_local_to_scene = true
 
 
-## How much of `key` here was delivered and still waits for a consumer.
+## How much of `key` here an industry has bought.
+func sold_amount(key: StringName) -> float:
+	return sold.get(key, 0.0)
+
+
+## An industry here bought `amount` more of `key`.
+func mark_sold(key: StringName, amount: float) -> void:
+	if amount > 0.0:
+		sold[key] = sold_amount(key) + amount
+
+
+## Set the sold amount of `key` back to `amount`.
+func restore_sold(key: StringName, amount: float) -> void:
+	if amount > 0.0:
+		sold[key] = amount
+	else:
+		sold.erase(key)
+
+
+## How much of `key` here was delivered and is still the company's.
 func delivered_amount(key: StringName) -> float:
 	return delivered.get(key, 0.0)
 
@@ -37,20 +60,28 @@ func restore_delivered(key: StringName, amount: float) -> void:
 		delivered.erase(key)
 
 
-## `amount` of `key` left the stock (used, moved on): the delivered mark shrinks with it, first.
-## Delivered cargo is assumed to go first, so a consumer pays as soon as delivered stock is there.
+## `amount` of `key` left the stock: the marks shrink with it. An industry uses up what it has bought first, then what
+## the company has left here, and last what has no mark. Vehicles can't load what is sold, so whoever loads corrects
+## the marks afterwards (on_loaded()).
 func on_removed(key: StringName, amount: float) -> void:
-	if not delivered.has(key):
-		return
-	var remaining: float = delivered[key] - amount
-	if remaining > 0.0:
-		delivered[key] = remaining
-	else:
-		delivered.erase(key)
+	var of_sold: float = minf(amount, sold_amount(key))
+	if of_sold > 0.0:
+		restore_sold(key, sold_amount(key) - of_sold)
+	if delivered.has(key):
+		restore_delivered(key, delivered[key] - (amount - of_sold))
+
+
+## A vehicle has loaded `amount` of `key`: that took none of the sold goods. `sold_before` and `delivered_before` are the
+## marks before the loading.
+func on_loaded(key: StringName, amount: float, sold_before: float, delivered_before: float) -> void:
+	restore_sold(key, sold_before)
+	restore_delivered(key, delivered_before - amount)
 
 
 ## Add `other`'s marks and origins to these (joining trains, see GoodsInventory.absorb_stock()).
 func merge(other: DeliveryLedger) -> void:
 	for key: StringName in other.delivered:
 		delivered[key] = delivered_amount(key) + other.delivered[key]
+	for key: StringName in other.sold:
+		mark_sold(key, other.sold[key])
 	origins.merge(other.origins)

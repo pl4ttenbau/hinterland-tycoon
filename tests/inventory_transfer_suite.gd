@@ -29,6 +29,7 @@ func run(scene_tree: SceneTree) -> int:
 		&"test_passenger_income_signal",
 		&"test_passenger_fares_by_distance",
 		&"test_putting_back_is_no_delivery",
+		&"test_selling",
 		&"test_capacity_in_one_place",
 		&"test_owner_entity_types",
 		&"test_inventory_roles",
@@ -254,7 +255,7 @@ func test_cargo_income() -> bool:
 	inventory.change_stack(&"coal", -1, 0.5)
 	var stack := InventoryStack.new(&"coal", 2.5)
 	check(InventoryTransferService.transfer(truck, stop, stack, 2.5).is_empty(), "The truck unloads a fractional shipment")
-	check(company.cash == CompanyData.STARTING_CASH, "Unloading leaves payment pending")
+	check(company.cash == CompanyData.STARTING_CASH, "Nobody needs it here yet: no pay")
 	var consumer := IndustryType.new("TEST", "Test power plant", null, 0, TransformedGood.of_dict({"coal": 2}), TransformedGood.of_dict({}))
 	var plant := Node3D.new()
 	host.add_child(plant)
@@ -264,9 +265,9 @@ func test_cargo_income() -> bool:
 	check(IndustryProduction.run_batch(consumer, inventory, [], 1.0, null, plant) == IndustryProduction.BatchResult.COMPLETED,
 		"An industry consumes the first part of the shipment")
 	SignalBus.income_earned.disconnect(listener)
-	check(company.cargo_delivered == 2.0 and company.transport_income == 500.0,
-		"The company is paid for the cargo consumed")
-	check(heard.size() == 1 and is_equal_approx(heard[0][0], 500.0) and heard[0][1] == plant,
+	check(company.cargo_delivered == 2.0 and company.transport_income == 300.0,
+		"An industry that uses it later pays the base price")
+	check(heard.size() == 1 and is_equal_approx(heard[0][0], 300.0) and heard[0][1] == plant,
 		"The payment is announced at the industry: %s" % [heard])
 	plant.free()
 	check(IndustryProduction.run_batch(consumer, inventory) == IndustryProduction.BatchResult.MISSING_INPUTS,
@@ -274,7 +275,7 @@ func test_cargo_income() -> bool:
 	var final_batch := IndustryType.new("TEST", "Test boiler", null, 0, TransformedGood.of_dict({"coal": 1}), TransformedGood.of_dict({}))
 	check(IndustryProduction.run_batch(final_batch, inventory) == IndustryProduction.BatchResult.COMPLETED,
 		"Delivered and existing stock can be used together")
-	check(company.cargo_delivered == 2.5 and company.cash == CompanyData.STARTING_CASH + 625.0,
+	check(company.cargo_delivered == 2.5 and company.cash == CompanyData.STARTING_CASH + 375.0,
 		"Fractional cargo pays once and pre-existing stock earns nothing")
 	GlobalState.player = previous_player
 	player.free()
@@ -451,7 +452,70 @@ func test_putting_back_is_no_delivery() -> bool:
 	var burner := IndustryType.new("TEST", "Test burner", null, 0, TransformedGood.of_dict({"coal": 1}), TransformedGood.of_dict({}))
 	var before: float = company.transport_income
 	IndustryProduction.run_batch(burner, mine_stop.inventory())
-	check(is_equal_approx(company.transport_income - before, CompanyData.CARGO_UNIT_REWARD), "Only the delivered coal pays: %.0f" % (company.transport_income - before))
+	check(is_equal_approx(company.transport_income - before, 150.0), "Only the delivered coal pays: %.0f" % (company.transport_income - before))
+	GlobalState.player = previous_player
+	player.free()
+	return true
+
+## Cargo is sold where an industry needs it: paid on unloading at the price of the moment, and nobody can load it again.
+func test_selling() -> bool:
+	var player := PlayerAvatar.new()
+	var previous_player: PlayerAvatar = GlobalState.player
+	GlobalState.player = player
+	var company: CompanyData = player.company
+	var old_industries: IndustrySpawner = Managers.industries
+	var spawner := IndustrySpawner.new()
+	Managers.industries = spawner
+	var stop: InventoryEndpoint = endpoint("Plant stop", 20)
+	stop.entity_type = EnumEntityType.STOP
+	var truck: InventoryEndpoint = endpoint("Truck")
+	truck.entity_type = EnumEntityType.VEHICLE
+	var stock: GoodsInventory = stop.inventory()
+	var type := IndustryType.new("TEST_PLANT", "Test plant", null, 0, TransformedGood.of_dict({"coal": 4}), TransformedGood.of_dict({}))
+	var plant := IndustryData.new("TEST_PLANT", Vector3.ZERO, type)
+	var interchange := InterchangeData.new()
+	interchange.inventory = stock
+	interchange.connections.connect_industry(plant)
+	var view := Industry3D.new()
+	view.industry = plant
+	spawner.storage.add_container(view)
+	truck.inventory().change_stack(&"coal", -1, 10)
+	truck.inventory().change_stack(&"ore", -1, 2)
+	var heard: Array = []
+	var listener := func(amount: float, site: Node3D) -> void: heard.append([amount, site])
+	SignalBus.income_earned.connect(listener)
+
+	# 10 coal into the empty room for 20: from 150 % down to 115 % of 150 DM.
+	var announced: float = IndustryPrices.paid_at(interchange.connections, stock, &"coal", 10)
+	check(InventoryTransferService.transfer(truck, stop, InventoryStack.new(&"coal", 6), 6).is_empty(), "The truck unloads 6 coal")
+	InventoryTransferService.transfer(truck, stop, InventoryStack.new(&"coal", 4), 4)
+	check(is_equal_approx(company.transport_income, 1987.5) and is_equal_approx(announced, 1987.5),
+		"Two loads bring as much as one, and what the window says: %.2f, %.2f" % [company.transport_income, announced])
+	check(company.cargo_delivered == 10.0 and heard.size() == 2 and heard[0][1] == stop.anchor(), "Paid at once, at the stop")
+	SignalBus.income_earned.disconnect(listener)
+	InventoryTransferService.transfer(truck, stop, InventoryStack.new(&"ore", 2), 2)
+	check(is_equal_approx(company.transport_income, 1987.5), "Nobody here needs ore")
+
+	var coal := InventoryStack.new(&"coal", 10)
+	check(stock.deliveries.sold_amount(&"coal") == 10.0 and InventoryTransferService.maximum(stop, truck, coal) == 0.0, "The coal is the plant's now")
+	check(InventoryTransferService.transfer(stop, truck, coal, 1) == "Already sold to the industries here.", "and can't be loaded")
+	check(InventoryTransferService.maximum(stop, truck, InventoryStack.new(&"ore", 2)) == 2.0, "The ore can: it is still the company's")
+	stock.add(&"coal", 3)
+	check(InventoryTransferService.maximum(stop, truck, coal) == 3.0, "So can coal that wasn't sold")
+	InventoryTransferService.transfer(stop, truck, coal, 3)
+	check(stock.deliveries.sold_amount(&"coal") == 10.0, "Loading it leaves the sold coal alone")
+	InventoryTransferService.transfer(truck, stop, coal, 3)
+	check(is_equal_approx(company.transport_income, 1987.5), "Put back where it came from, it earns nothing")
+	IndustryProduction.run_batch(type, stock)
+	check(stock.deliveries.sold_amount(&"coal") == 6.0 and stock.get_amount(&"coal") == 9.0, "The plant uses what it has bought first")
+	check(is_equal_approx(company.transport_income, 1987.5), "and doesn't pay twice")
+
+	spawner.storage.remove_runtime_industry(view)
+	view.free()
+	interchange.connections.clear_industries()
+	GlobalState.industries.erase(plant)
+	Managers.industries = old_industries
+	spawner.free()
 	GlobalState.player = previous_player
 	player.free()
 	return true

@@ -160,9 +160,9 @@ func run() -> void:
 		check(is_instance_valid(dialog) and dialog.dialog_key == expected_key, "Correct named dialog is registered")
 		if action_key == "Company":
 			check(dialog.get_node("%Cash").text == CompanyData.format_cash(player.company.cash), "Company shows the player's cash reserves")
-			player.company.record_delivery(1.5, 3, 300.0)
+			player.company.record_delivery(1.5, 3, 675.0)
 			check(dialog.get_node("%PassengerTotal").text == "3" and dialog.get_node("%CargoTotal").text == "1.5", "Company totals refresh while the dialog is open")
-			check(dialog.get_node("%Income").text == "DM 675.00", "Company shows income at the fixed transport rates")
+			check(dialog.get_node("%Income").text == "DM 675.00", "Company shows the income")
 		else:
 			check(dialog.get_node("%Content").get_child_count() == 0, "Game menu remains an empty shell")
 		check(UiState.movement_blocked and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "Dialog suspends world input")

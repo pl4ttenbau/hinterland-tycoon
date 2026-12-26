@@ -112,10 +112,15 @@ static func run_batch(recipe: IndustryType, inventory: GoodsInventory,
 	if plan == null:
 		return BatchResult.STORAGE_FULL
 
-	# Delivered inputs are paid for; read before the batch, whose removals shrink the marks.
+	# Usually the inputs were paid for when they were unloaded. But the company may have left goods here before anyone
+	# needed them; the industry pays the base price for those now. It uses up what it has bought first. Read before the
+	# batch, whose removals shrink the marks.
 	var delivered: float = 0.0
+	var pay: float = 0.0
 	for key: StringName in plan.inputs:
-		delivered += minf(plan.inputs[key], inventory.deliveries.delivered_amount(key))
+		var unpaid: float = clampf(plan.inputs[key] - inventory.deliveries.sold_amount(key), 0.0, inventory.deliveries.delivered_amount(key))
+		delivered += unpaid
+		pay += IndustryPrices.base(key, unpaid)
 	# Inputs out, outputs in, as one transaction. Removals come first, so a recipe that uses and makes
 	# the same good settles the delivered input before the new stock arrives.
 	var transaction := GoodsTransaction.new()
@@ -130,7 +135,7 @@ static func run_batch(recipe: IndustryType, inventory: GoodsInventory,
 			MineralReserve.draw_down(reserves, plan.reserve_cost, available)
 		var company := CompanyData.current()
 		if company != null:
-			company.record_delivery(delivered, 0, 0.0, site)
+			company.record_delivery(delivered, 0, pay, site)
 		if site is Industry3D and site.industry != null:
 			site.industry.record_production(_total_amount(plan.outputs))
 		# A good reaches the end of its chain when the recipe consumes it without producing anything.

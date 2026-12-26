@@ -6,11 +6,13 @@ class_name IndustryPrices extends RefCounted
 
 
 ## What `industry` pays in DM for `amount` more units of `good`, brought into its storage `stock`; -1 when it doesn't
-## need it.
-static func paid(industry: IndustryData, stock: GoodsInventory, good: StringName, amount: float = 1.0) -> float:
+## need it. `already_in`: that much of the stock is the load itself, just unloaded, and doesn't lower the price.
+static func paid(industry: IndustryData, stock: GoodsInventory, good: StringName, amount: float = 1.0,
+		already_in: float = 0.0) -> float:
 	if stock == null or not _has(industry, good, true):
 		return -1.0
-	return GoodsPrice.paid_by_buyer(_base(good), amount, stock.stack_amount(good), _room(industry, stock, good, true),
+	return GoodsPrice.paid_by_buyer(_base(good), amount, maxf(0.0, stock.stack_amount(good) - already_in),
+		_room(industry, stock, good, true),
 		industry.waiting.days(good, GoodsWaiting.now_minutes()))
 
 
@@ -20,6 +22,20 @@ static func wanted(industry: IndustryData, stock: GoodsInventory, good: StringNa
 		return -1.0
 	return GoodsPrice.wanted_by_producer(_base(good), amount, stock.stack_amount(good), _room(industry, stock, good, false),
 		industry.waiting.days(good, GoodsWaiting.now_minutes()))
+
+
+## The best price among all industries that use the storage `stock`, wherever it is; -1 when none needs `good`. For a load
+## of `amount` that is already in there.
+static func paid_for_load(stock: GoodsInventory, good: StringName, amount: float) -> float:
+	var best: float = -1.0
+	for industry: IndustryData in TransportCredit.industries_at(stock.get_instance_id()):
+		best = maxf(best, paid(industry, stock, good, amount, amount))
+	return best
+
+
+## The base price of `amount` units of `good` in DM.
+static func base(good: StringName, amount: float) -> float:
+	return _base(good) * amount
 
 
 ## The best price among the industries at a station that need `good`; -1 when none does.

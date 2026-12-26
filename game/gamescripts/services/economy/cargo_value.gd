@@ -4,7 +4,7 @@
 ## For now every unit of every good is worth the same. The callers already say which good went from where to where,
 ## because the later price will need it.
 ##
-## The player's own pay for cargo is still separate (CompanyData.CARGO_UNIT_REWARD) and could move here then.
+## The company is paid by the buyers instead (IndustryPrices).
 class_name CargoValue extends RefCounted
 
 ## A full truck of 12 units earns its sender 1,200: enough to rent the next one.

@@ -41,7 +41,16 @@ static func _validate_stock(source: InventoryEndpoint, stack: InventoryStack, am
 		return "Passengers must be transferred in whole numbers."
 	if source.inventory().stack_amount(stack.good_key, stack.destination_interchange) < amount:
 		return "There is not enough stock in that group."
+	if loadable(source.inventory(), stack) < amount:
+		return "Already sold to the industries here."
 	return ""
+
+## How much of a stock row may be taken away: all but what has been sold to the industries there (DeliveryLedger.sold).
+static func loadable(stock: GoodsInventory, stack: InventoryStack) -> float:
+	var amount: float = stock.stack_amount(stack.good_key, stack.destination_interchange)
+	if stack.destination_interchange >= 0:
+		return amount
+	return maxf(0.0, amount - stock.deliveries.sold_amount(stack.good_key))
 
 ## Keep the carriers' CargoOrigins in step with `amount` of cargo `key` moving from `source` to
 ## `target`. Returns where it was loaded: origin inventory instance id → amount.
@@ -88,7 +97,7 @@ static func completes_passenger_trip(target: InventoryEndpoint, stack: Inventory
 static func maximum(source: InventoryEndpoint, target: InventoryEndpoint, stack: InventoryStack) -> float:
 	if source == null or target == null or stack == null or not source.available() or not target.available():
 		return 0
-	var amount: float = source.inventory().stack_amount(stack.good_key, stack.destination_interchange)
+	var amount: float = loadable(source.inventory(), stack)
 	if not completes_passenger_trip(target, stack):
 		amount = minf(amount, target.component().free_capacity(stack.good_key))
 	var good: BaseGoodsType = GameTypes.resource_types.get(stack.good_key)
@@ -144,12 +153,15 @@ static func transfer(source: InventoryEndpoint, target: InventoryEndpoint, stack
 		return "" if transaction.transact(pay_fare) else "Passenger stock changed before arrival."
 
 	var to: GoodsInventory = target.inventory()
-	# Read before the move: taking the stock out shrinks the source's delivered mark.
+	# Read before the move: taking the stock out shrinks the source's marks.
 	var pending_cargo: float = from.deliveries.delivered_amount(key)
+	var sold_before: float = from.deliveries.sold_amount(key)
 	transaction.change(from, key, destination, -amount).change(to, key, destination, amount)
 	var bookkeeping := func() -> void:
 		var good: BaseGoodsType = GameTypes.resource_types[key]
 		var origins: Dictionary = _track_origins(source, target, key, amount) if good.is_cargo() else {}
+		if good.is_cargo():
+			from.deliveries.on_loaded(key, amount, sold_before, pending_cargo)
 		# Delivered cargo moved on stays delivered (a stop's delivered stock loaded onwards).
 		var moved_delivery: float = minf(amount, pending_cargo)
 		# A company vehicle unloading at a stop or an industry delivers (InventoryRoles.counts_as_delivery).
@@ -158,6 +170,12 @@ static func transfer(source: InventoryEndpoint, target: InventoryEndpoint, stack
 			var target_id: int = to.get_instance_id()
 			moved_delivery = maxf(0.0, amount - float(origins.get(target_id, 0.0)))
 			TransportCredit.credit(key, origins, target_id, target.position())
+			# Whoever needs it here buys it at once. Otherwise it stays the company's, to be loaded again.
+			var pay: float = IndustryPrices.paid_for_load(to, key, moved_delivery) if moved_delivery > 0.0 else -1.0
+			if pay >= 0.0:
+				company.record_delivery(moved_delivery, 0, pay, target.anchor())
+				to.deliveries.mark_sold(key, moved_delivery)
+				moved_delivery = 0.0
 		to.deliveries.mark_delivered(key, moved_delivery)
 		if good.is_cargo() and InventoryRoles.is_carrier(target.entity_type) and not InventoryRoles.is_carrier(source.entity_type):
 			TransportCredit.note_fetched(from.get_instance_id(), key)

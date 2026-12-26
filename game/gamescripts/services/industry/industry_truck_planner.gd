@@ -70,9 +70,9 @@ static func truck_for(good_key: StringName) -> RoadVehicleTypeData:
 	return best
 
 
-## How much of a good belongs to the industries at this storage: all but what the player unloaded there.
+## How much of a good an industry at this storage may send away: all but what the player unloaded there, sold or not.
 static func own_stock(stock: GoodsInventory, good: StringName) -> float:
-	return maxf(0.0, stock.stack_amount(good) - stock.deliveries.delivered_amount(good))
+	return maxf(0.0, stock.stack_amount(good) - stock.deliveries.delivered_amount(good) - stock.deliveries.sold_amount(good))
 
 
 ## The trip along this one connection, or null when something speaks against it. The cheap questions come first, the way

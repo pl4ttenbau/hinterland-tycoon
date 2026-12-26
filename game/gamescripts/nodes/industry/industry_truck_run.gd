@@ -165,13 +165,15 @@ static func _can_send(for_trip: IndustryTruckTrip) -> bool:
 ## Take the goods out of the sender's storage and pay the rent.
 static func _load(for_trip: IndustryTruckTrip, into: GoodsInventory) -> bool:
 	var stock: GoodsInventory = for_trip.sender.get_inventory()
-	# What leaves a storage counts as the player's delivered goods first (DeliveryLedger.on_removed()). These aren't, so
-	# the mark stays as it was, or the player would lose the pay for them.
+	# What leaves a storage takes from the sold goods and the player's first (DeliveryLedger.on_removed()). These are
+	# neither, so both marks stay as they were.
 	var players: float = stock.deliveries.delivered_amount(for_trip.good)
+	var sold: float = stock.deliveries.sold_amount(for_trip.good)
 	var transaction := GoodsTransaction.new()
 	transaction.change(stock, for_trip.good, -1, -for_trip.amount).change(into, for_trip.good, -1, for_trip.amount)
 	return transaction.transact(func() -> void:
 		stock.deliveries.restore_delivered(for_trip.good, players)
+		stock.deliveries.restore_sold(for_trip.good, sold)
 		for_trip.sender.industry.waiting.fetched(for_trip.good, GoodsWaiting.now_minutes())
 		for_trip.sender.industry.as_owner.spend(for_trip.rent))
 

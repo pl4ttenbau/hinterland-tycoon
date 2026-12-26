@@ -1,7 +1,7 @@
 # Prices: what goods cost
 
-*Decided 2026-12-26, being built step by step (see below). Until selling and buying are done, every delivered unit still
-pays 250 DM.*
+*Decided 2026-12-26, being built step by step (see below). Loading is still free
+until step 5 is done.*
 
 The player is a trader: they **buy** goods from the producer when loading and **sell** them to whoever needs them when
 unloading. Both prices move around the good's **base price**, by at most 60 %.
@@ -67,7 +67,8 @@ much work is in a good.
 2. Every industry remembers how long it has waited, for each good ([GoodsWaiting](../game/gamescripts/resources/structures/industry/goods_waiting.gd)). **Written**
 3. The windows show the prices: each good of an industry with what it pays or wants, each good at a station with the best
    price there ([IndustryPrices](../game/gamescripts/services/economy/industry_prices.gd)). **Written**
-4. Selling: paid on unloading, and the goods then belong to the buyer, so nothing is sold twice
+4. Selling: paid on unloading, and the goods then belong to the buyer, so nothing is sold twice. Unloaded where nobody
+   needs them, they stay the player's and can be loaded again. **Written**
 5. Buying: loading costs money, and the producers earn it
 6. The industries' own trucks use the same prices
 7. Shops with accounts of their own: they buy the goods and keep what they earn from selling them. Residents pay a bit

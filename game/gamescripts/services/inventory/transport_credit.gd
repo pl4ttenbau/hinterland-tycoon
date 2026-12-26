@@ -36,14 +36,22 @@ static func note_fetched(storage_id: int, key: StringName) -> void:
 ## The industries that make `key` and put it into the storage with this instance id.
 static func makers_at(storage_id: int, key: StringName) -> Array[IndustryData]:
 	var makers: Array[IndustryData] = []
+	for industry: IndustryData in industries_at(storage_id):
+		if industry.ind_type.produces.any(func(good: TransformedGood) -> bool: return StringName(good.res_key) == key):
+			makers.append(industry)
+	return makers
+
+
+## All industries that use the storage with this instance id.
+static func industries_at(storage_id: int) -> Array[IndustryData]:
+	var found: Array[IndustryData] = []
 	if not is_instance_valid(Managers.industries):
-		return makers
+		return found
 	for view: Industry3D in Managers.industries.storage.get_containers():
 		if not is_instance_valid(view) or view.industry == null or view.industry.ind_type == null:
 			continue
 		var storage: GoodsInventory = view.get_inventory()
 		if storage == null or storage.get_instance_id() != storage_id:
 			continue
-		if view.industry.ind_type.produces.any(func(good: TransformedGood) -> bool: return StringName(good.res_key) == key):
-			makers.append(view.industry)
-	return makers
+		found.append(view.industry)
+	return found

@@ -16,7 +16,7 @@
 ## What transact() does, step by step:
 ## 1. Holds every inventory involved (GoodsInventory.hold_changes()): from now on their changes are
 ##    real at once (anyone reading sees them) but aren't announced with goods_change yet.
-## 2. Notes what it may have to put back: the delivered marks of the goods it touches (DeliveryLedger),
+## 2. Notes what it may have to put back: the delivered and sold marks of the goods it touches (DeliveryLedger),
 ##    which a removal shrinks and a mere re-adding wouldn't restore.
 ## 3. Applies the changes in the order they were added (GoodsInventory.change_stack(), which checks
 ##    each one: enough stock, a valid destination, whole passengers).
@@ -102,13 +102,14 @@ func _inventories() -> Array[GoodsInventory]:
 
 
 ## The delivered mark of every (inventory, good) the changes touch, before anything happens:
-## [{inventory, key, amount}], for _undo() to put back.
+## [{inventory, key, amount, sold}], for _undo() to put back.
 func _delivered_marks() -> Array[Dictionary]:
 	var marks: Array[Dictionary] = []
 	for step: Change in changes:
 		var known: bool = marks.any(func(mark: Dictionary) -> bool: return mark.inventory == step.inventory and mark.key == step.key)
 		if step.inventory != null and not known:
-			marks.append({"inventory": step.inventory, "key": step.key, "amount": step.inventory.deliveries.delivered_amount(step.key)})
+			marks.append({"inventory": step.inventory, "key": step.key, "amount": step.inventory.deliveries.delivered_amount(step.key),
+				"sold": step.inventory.deliveries.sold_amount(step.key)})
 	return marks
 
 
@@ -118,4 +119,6 @@ func _undo(applied: int, marks: Array[Dictionary]) -> void:
 		var step: Change = changes[index]
 		step.inventory.change_stack(step.key, step.destination, -step.delta)
 	for mark: Dictionary in marks:
-		(mark.inventory as GoodsInventory).deliveries.restore_delivered(mark.key, mark.amount)
+		var ledger: DeliveryLedger = (mark.inventory as GoodsInventory).deliveries
+		ledger.restore_delivered(mark.key, mark.amount)
+		ledger.restore_sold(mark.key, mark.sold)
