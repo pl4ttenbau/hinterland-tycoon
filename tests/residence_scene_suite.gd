@@ -306,11 +306,17 @@ func test_project_maps() -> bool:
 		if towns is WorldTowns:
 			for town: TownData in towns.get_town_objs():
 				town_nums.append(town.num)
+				check(town.pos_xz != Vector2.ZERO, "%s: %s has a position" % [map_key, town.town_name])
 		var residences: Node = load(path).instantiate()
 		check(residences is WorldResidences, "%s: the scene's root is a WorldResidences" % map_key)
+		# A house pasted onto itself cannot be seen, but its residents would count twice.
+		var positions: Dictionary[Vector3, String] = {}
 		for house: EditorResidence3D in ResidenceSceneStore.houses_below(residences):
 			var place: String = "%s: %s" % [map_key, residences.get_path_to(house)]
 			check(town_nums.has(house.placed_town_num), "%s has a town" % place)
+			var spot: Vector3 = house.position.snappedf(0.01)
+			check(not positions.has(spot), "%s stands in the same place as %s" % [place, positions.get(spot, "")])
+			positions[spot] = place
 			check(String(house.get_parent().name).begins_with("%d_" % house.placed_town_num), "%s is in its town's folder" % place)
 			check(GameTypes.get_res_bld_type(house.placed_res_bld_type) != null, "%s has a known house type" % place)
 		residences.free()

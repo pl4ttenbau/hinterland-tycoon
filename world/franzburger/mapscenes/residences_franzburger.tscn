@@ -1128,16 +1128,6 @@ transform = Transform3D(-0.99272597, 0, -0.120396644, 0, 1, 0, 0.120396644, 0, -
 placed_town_num = 39
 road_connection = null
 
-[node name="CityHouse17" parent="39_Stralsund-Knieper" unique_id=784582537 instance=ExtResource("30_ieus2")]
-transform = Transform3D(-0.99272597, 0, -0.120396644, 0, 1, 0, 0.120396644, 0, -0.99272597, 687.3856, 24.464516, -470.42862)
-placed_town_num = 39
-road_connection = null
-
-[node name="CityHouse18" parent="39_Stralsund-Knieper" unique_id=169925302 instance=ExtResource("30_ieus2")]
-transform = Transform3D(-0.99272597, 0, -0.120396644, 0, 1, 0, 0.120396644, 0, -0.99272597, 688.46466, 24.348803, -461.5314)
-placed_town_num = 39
-road_connection = null
-
 [node name="CityHouse16" parent="39_Stralsund-Knieper" unique_id=780655120 instance=ExtResource("30_ieus2")]
 transform = Transform3D(-0.99272597, 0, -0.120396644, 0, 1, 0, 0.120396644, 0, -0.99272597, 689.5411, 24.061892, -452.65567)
 placed_town_num = 39

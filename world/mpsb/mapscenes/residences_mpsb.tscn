@@ -605,26 +605,26 @@ road_connection = null
 
 [node name="22_Medow" type="Node" parent="." unique_id=519895994]
 
-[node name="23_Rossin" type="Node" parent="." unique_id=1174641570]
-
-[node name="VillageHouse8" parent="23_Rossin" unique_id=637997350 instance=ExtResource("49_v0v3v")]
+[node name="VillageHouse8" parent="22_Medow" unique_id=637997350 instance=ExtResource("49_v0v3v")]
 transform = Transform3D(-0.9957921, 0, 0.09164065, 0, 1, 0, -0.09164065, 0, -0.9957921, 2130.2456, 12.575766, 1914.8679)
-placed_town_num = 23
+placed_town_num = 22
 
-[node name="VillageHouse9" parent="23_Rossin" unique_id=1751974491 instance=ExtResource("50_1ktam")]
+[node name="VillageHouse9" parent="22_Medow" unique_id=1751974491 instance=ExtResource("50_1ktam")]
 transform = Transform3D(-0.2504307, 0, 0.9681345, 0, 1, 0, -0.9681345, 0, -0.2504307, 2095.8635, 12.767511, 1927.1293)
-placed_town_num = 23
+placed_town_num = 22
 road_connection = null
 
-[node name="HalfTimberedBarn4" parent="23_Rossin" unique_id=1170736906 instance=ExtResource("45_onop4")]
+[node name="HalfTimberedBarn4" parent="22_Medow" unique_id=1170736906 instance=ExtResource("45_onop4")]
 transform = Transform3D(0.9450003, 0, -0.32706946, 0, 1, 0, 0.32706946, 0, 0.9450003, 2108.8657, 13.762483, 1955.7886)
-placed_town_num = 23
+placed_town_num = 22
 road_connection = null
 
-[node name="NorthernGermanHouse" parent="23_Rossin" unique_id=1894824131 instance=ExtResource("35_ac0fl")]
+[node name="NorthernGermanHouse" parent="22_Medow" unique_id=1894824131 instance=ExtResource("35_ac0fl")]
 transform = Transform3D(0.99352247, 0, -0.11363675, 0, 1, 0, 0.11363675, 0, 0.99352247, 2060.2654, 13.467861, 1952.6462)
-placed_town_num = 23
+placed_town_num = 22
 road_connection = null
+
+[node name="23_Rossin" type="Node" parent="." unique_id=1174641570]
 
 [node name="NorthernGermanHouse14" parent="23_Rossin" unique_id=2070660281 instance=ExtResource("35_ac0fl")]
 transform = Transform3D(0.8051112, 0, -0.59312385, 0, 1, 0, 0.59312385, 0, 0.8051112, 2972.5776, 12.838682, 2443.1987)
