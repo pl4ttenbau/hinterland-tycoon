@@ -1,7 +1,6 @@
 # Prices: what goods cost
 
-*Decided 2026-12-26, being built step by step (see below). Loading is still free
-until step 5 is done.*
+*Decided 2026-12-26, being built step by step (see below).*
 
 The player is a trader: they **buy** goods from the producer when loading and **sell** them to whoever needs them when
 unloading. Both prices move around the good's **base price**, by at most 60 %.
@@ -33,6 +32,9 @@ Passengers have no price, they pay fares.
 - **The price moves while loading and unloading.** Splitting a load therefore gains nothing.
 - **What counts as full:** the good's share where a station shares its room. Otherwise the room divided by the number of
   goods the industry needs, or makes.
+- **What you have bought is yours**, also when you put it down again, wherever that is. Loading it again costs nothing, but
+  there is no refund either. Your bag pays like a vehicle.
+- **When money runs short,** vehicles load only as much as you can pay for.
 - **When waiting begins and ends:** a factory waits for a good while it has too little for a batch, a shop once it is sold
   out. A producer waits while it has goods in stock that nobody fetches; any vehicle that loads some ends it, also an
   industry's own truck.
@@ -70,9 +72,11 @@ much work is in a good.
 4. Selling: paid on unloading, and the goods then belong to the buyer, so nothing is sold twice. Unloaded where nobody
    needs them, they stay the player's and can be loaded again. **Written**
 5. Buying: loading costs money, and the producers earn it
+   ([CargoPurchase](../game/gamescripts/services/economy/cargo_purchase.gd)). **Written**
 6. The industries' own trucks use the same prices
 7. Shops with accounts of their own: they buy the goods and keep what they earn from selling them. Residents pay a bit
-   more than the shop did, for example a quarter more; that margin is what the shop lives on
+   more than the shop did, for example a quarter more; that margin is what the shop lives on. Goods in a storage then get
+   a real owner (`OwnerData`) instead of just "sold", so that two shops at one station don't sell each other's goods
 
 ## Changing it
 

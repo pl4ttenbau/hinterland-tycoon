@@ -95,6 +95,7 @@ func test_signal_and_refusals() -> bool:
 	var popups: IncomePopups = nodes[0]
 	SignalBus.income_earned.emit(250.0, nodes[1])
 	check(popups.get_child_count() == 1, "SignalBus.income_earned shows a popup")
+	check(IncomePopup3D.text_for(-1200.0) == "−DM 1,200" and IncomePopup3D.text_for(250.0) == "+DM 250", "Costs have a minus")
 	check(popups.show_income(0.0, nodes[1]) == null and popups.show_income(-5.0, nodes[1]) == null, "No money, no popup")
 	check(popups.show_income(100.0, null) == null, "No site, no popup")
 	var detached := Node3D.new()

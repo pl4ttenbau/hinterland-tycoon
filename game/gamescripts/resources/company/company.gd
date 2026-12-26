@@ -14,7 +14,7 @@ var cash: float:
 @export_storage var cargo_delivered: float = 0.0
 @export_storage var passengers_delivered: int = 0
 @export_storage var transport_income: float = 0.0
-@export_storage var spending: int = 0
+@export_storage var spending: float = 0.0
 
 
 static func current() -> CompanyData:
@@ -30,13 +30,13 @@ static func format_cash(amount: float) -> String:
 	return "DM %s.%s" % [whole, parts[1]]
 
 
-func spending_error(cost: int) -> String:
+func spending_error(cost: float) -> String:
 	if not as_owner.can_afford(cost):
 		return "Insufficient funds. This costs %s." % format_cash(cost)
 	return ""
 
 
-func spend(cost: int) -> bool:
+func spend(cost: float) -> bool:
 	if not as_owner.spend(cost):
 		return false
 	spending += cost

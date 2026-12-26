@@ -76,6 +76,11 @@ signal vehicle_scrapped(vehicle: Node, line_num: int)
 @warning_ignore("unused_signal")
 signal income_earned(amount: float, site: Node3D)
 
+## The company paid `cost` DM for cargo loaded at `site`, the vehicle or the player (InventoryTransferService).
+## IncomePopups shows it.
+@warning_ignore("unused_signal")
+signal goods_bought(cost: float, site: Node3D)
+
 ## Show the player a short note floating up at `site`, e.g. "3 off · 5 on" above a bus whose doors
 ## they opened; `refused` when it says why something could not be done. IncomePopups shows it.
 @warning_ignore("unused_signal")

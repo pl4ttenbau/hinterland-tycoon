@@ -113,14 +113,14 @@ static func run_batch(recipe: IndustryType, inventory: GoodsInventory,
 		return BatchResult.STORAGE_FULL
 
 	# Usually the inputs were paid for when they were unloaded. But the company may have left goods here before anyone
-	# needed them; the industry pays the base price for those now. It uses up what it has bought first. Read before the
+	# needed them; the industry pays for those now (IndustryPrices.paid_for_leftover()). It uses up what it has bought first. Read before the
 	# batch, whose removals shrink the marks.
 	var delivered: float = 0.0
 	var pay: float = 0.0
 	for key: StringName in plan.inputs:
 		var unpaid: float = clampf(plan.inputs[key] - inventory.deliveries.sold_amount(key), 0.0, inventory.deliveries.delivered_amount(key))
 		delivered += unpaid
-		pay += IndustryPrices.base(key, unpaid)
+		pay += IndustryPrices.paid_for_leftover(inventory, key, unpaid)
 	# Inputs out, outputs in, as one transaction. Removals come first, so a recipe that uses and makes
 	# the same good settles the delivered input before the new stock arrives.
 	var transaction := GoodsTransaction.new()

@@ -16,7 +16,10 @@ static func validate(source: InventoryEndpoint, target: InventoryEndpoint, stack
 		return "The destination cannot carry this resource category."
 	if target.component().free_capacity(stack.good_key) + 0.00001 < amount:
 		return "There is not enough free capacity."
-	return ""
+	var company := CompanyData.current()
+	var cost: float = CargoPurchase.of(source, target, stack.good_key, amount).cost
+	# What costs nothing always works, even with an empty account.
+	return company.spending_error(cost) if company != null and cost > 0.0 else ""
 
 ## Physical access is also required for disembarking passengers, even though
 ## their completed trip does not consume any destination inventory capacity.
@@ -103,6 +106,9 @@ static func maximum(source: InventoryEndpoint, target: InventoryEndpoint, stack:
 	var good: BaseGoodsType = GameTypes.resource_types.get(stack.good_key)
 	if good != null and good.is_passenger():
 		amount = floorf(amount)
+	var company := CompanyData.current()
+	if company != null and amount > 0.0:
+		amount = CargoPurchase.affordable(source, target, stack.good_key, amount, company.cash)
 	return amount if validate(source, target, stack, amount).is_empty() else 0.0
 
 ## Move as much of one stock row as the target takes, as automatic services do (route stops,
@@ -156,28 +162,36 @@ static func transfer(source: InventoryEndpoint, target: InventoryEndpoint, stack
 	# Read before the move: taking the stock out shrinks the source's marks.
 	var pending_cargo: float = from.deliveries.delivered_amount(key)
 	var sold_before: float = from.deliveries.sold_amount(key)
+	# The price depends on the stock before the loading, too.
+	var purchase: CargoPurchase = CargoPurchase.of(source, target, key, amount)
 	transaction.change(from, key, destination, -amount).change(to, key, destination, amount)
 	var bookkeeping := func() -> void:
 		var good: BaseGoodsType = GameTypes.resource_types[key]
 		var origins: Dictionary = _track_origins(source, target, key, amount) if good.is_cargo() else {}
 		if good.is_cargo():
 			from.deliveries.on_loaded(key, amount, sold_before, pending_cargo)
-		# Delivered cargo moved on stays delivered (a stop's delivered stock loaded onwards).
-		var moved_delivery: float = minf(amount, pending_cargo)
+		# What a vehicle or the player puts down stays the company's, unless it is sold below. On a carrier everything is.
+		var left_here: float = 0.0
+		if good.is_cargo() and not InventoryRoles.is_carrier(target.entity_type):
+			left_here = amount if InventoryRoles.is_carrier(source.entity_type) else minf(amount, pending_cargo)
 		# A company vehicle unloading at a stop or an industry delivers (InventoryRoles.counts_as_delivery).
 		if company != null and good.is_cargo() and InventoryRoles.counts_as_delivery(source.entity_type, target.entity_type):
-			# Only what didn't come from this very place is delivered; the rest is just put back.
+			# Only what didn't come from this very place can be sold; the rest is just put back.
 			var target_id: int = to.get_instance_id()
-			moved_delivery = maxf(0.0, amount - float(origins.get(target_id, 0.0)))
-			TransportCredit.credit(key, origins, target_id, target.position())
+			var brought: float = maxf(0.0, amount - float(origins.get(target_id, 0.0)))
+			TransportCredit.credit(key, origins, target_id)
 			# Whoever needs it here buys it at once. Otherwise it stays the company's, to be loaded again.
-			var pay: float = IndustryPrices.paid_for_load(to, key, moved_delivery) if moved_delivery > 0.0 else -1.0
+			var pay: float = IndustryPrices.paid_for_load(to, key, brought) if brought > 0.0 else -1.0
 			if pay >= 0.0:
-				company.record_delivery(moved_delivery, 0, pay, target.anchor())
-				to.deliveries.mark_sold(key, moved_delivery)
-				moved_delivery = 0.0
-		to.deliveries.mark_delivered(key, moved_delivery)
-		if good.is_cargo() and InventoryRoles.is_carrier(target.entity_type) and not InventoryRoles.is_carrier(source.entity_type):
+				company.record_delivery(brought, 0, pay, target.anchor())
+				to.deliveries.mark_sold(key, brought)
+				left_here -= brought
+		to.deliveries.mark_delivered(key, left_here)
+		if purchase.bought > 0.0:
+			if company != null and purchase.cost > 0.0:
+				company.spend(purchase.cost)
+				TransportCredit.pay_makers(from.get_instance_id(), key, purchase.cost)
+				SignalBus.goods_bought.emit(purchase.cost, target.anchor())
 			TransportCredit.note_fetched(from.get_instance_id(), key)
 		# Passengers taken on from a stop count as picked up for its town (lines 7c, TownSatisfaction).
 		if good.is_passenger() and destination >= 0:

@@ -1,5 +1,5 @@
 ## Credits delivered cargo to the industries that made it (IndustryData.transported_total), so the Industries tab
-## can show how much of its production each one gets rid of, and pays them for it (IndustryData.wealth).
+## can show how much of its production each one gets rid of. And pays them for what is loaded (IndustryData.wealth).
 ##
 ## A vehicle remembers the storage its cargo was loaded from (CargoOrigins), not the industry: several industries
 ## at one station share that storage. So the cargo is credited to those of them that make the good, in
@@ -9,8 +9,7 @@ class_name TransportCredit extends RefCounted
 
 ## A company vehicle delivered cargo `key`; `parts` says how much came from which storage (instance id →
 ## amount, from CargoOrigins). What came from `target_id`, the storage it was unloaded into, was only put back.
-## `target_pos` is where it was unloaded, for its price (CargoValue); Vector3.INF when unknown.
-static func credit(key: StringName, parts: Dictionary, target_id: int, target_pos: Vector3 = Vector3.INF) -> void:
+static func credit(key: StringName, parts: Dictionary, target_id: int) -> void:
 	for origin: int in parts:
 		if origin == target_id:
 			continue
@@ -21,9 +20,19 @@ static func credit(key: StringName, parts: Dictionary, target_id: int, target_po
 		if made <= 0.0:
 			continue
 		for maker: IndustryData in makers:
-			# Paid only for what counted, so goods that others made and this station passed on earn nothing extra.
-			var counted: float = maker.record_transport(float(parts[origin]) * maker.produced_total / made)
-			maker.as_owner.earn(CargoValue.of(key, counted, maker.pos, target_pos))
+			maker.record_transport(float(parts[origin]) * maker.produced_total / made)
+
+
+## The company bought `key` out of the storage `storage_id` for `price` DM: those who make it there share the money in
+## proportion to what they have made.
+static func pay_makers(storage_id: int, key: StringName, price: float) -> void:
+	var makers: Array[IndustryData] = makers_at(storage_id, key)
+	var made: float = 0.0
+	for maker: IndustryData in makers:
+		made += maker.produced_total
+	for maker: IndustryData in makers:
+		# The stock may be from before anyone counted; then all get the same.
+		maker.as_owner.earn(price * (maker.produced_total / made if made > 0.0 else 1.0 / makers.size()))
 
 
 ## A vehicle or the player took cargo `key` out of the storage `storage_id`: those who make it there have been served, so

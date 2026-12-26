@@ -420,16 +420,36 @@ func test_putting_back_is_no_delivery() -> bool:
 	check(mine.waiting.days(&"coal", clock.elapsed_minutes) == 0.0, "Loading ends the mine's waiting")
 	Managers.clock = old_clock
 	clock.free()
+	# 6 of 20 units in stock, 4 taken, two days of waiting: 102 % of 150 DM on average.
+	check(is_equal_approx(company.spending, 612.0) and is_equal_approx(company.cash, CompanyData.STARTING_CASH - 612.0), "It pays for them: %.2f" % company.spending)
+	check(is_equal_approx(mine.wealth, IndustryData.STARTING_WEALTH + 612.0), "and the mine gets the money: %.2f" % mine.wealth)
 	check(is_equal_approx(truck.inventory().deliveries.origins.amount_from(&"coal", mine_id), 4.0), "The truck remembers where it loaded")
 	InventoryTransferService.transfer(truck, mine_stop, coal.call(2), 2)
-	check(mine_stop.inventory().deliveries.delivered_amount(&"coal") == 0.0, "Unloading at the same stop is no delivery")
+	check(company.transport_income == 0.0 and mine_stop.inventory().deliveries.delivered_amount(&"coal") == 2.0,
+		"Unloading at the same stop is no delivery; the coal stays the company's")
+	InventoryTransferService.transfer(mine_stop, truck, coal.call(2), 2)
+	InventoryTransferService.transfer(truck, mine_stop, coal.call(2), 2)
+	check(is_equal_approx(company.spending, 612.0), "so loading it again costs nothing")
 	check(mine.transported_total == 0.0, "Neither loading nor putting back counts as transported")
-	check(mine.wealth == IndustryData.STARTING_WEALTH, "nor earns the mine anything")
 	InventoryTransferService.transfer(truck, plant_stop, coal.call(2), 2)
 	check(is_equal_approx(plant_stop.inventory().deliveries.delivered_amount(&"coal"), 2.0), "Unloading at another stop is a delivery")
 	check(is_equal_approx(mine.transported_share(), 0.2), "2 of the mine's 10 coal were transported: %.2f" % mine.transported_share())
-	check(is_equal_approx(mine.wealth, IndustryData.STARTING_WEALTH + CargoValue.of(&"coal", 2.0, Vector3.ZERO, Vector3.ZERO)),
-		"and the mine is paid for those 2: %.0f" % mine.wealth)
+	check(is_equal_approx(mine.wealth, IndustryData.STARTING_WEALTH + 612.0), "and the mine isn't paid a second time")
+	check(is_equal_approx(IndustryPrices.paid_for_leftover(mine_stop.inventory(), &"coal", 2.0), 120.0)
+		and is_equal_approx(IndustryPrices.paid_for_leftover(plant_stop.inventory(), &"coal", 2.0), 300.0),
+		"Coal put down where it is mined brings less than anyone pays for it")
+	# In stock: the company's own 2 and 2 of the mine's.
+	company.cash = 100.0
+	var few: float = InventoryTransferService.maximum(mine_stop, truck, coal.call(4))
+	check(is_equal_approx(few, 2.5), "With 100 DM it loads its own 2 and half of a third: %.3f" % few)
+	check(InventoryTransferService.transfer(mine_stop, truck, coal.call(4), 4).begins_with("Insufficient funds"), "but not all 4")
+	InventoryTransferService.transfer(mine_stop, truck, coal.call(few), few)
+	check(is_equal_approx(company.cash, 100.0 - 75.0 * 1.13875), "That half costs 85 DM: %.4f" % company.cash)
+	company.cash = 0.0
+	check(InventoryTransferService.maximum(mine_stop, truck, coal.call(1)) == 0.0, "With nothing left, it buys nothing")
+	InventoryTransferService.transfer(truck, mine_stop, coal.call(few), few)
+	mine_stop.inventory().deliveries.restore_delivered(&"coal", 2.0)
+	company.cash = CompanyData.STARTING_CASH
 	spawner.storage.remove_runtime_industry(mine_view)
 	mine_view.free()
 	Managers.industries = old_industries
@@ -440,19 +460,20 @@ func test_putting_back_is_no_delivery() -> bool:
 	InventoryTransferService.transfer(truck, bag, coal.call(2), 2)
 	InventoryTransferService.transfer(bag, truck, coal.call(2), 2)
 	InventoryTransferService.transfer(truck, mine_stop, coal.call(2), 2)
-	check(mine_stop.inventory().deliveries.delivered_amount(&"coal") == 0.0, "Through the bag and back is still no delivery")
+	check(company.transport_income == 0.0 and mine_stop.inventory().deliveries.delivered_amount(&"coal") == 2.0, "Through the bag and back is still no delivery")
 
 	# Mixed loads: put-back coal is matched first, the rest is delivered.
 	InventoryTransferService.transfer(mine_stop, truck, coal.call(2), 2)
 	InventoryTransferService.transfer(plant_stop, truck, coal.call(2), 2)
 	InventoryTransferService.transfer(truck, mine_stop, coal.call(3), 3)
-	check(is_equal_approx(mine_stop.inventory().deliveries.delivered_amount(&"coal"), 1.0),
-		"Of 3 coal unloaded at the mine stop, only the 1 from the plant stop is delivered")
+	check(is_equal_approx(truck.inventory().deliveries.origins.amount_from(&"coal", plant_stop.inventory().get_instance_id()), 1.0),
+		"Of 3 coal unloaded at the mine stop, only 1 is from the plant stop; the other is still on the truck")
+	check(is_equal_approx(mine_stop.inventory().deliveries.delivered_amount(&"coal"), 3.0), "All 3 are the company's")
 
 	var burner := IndustryType.new("TEST", "Test burner", null, 0, TransformedGood.of_dict({"coal": 1}), TransformedGood.of_dict({}))
 	var before: float = company.transport_income
 	IndustryProduction.run_batch(burner, mine_stop.inventory())
-	check(is_equal_approx(company.transport_income - before, 150.0), "Only the delivered coal pays: %.0f" % (company.transport_income - before))
+	check(is_equal_approx(company.transport_income - before, 150.0), "An industry that uses 1 of them pays for it: %.0f" % (company.transport_income - before))
 	GlobalState.player = previous_player
 	player.free()
 	return true

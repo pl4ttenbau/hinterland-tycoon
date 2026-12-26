@@ -1,8 +1,9 @@
 ## The company's delivery bookkeeping on one inventory, apart from the stock itself:
 ## - sold: cargo an industry here has bought from the company, paid on unloading. It belongs to the buyer: no
 ##   vehicle can load it again, so nothing is sold twice.
-## - delivered: cargo the company unloaded where nobody needed it. It is still the company's and can be loaded again.
-##   Should an industry here use it after all, it pays the base price then (IndustryProduction).
+## - delivered: cargo the company put down here without selling it: nobody needs it, or it came from here. It is still
+##   the company's and can be loaded again for nothing. Should an industry here use it after all, it pays then
+##   (IndustryProduction). Cargo on carriers is always the company's and needs no mark.
 ## - origins: for carriers (vehicles, the player's bag), where their cargo was loaded (CargoOrigins),
 ##   so cargo put back where it came from isn't paid as a delivery (InventoryTransferService).
 ##

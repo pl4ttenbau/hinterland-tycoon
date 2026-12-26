@@ -17,10 +17,13 @@ static func paid(industry: IndustryData, stock: GoodsInventory, good: StringName
 
 
 ## What `industry` wants in DM for `amount` units of `good` out of its storage `stock`; -1 when it doesn't make it.
-static func wanted(industry: IndustryData, stock: GoodsInventory, good: StringName, amount: float = 1.0) -> float:
+## `out_before`: that much leaves the stock first, as part of the same load.
+static func wanted(industry: IndustryData, stock: GoodsInventory, good: StringName, amount: float = 1.0,
+		out_before: float = 0.0) -> float:
 	if stock == null or not _has(industry, good, false):
 		return -1.0
-	return GoodsPrice.wanted_by_producer(_base(good), amount, stock.stack_amount(good), _room(industry, stock, good, false),
+	return GoodsPrice.wanted_by_producer(_base(good), amount, maxf(0.0, stock.stack_amount(good) - out_before),
+		_room(industry, stock, good, false),
 		industry.waiting.days(good, GoodsWaiting.now_minutes()))
 
 
@@ -33,9 +36,22 @@ static func paid_for_load(stock: GoodsInventory, good: StringName, amount: float
 	return best
 
 
-## The base price of `amount` units of `good` in DM.
-static func base(good: StringName, amount: float) -> float:
-	return _base(good) * amount
+## The lowest price among all industries that use the storage `stock` and make `good`; -1 when none does.
+static func wanted_for_load(stock: GoodsInventory, good: StringName, amount: float, out_before: float = 0.0) -> float:
+	var best: float = -1.0
+	for industry: IndustryData in TransportCredit.makers_at(stock.get_instance_id(), good):
+		var price: float = wanted(industry, stock, good, amount, out_before)
+		if price >= 0.0 and (best < 0.0 or price < best):
+			best = price
+	return best
+
+
+## What an industry pays in DM for `amount` of `good` that the company had left in the storage `stock`: the base price.
+## But where the good is also made, only the least a producer ever wants. Otherwise the company could buy it there, put
+## it down again and sell it for more without moving it.
+static func paid_for_leftover(stock: GoodsInventory, good: StringName, amount: float) -> float:
+	var made_here: bool = not TransportCredit.makers_at(stock.get_instance_id(), good).is_empty()
+	return _base(good) * amount * (GoodsPrice.PRODUCER_FULL - GoodsPrice.BY_WAITING_MAX if made_here else 1.0)
 
 
 ## The best price among the industries at a station that need `good`; -1 when none does.

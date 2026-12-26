@@ -143,6 +143,10 @@ func _update_controls() -> void:
 	_hint.text = "Select a row on either side."
 	if source.selected_stack != null:
 		_hint.text = "%s\nUp to %s can move" % [str(source.selected_stack.good_key).capitalize(), InventoryPresentation.quantity(maximum)]
+		var cost: float = CargoPurchase.of(source.endpoint, target.endpoint, source.selected_stack.good_key, _quantity.value).cost \
+			if source.endpoint != null and target.endpoint != null and source.endpoint.available() and target.endpoint.available() else 0.0
+		if cost > 0.0:
+			_hint.text += "\n%s cost %s" % [InventoryPresentation.quantity(_quantity.value), InventoryPresentation.price(cost)]
 		if maximum <= 0:
 			_hint.text = left_error if _active_side == 0 else right_error
 

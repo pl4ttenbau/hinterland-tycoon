@@ -31,8 +31,8 @@ It doesn't matter whether a line of the player already serves the connection.
 
 ## Wealth
 
-Every industry has money of its own (`IndustryData.wealth`). It earns when its goods are delivered, by its own trucks or
-by the player. So industries the player serves well send more trucks themselves.
+Every industry has money of its own (`IndustryData.wealth`). It earns when the player loads its goods ([prices](prices.md))
+and when its own trucks deliver some. So industries the player serves well send more trucks themselves.
 
 The chance to be drawn follows the square root of the wealth: a hundred times the wealth is ten times the chance.
 Otherwise the rich would soon send everything.
