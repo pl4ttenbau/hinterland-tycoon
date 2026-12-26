@@ -1410,18 +1410,22 @@ road_connection = null
 
 [node name="RuSmallHouse1" parent="Residences/21_Chapaevo" unique_id=1112800167 instance=ExtResource("16_top74")]
 transform = Transform3D(0.9889849, 0, 0.14801656, 0, 1, 0, -0.14801656, 0, 0.9889849, 1080.9385, 32.550938, 857.1502)
+placed_town_num = 21
 road_connection = null
 
 [node name="RuVillageHut3" parent="Residences/21_Chapaevo" unique_id=1211106573 instance=ExtResource("19_kmxch")]
 transform = Transform3D(-0.9889409, 0, -0.14831002, 0, 1, 0, 0.14831002, 0, -0.9889409, 1096.1619, 32.936604, 873.2969)
+placed_town_num = 21
 road_connection = null
 
 [node name="RuVillageHut4" parent="Residences/21_Chapaevo" unique_id=917525399 instance=ExtResource("33_x4lm8")]
 transform = Transform3D(-0.94644094, 0, -0.32287696, 0, 1, 0, 0.32287696, 0, -0.94644094, 1112.6719, 33.009636, 849.27716)
+placed_town_num = 21
 road_connection = null
 
 [node name="RuVillageHut2" parent="Residences/21_Chapaevo" unique_id=816262638 instance=ExtResource("18_5urta")]
 transform = Transform3D(-0.9149103, 0, -0.40365717, 0, 1, 0, 0.40365717, 0, -0.9149103, 1107.2803, 31.972603, 885.13904)
+placed_town_num = 21
 road_connection = null
 
 [node name="22_Jablochnoe" type="Node" parent="Residences" unique_id=1412684374]

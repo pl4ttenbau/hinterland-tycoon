@@ -475,13 +475,16 @@ road_connection = null
 
 [node name="VillageHouse4" parent="Residences/2_Ilsenburg" unique_id=974761557 instance=ExtResource("71_gf88f")]
 transform = Transform3D(0.9827422, 0, 0.18498057, 0, 1, 0, -0.18498057, 0, 0.9827422, 1679.6401, 7.891098, 987.54266)
+placed_town_num = 2
 
 [node name="VillageHouse2" parent="Residences/2_Ilsenburg" unique_id=370142067 instance=ExtResource("42_nfbri")]
 transform = Transform3D(0.45467466, 0, -0.8906576, 0, 1, 0, 0.8906576, 0, 0.45467466, 1693.2775, 8.042991, 1010.20166)
+placed_town_num = 2
 road_connection = null
 
 [node name="PolishHouse4" parent="Residences/2_Ilsenburg" unique_id=1106240286 instance=ExtResource("35_iof1f")]
 transform = Transform3D(-0.45934737, 0, 0.88825685, 0, 1, 0, -0.88825685, 0, -0.45934737, 1693.5167, 7.45945, 931.63715)
+placed_town_num = 2
 road_connection = null
 
 [node name="3_Tanne" type="Node" parent="Residences" unique_id=1923802349]
@@ -988,6 +991,7 @@ road_connection = null
 
 [node name="PolishHouse4" parent="Residences/22_Susenburg" unique_id=1108673043 instance=ExtResource("48_kkdmv")]
 transform = Transform3D(-0.77822113, 0, 0.6279903, 0, 1, 0, -0.6279903, 0, -0.77822113, 3616.1326, 24.999289, 3325.7969)
+placed_town_num = 22
 road_connection = null
 
 [node name="VillageHouse2" parent="Residences/22_Susenburg" unique_id=1435087140 instance=ExtResource("42_nfbri")]
@@ -1233,6 +1237,7 @@ road_connection = null
 
 [node name="EditorHarzRowHouses" parent="Residences/31_W_-Altstadt" unique_id=1043915709 instance=ExtResource("17_7yvfe")]
 transform = Transform3D(-0.8714793, 0, 0.49043235, 0, 1, 0, -0.49043235, 0, -0.8714793, 3051.5698, 5.8485775, 1349.0204)
+placed_town_num = 31
 road_connection = null
 
 [node name="OldCityHouse2" parent="Residences/31_W_-Altstadt" unique_id=461801207 instance=ExtResource("57_4subv")]

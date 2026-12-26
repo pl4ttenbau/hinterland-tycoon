@@ -899,6 +899,7 @@ road_connection = null
 
 [node name="PolishHouse2" parent="Residences/15_Zingst" unique_id=1852626869 instance=ExtResource("34_egst4")]
 transform = Transform3D(-0.9999876, 0, 0.004979916, 0, 1, 0, -0.004979916, 0, -0.9999876, -791.7348, 23.178598, -1079.4818)
+placed_town_num = 15
 road_connection = null
 
 [node name="PolishHouse4" parent="Residences/15_Zingst" unique_id=1288386976 instance=ExtResource("39_s3rfb")]
