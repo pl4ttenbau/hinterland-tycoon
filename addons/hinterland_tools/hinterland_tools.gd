@@ -83,6 +83,8 @@ func add_tool_buttons() -> void:
 	editor_signals.infrastructure_save_requested.connect(_on_cache_save_requested)
 	editor_signals.infrastructure_line_save_requested.connect(_on_line_save_requested)
 	editor_signals.tram_track_change_requested.connect(_on_tram_track_change_requested)
+	editor_signals.residences_save_requested.connect(_on_residences_save_requested)
+	editor_signals.residence_edit_requested.connect(_on_residence_edit_requested)
 	tool_buttons[Enums.EnumEditorTool.CREATE_ROAD].toggled.connect(_on_draw_toggled.bind(EnumInfrDomain.ROAD))
 	tool_buttons[Enums.EnumEditorTool.CREATE_RAIL].toggled.connect(_on_draw_toggled.bind(EnumInfrDomain.RAIL))
 	tool_buttons[Enums.EnumEditorTool.CREATE_PATH_DECO].toggled.connect(_on_path_deco_toggled)
@@ -336,6 +338,40 @@ func _on_line_save_requested(line: Node3D) -> void:
 	EditorInterface.get_resource_filesystem().scan()
 	if is_instance_valid(self.drawing.world):
 		self.drawing.refresh_endpoints()
+
+## The cache's "Save Residences" button.
+func _on_residences_save_requested(cache: Node3D) -> void:
+	if not is_instance_valid(cache) or not is_instance_valid(self.active_world) or cache != EditorCache.find(self.active_world):
+		_report_file_status("Open the cache's world map before saving its residences.")
+		return
+	# A second tab with the same scene would write its old houses back on its next save.
+	var path: String = ResidenceSceneStore.path_for(self.active_world.map_key)
+	if path in EditorInterface.get_open_scenes():
+		_report_file_status("Residences: close the tab of %s first, then save again." % path.get_file())
+		return
+	var result: EditorActionResult = ResidenceSceneStore.save_world(self.active_world)
+	if not result.ok:
+		_report_file_status(result.error)
+		return
+	# The emptied cache is part of the world scene, which still has to be saved with Ctrl+S.
+	EditorInterface.mark_scene_as_unsaved()
+	_report_file_status("Saved %d residences in %s. Now save the world scene too (Ctrl+S). Backup: %s" % [result.count, path.get_file(), result.backup], false)
+	EditorInterface.get_resource_filesystem().scan()
+
+## A house's "Edit In Cache" button: afterwards the copy is selected, ready to be moved.
+func _on_residence_edit_requested(house: Node3D) -> void:
+	if not house is EditorResidence3D or not is_instance_valid(self.active_world) or not self.active_world.is_ancestor_of(house):
+		_report_file_status("Open the world map of this house to edit it in the cache.")
+		return
+	var copy: EditorResidence3D = ResidenceSceneStore.move_to_cache(self.active_world, house)
+	if copy == null:
+		_report_file_status("%s cannot be edited in the cache, see the Output dock." % house.name)
+		return
+	EditorInterface.mark_scene_as_unsaved()
+	EditorInterface.get_selection().clear()
+	EditorInterface.get_selection().add_node(copy)
+	EditorInterface.edit_node(copy)
+	_report_file_status("%s is in the EditorCache. Move it, then press Save Residences on the EditorCache." % copy.name, false)
 
 static func _record_exists(path: String, num: int) -> bool:
 	var source: InfrCatalogReadResult = InfrJsonStore.read_records(path)

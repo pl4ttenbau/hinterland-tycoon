@@ -22,7 +22,9 @@ func do_refresh_road_connections() -> void:
 
 @export var world_scene: WorldMapScene
 
-@export_storage var houses: Array[Node3D]:
+## Collected from the children on every read. Not stored: as a saved property it wrote a second copy of every
+## house into the map scene.
+var houses: Array[Node3D]:
 	get(): 
 		var outer_res_blds: Array[Node3D] = []
 		for outer_res_bld: Node in NodeTreeUtils.get_all_children(self):

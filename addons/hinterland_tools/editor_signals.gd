@@ -11,6 +11,11 @@ signal infrastructure_line_save_requested(line: Node3D)
 ## A road line's "Add Tram Track" / "Remove Tram Track" button: change that road's entry in tram_tracks.json.
 signal tram_track_change_requested(line: Node3D, add: bool)
 
+## The cache's "Save Residences" button: write its houses into the map's residences scene.
+signal residences_save_requested(cache: Node3D)
+## A house's "Edit In Cache" button: put an editable copy of it into the cache.
+signal residence_edit_requested(house: Node3D)
+
 func _enter_tree() -> void:
 	instance = self
 

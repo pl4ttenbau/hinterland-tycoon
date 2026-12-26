@@ -1,0 +1,171 @@
+extends RefCounted
+## ResidenceSceneStore: houses go from the residences scene into the EditorCache and back into the file.
+## Works on a throwaway map in tmp/, never on the real map scenes.
+
+const HOUSE_SCENE: String = "res://assets/meshes/structures/wooden_shack/editor_wooden_shack.tscn"
+
+var failures: int = 0
+var root: Window
+var world: WorldMapScene
+
+func check(condition: bool, message: String) -> void:
+	if not condition:
+		failures += 1
+		push_error(message)
+
+## Loaded by residence_scene_test.gd once autoloads exist; returns the exit code.
+func run(scene_tree: SceneTree) -> int:
+	root = scene_tree.root
+	MapPaths.use_test_root()
+	for test: Callable in [test_move_and_save, test_deleted_copy, test_new_and_duplicated_houses, test_rejected_saves, test_old_map_layout]:
+		check(test.call() == true, "%s completed without runtime errors" % test.get_method())
+		if is_instance_valid(world):
+			world.free()
+	MapPaths.use_default_root()
+	print("Residence scene tests: %d failures" % failures)
+	return 1 if failures > 0 else 0
+
+#region Fixture
+## A map with the towns 1 (Alpha) and 2 (Beta), and one saved house "Shack" in Alpha.
+func build_world(map_key: String) -> void:
+	var path: String = ResidenceSceneStore.path_for(map_key)
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(path.get_base_dir()))
+	var residences := WorldResidences.new()
+	residences.name = "Residences"
+	var folder := Node.new()
+	folder.name = "1_Alpha"
+	residences.add_child(folder)
+	folder.owner = residences
+	var house: EditorResidence3D = new_house("Shack", 1, Vector3(10, 2, 30))
+	folder.add_child(house)
+	house.owner = residences
+	var packed := PackedScene.new()
+	check(packed.pack(residences) == OK and ResourceSaver.save(packed, path) == OK, "The fixture scene is written")
+	residences.free()
+
+	world = WorldMapScene.new()
+	world.map_key = map_key
+	root.add_child(world)
+	var towns := WorldTowns.new()
+	towns.name = "Towns"
+	world.add_child(towns)
+	add_town(towns, 1, "Alpha")
+	add_town(towns, 2, "Beta")
+	world.add_child(load(path).instantiate())
+	world.add_child(new_cache())
+
+func add_town(towns: WorldTowns, num: int, town_name: String) -> void:
+	var town3d: Town3D = load(WorldTowns.TOWN_ROOT_SCENE_PATH).instantiate()
+	towns.add_child(town3d)
+	var town := TownData.with_num(num)
+	town.town_name = town_name
+	town3d.town = town
+
+func new_cache() -> Node3D:
+	var cache := EditorCache.new()
+	cache.name = EditorCache.NODE_NAME
+	return cache
+
+func new_house(house_name: String, town_num: int, position: Vector3) -> EditorResidence3D:
+	var house: EditorResidence3D = load(HOUSE_SCENE).instantiate()
+	house.name = house_name
+	house.placed_town_num = town_num
+	house.position = position
+	return house
+
+## What a restarted editor or the game would load.
+func read_file() -> Node:
+	var packed: PackedScene = ResourceLoader.load(ResidenceSceneStore.path_for(world.map_key), "", ResourceLoader.CACHE_MODE_IGNORE)
+	return packed.instantiate()
+
+func file_text() -> String:
+	return FileAccess.get_file_as_string(ResidenceSceneStore.path_for(world.map_key))
+
+func saved_house(path: String) -> EditorResidence3D:
+	return world.get_node_or_null("Residences/" + path) as EditorResidence3D
+#endregion
+
+func test_move_and_save() -> bool:
+	build_world("__residences_move")
+	var source: EditorResidence3D = saved_house("1_Alpha/Shack")
+	var copy: EditorResidence3D = ResidenceSceneStore.move_to_cache(world, source)
+	check(copy != null and copy != source and copy.get_parent() == EditorCache.find(world), "The copy is in the cache")
+	check(copy.owner == world, "The world scene saves the copy, so an unfinished move survives a restart")
+	check(copy.global_position.is_equal_approx(Vector3(10, 2, 30)) and copy.placed_town_num == 1, "The copy stands where the house stood")
+	check(not source.visible, "The saved house is hidden while its copy is in the cache")
+	check(ResidenceSceneStore.move_to_cache(world, source) == copy, "Moving it again gives the same copy")
+
+	copy.global_position = Vector3(50, 7, 60)
+	var result: EditorActionResult = ResidenceSceneStore.save_world(world)
+	check(result.ok and result.count == 1, "The move is saved: " + result.error)
+	check(FileAccess.file_exists(result.backup), "The old file is kept as a backup")
+	check(ResidenceSceneStore.houses_below(EditorCache.find(world)).is_empty(), "The cache is empty after saving")
+	var file_root: Node = read_file()
+	for residences: Node in [file_root, world.get_node("Residences")]:
+		check(ResidenceSceneStore.houses_below(residences).size() == 1, "The moved house replaces the old one")
+		var moved: EditorResidence3D = residences.get_node_or_null("1_Alpha/Shack") as EditorResidence3D
+		check(moved != null and moved.visible and moved.position.is_equal_approx(Vector3(50, 7, 60)), "It keeps its name and has the new position")
+		check(moved != null and moved.scene_file_path == HOUSE_SCENE, "It is still an instance of its house scene")
+		check(moved != null and not moved.has_meta(ResidenceSceneStore.SOURCE_META), "The cache's bookkeeping is not saved")
+	file_root.free()
+	check(not file_text().contains("houses = "), "The file holds no second copy of the houses")
+	return true
+
+func test_deleted_copy() -> bool:
+	build_world("__residences_delete")
+	var source: EditorResidence3D = saved_house("1_Alpha/Shack")
+	ResidenceSceneStore.move_to_cache(world, source).free()
+	ResidenceSceneStore.refresh_source_visibility(world)
+	check(source.visible, "Deleting the cached copy brings the saved house back")
+	source.hide()
+	ResidenceSceneStore.refresh_source_visibility(world)
+	check(not source.visible, "A house hidden by hand stays hidden")
+	return true
+
+func test_new_and_duplicated_houses() -> bool:
+	build_world("__residences_new")
+	var cache: Node3D = EditorCache.find(world)
+	cache.add_child(new_house("NewShack", 2, Vector3(1, 0, 1)))
+	var copy: EditorResidence3D = ResidenceSceneStore.move_to_cache(world, saved_house("1_Alpha/Shack"))
+	# Ctrl+D in the editor copies the metadata as well, so both houses name the same source.
+	var twin: EditorResidence3D = new_house("Shack2", 1, Vector3(20, 0, 20))
+	twin.set_meta(ResidenceSceneStore.SOURCE_META, copy.get_meta(ResidenceSceneStore.SOURCE_META))
+	cache.add_child(twin)
+	var result: EditorActionResult = ResidenceSceneStore.save_world(world)
+	check(result.ok and result.count == 3, "All three houses are saved: " + result.error)
+	var file_root: Node = read_file()
+	check(file_root.has_node("2_Beta/NewShack"), "A town without houses gets its folder")
+	check(file_root.has_node("1_Alpha/Shack") and file_root.has_node("1_Alpha/Shack2"), "A duplicated house is added next to the original")
+	check(ResidenceSceneStore.houses_below(file_root).size() == 3, "No house is lost or doubled")
+	file_root.free()
+	return true
+
+func test_rejected_saves() -> bool:
+	build_world("__residences_reject")
+	var cache: Node3D = EditorCache.find(world)
+	var before: String = file_text()
+	check(not ResidenceSceneStore.save_world(world).ok, "An empty cache has nothing to save")
+	cache.add_child(new_house("Homeless", 0, Vector3.ZERO))
+	var result: EditorActionResult = ResidenceSceneStore.save_world(world)
+	check(not result.ok and result.error.contains("Homeless"), "A house without a town is refused by name")
+	cache.get_node("Homeless").free()
+	var orphan: EditorResidence3D = new_house("Orphan", 1, Vector3.ZERO)
+	orphan.set_meta(ResidenceSceneStore.SOURCE_META, NodePath("1_Alpha/Gone"))
+	cache.add_child(orphan)
+	check(not ResidenceSceneStore.save_world(world).ok, "A house whose original is gone is refused")
+	check(file_text() == before and cache.has_node("Orphan"), "A refused save changes neither the file nor the cache")
+	return true
+
+## Before the migration the houses are part of the world scene itself.
+func test_old_map_layout() -> bool:
+	world = WorldMapScene.new()
+	world.map_key = "__residences_old"
+	root.add_child(world)
+	var residences := WorldResidences.new()
+	residences.name = "Residences"
+	world.add_child(residences)
+	world.add_child(new_cache())
+	EditorCache.find(world).add_child(new_house("Shack", 1, Vector3.ZERO))
+	var result: EditorActionResult = ResidenceSceneStore.save_world(world)
+	check(not result.ok and result.error.contains("residences___residences_old.tscn"), "An old map says which scene is missing")
+	return true

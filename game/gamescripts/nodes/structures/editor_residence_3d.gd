@@ -7,6 +7,18 @@ class_name EditorResidence3D extends Node3D
 @export var placed_town_num: int
 @export var road_connection: RoadConnection
 
+## Puts an editable copy of this saved house into the map's EditorCache, where it can be moved and snapped to
+## the terrain. The cache's "Save Residences" button writes it back.
+@export_tool_button("Edit In Cache")
+var edit_in_cache = Callable(self, "do_edit_in_cache")
+
+func do_edit_in_cache() -> void:
+	var bus: Node = HinterlandEditorSignals.instance
+	if not is_instance_valid(bus):
+		push_warning("Enable HinterlandTools to edit residences.")
+		return
+	bus.residence_edit_requested.emit(self)
+
 ## Replace only the runtime instance; preserve authored children and their overrides.
 func create_runtime() -> Residence3D:
 	if Engine.is_editor_hint() or not is_inside_tree():
