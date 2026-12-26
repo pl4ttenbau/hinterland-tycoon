@@ -159,6 +159,8 @@ static func transfer(source: InventoryEndpoint, target: InventoryEndpoint, stack
 			moved_delivery = maxf(0.0, amount - float(origins.get(target_id, 0.0)))
 			TransportCredit.credit(key, origins, target_id, target.position())
 		to.deliveries.mark_delivered(key, moved_delivery)
+		if good.is_cargo() and InventoryRoles.is_carrier(target.entity_type) and not InventoryRoles.is_carrier(source.entity_type):
+			TransportCredit.note_fetched(from.get_instance_id(), key)
 		# Passengers taken on from a stop count as picked up for its town (lines 7c, TownSatisfaction).
 		if good.is_passenger() and destination >= 0:
 			_track_passenger_origins(source, target, key, destination, amount)

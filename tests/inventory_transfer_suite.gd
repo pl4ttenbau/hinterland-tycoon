@@ -408,7 +408,17 @@ func test_putting_back_is_no_delivery() -> bool:
 	mine_view.industry = mine
 	spawner.storage.add_container(mine_view)
 
+	# Two days ago the mine began to wait for someone to fetch its coal.
+	var old_clock: GameClock = Managers.clock
+	var clock := GameClock.new()
+	Managers.clock = clock
+	mine.waiting.update(mine.ind_type, mine_stop.inventory(), clock.elapsed_minutes)
+	clock.elapsed_minutes += 2.0 * GameClock.MINUTES_PER_DAY
+	check(is_equal_approx(mine.waiting.days(&"coal", clock.elapsed_minutes), 2.0), "It has waited for two days")
 	check(InventoryTransferService.transfer(mine_stop, truck, coal.call(4), 4).is_empty(), "The truck loads 4 coal at the mine stop")
+	check(mine.waiting.days(&"coal", clock.elapsed_minutes) == 0.0, "Loading ends the mine's waiting")
+	Managers.clock = old_clock
+	clock.free()
 	check(is_equal_approx(truck.inventory().deliveries.origins.amount_from(&"coal", mine_id), 4.0), "The truck remembers where it loaded")
 	InventoryTransferService.transfer(truck, mine_stop, coal.call(2), 2)
 	check(mine_stop.inventory().deliveries.delivered_amount(&"coal") == 0.0, "Unloading at the same stop is no delivery")

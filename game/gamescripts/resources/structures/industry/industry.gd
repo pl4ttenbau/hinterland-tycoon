@@ -40,6 +40,9 @@ var wealth: float:
 @export_storage var owned_by: OwnerData = as_owner
 #endregion
 
+## How long it has waited for each good it needs, and for someone to fetch what it makes. Moves the prices (GoodsPrice).
+var waiting := GoodsWaiting.new()
+
 #region Statistics
 ## Everything this industry has made since the map was loaded, all goods added together, in units. The
 ## Industries tab of the WorldDialog shows these numbers.

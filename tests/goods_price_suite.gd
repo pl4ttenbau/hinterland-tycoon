@@ -1,4 +1,5 @@
-## Prices of cargo by stock and waiting (GoodsPrice), and the base prices of the goods.
+## Prices of cargo by stock and waiting (GoodsPrice), how long industries wait (GoodsWaiting), and the base prices of the
+## goods.
 ## godot --headless --path . --script res://tests/goods_price_test.gd -- --no-mcp
 extends Node
 
@@ -22,7 +23,7 @@ func _near(value: float, expected: float, message: String) -> void:
 func _run() -> void:
 	get_tree().create_timer(30.0).timeout.connect(func() -> void: get_tree().quit(1))
 	check(GameTypes.ensure_initialized() == OK, "Goods are known")
-	for method: String in ["test_base_prices", "test_buyer", "test_producer", "test_limits", "test_splitting"]:
+	for method: String in ["test_base_prices", "test_buyer", "test_producer", "test_limits", "test_splitting", "test_waiting", "test_shop_waits"]:
 		check(call(method) == true, method + " completes without a runtime error")
 	print("Goods price tests: %d checks, %d failures" % [checks, failures])
 	get_tree().quit(1 if failures else 0)
@@ -71,4 +72,45 @@ func test_splitting() -> bool:
 		wanted += GoodsPrice.wanted_by_producer(BREAD, 1, 26 - unit, 20, 2)
 	_near(paid, GoodsPrice.paid_by_buyer(BREAD, 12, 14, 20, 2), "Selling one by one")
 	_near(wanted, GoodsPrice.wanted_by_producer(BREAD, 12, 26, 20, 2), "Buying one by one")
+	return true
+
+
+const DAY: float = GameClock.MINUTES_PER_DAY
+
+func _stock() -> GoodsInventory:
+	var stock := GoodsInventory.new()
+	stock.amount_max = 60.0
+	return stock
+
+## A sawmill waits for lumber while there isn't enough for a batch, and for someone to fetch its boards while it has some.
+func test_waiting() -> bool:
+	var sawmill := IndustryType.new("TEST", "Sawmill", null, 0, TransformedGood.of_dict({"lumber": 9}), TransformedGood.of_dict({"boards": 3}))
+	var stock: GoodsInventory = _stock()
+	var waiting := GoodsWaiting.new()
+	check(waiting.days(&"lumber", 5 * DAY) == 0.0, "Nothing known yet, no waiting")
+	stock.add(&"lumber", 8)
+	waiting.update(sawmill, stock, 1 * DAY)
+	waiting.update(sawmill, stock, 2 * DAY)
+	_near(waiting.days(&"lumber", 3.5 * DAY), 2.5, "8 lumber aren't enough, so it waits since day 1")
+	check(waiting.days(&"boards", 3.5 * DAY) == 0.0, "It has no boards to fetch")
+	stock.add(&"lumber", 1)
+	stock.add(&"boards", 3)
+	waiting.update(sawmill, stock, 4 * DAY)
+	check(waiting.days(&"lumber", 5 * DAY) == 0.0, "Now it has enough")
+	_near(waiting.days(&"boards", 6 * DAY), 2, "The boards wait since day 4")
+	waiting.fetched(&"boards", 6 * DAY)
+	waiting.update(sawmill, stock, 6.5 * DAY)
+	_near(waiting.days(&"boards", 7 * DAY), 1, "Someone came on day 6; the rest waits from then on")
+	waiting.fetched(&"lumber", 7 * DAY)
+	check(waiting.days(&"lumber", 9 * DAY) == 0.0, "Fetching what it doesn't wait for changes nothing")
+	return true
+
+## A shop sells down to the last bit, so it only waits once a good is sold out.
+func test_shop_waits() -> bool:
+	var shop: IndustryType = GameTypes.get_ind_type("SMALL_STORE")
+	var stock: GoodsInventory = _stock()
+	var waiting := GoodsWaiting.new()
+	stock.add(&"bread", 0.1)
+	waiting.update(shop, stock, 0.0)
+	check(waiting.days(&"bread", DAY) == 0.0 and waiting.days(&"milk", DAY) == 1.0, "There is some bread left, but no milk")
 	return true

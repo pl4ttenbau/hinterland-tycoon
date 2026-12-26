@@ -26,6 +26,13 @@ static func credit(key: StringName, parts: Dictionary, target_id: int, target_po
 			maker.as_owner.earn(CargoValue.of(key, counted, maker.pos, target_pos))
 
 
+## A vehicle or the player took cargo `key` out of the storage `storage_id`: those who make it there have been served, so
+## their waiting begins anew (GoodsWaiting).
+static func note_fetched(storage_id: int, key: StringName) -> void:
+	for maker: IndustryData in makers_at(storage_id, key):
+		maker.waiting.fetched(key, GoodsWaiting.now_minutes())
+
+
 ## The industries that make `key` and put it into the storage with this instance id.
 static func makers_at(storage_id: int, key: StringName) -> Array[IndustryData]:
 	var makers: Array[IndustryData] = []

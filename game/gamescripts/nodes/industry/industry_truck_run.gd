@@ -172,6 +172,7 @@ static func _load(for_trip: IndustryTruckTrip, into: GoodsInventory) -> bool:
 	transaction.change(stock, for_trip.good, -1, -for_trip.amount).change(into, for_trip.good, -1, for_trip.amount)
 	return transaction.transact(func() -> void:
 		stock.deliveries.restore_delivered(for_trip.good, players)
+		for_trip.sender.industry.waiting.fetched(for_trip.good, GoodsWaiting.now_minutes())
 		for_trip.sender.industry.as_owner.spend(for_trip.rent))
 
 

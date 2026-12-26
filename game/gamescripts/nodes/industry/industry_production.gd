@@ -27,6 +27,8 @@ func run_cycle() -> BatchResult:
 		return BatchResult.UNAVAILABLE
 	var industry: IndustryData = industry3d.industry
 	var inventory: GoodsInventory = industry3d.get_inventory()
+	if industry.ind_type != null and inventory != null:
+		industry.waiting.update(industry.ind_type, inventory, GoodsWaiting.now_minutes())
 	if industry.ind_type != null and industry.ind_type.is_shop():
 		return PopulationConsumptionManager.sell(industry3d)
 	if industry.mine_reserves.is_empty():

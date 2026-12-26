@@ -30,7 +30,10 @@ Passengers have no price, they pay fares.
 - Buyers are shops, factories and end consumers. Between empty and full the price moves evenly.
 - **The gap** between buyers and producers is what the carrier earns. Without it, an average trip would bring nothing.
 - **A bad trip loses money:** goods from a nearly empty producer to a nearly full shop.
-- **The price moves while loading and unloading.** Splitting a load therefore changes nothing.
+- **The price moves while loading and unloading.** Splitting a load therefore gains nothing.
+- **When waiting begins and ends:** a factory waits for a good while it has too little for a batch, a shop once it is sold
+  out. A producer waits while it has goods in stock that nobody fetches; any vehicle that loads some ends it, also an
+  industry's own truck.
 - **Distance has no price of its own.** Remote places are served less often, so they pay more by themselves.
 - **Buyers can't run out of money** for now. Many recipes turn a lot of goods into few: with an account of its own, a
   bakery would soon be broke.
@@ -59,7 +62,7 @@ much work is in a good.
 
 0. Mines, forests and oil wells run at a sixth of their speed, so that storages aren't always full. **Written**
 1. Base prices and the calculation, [GoodsPrice](../game/gamescripts/services/economy/goods_price.gd). **Written**
-2. Every industry remembers how long it has waited, for each good
+2. Every industry remembers how long it has waited, for each good ([GoodsWaiting](../game/gamescripts/resources/structures/industry/goods_waiting.gd)). **Written**
 3. The windows show the prices
 4. Selling: paid on unloading, and the goods then belong to the buyer, so nothing is sold twice
 5. Buying: loading costs money, and the producers earn it
