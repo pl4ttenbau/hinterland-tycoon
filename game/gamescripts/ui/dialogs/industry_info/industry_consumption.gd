@@ -2,5 +2,5 @@
 ## buy per day.
 class_name IndustryConsumption extends MarginContainer
 
-func show_recipe(recipe: IndustryType, inventory: GoodsInventory) -> void:
-	InventoryPresentation.fill_recipe_list(%GoodsTable, recipe.requires, inventory, true, "day" if recipe.is_shop() else "batch")
+func show_recipe(recipe: IndustryType, inventory: GoodsInventory, industry: IndustryData = null) -> void:
+	InventoryPresentation.fill_recipe_list(%GoodsTable, recipe.requires, inventory, true, "day" if recipe.is_shop() else "batch", industry)

@@ -23,7 +23,7 @@ func _near(value: float, expected: float, message: String) -> void:
 func _run() -> void:
 	get_tree().create_timer(30.0).timeout.connect(func() -> void: get_tree().quit(1))
 	check(GameTypes.ensure_initialized() == OK, "Goods are known")
-	for method: String in ["test_base_prices", "test_buyer", "test_producer", "test_limits", "test_splitting", "test_waiting", "test_shop_waits"]:
+	for method: String in ["test_base_prices", "test_buyer", "test_producer", "test_limits", "test_splitting", "test_waiting", "test_shop_waits", "test_industry_prices"]:
 		check(call(method) == true, method + " completes without a runtime error")
 	print("Goods price tests: %d checks, %d failures" % [checks, failures])
 	get_tree().quit(1 if failures else 0)
@@ -113,4 +113,42 @@ func test_shop_waits() -> bool:
 	stock.add(&"bread", 0.1)
 	waiting.update(shop, stock, 0.0)
 	check(waiting.days(&"bread", DAY) == 0.0 and waiting.days(&"milk", DAY) == 1.0, "There is some bread left, but no milk")
+	return true
+
+## An industry's own price: by its stock, room and waiting, and only for goods it needs or makes.
+func test_industry_prices() -> bool:
+	var old_spawner: IndustrySpawner = Managers.industries
+	var old_clock: GameClock = Managers.clock
+	# New industries register with the spawner's store (IndustryData._autoregister()).
+	var spawner := IndustrySpawner.new()
+	Managers.industries = spawner
+	var clock := GameClock.new()
+	clock.elapsed_minutes = 0.0
+	Managers.clock = clock
+	var type := IndustryType.new("TEST", "Test mill", null, 0, TransformedGood.of_dict({"lumber": 9, "coal": 1}), TransformedGood.of_dict({"boards": 3}))
+	var mill := IndustryData.new("TEST", Vector3.ZERO, type)
+	var station := InterchangeData.new()
+	station.connections.connect_industry(mill)
+	var stock: GoodsInventory = station.inventory
+	check(IndustryPrices.paid(mill, stock, &"bread") == -1.0 and IndustryPrices.wanted(mill, stock, &"lumber") == -1.0, "It doesn't trade in these")
+	_near(IndustryPrices.paid(mill, stock, &"lumber", 30), 30 * 150 * 1.15, "Two inputs: 30 of 60 units fill its room for lumber")
+	stock.add(&"boards", 60)
+	_near(IndustryPrices.wanted(mill, stock, &"boards", 60), 60 * 250 * 0.85, "One product may fill all 60")
+	mill.waiting.update(type, stock, 0.0)
+	clock.elapsed_minutes = 3 * DAY
+	_near(IndustryPrices.paid(mill, stock, &"lumber", 30), 30 * 150 * 1.21, "After 3 days it pays 6 % more")
+	_near(IndustryPrices.wanted_at(station.connections, stock, &"boards", 60), 60 * 250 * 0.79, "and wants 6 % less")
+	check(IndustryPrices.paid_at(station.connections, stock, &"boards") == -1.0, "Nobody here buys boards")
+
+	var list := ItemList.new()
+	InventoryPresentation.fill_recipe_list(list, type.requires, stock, true, "batch", mill)
+	check(list.get_item_text(0) == "9 × Lumber per batch · 0 in stock · pays 232 DM, waiting 3 days", "In the window: %s" % list.get_item_text(0))
+	list.free()
+	check(InventoryPresentation.price(12345.6) == "12,346 DM", "Written: %s" % InventoryPresentation.price(12345.6))
+	station.connections.clear_industries()
+	Managers.industries = old_spawner
+	Managers.clock = old_clock
+	GlobalState.industries.erase(mill)
+	clock.free()
+	spawner.free()
 	return true

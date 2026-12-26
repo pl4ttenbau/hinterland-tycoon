@@ -1,0 +1,62 @@
+## What a certain industry pays or wants for a good right now: GoodsPrice with its stock, its room and how long it has
+## waited. The one place for this, so that the windows show exactly what is paid.
+##
+## Static and without a memory; ask again whenever the price is needed.
+class_name IndustryPrices extends RefCounted
+
+
+## What `industry` pays in DM for `amount` more units of `good`, brought into its storage `stock`; -1 when it doesn't
+## need it.
+static func paid(industry: IndustryData, stock: GoodsInventory, good: StringName, amount: float = 1.0) -> float:
+	if stock == null or not _has(industry, good, true):
+		return -1.0
+	return GoodsPrice.paid_by_buyer(_base(good), amount, stock.stack_amount(good), _room(industry, stock, good, true),
+		industry.waiting.days(good, GoodsWaiting.now_minutes()))
+
+
+## What `industry` wants in DM for `amount` units of `good` out of its storage `stock`; -1 when it doesn't make it.
+static func wanted(industry: IndustryData, stock: GoodsInventory, good: StringName, amount: float = 1.0) -> float:
+	if stock == null or not _has(industry, good, false):
+		return -1.0
+	return GoodsPrice.wanted_by_producer(_base(good), amount, stock.stack_amount(good), _room(industry, stock, good, false),
+		industry.waiting.days(good, GoodsWaiting.now_minutes()))
+
+
+## The best price among the industries at a station that need `good`; -1 when none does.
+static func paid_at(connections: StationConnections, stock: GoodsInventory, good: StringName, amount: float = 1.0) -> float:
+	var best: float = -1.0
+	for connection: StationIndustryConnection in connections.industries:
+		best = maxf(best, paid(connection.industry, stock, good, amount))
+	return best
+
+
+## The lowest price among the industries at a station that make `good`; -1 when none does.
+static func wanted_at(connections: StationConnections, stock: GoodsInventory, good: StringName, amount: float = 1.0) -> float:
+	var best: float = -1.0
+	for connection: StationIndustryConnection in connections.industries:
+		var price: float = wanted(connection.industry, stock, good, amount)
+		if price >= 0.0 and (best < 0.0 or price < best):
+			best = price
+	return best
+
+
+## How many units count as a full storage: the good's share where the station shares its room, else an equal part for
+## each good the industry needs (or makes). Otherwise a factory with three inputs would never look full.
+static func _room(industry: IndustryData, stock: GoodsInventory, good: StringName, needed: bool) -> float:
+	if stock.shares.has(good):
+		return stock.shares[good]
+	var rows: Array[TransformedGood] = industry.ind_type.requires if needed else industry.ind_type.produces
+	return stock.capacity() / maxi(1, rows.size())
+
+
+static func _has(industry: IndustryData, good: StringName, needed: bool) -> bool:
+	if industry == null or industry.ind_type == null or _base(good) <= 0.0:
+		return false
+	var rows: Array[TransformedGood] = industry.ind_type.requires if needed else industry.ind_type.produces
+	return rows.any(func(row: TransformedGood) -> bool: return StringName(row.res_key) == good)
+
+
+## 0 for passengers and unknown goods.
+static func _base(good: StringName) -> float:
+	var type: BaseGoodsType = GameTypes.resource_types.get(good)
+	return type.price if type != null else 0.0

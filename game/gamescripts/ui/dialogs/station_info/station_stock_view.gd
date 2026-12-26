@@ -32,7 +32,9 @@ func _on_share_room_toggled(on: bool) -> void:
 	_stop.interchange.share_room(on)
 	_refresh()
 
-## Goods with a share of the room come first, also those that are missing: "Bread · 4 / 10".
+## The goods needed here come first, also those that are missing, with what the industries pay for one more unit:
+## "Bread · 4 / 10 · pays 420 DM" (of a share of the room), or "Bread · 4 · pays 420 DM". Then the rest of the stock; what
+## is made here with what it costs: "5 × Boards · wants 210 DM".
 ## Passenger batches show the city and station of their destination interchange.
 func _refresh() -> void:
 	_list.clear()
@@ -47,23 +49,40 @@ func _refresh() -> void:
 		InventoryPresentation.quantity(_inventory.used_capacity(false)),
 		InventoryPresentation.quantity(_inventory.capacity(false)),
 	]
-	# keys() gives an untyped array, also for a typed dictionary.
-	var shared: Array[StringName] = []
-	shared.assign(_inventory.shares.keys())
-	shared.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
-	for key: StringName in shared:
-		_list.add_item("%s · %s / %s" % [String(key).capitalize(), InventoryPresentation.quantity(_inventory.get_amount(key)),
-			InventoryPresentation.quantity(_inventory.shares[key])], InventoryPresentation.icon(key), false)
+	var needed: Array[StringName] = []
+	if _stop.interchange != null:
+		needed = _stop.interchange.connections.goods_to_share()
+	needed.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
+	for key: StringName in needed:
+		var amount: String = InventoryPresentation.quantity(_inventory.get_amount(key))
+		if _inventory.shares.has(key):
+			amount += " / %s" % InventoryPresentation.quantity(_inventory.shares[key])
+		_list.add_item("%s · %s%s" % [String(key).capitalize(), amount, _price_note(key)], InventoryPresentation.icon(key), false)
 	for passengers: bool in [false, true]:
 		for stack: InventoryStack in _inventory.stacks(passengers):
-			if _inventory.shares.has(stack.good_key):
+			if needed.has(stack.good_key):
 				continue
 			var label: String = "%s × %s" % [InventoryPresentation.quantity(stack.amount), String(stack.good_key).capitalize()]
 			if passengers:
 				label += " · %s" % InventoryPresentation.destination(stack.destination_interchange)
+			else:
+				label += _price_note(stack.good_key)
 			_list.add_item(label, InventoryPresentation.icon(stack.good_key), false)
 	if _list.item_count == 0:
 		_list.add_item("Empty", null, false)
+
+## What one more unit brings here, and what one costs; a good can be both needed and made at the same station.
+func _price_note(good: StringName) -> String:
+	if _stop.interchange == null:
+		return ""
+	var note: String = ""
+	var paid: float = IndustryPrices.paid_at(_stop.interchange.connections, _inventory, good)
+	if paid >= 0.0:
+		note += " · pays %s" % InventoryPresentation.price(paid)
+	var wanted: float = IndustryPrices.wanted_at(_stop.interchange.connections, _inventory, good)
+	if wanted >= 0.0:
+		note += " · wants %s" % InventoryPresentation.price(wanted)
+	return note
 
 func _disconnect_inventory() -> void:
 	if _inventory != null and _inventory.goods_change.is_connected(_refresh):

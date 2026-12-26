@@ -1,6 +1,7 @@
 ## Opened by clicking an industry: headed with its name, below that its type, the stop or
 ## interchange it trades through, what it produces and consumes per batch with the current
-## stock, and for mines the reserves left in the deposit. For shops: how many customers they have and what those buy per day. Stock and reserves
+## stock, and for mines the reserves left in the deposit. For shops: how many customers they have and what those buy per day.
+## Each good with its price at the moment (IndustryPrices). Stock and reserves
 ## update live while the dialog is open.
 class_name IndustryDialog extends ModalGameDialog
 
@@ -62,8 +63,8 @@ func _refresh_reserves() -> void:
 	%MineReserves.text = "Deposit worked out" if remaining <= 0.0 else "Remaining reserves · %.2f units" % remaining
 
 func _refresh_recipe() -> void:
-	%IndustryProduction.show_recipe(_recipe, _inventory)
-	%IndustryConsumption.show_recipe(_recipe, _inventory)
+	%IndustryProduction.show_recipe(_recipe, _inventory, industry_view.industry)
+	%IndustryConsumption.show_recipe(_recipe, _inventory, industry_view.industry)
 
 func _exit_tree() -> void:
 	if _inventory != null and _inventory.goods_change.is_connected(_refresh_recipe):
