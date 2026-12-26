@@ -11,7 +11,10 @@ var tool_buttons: Dictionary[Enums.EnumEditorTool, Button] = {}
 var tool_status: Label
 var active_world: WorldMapScene
 var json_store = InfrJsonStore.new()
+## Select Object: roads, rails and houses.
 var object_selection := ObjectSelectedTool.new()
+## Add Stop and Create Interchange pick roads and rails only, so a house beside the line is never in the way.
+var line_selection := ObjectSelectedTool.new()
 var file_status: Label
 var residence_road_preview: EditorResidenceRoadPreview
 var line_node_markers: InfrLineNodeMarkers
@@ -25,6 +28,7 @@ var station_dialog: ConfirmationDialog
 func _enter_tree() -> void:
 	# Initialization of the plugin goes here.
 	print("HinterlandTycoon plugin activated!")
+	object_selection.register_picker(ResidencePicker.new())
 	road_axle_gizmo = ROAD_AXLE_GIZMO.new()
 	add_node_3d_gizmo_plugin(road_axle_gizmo)
 	# Keep editor events on the plugin, whose lifetime spans edited scenes.
@@ -242,7 +246,15 @@ func _on_path_deco_toggled(enabled: bool) -> void:
 	else:
 		self.path_deco_drawing.clear()
 
+## The Free Tool button, and Esc in the selecting tools: leave the tool and let go of what it had selected.
 func _on_free_tool_pressed() -> void:
+	_leave_tool()
+	EditorInterface.get_selection().clear()
+	# A picked saved house or line is only shown in the Inspector, not selected, so empty that as well. This
+	# also removes a line's node markers.
+	EditorInterface.inspect_object(null)
+
+func _leave_tool() -> void:
 	for tool: Enums.EnumEditorTool in tool_buttons:
 		if tool != Enums.EnumEditorTool.NONE:
 			tool_buttons[tool].set_pressed_no_signal(false)
@@ -257,7 +269,7 @@ func _update_tool_status() -> void:
 		var action: String = "Add Stop" if is_tool_active(Enums.EnumEditorTool.ADD_STOP) else "Create Interchange"
 		self.tool_status.text = action + " · Select a saved road or rail, then click one of its node markers · Esc to exit"
 	elif self._selection_active():
-		self.tool_status.text = "Select Object · Click a visible road/rail to inspect its ID and properties · Esc or Free Tool: leave selection mode"
+		self.tool_status.text = "Select Object · Click a road, rail or house to inspect it; double-click a house to move it · Esc or Free Tool: leave selection mode"
 	elif is_tool_active(Enums.EnumEditorTool.CREATE_ROAD) or is_tool_active(Enums.EnumEditorTool.CREATE_RAIL):
 		var selected: String = "Create Road" if is_tool_active(Enums.EnumEditorTool.CREATE_ROAD) else "Create Rail"
 		self.tool_status.text = selected + " · Click terrain to add points; green sphere snaps to an endpoint · Enter: finish · Backspace: remove last point · Esc: cancel draft"
@@ -368,6 +380,8 @@ func _on_residence_edit_requested(house: Node3D) -> void:
 		_report_file_status("%s cannot be edited in the cache, see the Output dock." % house.name)
 		return
 	EditorInterface.mark_scene_as_unsaved()
+	# Select Object would swallow every click, also those on the arrows that move the house.
+	_leave_tool()
 	EditorInterface.get_selection().clear()
 	EditorInterface.get_selection().add_node(copy)
 	EditorInterface.edit_node(copy)
@@ -412,8 +426,11 @@ func _forward_selection_input(camera: Camera3D, event: InputEvent) -> AfterGUIIn
 	var max_depth: float = _selection_depth(camera, event.position)
 	var hit: EditorPickHit = self.object_selection.pick(self.active_world, camera, event.position, max_depth)
 	if hit == null:
-		self.tool_status.text = "Select Object · No selectable road/rail at this position"
+		self.tool_status.text = "Select Object · No road, rail or house at this position"
 		return AFTER_GUI_INPUT_PASS
+	if event.double_click and hit.target is EditorResidence3D:
+		_on_residence_edit_requested(hit.target)
+		return AFTER_GUI_INPUT_STOP
 	_inspect_selection_hit(hit)
 	return AFTER_GUI_INPUT_STOP
 
@@ -493,7 +510,7 @@ func _forward_station_input(camera: Camera3D, event: InputEvent) -> AfterGUIInpu
 				_open_station_dialog(draft, adding_stop)
 			return AFTER_GUI_INPUT_STOP
 	# Let the same tool select a different line before picking one of its nodes.
-	var hit: EditorPickHit = object_selection.pick(active_world, camera, event.position, _selection_depth(camera, event.position))
+	var hit: EditorPickHit = line_selection.pick(active_world, camera, event.position, _selection_depth(camera, event.position))
 	if hit != null:
 		_inspect_selection_hit(hit)
 		_update_tool_status()

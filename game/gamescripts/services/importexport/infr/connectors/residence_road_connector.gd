@@ -62,7 +62,7 @@ static func find_prepared(exit_position: Vector3, candidates: Array[RoadCurveCan
 	var best_distance: float = max_distance * max_distance
 	for candidate: RoadCurveCandidate in candidates:
 		var curve: Curve3D = candidate.curve
-		if not candidate.is_valid():
+		if not candidate.may_reach(exit_position, max_distance) or not candidate.is_valid():
 			continue
 		var projected_curve: Curve3D = curve
 		if projected_curve.get_baked_length() <= 0:

@@ -17,7 +17,7 @@ func check(condition: bool, message: String) -> void:
 func run(scene_tree: SceneTree) -> int:
 	root = scene_tree.root
 	MapPaths.use_test_root()
-	for test: Callable in [test_move_and_save, test_deleted_copy, test_new_and_duplicated_houses, test_rejected_saves, test_old_map_layout, test_town_folders]:
+	for test: Callable in [test_move_and_save, test_deleted_copy, test_new_and_duplicated_houses, test_rejected_saves, test_old_map_layout, test_town_folders, test_picking]:
 		check(test.call() == true, "%s completed without runtime errors" % test.get_method())
 		if is_instance_valid(world):
 			world.free()
@@ -28,9 +28,13 @@ func run(scene_tree: SceneTree) -> int:
 
 #region Fixture
 ## A map with the towns 1 (Alpha) and 2 (Beta), and one saved house "Shack" in Alpha.
-func build_world(map_key: String) -> void:
+func build_world(map_key: String, parent: Node = root) -> void:
 	var path: String = ResidenceSceneStore.path_for(map_key)
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(path.get_base_dir()))
+	var folder_path: String = ProjectSettings.globalize_path(path.get_base_dir())
+	DirAccess.make_dir_recursive_absolute(folder_path)
+	# Running selected tests keeps tmp/, so files of an earlier run would still be here.
+	for file: String in DirAccess.get_files_at(folder_path):
+		DirAccess.remove_absolute(folder_path.path_join(file))
 	var residences := WorldResidences.new()
 	residences.name = "Residences"
 	var folder := Node.new()
@@ -46,7 +50,7 @@ func build_world(map_key: String) -> void:
 
 	world = WorldMapScene.new()
 	world.map_key = map_key
-	root.add_child(world)
+	parent.add_child(world)
 	var towns := WorldTowns.new()
 	towns.name = "Towns"
 	world.add_child(towns)
@@ -183,6 +187,51 @@ func test_town_folders() -> bool:
 	check(added != null and added.owner == residences, "The new folder is saved with the residences scene")
 	check(ResidenceSceneStore.generate_town_folders(residences).count == 0, "A second press adds nothing")
 	residences.free()
+	return true
+
+## Select Object: a click on a house gives the house, whether it is saved or in the cache.
+func test_picking() -> bool:
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(800, 600)
+	viewport.own_world_3d = true
+	root.add_child(viewport)
+	build_world("__residences_pick", viewport)
+	var source: EditorResidence3D = saved_house("1_Alpha/Shack")
+	# A box of known size, turned and scaled: 4 wide, 2 high, 2 deep, seen from the front.
+	var box := MeshInstance3D.new()
+	box.mesh = BoxMesh.new()
+	box.scale = Vector3(2, 2, 4)
+	box.rotation.y = PI / 2.0
+	for child: Node in source.get_children():
+		child.free()
+	source.add_child(box)
+	source.position = Vector3.ZERO
+	var camera := Camera3D.new()
+	world.add_child(camera)
+	camera.position = Vector3(0, 0, 20)
+	camera.current = true
+
+	var lines_only := ObjectSelectedTool.new()
+	var selector := ObjectSelectedTool.new()
+	selector.register_picker(ResidencePicker.new())
+	var mouse: Vector2 = camera.unproject_position(Vector3(1.5, 0, 1))
+	var hit: EditorPickHit = selector.pick(world, camera, mouse)
+	check(hit != null and hit.target == source, "A click on a saved house gives the house, not its mesh")
+	check(hit != null and absf(hit.world_position.z - 1.0) < 0.01, "The hit is on the front wall")
+	check(hit != null and hit.label.contains("Shack"), "The label names the house")
+	check(selector.pick(world, camera, camera.unproject_position(Vector3(3, 0, 1))) == null, "A click beside the house misses")
+	check(selector.pick(world, camera, mouse, 10.0) == null, "Terrain in front hides the house")
+	check(lines_only.pick(world, camera, mouse) == null, "The stop tools do not pick houses")
+
+	var copy: EditorResidence3D = ResidenceSceneStore.move_to_cache(world, source)
+	for child: Node in copy.get_children():
+		child.free()
+	copy.add_child(box.duplicate())
+	# Outside the editor the cache hides itself.
+	EditorCache.find(world).show()
+	hit = selector.pick(world, camera, mouse)
+	check(hit != null and hit.target == copy, "While it is being moved, the copy is picked instead of the hidden house")
+	viewport.free()
 	return true
 
 ## Before the migration the houses are part of the world scene itself.

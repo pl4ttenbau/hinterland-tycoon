@@ -45,8 +45,9 @@ houses are placed and moved in the world scene's **EditorCache**:
 
 - **New house:** drag an `editor_<house>.tscn` into **EditorCache** and set its
   **Placed Town Num**.
-- **Move a saved house:** press **Edit In Cache** in the house's Inspector. Its
-  copy appears in the cache and the saved house is hidden. Deleting the copy
+- **Move a saved house:** choose **Select Object** in the HinterlandTycoon panel and
+  double-click the house (or click it and press **Edit In Cache** in its
+  Inspector). Its copy appears in the cache and the saved house is hidden. Deleting the copy
   brings the saved house back.
 - **Save:** press **Save Residences** on the **EditorCache**, then save the world
   scene with Ctrl+S. Houses still in the cache do not appear in the game.
