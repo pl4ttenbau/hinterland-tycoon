@@ -578,5 +578,24 @@
 		"length_metres": 2.6,
 		"motor_power_kw": null,
 		"mass_tonnes": 0.5
+	},
+	{
+		"key": "sakhalin_covered_wagon",
+		"purchase_price": 7400,
+		"display_name": "Sakhalin Covered Wagon No. 2853",
+		"model_scene_path": "res://assets/meshes/vehicles/rail/sakhalin_covered_wagon/model_sakhalin_covered_wagon.tscn",
+		"max_speed_kmh": 60,
+		"usable_infr": {
+			"subtype": "1000_MM"
+		},
+		"has_motor": false,
+		"motor_type": "UNKNOWN",
+		"capacity": {
+			"cat": "FREIGHT",
+			"amount": 15
+		},
+		"length_metres": 7.0,
+		"motor_power_kw": null,
+		"mass_tonnes": 8.0
 	}
 ]
