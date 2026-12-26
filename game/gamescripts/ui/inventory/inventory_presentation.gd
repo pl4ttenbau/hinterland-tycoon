@@ -7,7 +7,7 @@ static func quantity(amount: float) -> String:
 	return str(int(amount)) if is_equal_approx(amount, roundf(amount)) else "%.1f" % amount
 
 ## Each recipe line shows the quantity per batch and the stock available now.
-static func fill_recipe_list(list: ItemList, rows: Array[TransformedGood], inventory: GoodsInventory, inputs: bool) -> void:
+static func fill_recipe_list(list: ItemList, rows: Array[TransformedGood], inventory: GoodsInventory, inputs: bool, period: String = "batch") -> void:
 	list.clear()
 	for row: TransformedGood in rows:
 		var stock: String = "unavailable"
@@ -15,7 +15,7 @@ static func fill_recipe_list(list: ItemList, rows: Array[TransformedGood], inven
 			var amount: float = inventory.stack_amount(row.res_key) if inputs else inventory.get_amount(row.res_key)
 			stock = "%s in stock" % quantity(amount)
 		var batch_amount: String = ("%.3f" % row.res_modifier).rstrip("0").rstrip(".") if row.res_modifier < 1.0 else quantity(row.res_modifier)
-		var label: String = "%s × %s per batch · %s" % [batch_amount, row.res_key.capitalize(), stock]
+		var label: String = "%s × %s per %s · %s" % [batch_amount, row.res_key.capitalize(), period, stock]
 		if row.is_boost():
 			# Optional input: shown with what it adds, e.g. "optional, +50 % output".
 			label += " · optional, +%d %% output" % roundi(row.boost * 100.0)

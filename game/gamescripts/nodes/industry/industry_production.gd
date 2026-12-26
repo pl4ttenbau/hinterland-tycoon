@@ -1,7 +1,7 @@
 @icon("res://assets/icons/icon_gears_white.png")
 class_name IndustryProduction extends Node
 
-enum BatchResult { COMPLETED, MISSING_INPUTS, STORAGE_FULL, UNAVAILABLE, INVALID_RECIPE, DEPOSIT_EXHAUSTED }
+enum BatchResult { COMPLETED, MISSING_INPUTS, STORAGE_FULL, UNAVAILABLE, INVALID_RECIPE, DEPOSIT_EXHAUSTED, NO_CUSTOMERS }
 
 const CAPACITY_EPSILON: float = 0.00001
 const WEALTH_PER_CONSUMED_UNIT: float = 0.1
@@ -11,9 +11,14 @@ const WEALTH_PER_CONSUMED_UNIT: float = 0.1
 func _ready() -> void:
 	if industry3d == null:
 		industry3d = get_parent() as Industry3D
-	var production_timer := IndustryProductionTimer.new()
+	var production_timer := IndustryProductionTimer.new(seconds_between_batches())
 	production_timer.timeout.connect(run_cycle)
 	add_child(production_timer)
+
+## The pace of this industry's recipe (IndustryType.batch_seconds).
+func seconds_between_batches() -> float:
+	var industry: IndustryData = industry3d.industry if industry3d != null else null
+	return industry.ind_type.batch_seconds if industry != null and industry.ind_type != null else IndustryType.DEFAULT_BATCH_SECONDS
 
 ## Resolve stock at the start of each cycle so station links are picked up even
 ## when the industry entered the scene before the map connected its stops.
@@ -22,6 +27,8 @@ func run_cycle() -> BatchResult:
 		return BatchResult.UNAVAILABLE
 	var industry: IndustryData = industry3d.industry
 	var inventory: GoodsInventory = industry3d.get_inventory()
+	if industry.ind_type != null and industry.ind_type.is_shop():
+		return PopulationConsumption.sell(industry3d)
 	if industry.mine_reserves.is_empty():
 		return run_batch(industry.ind_type, inventory, [], 1.0, industry.closest_town, industry3d)
 	var manager: ProspectingManager = Managers.prospecting
@@ -31,6 +38,8 @@ func run_cycle() -> BatchResult:
 
 ## A batch succeeds as a whole. Inputs free space for this batch's outputs, and
 ## a recipe with only inputs is a consumer that simply removes those goods.
+## The exception is a shop (IndustryType.is_shop()): it sells each good on its own, up to
+## what its customers want (sales_recipe()), so missing bread doesn't stop the meat and the last remainder is sold too.
 ## Boost inputs (TransformedGood.boost) are optional: a batch that finds them in stock uses them and
 ## makes more. When the bigger batch would not fit, it runs without them and leaves them in stock.
 ## `site` is the industry, named with the payment for delivered cargo so it can be shown there. What the
@@ -53,6 +62,11 @@ static func run_batch(recipe: IndustryType, inventory: GoodsInventory,
 	# Boosts multiply outputs; on a pure consumer there is nothing to multiply.
 	if not boost_amounts.is_empty() and outputs.is_empty():
 		return BatchResult.INVALID_RECIPE
+
+	if recipe.is_shop():
+		_limit_to_stock(inputs, inventory)
+		if inputs.is_empty():
+			return BatchResult.MISSING_INPUTS
 
 	var available: float = 0.0
 	if not reserves.is_empty():
@@ -124,6 +138,14 @@ static func run_batch(recipe: IndustryType, inventory: GoodsInventory,
 		# Can't happen after the stock and capacity checks above; nothing changed if it does.
 		return BatchResult.INVALID_RECIPE
 	return BatchResult.COMPLETED
+
+## Lower each amount to what is in stock and drop the goods that are sold out. Leftovers from rounding, far below
+## anything visible, count as sold out: otherwise a shop would go on selling nothing.
+static func _limit_to_stock(amounts: Dictionary[StringName, float], inventory: GoodsInventory) -> void:
+	for key: StringName in amounts.keys():
+		amounts[key] = minf(amounts[key], inventory.stack_amount(key))
+		if amounts[key] <= CAPACITY_EPSILON:
+			amounts.erase(key)
 
 ## What one batch takes and makes: the required inputs plus the boosts it uses, and the outputs
 ## raised by their gain. `reserve_cost` is what a mine's batch draws from its deposit.

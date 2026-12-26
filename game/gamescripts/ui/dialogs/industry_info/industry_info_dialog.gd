@@ -1,6 +1,6 @@
 ## Opened by clicking an industry: headed with its name, below that its type, the stop or
 ## interchange it trades through, what it produces and consumes per batch with the current
-## stock, and for mines the reserves left in the deposit. Stock and reserves
+## stock, and for mines the reserves left in the deposit. For shops: how many customers they have and what those buy per day. Stock and reserves
 ## update live while the dialog is open.
 class_name IndustryDialog extends ModalGameDialog
 
@@ -38,6 +38,11 @@ func _ready() -> void:
 	title_text = industry.ind_name if not industry.ind_name.is_empty() else _recipe.name
 	%TypeLabel.text = _recipe.name
 	%TypeLabel.visible = title_text != _recipe.name
+	if _recipe.is_shop():
+		var customers: int = PopulationConsumption.customers_of(industry, GlobalState.res_bld_containers, GlobalState.industries)
+		%TypeLabel.text = "%s · %d %s" % [_recipe.name, customers, "customer" if customers == 1 else "customers"]
+		%TypeLabel.visible = true
+		_recipe = _recipe.sales_recipe(customers, 1.0)
 	%IndustryStationList.industry = industry
 	%CancelButton.grab_focus()
 

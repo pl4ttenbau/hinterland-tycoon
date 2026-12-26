@@ -8,6 +8,7 @@ const INT64_UPPER_BOUND: float = 9223372036854775808.0
 var buildings: Dictionary[String, IndustryBuildingType] = {}
 var industries: Array[IndustryType] = []
 var problem: String
+var _demand := ConsumptionDemandLoader.new()
 
 
 ## Both the map editor and the game resolve building keys with the same reader.
@@ -17,6 +18,10 @@ func read(buildings_path: String = BUILDINGS_PATH, industries_path: String = IND
 	if error != OK:
 		return error
 
+	if _demand.read() != OK:
+		problem = _demand.problem
+		buildings.clear()
+		return ERR_INVALID_DATA
 	var rows: Array = _read_rows(industries_path)
 	if not problem.is_empty():
 		buildings.clear()
@@ -116,6 +121,12 @@ func _read_industry(row: Dictionary) -> IndustryType:
 	if not _read_amounts(row.get("requires"), definition.requires, true) \
 			or not _read_amounts(row.get("produces"), definition.produces):
 		return null
+	if row.has("batch_seconds"):
+		if not _is_number(row.batch_seconds) or float(row.batch_seconds) <= 0.0:
+			return null
+		definition.batch_seconds = float(row.batch_seconds)
+	if row.has("shop") and not _read_shop(row.shop, definition):
+		return null
 	if definition.requires.is_empty() and definition.produces.is_empty():
 		return null
 	# A boost raises output, so it only makes sense on an industry that produces something.
@@ -123,20 +134,28 @@ func _read_industry(row: Dictionary) -> IndustryType:
 		return null
 	if row.has("random_output") and not _read_random_output(row.random_output, definition):
 		return null
-	if row.has("shop") and not _read_shop(row.shop, definition):
-		return null
 	return definition
 
 
-## {"kind": "STORE", "radius": 500}: residents within the radius buy here. Only for industries at the end of the
-## chain: a shop sells what it gets and makes nothing.
+## {"kind": "STORE", "radius": 500, "goods": ["bread"]}: residents within the radius buy these goods here. How much
+## is up to the residents (ConsumptionDemandLoader), so the shop's "requires" stays empty in the JSON and is filled in
+## here. Only for industries at the end of the chain: a shop makes nothing.
 func _read_shop(config: Variant, definition: IndustryType) -> bool:
-	if not config is Dictionary or not definition.produces.is_empty():
+	if not config is Dictionary or not definition.produces.is_empty() or not definition.requires.is_empty():
 		return false
 	var kind: Variant = config.get("kind")
 	var radius: Variant = config.get("radius")
 	if not kind is String or not EnumShopKind.ALL.has(StringName(kind)) or not _is_number(radius) or float(radius) <= 0.0:
 		return false
+	var goods: Variant = config.get("goods")
+	if not goods is Array or goods.is_empty():
+		return false
+	for good: Variant in goods:
+		# A good nobody wants would never sell.
+		var units: float = _demand.units_per_day(StringName(kind), good) if good is String else 0.0
+		if units <= 0.0:
+			return false
+		definition.requires.append(TransformedGood.new(good, units))
 	definition.shop_kind = StringName(kind)
 	definition.shop_radius = float(radius)
 	return true

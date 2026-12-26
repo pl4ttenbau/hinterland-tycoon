@@ -4,7 +4,7 @@ An industry linked to an interchange consumes and produces goods in the intercha
 
 Each interchange starts with a capacity of 60 units shared by all its stops and linked industries. Physical stops retain their positions and IDs for transfer reach and route actions. Click a rail platform or a road shelter to see the city above the station name, followed by stops, connected industries, connected home count, and live inventory. Passenger destinations use the interchange and show its city and station name. Click an industry to see its inventory location, recipe quantities, and current stock.
 
-`IndustryProduction.run_cycle()` runs one batch on the existing five-second timer. Each batch checks all inputs and the space left after they are consumed. A successful batch consumes the inputs, adds the outputs, and signals the inventory once. When inputs are missing or a batch would exceed capacity, the stock stays as it was. A batch that drains stock can still run if older stock already exceeds capacity.
+`IndustryProduction.run_cycle()` runs one batch on the existing five-second timer (some less often, see [Consumption](consumption.md)). Each batch checks all inputs and the space left after they are consumed. A successful batch consumes the inputs, adds the outputs, and signals the inventory once. When inputs are missing or a batch would exceed capacity, the stock stays as it was. A batch that drains stock can still run if older stock already exceeds capacity.
 
 Raw producers such as coal mines have no inputs. Consumers such as coal plants remove their inputs every successful cycle. Recipes can use fractional cargo quantities, while passenger quantities use whole numbers. Recipes only use unassigned passengers, which keeps passengers with a destination available for their trips.
 
@@ -36,15 +36,10 @@ retaining the original estate and farm buildings. Seasonal production and
 farm/ranch modernization are future features.
 
 
-## Shops
+## Consumption
 
-Small stores, big stores and restaurants carry a `shop` definition in `industries.json`, such as
-`{"kind": "STORE", "radius": 500}`. The kind is `STORE` or `RESTAURANT` (`EnumShopKind`), the radius is in world
-metres: 500 for small stores and restaurants, 1000 for big stores. Only industries that produce nothing can be shops.
-
-Every house uses the nearest store and the nearest restaurant whose radius reaches it (`ShopFinder`). Towns don't
-matter: one shop can serve both Altstadt and Neustadt in Wernigerode. Clicking a house shows its two shops. So far this
-is only information; shops still use up their recipe at a fixed speed.
+How shops sell to residents, how fast each industry uses its inputs, and when the player is paid is described in
+[Consumption](consumption.md).
 
 ## Town wealth
 

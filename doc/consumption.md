@@ -1,0 +1,116 @@
+# Consumption: who uses up which goods, and how fast
+
+Every good ends somewhere: residents buy it in a shop, an end consumer such as a power plant uses it up, or a factory
+turns it into something else. All amounts here are **units per game day**. A day lasts 12 real minutes, a truck carries
+about 12 units, and one unit weighs half a tonne.
+
+## Residents and shops
+
+Small stores, big stores and restaurants sell to the people living around them.
+
+1. **Reach:** 500 m for small stores and restaurants, 1000 m for big stores.
+2. **Choice:** a house uses the nearest store and the nearest restaurant that reach it. Nobody counts twice, and a new
+   shop takes customers from the old one. Towns don't matter: one shop can serve both Altstadt and Neustadt in
+   Wernigerode.
+3. **Demand:** the more customers, the more it sells.
+4. **Sale:** once per game hour, each good on its own. Missing bread doesn't stop the meat.
+
+What 100 residents buy per day:
+
+| Good | Store | Restaurant |
+|---|---|---|
+| Bread | 0.9 | 0.2 |
+| Meat | 0.9 | – |
+| Milk | 0.45 | 0.2 |
+| Alcohol | 0.45 | 0.4 |
+| Fish | – | 0.4 |
+| Coal | 0.5, big stores only | – |
+| Machines | 0.1, big stores only | – |
+
+For example:
+
+- A house of 8 people buys about 0.2 units a day in a small store, 1 unit in five days.
+- A small store with 300 customers sells about 8 units a day. A truck lasts a day and a half, or 18 real minutes.
+- A restaurant with 300 customers sells 3.6 units a day, a big store with 900 customers about 30.
+
+That is some ten times what people really eat, so a game day stands for more than a week of shopping.
+
+Clicking a house shows its store and restaurant. Clicking a shop shows its customers and what they buy per day. A house
+without a shop in reach buys nothing.
+
+## End consumers
+
+They need their complete recipe and run once per game hour.
+
+| Industry | Uses per day |
+|---|---|
+| Coal Plant | 96 coal |
+| Builders' Yard | 48 bricks, 48 boards, 48 concrete |
+| Printing House | 72 paper |
+| Barracks | 72 alcohol, 48 meat, 24 weapons |
+
+## Factories
+
+They run once per game hour too, but only when all inputs are there and the product fits in the storage. So these are
+upper limits. Ranches are the exception: they run every 5 real seconds with small amounts.
+
+| Industry | Uses per day, at most | Makes |
+|---|---|---|
+| Ranch | 13 grains | 13 livestock, 8.6 milk |
+| Fishery | 48 lumber, 24 grains | 120 fish |
+| Charcoal Burner | 72 lumber | 48 coal |
+| Sugar Mill | 144 beets | 72 sugar |
+| Brewery | 144 grains, 48 sugar | 72 alcohol |
+| Bakery | 120 grains, 24 sugar, 24 milk | 48 bread |
+| Butcher | 72 livestock | 72 meat |
+| Smelter | 72 ore, 72 coal | 72 ingots |
+| Sawmill | 216 lumber | 72 boards |
+| Brickworks | 120 gravel | 48 bricks |
+| Cement Works | 96 stone, 48 gravel | 72 concrete |
+| Paper Mill | 144 lumber, 48 chemicals | 48 paper |
+| Fertilizer Factory | 48 chemicals, 120 beets | 48 fertilizer |
+| Smithy | 48 ingots, 24 coal, 48 lumber | 48 tools, 24 rail_tracks |
+| Workshop | 72 ingots, 48 coal | 24 weapons, 24 machines |
+| Refinery | 144 oil | 96 chemicals |
+
+## Farms and mines
+
+They need nothing. Fertilizer and tools are optional and only raise the output. They run every 5 real seconds. The
+output is without the optional goods.
+
+| Industry | Optional, per day | Makes |
+|---|---|---|
+| Farm | 4.3 fertilizer, 4.3 tools | 17.3 grains, 8.6 beets |
+| Coal Mine | 144 tools | 576 coal |
+| Iron Mine | 144 tools | 864 ore |
+| Quarry | 144 tools | 1152 stone, 432 gravel |
+
+## Who gets paid
+
+The player is paid for delivered cargo when it is used up, not when it is unloaded: 250 DM per unit
+(`CompanyData.CARGO_UNIT_REWARD`). A shop with few customers therefore pays slowly.
+
+An industry shares its storage with its station. A shop sells what is stored there even if nobody delivered it, and
+the player gets nothing for that.
+
+## Where to change it
+
+| What | Where |
+|---|---|
+| What residents buy | [`resident_demand.json`](../game/jsondata/resident_demand.json), units per 100 residents and day |
+| Goods and reach of a shop | `shop` in [`industries.json`](../game/jsondata/industries.json): `kind` (`STORE` or `RESTAURANT`), `radius` in world metres, `goods`; its `requires` stays empty |
+| Recipes of the others | `requires` in `industries.json`, per batch |
+| Pace | `batch_seconds` in `industries.json`, 5 when missing |
+
+[ShopFinder](../game/gamescripts/services/industry/shop_finder.gd) finds the shop of a house.
+[PopulationConsumption](../game/gamescripts/services/economy/population_consumption.gd) counts the customers of a shop
+and sells to them. [ConsumptionDemandLoader](../game/gamescripts/services/typeloaders/consumption_demand_loader.gd)
+reads what they want. [IndustryProduction](../game/gamescripts/nodes/industry/industry_production.gd) sets the pace and
+uses up the goods.
+
+## Ideas for later
+
+- **Shops as merchants:** the shop buys the goods from the player on delivery and keeps the income from its sales.
+- **Two groups of residents:** peasants and bourgeois want different goods, and only fancy houses have bourgeois.
+- **Happiness:** towns whose residents get what they want are happier.
+- **Prices** by supply and demand.

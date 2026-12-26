@@ -24,7 +24,7 @@ func run(context: SceneTree) -> int:
 	var spawner := IndustrySpawner.new()
 	Managers.industries = spawner
 	GlobalState.industries = [] as Array[IndustryData]
-	for test: Callable in [_test_population, _test_connected, _test_unconnected, _test_open_station, _test_station_residents, _test_click, _test_nearest_shop, _test_shop_catalog, _test_shops_shown]:
+	for test: Callable in [_test_population, _test_connected, _test_unconnected, _test_open_station, _test_station_residents, _test_click, _test_nearest_shop, _test_shop_catalog, _test_shops_shown, _test_customers, _test_sale]:
 		if await test.call() != true:
 			check(false, "%s aborted" % test.get_method())
 	GlobalState.towns = old_towns
@@ -251,12 +251,16 @@ func _test_shop_catalog() -> bool:
 	check(not GameTypes.get_ind_type("COAL_PLANT").is_shop(), "A power plant is no shop")
 
 	var catalog := IndustryRecipeCatalog.new()
+	check(catalog._demand.read() == OK, "The residents' demand loads: %s" % catalog._demand.problem)
+	check(ConsumptionDemandLoader.new().read("res://game/jsondata/goods.json") != OK, "Another file is refused")
 	var seller := IndustryType.new("TEST", "Seller")
-	check(catalog._read_shop({"kind": "STORE", "radius": 300}, seller) and seller.is_shop(), "A valid shop loads")
-	for broken: Variant in [null, {}, {"kind": "STORE"}, {"kind": "KIOSK", "radius": 300}, {"kind": "STORE", "radius": 0}]:
+	check(catalog._read_shop({"kind": "STORE", "radius": 300, "goods": ["bread"]}, seller) and seller.is_shop(), "A valid shop loads")
+	check(seller.requires.size() == 1 and seller.requires[0].res_modifier > 0.0, "with the amount from the demand")
+	for broken: Variant in [null, {}, {"kind": "STORE", "goods": ["bread"]}, {"kind": "KIOSK", "radius": 300, "goods": ["bread"]},
+			{"kind": "STORE", "radius": 0, "goods": ["bread"]}, {"kind": "STORE", "radius": 300}, {"kind": "STORE", "radius": 300, "goods": ["ore"]}]:
 		check(not catalog._read_shop(broken, IndustryType.new("TEST", "Broken")), "Refused: %s" % [broken])
 	var maker := IndustryType.new("TEST", "Maker", null, 0, [], TransformedGood.of_dict({"bread": 1}))
-	check(not catalog._read_shop({"kind": "STORE", "radius": 300}, maker), "Something that produces is no shop")
+	check(not catalog._read_shop({"kind": "STORE", "radius": 300, "goods": ["bread"]}, maker), "Something that produces is no shop")
 	return true
 
 
@@ -272,5 +276,58 @@ func _test_shops_shown() -> bool:
 		"The store with its distance: %s" % (dialog.get_node("%StoreValue") as Label).text)
 	check((dialog.get_node("%RestaurantValue") as Label).text == "None nearby", "No restaurant")
 	dialog.free()
+	return true
+
+
+## A shop's customers are the residents of the houses it is the nearest shop for. Each house has 8 people.
+func _test_customers() -> bool:
+	GlobalState.industries = [] as Array[IndustryData]
+	var store := _shop("Store", 0.0, EnumShopKind.STORE, 500.0)
+	var houses: Array[Residence3D] = []
+	for metres: float in [100.0, 400.0, 600.0]:
+		var view := Residence3D.new()
+		view.res_bld_obj = _house()
+		tree.root.add_child(view)
+		view.global_position = Vector3(metres, 0, 0)
+		houses.append(view)
+	check(PopulationConsumption.customers_of(store, houses, GlobalState.industries) == 16, "Two houses are in reach")
+
+	var rival := _shop("Rival", 450.0, EnumShopKind.STORE, 500.0)
+	_shop("Inn", 100.0, EnumShopKind.RESTAURANT, 500.0)
+	check(PopulationConsumption.customers_of(store, houses, GlobalState.industries) == 8, "A nearer store takes a house, a restaurant doesn't")
+	check(PopulationConsumption.customers_of(rival, houses, GlobalState.industries) == 16, "The rival gets the other two")
+	var mine := _shop("Mine", 0.0, &"", 500.0)
+	check(PopulationConsumption.customers_of(mine, houses, GlobalState.industries) == 0, "Nobody shops at a mine")
+	for view: Residence3D in houses:
+		view.free()
+	return true
+
+
+## A shop sells what its customers want in one game hour, and nothing without customers.
+func _test_sale() -> bool:
+	GlobalState.industries = [] as Array[IndustryData]
+	var old_houses: Array[Residence3D] = GlobalState.res_bld_containers
+	GlobalState.res_bld_containers = [] as Array[Residence3D]
+	var store := _shop("Store", 0.0, EnumShopKind.STORE, 500.0)
+	store.ind_type.requires = TransformedGood.of_dict({"bread": 0.9, "meat": 0.9})
+	store.ind_type.batch_seconds = GameClock.configured_minutes_per_day() * 60.0 / 24.0
+	var station := InterchangeData.new()
+	station.connections.connect_industry(store)
+	station.inventory.amount_max = 60.0
+	check(station.inventory.add(&"bread", 10.0), "There is bread, but no meat")
+	var view := Industry3D.new()
+	view.industry = store
+	check(PopulationConsumption.sell(view) == IndustryProduction.BatchResult.NO_CUSTOMERS, "Nobody lives here")
+
+	var home := Residence3D.new()
+	home.res_bld_obj = _house()
+	tree.root.add_child(home)
+	GlobalState.res_bld_containers = [home] as Array[Residence3D]
+	check(PopulationConsumption.sell(view) == IndustryProduction.BatchResult.COMPLETED, "The bread sells without the meat")
+	var sold: float = 10.0 - station.inventory.get_amount("bread")
+	check(absf(sold - 8 * 0.9 / 100.0 / 24.0) < 0.0001, "8 people buy their share of an hour: %f" % sold)
+	GlobalState.res_bld_containers = old_houses
+	home.free()
+	view.free()
 	return true
 #endregion

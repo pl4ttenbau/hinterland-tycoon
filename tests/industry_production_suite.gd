@@ -13,6 +13,9 @@ func run() -> int:
 		test_output_capacity,
 		test_producer_and_consumer,
 		test_consumer_wealth,
+		test_shop_sells_separately,
+		test_resident_demand,
+		test_pace,
 		test_mine_depletion,
 		test_boosts,
 		test_boost_fallback,
@@ -315,6 +318,66 @@ func test_builders_yard() -> bool:
 func test_printing_house() -> bool:
 	check(recipe_keys("PRINTING_HOUSE", true) == ["paper"] and recipe_keys("PRINTING_HOUSE", false).is_empty(),
 		"The printing house consumes paper")
+	return true
+
+
+## A shop sells whatever it has, each good up to the recipe's amount; other consumers need the whole recipe.
+func test_shop_sells_separately() -> bool:
+	var goods: Array[TransformedGood] = TransformedGood.of_dict({"bread": 2, "meat": 2, "milk": 1})
+	var shop := IndustryType.new("TEST", "Test shop", null, 0, goods)
+	shop.shop_kind = EnumShopKind.STORE
+	shop.shop_radius = 500.0
+	var town := TownData.new()
+	var inventory: GoodsInventory = make_inventory(20)
+	check(IndustryProduction.run_batch(shop, inventory, [], 1.0, town) == Result.MISSING_INPUTS, "Empty shelves sell nothing")
+
+	inventory.add("meat", 3)
+	inventory.add("milk", 0.5)
+	check(IndustryProduction.run_batch(shop, inventory, [], 1.0, town) == Result.COMPLETED, "No bread doesn't stop the rest")
+	check(is_equal_approx(inventory.get_amount("meat"), 1.0), "Meat sells at the recipe's speed")
+	check(is_zero_approx(inventory.get_amount("milk")), "The last half unit of milk is sold")
+	check(is_equal_approx(town.wealth, 0.25), "The town earns for the 2.5 units sold: %f" % town.wealth)
+	check(IndustryProduction.run_batch(shop, inventory) == Result.COMPLETED and is_zero_approx(inventory.get_amount("meat")),
+		"Then the last meat")
+	check(IndustryProduction.run_batch(shop, inventory) == Result.MISSING_INPUTS, "Sold out")
+
+	var canteen := IndustryType.new("TEST", "Test canteen", null, 0, goods)
+	inventory.add("meat", 3)
+	check(IndustryProduction.run_batch(canteen, inventory) == Result.MISSING_INPUTS and inventory.get_amount("meat") == 3,
+		"What is no shop still needs everything")
+	return true
+
+
+## What shops sell follows from their customers: a small store with 300 sells about 8 units a day.
+func test_resident_demand() -> bool:
+	for case: Array in [["SMALL_STORE", 300, 8.1], ["RESTAURANT", 300, 3.6], ["BIG_STORE", 900, 29.7]]:
+		var day: IndustryType = GameTypes.get_ind_type(case[0]).sales_recipe(case[1], 1.0)
+		check(is_equal_approx(_units(day), case[2]), "%s sells %.1f units a day to %d people: %.2f" % [case[0], case[2], case[1], _units(day)])
+		check(day.is_shop(), "It still sells like a shop")
+	var store: IndustryType = GameTypes.get_ind_type("SMALL_STORE")
+	check(is_equal_approx(_units(store.sales_recipe(600, 1.0)), 16.2), "Twice the people buy twice as much")
+	check(is_equal_approx(_units(store.sales_recipe(300, 0.5)), 4.05), "Half a day, half as much")
+	check(is_equal_approx(_units(store), 2.7), "The catalog's own amounts stay as they are")
+	return true
+
+func _units(recipe: IndustryType) -> float:
+	var total: float = 0.0
+	for row: TransformedGood in recipe.requires:
+		total += row.res_modifier
+	return total
+
+
+## Whatever uses up a lot of goods runs once per game hour; farms, ranches and mines every 5 seconds.
+func test_pace() -> bool:
+	for key: String in ["SMALL_STORE", "BIG_STORE", "RESTAURANT", "COAL_PLANT", "BUILDERS_YARD", "PRINTING_HOUSE",
+			"BARRACKS", "SAWMILL", "BAKERY", "SMELTER"]:
+		check(GameTypes.get_ind_type(key).batch_seconds == 30.0, "%s runs once per game hour" % key)
+	for key: String in ["COAL_MINE", "FARM", "RANCH"]:
+		check(GameTypes.get_ind_type(key).batch_seconds == 5.0, "%s runs every 5 seconds" % key)
+	var estate: IndustryType = GameTypes.get_ind_type("ESTATE")
+	estate.batch_seconds = 7.0
+	check(estate.recipe_for_site(1).batch_seconds == 7.0, "A site's own recipe keeps the pace")
+	estate.batch_seconds = IndustryType.DEFAULT_BATCH_SECONDS
 	return true
 
 

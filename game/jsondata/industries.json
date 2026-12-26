@@ -33,6 +33,7 @@
 		"display_name": "Fishery",
 		"building_key": "wooden_storehouse",
 		"workers": 9,
+		"batch_seconds": 30,
 		"requires": [{"good": "lumber", "amount": 2}, {"good": "grains", "amount": 1}],
 		"produces": [{"good": "fish", "amount": 5}]
 	},
@@ -73,6 +74,7 @@
 		"display_name": "Charcoal Burner",
 		"building_key": "warehouse_1",
 		"workers": 15,
+		"batch_seconds": 30,
 		"requires": [{"good": "lumber", "amount": 3}],
 		"produces": [{"good": "coal", "amount": 2}]
 	},
@@ -89,6 +91,7 @@
 		"display_name": "Sugar Mill",
 		"building_key": "factory_small",
 		"workers": 9,
+		"batch_seconds": 30,
 		"requires": [{"good": "beets", "amount": 6}],
 		"produces": [{"good": "sugar", "amount": 3}]
 	},
@@ -97,6 +100,7 @@
 		"display_name": "Brewery",
 		"building_key": "factory_small",
 		"workers": 9,
+		"batch_seconds": 30,
 		"requires": [{"good": "grains", "amount": 6}, {"good": "sugar", "amount": 2}],
 		"produces": [{"good": "alcohol", "amount": 3}]
 	},
@@ -105,6 +109,7 @@
 		"display_name": "Bakery",
 		"building_key": "restaurant",
 		"workers": 5,
+		"batch_seconds": 30,
 		"requires": [{"good": "grains", "amount": 5}, {"good": "sugar", "amount": 1}, {"good": "milk", "amount": 1}],
 		"produces": [{"good": "bread", "amount": 2}]
 	},
@@ -113,6 +118,7 @@
 		"display_name": "Butcher",
 		"building_key": "warehouse_1",
 		"workers": 9,
+		"batch_seconds": 30,
 		"requires": [{"good": "livestock", "amount": 3}],
 		"produces": [{"good": "meat", "amount": 3}]
 	},
@@ -121,6 +127,7 @@
 		"display_name": "Smelter",
 		"building_key": "factory_small",
 		"workers": 22,
+		"batch_seconds": 30,
 		"requires": [{"good": "ore", "amount": 3}, {"good": "coal", "amount": 3}],
 		"produces": [{"good": "ingots", "amount": 3}]
 	},
@@ -129,6 +136,7 @@
 		"display_name": "Sawmill",
 		"building_key": "sawmill",
 		"workers": 12,
+		"batch_seconds": 30,
 		"requires": [{"good": "lumber", "amount": 9}],
 		"produces": [{"good": "boards", "amount": 3}]
 	},
@@ -137,6 +145,7 @@
 		"display_name": "Brickworks",
 		"building_key": "factory_small",
 		"workers": 12,
+		"batch_seconds": 30,
 		"requires": [{"good": "gravel", "amount": 5}],
 		"produces": [{"good": "bricks", "amount": 2}]
 	},
@@ -145,6 +154,7 @@
 		"display_name": "Cement Works",
 		"building_key": "factory_small",
 		"workers": 15,
+		"batch_seconds": 30,
 		"requires": [{"good": "stone", "amount": 4}, {"good": "gravel", "amount": 2}],
 		"produces": [{"good": "concrete", "amount": 3}]
 	},
@@ -153,6 +163,7 @@
 		"display_name": "Paper Mill",
 		"building_key": "production_hall",
 		"workers": 12,
+		"batch_seconds": 30,
 		"requires": [{"good": "lumber", "amount": 6}, {"good": "chemicals", "amount": 2}],
 		"produces": [{"good": "paper", "amount": 2}]
 	},
@@ -161,6 +172,7 @@
 		"display_name": "Fertilizer Factory",
 		"building_key": "oil_derrick",
 		"workers": 12,
+		"batch_seconds": 30,
 		"requires": [{"good": "chemicals", "amount": 2}, {"good": "beets", "amount": 5}],
 		"produces": [{"good": "fertilizer", "amount": 2}]
 	},
@@ -169,6 +181,7 @@
 		"display_name": "Smithy",
 		"building_key": "factory_small",
 		"workers": 12,
+		"batch_seconds": 30,
 		"requires": [{"good": "ingots", "amount": 2}, {"good": "coal", "amount": 1}, {"good": "lumber", "amount": 2}],
 		"produces": [{"good": "tools", "amount": 2}, {"good": "rail_tracks", "amount": 1}]
 	},
@@ -177,6 +190,7 @@
 		"display_name": "Workshop",
 		"building_key": "production_hall",
 		"workers": 12,
+		"batch_seconds": 30,
 		"requires": [{"good": "ingots", "amount": 3}, {"good": "coal", "amount": 2}],
 		"produces": [{"good": "weapons", "amount": 1}, {"good": "machines", "amount": 1}]
 	},
@@ -185,6 +199,7 @@
 		"display_name": "Refinery",
 		"building_key": "oil_derrick",
 		"workers": 12,
+		"batch_seconds": 30,
 		"requires": [{"good": "oil", "amount": 6}],
 		"produces": [{"good": "chemicals", "amount": 4}]
 	},
@@ -193,6 +208,7 @@
 		"display_name": "Coal Plant",
 		"building_key": "factory_small",
 		"workers": 25,
+		"batch_seconds": 30,
 		"requires": [{"good": "coal", "amount": 4}],
 		"produces": []
 	},
@@ -201,6 +217,7 @@
 		"display_name": "Builders' Yard",
 		"building_key": "warehouse_wooden",
 		"workers": 10,
+		"batch_seconds": 30,
 		"requires": [{"good": "bricks", "amount": 2}, {"good": "boards", "amount": 2}, {"good": "concrete", "amount": 2}],
 		"produces": []
 	},
@@ -209,6 +226,7 @@
 		"display_name": "Printing House",
 		"building_key": "production_hall",
 		"workers": 10,
+		"batch_seconds": 30,
 		"requires": [{"good": "paper", "amount": 3}],
 		"produces": []
 	},
@@ -217,8 +235,9 @@
 		"display_name": "Small Store",
 		"building_key": "wooden_storehouse",
 		"workers": 10,
-		"shop": {"kind": "STORE", "radius": 500},
-		"requires": [{"good": "bread", "amount": 2}, {"good": "meat", "amount": 2}, {"good": "milk", "amount": 1}, {"good": "alcohol", "amount": 1}],
+		"batch_seconds": 30,
+		"shop": {"kind": "STORE", "radius": 500, "goods": ["bread", "meat", "milk", "alcohol"]},
+		"requires": [],
 		"produces": []
 	},
 	{
@@ -226,8 +245,9 @@
 		"display_name": "Big Store",
 		"building_key": "corner_mall",
 		"workers": 20,
-		"shop": {"kind": "STORE", "radius": 1000},
-		"requires": [{"good": "coal", "amount": 2}, {"good": "bread", "amount": 3}, {"good": "meat", "amount": 3}, {"good": "milk", "amount": 2}, {"good": "alcohol", "amount": 2}, {"good": "machines", "amount": 1}],
+		"batch_seconds": 30,
+		"shop": {"kind": "STORE", "radius": 1000, "goods": ["bread", "meat", "milk", "alcohol", "coal", "machines"]},
+		"requires": [],
 		"produces": []
 	},
 	{
@@ -235,8 +255,9 @@
 		"display_name": "Restaurant",
 		"building_key": "restaurant",
 		"workers": 12,
-		"shop": {"kind": "RESTAURANT", "radius": 500},
-		"requires": [{"good": "alcohol", "amount": 2}, {"good": "bread", "amount": 1}, {"good": "fish", "amount": 2}, {"good": "milk", "amount": 1}],
+		"batch_seconds": 30,
+		"shop": {"kind": "RESTAURANT", "radius": 500, "goods": ["alcohol", "fish", "bread", "milk"]},
+		"requires": [],
 		"produces": []
 	},
 	{
@@ -244,6 +265,7 @@
 		"display_name": "Barracks",
 		"building_key": "warehouse_1",
 		"workers": 25,
+		"batch_seconds": 30,
 		"requires": [{"good": "alcohol", "amount": 3}, {"good": "meat", "amount": 2}, {"good": "weapons", "amount": 1}],
 		"produces": [{"good": "soldier", "amount": 2}]
 	}

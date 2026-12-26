@@ -1,0 +1,16 @@
+{
+	"STORE": {
+		"bread": 0.9,
+		"meat": 0.9,
+		"milk": 0.45,
+		"alcohol": 0.45,
+		"coal": 0.5,
+		"machines": 0.1
+	},
+	"RESTAURANT": {
+		"alcohol": 0.4,
+		"fish": 0.4,
+		"bread": 0.2,
+		"milk": 0.2
+	}
+}
