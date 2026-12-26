@@ -39,7 +39,7 @@ func _ready() -> void:
 	%TypeLabel.text = _recipe.name
 	%TypeLabel.visible = title_text != _recipe.name
 	if _recipe.is_shop():
-		var customers: int = PopulationConsumption.customers_of(industry, GlobalState.res_bld_containers, GlobalState.industries)
+		var customers: int = PopulationConsumptionManager.customers_of(industry, GlobalState.res_bld_containers, GlobalState.industries)
 		%TypeLabel.text = "%s · %d %s" % [_recipe.name, customers, "customer" if customers == 1 else "customers"]
 		%TypeLabel.visible = true
 		_recipe = _recipe.sales_recipe(customers, 1.0)

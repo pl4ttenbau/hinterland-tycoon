@@ -36,6 +36,15 @@ func units_per_day(kind: StringName, good: String) -> float:
 	return float(goods.get(good, 0.0))
 
 
+## What 100 residents want per game day in all kinds of shops together: good → units.
+func all_units_per_day() -> Dictionary[StringName, float]:
+	var sums: Dictionary[StringName, float] = {}
+	for kind: String in _demand:
+		for good: String in _demand[kind]:
+			sums[StringName(good)] = sums.get(StringName(good), 0.0) + float(_demand[kind][good])
+	return sums
+
+
 func _fail(path: String, message: String) -> Error:
 	problem = "%s: %s" % [path, message]
 	return ERR_INVALID_DATA

@@ -40,6 +40,9 @@ func satisfaction() -> float:
 	var total: int = picked_up + gave_up
 	return float(picked_up) / total if total > 0 else -1.0
 
+## What the residents wanted to buy and what they got, over the last game day or so (PopulationConsumptionManager).
+var supply := TownSupply.new()
+
 @export_group("Town Center")
 ## Persistent road ID. -1 leaves the center unassigned.
 @export var center_road_num: int = -1

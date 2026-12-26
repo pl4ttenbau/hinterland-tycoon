@@ -19,11 +19,11 @@ What 100 residents buy per day:
 
 | Good | Store | Restaurant |
 |---|---|---|
-| Bread | 0.9 | 0.2 |
+| Bread | 0.9 | – |
 | Meat | 0.9 | – |
-| Milk | 0.45 | 0.2 |
-| Alcohol | 0.45 | 0.4 |
-| Fish | – | 0.4 |
+| Milk | 0.45 | – |
+| Alcohol | 0.45 | 0.6 |
+| Fish | – | 0.6 |
 | Coal | 0.5, big stores only | – |
 | Machines | 0.1, big stores only | – |
 
@@ -37,6 +37,26 @@ That is some ten times what people really eat, so a game day stands for more tha
 
 Clicking a house shows its store and restaurant. Clicking a shop shows its customers and what they buy per day. A house
 without a shop in reach buys nothing.
+
+## How well a town is supplied
+
+Each town remembers what its residents wanted of each good and what they got, over the last game day or so
+(`TownSupply`). Older sales fade out, so one late truck doesn't ruin the figure.
+
+- **Where people live counts,** not where the shop is: a store in Altstadt also supplies Neustadt.
+- **Everyone wants everything,** also coal, machines and a restaurant. Who has no shop for it goes without. With shelves
+  that are always full, a town gets at most:
+
+| Shops in reach | Supply |
+|---|---|
+| None | 0% |
+| Restaurant | 27% |
+| Small store | 60% |
+| Small store and restaurant | 87% |
+| Big store and restaurant | 100% |
+
+100% isn't needed: 30% is already good early in the game. The figure isn't shown yet; it will become part of the town's
+happiness.
 
 ## End consumers
 
@@ -120,7 +140,7 @@ A shop without a station has its own storage and doesn't share it.
 | Pace | `batch_seconds` in `industries.json`, 5 when missing |
 
 [ShopFinder](../game/gamescripts/services/industry/shop_finder.gd) finds the shop of a house.
-[PopulationConsumption](../game/gamescripts/services/economy/population_consumption.gd) counts the customers of a shop
+[PopulationConsumptionManager](../game/gamescripts/services/economy/population_consumption_manager.gd) counts the customers of a shop
 and sells to them. [ConsumptionDemandLoader](../game/gamescripts/services/typeloaders/consumption_demand_loader.gd)
 reads what they want. [IndustryProduction](../game/gamescripts/nodes/industry/industry_production.gd) sets the pace and
 uses up the goods.

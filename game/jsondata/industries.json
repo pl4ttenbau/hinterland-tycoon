@@ -256,7 +256,7 @@
 		"building_key": "restaurant",
 		"workers": 12,
 		"batch_seconds": 30,
-		"shop": {"kind": "RESTAURANT", "radius": 500, "goods": ["alcohol", "fish", "bread", "milk"]},
+		"shop": {"kind": "RESTAURANT", "radius": 500, "goods": ["alcohol", "fish"]},
 		"requires": [],
 		"produces": []
 	},

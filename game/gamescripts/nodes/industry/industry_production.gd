@@ -28,7 +28,7 @@ func run_cycle() -> BatchResult:
 	var industry: IndustryData = industry3d.industry
 	var inventory: GoodsInventory = industry3d.get_inventory()
 	if industry.ind_type != null and industry.ind_type.is_shop():
-		return PopulationConsumption.sell(industry3d)
+		return PopulationConsumptionManager.sell(industry3d)
 	if industry.mine_reserves.is_empty():
 		return run_batch(industry.ind_type, inventory, [], 1.0, industry.closest_town, industry3d)
 	var manager: ProspectingManager = Managers.prospecting

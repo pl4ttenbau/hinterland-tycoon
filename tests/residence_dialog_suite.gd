@@ -290,14 +290,14 @@ func _test_customers() -> bool:
 		tree.root.add_child(view)
 		view.global_position = Vector3(metres, 0, 0)
 		houses.append(view)
-	check(PopulationConsumption.customers_of(store, houses, GlobalState.industries) == 16, "Two houses are in reach")
+	check(PopulationConsumptionManager.customers_of(store, houses, GlobalState.industries) == 16, "Two houses are in reach")
 
 	var rival := _shop("Rival", 450.0, EnumShopKind.STORE, 500.0)
 	_shop("Inn", 100.0, EnumShopKind.RESTAURANT, 500.0)
-	check(PopulationConsumption.customers_of(store, houses, GlobalState.industries) == 8, "A nearer store takes a house, a restaurant doesn't")
-	check(PopulationConsumption.customers_of(rival, houses, GlobalState.industries) == 16, "The rival gets the other two")
+	check(PopulationConsumptionManager.customers_of(store, houses, GlobalState.industries) == 8, "A nearer store takes a house, a restaurant doesn't")
+	check(PopulationConsumptionManager.customers_of(rival, houses, GlobalState.industries) == 16, "The rival gets the other two")
 	var mine := _shop("Mine", 0.0, &"", 500.0)
-	check(PopulationConsumption.customers_of(mine, houses, GlobalState.industries) == 0, "Nobody shops at a mine")
+	check(PopulationConsumptionManager.customers_of(mine, houses, GlobalState.industries) == 0, "Nobody shops at a mine")
 	for view: Residence3D in houses:
 		view.free()
 	return true
@@ -317,13 +317,13 @@ func _test_sale() -> bool:
 	check(station.inventory.add(&"bread", 10.0), "There is bread, but no meat")
 	var view := Industry3D.new()
 	view.industry = store
-	check(PopulationConsumption.sell(view) == IndustryProduction.BatchResult.NO_CUSTOMERS, "Nobody lives here")
+	check(PopulationConsumptionManager.sell(view) == IndustryProduction.BatchResult.NO_CUSTOMERS, "Nobody lives here")
 
 	var home := Residence3D.new()
 	home.res_bld_obj = _house()
 	tree.root.add_child(home)
 	GlobalState.res_bld_containers = [home] as Array[Residence3D]
-	check(PopulationConsumption.sell(view) == IndustryProduction.BatchResult.COMPLETED, "The bread sells without the meat")
+	check(PopulationConsumptionManager.sell(view) == IndustryProduction.BatchResult.COMPLETED, "The bread sells without the meat")
 	var sold: float = 10.0 - station.inventory.get_amount("bread")
 	check(absf(sold - 8 * 0.9 / 100.0 / 24.0) < 0.0001, "8 people buy their share of an hour: %f" % sold)
 	GlobalState.res_bld_containers = old_houses
