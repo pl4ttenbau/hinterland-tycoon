@@ -217,6 +217,7 @@
 		"display_name": "Small Store",
 		"building_key": "wooden_storehouse",
 		"workers": 10,
+		"shop": {"kind": "STORE", "radius": 500},
 		"requires": [{"good": "bread", "amount": 2}, {"good": "meat", "amount": 2}, {"good": "milk", "amount": 1}, {"good": "alcohol", "amount": 1}],
 		"produces": []
 	},
@@ -225,6 +226,7 @@
 		"display_name": "Big Store",
 		"building_key": "corner_mall",
 		"workers": 20,
+		"shop": {"kind": "STORE", "radius": 1000},
 		"requires": [{"good": "coal", "amount": 2}, {"good": "bread", "amount": 3}, {"good": "meat", "amount": 3}, {"good": "milk", "amount": 2}, {"good": "alcohol", "amount": 2}, {"good": "machines", "amount": 1}],
 		"produces": []
 	},
@@ -233,6 +235,7 @@
 		"display_name": "Restaurant",
 		"building_key": "restaurant",
 		"workers": 12,
+		"shop": {"kind": "RESTAURANT", "radius": 500},
 		"requires": [{"good": "alcohol", "amount": 2}, {"good": "bread", "amount": 1}, {"good": "fish", "amount": 2}, {"good": "milk", "amount": 1}],
 		"produces": []
 	},

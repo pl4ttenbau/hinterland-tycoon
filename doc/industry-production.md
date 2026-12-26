@@ -36,6 +36,16 @@ retaining the original estate and farm buildings. Seasonal production and
 farm/ranch modernization are future features.
 
 
+## Shops
+
+Small stores, big stores and restaurants carry a `shop` definition in `industries.json`, such as
+`{"kind": "STORE", "radius": 500}`. The kind is `STORE` or `RESTAURANT` (`EnumShopKind`), the radius is in world
+metres: 500 for small stores and restaurants, 1000 for big stores. Only industries that produce nothing can be shops.
+
+Every house uses the nearest store and the nearest restaurant whose radius reaches it (`ShopFinder`). Towns don't
+matter: one shop can serve both Altstadt and Neustadt in Wernigerode. Clicking a house shows its two shops. So far this
+is only information; shops still use up their recipe at a fixed speed.
+
 ## Town wealth
 
 An industry remembers the nearest placed town when it spawns, using horizontal distance to the town center. Town wealth starts at zero. Each successful batch with inputs and no outputs adds **0.1 wealth per consumed unit** to that town, whether the goods come from the industry's own inventory or a connected interchange. Power plants, malls, shops, and restaurants currently qualify. Town wealth is available as a session value for future town growth.

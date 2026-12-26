@@ -18,11 +18,20 @@ func run(context: SceneTree) -> int:
 	GameTypes.ensure_initialized()
 	var old_towns: Array[TownData] = GlobalState.towns
 	var old_mode: Enums.UiMode = UiState.ui_mode
-	for test: Callable in [_test_population, _test_connected, _test_unconnected, _test_open_station, _test_station_residents, _test_click]:
+	# New industries register with the spawner and in GlobalState.
+	var old_spawner: IndustrySpawner = Managers.industries
+	var old_industries: Array[IndustryData] = GlobalState.industries
+	var spawner := IndustrySpawner.new()
+	Managers.industries = spawner
+	GlobalState.industries = [] as Array[IndustryData]
+	for test: Callable in [_test_population, _test_connected, _test_unconnected, _test_open_station, _test_station_residents, _test_click, _test_nearest_shop, _test_shop_catalog, _test_shops_shown]:
 		if await test.call() != true:
 			check(false, "%s aborted" % test.get_method())
 	GlobalState.towns = old_towns
 	UiState.ui_mode = old_mode
+	Managers.industries = old_spawner
+	GlobalState.industries = old_industries
+	spawner.free()
 	print("Residence dialog tests: %d passed, %d failures" % [passed, failed])
 	return 0 if failed == 0 else 1
 
@@ -194,3 +203,74 @@ func _test_click() -> bool:
 	handler.free()
 	view.free()
 	return true
+
+
+#region Shops
+func _shop(shop_name: String, metres: float, kind: StringName, radius: float) -> IndustryData:
+	var type := IndustryType.new("TEST_SHOP", "Test shop")
+	type.shop_kind = kind
+	type.shop_radius = radius
+	var shop := IndustryData.new(shop_name, Vector3(metres, 0, 0), type)
+	shop.ind_name = shop_name
+	return shop
+
+
+## The nearest shop of the kind that reaches the house, whatever town it is in.
+func _test_nearest_shop() -> bool:
+	var home := Vector3.ZERO
+	var none: Array[IndustryData] = []
+	check(ShopFinder.nearest(home, EnumShopKind.STORE, none) == null, "No shops on the map")
+
+	var mall := _shop("Mall", 900.0, EnumShopKind.STORE, 1000.0)
+	var far := _shop("Far store", 600.0, EnumShopKind.STORE, 500.0)
+	var inn := _shop("Inn", 50.0, EnumShopKind.RESTAURANT, 500.0)
+	var mine := _shop("Mine", 10.0, &"", 500.0)
+	var all: Array[IndustryData] = [mine, inn, far, mall]
+	check(ShopFinder.nearest(home, EnumShopKind.STORE, all) == mall, "The big store reaches further than the small one")
+	check(ShopFinder.nearest(home, EnumShopKind.RESTAURANT, all) == inn, "Restaurants are their own kind")
+
+	var near := _shop("Near store", 500.0, EnumShopKind.STORE, 500.0)
+	all.append(near)
+	check(ShopFinder.nearest(home, EnumShopKind.STORE, all) == near, "The nearer one wins, right up to its radius")
+	check(ShopFinder.nearest(Vector3(0, 400, 0), EnumShopKind.STORE, all) == near, "Height doesn't count")
+	var twin := _shop("Twin store", -500.0, EnumShopKind.STORE, 500.0)
+	near.num = 1001
+	twin.num = 1002
+	var tied: Array[IndustryData] = [twin, near]
+	check(ShopFinder.nearest(home, EnumShopKind.STORE, tied) == near, "At the same distance the lower number")
+	check(ShopFinder.nearest(Vector3.INF, EnumShopKind.STORE, all) == null, "No place, no shop")
+	return true
+
+
+## The real catalog marks the shops, and a broken definition is refused.
+func _test_shop_catalog() -> bool:
+	for expected: Array in [["SMALL_STORE", EnumShopKind.STORE, 500.0], ["BIG_STORE", EnumShopKind.STORE, 1000.0],
+			["RESTAURANT", EnumShopKind.RESTAURANT, 500.0]]:
+		var type: IndustryType = GameTypes.get_ind_type(expected[0])
+		check(type != null and type.shop_kind == expected[1] and type.shop_radius == expected[2], "%s is a shop" % expected[0])
+	check(not GameTypes.get_ind_type("COAL_PLANT").is_shop(), "A power plant is no shop")
+
+	var catalog := IndustryRecipeCatalog.new()
+	var seller := IndustryType.new("TEST", "Seller")
+	check(catalog._read_shop({"kind": "STORE", "radius": 300}, seller) and seller.is_shop(), "A valid shop loads")
+	for broken: Variant in [null, {}, {"kind": "STORE"}, {"kind": "KIOSK", "radius": 300}, {"kind": "STORE", "radius": 0}]:
+		check(not catalog._read_shop(broken, IndustryType.new("TEST", "Broken")), "Refused: %s" % [broken])
+	var maker := IndustryType.new("TEST", "Maker", null, 0, [], TransformedGood.of_dict({"bread": 1}))
+	check(not catalog._read_shop({"kind": "STORE", "radius": 300}, maker), "Something that produces is no shop")
+	return true
+
+
+func _test_shops_shown() -> bool:
+	var house := _house()
+	GlobalState.industries = [] as Array[IndustryData]
+	_shop("Dolinsk Mall", 119.7, EnumShopKind.STORE, 1000.0)
+	check(GlobalState.industries.size() == 1, "The shop is on the map")
+	var dialog := ResidenceDialog.create(house, Vector3.ZERO)
+	tree.root.add_child(dialog)
+	await tree.process_frame
+	check((dialog.get_node("%StoreValue") as Label).text == "Dolinsk Mall, 120 m",
+		"The store with its distance: %s" % (dialog.get_node("%StoreValue") as Label).text)
+	check((dialog.get_node("%RestaurantValue") as Label).text == "None nearby", "No restaurant")
+	dialog.free()
+	return true
+#endregion

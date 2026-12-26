@@ -12,6 +12,10 @@ class_name IndustryType extends Resource
 @export var random_output_chances: Dictionary[String, float] = {}
 @export var random_output_min: float
 @export var random_output_max: float
+## What kind of shop this is for the people living around it (EnumShopKind); empty for everything that is no shop.
+@export var shop_kind: StringName = &""
+## How far people walk to this shop, in world metres. Only used with a shop_kind.
+@export var shop_radius: float = 0.0
 
 
 func _init(_key: String = "", _name: String = "", _building: IndustryBuildingType = null,
@@ -23,6 +27,11 @@ func _init(_key: String = "", _name: String = "", _building: IndustryBuildingTyp
 	# Copies, so a recipe never shares its row list with the caller (or a default argument).
 	requires = _requires.duplicate()
 	produces = _produces.duplicate()
+
+
+## Whether residents buy here (ShopFinder).
+func is_shop() -> bool:
+	return shop_kind != &""
 
 
 ## Resolve the catalog's possible outputs once, using a seed unique to the site.

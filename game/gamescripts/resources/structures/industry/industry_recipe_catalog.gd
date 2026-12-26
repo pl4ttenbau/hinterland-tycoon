@@ -123,7 +123,23 @@ func _read_industry(row: Dictionary) -> IndustryType:
 		return null
 	if row.has("random_output") and not _read_random_output(row.random_output, definition):
 		return null
+	if row.has("shop") and not _read_shop(row.shop, definition):
+		return null
 	return definition
+
+
+## {"kind": "STORE", "radius": 500}: residents within the radius buy here. Only for industries at the end of the
+## chain: a shop sells what it gets and makes nothing.
+func _read_shop(config: Variant, definition: IndustryType) -> bool:
+	if not config is Dictionary or not definition.produces.is_empty():
+		return false
+	var kind: Variant = config.get("kind")
+	var radius: Variant = config.get("radius")
+	if not kind is String or not EnumShopKind.ALL.has(StringName(kind)) or not _is_number(radius) or float(radius) <= 0.0:
+		return false
+	definition.shop_kind = StringName(kind)
+	definition.shop_radius = float(radius)
+	return true
 
 
 func _read_random_output(config: Variant, definition: IndustryType) -> bool:

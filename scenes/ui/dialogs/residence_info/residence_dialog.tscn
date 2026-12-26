@@ -35,6 +35,24 @@ text = "Residents"
 unique_name_in_owner = true
 layout_mode = 2
 
+[node name="StoreLabel" type="Label" parent="Panel/Padding/Layout/Content/Figures"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Store"
+
+[node name="StoreValue" type="Label" parent="Panel/Padding/Layout/Content/Figures"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="RestaurantLabel" type="Label" parent="Panel/Padding/Layout/Content/Figures"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Restaurant"
+
+[node name="RestaurantValue" type="Label" parent="Panel/Padding/Layout/Content/Figures"]
+unique_name_in_owner = true
+layout_mode = 2
+
 [node name="StationHeader" type="HBoxContainer" parent="Panel/Padding/Layout/Content" index="1"]
 layout_mode = 2
 script = ExtResource("3_header")

@@ -1,5 +1,6 @@
 ## Opened by clicking a house: what kind of house it is, its town, how many people live there, and the
-## station they use with every stop of it in walking reach, nearest first.
+## station they use with every stop of it in walking reach, nearest first. Also the store and the restaurant they
+## go to (ShopFinder), or that there is none nearby.
 ##
 ## A house belongs to one station (interchange) only: the one with the nearest stop
 ## (StationResidencesConnector). Several stops of that station can be in reach, e.g. the platform and
@@ -15,6 +16,8 @@ const SCENE_PATH = "res://scenes/ui/dialogs/residence_info/residence_dialog.tscn
 
 ## The house shown. Set by create(), before _ready().
 var residence: ResidenceBuildingData
+## Where the house stands, which its data doesn't know. Vector3.INF when unknown: then no shop is found.
+var place: Vector3 = Vector3.INF
 
 @onready var _town: Label = %TownValue
 @onready var _residents: Label = %ResidentsValue
@@ -23,10 +26,11 @@ var residence: ResidenceBuildingData
 @onready var _show_station_button: Button = %ShowStation
 
 
-## The dialog for `shown`, ready to open (Residence3D.on_click()).
-static func create(shown: ResidenceBuildingData) -> ResidenceDialog:
+## The dialog for `shown`, standing at `at`, ready to open (Residence3D.on_click()).
+static func create(shown: ResidenceBuildingData, at: Vector3 = Vector3.INF) -> ResidenceDialog:
 	var dialog := (load(SCENE_PATH) as PackedScene).instantiate() as ResidenceDialog
 	dialog.residence = shown
+	dialog.place = at
 	return dialog
 
 
@@ -38,10 +42,20 @@ func _ready() -> void:
 	title_text = residence.res_bld_type.name if residence.res_bld_type != null else "House"
 	_town.text = town_name_of(residence)
 	_residents.text = str(residence.population())
+	%StoreValue.text = shop_text(EnumShopKind.STORE)
+	%RestaurantValue.text = shop_text(EnumShopKind.RESTAURANT)
 	_stops.item_activated.connect(func(index: int) -> void: open_station(_stops.get_item_metadata(index)))
 	_show_station_button.pressed.connect(func() -> void: open_station(chosen_stop()))
 	refresh_station()
 	%CancelButton.grab_focus()
+
+
+## The shop of this kind the residents go to, with the distance: "Wernigerode Konsum, 120 m".
+func shop_text(kind: StringName) -> String:
+	var shop: IndustryData = ShopFinder.nearest(place, kind, GlobalState.industries)
+	if shop == null:
+		return "None nearby"
+	return "%s, %d m" % [shop.ind_name, roundi(ShopFinder.metres_between(place, shop.pos))]
 
 
 ## The stop "Show station…" opens: the selected one, else the nearest; null without a station in reach.
