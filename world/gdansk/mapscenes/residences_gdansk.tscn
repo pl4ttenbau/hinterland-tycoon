@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://w6mgtfkfkt6m"]
+
+[ext_resource type="Script" uid="uid://bseoc0cy4oqv8" path="res://game/gamescripts/nodes/world/collections/world_houses.gd" id="4_residences"]
+
+[node name="Residences" type="Node" unique_id=1758801196]
+script = ExtResource("4_residences")

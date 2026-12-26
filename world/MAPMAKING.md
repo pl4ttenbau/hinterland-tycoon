@@ -36,3 +36,19 @@ Both write the mineral PNGs and `minerals.json` to
 `.godot/mineral-maps/<world>` by default. The JSON records the world X/Z
 origin, image size, sampling resolution, and richness counts. The images are
 previews of the same seeded geology sampled during gameplay.
+
+### Place And Move Residences
+
+The houses of a map are saved in `world/<map>/mapscenes/residences_<map>.tscn`,
+which the world scene shows as **Residences**. That scene has no terrain, so
+houses are placed and moved in the world scene's **EditorCache**:
+
+- **New house:** drag an `editor_<house>.tscn` into **EditorCache** and set its
+  **Placed Town Num**.
+- **Move a saved house:** press **Edit In Cache** in the house's Inspector. Its
+  copy appears in the cache and the saved house is hidden. Deleting the copy
+  brings the saved house back.
+- **Save:** press **Save Residences** on the **EditorCache**, then save the world
+  scene with Ctrl+S. Houses still in the cache do not appear in the game.
+- **Remove a saved house:** delete it in the residences scene itself, and close
+  that scene's tab before saving from the cache again.

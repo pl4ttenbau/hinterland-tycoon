@@ -1,6 +1,6 @@
 extends RefCounted
 ## ResidenceSceneStore: houses go from the residences scene into the EditorCache and back into the file.
-## Works on a throwaway map in tmp/, never on the real map scenes.
+## Works on a throwaway map in tmp/. The real map scenes are only read, by test_project_maps.
 
 const HOUSE_SCENE: String = "res://assets/meshes/structures/wooden_shack/editor_wooden_shack.tscn"
 
@@ -22,6 +22,7 @@ func run(scene_tree: SceneTree) -> int:
 		if is_instance_valid(world):
 			world.free()
 	MapPaths.use_default_root()
+	check(test_project_maps() == true, "test_project_maps completed without runtime errors")
 	print("Residence scene tests: %d failures" % failures)
 	return 1 if failures > 0 else 0
 
@@ -168,4 +169,30 @@ func test_old_map_layout() -> bool:
 	EditorCache.find(world).add_child(new_house("Shack", 1, Vector3.ZERO))
 	var result: EditorActionResult = ResidenceSceneStore.save_world(world)
 	check(not result.ok and result.error.contains("residences___residences_old.tscn"), "An old map says which scene is missing")
+	return true
+
+## The real maps, read only: every map keeps its houses in the residences scene, and each house can be used
+## by the game. A house without a valid town is visible there, but nobody lives in it.
+func test_project_maps() -> bool:
+	GameTypes.ensure_initialized()
+	for map_key: String in ["harzmountains", "mpsb", "sachalin", "franzburger", "gdansk", "tumauzd"]:
+		var path: String = ResidenceSceneStore.path_for(map_key)
+		var used: bool = false
+		for dependency: String in ResourceLoader.get_dependencies(MapPaths.mapscene(map_key, "world_%s.tscn" % map_key)):
+			used = used or dependency.ends_with(path)
+		check(used, "%s: the world scene instances its residences scene" % map_key)
+		var towns: Node = load(MapPaths.mapscene(map_key, "towns_%s.tscn" % map_key)).instantiate()
+		var town_nums: Array[int] = []
+		if towns is WorldTowns:
+			for town: TownData in towns.get_town_objs():
+				town_nums.append(town.num)
+		var residences: Node = load(path).instantiate()
+		check(residences is WorldResidences, "%s: the scene's root is a WorldResidences" % map_key)
+		for house: EditorResidence3D in ResidenceSceneStore.houses_below(residences):
+			var place: String = "%s: %s" % [map_key, residences.get_path_to(house)]
+			check(town_nums.has(house.placed_town_num), "%s has a town" % place)
+			check(String(house.get_parent().name).begins_with("%d_" % house.placed_town_num), "%s is in its town's folder" % place)
+			check(GameTypes.get_res_bld_type(house.placed_res_bld_type) != null, "%s has a known house type" % place)
+		residences.free()
+		towns.free()
 	return true
