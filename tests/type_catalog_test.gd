@@ -339,7 +339,8 @@ func test_goods_catalog() -> bool:
 		"{broken json", "[]", "{}", '["milk"]',
 		'[{"key": "milk"}]', '[{"key": "milk", "category": "liquid"}]', '[{"key": "milk", "category": "SOUP"}]',
 		'[{"key": "Milk", "category": "LIQUID"}]', '[{"key": "", "category": "LIQUID"}]', '[{"key": 7, "category": "LIQUID"}]',
-		'[{"key": "milk", "category": "LIQUID"}, {"key": "milk", "category": "FREIGHT"}]',
+		'[{"key": "milk", "category": "LIQUID"}]', '[{"key": "passenger", "category": "PASSENGER", "price": 5}]',
+		'[{"key": "milk", "category": "LIQUID", "price": 5}, {"key": "milk", "category": "FREIGHT", "price": 5}]',
 	]
 	print("Checking invalid goods catalogs; the following validation errors are expected.")
 	for contents: String in fixtures:

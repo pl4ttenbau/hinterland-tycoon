@@ -5,10 +5,13 @@ enum ResourceCategory {PASSENGER, MAIL, FREIGHT, LIQUID, AGGREGATE}
 
 @export var key: StringName
 @export var res_cat: ResourceCategory
+## Base price per unit in DM; what is really paid also depends on stock and waiting (GoodsPrice). 0 for passengers.
+@export var price: float = 0.0
 
-func _init(_key: StringName, _cat: BaseGoodsType.ResourceCategory):
+func _init(_key: StringName, _cat: BaseGoodsType.ResourceCategory, _price: float = 0.0):
 	self.key = _key
 	self.res_cat = _cat
+	self.price = _price
 
 #region Getters
 func get_display_text() -> String:

@@ -1,0 +1,73 @@
+# Prices: what goods cost
+
+*Decided 2026-12-26, being built step by step (see below). Until selling and buying are done, every delivered unit still
+pays 250 DM.*
+
+The player is a trader: they **buy** goods from the producer when loading and **sell** them to whoever needs them when
+unloading. Both prices move around the good's **base price**, by at most 60 %.
+
+## Base prices
+
+One per good, in DM per unit (half a tonne), in [`goods.json`](../game/jsondata/goods.json). The more work goes into a
+good, the more it costs:
+
+| Base price | Goods |
+|---|---|
+| 150 | raw: grains, beets, lumber, gravel, stone, coal, ore, oil |
+| 250 | processed once: sugar, boards, bricks, concrete, chemicals, ingots, paper, fertilizer, fish; also livestock and milk |
+| 350 | food and tools: bread, meat, alcohol, tools |
+| 500 | machines, weapons, rail tracks |
+
+Passengers have no price, they pay fares.
+
+## What moves the price
+
+| | Storage empty | Storage full | Waiting | Range |
+|---|---|---|---|---|
+| **Buyers pay** | 150 % | 80 % | +2 % per day without the good, up to +10 % | **80–160 %** |
+| **Producers want** | 120 % | 50 % | −2 % per day without a pickup, up to −10 % | **40–120 %** |
+
+- Buyers are shops, factories and end consumers. Between empty and full the price moves evenly.
+- **The gap** between buyers and producers is what the carrier earns. Without it, an average trip would bring nothing.
+- **A bad trip loses money:** goods from a nearly empty producer to a nearly full shop.
+- **The price moves while loading and unloading.** Splitting a load therefore changes nothing.
+- **Distance has no price of its own.** Remote places are served less often, so they pay more by themselves.
+- **Buyers can't run out of money** for now. Many recipes turn a lot of goods into few: with an account of its own, a
+  bakery would soon be broke.
+
+## Example: 12 bread from the bakery to a big store with a goods shed
+
+Room for 60 bread at the bakery, 20 at the store.
+
+| | Bakery wants | Store pays | Profit |
+|---|---|---|---|
+| Bakery nearly empty, 8 bread in the store | 4,746 | 4,242 | **−504** |
+| Bakery half full, 4 bread in the store | 3,864 | 4,830 | **966** |
+| Bakery full and waiting for 3 days, store empty for 5 | 2,142 | 5,838 | **3,696** |
+
+## Where the idea comes from: Ricardo
+
+The base prices follow the **labour theory of value**. Adam Smith wrote about it in 1776, and David Ricardo worked it out
+in his *Principles of Political Economy and Taxation* (1817): what a good is worth depends on how much labour it takes to
+make it. That includes the labour in its materials and in the tools used. A machine is worth more than coal because the
+miner's, the smelter's and the workshop's labour are all in it. Ricardo also knew that the price in the market is another
+matter: it swings around this *natural price* with supply and demand. That is just how it works here: `goods.json` holds
+the natural price, `GoodsPrice` the market. We don't count hours, though. The four price levels are a rough guess at how
+much work is in a good.
+
+## Steps
+
+0. Mines, forests and oil wells run at a sixth of their speed, so that storages aren't always full. **Written**
+1. Base prices and the calculation, [GoodsPrice](../game/gamescripts/services/economy/goods_price.gd). **Written**
+2. Every industry remembers how long it has waited, for each good
+3. The windows show the prices
+4. Selling: paid on unloading, and the goods then belong to the buyer, so nothing is sold twice
+5. Buying: loading costs money, and the producers earn it
+6. The industries' own trucks use the same prices
+7. Shops with accounts of their own: they buy the goods and keep what they earn from selling them. Residents pay a bit
+   more than the shop did, for example a quarter more; that margin is what the shop lives on
+
+## Changing it
+
+- **One good:** its `price` in `goods.json`.
+- **How far prices move:** the constants at the top of `goods_price.gd`.

@@ -1,7 +1,8 @@
 @icon("res://assets/icons/icon_good_white.png")
 class_name GoodsTypesLoader extends AbstractGameTypeLoader
 
-## Every good the game knows, one row each: {"key": "milk", "category": "LIQUID"}.
+## Every good the game knows, one row each: {"key": "milk", "category": "LIQUID", "price": 250}. Passengers have no
+## price, they pay fares (PassengerFares).
 ## Until 2026-12-07 the list was hard-coded here; a JSON catalog leaves room for more fields per good
 ## (a value for cargo pay, a wagon category) without touching code.
 const CATALOG_PATH = "res://game/jsondata/goods.json"
@@ -31,7 +32,7 @@ func load_types() -> Error:
 		if not problem.is_empty():
 			return self.fail("Goods catalog %s, entry %d: %s" % [self.catalog_path, index + 1, problem])
 		var category: BaseGoodsType.ResourceCategory = BaseGoodsType.ResourceCategory[row.category]
-		definitions.append(BaseGoodsType.new(StringName(row.key), category))
+		definitions.append(BaseGoodsType.new(StringName(row.key), category, float(row.get("price", 0.0))))
 	if validate_keys(definitions) != OK:
 		return self.fail("Goods catalog %s lists a good twice." % self.catalog_path)
 
@@ -54,4 +55,9 @@ static func _row_problem(row: Variant, key_pattern: RegEx) -> String:
 	var category: Variant = row.get("category")
 	if not category is String or not BaseGoodsType.ResourceCategory.has(category):
 		return "%s has category %s; use one of %s." % [key, category, ", ".join(BaseGoodsType.ResourceCategory.keys())]
+	var price: Variant = row.get("price")
+	if category == "PASSENGER":
+		return "" if price == null else "%s is a passenger and can't have a price." % key
+	if not (price is float or price is int) or not is_finite(float(price)) or float(price) <= 0.0:
+		return "%s needs a price above 0." % key
 	return ""
