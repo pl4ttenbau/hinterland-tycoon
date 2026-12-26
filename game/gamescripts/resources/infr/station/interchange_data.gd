@@ -22,6 +22,9 @@ func display_name() -> String:
 ## What the buildings of this station do for it, one entry per building; they add up. Change it with add_benefit() and
 ## remove_benefit(), which keep the room in the inventory in step (update_room()).
 var benefits: Array[StationBenefit] = []
+## The player's choice in the station window; it counts once _sharing_chosen is set (share_room()).
+var _sharing: bool = false
+var _sharing_chosen: bool = false
 
 #region Buildings
 func add_benefit(benefit: StationBenefit) -> void:
@@ -41,7 +44,21 @@ func patience_seconds() -> float:
 		total += benefit.patience_seconds
 	return total
 
-## Work out the room from the stops and buildings again. Also called when a stop joins or leaves (InterchangesLoader).
+## Whether each good needed here gets an equal share of the room for cargo, so that no good can take it all. Until the
+## player chooses: only where nothing but shops needs goods. A shop sells many goods slowly, while a power plant next to
+## it needs far more coal than an equal share.
+func shares_room() -> bool:
+	return _sharing if _sharing_chosen else connections.supplies_only_shops()
+
+## The player's choice. What is already here stays, also above its share: it is used up in time, and nothing new of it
+## comes in until then. The other goods still come in, see GoodsInventory.room_for().
+func share_room(on: bool) -> void:
+	_sharing = on
+	_sharing_chosen = true
+	update_room()
+
+## Work out the room from the stops, buildings and industries again. Also called when a stop joins or leaves
+## (InterchangesLoader).
 func update_room() -> void:
 	var has_platform: bool = stops.any(func(stop: AbstractStation) -> bool: return stop is RailStationData)
 	inventory.passenger_limit = INF if has_platform or stops.is_empty() else ROAD_STOP_PASSENGERS
@@ -52,6 +69,12 @@ func update_room() -> void:
 		cargo += benefit.cargo_room
 	inventory.extra_passengers = passengers
 	inventory.extra_cargo = cargo
+	inventory.shares.clear()
+	if not shares_room():
+		return
+	var goods: Array[StringName] = connections.goods_to_share()
+	for key: StringName in goods:
+		inventory.shares[key] = inventory.capacity() / goods.size()
 #endregion
 
 ## Catchment is the union of physical stops, not a radius around a centroid.
@@ -70,6 +93,7 @@ func _init() -> void:
 	super(EnumEntityType.INTERCHANGE)
 	inventory = GoodsInventory.new()
 	inventory.amount_max = DEFAULT_INVENTORY_CAPACITY
+	connections.industries_changed.connect(update_room)
 
 static func is_valid_num(value: Variant) -> bool:
 	return (typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT) \

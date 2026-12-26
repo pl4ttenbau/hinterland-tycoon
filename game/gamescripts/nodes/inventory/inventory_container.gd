@@ -59,12 +59,9 @@ func accepts(key: StringName) -> bool:
 	var good: BaseGoodsType = GameTypes.resource_types.get(key)
 	return good != null and (accepted_categories.is_empty() or good.res_cat in accepted_categories)
 
-## Cargo and passengers each get the full allowance. No key means cargo.
+## Room for more of `key` (GoodsInventory.room_for()). No key means cargo.
 func free_capacity(key: StringName = &"") -> float:
-	var data: GoodsInventory = get_inventory()
-	var good: BaseGoodsType = GameTypes.resource_types.get(key)
-	var of_passengers: bool = good != null and good.is_passenger()
-	return maxf(0, data.capacity(of_passengers) - data.used_capacity(of_passengers))
+	return get_inventory().room_for(key)
 
 ## Discover only a direct component, avoiding accidental access to a child vehicle's stock.
 static func find_on(_owner: Node) -> InventoryContainer:

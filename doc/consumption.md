@@ -93,6 +93,23 @@ The player is paid for delivered cargo when it is used up, not when it is unload
 An industry shares its storage with its station. A shop sells what is stored there even if nobody delivered it, and
 the player gets nothing for that.
 
+## Sharing the room of a station
+
+A station has room for 60 units of cargo, plus what its buildings add. So that one good can't take all of it, the
+station window has the box **Share room equally**: each good that the shops and factories there need gets the same
+share. A big store sells six goods, so each gets 10 units.
+
+- **Default:** on where only shops need goods, off where a factory or an end consumer does too.
+- **Full station:** nothing is thrown away when the box is ticked. A good above its share can't be unloaded until enough
+  is used up. The others come in up to their share even when the station is full, so it can hold more than its room for
+  a while.
+- **Goods nobody there needs** still wait for free room.
+- **Fisheries and ranches** make more than they use, so their products get a share too.
+- **Vehicles** keep what doesn't fit and drive on. Industries' own trucks ignore the shares, as they only unload complete
+  loads.
+
+A shop without a station has its own storage and doesn't share it.
+
 ## Where to change it
 
 | What | Where |
@@ -107,6 +124,9 @@ the player gets nothing for that.
 and sells to them. [ConsumptionDemandLoader](../game/gamescripts/services/typeloaders/consumption_demand_loader.gd)
 reads what they want. [IndustryProduction](../game/gamescripts/nodes/industry/industry_production.gd) sets the pace and
 uses up the goods.
+
+[InterchangeData](../game/gamescripts/resources/infr/station/interchange_data.gd) works out the shares, and
+[GoodsInventory](../game/gamescripts/resources/goods/inventory/goods_inventory.gd) (`room_for()`) applies them.
 
 ## Ideas for later
 

@@ -163,7 +163,8 @@ class BatchPlan:
 			outputs[key] = made[key] * (1.0 + gain)
 
 ## COMPLETED when the plan fits the inventory, STORAGE_FULL when its outputs would overfill it.
-## Passengers and cargo have separate allowances (GoodsInventory.capacity()).
+## Passengers and cargo have separate allowances (GoodsInventory.capacity()). Goods with a share of the room
+## (GoodsInventory.shares) fit within it even when the storage as a whole is full, as when unloading.
 static func _check_space(plan: BatchPlan, inventory: GoodsInventory) -> BatchResult:
 	for of_passengers: bool in [false, true]:
 		var change_in_used_space: float = _category_amount(plan.outputs, of_passengers) - _category_amount(plan.inputs, of_passengers)
@@ -172,9 +173,20 @@ static func _check_space(plan: BatchPlan, inventory: GoodsInventory) -> BatchRes
 			return BatchResult.INVALID_RECIPE
 		# Previously overfilled inventories can still run batches that drain that allowance.
 		var capacity: float = inventory.capacity(of_passengers)
-		if change_in_used_space > 0.0 and (capacity <= 0.0 or final_used_space > capacity + CAPACITY_EPSILON):
+		if change_in_used_space > 0.0 and (capacity <= 0.0 or final_used_space > capacity + CAPACITY_EPSILON) \
+				and (of_passengers or not _fits_shares(plan, inventory)):
 			return BatchResult.STORAGE_FULL
 	return BatchResult.COMPLETED
+
+## Whether every cargo the plan makes stays within its share. False when one has none.
+static func _fits_shares(plan: BatchPlan, inventory: GoodsInventory) -> bool:
+	for key: StringName in plan.outputs:
+		var good: BaseGoodsType = GameTypes.resource_types.get(key)
+		if good != null and good.is_passenger():
+			continue
+		if not inventory.shares.has(key) or plan.outputs[key] - plan.inputs.get(key, 0.0) > inventory.room_for(key) + CAPACITY_EPSILON:
+			return false
+	return true
 
 ## Combine repeated lines before checking stock or capacity. Boost rows go to `boost_amounts` (what a
 ## batch uses) and `boost_gains` (their summed boost) instead; without those dictionaries they are invalid.

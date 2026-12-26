@@ -29,6 +29,9 @@ var extra_passengers: float = 0.0
 var extra_cargo: float = 0.0
 ## At most this many of amount_max for passengers: a bus stop has less room for people than for cargo.
 var passenger_limit: float = INF
+## Room of its own for each of these goods, when a station shares its room equally (InterchangeData.shares_room()).
+## Empty: all cargo takes from the same room.
+var shares: Dictionary[StringName, float] = {}
 ## How much it holds now: read straight from the storage, never stored twice (until 2026-12-01 a copy
 ## refreshed on every change).
 var amount_used: float:
@@ -36,6 +39,15 @@ var amount_used: float:
 ## The whole room in one allowance: always ask this rather than amount_max.
 func capacity(of_passengers: bool = false) -> float:
 	return minf(amount_max, passenger_limit) + extra_passengers if of_passengers else amount_max + extra_cargo
+## How much more of `key` may come in; no key means cargo in general. A good with a share only looks at that, even when
+## the storage as a whole is full: one good that took all the room must not keep the others out. So a storage can hold
+## more than its capacity for a while.
+func room_for(key: StringName = &"") -> float:
+	if shares.has(key):
+		return maxf(0.0, shares[key] - storage.get_amount(key))
+	var good: BaseGoodsType = GameTypes.resource_types.get(key)
+	var of_passengers: bool = good != null and good.is_passenger()
+	return maxf(0.0, capacity(of_passengers) - used_capacity(of_passengers))
 ## Used space in one allowance; amount_used remains the aggregate for stock accounting.
 func used_capacity(of_passengers: bool = false) -> float:
 	if storage == null:
