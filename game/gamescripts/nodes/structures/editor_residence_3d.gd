@@ -30,6 +30,17 @@ func do_assign_nearest_town() -> void:
 		return
 	bus.residence_town_requested.emit(self)
 
+## Moves the house straight down (or up) onto the terrain. Works on houses in the EditorCache.
+@export_tool_button("Place On Ground", "ToolMove")
+var place_on_ground = Callable(self, "do_place_on_ground")
+
+func do_place_on_ground() -> void:
+	var bus: Node = HinterlandEditorSignals.instance
+	if not is_instance_valid(bus):
+		push_warning("Enable HinterlandTools to place residences on the ground.")
+		return
+	bus.residence_ground_requested.emit(self)
+
 ## Replace only the runtime instance; preserve authored children and their overrides.
 func create_runtime() -> Residence3D:
 	if Engine.is_editor_hint() or not is_inside_tree():

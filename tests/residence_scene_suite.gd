@@ -17,7 +17,7 @@ func check(condition: bool, message: String) -> void:
 func run(scene_tree: SceneTree) -> int:
 	root = scene_tree.root
 	MapPaths.use_test_root()
-	for test: Callable in [test_move_and_save, test_deleted_copy, test_new_and_duplicated_houses, test_rejected_saves, test_old_map_layout, test_town_folders, test_nearest_town, test_picking]:
+	for test: Callable in [test_move_and_save, test_deleted_copy, test_new_and_duplicated_houses, test_rejected_saves, test_old_map_layout, test_town_folders, test_nearest_town, test_place_on_ground, test_picking]:
 		check(test.call() == true, "%s completed without runtime errors" % test.get_method())
 		if is_instance_valid(world):
 			world.free()
@@ -208,6 +208,28 @@ func test_nearest_town() -> bool:
 	var copy: EditorResidence3D = ResidenceSceneStore.move_to_cache(world, saved_house("1_Alpha/Shack"))
 	check(ResidenceSceneStore.nearest_town(world, copy).num == 2, "A moved house ignores its own hidden original; without other houses the nearest centre decides")
 	check(house.placed_town_num == 0, "Searching changes no house")
+	return true
+
+## "Place On Ground" on a house in the cache.
+func test_place_on_ground() -> bool:
+	build_world("__residences_ground")
+	var house: EditorResidence3D = new_house("New", 1, Vector3(30, 50, 40))
+	house.rotation.y = 1.0
+	EditorCache.find(world).add_child(house)
+	check(not ResidenceSceneStore.place_on_ground(world, house), "A map without terrain is reported")
+	var terrain := Terrain3D.new()
+	world.add_child(terrain)
+	world.terrain = terrain
+	var image := Image.create(256, 256, false, Image.FORMAT_RF)
+	image.fill(Color(2.25, 0, 0, 1))
+	terrain.data.import_images([image, null, null], Vector3.ZERO, 0.0, 1.0)
+	check(ResidenceSceneStore.place_on_ground(world, house), "The house finds the ground")
+	check(house.global_position.is_equal_approx(Vector3(30, 2.25, 40)), "It drops straight down onto the terrain")
+	check(is_equal_approx(house.rotation.y, 1.0), "It keeps its rotation")
+	house.global_position.y = -20.0
+	check(ResidenceSceneStore.place_on_ground(world, house) and is_equal_approx(house.global_position.y, 2.25), "A sunken house is lifted")
+	house.global_position = Vector3(50000, 7, 50000)
+	check(not ResidenceSceneStore.place_on_ground(world, house) and house.global_position.y == 7.0, "Without terrain below, it keeps its height")
 	return true
 
 ## Select Object: a click on a house gives the house, whether it is saved or in the cache.

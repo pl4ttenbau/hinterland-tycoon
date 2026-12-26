@@ -118,6 +118,19 @@ static func refresh_source_visibility(world: WorldMapScene) -> void:
 			house.show()
 #endregion
 
+#region Place On Ground
+## Moves the house's origin onto the terrain straight below or above it. Off the terrain, or over a hole,
+## there is no height; the house then stays where it is and this returns false.
+static func place_on_ground(world: WorldMapScene, house: EditorResidence3D) -> bool:
+	if not is_instance_valid(world.terrain) or world.terrain.data == null:
+		return false
+	var height: float = world.get_height_at(house.global_position)
+	if not is_finite(height):
+		return false
+	house.global_position.y = height
+	return true
+#endregion
+
 #region Save
 ## Writes all cached houses into the residences scene, each into the folder of its town. Everything is
 ## checked first, so a problem with one house leaves the file and the cache as they were.

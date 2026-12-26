@@ -17,6 +17,8 @@ signal residences_save_requested(cache: Node3D)
 signal residence_edit_requested(house: Node3D)
 ## A house's "Assign Nearest Town" button: set its placed_town_num from the houses around it.
 signal residence_town_requested(house: Node3D)
+## A house's "Place On Ground" button: move it straight down or up onto the map's terrain.
+signal residence_ground_requested(house: Node3D)
 
 func _enter_tree() -> void:
 	instance = self

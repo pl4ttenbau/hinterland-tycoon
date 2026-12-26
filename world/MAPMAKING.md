@@ -46,6 +46,8 @@ houses are placed and moved in the world scene's **EditorCache**:
 - **New house:** drag an `editor_<house>.tscn` into **EditorCache**, move it into place
   and press **Assign Nearest Town** in its Inspector. The house gets the town of the
   nearest other house; **Placed Town Num** can still be changed by hand.
+- **Height:** **Place On Ground** in the house's Inspector sets it onto the terrain
+  below or above it. On a slope you may want to lower it a little afterwards.
 - **Move a saved house:** choose **Select Object** in the HinterlandTycoon panel and
   double-click the house (or click it and press **Edit In Cache** in its
   Inspector). Its copy appears in the cache and the saved house is hidden. Deleting the copy

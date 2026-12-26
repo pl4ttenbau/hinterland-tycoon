@@ -90,6 +90,7 @@ func add_tool_buttons() -> void:
 	editor_signals.residences_save_requested.connect(_on_residences_save_requested)
 	editor_signals.residence_edit_requested.connect(_on_residence_edit_requested)
 	editor_signals.residence_town_requested.connect(_on_residence_town_requested)
+	editor_signals.residence_ground_requested.connect(_on_residence_ground_requested)
 	tool_buttons[Enums.EnumEditorTool.CREATE_ROAD].toggled.connect(_on_draw_toggled.bind(EnumInfrDomain.ROAD))
 	tool_buttons[Enums.EnumEditorTool.CREATE_RAIL].toggled.connect(_on_draw_toggled.bind(EnumInfrDomain.RAIL))
 	tool_buttons[Enums.EnumEditorTool.CREATE_PATH_DECO].toggled.connect(_on_path_deco_toggled)
@@ -388,15 +389,31 @@ func _on_residence_edit_requested(house: Node3D) -> void:
 	EditorInterface.edit_node(copy)
 	_report_file_status("%s is in the EditorCache. Move it, then press Save Residences on the EditorCache." % copy.name, false)
 
-## A house's "Assign Nearest Town" button.
-func _on_residence_town_requested(house: Node3D) -> void:
+## Whether a house may be changed from its Inspector buttons; if not, the panel says why. Only houses in the
+## cache may: the world scene does not save changes to houses inside the Residences instance.
+func _is_editable_residence(house: Node3D) -> bool:
 	if not house is EditorResidence3D or not is_instance_valid(self.active_world) or not self.active_world.is_ancestor_of(house):
-		_report_file_status("Open the world map of this house to assign its town.")
-		return
-	# The world scene does not save changes to houses inside the Residences instance.
+		_report_file_status("Open the world map of this house to change it.")
+		return false
 	var cache: Node3D = EditorCache.find(self.active_world)
 	if cache == null or not cache.is_ancestor_of(house):
-		_report_file_status("%s is a saved house. Press Edit In Cache first, then assign the town there." % house.name)
+		_report_file_status("%s is a saved house. Press Edit In Cache first, then change the copy." % house.name)
+		return false
+	return true
+
+## A house's "Place On Ground" button.
+func _on_residence_ground_requested(house: Node3D) -> void:
+	if not _is_editable_residence(house):
+		return
+	if not ResidenceSceneStore.place_on_ground(self.active_world, house):
+		_report_file_status("%s stays where it is: there is no terrain at this position." % house.name)
+		return
+	EditorInterface.mark_scene_as_unsaved()
+	_report_file_status("%s stands on the ground." % house.name, false)
+
+## A house's "Assign Nearest Town" button.
+func _on_residence_town_requested(house: Node3D) -> void:
+	if not _is_editable_residence(house):
 		return
 	var town: TownData = ResidenceSceneStore.nearest_town(self.active_world, house)
 	if town == null:
