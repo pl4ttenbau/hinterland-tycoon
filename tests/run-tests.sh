@@ -87,6 +87,8 @@ chmod 755 "$logs"
 export XDG_DATA_HOME="$logs/user-data"
 passed=0
 failed=0
+# When this run began and what it runs, to tell a new result from an old one.
+printf 'Started %s:%s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "${only:- all tests}"
 printf 'Logs: %s\n' "$logs"
 
 # Headless runs do not rescan scripts, so new or renamed class_names stay unknown
@@ -156,5 +158,5 @@ for test in tests/*_test.gd tests/*_test.tscn; do
     fi
 done
 
-printf '\n%d passed, %d failed\n' "$passed" "$failed"
+printf '\n%d passed, %d failed (finished %s)\n' "$passed" "$failed" "$(date '+%H:%M:%S')"
 [ "$failed" -eq 0 ]
