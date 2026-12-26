@@ -1076,7 +1076,6 @@ script = ExtResource("56_c72m3")
 metadata/_custom_type_script = "uid://byq8dj7pajain"
 
 [node name="EditorCache" type="Node3D" parent="." unique_id=1227420988]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2720.8945, 105.07899, 557.28766)
 script = ExtResource("61_uau4w")
 metadata/initialized_roads = true
 metadata/initialized_roads_visible_sources = true

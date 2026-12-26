@@ -56,14 +56,22 @@ func raycast_xz(world_xz: Vector2) -> TerrainRaycastResult:
 	return result
 #endregion
 
+func _notification(what: int) -> void:
+	# A child was added, removed or reordered: one of the nodes checked below may have come or gone.
+	if what == NOTIFICATION_CHILD_ORDER_CHANGED and Engine.is_editor_hint():
+		update_configuration_warnings()
+
 func _get_configuration_warnings() -> PackedStringArray:
 	var child_err_msgs: PackedStringArray = []
-	if !$WorldTerrain:
+	if not has_node("WorldTerrain"):
 		child_err_msgs.append("WorldTerrain (Terrain3D) child node missing")
-	if !$Towns:
+	if not has_node("Towns"):
 		child_err_msgs.append("Towns (WorldTowns) child node missing")
-	if !$Industries:
+	if not has_node("Industries"):
 		child_err_msgs.append("Industries (WorldIndustries) child node missing")
-	if !$EditorObjects:
+	if not has_node("EditorObjects"):
 		child_err_msgs.append("EditorObjects (EditorObjectContainer) child node missing")
+	# Drawing creates one when needed, but a map should have it from the start.
+	if not EditorCache.find(self) is EditorCache:
+		child_err_msgs.append("EditorCache child node missing")
 	return child_err_msgs
