@@ -343,6 +343,15 @@ type_key = "ESTATE"
 ind_name = "Hessenburg Estate"
 metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
 
+[node name="Restaurant_Barth" type="Marker3D" parent="Industries" unique_id=1765720086]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -595.1, 23.67, -661.9)
+gizmo_extents = 10.0
+script = ExtResource("6_xms7c")
+num = 33
+type_key = "RESTAURANT"
+ind_name = "Barth Gasthof"
+metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
+
 [node name="Deco" type="Node" parent="." unique_id=1694033365]
 script = ExtResource("29_dmvyx")
 metadata/_custom_type_script = "uid://bg2vjcvo5b3ar"

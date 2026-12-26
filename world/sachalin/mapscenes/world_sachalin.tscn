@@ -903,6 +903,33 @@ type_key = "FOREST"
 ind_name = "Pionery Forest"
 metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
 
+[node name="Store_JushnoSachalinsk" type="Marker3D" parent="Industries" unique_id=680219469]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 584.0, 31.68, 100.4)
+gizmo_extents = 10.0
+script = ExtResource("28_wklbt")
+num = 32
+type_key = "SMALL_STORE"
+ind_name = "Jushno-Sachalinsk Gastronom"
+metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
+
+[node name="Store_Korsakov" type="Marker3D" parent="Industries" unique_id=1954568982]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 761.7, 31.63, 1434.6)
+gizmo_extents = 10.0
+script = ExtResource("28_wklbt")
+num = 33
+type_key = "SMALL_STORE"
+ind_name = "Korsakov Gastronom"
+metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
+
+[node name="Store_Cholmsk" type="Marker3D" parent="Industries" unique_id=539448587]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1288.4, 33.14, -161.7)
+gizmo_extents = 10.0
+script = ExtResource("28_wklbt")
+num = 34
+type_key = "SMALL_STORE"
+ind_name = "Cholmsk Gastronom"
+metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
+
 [node name="DayEnvironment" parent="." unique_id=662525974 instance=ExtResource("12_a4xbj")]
 
 [node name="WorldCursor" type="Marker3D" parent="." unique_id=1600470519]
