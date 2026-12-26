@@ -11,7 +11,10 @@ var tool_buttons: Dictionary[Enums.EnumEditorTool, Button] = {}
 var tool_status: Label
 var active_world: WorldMapScene
 var json_store = InfrJsonStore.new()
+## Select Object: roads, rails and houses.
 var object_selection := ObjectSelectedTool.new()
+## Add Stop and Create Interchange pick roads and rails only, so a house beside the line is never in the way.
+var line_selection := ObjectSelectedTool.new()
 var file_status: Label
 var residence_road_preview: EditorResidenceRoadPreview
 var line_node_markers: InfrLineNodeMarkers
@@ -25,6 +28,7 @@ var station_dialog: ConfirmationDialog
 func _enter_tree() -> void:
 	# Initialization of the plugin goes here.
 	print("HinterlandTycoon plugin activated!")
+	object_selection.register_picker(ResidencePicker.new())
 	road_axle_gizmo = ROAD_AXLE_GIZMO.new()
 	add_node_3d_gizmo_plugin(road_axle_gizmo)
 	# Keep editor events on the plugin, whose lifetime spans edited scenes.
@@ -83,6 +87,10 @@ func add_tool_buttons() -> void:
 	editor_signals.infrastructure_save_requested.connect(_on_cache_save_requested)
 	editor_signals.infrastructure_line_save_requested.connect(_on_line_save_requested)
 	editor_signals.tram_track_change_requested.connect(_on_tram_track_change_requested)
+	editor_signals.residences_save_requested.connect(_on_residences_save_requested)
+	editor_signals.residence_edit_requested.connect(_on_residence_edit_requested)
+	editor_signals.residence_town_requested.connect(_on_residence_town_requested)
+	editor_signals.residence_ground_requested.connect(_on_residence_ground_requested)
 	tool_buttons[Enums.EnumEditorTool.CREATE_ROAD].toggled.connect(_on_draw_toggled.bind(EnumInfrDomain.ROAD))
 	tool_buttons[Enums.EnumEditorTool.CREATE_RAIL].toggled.connect(_on_draw_toggled.bind(EnumInfrDomain.RAIL))
 	tool_buttons[Enums.EnumEditorTool.CREATE_PATH_DECO].toggled.connect(_on_path_deco_toggled)
@@ -240,7 +248,15 @@ func _on_path_deco_toggled(enabled: bool) -> void:
 	else:
 		self.path_deco_drawing.clear()
 
+## The Free Tool button, and Esc in the selecting tools: leave the tool and let go of what it had selected.
 func _on_free_tool_pressed() -> void:
+	_leave_tool()
+	EditorInterface.get_selection().clear()
+	# A picked saved house or line is only shown in the Inspector, not selected, so empty that as well. This
+	# also removes a line's node markers.
+	EditorInterface.inspect_object(null)
+
+func _leave_tool() -> void:
 	for tool: Enums.EnumEditorTool in tool_buttons:
 		if tool != Enums.EnumEditorTool.NONE:
 			tool_buttons[tool].set_pressed_no_signal(false)
@@ -255,7 +271,7 @@ func _update_tool_status() -> void:
 		var action: String = "Add Stop" if is_tool_active(Enums.EnumEditorTool.ADD_STOP) else "Create Interchange"
 		self.tool_status.text = action + " · Select a saved road or rail, then click one of its node markers · Esc to exit"
 	elif self._selection_active():
-		self.tool_status.text = "Select Object · Click a visible road/rail to inspect its ID and properties · Esc or Free Tool: leave selection mode"
+		self.tool_status.text = "Select Object · Click a road, rail or house to inspect it; double-click a house to move it · Esc or Free Tool: leave selection mode"
 	elif is_tool_active(Enums.EnumEditorTool.CREATE_ROAD) or is_tool_active(Enums.EnumEditorTool.CREATE_RAIL):
 		var selected: String = "Create Road" if is_tool_active(Enums.EnumEditorTool.CREATE_ROAD) else "Create Rail"
 		self.tool_status.text = selected + " · Click terrain to add points; green sphere snaps to an endpoint · Enter: finish · Backspace: remove last point · Esc: cancel draft"
@@ -337,6 +353,77 @@ func _on_line_save_requested(line: Node3D) -> void:
 	if is_instance_valid(self.drawing.world):
 		self.drawing.refresh_endpoints()
 
+## The cache's "Save Residences" button.
+func _on_residences_save_requested(cache: Node3D) -> void:
+	if not is_instance_valid(cache) or not is_instance_valid(self.active_world) or cache != EditorCache.find(self.active_world):
+		_report_file_status("Open the cache's world map before saving its residences.")
+		return
+	# A second tab with the same scene would write its old houses back on its next save.
+	var path: String = ResidenceSceneStore.path_for(self.active_world.map_key)
+	if path in EditorInterface.get_open_scenes():
+		_report_file_status("Residences: close the tab of %s first, then save again." % path.get_file())
+		return
+	var result: EditorActionResult = ResidenceSceneStore.save_world(self.active_world)
+	if not result.ok:
+		_report_file_status(result.error)
+		return
+	# The emptied cache is part of the world scene, which still has to be saved with Ctrl+S.
+	EditorInterface.mark_scene_as_unsaved()
+	_report_file_status("Saved %d residences in %s. Now save the world scene too (Ctrl+S). Backup: %s" % [result.count, path.get_file(), result.backup], false)
+	EditorInterface.get_resource_filesystem().scan()
+
+## A house's "Edit In Cache" button: afterwards the copy is selected, ready to be moved.
+func _on_residence_edit_requested(house: Node3D) -> void:
+	if not house is EditorResidence3D or not is_instance_valid(self.active_world) or not self.active_world.is_ancestor_of(house):
+		_report_file_status("Open the world map of this house to edit it in the cache.")
+		return
+	var copy: EditorResidence3D = ResidenceSceneStore.move_to_cache(self.active_world, house)
+	if copy == null:
+		_report_file_status("%s cannot be edited in the cache, see the Output dock." % house.name)
+		return
+	EditorInterface.mark_scene_as_unsaved()
+	# Select Object would swallow every click, also those on the arrows that move the house.
+	_leave_tool()
+	EditorInterface.get_selection().clear()
+	EditorInterface.get_selection().add_node(copy)
+	EditorInterface.edit_node(copy)
+	_report_file_status("%s is in the EditorCache. Move it, then press Save Residences on the EditorCache." % copy.name, false)
+
+## Whether a house may be changed from its Inspector buttons; if not, the panel says why. Only houses in the
+## cache may: the world scene does not save changes to houses inside the Residences instance.
+func _is_editable_residence(house: Node3D) -> bool:
+	if not house is EditorResidence3D or not is_instance_valid(self.active_world) or not self.active_world.is_ancestor_of(house):
+		_report_file_status("Open the world map of this house to change it.")
+		return false
+	var cache: Node3D = EditorCache.find(self.active_world)
+	if cache == null or not cache.is_ancestor_of(house):
+		_report_file_status("%s is a saved house. Press Edit In Cache first, then change the copy." % house.name)
+		return false
+	return true
+
+## A house's "Place On Ground" button.
+func _on_residence_ground_requested(house: Node3D) -> void:
+	if not _is_editable_residence(house):
+		return
+	if not ResidenceSceneStore.place_on_ground(self.active_world, house):
+		_report_file_status("%s stays where it is: there is no terrain at this position." % house.name)
+		return
+	EditorInterface.mark_scene_as_unsaved()
+	_report_file_status("%s stands on the ground." % house.name, false)
+
+## A house's "Assign Nearest Town" button.
+func _on_residence_town_requested(house: Node3D) -> void:
+	if not _is_editable_residence(house):
+		return
+	var town: TownData = ResidenceSceneStore.nearest_town(self.active_world, house)
+	if town == null:
+		_report_file_status("%s: this map has no towns." % house.name)
+		return
+	house.placed_town_num = town.num
+	house.notify_property_list_changed()
+	EditorInterface.mark_scene_as_unsaved()
+	_report_file_status("%s now belongs to %s (town %d)." % [house.name, town.town_name, town.num], false)
+
 static func _record_exists(path: String, num: int) -> bool:
 	var source: InfrCatalogReadResult = InfrJsonStore.read_records(path)
 	if not source.ok:
@@ -376,8 +463,11 @@ func _forward_selection_input(camera: Camera3D, event: InputEvent) -> AfterGUIIn
 	var max_depth: float = _selection_depth(camera, event.position)
 	var hit: EditorPickHit = self.object_selection.pick(self.active_world, camera, event.position, max_depth)
 	if hit == null:
-		self.tool_status.text = "Select Object · No selectable road/rail at this position"
+		self.tool_status.text = "Select Object · No road, rail or house at this position"
 		return AFTER_GUI_INPUT_PASS
+	if event.double_click and hit.target is EditorResidence3D:
+		_on_residence_edit_requested(hit.target)
+		return AFTER_GUI_INPUT_STOP
 	_inspect_selection_hit(hit)
 	return AFTER_GUI_INPUT_STOP
 
@@ -457,7 +547,7 @@ func _forward_station_input(camera: Camera3D, event: InputEvent) -> AfterGUIInpu
 				_open_station_dialog(draft, adding_stop)
 			return AFTER_GUI_INPUT_STOP
 	# Let the same tool select a different line before picking one of its nodes.
-	var hit: EditorPickHit = object_selection.pick(active_world, camera, event.position, _selection_depth(camera, event.position))
+	var hit: EditorPickHit = line_selection.pick(active_world, camera, event.position, _selection_depth(camera, event.position))
 	if hit != null:
 		_inspect_selection_hit(hit)
 		_update_tool_status()

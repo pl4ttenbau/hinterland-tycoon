@@ -104,6 +104,8 @@ func _test_spawn() -> bool:
 	check(action.spawn_train(composition).is_empty(), "The full consist can be purchased")
 	check(price == 106_300 and player.company.cash == CompanyData.STARTING_CASH - price,
 		"Train purchase charges both the locomotive and wagon")
+	check(placer.trains[0].vehicles.all(func(bought: RailVehicle3D) -> bool: return bought.vehicle_obj.owned_by == player.company.as_owner),
+		"Every vehicle of the bought train belongs to the company")
 	GlobalState.player = null
 	player.free()
 	if placer.trains.is_empty():
@@ -158,6 +160,7 @@ func _test_coupling(placer: VehiclePlacer, train: Train3D, track: RailTrackData)
 	add_child(actions)
 	check(not menu.available_actions().any(func(item: Dictionary) -> bool: return item.id == "Coupling") \
 		and not actions._on_action_triggered("Coupling"), "Coupling cannot open on foot even with a train in the world")
+	train.owned_by = player.company.as_owner
 	check(player.control.enter_train(train), "Board the selected train before opening the dialog")
 	check(menu.available_actions().any(func(item: Dictionary) -> bool: return item.id == "Coupling"),
 		"The radial menu offers Coupling in the cab")

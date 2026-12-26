@@ -413,9 +413,12 @@ func test_putting_back_is_no_delivery() -> bool:
 	InventoryTransferService.transfer(truck, mine_stop, coal.call(2), 2)
 	check(mine_stop.inventory().deliveries.delivered_amount(&"coal") == 0.0, "Unloading at the same stop is no delivery")
 	check(mine.transported_total == 0.0, "Neither loading nor putting back counts as transported")
+	check(mine.wealth == IndustryData.STARTING_WEALTH, "nor earns the mine anything")
 	InventoryTransferService.transfer(truck, plant_stop, coal.call(2), 2)
 	check(is_equal_approx(plant_stop.inventory().deliveries.delivered_amount(&"coal"), 2.0), "Unloading at another stop is a delivery")
 	check(is_equal_approx(mine.transported_share(), 0.2), "2 of the mine's 10 coal were transported: %.2f" % mine.transported_share())
+	check(is_equal_approx(mine.wealth, IndustryData.STARTING_WEALTH + CargoValue.of(&"coal", 2.0, Vector3.ZERO, Vector3.ZERO)),
+		"and the mine is paid for those 2: %.0f" % mine.wealth)
 	spawner.storage.remove_runtime_industry(mine_view)
 	mine_view.free()
 	Managers.industries = old_industries
@@ -696,6 +699,7 @@ func test_vehicle_dialog() -> bool:
 	var truck := RoadVehicle3D.of("ifa_w50_covered")
 	truck.freeze = true
 	host.add_child(truck)
+	truck.owned_by = player.company.as_owner
 	check(player.control.enter_road_vehicle(truck), "Fixture boards the IFA")
 	var driving_mouse := Input.mouse_mode
 	var items: Array[InventoryEndpoint] = InventorySelectionService.new().discover()

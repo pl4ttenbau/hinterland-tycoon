@@ -396,6 +396,7 @@ func _check_manual_execution_and_completion(body: RoadVehicle3D) -> void:
 	body.freeze = false
 	var player: PlayerAvatar = load("res://scenes/subscenes/player.tscn").instantiate()
 	tree.root.add_child(player)
+	body.owned_by = player.company.as_owner
 	check(player.control.enter_road_vehicle(body) and not body.player_driving, "Boarding a routed road vehicle leaves it driving automatically")
 	for frame: int in range(240):
 		if body.current_velocity().length() > 2.0:

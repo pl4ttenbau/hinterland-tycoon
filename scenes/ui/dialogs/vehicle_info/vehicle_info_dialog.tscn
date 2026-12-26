@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://debfh21jesa8u" path="res://scenes/ui/dialogs/default_dialog.tscn" id="1"]
+[ext_resource type="Script" path="res://game/gamescripts/ui/dialogs/vehicle_info/vehicle_info_dialog.gd" id="2"]
+
+[node name="VehicleInfoDialog" instance=ExtResource("1")]
+script = ExtResource("2")
+dialog_key = "VehicleInfoDialog"
+title_text = "Vehicle"
+
+[node name="Rows" type="GridContainer" parent="Panel/Padding/Layout/Content" index="0"]
+layout_mode = 2
+columns = 2
+theme_override_constants/h_separation = 24
+theme_override_constants/v_separation = 12
+
+[node name="OwnerLabel" type="Label" parent="Panel/Padding/Layout/Content/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 0
+text = "Owner"
+
+[node name="VehicleOwner" type="Label" parent="Panel/Padding/Layout/Content/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_alignment = 2
+autowrap_mode = 3
+
+[node name="LoadLabel" type="Label" parent="Panel/Padding/Layout/Content/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 0
+text = "Transporting"
+
+[node name="Load" type="Label" parent="Panel/Padding/Layout/Content/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_alignment = 2
+autowrap_mode = 3
+
+[node name="HeadingLabel" type="Label" parent="Panel/Padding/Layout/Content/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 0
+text = "Heading for"
+
+[node name="Heading" type="Label" parent="Panel/Padding/Layout/Content/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_alignment = 2
+autowrap_mode = 3

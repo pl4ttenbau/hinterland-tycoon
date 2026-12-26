@@ -232,6 +232,11 @@ godot --headless --path . --script res://tests/radial_actions_test.gd -- --no-mc
 
 See `doc/circular-menu.md` for the supported actions and owned control.
 
+Residences scene: `sh tests/run-tests.sh residence_scene` checks moving a saved house into the EditorCache
+and saving cached houses into `residences_<map>.tscn`: hiding and showing the original, new and duplicated
+houses, town folders, finding the nearest town, placing houses on the ground, picking houses with a click, and that a rejected save changes nothing. It uses a throwaway map in `tmp/`,
+and only reads the real maps: every saved house needs a known type, a valid town and the right folder.
+
 Town list (lines 7d): `sh tests/run-tests.sh town_list` checks the station and
 waiting-passenger counts per town, sorting, selection, the 3 s refresh timer,
 the M key and the Towns tab of the WorldDialog.

@@ -1,11 +1,13 @@
 ## A table of every industry on the map, one row each: its name, what kind it is, how much it has made, how much
-## of that was carried away and how full its storage is. The IndustriesTab of the WorldDialog shows it.
+## of that was carried away and by whom, how rich it is and how full its storage is. The IndustriesTab of the WorldDialog shows it.
 ##
 ## What an industry makes and needs follows from its type, so it is not repeated here for every one; its own
 ## window (IndustryDialog) shows it.
 ##
-## "Total production" counts since the map was loaded, all goods together (IndustryData.produced_total), and
-## "Transported" is the share of it company vehicles have delivered elsewhere (TransportCredit). "Full" is one
+## "Produced" counts since the map was loaded, all goods together (IndustryData.produced_total), and
+## "Transported" is the share of it company vehicles have delivered elsewhere (TransportCredit), "Own trucks" the share
+## the industry has sent off itself (PrivateDeliveryService). "Wealth" is its own money, which pays for those trucks:
+## the richer, the more often it sends one. "Full" is one
 ## number for the whole industry, because all its goods share one storage: the station's when it is connected to
 ## one, else its own. At 100 % it usually has to stop. "Distance" is from where the player is now (MapDistance).
 ##
@@ -18,10 +20,10 @@ signal industry_selected(view: Industry3D)
 ## The industry's name was clicked, or its row double-clicked or confirmed with Enter.
 signal industry_opened(view: Industry3D)
 
-enum Column { NAME, TYPE, PRODUCED, TRANSPORTED, FULL, DISTANCE }
+enum Column { NAME, TYPE, PRODUCED, TRANSPORTED, OWN_TRUCKS, WEALTH, FULL, DISTANCE }
 
-const TITLES: Array[String] = ["Industry", "Type", "Total production", "Transported", "Full", "Distance"]
-const WIDTHS: Array[int] = [240, 150, 170, 130, 80, 110]
+const TITLES: Array[String] = ["Industry", "Type", "Produced", "Transported", "Own trucks", "Wealth", "Full", "Distance"]
+const WIDTHS: Array[int] = [190, 120, 100, 120, 110, 110, 70, 100]
 const REFRESH_SECONDS: float = TownList.REFRESH_SECONDS
 ## Shown where there is nothing to say: nothing made yet, or no storage.
 const NONE: String = "—"
@@ -74,6 +76,8 @@ func _sort_value(view: Variant, column: int, text: String) -> Variant:
 		return text
 	match column:
 		Column.TRANSPORTED: return view.industry.transported_share()
+		Column.OWN_TRUCKS: return view.industry.own_transported_share()
+		Column.WEALTH: return view.industry.wealth
 		Column.FULL: return fullness(view.get_inventory())
 		Column.DISTANCE: return MapDistance.km_from_player(view.industry.pos)
 		_: return super(view, column, text)
@@ -110,13 +114,16 @@ func _on_entry_activated(view: Variant) -> void:
 		industry_opened.emit(view)
 
 
-## The cells of `industry`'s row with `inventory` as its storage: "Altenpleen Farm", "Farm", "320", "35 %", "95 %", "2.1 km".
+## The cells of `industry`'s row with `inventory` as its storage: "Altenpleen Farm", "Farm", "320", "35 %", "10 %",
+## "DM 1,800", "95 %", "2.1 km".
 static func row(industry: IndustryData, inventory: GoodsInventory) -> PackedStringArray:
 	return PackedStringArray([
 		name_of(industry),
 		industry.ind_type.name,
 		str(roundi(industry.produced_total)) if not industry.ind_type.produces.is_empty() else NONE,
 		percent(industry.transported_share()),
+		percent(industry.own_transported_share()),
+		CompanyData.format_cash(roundf(industry.wealth)).trim_suffix(".00"),
 		percent(fullness(inventory)),
 		MapDistance.text(MapDistance.km_from_player(industry.pos)),
 	])

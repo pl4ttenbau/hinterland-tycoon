@@ -1,8 +1,17 @@
 @tool
 class_name EditorResidenceRoadPreview extends Node
+## Draws a line from the selected house to the road it would connect to.
+##
+## It follows the house while it is moved, so it must stay cheap: collecting the roads means searching the
+## whole map scene, so that happens once when a house is selected, not on every update. A road changed while
+## the same house stays selected is seen after selecting the house again.
 
 var _visual: MeshInstance3D
 var _elapsed: float = 0.0
+## What the line was last drawn for: the house, the map's roads at that time, and the house's exit.
+var _house_id: int = 0
+var _roads: Array[RoadCurveCandidate] = []
+var _origin: Vector3 = Vector3.INF
 
 func _enter_tree() -> void:
 	set_process(Engine.is_editor_hint())
@@ -27,18 +36,27 @@ func _process(delta: float) -> void:
 	if house == null or world == null:
 		clear_preview()
 		return
-	update_for_house(house, world)
+	if house.get_instance_id() != _house_id:
+		update_for_house(house, world)
+	elif ResidenceRoadConnector.exit_for(house) != _origin:
+		_draw_connection(house, world)
 
 ## Live debug only: does not modify the saved house connection or mark a scene dirty.
 func update_for_house(house: Node3D, world: Node) -> void:
-	var roads: Array[RoadCurveCandidate] = ResidenceRoadConnector.prepare_editor_roads(ResidenceRoadConnector.editor_roads(world))
+	_house_id = house.get_instance_id()
+	_roads = ResidenceRoadConnector.prepare_editor_roads(ResidenceRoadConnector.editor_roads(world))
+	_draw_connection(house, world)
+
+func _draw_connection(house: Node3D, world: Node) -> void:
 	var origin: Vector3 = ResidenceRoadConnector.exit_for(house)
-	var connection = ResidenceRoadConnector.find_prepared(origin, roads)
+	_origin = origin
+	var connection: RoadConnection = ResidenceRoadConnector.find_prepared(origin, _roads)
 	if connection == null:
-		clear_preview()
+		# Only the line goes: the house may come back into reach of a road.
+		_remove_visual()
 		return
 	var endpoint: Vector3
-	for road: RoadCurveCandidate in roads:
+	for road: RoadCurveCandidate in _roads:
 		if road.num == connection.road_num:
 			endpoint = road.curve.sample_baked(connection.dist_from_zero)
 			break
@@ -47,7 +65,7 @@ func update_for_house(house: Node3D, world: Node) -> void:
 
 func _ensure_preview_visual(world: Node) -> void:
 	if is_instance_valid(_visual) and _visual.get_parent() != world:
-		clear_preview()
+		_remove_visual()
 	if not is_instance_valid(_visual):
 		_visual = MeshInstance3D.new()
 		_visual.name = "_ResidenceRoadPreview"
@@ -74,6 +92,12 @@ func _create_connection_mesh(origin: Vector3, endpoint: Vector3) -> ImmediateMes
 
 
 func clear_preview() -> void:
+	_house_id = 0
+	_roads = []
+	_origin = Vector3.INF
+	_remove_visual()
+
+func _remove_visual() -> void:
 	if is_instance_valid(_visual):
 		_visual.get_parent().remove_child(_visual)
 		_visual.queue_free()

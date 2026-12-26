@@ -38,7 +38,7 @@ func calc_offset_to_previous(i_in_train: int)-> float:
 	return half_own_length + half_other_length
 #endregion
 
-## Clicked in the world (VehicleCollider): the player gets into the train.
+## Clicked in the world (VehicleCollider): the player gets into the train, or sees whose it is.
 func on_click() -> bool:
 	var player: PlayerAvatar = GlobalState.player
-	return is_instance_valid(player) and player.control.enter_vehicle(self)
+	return is_instance_valid(player) and player.control.click_vehicle(self)

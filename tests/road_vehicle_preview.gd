@@ -111,6 +111,7 @@ func _restart() -> void:
 			player.control.exit_vehicle()
 		vehicle.free()
 	vehicle = manager.spawn_road_vehicle("trabant_601_green", [9101])
+	vehicle.owned_by = player.company.as_owner
 	overview.make_current()
 	GlobalState.active_cam = overview
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE

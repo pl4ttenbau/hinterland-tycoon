@@ -1,0 +1,93 @@
+{
+  "key": "sakhalin_covered_wagon",
+  "display_name": "Sakhalin Covered Wagon No. 2853",
+  "source_blend": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/rail/sakhalin_covered_wagon_2853/blend/sakhalin_covered_wagon_2853_v04_running_gear.blend",
+  "source_sha256": "1901c09706af73336f545dace6220908963c69dc26b77fe55683edc90561b46f",
+  "source_modified": false,
+  "user_mesh_and_export_preserved": true,
+  "meshes": 1,
+  "materials": 1,
+  "triangles": 7056,
+  "texture_uv_channel": "TEXCOORD_0",
+  "normal_strength": 0.6,
+  "gltf_bounds_xyz_metres": [
+    [
+      -1.259899497,
+      1.259899497
+    ],
+    [
+      -0.028,
+      3.305
+    ],
+    [
+      -3.5,
+      3.5
+    ]
+  ],
+  "historical_source_gauge_mm": 1067,
+  "game_gauge_mm": 1000,
+  "wrapper_scale_xyz": [
+    0.9372071227741331,
+    1,
+    1
+  ],
+  "tread_y_metres": 0,
+  "flange_min_y_metres": -0.028,
+  "coupler_reference_z_metres": [
+    -3.48,
+    3.48
+  ],
+  "coupler_outer_contact_planes_z_metres": [
+    -3.5,
+    3.5
+  ],
+  "coupler_height_y_metres": 0.755,
+  "catalog_length_metres": 7.0,
+  "length_basis": "Measured outer coupler contact planes; body is 6.24 m, source coupler assembly reference origins are 6.96 m apart.",
+  "collider_size_xyz_metres": [
+    2.361574,
+    3.305,
+    6.24
+  ],
+  "operating_specs": {
+    "status": "PROVISIONAL gameplay estimates authorized by user; no class-specific technical source established",
+    "empty_mass_tonnes": 8,
+    "maximum_speed_kmh": 60,
+    "game_freight_capacity": 15,
+    "capacity_basis": "Game freight units, not an independently established prototype payload rating",
+    "purchase_price_dm": 7400,
+    "motor": false
+  },
+  "provenance": {
+    "maker_record": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/rail/sakhalin_covered_wagon_2853/MAKER.md",
+    "geometry_and_textures": "Original photo-based reconstruction and authored procedural artwork; no photograph pixels included",
+    "unresolved": "Exact Japanese class, maker, technical drawing, original operating dimensions and Soviet modifications are unverified."
+  },
+  "input_sha256": {
+    "mesh/sakhalin_covered_wagon.gltf": "475340f2e958ab9c5d893f49fd6d1b909bba1934a4027176e0c86352d0624918",
+    "mesh/sakhalin_covered_wagon.bin": "5fb59162f2db8f9170b0c9a096258798107cef99f16b40d34ce8fef8fd881e16",
+    "mesh/tex/2853_normal_2048.png": "5136a9075d9fa0fdca09191e30b7361edb4d6db3f3733d618aafb75ebc22281d",
+    "mesh/tex/2853_basecolor_2048.png": "5abdc832219c83dbf607e6ce837a268679a8daa0fd978f390c5796e324470834",
+    "mesh/tex/2853_roughness_2048.png": "83d38227eab4d53efc21aa70f8f179072c0d1a44f6b32fd2aa9eb9a17043eee2",
+    "mesh/mesh_sakhalin_covered_wagon.tscn": "3d795d4f18d9d40b647a375c9d81c176ef7358e6e7686b7115a532206b662b6e"
+  },
+  "verification": {
+    "passed": true,
+    "checks": [
+      "catalog and price",
+      "exact 1000 mm depot filter",
+      "single atlas and normal map",
+      "collider and no camera",
+      "gauge fit and tread plane",
+      "coupler spacing",
+      "TG16 factory consist",
+      "forward movement and braking"
+    ],
+    "scene_loaded_in_connected_editor": true,
+    "scene_reference_issues": [],
+    "unrelated_project_reference_errors": 13,
+    "map_play_session": false,
+    "broad_test_suite": false
+  },
+  "preview": "User creates preview.png; none generated."
+}

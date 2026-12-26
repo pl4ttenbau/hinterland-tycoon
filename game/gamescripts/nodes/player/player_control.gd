@@ -47,6 +47,24 @@ func interaction_anchor() -> Node3D:
 	return active_camera()
 
 
+## Whether `vehicle` (a RoadVehicle3D or Train3D) belongs to the player's company. The player can't drive or ride in
+## anything else, nobody's vehicles included (user, 2026-12-25).
+func owns(vehicle: Node3D) -> bool:
+	if not is_instance_valid(vehicle) or not is_instance_valid(avatar):
+		return false
+	var whose := vehicle.get(&"owned_by") as OwnerData
+	return whose != null and whose == avatar.company.as_owner
+
+
+## The player clicked `vehicle` (a RoadVehicle3D or a RailVehicle3D) in the world: they get into their own, and see whose
+## it is for any other (VehicleInfoDialog). Returns whether the click did something.
+func click_vehicle(vehicle: Node3D) -> bool:
+	var whole: Node3D = vehicle.train3d if vehicle is RailVehicle3D else vehicle
+	if not is_instance_valid(whole):
+		return false
+	return enter_vehicle(vehicle) if owns(whole) else GameDialog.open(VehicleInfoDialog.create(whole))
+
+
 func enter_vehicle(vehicle: Node3D) -> bool:
 	if vehicle is RoadVehicle3D:
 		return enter_road_vehicle(vehicle)
@@ -69,7 +87,7 @@ func enter_road_vehicle(vehicle: RoadVehicle3D) -> bool:
 
 func _board(vehicle: Node3D, camera: Camera3D) -> bool:
 	if not vehicle.is_inside_tree() or vehicle.is_queued_for_deletion() \
-			or not is_instance_valid(camera) or not camera.is_inside_tree():
+			or not is_instance_valid(camera) or not camera.is_inside_tree() or not owns(vehicle):
 		return false
 	if _vehicle == vehicle:
 		return true

@@ -200,6 +200,7 @@ func test_drive() -> bool:
 	check(fork.setting.current.connected == main_out.num, "At departure the switch still leads to the main line")
 	var player: PlayerAvatar = load("res://scenes/subscenes/player.tscn").instantiate()
 	tree.root.add_child(player)
+	train.owned_by = player.company.as_owner
 	check(player.control.enter_train(train) and not train.player_driving, "Boarding a routed train leaves it in automatic control")
 
 	check(drive_plan(train, func() -> bool: return executor.current_point == 1), "The train reaches the marker: %s" % executor.status)
@@ -281,6 +282,7 @@ func test_route_dialog() -> bool:
 	var reverse_button := controls.find_child("ReverseButton", true, false) as Button
 	var player: PlayerAvatar = load("res://scenes/subscenes/player.tscn").instantiate()
 	tree.root.add_child(player)
+	train.owned_by = player.company.as_owner
 	check(player.control.enter_train(train) and train.player_driving, "An idle train boards in manual control")
 	# The draft starts as a copy of the train's plan; start from an empty one.
 	train.route_plan = RoutePlan.new()

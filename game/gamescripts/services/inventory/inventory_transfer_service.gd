@@ -157,7 +157,7 @@ static func transfer(source: InventoryEndpoint, target: InventoryEndpoint, stack
 			# Only what didn't come from this very place is delivered; the rest is just put back.
 			var target_id: int = to.get_instance_id()
 			moved_delivery = maxf(0.0, amount - float(origins.get(target_id, 0.0)))
-			TransportCredit.credit(key, origins, target_id)
+			TransportCredit.credit(key, origins, target_id, target.position())
 		to.deliveries.mark_delivered(key, moved_delivery)
 		# Passengers taken on from a stop count as picked up for its town (lines 7c, TownSatisfaction).
 		if good.is_passenger() and destination >= 0:

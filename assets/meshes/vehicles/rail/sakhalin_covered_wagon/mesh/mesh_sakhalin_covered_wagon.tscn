@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://dm2rm7n2bx3u5"]
+
+[ext_resource type="PackedScene" uid="uid://rbfjtlnr28kk" path="res://assets/meshes/vehicles/rail/sakhalin_covered_wagon/mesh/sakhalin_covered_wagon.gltf" id="1_0u2fs"]
+[ext_resource type="Script" uid="uid://bi0j5magigg3g" path="res://game/gamescripts/nodes/vehicle/vehicle_mesh_3d.gd" id="2_n8c18"]
+
+[node name="MeshSakhalinCoveredWagon" unique_id=2029127571 instance=ExtResource("1_0u2fs")]
+script = ExtResource("2_n8c18")
+
+[node name="Sakhalin wagon 2853" parent="." index="0" unique_id=1567069521]
+layers = 64
+visibility_range_end = 220.0
+visibility_range_end_margin = 22.0

@@ -233,6 +233,8 @@ func _add_fixture_player(fixture: DrivingFixture) -> void:
 	fixture.walking_process_mode = fixture.player.process_mode
 	fixture.walking_mask = fixture.player.collision_mask
 	fixture.walking_layer = fixture.player.collision_layer
+	if is_instance_valid(fixture.body):
+		fixture.body.owned_by = fixture.avatar.company.as_owner
 
 func _test_takeover(fixture: DrivingFixture) -> bool:
 	_add_fixture_player(fixture)
@@ -554,6 +556,7 @@ func test_spawn_dialog() -> bool:
 	company.cash = CompanyData.STARTING_CASH
 	(dialog.get_node("%OkButton") as Button).pressed.emit()
 	check(fixture.manager.road_vehicles.size() == 1, "Buy button creates the selected car")
+	check(fixture.manager.road_vehicles[0].owned_by == company.as_owner, "It belongs to the company")
 	check(company.cash == CompanyData.STARTING_CASH - price and company.spending == price, "A road purchase charges its catalog price")
 	await tree.process_frame
 	check(UiState.current_diag == null and UiState.movement_blocked == previous_blocked, "Successful spawning closes the dialog and restores controls")

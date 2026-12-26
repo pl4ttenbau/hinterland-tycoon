@@ -64,6 +64,8 @@ func run() -> void:
 	var road_vehicle := RoadVehicle3D.of("trabant_601_green")
 	road_vehicle.freeze = true
 	add_child(road_vehicle)
+	check(not player.control.enter_road_vehicle(road_vehicle), "Nobody's vehicle can't be boarded")
+	road_vehicle.owned_by = player.company.as_owner
 	check(player.control.enter_road_vehicle(road_vehicle), "Fixture boards a road vehicle")
 	check("Company" in _ids(menu) and "Game Menu" in _ids(menu), "Both new menu dialogs remain available inside a vehicle")
 	check("Prospect" in _ids(menu), "Prospect remains in the road-vehicle menu")
@@ -75,6 +77,8 @@ func run() -> void:
 	var locomotive := RailVehicle3D.new()
 	locomotive.train3d = train
 	train.locomotive = locomotive
+	locomotive.vehicle_obj = VehicleData.new()
+	locomotive.vehicle_obj.owned_by = player.company.as_owner
 	var train_camera := Camera3D.new()
 	train_camera.name = "Camera3D"
 	locomotive.add_child(train_camera)
@@ -344,6 +348,8 @@ func _test_prospect(menu: RadialActionMenu, handler: ActionHandler, road_vehicle
 		check(UiState.current_diag == null and body.process_mode == Node.PROCESS_MODE_WHEN_PAUSED, "Closing Prospect restores the walking state")
 		body.global_position = captured_position + Vector3.RIGHT
 		await _test_survey_marker(handler, prospecting, expected)
+	# This fixture has a player, and so a company, of its own.
+	road_vehicle.owned_by = player_scene.company.as_owner
 	check(player_scene.control.enter_road_vehicle(road_vehicle), "Prospect fixture boards a road vehicle")
 	check(handler._on_action_triggered("Prospect"), "Prospect dispatches from the vehicle menu")
 	dialog = UiState.current_diag as ProspectDialog

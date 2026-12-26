@@ -286,6 +286,10 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
+[sub_resource type="FontVariation" id="Font_heading_spaced"]
+base_font = ExtResource("7_wb1s4")
+spacing_glyph = 2
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_headline_underline"]
 content_margin_left = 0.0
 content_margin_top = 0.0
@@ -567,6 +571,56 @@ corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
+[sub_resource type="StyleBoxFlat" id="Table_row_hover"]
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+bg_color = Color(0.25882354, 0.34117648, 0.24313726, 0.7)
+border_color = Color(0, 0, 0, 0)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="Table_row_hover_selected"]
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+bg_color = Color(0.38431373, 0.4862745, 0.33333334, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.9019608, 0.7294118, 0.39607844, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="Table_header_hover"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0.25882354, 0.34117648, 0.24313726, 1)
+border_width_bottom = 2
+border_color = Color(0.9019608, 0.7294118, 0.39607844, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+
+[sub_resource type="StyleBoxFlat" id="Table_header"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0.1882353, 0.24313726, 0.19215687, 1)
+border_width_bottom = 2
+border_color = Color(0.59607846, 0.63529414, 0.5294118, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+
 [sub_resource type="StyleBoxFlat" id="Scroll_vertical_normal"]
 content_margin_left = 6.0
 content_margin_top = 10.0
@@ -635,60 +689,6 @@ corner_radius_bottom_left = 5
 color = Color(0.4, 0.4745098, 0.41568628, 1)
 thickness = 2
 vertical = true
-
-[sub_resource type="StyleBoxFlat" id="Table_header"]
-content_margin_left = 10.0
-content_margin_top = 4.0
-content_margin_right = 10.0
-content_margin_bottom = 6.0
-bg_color = Color(0.1882353, 0.24313726, 0.19215687, 1)
-border_width_bottom = 2
-border_color = Color(0.59607846, 0.63529414, 0.5294118, 1)
-corner_radius_top_left = 5
-corner_radius_top_right = 5
-
-[sub_resource type="StyleBoxFlat" id="Table_header_hover"]
-content_margin_left = 10.0
-content_margin_top = 4.0
-content_margin_right = 10.0
-content_margin_bottom = 6.0
-bg_color = Color(0.25882354, 0.34117648, 0.24313726, 1)
-border_width_bottom = 2
-border_color = Color(0.9019608, 0.7294118, 0.39607844, 1)
-corner_radius_top_left = 5
-corner_radius_top_right = 5
-
-[sub_resource type="StyleBoxFlat" id="Table_row_hover"]
-content_margin_left = 10.0
-content_margin_top = 8.0
-content_margin_right = 10.0
-content_margin_bottom = 8.0
-bg_color = Color(0.25882354, 0.34117648, 0.24313726, 0.7)
-border_color = Color(0, 0, 0, 0)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
-
-[sub_resource type="StyleBoxFlat" id="Table_row_hover_selected"]
-content_margin_left = 10.0
-content_margin_top = 8.0
-content_margin_right = 10.0
-content_margin_bottom = 8.0
-bg_color = Color(0.38431373, 0.4862745, 0.33333334, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.9019608, 0.7294118, 0.39607844, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
-
-[sub_resource type="FontVariation" id="Font_heading_spaced"]
-base_font = ExtResource("7_wb1s4")
-spacing_glyph = 2
 
 [resource]
 resource_name = "Hinterland — Green Enamel"

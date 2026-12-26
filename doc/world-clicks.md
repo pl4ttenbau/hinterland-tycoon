@@ -10,7 +10,7 @@ How a mouse click reaches a house, a station or a train, and how to make somethi
 4. A `ClickableCollider` passes it up to the first node with an `on_click()`, starting with itself and
    going up through its parents.
 5. That node decides what happens: `Residence3D` opens its dialog, `RailJunction3D` flips the switch,
-   `RailVehicle3D` lets the player board.
+   `RailVehicle3D` lets the player board, or shows whose train it is when it isn't theirs.
 
 `on_click()` returns whether the click did something. There is deliberately none in `GameEntity3D`:
 otherwise every view would count as clickable. `RoadVehicle3D` is its own physics body, so the handler

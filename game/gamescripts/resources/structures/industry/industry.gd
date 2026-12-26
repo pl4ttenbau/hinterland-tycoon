@@ -3,7 +3,10 @@ class_name IndustryData extends GameEntityData
 
 @export var pos: Vector3
 @export var ind_type: IndustryType
-@export var ind_name: String
+@export var ind_name: String:
+	set(value):
+		ind_name = value
+		as_owner.owner_name = value
 ## Player-built mines draw from these shared deposit cells.
 @export_storage var mine_reserves: Array[MineralReserve] = []
 
@@ -20,12 +23,31 @@ var _station_connection: WeakRef = null
 
 static var _last_ind_num: int = 0
 
+#region Wealth
+## What every industry has at the start, in DM: enough for a first rented truck before anyone has moved its goods.
+const STARTING_WEALTH: float = 1_000.0
+
+## The industry as an owner, of the trucks it rents, with its money.
+@export_storage var as_owner: OwnerData = OwnerData.of(EnumOwnerKind.INDUSTRY, "", STARTING_WEALTH)
+## The money of as_owner, in DM. It earns when goods it made are delivered (TransportCredit; how much is up to
+## CargoValue), and pays the rent for its own trucks (IndustryTruckRun). Not to be confused with TownData.wealth.
+var wealth: float:
+	set(value): as_owner.money = value
+	get(): return as_owner.money
+## Who the industry belongs to, like VehicleData.owned_by. Not the same as as_owner: that is the industry owning things,
+## this is someone owning the industry. At first every industry is its own, also a mine the player has built.
+## Its money and trucks stay its own whoever owns it.
+@export_storage var owned_by: OwnerData = as_owner
+#endregion
+
 #region Statistics
 ## Everything this industry has made since the map was loaded, all goods added together, in units. The
 ## Industries tab of the WorldDialog shows these numbers.
 var produced_total: float = 0.0
 ## How much of that company vehicles have delivered somewhere else.
 var transported_total: float = 0.0
+## How much its own rented trucks have delivered (IndustryTruckRun). Not part of transported_total, the player's share.
+var own_transported_total: float = 0.0
 
 
 ## A batch is finished (IndustryProduction).
@@ -34,14 +56,30 @@ func record_production(amount: float) -> void:
 
 
 ## Goods made here were delivered elsewhere (TransportCredit). Never counts more than was made: a station can also
-## pass on the same good from another place.
-func record_transport(amount: float) -> void:
-	transported_total = minf(produced_total, transported_total + amount)
+## pass on the same good from another place. Returns how much of `amount` counted.
+func record_transport(amount: float) -> float:
+	var counted: float = clampf(amount, 0.0, _not_transported())
+	transported_total += counted
+	return counted
+
+
+## Its own truck delivered goods made here. Both kinds together never count more than was made.
+func record_own_transport(amount: float) -> void:
+	own_transported_total += clampf(amount, 0.0, _not_transported())
+
+
+func _not_transported() -> float:
+	return maxf(0.0, produced_total - transported_total - own_transported_total)
 
 
 ## The share of its production that was delivered elsewhere, 1.0 = all; -1 while it has made nothing.
 func transported_share() -> float:
 	return transported_total / produced_total if produced_total > 0.0 else -1.0
+
+
+## The share its own rented trucks delivered, counted like transported_share().
+func own_transported_share() -> float:
+	return own_transported_total / produced_total if produced_total > 0.0 else -1.0
 #endregion
 
 #region Scene Callbacks

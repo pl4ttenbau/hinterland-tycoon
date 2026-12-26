@@ -238,7 +238,7 @@ func _road_has_dependencies(road: RoadData) -> bool:
 			if depot.road_num == road.num:
 				return true
 	if is_instance_valid(Managers.vehicles):
-		for vehicle: RoadVehicle3D in Managers.vehicles.road_vehicles:
+		for vehicle: RoadVehicle3D in Managers.vehicles.all_road_vehicles():
 			if not is_instance_valid(vehicle):
 				continue
 			if vehicle.plan_execution.references_road_nodes(road.num) \
@@ -250,7 +250,7 @@ func _road_has_dependencies(road: RoadData) -> bool:
 func _road_has_active_vehicle(road: RoadData) -> bool:
 	var view: RoadWay3D = storage.find_container(road.num)
 	if Managers.roads == self and is_instance_valid(view) and is_instance_valid(Managers.vehicles):
-		for vehicle: RoadVehicle3D in Managers.vehicles.road_vehicles:
+		for vehicle: RoadVehicle3D in Managers.vehicles.all_road_vehicles():
 			if is_instance_valid(vehicle) and vehicle.uses_road(view):
 				return true
 	return false

@@ -6,6 +6,11 @@ class_name VehicleData extends GameEntityData
 # optional: only rail vehicles have a train (yet)
 @export var train: TrainData
 
+## Whose vehicle it is: the player's company for bought ones, an industry for its rented trucks; null for nobody's.
+## Each vehicle of a train has its own, so it keeps it when trains are coupled or split. The player can only drive their
+## own (PlayerControl.owns()). Not called `owner`, which every Godot node already has with another meaning.
+@export_storage var owned_by: OwnerData
+
 static var _last_num: int = 0
 
 #region Initialization

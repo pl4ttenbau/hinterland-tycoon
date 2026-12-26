@@ -4240,8 +4240,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1201, 21.9, 2938.3)
 curve = SubResource("Curve3D_nf8pd")
 script = ExtResource("4_axtmg")
 num = 111
-infr_name = "Drawn rail"
-rail_gauge = "NORMAL_GAUGE"
+infr_name = "Siedenbollentin Track 1 DKBO"
+rail_gauge = "750_MM"
 autosmooth = true
 
 [node name="RailTrack_112" type="Path3D" parent="EditorInfr/EditorRails" unique_id=518788479]
@@ -4249,8 +4249,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1201, 21.9, 2938.3)
 curve = SubResource("Curve3D_crgap")
 script = ExtResource("4_axtmg")
 num = 112
-infr_name = "Drawn rail"
-rail_gauge = "NORMAL_GAUGE"
+infr_name = "Siedenbollentin Track 2 DKBO"
+rail_gauge = "750_MM"
 autosmooth = true
 
 [node name="RailTrack_113" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1354784067]
@@ -4258,8 +4258,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1175.63, 18.37, 3031.97)
 curve = SubResource("Curve3D_tkhjl")
 script = ExtResource("4_axtmg")
 num = 113
-infr_name = "Drawn rail"
-rail_gauge = "NORMAL_GAUGE"
+infr_name = "Siedenbollentin Southwards DKBO"
+rail_gauge = "750_MM"
 autosmooth = true
 
 [node name="RailTrack_114" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1664179201]

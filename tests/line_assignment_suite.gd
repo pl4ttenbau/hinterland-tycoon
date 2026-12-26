@@ -319,6 +319,9 @@ func test_scrap() -> bool:
 	Managers.lines = lines
 	var ring: TransitLine = _road_line("Ring")
 	var car: RoadVehicle3D = _car()
+	car.owned_by = OwnerData.of(EnumOwnerKind.INDUSTRY, "VEB Holz", 0.0)
+	check(VehicleScrapper.scrap(car) == "This vehicle belongs to VEB Holz." and is_instance_valid(car), "Somebody else's truck can't be scrapped")
+	car.owned_by = OwnerData.of(EnumOwnerKind.PLAYER, "Your company", 0.0)
 	LineAssignment.assign(car, ring)
 	var heard: Array = []
 	var listener := func(vehicle: Node, line_num: int) -> void: heard.append([vehicle, line_num, vehicle.line_num, vehicle.plan_execution.running])

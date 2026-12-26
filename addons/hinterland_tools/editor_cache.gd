@@ -13,6 +13,19 @@ var save_roads_json = Callable(self, "do_save_roads_json")
 @export_tool_button("Save Rails JSON")
 var save_rails_json = Callable(self, "do_save_rails_json")
 
+@export_group("Save Scene")
+## Writes the houses in this cache into world/<map>/mapscenes/residences_<map>.tscn (backed up first) and
+## removes them from the cache. See ResidenceSceneStore.
+@export_tool_button("Save Residences")
+var save_residences = Callable(self, "do_save_residences")
+
+func do_save_residences() -> void:
+	var bus: Node = HinterlandEditorSignals.instance
+	if not is_instance_valid(bus):
+		push_warning("Enable HinterlandTools to save residences.")
+		return
+	bus.residences_save_requested.emit(self)
+
 func do_save_roads_json() -> void:
 	request_save(EnumInfrDomain.ROAD)
 
@@ -33,6 +46,14 @@ func _ready() -> void:
 		visible = false
 		return
 	_prepare_existing.call_deferred()
+	# Deleting a cached house gives up its move, so the saved house has to show up again.
+	child_exiting_tree.connect(_refresh_residences.unbind(1), CONNECT_DEFERRED)
+	_refresh_residences.call_deferred()
+
+## Not while the whole map scene is being closed or switched away from.
+func _refresh_residences() -> void:
+	if is_inside_tree() and get_parent() is WorldMapScene:
+		ResidenceSceneStore.refresh_source_visibility(get_parent())
 
 func _prepare_existing() -> void:
 	if not is_inside_tree() or not get_parent() is WorldMapScene:

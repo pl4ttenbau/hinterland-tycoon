@@ -57,6 +57,11 @@ var plan_execution := preload("res://game/gamescripts/services/routing/road_plan
 ## LineAssignment only, which also gives the vehicle a copy of the line's plan.
 @export var line_num: int = 0
 
+## Whose it is (VehicleData.owned_by).
+var owned_by: OwnerData:
+	set(value): vehicle_obj.owned_by = value
+	get(): return vehicle_obj.owned_by if vehicle_obj != null else null
+
 ## Temporary driving geometry and progress, not a service itinerary or pathfinder.
 var route := RoadVehicleRoute.new()
 var player_driving: bool = false
@@ -545,8 +550,8 @@ func uses_road(road: RoadWay3D) -> bool:
 	var collider: Node = hit.get("collider")
 	return collider != null and road.is_ancestor_of(collider)
 
-## Clicked in the world: the player gets in. The vehicle is its own physics body, so
+## Clicked in the world: the player gets in, or sees whose it is. The vehicle is its own physics body, so
 ## BaseEntityClickHandler asks it directly.
 func on_click() -> bool:
 	var player: PlayerAvatar = GlobalState.player
-	return is_instance_valid(player) and player.control.enter_vehicle(self)
+	return is_instance_valid(player) and player.control.click_vehicle(self)

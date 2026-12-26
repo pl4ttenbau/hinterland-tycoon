@@ -60,6 +60,14 @@ func test_connections() -> bool:
 	var along_bend = CONNECTOR.find_on_roads(Vector3(30, 1, 30), [road])
 	check(along_bend != null and along_bend.dist_from_zero > Vector3(30, 0, 30).length() + 5, "Curved-road offset follows the bend")
 	check(is_equal_approx(along_bend.dist_from_zero, bent.get_baked_length()), "Curve endpoint offset equals its baked length")
+	# Roads out of reach are ruled out by their box. A bend can lie far outside the points alone.
+	var bow := Curve3D.new()
+	bow.add_point(Vector3.ZERO, Vector3.ZERO, Vector3(0, 0, 200))
+	bow.add_point(Vector3(100, 0, 0), Vector3(0, 0, 200))
+	road.curve = bow
+	check(CONNECTOR.find_on_roads(Vector3(50, 0, 195), [road]) != null, "A road bending far from its points is still found")
+	var boxed := RoadCurveCandidate.from_curve(1, bow, Transform3D.IDENTITY)
+	check(boxed.may_reach(Vector3(50, 0, 195), 50.0) and not boxed.may_reach(Vector3(50, 0, 600), 50.0), "Only distant roads are ruled out")
 	road.curve = Curve3D.new()
 	check(CONNECTOR.find_on_roads(Vector3.ZERO, [road]) == null, "Empty curves are skipped")
 	return true
@@ -149,6 +157,14 @@ func test_editor_batch() -> bool:
 	var visual: MeshInstance3D = world.get_node_or_null("_ResidenceRoadPreview")
 	check(visual != null and visual.owner == null and visual.mesh.get_surface_count() == 1, "Connection preview renders without being saved into the map")
 	check(house.road_connection == saved_connection, "Preview does not modify saved connection data")
+	# Moving the house reuses the roads collected when it was selected.
+	var collected: Array = preview._roads
+	house.position.z = 200
+	preview._draw_connection(house, world)
+	check(world.get_node_or_null("_ResidenceRoadPreview") == null, "The line goes when the house leaves the road's reach")
+	house.position.z = 0
+	preview._draw_connection(house, world)
+	check(world.get_node_or_null("_ResidenceRoadPreview") != null and is_same(preview._roads, collected), "It comes back without collecting the roads again")
 	edited.position.z = 100
 	preview.update_for_house(house, world)
 	check(world.get_node_or_null("_ResidenceRoadPreview") == null, "Preview disappears when the road moves beyond 50 metres")

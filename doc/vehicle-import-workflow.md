@@ -783,3 +783,38 @@ the same axis conventions as rail vehicles. Trams will move like rail vehicles
   Godot MCP was already connected; rescanned files without changing the user's
   running scene. No interactive purchase/manual driving or visual render review
   performed in this deployment. No `preview.png` generated.
+
+
+## Sakhalin covered wagon No. 2853 — WIP integration, 2026-12-26
+
+Key `sakhalin_covered_wagon`, display name `Sakhalin Covered Wagon No. 2853`.
+Unpowered covered freight wagon, catalog gauge 1000 mm for the game's Sakhalin
+network. Added `model_sakhalin_covered_wagon.tscn` with `RailVehicle3D`, the existing
+inherited mesh instance and a fitted clickable collider; no driving camera.
+Original inherited scene UID, `Sakhalin wagon 2853` imported node, Vehicles layer,
+220/22 m visibility, glTF/binary/textures and editable source remain unchanged.
+One mesh, one material, 7,056 triangles, UV0 and three 2048² colour/roughness/normal
+maps; imported normal strength .6. Source provenance: original photo-based model
+and procedural artwork; see the asset-library `MAKER.md` recorded in the report.
+
+The source is modelled to historical 1067 mm gauge. An X-only wrapper scale
+`1000/1067` fits the game's metre-gauge track without changing the source asset,
+height, wheelbase or longitudinal coupling spacing. Treads stay at Y=0, flanges
+extend to −.028 m. Source width is 2.519799 m, roof height 3.305 m, body length
+6.24 m. Collider is 2.361574 × 3.305 × 6.24 m centred at (0, 1.6525, 0), excluding
+projecting couplers. Outer coupler contact planes are at Z=±3.5 m, giving **7.0 m
+catalog length**. Source coupler assembly reference origins are at ±3.48 m; these
+are not the outer contact planes. Nominal coupler centre height is .755 m.
+
+User-authorized WIP estimates: **8 t empty, 15 FREIGHT game units, 60 km/h**.
+Formula price: **DM 7,400**. These are balancing estimates, not verified historical
+specifications or a measured prototype payload. Exact Japanese class, maker,
+original operating specifications and Soviet rebuild details remain unresolved.
+
+Focused actual-scene checks passed: catalog/price, exact 1000 mm depot filter,
+single atlas and normal map, collider/no camera, gauge correction and tread plane,
+adjacent contact-plane spacing, factory spawning behind the Sakhalin TG16,
+forward movement and braking. Wrapper loads in the connected editor. No map
+session or broad test suite. Reference checker has no findings for this vehicle;
+existing unrelated addon issues remain. Hashes and measurements are saved in
+`import_report.json`. The user supplies `preview.png`; none generated.

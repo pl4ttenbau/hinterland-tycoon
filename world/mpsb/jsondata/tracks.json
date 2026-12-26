@@ -4256,8 +4256,8 @@
 	},
 	{
 		"num": 111,
-		"name": "Drawn rail",
-		"type": "NORMAL_GAUGE",
+		"name": "Siedenbollentin Track 1 DKBO",
+		"type": "750_MM",
 		"points": [
 			{
 				"pos": [1201.00, 21.90, 2938.30],
@@ -4309,8 +4309,8 @@
 	},
 	{
 		"num": 112,
-		"name": "Drawn rail",
-		"type": "NORMAL_GAUGE",
+		"name": "Siedenbollentin Track 2 DKBO",
+		"type": "750_MM",
 		"points": [
 			{
 				"pos": [1201.00, 21.90, 2938.30],
@@ -4362,8 +4362,8 @@
 	},
 	{
 		"num": 113,
-		"name": "Drawn rail",
-		"type": "NORMAL_GAUGE",
+		"name": "Siedenbollentin Southwards DKBO",
+		"type": "750_MM",
 		"points": [
 			{
 				"pos": [1175.63, 18.37, 3031.97],

@@ -319,7 +319,14 @@ func test_depot() -> bool:
 			tram.movement.move_forwards(1.0 / 60.0)
 		check(absf(tram.movement.m_passed_since_start - (tram.length_in_m() + VehiclePlacer.TRAM_DEPOT_CLEARANCE_METRES)) < 0.01,
 			"The tram rolls out by its length plus the clearance and stops")
-	check(placer.spawn_tram_at_depot(KEY, depot) != null, "Once the exit is clear, the next tram can be bought")
+	var old_player: PlayerAvatar = GlobalState.player
+	var player := PlayerAvatar.new()
+	GlobalState.player = player
+	var next: Train3D = placer.spawn_tram_at_depot(KEY, depot)
+	check(next != null, "Once the exit is clear, the next tram can be bought")
+	check(next != null and next.owned_by == player.company.as_owner, "It belongs to the company")
+	GlobalState.player = old_player
+	player.free()
 
 	# The buy dialog lists only trams.
 	var action: Node = load("res://game/gamescripts/actions/spawn_action.gd").new()

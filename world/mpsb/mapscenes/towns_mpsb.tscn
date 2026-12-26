@@ -76,7 +76,7 @@ metadata/_custom_type_script = "uid://c6m8uuhbclnhd"
 [sub_resource type="Resource" id="Resource_d52qy"]
 script = ExtResource("3_icu33")
 town_name = "Daberkow-Bartow"
-pos_xz = Vector2(824.9, 2017.2)
+pos_xz = Vector2(918.8, 2137.6)
 is_minor = true
 num = 9
 type = 5
@@ -215,6 +215,7 @@ metadata/_custom_type_script = "uid://c6m8uuhbclnhd"
 [sub_resource type="Resource" id="Resource_gj2ut"]
 script = ExtResource("3_icu33")
 town_name = "Iven-Janow"
+pos_xz = Vector2(1256.2, 2312.9)
 num = 25
 type = 5
 metadata/_custom_type_script = "uid://c6m8uuhbclnhd"

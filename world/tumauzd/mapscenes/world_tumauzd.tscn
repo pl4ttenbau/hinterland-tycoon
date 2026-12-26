@@ -3,7 +3,6 @@
 [ext_resource type="Script" uid="uid://dfps4gg6r750j" path="res://game/gamescripts/nodes/world/collections/world_map_scene.gd" id="1_world"]
 [ext_resource type="PackedScene" uid="uid://5u6bdrd3foye" path="res://world/tumauzd/mapscenes/terrain/terrain_tumauzd.tscn" id="2_terrain"]
 [ext_resource type="PackedScene" uid="uid://bkox8ym3do2eb" path="res://assets/packed/environment/day_environment.tscn" id="3_environment"]
-[ext_resource type="Script" uid="uid://bseoc0cy4oqv8" path="res://game/gamescripts/nodes/world/collections/world_houses.gd" id="4_residences"]
 [ext_resource type="PackedScene" path="res://world/tumauzd/mapscenes/towns_tumauzd.tscn" id="5_towns"]
 [ext_resource type="PackedScene" path="res://world/tumauzd/mapscenes/editorobjects_tumauzd.tscn" id="6_editor"]
 [ext_resource type="PackedScene" path="res://world/tumauzd/mapscenes/industries_tumauzd.tscn" id="7_industries"]
@@ -11,6 +10,7 @@
 [ext_resource type="Script" uid="uid://byq8dj7pajain" path="res://game/gamescripts/nodes/marker/world_cursor.gd" id="9_cursor"]
 [ext_resource type="Script" uid="uid://b3731raomqh8x" path="res://addons/hinterland_tools/editor_cache.gd" id="10_cache"]
 [ext_resource type="Script" uid="uid://m6g60i45r0b2" path="res://world/tumauzd/mapscenes/tuma_terrain_raycaster.gd" id="11_raycaster"]
+[ext_resource type="PackedScene" uid="uid://bg517rsd14x5b" path="res://world/tumauzd/mapscenes/residences_tumauzd.tscn" id="residences_tumauzd"]
 
 [node name="WorldTuma" type="Node3D" node_paths=PackedStringArray("terrain")]
 script = ExtResource("1_world")
@@ -26,8 +26,7 @@ show_region_grid = false
 [node name="Towns" parent="." node_paths=PackedStringArray("world_scene") instance=ExtResource("5_towns")]
 world_scene = NodePath("..")
 
-[node name="Residences" type="Node" parent="." node_paths=PackedStringArray("world_scene")]
-script = ExtResource("4_residences")
+[node name="Residences" parent="." node_paths=PackedStringArray("world_scene") instance=ExtResource("residences_tumauzd")]
 world_scene = NodePath("..")
 
 [node name="Industries" parent="." node_paths=PackedStringArray("world_scene") instance=ExtResource("7_industries")]
