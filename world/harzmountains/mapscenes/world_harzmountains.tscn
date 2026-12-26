@@ -2148,7 +2148,7 @@ ind_name = "Elend Forester"
 metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
 
 [node name="SmallStore_Wernigerode" type="Marker3D" parent="Industries" unique_id=1873004684]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3010.933, 5.4692025, 1280.283)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3011.4148, 5.4509087, 1278.3566)
 gizmo_extents = 10.0
 script = ExtResource("48_76jr6")
 num = 26
@@ -2211,7 +2211,7 @@ ind_name = "Vecklenstedter Mühle"
 metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
 
 [node name="Butcher_Wernigerode" type="Marker3D" parent="Industries" unique_id=1593772041]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3168.7725, 5.6835265, 1397.7488)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3165.3364, 5.70756, 1400.3229)
 gizmo_extents = 10.0
 script = ExtResource("48_76jr6")
 num = 33

@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/gamescripts/nodes/vehicle/rail_vehicle_3d.gd" id="1_vehicle"]
+[ext_resource type="PackedScene" uid="uid://dm2rm7n2bx3u5" path="res://assets/meshes/vehicles/rail/sakhalin_covered_wagon/mesh/mesh_sakhalin_covered_wagon.tscn" id="2_mesh"]
+[ext_resource type="Script" path="res://game/gamescripts/nodes/vehicle/vehicle_collider.gd" id="3_collider"]
+
+[sub_resource type="BoxShape3D" id="Box_wagon"]
+size = Vector3(2.361574, 3.305, 6.24)
+
+[node name="SakhalinCoveredWagon" type="Node3D"]
+script = ExtResource("1_vehicle")
+
+[node name="MeshSakhalinCoveredWagon" parent="." instance=ExtResource("2_mesh")]
+scale = Vector3(0.9372071228, 1, 1)
+
+[node name="VehicleCollider" type="StaticBody3D" parent="."]
+visible = false
+script = ExtResource("3_collider")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="VehicleCollider"]
+position = Vector3(0, 1.6525, 0)
+shape = SubResource("Box_wagon")
