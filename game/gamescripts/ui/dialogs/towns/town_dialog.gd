@@ -2,7 +2,7 @@
 ## closing it returns to the list.
 ##
 ## Headed with the town's name (7d-2a). First its figures: population, passengers picked up and given
-## up, satisfaction (TownFigures, 7d-2c). Below, its stations with the kinds of stops and the passengers
+## up, supply with goods, happiness (TownFigures, 7d-2c), and the supply good by good. Below, its stations with the kinds of stops and the passengers
 ## waiting at each (TownStationList, 7d-2b). Both redraw every few seconds on the station list's tick.
 ## A double-click or Enter on a station opens its StationInfoDialog on top; closing it returns here.
 ##
@@ -31,12 +31,18 @@ func _ready() -> void:
 	# refresh also refreshes the figures, now and on every tick.
 	_figures.town = town
 	_stations.town = town
-	_stations.refreshed.connect(_figures.refresh)
+	_stations.refreshed.connect(_refresh_figures)
 	_stations.station_activated.connect(show_station)
 	_stations.refresh()
 	%UnservedTrips.disabled = town == null
 	%UnservedTrips.pressed.connect(show_unserved_trips)
 	%CancelButton.grab_focus()
+
+
+func _refresh_figures() -> void:
+	_figures.refresh()
+	%SupplyByGood.text = TownFigures.supply_text(town)
+	%SupplyByGood.visible = not %SupplyByGood.text.is_empty()
 
 
 func show_unserved_trips() -> void:

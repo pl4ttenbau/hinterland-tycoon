@@ -43,6 +43,15 @@ func satisfaction() -> float:
 ## What the residents wanted to buy and what they got, over the last game day or so (PopulationConsumptionManager).
 var supply := TownSupply.new()
 
+## How happy the residents are, 0 to 1: half transport (satisfaction()), half shopping (supply). What can't be judged yet
+## is left out; -1 while neither can. Only shown for now, nothing in the game depends on it.
+func happiness() -> float:
+	var transport: float = satisfaction()
+	var goods: float = supply.share()
+	if transport < 0.0 or goods < 0.0:
+		return maxf(transport, goods)
+	return (transport + goods) / 2.0
+
 @export_group("Town Center")
 ## Persistent road ID. -1 leaves the center unassigned.
 @export var center_road_num: int = -1

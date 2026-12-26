@@ -22,7 +22,7 @@ func _run() -> void:
 	# New industries register with the spawner's store (IndustryData._autoregister()).
 	var spawner := IndustrySpawner.new()
 	Managers.industries = spawner
-	for method: String in ["test_shares", "test_fading", "test_wanted", "test_shop_for_two_towns"]:
+	for method: String in ["test_shares", "test_happiness", "test_fading", "test_wanted", "test_shop_for_two_towns"]:
 		check(call(method) == true, method + " completes without a runtime error")
 	Managers.industries = null
 	GlobalState.industries.clear()
@@ -50,6 +50,19 @@ func test_shares() -> bool:
 	check(supply.share_of(&"milk") == 1.0 and supply.share_of(&"fish") == 0.0, "More than enough milk is 100 %, no fish is 0 %")
 	check(is_equal_approx(supply.share(), 0.7), "7 of 10 units; the spare milk doesn't replace the bread: %f" % supply.share())
 	check(supply.goods() == ([&"bread", &"fish", &"milk"] as Array[StringName]), "Sorted by name: %s" % [supply.goods()])
+	return true
+
+## Half transport, half supply; what nobody can judge yet is left out.
+func test_happiness() -> bool:
+	var town := TownData.new()
+	check(town.happiness() == -1.0 and TownFigures.supply_text(town).is_empty(), "Nothing to judge yet")
+	town.supply.note_sold(&"bread", 2.0)
+	town.supply.end_period(_amounts({"bread": 4, "fish": 1}), HOUR)
+	check(is_equal_approx(town.happiness(), 0.4), "Only the supply: %f" % town.happiness())
+	town.picked_up = 8
+	town.gave_up = 2
+	check(is_equal_approx(town.happiness(), 0.6), "80 %% transport and 40 %% supply: %f" % town.happiness())
+	check(TownFigures.supply_text(town) == "Bread 50% · Fish 0%", "Good by good: %s" % TownFigures.supply_text(town))
 	return true
 
 func test_fading() -> bool:

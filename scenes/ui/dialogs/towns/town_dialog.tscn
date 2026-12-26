@@ -35,20 +35,27 @@ unique_name_in_owner = true
 layout_mode = 2
 script = ExtResource("5_figures")
 
-[node name="CountedNote" type="Label" parent="Panel/Padding/Layout/Content" index="2"]
+[node name="SupplyByGood" type="Label" parent="Panel/Padding/Layout/Content" index="2"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "How much of each good the residents want they got from their shops, over the last day or so."
+mouse_filter = 0
+autowrap_mode = 3
+
+[node name="CountedNote" type="Label" parent="Panel/Padding/Layout/Content" index="3"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"MutedLabel"
 autowrap_mode = 3
 text = "Passengers are counted since the map was loaded."
 
-[node name="StationsHeader" type="HBoxContainer" parent="Panel/Padding/Layout/Content" index="3"]
+[node name="StationsHeader" type="HBoxContainer" parent="Panel/Padding/Layout/Content" index="4"]
 unique_name_in_owner = true
 layout_mode = 2
 script = ExtResource("3_header")
 title = "Stations"
 
-[node name="Stations" parent="Panel/Padding/Layout/Content" index="4" instance=ExtResource("4_stations")]
+[node name="Stations" parent="Panel/Padding/Layout/Content" index="5" instance=ExtResource("4_stations")]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3

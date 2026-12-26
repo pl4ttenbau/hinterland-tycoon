@@ -55,8 +55,10 @@ Each town remembers what its residents wanted of each good and what they got, ov
 | Small store and restaurant | 87% |
 | Big store and restaurant | 100% |
 
-100% isn't needed: 30% is already good early in the game. The figure isn't shown yet; it will become part of the town's
-happiness.
+100% isn't needed: 30% is already good early in the game.
+
+The town window shows the supply, also good by good, and the **happiness**: the average of supply and transport (how many
+passengers were picked up instead of giving up). Happiness is only shown so far, nothing depends on it.
 
 ## End consumers
 
@@ -152,5 +154,5 @@ uses up the goods.
 
 - **Shops as merchants:** the shop buys the goods from the player on delivery and keeps the income from its sales.
 - **Two groups of residents:** peasants and bourgeois want different goods, and only fancy houses have bourgeois.
-- **Happiness:** towns whose residents get what they want are happier.
+- **Happiness with consequences:** so far it is only shown.
 - **Prices** by supply and demand.
