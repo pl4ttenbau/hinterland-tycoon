@@ -134,7 +134,13 @@ for test in tests/*_test.gd tests/*_test.tscn; do
     status=0
     "$@" >"$logs/$name.log" 2>&1 || status=$?
     elapsed=$(($(date +%s) - started))
-    if [ "$status" -eq 0 ]; then
+    # A script error only stops the function it happens in. The test goes on and may still report 0 failures, so any
+    # script error in the log fails it. Plain "ERROR:" lines don't count: some tests cause those on purpose.
+    script_errors=$(grep -c 'SCRIPT ERROR:' "$logs/$name.log" || true)
+    if [ "$status" -eq 0 ] && [ "$script_errors" -gt 0 ]; then
+        result=ERROR
+        failed=$((failed + 1))
+    elif [ "$status" -eq 0 ]; then
         result=PASS
         passed=$((passed + 1))
     else
@@ -143,6 +149,11 @@ for test in tests/*_test.gd tests/*_test.tscn; do
         failed=$((failed + 1))
     fi
     printf '%-8s %-34s %4ss\n' "$result" "$name" "$elapsed"
+    if [ "$script_errors" -gt 0 ]; then
+        # The first one with its place in the code; the rest is in the log.
+        printf '         %s script error(s), the first:\n' "$script_errors"
+        grep -m 1 -A 1 'SCRIPT ERROR:' "$logs/$name.log" | sed 's/^ */         /'
+    fi
 done
 
 printf '\n%d passed, %d failed\n' "$passed" "$failed"
