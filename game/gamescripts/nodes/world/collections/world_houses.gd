@@ -35,12 +35,29 @@ var houses: Array[Node3D]:
 				outer_res_blds.append(outer_res_bld)
 		return outer_res_blds
 
+## Adds a folder for every town of the map that has none yet. Use it in the residences scene itself: in the
+## world scene the new folders would be saved there instead.
+@export_tool_button("Generate Town Folders")
+var gen_folders = Callable(self, "do_generate_town_folders")
+
 @export_group("Export")
 
 @export_tool_button("Export To JSON")
 var export_residences = Callable(self, "do_export_residences_to_json")
 
 #region Tool Actions
+func do_generate_town_folders() -> void:
+	if EditorInterface.get_edited_scene_root() != self:
+		push_warning("Open %s to generate its town folders there." % (scene_file_path.get_file() if not scene_file_path.is_empty() else "the residences scene"))
+		return
+	var result: EditorActionResult = ResidenceSceneStore.generate_town_folders(self)
+	if not result.ok:
+		push_warning(result.error)
+		return
+	if result.count > 0:
+		EditorInterface.mark_scene_as_unsaved()
+	print("Town folders added: %d" % result.count)
+
 func do_export_residences_to_json():
 	pass
 #endregion

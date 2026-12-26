@@ -50,5 +50,8 @@ houses are placed and moved in the world scene's **EditorCache**:
   brings the saved house back.
 - **Save:** press **Save Residences** on the **EditorCache**, then save the world
   scene with Ctrl+S. Houses still in the cache do not appear in the game.
+- **Folders for new towns:** open the residences scene, select its root and press
+  **Generate Town Folders**. It reads the saved `towns_<map>.tscn` and only adds
+  missing folders. **Save Residences** also creates the folders it needs.
 - **Remove a saved house:** delete it in the residences scene itself, and close
   that scene's tab before saving from the cache again.

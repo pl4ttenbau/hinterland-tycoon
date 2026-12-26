@@ -169,6 +169,27 @@ static func _write(file_root: Node, path: String) -> EditorActionResult:
 	return EditorActionResult.success(0, backup)
 #endregion
 
+#region Town Folders
+## Adds the missing town folders to an open residences scene; existing ones stay as they are. The scene has
+## no towns of its own, so they are read from the towns scene saved next to it.
+static func generate_town_folders(residences: WorldResidences) -> EditorActionResult:
+	var file: String = residences.scene_file_path.get_file()
+	if not file.begins_with("residences_"):
+		return EditorActionResult.failure("Town folders: save this scene as residences_<map>.tscn first.")
+	var towns_path: String = residences.scene_file_path.get_base_dir().path_join("towns_" + file.trim_prefix("residences_"))
+	# Read past the resource cache, so that towns saved a moment ago are included.
+	var packed: PackedScene = ResourceLoader.load(towns_path, "", ResourceLoader.CACHE_MODE_IGNORE) as PackedScene if ResourceLoader.exists(towns_path) else null
+	if packed == null:
+		return EditorActionResult.failure("Town folders: cannot read %s." % towns_path)
+	var towns: Node = packed.instantiate()
+	var town_names: Dictionary[int, String] = _names_of(towns as WorldTowns)
+	towns.free()
+	var before: int = residences.get_child_count()
+	for town_num: int in town_names:
+		_town_folder(residences, town_num, town_names)
+	return EditorActionResult.success(residences.get_child_count() - before)
+#endregion
+
 #region Helper-Methods
 static func _source_of(house: EditorResidence3D) -> NodePath:
 	return house.get_meta(SOURCE_META, NodePath())
@@ -190,8 +211,10 @@ static func _copy_of(house: EditorResidence3D) -> EditorResidence3D:
 	return copy
 
 static func _town_names(world: WorldMapScene) -> Dictionary[int, String]:
+	return _names_of(world.get_node_or_null("Towns") as WorldTowns)
+
+static func _names_of(towns: WorldTowns) -> Dictionary[int, String]:
 	var names: Dictionary[int, String] = {}
-	var towns: WorldTowns = world.get_node_or_null("Towns") as WorldTowns
 	if towns != null:
 		for town: TownData in towns.get_town_objs():
 			names[town.num] = town.town_name

@@ -17,7 +17,7 @@ func check(condition: bool, message: String) -> void:
 func run(scene_tree: SceneTree) -> int:
 	root = scene_tree.root
 	MapPaths.use_test_root()
-	for test: Callable in [test_move_and_save, test_deleted_copy, test_new_and_duplicated_houses, test_rejected_saves, test_old_map_layout]:
+	for test: Callable in [test_move_and_save, test_deleted_copy, test_new_and_duplicated_houses, test_rejected_saves, test_old_map_layout, test_town_folders]:
 		check(test.call() == true, "%s completed without runtime errors" % test.get_method())
 		if is_instance_valid(world):
 			world.free()
@@ -155,6 +155,34 @@ func test_rejected_saves() -> bool:
 	cache.add_child(orphan)
 	check(not ResidenceSceneStore.save_world(world).ok, "A house whose original is gone is refused")
 	check(file_text() == before and cache.has_node("Orphan"), "A refused save changes neither the file nor the cache")
+	return true
+
+## "Generate Town Folders" in the residences scene opened on its own, without the world and its towns.
+func test_town_folders() -> bool:
+	build_world("__residences_folders")
+	var path: String = ResidenceSceneStore.path_for(world.map_key)
+	var residences: WorldResidences = load(path).instantiate()
+	check(not ResidenceSceneStore.generate_town_folders(residences).ok, "Without a towns scene it says so")
+
+	var towns := WorldTowns.new()
+	towns.name = "Towns"
+	root.add_child(towns)
+	add_town(towns, 1, "Alpha")
+	add_town(towns, 2, "Beta")
+	for town3d: Node in towns.get_children():
+		town3d.owner = towns
+	var packed := PackedScene.new()
+	var towns_path: String = MapPaths.mapscene(world.map_key, "towns_%s.tscn" % world.map_key)
+	check(packed.pack(towns) == OK and ResourceSaver.save(packed, towns_path) == OK, "The towns scene is written")
+	towns.free()
+
+	var result: EditorActionResult = ResidenceSceneStore.generate_town_folders(residences)
+	check(result.ok and result.count == 1, "Only the missing folder is added: " + result.error)
+	check(residences.has_node("1_Alpha/Shack") and residences.get_child_count() == 2, "The existing folder keeps its houses")
+	var added: Node = residences.get_node_or_null("2_Beta")
+	check(added != null and added.owner == residences, "The new folder is saved with the residences scene")
+	check(ResidenceSceneStore.generate_town_folders(residences).count == 0, "A second press adds nothing")
+	residences.free()
 	return true
 
 ## Before the migration the houses are part of the world scene itself.
