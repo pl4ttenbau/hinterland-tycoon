@@ -34,7 +34,7 @@ func run(tree: SceneTree) -> int:
 	road.build_curve()
 	network.build([road] as Array[RoadData])
 
-	for test: StringName in [&"test_nearest_target", &"test_stock", &"test_target_storage", &"test_roads", &"test_money", &"test_trucks", &"test_optional_last"]:
+	for test: StringName in [&"test_nearest_target", &"test_stock", &"test_target_storage", &"test_roads", &"test_money", &"test_trucks", &"test_optional_last", &"test_fetch"]:
 		if call(test) != true:
 			check(false, "%s aborted" % test)
 		_clear()
@@ -161,6 +161,13 @@ func test_money() -> bool:
 	far.get_inventory().remove(&"boards", 11.0)
 	maker.get_inventory().add(&"boards", 36.0)
 	check(_target(maker) == "Too far", "A full maker and an empty yard: now even 10 km pay")
+	# Only shops have to have the money themselves.
+	far.industry.wealth = 1000.0
+	check(_target(maker) == "Too far", "A factory always pays")
+	far.industry.ind_type.shop_kind = EnumShopKind.STORE
+	check(_target(maker) == "", "A shop with 1,000 DM can't pay for a load")
+	far.industry.wealth = 30_000.0
+	check(_target(maker) == "Too far", "With 30,000 it can")
 	return true
 
 ## Bulk goods go with the small GAZ-AA, whose rent is smaller too; liquids have no truck yet.
@@ -186,4 +193,27 @@ func test_optional_last() -> bool:
 	check(_target(maker) == "Farm", "Alone, the farm gets the tools")
 	_taker("Needs them", 2, "tools")
 	check(_target(maker) == "Needs them", "The farther one that needs them comes first")
+	return true
+
+## Who needs a good can order it too, with the cash for the goods and the rent. That goes for factories as well as shops.
+func test_fetch() -> bool:
+	var maker: Industry3D = _maker("boards", 40.0)
+	var yard: Industry3D = _taker("Yard", 1, "boards")
+	maker.industry.wealth = 0.0
+	check(_target(maker) == "", "The maker has no money for a truck")
+	# The maker wants 2,410 for 12 of its 40 boards, the truck costs 400.
+	yard.industry.wealth = 2800.0
+	check(IndustryTruckPlanner.fetch_for(yard, views, network) == null, "2,800 aren't enough for the yard")
+	yard.industry.wealth = 2820.0
+	var trip: IndustryTruckTrip = IndustryTruckPlanner.fetch_for(yard, views, network)
+	check(trip != null, "2,820 are")
+	if trip == null:
+		return true
+	check(trip.fetched and trip.sender == maker and trip.target == yard and trip.renter() == yard, "From the maker to the yard, which pays the rent")
+	check(trip.good == &"boards" and trip.amount == 12.0 and is_equal_approx(trip.earnings, 2410.0), "The maker gets what it asks at its door: %.0f" % trip.earnings)
+	check(yard.industry.wealth == 2820.0 and maker.get_inventory().get_amount("boards") == 40.0, "Planning pays and moves nothing")
+	maker.get_inventory().remove(&"boards", 17.0)
+	yard.industry.wealth = 100_000.0
+	check(IndustryTruckPlanner.fetch_for(yard, views, network) == null, "With 23 boards, too few would stay for the player")
+	check(IndustryTruckPlanner.fetch_for(maker, views, network) == null, "The maker needs nothing")
 	return true

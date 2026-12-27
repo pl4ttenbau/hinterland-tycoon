@@ -42,6 +42,8 @@ static func _price_note(industry: IndustryData, inventory: GoodsInventory, good:
 	if amount < 0.0:
 		return ""
 	var note: String = " · %s %s" % ["pays" if inputs else "wants", price(amount)]
+	if inputs and IndustryPrices.affordable(industry, inventory, good, 1.0) < 1.0:
+		note += ", but is short of money"
 	var days: int = floori(industry.waiting.days(good, GoodsWaiting.now_minutes()))
 	if days > 0:
 		note += ", waiting %d %s" % [days, "day" if days == 1 else "days"]

@@ -146,6 +146,8 @@ static func run_batch(recipe: IndustryType, inventory: GoodsInventory,
 			company.record_delivery(companys, 0, pay, site)
 		if recipe.is_shop() and user != null:
 			user.earn(GoodsPrice.paid_by_residents(cost))
+			# What the company had left here is only paid for now, out of what the residents just gave for it.
+			user.spend(pay)
 		if site is Industry3D and site.industry != null:
 			site.industry.record_production(_total_amount(plan.outputs))
 		# A good reaches the end of its chain when the recipe consumes it without producing anything.

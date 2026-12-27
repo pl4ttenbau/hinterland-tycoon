@@ -39,7 +39,10 @@ Passengers have no price, they pay fares.
   out. A producer waits while it has goods in stock that nobody fetches; any vehicle that loads some ends it, also an
   industry's own truck.
 - **Distance has no price of its own.** Remote places are served less often, so they pay more by themselves.
-- **Buyers can't run out of money** for now. Many recipes turn a lot of goods into few: with an account of its own, a
+- **Shops pay from their account.** They start with 30,000 DM. What a shop has no money for stays yours in its storage:
+  you can load it again, or leave it there for the shop to sell. Then it pays you the base price. If two shops need the
+  good, the one that can pay more buys it.
+- **Factories can't run out of money** for now. Many recipes turn a lot of goods into few: with an account of its own, a
   bakery would soon be broke.
 
 ## Example: 12 bread from the bakery to a big store with a goods shed
@@ -81,9 +84,8 @@ much work is in a good.
      ([GoodsOwners](../game/gamescripts/resources/goods/inventory/goods_owners.gd)). **Written**
    - **7b** Shops earn 25 % more than they paid for what they sell, and sell only their own goods. What another shop at
      the station has bought isn't there for them, so it doesn't lower their price either. **Written**
-     - They don't pay for their goods yet (7c), so until then their wealth only grows.
      - What a neighbour at the station makes they still sell for free, and earn nothing on it (7d).
-   - **7c** Shops pay from their account, with 30,000 DM to start; filling every shelf costs about 22,000
+   - **7c** Shops pay from their account, with 30,000 DM to start; filling every shelf costs about 22,000. **Written**
    - **7d** Neighbours at one station buy from each other, such as a store from the butcher next door
    - **7e** The shop window shows its money and what it earns per day
 

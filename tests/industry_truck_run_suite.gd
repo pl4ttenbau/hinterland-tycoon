@@ -46,7 +46,7 @@ func run(scene_tree: SceneTree) -> int:
 	for frame: int in range(4):
 		await tree.process_frame
 
-	for test: StringName in [&"test_drive", &"test_not_the_players", &"test_click", &"test_in_the_way", &"test_goods", &"test_players_goods", &"test_target_full", &"test_cannot_go_on", &"test_stuck", &"test_cannot_leave"]:
+	for test: StringName in [&"test_drive", &"test_not_the_players", &"test_click", &"test_in_the_way", &"test_goods", &"test_players_goods", &"test_shop_pays", &"test_fetched", &"test_target_full", &"test_cannot_go_on", &"test_stuck", &"test_cannot_leave"]:
 		_make_industries()
 		if await call(test) != true:
 			check(false, "%s aborted" % test)
@@ -199,6 +199,40 @@ func test_click() -> bool:
 	GlobalState.player = old_player
 	GlobalState.active_cam = old_camera
 	Input.mouse_mode = old_mouse
+	return true
+
+## A shop pays for what the truck brings, but never more than it has by then.
+func test_shop_pays() -> bool:
+	target.industry.ind_type.shop_kind = EnumShopKind.STORE
+	target.industry.wealth = 1000.0
+	var start: float = sender.industry.wealth
+	var results: Array[bool] = await _finish(IndustryTruckRun.start(_trip(0, 3)))
+	check(results == ([true] as Array[bool]) and _boards(target) == 12.0, "The boards arrive")
+	check(target.industry.wealth == 0.0, "They cost more than the shop has, so it gives all of it: %.2f" % target.industry.wealth)
+	check(is_equal_approx(sender.industry.wealth, start - 400.0 + 1000.0), "The sender gets that, less the rent: %.2f" % sender.industry.wealth)
+	return true
+
+## The yard orders the boards itself: it pays the rent at once and the goods on arrival.
+func test_fetched() -> bool:
+	var trip: IndustryTruckTrip = _trip(0, 3)
+	trip.fetched = true
+	trip.earnings = 2000.0
+	target.industry.wealth = 2399.0
+	check(IndustryTruckRun.start(trip) == null and target.industry.wealth == 2399.0, "2,399 DM aren't enough for goods and rent")
+	target.industry.wealth = 5000.0
+	var start: float = sender.industry.wealth
+	var drive: IndustryTruckRun = IndustryTruckRun.start(trip)
+	check(drive != null, "5,000 are")
+	if drive == null:
+		return true
+	check(drive.vehicle.owned_by == target.industry.as_owner, "The truck is the yard's")
+	check(IndustryTruckRun.ordered_by(target) == drive and IndustryTruckRun.ordered_by(sender) == null and IndustryTruckRun.sent_by(sender) == drive, "The Industries tab finds it for both")
+	check(target.industry.wealth == 4600.0 and sender.industry.wealth == start, "So far only the rent is paid")
+	var results: Array[bool] = await _finish(drive)
+	check(results == ([true] as Array[bool]), "It arrives")
+	check(is_equal_approx(target.industry.wealth, 2600.0) and is_equal_approx(sender.industry.wealth, start + 2000.0), "Now the boards are paid for, too")
+	var bought: OwnedGoods = target.get_inventory().owners.goods_of(&"boards", target.industry.as_owner)
+	check(bought != null and bought.amount == 12.0 and is_equal_approx(bought.paid, 2000.0), "They are the yard's")
 	return true
 
 ## Nothing else is placed where it stands, and its road can't be split under it.

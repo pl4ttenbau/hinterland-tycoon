@@ -30,6 +30,7 @@ func run(scene_tree: SceneTree) -> int:
 		&"test_passenger_fares_by_distance",
 		&"test_putting_back_is_no_delivery",
 		&"test_selling",
+		&"test_shops_pay",
 		&"test_owners",
 		&"test_capacity_in_one_place",
 		&"test_owner_entity_types",
@@ -544,6 +545,71 @@ func test_selling() -> bool:
 	view.free()
 	interchange.connections.clear_industries()
 	GlobalState.industries.erase(plant)
+	Managers.industries = old_industries
+	spawner.free()
+	GlobalState.player = previous_player
+	player.free()
+	return true
+
+## Shops buy from their account: one short of money takes what it can pay for, and the rest stays the player's.
+func test_shops_pay() -> bool:
+	var player := PlayerAvatar.new()
+	var previous_player: PlayerAvatar = GlobalState.player
+	GlobalState.player = player
+	var company: CompanyData = player.company
+	var old_industries: IndustrySpawner = Managers.industries
+	var spawner := IndustrySpawner.new()
+	Managers.industries = spawner
+	var stop: InventoryEndpoint = endpoint("Shop stop", 20)
+	stop.entity_type = EnumEntityType.STOP
+	var truck: InventoryEndpoint = endpoint("Bread truck", 20)
+	truck.entity_type = EnumEntityType.VEHICLE
+	var stock: GoodsInventory = stop.inventory()
+	var interchange := InterchangeData.new()
+	interchange.inventory = stock
+	var shops: Array[IndustryData] = []
+	var views: Array[Industry3D] = []
+	for label: String in ["KONSUM", "MALL"]:
+		var type := IndustryType.new(label, label, null, 0, RecipeItem.of_dict({"bread": 1}), RecipeItem.of_dict({}))
+		type.shop_kind = EnumShopKind.STORE
+		var shop := IndustryData.new(label, Vector3.ZERO, type)
+		var view := Industry3D.new()
+		view.industry = shop
+		shops.append(shop)
+		views.append(view)
+	var konsum: IndustryData = shops[0]
+	var mall: IndustryData = shops[1]
+	interchange.connections.connect_industry(konsum)
+	spawner.storage.add_container(views[0])
+	check(konsum.wealth == 30_000.0, "A shop starts with 30,000 DM")
+
+	# 1.9 bread for an empty shelf cost 975 DM, 2 would be more than 1,000.
+	konsum.wealth = 1000.0
+	truck.inventory().change_stack(&"bread", -1, 16)
+	var trade: GoodsTrade = GoodsTrade.of(truck, stop, &"bread", 12)
+	check(is_equal_approx(trade.sold, 1.9) and is_equal_approx(trade.unpaid, 10.1), "It can pay for 1.9 of 12: %.2f" % trade.sold)
+	check(InventoryTransferService.transfer(truck, stop, InventoryStack.new(&"bread", 12), 12).is_empty(), "All 12 are unloaded")
+	var paid: float = 1000.0 - konsum.wealth
+	check(paid > 970.0 and paid < 980.0 and is_equal_approx(company.transport_income, paid), "What it pays is what the company gets: %.2f" % paid)
+	check(is_equal_approx(stock.owners.amount_of(&"bread", konsum.as_owner), 1.9) and is_equal_approx(stock.owners.amount_of(&"bread", company.as_owner), 10.1),
+		"The rest stays the company's")
+	check(absf(InventoryTransferService.maximum(stop, truck, InventoryStack.new(&"bread", 12)) - 10.1) < 0.001, "and can be loaded again")
+
+	# A shop with money comes before one without, though both need bread.
+	interchange.connections.connect_industry(mall)
+	spawner.storage.add_container(views[1])
+	konsum.wealth = 0.0
+	var before: float = company.transport_income
+	InventoryTransferService.transfer(truck, stop, InventoryStack.new(&"bread", 4), 4)
+	check(is_equal_approx(stock.owners.amount_of(&"bread", mall.as_owner), 4.0) and konsum.wealth == 0.0, "The mall buys the next 4")
+	check(is_equal_approx(30_000.0 - mall.wealth, company.transport_income - before) and mall.wealth < 30_000.0, "and pays for them")
+
+	for view: Industry3D in views:
+		spawner.storage.remove_runtime_industry(view)
+		view.free()
+	interchange.connections.clear_industries()
+	for shop: IndustryData in shops:
+		GlobalState.industries.erase(shop)
 	Managers.industries = old_industries
 	spawner.free()
 	GlobalState.player = previous_player

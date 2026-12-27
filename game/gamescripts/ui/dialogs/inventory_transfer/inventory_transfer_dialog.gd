@@ -144,10 +144,12 @@ func _update_controls() -> void:
 	_hint.text = "Select a row on either side."
 	if source.selected_stack != null:
 		_hint.text = "%s\nUp to %s can move" % [str(source.selected_stack.good_key).capitalize(), InventoryPresentationHelper.quantity(maximum)]
-		var cost: float = GoodsTrade.of(source.endpoint, target.endpoint, source.selected_stack.good_key, _quantity.value).cost \
-			if source.endpoint != null and target.endpoint != null and source.endpoint.available() and target.endpoint.available() else 0.0
-		if cost > 0.0:
-			_hint.text += "\n%s cost %s" % [InventoryPresentationHelper.quantity(_quantity.value), InventoryPresentationHelper.price(cost)]
+		if source.endpoint != null and target.endpoint != null and source.endpoint.available() and target.endpoint.available():
+			var trade: GoodsTrade = GoodsTrade.of(source.endpoint, target.endpoint, source.selected_stack.good_key, _quantity.value)
+			if trade.cost > 0.0:
+				_hint.text += "\n%s cost %s" % [InventoryPresentationHelper.quantity(_quantity.value), InventoryPresentationHelper.price(trade.cost)]
+			if trade.unpaid > GoodsOwners.NOTHING:
+				_hint.text += "\nThe shop has no money for %s; they stay yours" % InventoryPresentationHelper.quantity(trade.unpaid)
 		if maximum <= 0:
 			_hint.text = left_error if _active_side == 0 else right_error
 

@@ -8,7 +8,8 @@
 ##   the company put down there itself is still its own, is loaded first and costs nothing. So are goods that nobody
 ##   there makes.
 ## - Unloading: whoever needs the goods there buys them at once. What nobody needs stays the company's, and so does what
-##   is put back where it came from.
+##   is put back where it came from, or what a shop has no money for. The shop can still sell that later, and pays for it
+##   then (IndustryProduction).
 ##
 ## Whatever is on a vehicle or in the player's bag belongs to the company, so nothing is paid between two vehicles. The
 ## bag pays when loading too, or goods could be carried to the truck for free. But nothing is sold out of it.
@@ -34,6 +35,8 @@ var cost: float = 0.0
 var sold: float = 0.0
 var buyer: IndustryData = null
 var income: float = 0.0
+## Units a shop there needs but has no money for.
+var unpaid: float = 0.0
 
 
 ## The trade in moving `amount` of `good` from `from` to `to`. Passengers aren't traded: nothing is bought or sold then.
@@ -97,6 +100,7 @@ func book(origins: Dictionary) -> void:
 	if _is_delivery():
 		TransportCredit.credit(key, origins, target.inventory().get_instance_id())
 		if buyer != null:
+			buyer.pay(income)
 			company.record_delivery(sold, 0, income, target.anchor())
 	if bought > 0.0:
 		var storage_id: int = source.inventory().get_instance_id()
@@ -127,9 +131,15 @@ func _work_out_sale() -> void:
 	if brought <= GoodsOwners.NOTHING:
 		return
 	buyer = IndustryPrices.buyer_of_load(stock, key, brought, put_back)
-	if buyer != null:
-		sold = brought
-		income = IndustryPrices.paid(buyer, stock, key, brought, put_back)
+	if buyer == null:
+		return
+	sold = IndustryPrices.affordable(buyer, stock, key, brought, put_back)
+	unpaid = brought - sold
+	if sold <= GoodsOwners.NOTHING:
+		buyer = null
+		sold = 0.0
+		return
+	income = IndustryPrices.paid(buyer, stock, key, sold, put_back)
 
 
 ## A company vehicle unloading at a stop or an industry.

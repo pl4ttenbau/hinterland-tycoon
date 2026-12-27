@@ -6,7 +6,7 @@
 ##
 ## "Produced" counts since the map was loaded, all goods together (IndustryData.produced_total), and
 ## "Transported" is the share of it company vehicles have delivered elsewhere (TransportCredit), "Own trucks" the share
-## the industry has sent off itself (PrivateDeliveryService). "Wealth" is its own money, which pays for those trucks:
+## that left with rented trucks, sent or fetched (PrivateDeliveryService). "Wealth" is its own money, which pays for those trucks:
 ## the richer, the more often it sends one. "Full" is one
 ## number for the whole industry, because all its goods share one storage: the station's when it is connected to
 ## one, else its own. At 100 % it usually has to stop. "Distance" is from where the player is now (MapDistance).

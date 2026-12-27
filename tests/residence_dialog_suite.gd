@@ -374,7 +374,7 @@ func _test_shop_money() -> bool:
 	var income: float = player.company.transport_income
 	PopulationConsumptionManager.sell(view)
 	check(absf(player.company.transport_income - income - each_time * 350.0) < 0.001, "The player is paid: %f" % (player.company.transport_income - income))
-	check(absf(store.wealth - before - each_time * 350.0 * 1.25) < 0.001, "and the store earns on it too: %f" % (store.wealth - before))
+	check(absf(store.wealth - before - each_time * 350.0 * 0.25) < 0.001, "and the store keeps its quarter: %f" % (store.wealth - before))
 
 	GlobalState.res_bld_containers = old_houses
 	GlobalState.player = old_player

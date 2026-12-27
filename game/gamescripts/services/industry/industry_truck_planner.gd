@@ -1,6 +1,10 @@
-## Decides which trip an industry would make with a rented truck of its own (doc/private-deliveries.md): the nearest
-## industry that needs one of its goods, has room and can be reached by road, as long as the trip pays: the buyer has to
-## pay more than the sender would take for the goods at its own door (IndustryPrices), by more than the rent.
+## Decides which trip an industry would order a rented truck for (doc/private-deliveries.md):
+## - trip_for(): send its own goods to the nearest industry that needs them, has room and can be reached by road;
+## - fetch_for(): have a good it needs brought from the nearest industry that has enough of it.
+##
+## Either way the trip has to pay: the goods must be worth more to the buyer than the sender would take for them at its own
+## door (IndustryPrices), by more than the rent. And who orders needs the cash: the sender for the rent, the buyer for the
+## rent and the goods. A shop also needs the money for goods that are sent to it.
 ##
 ## Works it out without changing anything; sending the truck is somebody else's job.
 ##
@@ -26,10 +30,16 @@ const MIN_ROAD_METRES: float = 50.0
 ## The trip `sender` would make now, or null when there is none. `all` are the industries of the map, `network` its
 ## roads, already built (RoadPathfinder.build()): build it once and ask for many industries.
 static func trip_for(sender: Industry3D, all: Array[Industry3D], network: RoadPathfinder) -> IndustryTruckTrip:
-	if not _usable(sender) or sender.industry.road_exit == null:
-		return null
-	var stock: GoodsInventory = sender.get_inventory()
-	if stock == null:
+	return _first_trip(sender, all, network, false)
+
+
+## The trip `buyer` would order now to get something it needs from one of `all`, or null.
+static func fetch_for(buyer: Industry3D, all: Array[Industry3D], network: RoadPathfinder) -> IndustryTruckTrip:
+	return _first_trip(buyer, all, network, true)
+
+
+static func _first_trip(orderer: Industry3D, all: Array[Industry3D], network: RoadPathfinder, fetched: bool) -> IndustryTruckTrip:
+	if not _usable(orderer) or orderer.industry.road_exit == null:
 		return null
 	var views: Dictionary[IndustryData, Industry3D] = {}
 	for view: Variant in all:
@@ -38,13 +48,16 @@ static func trip_for(sender: Industry3D, all: Array[Industry3D], network: RoadPa
 	var partners: Array[IndustryData] = []
 	partners.assign(views.keys())
 
-	var targets: Array[PossibleIndustryConnection] = IndustryConnectionFinder.targets_of(sender.industry, partners)
-	# First those who can't work without the good, then those it only helps to make more. Both nearest first.
+	var connections: Array[PossibleIndustryConnection] = IndustryConnectionFinder.sources_of(orderer.industry, partners) if fetched \
+		else IndustryConnectionFinder.targets_of(orderer.industry, partners)
+	# First the goods that someone can't work without, then those that only help to make more. Both nearest first.
 	for optional: bool in [false, true]:
-		for connection: PossibleIndustryConnection in targets:
+		for connection: PossibleIndustryConnection in connections:
 			if connection.optional != optional:
 				continue
-			var trip: IndustryTruckTrip = _trip(sender, stock, views[connection.partner], connection, network)
+			var partner: Industry3D = views[connection.partner]
+			var trip: IndustryTruckTrip = _trip(partner, orderer, connection.good, network, true) if fetched \
+				else _trip(orderer, partner, connection.good, network, false)
 			if trip != null:
 				return trip
 	return null
@@ -76,13 +89,12 @@ static func own_stock(stock: GoodsInventory, good: StringName) -> float:
 	return stock.unowned_amount(good)
 
 
-## The trip along this one connection, or null when something speaks against it. The cheap questions come first, the way
-## by road last.
-static func _trip(sender: Industry3D, stock: GoodsInventory, target: Industry3D, connection: PossibleIndustryConnection,
-		network: RoadPathfinder) -> IndustryTruckTrip:
-	var good: StringName = connection.good
+## The trip with this good from `sender` to `target`, or null when something speaks against it. The cheap questions come
+## first, the way by road last. `fetched`: the target orders it.
+static func _trip(sender: Industry3D, target: Industry3D, good: StringName, network: RoadPathfinder, fetched: bool) -> IndustryTruckTrip:
+	var stock: GoodsInventory = sender.get_inventory()
 	var truck: RoadVehicleTypeData = truck_for(good)
-	if truck == null or target.industry.road_exit == null:
+	if stock == null or truck == null or sender.industry.road_exit == null or target.industry.road_exit == null:
 		return null
 	var load_size: float = truck.capacity.amount
 	if own_stock(stock, good) < load_size * (1.0 + LOADS_KEPT):
@@ -98,10 +110,12 @@ static func _trip(sender: Industry3D, stock: GoodsInventory, target: Industry3D,
 	if target_stock.capacity() - target_stock.used_capacity() < load_size:
 		return null
 
-	var earnings: float = IndustryPrices.paid(target.industry, target_stock, good, load_size)
+	var worth_there: float = IndustryPrices.paid(target.industry, target_stock, good, load_size)
 	# What the goods are worth to the sender: that is what the player would pay for them, without any rent.
 	var worth_here: float = IndustryPrices.wanted(sender.industry, stock, good, load_size)
-	if earnings <= worth_here:
+	if worth_there <= worth_here:
+		return null
+	if not fetched and IndustryPrices.affordable(target.industry, target_stock, good, load_size) < load_size:
 		return null
 	var path: Array[RoadNode] = network.find_path(sender.industry.road_exit, target.industry.road_exit)
 	var road_metres: float = network.path_length(path)
@@ -109,7 +123,11 @@ static func _trip(sender: Industry3D, stock: GoodsInventory, target: Industry3D,
 	if road_metres < MIN_ROAD_METRES:
 		return null
 	var price: float = rent(load_size, road_metres / 1000.0)
-	if price > sender.industry.wealth or price >= earnings - worth_here:
+	if price >= worth_there - worth_here:
+		return null
+	# The buyer has to pay for the goods as well.
+	var needed_cash: float = price + worth_here if fetched else price
+	if needed_cash > (target if fetched else sender).industry.wealth:
 		return null
 
 	var trip := IndustryTruckTrip.new()
@@ -121,7 +139,8 @@ static func _trip(sender: Industry3D, stock: GoodsInventory, target: Industry3D,
 	trip.road = path
 	trip.road_km = road_metres / 1000.0
 	trip.rent = price
-	trip.earnings = earnings
+	trip.fetched = fetched
+	trip.earnings = worth_here if fetched else worth_there
 	return trip
 
 

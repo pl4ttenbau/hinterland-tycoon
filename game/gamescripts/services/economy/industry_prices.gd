@@ -5,6 +5,9 @@
 @icon("res://assets/icons/inventory/industry_prices.svg")
 class_name IndustryPrices extends RefCounted
 
+## Halvings in affordable(): exact to a millionth of the load.
+const STEPS: int = 20
+
 
 ## What `industry` pays in DM for `amount` more units of `good`, brought into its storage `stock`; -1 when it doesn't
 ## need it. `in_before`: that much enters the stock first, as part of the same load.
@@ -28,13 +31,36 @@ static func wanted(industry: IndustryData, stock: GoodsInventory, good: StringNa
 		industry.waiting.days(good, GoodsWaiting.now_minutes()))
 
 
-## Who pays the best price among all industries that use the storage `stock`, wherever it is; null when none needs `good`.
-## For a load of `amount`, after `in_before` has entered.
+## How much of `amount` units of `good` the `industry` has the money for, after `in_before` has entered: all of it, or as
+## many tenths of a unit as it can pay. 0 when it doesn't need the good.
+static func affordable(industry: IndustryData, stock: GoodsInventory, good: StringName, amount: float, in_before: float = 0.0) -> float:
+	var whole: float = paid(industry, stock, good, amount, in_before)
+	if whole < 0.0:
+		return 0.0
+	if not industry.pays_from_account() or whole <= industry.wealth:
+		return amount
+	# Each unit pays less than the one before, so there is no simple division. Halving finds the limit.
+	var enough: float = 0.0
+	var too_much: float = amount
+	for step: int in STEPS:
+		var middle: float = (enough + too_much) / 2.0
+		if paid(industry, stock, good, middle, in_before) <= industry.wealth:
+			enough = middle
+		else:
+			too_much = middle
+	return floorf(enough * 10.0) / 10.0
+
+
+## Who pays the most among all industries that use the storage `stock`, wherever it is; null when none needs `good`.
+## For a load of `amount`, after `in_before` has entered. A shop short of money only counts with what it can pay, so one
+## with money comes first.
 static func buyer_of_load(stock: GoodsInventory, good: StringName, amount: float, in_before: float = 0.0) -> IndustryData:
 	var best: float = -1.0
 	var buyer: IndustryData = null
 	for industry: IndustryData in TransportCredit.industries_at(stock.get_instance_id()):
-		var price: float = paid(industry, stock, good, amount, in_before)
+		if not _has(industry, good, true):
+			continue
+		var price: float = paid(industry, stock, good, affordable(industry, stock, good, amount, in_before), in_before)
 		if price > best:
 			best = price
 			buyer = industry
