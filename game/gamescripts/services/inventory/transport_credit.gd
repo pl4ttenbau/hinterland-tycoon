@@ -24,7 +24,7 @@ static func credit(key: StringName, parts: Dictionary, target_id: int) -> void:
 			maker.record_transport(float(parts[origin]) * maker.produced_total / made)
 
 
-## The company bought `key` out of the storage `storage_id` for `price` DM: those who make it there share the money in
+## Someone bought `key` out of the storage `storage_id` for `price` DM, the company or a neighbour that uses it: those who make it there share the money in
 ## proportion to what they have made.
 static func pay_makers(storage_id: int, key: StringName, price: float) -> void:
 	var makers: Array[IndustryData] = makers_at(storage_id, key)

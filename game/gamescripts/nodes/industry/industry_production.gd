@@ -121,10 +121,14 @@ static func run_batch(recipe: IndustryType, inventory: GoodsInventory,
 	var transaction := GoodsTransaction.new()
 	var company := CompanyData.current()
 	var company_owner: OwnerData = company.as_owner if company != null else null
+	# What its neighbours at the station have made is paid for now as well (prices 7d). Until someone uses it, it stays
+	# theirs, so the player can still buy it from them.
 	var companys: float = 0.0
 	var pay: float = 0.0
-	# What the goods cost the industry. What its neighbours at the station make costs it nothing yet (prices 7d).
+	var pay_neighbours: Dictionary[StringName, float] = {}
+	# What the goods cost the industry.
 	var cost: float = 0.0
+	var user_industry: IndustryData = site.industry if user != null else null
 	for key: StringName in plan.inputs:
 		for part: OwnedGoods in inventory.owners.parts_for_use(key, plan.inputs[key], user, company_owner, recipe.is_shop() and user != null):
 			transaction.change(inventory, key, -1, -part.amount, part.owner)
@@ -132,6 +136,11 @@ static func run_batch(recipe: IndustryType, inventory: GoodsInventory,
 				companys += part.amount
 				var price: float = IndustryPrices.paid_for_leftover(inventory, key, part.amount)
 				pay += price
+				cost += price
+			elif part.owner == null:
+				# Theirs is used last, after everything else has left the storage.
+				var price: float = IndustryPrices.paid_to_neighbours(user_industry, inventory, key, part.amount, plan.inputs[key] - part.amount)
+				pay_neighbours[key] = price
 				cost += price
 			else:
 				cost += part.paid
@@ -146,8 +155,11 @@ static func run_batch(recipe: IndustryType, inventory: GoodsInventory,
 			company.record_delivery(companys, 0, pay, site)
 		if recipe.is_shop() and user != null:
 			user.earn(GoodsPrice.paid_by_residents(cost))
-			# What the company had left here is only paid for now, out of what the residents just gave for it.
-			user.spend(pay)
+			# What the company had left here and what the neighbours made is only paid for now, out of what the residents
+			# just gave for it. So a shop without money can sell it too.
+			user.spend(pay + _total_amount(pay_neighbours))
+		for key: StringName in pay_neighbours:
+			TransportCredit.pay_makers(inventory.get_instance_id(), key, pay_neighbours[key])
 		if site is Industry3D and site.industry != null:
 			site.industry.record_production(_total_amount(plan.outputs))
 		# A good reaches the end of its chain when the recipe consumes it without producing anything.

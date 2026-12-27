@@ -42,6 +42,9 @@ Passengers have no price, they pay fares.
 - **Shops pay from their account.** They start with 30,000 DM. What a shop has no money for stays yours in its storage:
   you can load it again, or leave it there for the shop to sell. Then it pays you the base price. If two shops need the
   good, the one that can pay more buys it.
+- **Neighbours pay each other.** What an industry uses and a neighbour at the same station has made, it buys at the
+  neighbour's price at that moment. Until then it belongs to the neighbour, and you can load it. A shop pays out of what
+  the residents just gave it, so it can always afford it.
 - **Factories can't run out of money** for now. Many recipes turn a lot of goods into few: with an account of its own, a
   bakery would soon be broke.
 
@@ -84,9 +87,8 @@ much work is in a good.
      ([GoodsOwners](../game/gamescripts/resources/goods/inventory/goods_owners.gd)). **Written**
    - **7b** Shops earn 25 % more than they paid for what they sell, and sell only their own goods. What another shop at
      the station has bought isn't there for them, so it doesn't lower their price either. **Written**
-     - What a neighbour at the station makes they still sell for free, and earn nothing on it (7d).
    - **7c** Shops pay from their account, with 30,000 DM to start; filling every shelf costs about 22,000. **Written**
-   - **7d** Neighbours at one station buy from each other, such as a store from the butcher next door
+   - **7d** Neighbours at one station buy from each other, such as a store from the butcher next door. **Written**
    - **7e** The shop window shows its money and what it earns per day
 
 ## Changing it

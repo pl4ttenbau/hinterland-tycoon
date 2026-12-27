@@ -77,6 +77,14 @@ static func wanted_for_load(stock: GoodsInventory, good: StringName, amount: flo
 	return best
 
 
+## What `industry` pays its neighbours for `amount` of `good` that they made at the same station and it uses now: what
+## they want for it from anyone. 0 when nobody there makes it, or `industry` does so itself. `out_before` as in wanted().
+static func paid_to_neighbours(industry: IndustryData, stock: GoodsInventory, good: StringName, amount: float, out_before: float = 0.0) -> float:
+	if industry == null or _has(industry, good, false):
+		return 0.0
+	return maxf(0.0, wanted_for_load(stock, good, amount, out_before))
+
+
 ## What an industry pays in DM for `amount` of `good` that the company had left in the storage `stock`: the base price.
 ## But where the good is also made, only the least a producer ever wants. Otherwise the company could buy it there, put
 ## it down again and sell it for more without moving it.

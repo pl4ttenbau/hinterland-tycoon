@@ -31,8 +31,8 @@ const STARTING_WEALTH_OF_SHOPS: float = 30_000.0
 
 ## The industry as an owner, of the trucks it rents, with its money.
 @export_storage var as_owner: OwnerData = OwnerData.of(EnumOwnerKind.INDUSTRY, "", STARTING_WEALTH)
-## The money of as_owner, in DM. It earns when the company loads goods it made (GoodsTrade) or its own trucks
-## sell some elsewhere, or when residents buy in it (IndustryProduction), and pays the rent for its own trucks
+## The money of as_owner, in DM. It earns when the company loads goods it made (GoodsTrade), a neighbour at its
+## station uses some, its own trucks sell some elsewhere, or when residents buy in it (IndustryProduction), and pays the rent for its own trucks
 ## (IndustryTruckRun). Shops also pay for their goods (pay()). Not to be confused with TownData.wealth.
 var wealth: float:
 	set(value): as_owner.money = value

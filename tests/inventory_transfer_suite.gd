@@ -31,6 +31,7 @@ func run(scene_tree: SceneTree) -> int:
 		&"test_putting_back_is_no_delivery",
 		&"test_selling",
 		&"test_shops_pay",
+		&"test_neighbours_pay",
 		&"test_owners",
 		&"test_capacity_in_one_place",
 		&"test_owner_entity_types",
@@ -610,6 +611,77 @@ func test_shops_pay() -> bool:
 	interchange.connections.clear_industries()
 	for shop: IndustryData in shops:
 		GlobalState.industries.erase(shop)
+	Managers.industries = old_industries
+	spawner.free()
+	GlobalState.player = previous_player
+	player.free()
+	return true
+
+## 7d: what a neighbour at the station has made is paid for when it is used, by a shop and by a factory.
+func test_neighbours_pay() -> bool:
+	var player := PlayerAvatar.new()
+	var previous_player: PlayerAvatar = GlobalState.player
+	GlobalState.player = player
+	var old_industries: IndustrySpawner = Managers.industries
+	var spawner := IndustrySpawner.new()
+	Managers.industries = spawner
+	var stop: InventoryEndpoint = endpoint("Shared stop", 20)
+	stop.entity_type = EnumEntityType.STOP
+	var stock: GoodsInventory = stop.inventory()
+	var interchange := InterchangeData.new()
+	interchange.inventory = stock
+	var types: Array[IndustryType] = [
+		IndustryType.new("TEST_FARM", "Farm", null, 0, RecipeItem.of_dict({}), RecipeItem.of_dict({"grains": 1})),
+		IndustryType.new("TEST_BAKERY", "Bakery", null, 0, RecipeItem.of_dict({"grains": 1}), RecipeItem.of_dict({"bread": 1})),
+		IndustryType.new("TEST_KONSUM", "Konsum", null, 0, RecipeItem.of_dict({"bread": 1}), RecipeItem.of_dict({})),
+	]
+	types[2].shop_kind = EnumShopKind.STORE
+	var industries: Array[IndustryData] = []
+	var views: Array[Industry3D] = []
+	for type: IndustryType in types:
+		var industry := IndustryData.new(type.key, Vector3.ZERO, type)
+		var view := Industry3D.new()
+		view.industry = industry
+		interchange.connections.connect_industry(industry)
+		spawner.storage.add_container(view)
+		industries.append(industry)
+		views.append(view)
+	var farm: IndustryData = industries[0]
+	var bakery: IndustryData = industries[1]
+	var konsum: IndustryData = industries[2]
+	stock.add(&"grains", 10)
+	stock.add(&"bread", 10)
+	konsum.wealth = 0.0
+
+	# 1 out of 10 in a room for 20: 86.75 % of the base price of 350 DM.
+	check(IndustryProduction.run_batch(types[2], stock, [], 1.0, null, views[2]) == IndustryProduction.BatchResult.COMPLETED, "A shop without money sells its neighbour's bread")
+	check(is_equal_approx(bakery.wealth, 1303.625), "The bakery next door gets its price: %.3f" % bakery.wealth)
+	check(is_equal_approx(konsum.wealth, 303.625 * 0.25), "and the shop keeps its 25 %%: %.3f" % konsum.wealth)
+	check(stock.unowned_amount(&"bread") == 9.0, "The bread that is left still belongs to the bakery")
+
+	var before: float = bakery.wealth
+	check(IndustryProduction.run_batch(types[1], stock, [], 1.0, null, views[1]) == IndustryProduction.BatchResult.COMPLETED, "The bakery bakes with its neighbour's grains")
+	check(is_equal_approx(farm.wealth, 1130.125), "The farm gets 86.75 %% of 150 DM: %.3f" % farm.wealth)
+	check(is_equal_approx(bakery.wealth, before), "A factory has no account to pay from yet")
+
+	# Its own bread is used first, and was paid for already.
+	stock.change_stack(&"bread", -1, 1, konsum.as_owner, 400.0)
+	before = bakery.wealth
+	var shop_before: float = konsum.wealth
+	IndustryProduction.run_batch(types[2], stock, [], 1.0, null, views[2])
+	check(is_equal_approx(bakery.wealth, before) and is_equal_approx(konsum.wealth - shop_before, 500.0), "For bread it had bought, the neighbour gets nothing")
+
+	# Nobody here makes meat, so there is nobody to pay.
+	check(IndustryPrices.paid_to_neighbours(konsum, stock, &"meat", 1.0) == 0.0 and IndustryPrices.paid_to_neighbours(bakery, stock, &"bread", 1.0) == 0.0,
+		"Nobody is paid for goods without a maker, or for one's own")
+	check(player.company.transport_income == 0.0, "The company has no part in it")
+
+	for view: Industry3D in views:
+		spawner.storage.remove_runtime_industry(view)
+		view.free()
+	interchange.connections.clear_industries()
+	for industry: IndustryData in industries:
+		GlobalState.industries.erase(industry)
 	Managers.industries = old_industries
 	spawner.free()
 	GlobalState.player = previous_player
