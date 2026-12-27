@@ -1,6 +1,7 @@
 ## What there is in the world and where transport is missing; opened with M. One tab each: the towns (TownsTab),
-## the industries (IndustriesTab), the goods they could deliver to each other (GoodsTab) and the passengers nobody
-## took along (PassengersTab). The lists that belong to the company (lines, vehicles) keep their own dialogs.
+## the industries (IndustriesTab), the goods they could deliver to each other (GoodsTab), the passengers nobody
+## took along (PassengersTab), and how the player's company is doing (CompanyTab). The company's lines and vehicles
+## keep their own dialogs; the Company tab opens them on top.
 ##
 ## Each page is a scene of its own and fills itself, so this dialog only holds them together. The tabs are the
 ## wide ones of the transfer dialog (CategoryTabs). The TabContainer behind them only switches the pages: its own
@@ -8,7 +9,7 @@
 class_name WorldDialog extends ModalGameDialog
 
 ## The tabs, in the order of the pages in the scene.
-enum Page { TOWNS, INDUSTRIES, GOODS, PASSENGERS }
+enum Page { TOWNS, INDUSTRIES, GOODS, PASSENGERS, COMPANY }
 
 const SCENE_PATH = "res://scenes/ui/dialogs/world/world_dialog.tscn"
 
@@ -18,6 +19,14 @@ const SCENE_PATH = "res://scenes/ui/dialogs/world/world_dialog.tscn"
 
 static func create() -> WorldDialog:
 	return (load(SCENE_PATH) as PackedScene).instantiate() as WorldDialog
+
+
+## Open the dialog on one page, e.g. Page.COMPANY from the circular menu.
+static func open_on(page: Page) -> WorldDialog:
+	var dialog := create()
+	(Engine.get_main_loop() as SceneTree).root.add_child(dialog)
+	dialog._tabs.current_tab = page
+	return dialog
 
 
 ## Show the trips from and to `town` that nobody served. Asked for in a town's window, which mostly lies on top of an
@@ -38,5 +47,6 @@ func _ready() -> void:
 	_tabs.add_tab("Industries", preload("res://assets/icons/icon_industry_white.png"), "Production")
 	_tabs.add_tab("Goods", preload("res://assets/icons/icon_good_white.png"), "Supply & Demand")
 	_tabs.add_tab("Passengers", preload("res://assets/icons/icon_passenger_white.png"), "Unserved trips")
+	_tabs.add_tab("Company", preload("res://assets/icons/icon_company_white.png"), "Money")
 	_tabs.tab_changed.connect(func(index: int) -> void: _pages.current_tab = index)
 	%CancelButton.grab_focus()

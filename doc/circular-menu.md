@@ -14,12 +14,12 @@ gameplay mouse and movement settings before launching an action or dialog.
 | Prospect | During gameplay. Step out of the vehicle to take a reading. |
 | Build | During gameplay; opens the Build picker |
 | Inventory | During gameplay |
-| Company information | During gameplay; empty themed dialog |
+| Company information | During gameplay; opens the world dialog (M) on its Company tab |
 | Game menu | During gameplay; quits the game |
 
 Auto-routing opens the existing itinerary editor; it replaces the R shortcut.
 The dispatcher rechecks road-vehicle occupancy when the action runs.
-Company and Game Menu open themed dialogs that close with Close or Escape.
+Company and Game Menu open dialogs that close with their button or Escape.
 Vehicle spawning remains tied to depot selection rather than an arbitrary location.
 
 Everything that places something on the map lives in the Build picker, not in

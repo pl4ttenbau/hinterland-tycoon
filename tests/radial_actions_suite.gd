@@ -156,13 +156,15 @@ func run() -> void:
 		var previous_blocked := UiState.movement_blocked
 		check(handler._on_action_triggered(action_key), "Menu action opens its dialog: " + action_key)
 		var dialog: GameDialog = UiState.current_diag
-		var expected_key := "GameMenuDialog" if action_key == "Game Menu" else "CompanyInfoDialog"
+		var expected_key := "GameMenuDialog" if action_key == "Game Menu" else "WorldDialog"
 		check(is_instance_valid(dialog) and dialog.dialog_key == expected_key, "Correct named dialog is registered")
 		if action_key == "Company":
-			check(dialog.get_node("%Cash").text == DecimalStringHelper.money(player.company.cash), "Company shows the player's cash reserves")
+			check((dialog.get_node("%Tabs") as CategoryTabs).current_tab == WorldDialog.Page.COMPANY and dialog.get_node("%Company").visible, "The world dialog opens on its Company tab")
+			var company_tab: CompanyTab = dialog.get_node("%Company")
+			check(company_tab.get_node("%Cash").text == DecimalStringHelper.money(player.company.cash), "Company shows the player's cash reserves")
 			player.company.record_delivery(1.5, 3, 675.0)
-			check(dialog.get_node("%PassengerTotal").text == "3" and dialog.get_node("%CargoTotal").text == "1.5", "Company totals refresh while the dialog is open")
-			check(dialog.get_node("%Income").text == "675 DM", "Company shows the income")
+			check(company_tab.get_node("%PassengerTotal").text == "3" and company_tab.get_node("%CargoTotal").text == "1.5", "Company totals refresh while the dialog is open")
+			check(company_tab.get_node("%Income").text == "675 DM", "Company shows the income")
 		else:
 			var quit_button: Button = dialog.get_node("%OkButton")
 			# Not pressed here: that would end the test.
