@@ -16,7 +16,7 @@ var industry: IndustryData
 var partner: IndustryData
 ## Straight line between the two in kilometres of the game world (MapDistance).
 var distance_km: float
-## Whoever receives the good can also run without it (TransformedGood.boost).
+## Whoever receives the good can also run without it (RecipeItem.boost).
 var optional: bool
 ## How much of the good waits at its producer, in units. Only filled in by IndustryConnectionFinder.all_between().
 var waiting: float = 0.0

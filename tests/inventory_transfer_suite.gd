@@ -114,7 +114,7 @@ func test_transfers() -> bool:
 	(target._anchor.get_ref() as Node3D).position.x = 21
 	check(InventoryTransferService.maximum(source, target, stack) == 0, "Distant inventories cannot transfer")
 	(target._anchor.get_ref() as Node3D).position.x = 0
-	target.component().accepted_categories = [BaseGoodsType.ResourceCategory.PASSENGER]
+	target.component().accepted_categories = [GoodsType.ResourceCategory.PASSENGER]
 	check(not InventoryTransferService.validate(source, target, stack, 1).is_empty(), "Unsupported resource category is rejected")
 	target.component().accepted_categories.clear()
 
@@ -132,7 +132,7 @@ func test_transfers() -> bool:
 	check(outcome.error.is_empty() and outcome.moved == 0 and source.inventory().get_amount("coal") == 1,
 		"A full target moves nothing and is no error")
 	var passengers_only: InventoryEndpoint = endpoint("PassengersOnly")
-	passengers_only.component().accepted_categories = [BaseGoodsType.ResourceCategory.PASSENGER]
+	passengers_only.component().accepted_categories = [GoodsType.ResourceCategory.PASSENGER]
 	check(not InventoryTransferService.transfer_maximum(source, passengers_only, stack).error.is_empty(),
 		"A target that never takes the good is an error")
 	(target._anchor.get_ref() as Node3D).free()
@@ -257,7 +257,7 @@ func test_cargo_income() -> bool:
 	var stack := InventoryStack.new(&"coal", 2.5)
 	check(InventoryTransferService.transfer(truck, stop, stack, 2.5).is_empty(), "The truck unloads a fractional shipment")
 	check(company.cash == CompanyData.STARTING_CASH, "Nobody needs it here yet: no pay")
-	var consumer := IndustryType.new("TEST", "Test power plant", null, 0, TransformedGood.of_dict({"coal": 2}), TransformedGood.of_dict({}))
+	var consumer := IndustryType.new("TEST", "Test power plant", null, 0, RecipeItem.of_dict({"coal": 2}), RecipeItem.of_dict({}))
 	var plant := Node3D.new()
 	host.add_child(plant)
 	var heard: Array = []
@@ -273,7 +273,7 @@ func test_cargo_income() -> bool:
 	plant.free()
 	check(IndustryProduction.run_batch(consumer, inventory) == IndustryProduction.BatchResult.MISSING_INPUTS,
 		"An incomplete delivery cannot pay out")
-	var final_batch := IndustryType.new("TEST", "Test boiler", null, 0, TransformedGood.of_dict({"coal": 1}), TransformedGood.of_dict({}))
+	var final_batch := IndustryType.new("TEST", "Test boiler", null, 0, RecipeItem.of_dict({"coal": 1}), RecipeItem.of_dict({}))
 	check(IndustryProduction.run_batch(final_batch, inventory) == IndustryProduction.BatchResult.COMPLETED,
 		"Delivered and existing stock can be used together")
 	check(company.cargo_delivered == 2.5 and company.cash == CompanyData.STARTING_CASH + 375.0,
@@ -404,7 +404,7 @@ func test_putting_back_is_no_delivery() -> bool:
 	var old_industries: IndustrySpawner = Managers.industries
 	var spawner := IndustrySpawner.new()
 	Managers.industries = spawner
-	var mine := IndustryData.new("TEST_MINE", Vector3.ZERO, IndustryType.new("TEST_MINE", "Test mine", null, 0, [], TransformedGood.of_dict({"coal": 1})))
+	var mine := IndustryData.new("TEST_MINE", Vector3.ZERO, IndustryType.new("TEST_MINE", "Test mine", null, 0, [], RecipeItem.of_dict({"coal": 1})))
 	mine.record_production(10.0)
 	var interchange := InterchangeData.new()
 	interchange.inventory = mine_stop.inventory()
@@ -475,7 +475,7 @@ func test_putting_back_is_no_delivery() -> bool:
 		"Of 3 coal unloaded at the mine stop, only 1 is from the plant stop; the other is still on the truck")
 	check(is_equal_approx(_companys_coal(mine_stop.inventory()), 3.0), "All 3 are the company's")
 
-	var burner := IndustryType.new("TEST", "Test burner", null, 0, TransformedGood.of_dict({"coal": 1}), TransformedGood.of_dict({}))
+	var burner := IndustryType.new("TEST", "Test burner", null, 0, RecipeItem.of_dict({"coal": 1}), RecipeItem.of_dict({}))
 	var before: float = company.transport_income
 	IndustryProduction.run_batch(burner, mine_stop.inventory())
 	check(is_equal_approx(company.transport_income - before, 150.0), "An industry that uses 1 of them pays for it: %.0f" % (company.transport_income - before))
@@ -497,7 +497,7 @@ func test_selling() -> bool:
 	var truck: InventoryEndpoint = endpoint("Truck")
 	truck.entity_type = EnumEntityType.VEHICLE
 	var stock: GoodsInventory = stop.inventory()
-	var type := IndustryType.new("TEST_PLANT", "Test plant", null, 0, TransformedGood.of_dict({"coal": 4}), TransformedGood.of_dict({}))
+	var type := IndustryType.new("TEST_PLANT", "Test plant", null, 0, RecipeItem.of_dict({"coal": 4}), RecipeItem.of_dict({}))
 	var plant := IndustryData.new("TEST_PLANT", Vector3.ZERO, type)
 	var interchange := InterchangeData.new()
 	interchange.inventory = stock
@@ -943,7 +943,7 @@ func _test_nearby_stops() -> bool:
 		if item.entity_type == EnumEntityType.STOP:
 			stop_count += 1
 	check(stop_count == 2, "Discovery includes both nearby physical road stops and excludes distant stops")
-	check(InventoryPresentation.destination(201) != InventoryPresentation.destination(202), "Unknown interchange IDs retain distinct fallback labels")
+	check(InventoryPresentationHelper.destination(201) != InventoryPresentationHelper.destination(202), "Unknown interchange IDs retain distinct fallback labels")
 	stops.free()
 	interchanges.free()
 	Managers.road_stops = previous_stops

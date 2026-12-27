@@ -58,7 +58,7 @@ func _build_mine(resource: String, placement: Transform3D, dialog: MineResourceD
 
 	# Keep the output site-local because authored industries share their catalog recipes.
 	var recipe := IndustryType.new("MINE", "%s mine" % ProspectDialog.resource_name(resource), _definition, 20)
-	recipe.produces.append(TransformedGood.new(resource, FULL_RICHNESS_BATCH * richness))
+	recipe.produces.append(RecipeItem.new(resource, FULL_RICHNESS_BATCH * richness))
 	var view: Industry3D = _building
 	view.basis = _building_transform(placement).basis
 	_building = null

@@ -85,7 +85,7 @@ static func _execute_stacks(source: InventoryEndpoint, target: InventoryEndpoint
 	var rows: Array[InventoryStack] = source.inventory().stacks(false)
 	rows.append_array(source.inventory().stacks(true))
 	for stack: InventoryStack in rows:
-		var good: BaseGoodsType = GameTypes.resource_types.get(stack.good_key)
+		var good: GoodsType = GameTypes.resource_types.get(stack.good_key)
 		if not action.matches(good, stack.destination_interchange, destinations):
 			continue
 		result.error = _move_stack(source, target, stack, result)

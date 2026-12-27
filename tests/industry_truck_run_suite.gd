@@ -67,7 +67,7 @@ func _make_industries() -> void:
 	sender.industry.record_production(40.0)
 
 func _industry(label: String, requires: Dictionary, produces: Dictionary) -> Industry3D:
-	var recipe := IndustryType.new(label, label, null, 0, TransformedGood.of_dict(requires), TransformedGood.of_dict(produces))
+	var recipe := IndustryType.new(label, label, null, 0, RecipeItem.of_dict(requires), RecipeItem.of_dict(produces))
 	var industry := IndustryData.new(label, Vector3.ZERO, recipe)
 	var interchange := InterchangeData.new()
 	interchange.connections.connect_industry(industry)

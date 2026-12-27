@@ -13,11 +13,11 @@ func validate(catalog: Dictionary, stops: Dictionary, capacity: GoodsCapacity) -
 	if kind not in [Kind.LOAD, Kind.UNLOAD] or goods.is_empty():
 		return "Choose load/unload and at least one good."
 	for key: StringName in goods:
-		var good: BaseGoodsType = catalog.get(key)
+		var good: GoodsType = catalog.get(key)
 		if good == null:
 			return "Unknown good: %s" % key
 		if capacity != null and capacity.goods_cat != good.res_cat:
-			var categories := BaseGoodsType.ResourceCategory.keys()
+			var categories := GoodsType.ResourceCategory.keys()
 			return "%s (%s) cannot be carried with %s capacity." % [
 				good.get_display_text(), categories[good.res_cat].capitalize(),
 				categories[capacity.goods_cat].capitalize()]
@@ -58,5 +58,5 @@ static func available_destinations(stops: Dictionary) -> Dictionary[int, Interch
 			destinations[stop.interchange.num] = stop.interchange
 	return destinations
 
-func matches(good: BaseGoodsType, passenger_target: int, destinations: Array[int]) -> bool:
+func matches(good: GoodsType, passenger_target: int, destinations: Array[int]) -> bool:
 	return good != null and good.key in goods and (not good.is_passenger() or passenger_target in destinations)

@@ -314,6 +314,6 @@ func _check_spawn_capacity(spawner: StationGoodsSpawner, request: PassengerSpawn
 	origin_stock.amount_max = previous_capacity
 
 	var origin_component: InventoryContainer = InventoryContainer.find_on(stops[0].get_inventory_view())
-	origin_component.accepted_categories = [BaseGoodsType.ResourceCategory.FREIGHT]
+	origin_component.accepted_categories = [GoodsType.ResourceCategory.FREIGHT]
 	check(not spawner.spawn_passenger(request), "Origin category restrictions are respected")
 	origin_component.accepted_categories.clear()

@@ -3,6 +3,7 @@
 ##
 ## Only remembers since when, in minutes of the game clock (GameClock.elapsed_minutes). The industry's production looks
 ## at the stock with every batch (update()), so it is right to about a game hour.
+@icon("res://assets/icons/inventory/goods_waiting.svg")
 class_name GoodsWaiting extends RefCounted
 
 const MINUTES_PER_DAY: float = GameClock.MINUTES_PER_DAY
@@ -15,13 +16,13 @@ var _since: Dictionary[StringName, float] = {}
 
 ## Look at the stock at minute `now`: begin to wait for what is missing, and stop for what has come.
 func update(type: IndustryType, stock: GoodsInventory, now: float) -> void:
-	for row: TransformedGood in type.requires:
+	for row: RecipeItem in type.requires:
 		# A shop sells down to the last bit. Everyone else needs enough for a whole batch.
-		var enough: float = NOTHING if type.is_shop() else row.res_modifier
-		_set_waiting(StringName(row.res_key), stock.stack_amount(row.res_key) < enough, now)
-	for row: TransformedGood in type.produces:
+		var enough: float = NOTHING if type.is_shop() else row.amount
+		_set_waiting(StringName(row.good), stock.stack_amount(row.good) < enough, now)
+	for row: RecipeItem in type.produces:
 		# With nothing in stock there is nothing to fetch.
-		_set_waiting(StringName(row.res_key), stock.stack_amount(row.res_key) >= NOTHING, now)
+		_set_waiting(StringName(row.good), stock.stack_amount(row.good) >= NOTHING, now)
 
 
 ## Someone fetched some of `good`, which the industry makes: the waiting begins anew.

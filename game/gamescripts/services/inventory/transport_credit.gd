@@ -4,6 +4,7 @@
 ## A vehicle remembers the storage its cargo was loaded from (CargoOrigins), not the industry: several industries
 ## at one station share that storage. So the cargo is credited to those of them that make the good, in
 ## proportion to what they have made.
+@icon("res://assets/icons/inventory/transport_credit.svg")
 class_name TransportCredit extends RefCounted
 
 
@@ -46,7 +47,7 @@ static func note_fetched(storage_id: int, key: StringName) -> void:
 static func makers_at(storage_id: int, key: StringName) -> Array[IndustryData]:
 	var makers: Array[IndustryData] = []
 	for industry: IndustryData in industries_at(storage_id):
-		if industry.ind_type.produces.any(func(good: TransformedGood) -> bool: return StringName(good.res_key) == key):
+		if industry.ind_type.produces.any(func(item: RecipeItem) -> bool: return StringName(item.good) == key):
 			makers.append(industry)
 	return makers
 

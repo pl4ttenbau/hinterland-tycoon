@@ -1,4 +1,3 @@
-@icon("res://assets/icons/icon_good_white.png")
 ## The residents as consumers: how many of them buy at a shop, the sale itself, and how well each town is supplied
 ## (TownSupply). Which shop a house goes to is up to ShopFinder, how much 100 people want to ConsumptionDemandLoader.
 ## See doc/consumption.md.
@@ -8,6 +7,7 @@
 ## those without any shop.
 ##
 ## Made by WorldServicesCoordinator, one per session.
+@icon("res://assets/icons/inventory/population_consumption.svg")
 class_name PopulationConsumptionManager extends Node
 
 ## Real seconds between two notes of what was wanted; the same pace as the shops ("batch_seconds" in industries.json).
@@ -54,8 +54,8 @@ static func sell(view: Industry3D) -> IndustryProduction.BatchResult:
 	var stock: GoodsInventory = view.get_inventory()
 	var before: Dictionary[StringName, float] = {}
 	if stock != null:
-		for row: TransformedGood in recipe.requires:
-			before[StringName(row.res_key)] = stock.stack_amount(row.res_key)
+		for row: RecipeItem in recipe.requires:
+			before[StringName(row.good)] = stock.stack_amount(row.good)
 	var result: IndustryProduction.BatchResult = IndustryProduction.run_batch(recipe, stock, [], 1.0, shop.closest_town, view)
 	if result == IndustryProduction.BatchResult.COMPLETED:
 		for good: StringName in before:

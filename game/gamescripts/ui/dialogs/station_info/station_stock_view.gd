@@ -44,30 +44,30 @@ func _refresh() -> void:
 	var caption: String = "Shared stock" if _stop.interchange != null else "Stop stock"
 	_capacity.text = "%s · Passengers %s / %s · Cargo %s / %s" % [
 		caption,
-		InventoryPresentation.quantity(_inventory.used_capacity(true)),
-		InventoryPresentation.quantity(_inventory.capacity(true)),
-		InventoryPresentation.quantity(_inventory.used_capacity(false)),
-		InventoryPresentation.quantity(_inventory.capacity(false)),
+		InventoryPresentationHelper.quantity(_inventory.used_capacity(true)),
+		InventoryPresentationHelper.quantity(_inventory.capacity(true)),
+		InventoryPresentationHelper.quantity(_inventory.used_capacity(false)),
+		InventoryPresentationHelper.quantity(_inventory.capacity(false)),
 	]
 	var needed: Array[StringName] = []
 	if _stop.interchange != null:
 		needed = _stop.interchange.connections.goods_to_share()
 	needed.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
 	for key: StringName in needed:
-		var amount: String = InventoryPresentation.quantity(_inventory.get_amount(key))
+		var amount: String = InventoryPresentationHelper.quantity(_inventory.get_amount(key))
 		if _inventory.shares.has(key):
-			amount += " / %s" % InventoryPresentation.quantity(_inventory.shares[key])
-		_list.add_item("%s · %s%s" % [String(key).capitalize(), amount, _price_note(key)], InventoryPresentation.icon(key), false)
+			amount += " / %s" % InventoryPresentationHelper.quantity(_inventory.shares[key])
+		_list.add_item("%s · %s%s" % [String(key).capitalize(), amount, _price_note(key)], InventoryPresentationHelper.icon(key), false)
 	for passengers: bool in [false, true]:
 		for stack: InventoryStack in _inventory.stacks(passengers):
 			if needed.has(stack.good_key):
 				continue
-			var label: String = "%s × %s" % [InventoryPresentation.quantity(stack.amount), String(stack.good_key).capitalize()]
+			var label: String = "%s × %s" % [InventoryPresentationHelper.quantity(stack.amount), String(stack.good_key).capitalize()]
 			if passengers:
-				label += " · %s" % InventoryPresentation.destination(stack.destination_interchange)
+				label += " · %s" % InventoryPresentationHelper.destination(stack.destination_interchange)
 			else:
 				label += _price_note(stack.good_key)
-			_list.add_item(label, InventoryPresentation.icon(stack.good_key), false)
+			_list.add_item(label, InventoryPresentationHelper.icon(stack.good_key), false)
 	if _list.item_count == 0:
 		_list.add_item("Empty", null, false)
 
@@ -78,10 +78,10 @@ func _price_note(good: StringName) -> String:
 	var note: String = ""
 	var paid: float = IndustryPrices.paid_at(_stop.interchange.connections, _inventory, good)
 	if paid >= 0.0:
-		note += " · pays %s" % InventoryPresentation.price(paid)
+		note += " · pays %s" % InventoryPresentationHelper.price(paid)
 	var wanted: float = IndustryPrices.wanted_at(_stop.interchange.connections, _inventory, good)
 	if wanted >= 0.0:
-		note += " · wants %s" % InventoryPresentation.price(wanted)
+		note += " · wants %s" % InventoryPresentationHelper.price(wanted)
 	return note
 
 func _disconnect_inventory() -> void:

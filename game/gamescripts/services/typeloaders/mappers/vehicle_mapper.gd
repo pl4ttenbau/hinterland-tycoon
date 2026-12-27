@@ -165,7 +165,7 @@ static func _is_valid(data: Dictionary, road_vehicle: bool = false) -> bool:
 	if data.has("capacity"):
 		var capacity: Variant = data["capacity"]
 		if not capacity is Dictionary or not capacity.get("cat") is String \
-				or not BaseGoodsType.ResourceCategory.has(capacity["cat"]) \
+				or not GoodsType.ResourceCategory.has(capacity["cat"]) \
 				or not _is_number(capacity.get("amount")) or capacity["amount"] < 0 \
 				or int(capacity["amount"]) != capacity["amount"]:
 			push_error("Vehicle %s has an invalid capacity" % data["key"])

@@ -29,9 +29,9 @@ func _run() -> void:
 	get_tree().quit(1 if failures else 0)
 
 func test_base_prices() -> bool:
-	for good: BaseGoodsType in BaseGoodsType.get_all():
+	for good: GoodsType in GoodsType.get_all():
 		check((good.price > 0.0) == good.is_cargo(), "%s: cargo has a price, passengers don't" % good.key)
-	check(BaseGoodsType.get_by_key(&"bread").price == BREAD, "Bread costs 350")
+	check(GoodsType.get_by_key(&"bread").price == BREAD, "Bread costs 350")
 	for broken: Dictionary in [{"key": "milk", "category": "LIQUID"}, {"key": "milk", "category": "LIQUID", "price": 0},
 			{"key": "milk", "category": "LIQUID", "price": "much"}, {"key": "tourist", "category": "PASSENGER", "price": 5}]:
 		check(not GoodsTypesLoader._row_problem(broken, RegEx.create_from_string(GoodsTypesLoader.KEY_PATTERN)).is_empty(), "Refused: %s" % broken)
@@ -84,7 +84,7 @@ func _stock() -> GoodsInventory:
 
 ## A sawmill waits for lumber while there isn't enough for a batch, and for someone to fetch its boards while it has some.
 func test_waiting() -> bool:
-	var sawmill := IndustryType.new("TEST", "Sawmill", null, 0, TransformedGood.of_dict({"lumber": 9}), TransformedGood.of_dict({"boards": 3}))
+	var sawmill := IndustryType.new("TEST", "Sawmill", null, 0, RecipeItem.of_dict({"lumber": 9}), RecipeItem.of_dict({"boards": 3}))
 	var stock: GoodsInventory = _stock()
 	var waiting := GoodsWaiting.new()
 	check(waiting.days(&"lumber", 5 * DAY) == 0.0, "Nothing known yet, no waiting")
@@ -125,7 +125,7 @@ func test_industry_prices() -> bool:
 	var clock := GameClock.new()
 	clock.elapsed_minutes = 0.0
 	Managers.clock = clock
-	var type := IndustryType.new("TEST", "Test mill", null, 0, TransformedGood.of_dict({"lumber": 9, "coal": 1}), TransformedGood.of_dict({"boards": 3}))
+	var type := IndustryType.new("TEST", "Test mill", null, 0, RecipeItem.of_dict({"lumber": 9, "coal": 1}), RecipeItem.of_dict({"boards": 3}))
 	var mill := IndustryData.new("TEST", Vector3.ZERO, type)
 	var station := InterchangeData.new()
 	station.connections.connect_industry(mill)
@@ -141,10 +141,10 @@ func test_industry_prices() -> bool:
 	check(IndustryPrices.paid_at(station.connections, stock, &"boards") == -1.0, "Nobody here buys boards")
 
 	var list := ItemList.new()
-	InventoryPresentation.fill_recipe_list(list, type.requires, stock, true, "batch", mill)
+	InventoryPresentationHelper.fill_recipe_list(list, type.requires, stock, true, "batch", mill)
 	check(list.get_item_text(0) == "9 × Lumber per batch · 0 in stock · pays 232 DM, waiting 3 days", "In the window: %s" % list.get_item_text(0))
 	list.free()
-	check(InventoryPresentation.price(12345.6) == "12,346 DM", "Written: %s" % InventoryPresentation.price(12345.6))
+	check(InventoryPresentationHelper.price(12345.6) == "12,346 DM", "Written: %s" % InventoryPresentationHelper.price(12345.6))
 	station.connections.clear_industries()
 	Managers.industries = old_spawner
 	Managers.clock = old_clock

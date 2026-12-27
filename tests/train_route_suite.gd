@@ -474,7 +474,7 @@ func test_rail_passengers() -> bool:
 	check(station_a.inventory.change_stack(&"passenger", NOWHERE, 2), "2 wait at A for a place no route reaches")
 	check(station_b.inventory.change_stack(&"passenger", TOWN_STATION, 2), "2 wait at B for A")
 
-	var train: Train3D = make_train(main_in, 10.0, GoodsCapacity.of(20, BaseGoodsType.ResourceCategory.PASSENGER))
+	var train: Train3D = make_train(main_in, 10.0, GoodsCapacity.of(20, GoodsType.ResourceCategory.PASSENGER))
 	var executor: AbstractRailPlanExecutor = train.plan_execution
 	var on_board: GoodsInventory = train.get_inventory()
 	check(on_board != null and InventoryContainer.find_on(train).accepts(&"passenger"), "The railcar carries passengers")

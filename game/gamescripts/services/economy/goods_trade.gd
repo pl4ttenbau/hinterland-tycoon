@@ -44,7 +44,7 @@ static func of(from: InventoryEndpoint, to: InventoryEndpoint, good: StringName,
 	trade.key = good
 	trade.amount = units
 	trade.company = CompanyData.current()
-	var type: BaseGoodsType = GameTypes.resource_types.get(good)
+	var type: GoodsType = GameTypes.resource_types.get(good)
 	if type == null or not type.is_cargo():
 		return trade
 	if InventoryRoles.is_carrier(from.entity_type):

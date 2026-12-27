@@ -103,8 +103,8 @@ static func _shared_goods(maker: IndustryType, taker: IndustryType) -> Dictionar
 ## The goods it makes, each once.
 static func _makes(type: IndustryType) -> Array[StringName]:
 	var goods: Array[StringName] = []
-	for output: TransformedGood in type.produces:
-		var good := StringName(output.res_key)
+	for output: RecipeItem in type.produces:
+		var good := StringName(output.good)
 		if not goods.has(good):
 			goods.append(good)
 	return goods
@@ -113,7 +113,7 @@ static func _makes(type: IndustryType) -> Array[StringName]:
 ## The goods it needs → whether it can do without. A good that is both required and a boost counts as required.
 static func _needs(type: IndustryType) -> Dictionary[StringName, bool]:
 	var goods: Dictionary[StringName, bool] = {}
-	for input: TransformedGood in type.requires:
-		var good := StringName(input.res_key)
+	for input: RecipeItem in type.requires:
+		var good := StringName(input.good)
 		goods[good] = input.is_boost() and goods.get(good, true)
 	return goods

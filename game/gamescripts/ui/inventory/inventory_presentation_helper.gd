@@ -1,5 +1,7 @@
-## Shared formatting/assets for inventory widgets; no inventory mutation lives here.
-class_name InventoryPresentation extends RefCounted
+## Puts goods into words and pictures for every window that shows them: amounts, prices, recipe lines, destinations, icons.
+## Only static functions; it never changes an inventory.
+@icon("res://assets/icons/inventory/inventory_presentation.svg")
+class_name InventoryPresentationHelper extends RefCounted
 
 static var _icons: Dictionary = {}
 
@@ -12,17 +14,17 @@ static func price(amount: float) -> String:
 
 ## Each recipe line shows the quantity per batch and the stock available now, and with `industry` what one more unit
 ## costs there: "pays 403 DM", "wants 210 DM", and since when it has been waiting.
-static func fill_recipe_list(list: ItemList, rows: Array[TransformedGood], inventory: GoodsInventory, inputs: bool, period: String = "batch",
+static func fill_recipe_list(list: ItemList, rows: Array[RecipeItem], inventory: GoodsInventory, inputs: bool, period: String = "batch",
 		industry: IndustryData = null) -> void:
 	list.clear()
-	for row: TransformedGood in rows:
+	for row: RecipeItem in rows:
 		var stock: String = "unavailable"
 		if inventory != null:
-			var amount: float = inventory.stack_amount(row.res_key) if inputs else inventory.get_amount(row.res_key)
+			var amount: float = inventory.stack_amount(row.good) if inputs else inventory.get_amount(row.good)
 			stock = "%s in stock" % quantity(amount)
-		var batch_amount: String = ("%.3f" % row.res_modifier).rstrip("0").rstrip(".") if row.res_modifier < 1.0 else quantity(row.res_modifier)
-		var label: String = "%s × %s per %s · %s" % [batch_amount, row.res_key.capitalize(), period, stock]
-		label += _price_note(industry, inventory, row.res_key, inputs)
+		var batch_amount: String = ("%.3f" % row.amount).rstrip("0").rstrip(".") if row.amount < 1.0 else quantity(row.amount)
+		var label: String = "%s × %s per %s · %s" % [batch_amount, row.good.capitalize(), period, stock]
+		label += _price_note(industry, inventory, row.good, inputs)
 		if row.is_boost():
 			# Optional input: shown with what it adds, e.g. "optional, +50 % output".
 			label += " · optional, +%d %% output" % roundi(row.boost * 100.0)
@@ -60,8 +62,8 @@ static func icon(key: StringName) -> Texture2D:
 	if not _icons.has(key):
 		var path: String = "res://assets/icons/goods/generated/48/%s.png" % key
 		if not ResourceLoader.exists(path):
-			var good: BaseGoodsType = GameTypes.resource_types.get(key)
-			var category: String = BaseGoodsType.ResourceCategory.keys()[good.res_cat] if good != null else "FREIGHT"
-			path = BaseGoodsType.get_cat_image_path(category)
+			var good: GoodsType = GameTypes.resource_types.get(key)
+			var category: String = GoodsType.ResourceCategory.keys()[good.res_cat] if good != null else "FREIGHT"
+			path = GoodsType.get_cat_image_path(category)
 		_icons[key] = load(path) as Texture2D
 	return _icons[key]

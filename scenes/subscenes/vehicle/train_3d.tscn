@@ -4,7 +4,7 @@
 [ext_resource type="Script" uid="uid://cd14s12pa8x8k" path="res://game/gamescripts/nodes/vehicle/train/train_vehicles.gd" id="3_ufap8"]
 [ext_resource type="Script" uid="uid://cbhvwirshj8vf" path="res://game/gamescripts/nodes/inventory/inventory_container.gd" id="4_rmda2"]
 [ext_resource type="Script" uid="uid://dq7weqlqjc2rw" path="res://game/gamescripts/resources/goods/inventory/goods_inventory.gd" id="5_gwvd7"]
-[ext_resource type="Script" uid="uid://ddk4jv4q07x08" path="res://game/gamescripts/resources/goods/inventory/base_goods_storage.gd" id="6_5404p"]
+[ext_resource type="Script" uid="uid://ddk4jv4q07x08" path="res://game/gamescripts/resources/goods/inventory/goods_storage.gd" id="6_5404p"]
 
 [ext_resource type="Script" uid="uid://df2ldyahe2024" path="res://game/gamescripts/nodes/vehicle/movement/train_movement.gd" id="7_movement"]
 [ext_resource type="Script" uid="uid://bctnjysj4a8vo" path="res://game/gamescripts/nodes/vehicle/train/train_rolling_audio.gd" id="8_audio"]

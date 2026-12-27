@@ -75,7 +75,7 @@ static func loss_summary(stop: AbstractStation) -> String:
 	for row: InventoryStack in stock.stacks(false):
 		goods[row.good_key] = goods.get(row.good_key, 0.0) + row.amount
 	for key: StringName in goods:
-		var good: BaseGoodsType = GameTypes.resource_types.get(key)
+		var good: GoodsType = GameTypes.resource_types.get(key)
 		parts.append("%s %s" % [String.num(goods[key], 1).trim_suffix(".0"), good.get_display_text().to_lower() if good != null else String(key)])
 	return ", ".join(parts)
 

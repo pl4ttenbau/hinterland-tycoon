@@ -102,21 +102,21 @@ static func _type_of(connection: StationIndustryConnection) -> IndustryType:
 
 ## What one batch needs, without the optional goods.
 static func _required_cargo(type: IndustryType) -> float:
-	return _sum(type.requires.filter(func(row: TransformedGood) -> bool: return not row.is_boost()))
+	return _sum(type.requires.filter(func(row: RecipeItem) -> bool: return not row.is_boost()))
 
-static func _sum(rows: Array[TransformedGood]) -> float:
+static func _sum(rows: Array[RecipeItem]) -> float:
 	var total: float = 0.0
-	for row: TransformedGood in rows:
+	for row: RecipeItem in rows:
 		if _is_cargo(row):
-			total += row.res_modifier
+			total += row.amount
 	return total
 
-static func _add_cargo(rows: Array[TransformedGood], found: Array[StringName]) -> void:
-	for row: TransformedGood in rows:
-		if _is_cargo(row) and not found.has(StringName(row.res_key)):
-			found.append(StringName(row.res_key))
+static func _add_cargo(rows: Array[RecipeItem], found: Array[StringName]) -> void:
+	for row: RecipeItem in rows:
+		if _is_cargo(row) and not found.has(StringName(row.good)):
+			found.append(StringName(row.good))
 
-static func _is_cargo(row: TransformedGood) -> bool:
-	var good: BaseGoodsType = GameTypes.resource_types.get(StringName(row.res_key))
-	return good != null and not good.is_passenger() and row.res_modifier > 0.0
+static func _is_cargo(row: RecipeItem) -> bool:
+	var good: GoodsType = GameTypes.resource_types.get(StringName(row.good))
+	return good != null and not good.is_passenger() and row.amount > 0.0
 #endregion

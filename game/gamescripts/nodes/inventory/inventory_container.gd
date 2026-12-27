@@ -27,7 +27,7 @@ const GROUP := &"INVENTORY_ACCESS"
 		capacity_override = value
 		_apply_capacity()
 ## Empty accepts all categories; vehicles can restrict their supported cargo class.
-@export var accepted_categories: Array[BaseGoodsType.ResourceCategory] = []
+@export var accepted_categories: Array[GoodsType.ResourceCategory] = []
 @export var display_name: String = ""
 
 func _enter_tree() -> void:
@@ -51,12 +51,12 @@ func get_inventory() -> GoodsInventory:
 func own_inventory() -> GoodsInventory:
 	if inventory == null:
 		var made := GoodsInventory.new()
-		made.amount_max = BaseGoodsStorage.DEFAULT_MAX_STORAGE
+		made.amount_max = GoodsStorage.DEFAULT_MAX_STORAGE
 		inventory = made
 	return inventory
 
 func accepts(key: StringName) -> bool:
-	var good: BaseGoodsType = GameTypes.resource_types.get(key)
+	var good: GoodsType = GameTypes.resource_types.get(key)
 	return good != null and (accepted_categories.is_empty() or good.res_cat in accepted_categories)
 
 ## Room for more of `key` (GoodsInventory.room_for()). No key means cargo.

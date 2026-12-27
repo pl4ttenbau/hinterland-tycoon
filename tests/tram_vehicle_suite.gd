@@ -33,7 +33,7 @@ func test_catalog() -> bool:
 	# Rail depots and the road spawn dialog filter on these classes, so a tram never shows up there.
 	check(not tram is RailVehicleTypeData and not tram is RoadVehicleTypeData, "A tram is neither a rail nor a road vehicle type")
 	check(tram.usable_infr.domain == EnumInfrDomain.TRAM and tram.usable_infr.subtype.is_empty(), "A tram runs on tram track, which has no gauge choice")
-	check(tram.has_motor and tram.motor_type == GameEnums.MotorType.ELECTRIC and tram.capacity.goods_cat == BaseGoodsType.ResourceCategory.PASSENGER,
+	check(tram.has_motor and tram.motor_type == GameEnums.MotorType.ELECTRIC and tram.capacity.goods_cat == GoodsType.ResourceCategory.PASSENGER,
 		"The tram is an electric passenger railcar")
 	check(tram.get_purchase_price() == TramVehicleTypeData.PRICING.price_for(tram), "The stored price matches the rail pricing formula")
 	return true
@@ -79,7 +79,7 @@ func test_et50() -> bool:
 	check(tram is TramVehicleTypeData and tram.usable_infr.domain == EnumInfrDomain.TRAM, "The ET50 is loaded from the tram catalog")
 	if not tram is TramVehicleTypeData:
 		return true
-	check(tram.has_motor and tram.motor_type == GameEnums.MotorType.ELECTRIC and tram.capacity.goods_cat == BaseGoodsType.ResourceCategory.PASSENGER,
+	check(tram.has_motor and tram.motor_type == GameEnums.MotorType.ELECTRIC and tram.capacity.goods_cat == GoodsType.ResourceCategory.PASSENGER,
 		"The ET50 is an electric passenger railcar")
 	check(tram.get_purchase_price() == TramVehicleTypeData.PRICING.price_for(tram),
 		"The ET50's stored price matches the rail pricing formula: %s vs %s" % [tram.get_purchase_price(), TramVehicleTypeData.PRICING.price_for(tram)])

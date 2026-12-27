@@ -12,11 +12,11 @@ class_name StationFacilityType extends BuildableType
 func describe() -> String:
 	var lines: PackedStringArray = []
 	if benefit.patience_seconds > 0.0:
-		lines.append("Passengers wait %s min longer" % InventoryPresentation.quantity(benefit.patience_seconds / 60.0))
+		lines.append("Passengers wait %s min longer" % InventoryPresentationHelper.quantity(benefit.patience_seconds / 60.0))
 	if benefit.passenger_room > 0.0:
-		lines.append("Room for %s more passengers" % InventoryPresentation.quantity(benefit.passenger_room))
+		lines.append("Room for %s more passengers" % InventoryPresentationHelper.quantity(benefit.passenger_room))
 	if benefit.cargo_room > 0.0:
-		lines.append("Room for %s more units of cargo" % InventoryPresentation.quantity(benefit.cargo_room))
+		lines.append("Room for %s more units of cargo" % InventoryPresentationHelper.quantity(benefit.cargo_room))
 	return "\n".join(lines)
 
 
@@ -24,9 +24,9 @@ func describe() -> String:
 func summary() -> String:
 	var parts: PackedStringArray = []
 	if benefit.patience_seconds > 0.0:
-		parts.append("+%s min patience" % InventoryPresentation.quantity(benefit.patience_seconds / 60.0))
+		parts.append("+%s min patience" % InventoryPresentationHelper.quantity(benefit.patience_seconds / 60.0))
 	if benefit.passenger_room > 0.0:
-		parts.append("+%s people" % InventoryPresentation.quantity(benefit.passenger_room))
+		parts.append("+%s people" % InventoryPresentationHelper.quantity(benefit.passenger_room))
 	if benefit.cargo_room > 0.0:
-		parts.append("+%s cargo" % InventoryPresentation.quantity(benefit.cargo_room))
+		parts.append("+%s cargo" % InventoryPresentationHelper.quantity(benefit.cargo_room))
 	return " · ".join(parts)

@@ -20,7 +20,7 @@ func vehicle() -> RoadVehicleTypeData:
 	definition.has_motor = true
 	definition.max_speed_kmh = 80
 	definition.motor_power_kw = 40.0
-	definition.capacity = GoodsCapacity.of(4, BaseGoodsType.ResourceCategory.PASSENGER)
+	definition.capacity = GoodsCapacity.of(4, GoodsType.ResourceCategory.PASSENGER)
 	return definition
 
 func test_incentives() -> bool:
@@ -56,7 +56,7 @@ func test_unknown_specs() -> bool:
 	definition.motor_power_kw = 40.0
 	definition.capacity = null
 	check(definition.get_purchase_price() == null, "Unknown capacity is unpriced")
-	definition.capacity = GoodsCapacity.of(4, BaseGoodsType.ResourceCategory.PASSENGER)
+	definition.capacity = GoodsCapacity.of(4, GoodsType.ResourceCategory.PASSENGER)
 	definition.has_motor = false
 	check(definition.get_purchase_price() == null, "Trailer pricing is not silently inferred")
 	return true

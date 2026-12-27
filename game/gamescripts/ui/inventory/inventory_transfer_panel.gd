@@ -87,13 +87,13 @@ func _refresh() -> void:
 
 func _add_row(root: TreeItem, stack: InventoryStack, selected: String) -> void:
 	var title: String = str(stack.good_key).capitalize()
-	var destination: String = InventoryPresentation.destination(stack.destination_interchange)
+	var destination: String = InventoryPresentationHelper.destination(stack.destination_interchange)
 	if not _search.text.is_empty() and not (title + " " + destination).containsn(_search.text):
 		return
 	var row: TreeItem = _table.create_item(root)
 	row.set_text(0, title)
 	row.set_tooltip_text(0, title)
-	row.set_icon(0, InventoryPresentation.icon(stack.good_key))
+	row.set_icon(0, InventoryPresentationHelper.icon(stack.good_key))
 	row.set_icon_max_width(0, 36)
 	row.set_custom_minimum_height(44)
 	row.set_metadata(0, stack)
@@ -101,7 +101,7 @@ func _add_row(root: TreeItem, stack: InventoryStack, selected: String) -> void:
 		row.set_text(1, destination)
 		row.set_tooltip_text(1, destination)
 	var quantity_column: int = _table.columns - 1
-	row.set_text(quantity_column, InventoryPresentation.quantity(stack.amount))
+	row.set_text(quantity_column, InventoryPresentationHelper.quantity(stack.amount))
 	row.set_text_alignment(quantity_column, HORIZONTAL_ALIGNMENT_RIGHT)
 	if stack.identity() == selected:
 		row.select(0)
@@ -115,7 +115,7 @@ func _refresh_capacity() -> void:
 	var data: GoodsInventory = endpoint.inventory()
 	var used: float = data.used_capacity(passengers)
 	var capacity: float = data.capacity(passengers)
-	_capacity.text = "%s / %s %s" % [InventoryPresentation.quantity(used), InventoryPresentation.quantity(capacity), "passengers" if passengers else "cargo units"]
+	_capacity.text = "%s / %s %s" % [InventoryPresentationHelper.quantity(used), InventoryPresentationHelper.quantity(capacity), "passengers" if passengers else "cargo units"]
 	_meter.value = 100.0 * used / capacity if capacity > 0 else 0
 
 func _on_row_selected() -> void:

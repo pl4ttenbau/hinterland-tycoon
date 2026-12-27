@@ -19,13 +19,13 @@ var load_key: LampKey
 
 
 ## The row for `type`.
-static func create(type: BaseGoodsType) -> StopGoodsRow:
+static func create(type: GoodsType) -> StopGoodsRow:
 	var row := StopGoodsRow.new()
 	row.name = "Row_%s" % type.key
 	row.good = type.key
 	row.add_theme_constant_override(&"separation", 8)
 	var icon := TextureRect.new()
-	icon.texture = InventoryPresentation.icon(type.key)
+	icon.texture = InventoryPresentationHelper.icon(type.key)
 	icon.custom_minimum_size = ICON_SIZE
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED

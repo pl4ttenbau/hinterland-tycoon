@@ -42,7 +42,7 @@ func run_cycle() -> BatchResult:
 ## a recipe with only inputs is a consumer that simply removes those goods.
 ## The exception is a shop (IndustryType.is_shop()): it sells each good on its own, up to
 ## what its customers want (sales_recipe()), so missing bread doesn't stop the meat and the last remainder is sold too.
-## Boost inputs (TransformedGood.boost) are optional: a batch that finds them in stock uses them and
+## Boost inputs (RecipeItem.boost) are optional: a batch that finds them in stock uses them and
 ## makes more. When the bigger batch would not fit, it runs without them and leaves them in stock.
 ## `site` is the industry, named with the payment for delivered cargo so it can be shown there. What the
 ## batch makes is added to its produced_total.
@@ -189,7 +189,7 @@ static func _check_space(plan: BatchPlan, inventory: GoodsInventory) -> BatchRes
 ## Whether every cargo the plan makes stays within its share. False when one has none.
 static func _fits_shares(plan: BatchPlan, inventory: GoodsInventory) -> bool:
 	for key: StringName in plan.outputs:
-		var good: BaseGoodsType = GameTypes.resource_types.get(key)
+		var good: GoodsType = GameTypes.resource_types.get(key)
 		if good != null and good.is_passenger():
 			continue
 		if not inventory.shares.has(key) or plan.outputs[key] - plan.inputs.get(key, 0.0) > inventory.room_for(key) + CAPACITY_EPSILON:
@@ -198,22 +198,22 @@ static func _fits_shares(plan: BatchPlan, inventory: GoodsInventory) -> bool:
 
 ## Combine repeated lines before checking stock or capacity. Boost rows go to `boost_amounts` (what a
 ## batch uses) and `boost_gains` (their summed boost) instead; without those dictionaries they are invalid.
-static func _collect_amounts(rows: Array[TransformedGood], amounts: Dictionary[StringName, float],
+static func _collect_amounts(rows: Array[RecipeItem], amounts: Dictionary[StringName, float],
 		boost_amounts: Variant = null, boost_gains: Variant = null) -> bool:
-	for row: TransformedGood in rows:
-		if row == null or not is_finite(row.res_modifier) or row.res_modifier <= 0.0:
+	for row: RecipeItem in rows:
+		if row == null or not is_finite(row.amount) or row.amount <= 0.0:
 			return false
-		var key := StringName(row.res_key)
-		var good: BaseGoodsType = GameTypes.resource_types.get(key)
-		if good == null or (good.is_passenger() and row.res_modifier != floorf(row.res_modifier)):
+		var key := StringName(row.good)
+		var good: GoodsType = GameTypes.resource_types.get(key)
+		if good == null or (good.is_passenger() and row.amount != floorf(row.amount)):
 			return false
 		if row.boost != 0.0:
 			if boost_amounts == null or not is_finite(row.boost) or row.boost < 0.0:
 				return false
-			boost_amounts[key] = boost_amounts.get(key, 0.0) + row.res_modifier
+			boost_amounts[key] = boost_amounts.get(key, 0.0) + row.amount
 			boost_gains[key] = boost_gains.get(key, 0.0) + row.boost
 			continue
-		var total: float = amounts.get(key, 0.0) + row.res_modifier
+		var total: float = amounts.get(key, 0.0) + row.amount
 		if not is_finite(total):
 			return false
 		amounts[key] = total
@@ -229,7 +229,7 @@ static func _total_amount(amounts: Dictionary[StringName, float]) -> float:
 static func _category_amount(amounts: Dictionary[StringName, float], of_passengers: bool) -> float:
 	var total: float = 0.0
 	for key: StringName in amounts:
-		var good: BaseGoodsType = GameTypes.resource_types.get(key)
+		var good: GoodsType = GameTypes.resource_types.get(key)
 		if good != null and good.is_passenger() == of_passengers:
 			total += amounts[key]
 	return total

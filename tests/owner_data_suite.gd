@@ -50,7 +50,7 @@ func test_company() -> bool:
 
 ## Its name follows the industry's, and no two industries share an owner.
 func test_industry() -> bool:
-	var recipe := IndustryType.new("MILL", "Sawmill", null, 0, [], TransformedGood.of_dict({"boards": 1}))
+	var recipe := IndustryType.new("MILL", "Sawmill", null, 0, [], RecipeItem.of_dict({"boards": 1}))
 	var mill := IndustryData.new("MILL", Vector3.ZERO, recipe)
 	var other := IndustryData.new("MILL", Vector3.ZERO, recipe)
 	check(mill.as_owner.kind == EnumOwnerKind.INDUSTRY and mill.as_owner.owner_name == "Sawmill", "An industry without a name of its own goes by its type")

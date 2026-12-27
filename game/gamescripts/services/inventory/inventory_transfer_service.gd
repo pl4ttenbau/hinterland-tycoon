@@ -39,7 +39,7 @@ static func validate_access(source: InventoryEndpoint, target: InventoryEndpoint
 static func _validate_stock(source: InventoryEndpoint, stack: InventoryStack, amount: float) -> String:
 	if stack == null or not is_finite(amount) or amount <= 0:
 		return "Choose a resource and a positive quantity."
-	var good: BaseGoodsType = GameTypes.resource_types.get(stack.good_key)
+	var good: GoodsType = GameTypes.resource_types.get(stack.good_key)
 	if good == null or (not good.is_passenger() and stack.destination_interchange != -1) or stack.destination_interchange < -1:
 		return "Invalid resource or passenger destination."
 	if good.is_passenger() and not is_equal_approx(amount, roundf(amount)):
@@ -106,7 +106,7 @@ static func maximum(source: InventoryEndpoint, target: InventoryEndpoint, stack:
 	var amount: float = loadable(source.inventory(), stack)
 	if not completes_passenger_trip(target, stack):
 		amount = minf(amount, target.component().free_capacity(stack.good_key))
-	var good: BaseGoodsType = GameTypes.resource_types.get(stack.good_key)
+	var good: GoodsType = GameTypes.resource_types.get(stack.good_key)
 	if good != null and good.is_passenger():
 		amount = floorf(amount)
 	var company := CompanyData.current()
@@ -161,7 +161,7 @@ static func transfer(source: InventoryEndpoint, target: InventoryEndpoint, stack
 				company.record_delivery(0.0, roundi(amount), fares, source.anchor())
 		return "" if transaction.transact(pay_fare) else "Passenger stock changed before arrival."
 
-	var good: BaseGoodsType = GameTypes.resource_types[key]
+	var good: GoodsType = GameTypes.resource_types[key]
 	# The prices depend on the stock before the move, so the trade is worked out first.
 	var trade: GoodsTrade = GoodsTrade.of(source, target, key, amount) if good.is_cargo() else null
 	if trade != null:

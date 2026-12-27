@@ -76,7 +76,7 @@ func _clear() -> void:
 
 ## An industry at road node `node`, with a storage of its own for 60 units.
 func _industry(label: String, node: int, requires: Dictionary, produces: Dictionary) -> Industry3D:
-	var recipe := IndustryType.new(label, label, null, 0, TransformedGood.of_dict(requires), TransformedGood.of_dict(produces))
+	var recipe := IndustryType.new(label, label, null, 0, RecipeItem.of_dict(requires), RecipeItem.of_dict(produces))
 	var industry := IndustryData.new(label, road.nodes[node].position, recipe)
 	industry.road_exit = road.nodes[node]
 	var interchange := InterchangeData.new()

@@ -1,5 +1,5 @@
-@icon("res://assets/icons/icon_good_white.png")
-class_name BaseGoodsType extends Resource
+@icon("res://assets/icons/inventory/goods_type.svg")
+class_name GoodsType extends Resource
 
 enum ResourceCategory {PASSENGER, MAIL, FREIGHT, LIQUID, AGGREGATE}
 
@@ -8,7 +8,7 @@ enum ResourceCategory {PASSENGER, MAIL, FREIGHT, LIQUID, AGGREGATE}
 ## Base price per unit in DM; what is really paid also depends on stock and waiting (GoodsPrice). 0 for passengers.
 @export var price: float = 0.0
 
-func _init(_key: StringName, _cat: BaseGoodsType.ResourceCategory, _price: float = 0.0):
+func _init(_key: StringName, _cat: GoodsType.ResourceCategory, _price: float = 0.0):
 	self.key = _key
 	self.res_cat = _cat
 	self.price = _price
@@ -25,18 +25,18 @@ func is_cargo() -> bool:
 #endregion
 
 #region Static Getters
-static func get_by_key(_key: StringName) -> BaseGoodsType:
-	var found := GameTypes.resource_types.get(_key) as BaseGoodsType
+static func get_by_key(_key: StringName) -> GoodsType:
+	var found := GameTypes.resource_types.get(_key) as GoodsType
 	if ! found:
 		Loggie.warn("cannot get resource type \"%s\"" % _key)
 		return null
 	return found
 	
-static func get_all() -> Array[BaseGoodsType]:
-	var all_good_types: Array[BaseGoodsType] = []
+static func get_all() -> Array[GoodsType]:
+	var all_good_types: Array[GoodsType] = []
 	for raw_good_type in GameTypes.resource_types.values():
-		if raw_good_type is BaseGoodsType:
-			all_good_types.append(raw_good_type as BaseGoodsType)
+		if raw_good_type is GoodsType:
+			all_good_types.append(raw_good_type as GoodsType)
 	return all_good_types
 #endregion
 

@@ -1,4 +1,5 @@
 @tool
+@icon("res://assets/icons/inventory/industry_recipe_catalog.svg")
 class_name IndustryRecipeCatalog extends RefCounted
 
 const BUILDINGS_PATH := "res://game/jsondata/industry_buildings.json"
@@ -64,15 +65,15 @@ func read_buildings(path: String = BUILDINGS_PATH) -> Error:
 ## The runtime goods registry is available before either industry catalog is published.
 func validate_goods(goods: Dictionary) -> Error:
 	for definition: IndustryBuildingType in buildings.values():
-		for material: TransformedGood in definition.construction_materials:
-			var good: BaseGoodsType = goods.get(material.res_key)
+		for material: RecipeItem in definition.construction_materials:
+			var good: GoodsType = goods.get(material.good)
 			if good == null or not good.is_cargo():
-				return _fail(BUILDINGS_PATH, "%s has invalid construction material %s." % [definition.key, material.res_key])
+				return _fail(BUILDINGS_PATH, "%s has invalid construction material %s." % [definition.key, material.good])
 	for definition: IndustryType in industries:
-		for amount: TransformedGood in definition.requires + definition.produces:
-			var good: BaseGoodsType = goods.get(amount.res_key)
-			if good == null or (good.is_passenger() and (amount.res_modifier != floorf(amount.res_modifier) or not definition.random_output_chances.is_empty())):
-				return _fail(INDUSTRIES_PATH, "%s has invalid recipe quantity for %s." % [definition.key, amount.res_key])
+		for item: RecipeItem in definition.requires + definition.produces:
+			var good: GoodsType = goods.get(item.good)
+			if good == null or (good.is_passenger() and (item.amount != floorf(item.amount) or not definition.random_output_chances.is_empty())):
+				return _fail(INDUSTRIES_PATH, "%s has invalid recipe quantity for %s." % [definition.key, item.good])
 	return OK
 
 func _read_rows(path: String) -> Array:
@@ -130,7 +131,7 @@ func _read_industry(row: Dictionary) -> IndustryType:
 	if definition.requires.is_empty() and definition.produces.is_empty():
 		return null
 	# A boost raises output, so it only makes sense on an industry that produces something.
-	if definition.produces.is_empty() and definition.requires.any(func(input: TransformedGood) -> bool: return input.is_boost()):
+	if definition.produces.is_empty() and definition.requires.any(func(input: RecipeItem) -> bool: return input.is_boost()):
 		return null
 	if row.has("random_output") and not _read_random_output(row.random_output, definition):
 		return null
@@ -155,7 +156,7 @@ func _read_shop(config: Variant, definition: IndustryType) -> bool:
 		var units: float = _demand.units_per_day(StringName(kind), good) if good is String else 0.0
 		if units <= 0.0:
 			return false
-		definition.requires.append(TransformedGood.new(good, units))
+		definition.requires.append(RecipeItem.new(good, units))
 	definition.shop_kind = StringName(kind)
 	definition.shop_radius = float(radius)
 	return true
@@ -171,19 +172,19 @@ func _read_random_output(config: Variant, definition: IndustryType) -> bool:
 		return false
 	if not chances is Dictionary or chances.size() != definition.produces.size():
 		return false
-	for output: TransformedGood in definition.produces:
-		var chance: Variant = chances.get(output.res_key)
-		if not _is_number(chance) or float(chance) <= 0.0 or float(chance) > 1.0 or definition.random_output_chances.has(output.res_key):
+	for output: RecipeItem in definition.produces:
+		var chance: Variant = chances.get(output.good)
+		if not _is_number(chance) or float(chance) <= 0.0 or float(chance) > 1.0 or definition.random_output_chances.has(output.good):
 			return false
-		definition.random_output_chances[output.res_key] = float(chance)
+		definition.random_output_chances[output.good] = float(chance)
 	definition.random_output_min = float(minimum)
 	definition.random_output_max = float(maximum)
 	return true
 
 
 ## Rows like {"good": "grains", "amount": 4}. Inputs (`inputs_with_boosts`) may also carry a
-## "boost" above 0, which makes the row optional (see TransformedGood.boost); outputs may not.
-func _read_amounts(rows: Variant, amounts: Array[TransformedGood], inputs_with_boosts: bool = false) -> bool:
+## "boost" above 0, which makes the row optional (see RecipeItem.boost); outputs may not.
+func _read_amounts(rows: Variant, amounts: Array[RecipeItem], inputs_with_boosts: bool = false) -> bool:
 	if not rows is Array:
 		return false
 	for row: Variant in rows:
@@ -195,7 +196,7 @@ func _read_amounts(rows: Variant, amounts: Array[TransformedGood], inputs_with_b
 		var boost: Variant = row.get("boost", 0.0)
 		if row.has("boost") and (not inputs_with_boosts or not _is_number(boost) or float(boost) <= 0.0):
 			return false
-		amounts.append(TransformedGood.new(row.good, float(amount), float(boost)))
+		amounts.append(RecipeItem.new(row.good, float(amount), float(boost)))
 	return true
 
 

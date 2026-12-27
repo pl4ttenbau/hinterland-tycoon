@@ -1,4 +1,4 @@
-@icon("res://assets/icons/icon_good_white.png")
+@icon("res://assets/icons/inventory/goods_types_loader.svg")
 class_name GoodsTypesLoader extends AbstractGameTypeLoader
 
 ## Every good the game knows, one row each: {"key": "milk", "category": "LIQUID", "price": 250}. Passengers have no
@@ -25,27 +25,27 @@ func load_types() -> Error:
 		return self.fail("Goods catalog %s must be a nonempty array of goods." % self.catalog_path)
 
 	var key_pattern := RegEx.create_from_string(KEY_PATTERN)
-	var definitions: Array[BaseGoodsType] = []
+	var definitions: Array[GoodsType] = []
 	for index: int in parser.data.size():
 		var row: Variant = parser.data[index]
 		var problem: String = _row_problem(row, key_pattern)
 		if not problem.is_empty():
 			return self.fail("Goods catalog %s, entry %d: %s" % [self.catalog_path, index + 1, problem])
-		var category: BaseGoodsType.ResourceCategory = BaseGoodsType.ResourceCategory[row.category]
-		definitions.append(BaseGoodsType.new(StringName(row.key), category, float(row.get("price", 0.0))))
+		var category: GoodsType.ResourceCategory = GoodsType.ResourceCategory[row.category]
+		definitions.append(GoodsType.new(StringName(row.key), category, float(row.get("price", 0.0))))
 	if validate_keys(definitions) != OK:
 		return self.fail("Goods catalog %s lists a good twice." % self.catalog_path)
 
 	# Publish only after the complete catalog has passed validation; the dictionary keeps file order.
 	var by_key: Dictionary = {}
-	for definition: BaseGoodsType in definitions:
+	for definition: GoodsType in definitions:
 		by_key[definition.key] = definition
 	GameTypes.resource_types = by_key
 	self.loading_finished.emit()
 	return OK
 
 ## Why a catalog row cannot become a good, or "" when it can. Categories must be spelled exactly:
-## BaseGoodsType.res_cat_str_to_enum() would quietly turn a typo into FREIGHT.
+## GoodsType.res_cat_str_to_enum() would quietly turn a typo into FREIGHT.
 static func _row_problem(row: Variant, key_pattern: RegEx) -> String:
 	if not row is Dictionary:
 		return "expected an object like {\"key\": \"milk\", \"category\": \"LIQUID\"}."
@@ -53,8 +53,8 @@ static func _row_problem(row: Variant, key_pattern: RegEx) -> String:
 	if not key is String or key_pattern.search(key) == null:
 		return "key must be a lowercase word like \"rail_tracks\"."
 	var category: Variant = row.get("category")
-	if not category is String or not BaseGoodsType.ResourceCategory.has(category):
-		return "%s has category %s; use one of %s." % [key, category, ", ".join(BaseGoodsType.ResourceCategory.keys())]
+	if not category is String or not GoodsType.ResourceCategory.has(category):
+		return "%s has category %s; use one of %s." % [key, category, ", ".join(GoodsType.ResourceCategory.keys())]
 	var price: Variant = row.get("price")
 	if category == "PASSENGER":
 		return "" if price == null else "%s is a passenger and can't have a price." % key

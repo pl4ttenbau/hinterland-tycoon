@@ -146,7 +146,7 @@ func test_route_data() -> bool:
 	check(not _validate(plan).is_empty(), "Passengers require an explicit destination interchange")
 	action.passenger_interchange_targets.append(501)
 	check(_validate(plan).is_empty(), "Connected route with passenger destination validates")
-	var good: BaseGoodsType = GameTypes.resource_types["passenger"]
+	var good: GoodsType = GameTypes.resource_types["passenger"]
 	var destinations: Array[int] = action.destination_ids(stops)
 	check(action.matches(good, 501, destinations) and not action.matches(good, 201, destinations), "Passenger targets are separate from waypoint stop IDs")
 	var legacy := RouteAction.new()

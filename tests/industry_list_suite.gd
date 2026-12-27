@@ -32,8 +32,8 @@ func run(scene_tree: SceneTree) -> int:
 	viewport.size = Vector2i(1280, 720)
 	tree.root.add_child(viewport)
 	# A carpenter three quarters full, and a sawmill, nearly empty.
-	_industry("Carpenter", TransformedGood.of_dict({"lumber": 2}), TransformedGood.of_dict({"boards": 1}), 45.0)
-	_industry("Sawmill", TransformedGood.of_dict({"lumber": 1}), TransformedGood.of_dict({"boards": 1, "bread": 1}), 6.0)
+	_industry("Carpenter", RecipeItem.of_dict({"lumber": 2}), RecipeItem.of_dict({"boards": 1}), 45.0)
+	_industry("Sawmill", RecipeItem.of_dict({"lumber": 1}), RecipeItem.of_dict({"boards": 1, "bread": 1}), 6.0)
 	for view: Industry3D in views:
 		spawner.storage.add_container(view)
 
@@ -50,7 +50,7 @@ func run(scene_tree: SceneTree) -> int:
 	print("Industry list tests: %d passed, %d failures" % [passed, failures])
 	return 0 if failures == 0 else 1
 
-func _industry(industry_name: String, requires: Array[TransformedGood], produces: Array[TransformedGood], stock: float) -> void:
+func _industry(industry_name: String, requires: Array[RecipeItem], produces: Array[RecipeItem], stock: float) -> void:
 	var industry := IndustryData.new(industry_name, Vector3.ZERO, IndustryType.new(industry_name, industry_name, null, 0, requires, produces))
 	var interchange := InterchangeData.new()
 	interchange.connections.connect_industry(industry)
@@ -159,20 +159,20 @@ func test_transport_credit() -> bool:
 	check(is_equal_approx(carpenter.wealth, start + 300.0) and is_equal_approx(sawmill.wealth, start + 150.0), "The bread is the sawmill's alone")
 	return true
 
-func _site(industry_name: String, km: float, requires: Array[TransformedGood], produces: Array[TransformedGood]) -> IndustryData:
+func _site(industry_name: String, km: float, requires: Array[RecipeItem], produces: Array[RecipeItem]) -> IndustryData:
 	var position := Vector3(km * 1000.0, 0, 0)
 	return IndustryData.new(industry_name, position, IndustryType.new(industry_name, industry_name, null, 0, requires, produces))
 
 ## A bakery between farms and shops: its sources and targets, nearest first, in kilometres; goods the taker can
 ## do without are optional, and industries with nothing in common don't appear.
 func test_connections() -> bool:
-	var needs: Array[TransformedGood] = TransformedGood.of_dict({"grains": 2})
-	needs.append(TransformedGood.new("milk", 1.0, 0.5))
-	var bakery: IndustryData = _site("Bakery", 0.0, needs, TransformedGood.of_dict({"bread": 1}))
-	var far_farm: IndustryData = _site("Far farm", 5.0, TransformedGood.of_dict({}), TransformedGood.of_dict({"grains": 1}))
-	var near_farm: IndustryData = _site("Near farm", 2.0, TransformedGood.of_dict({}), TransformedGood.of_dict({"milk": 1, "grains": 1}))
-	var shop: IndustryData = _site("Shop", 3.0, TransformedGood.of_dict({"bread": 1}), TransformedGood.of_dict({}))
-	var mine: IndustryData = _site("Mine", 1.0, TransformedGood.of_dict({}), TransformedGood.of_dict({"coal": 1}))
+	var needs: Array[RecipeItem] = RecipeItem.of_dict({"grains": 2})
+	needs.append(RecipeItem.new("milk", 1.0, 0.5))
+	var bakery: IndustryData = _site("Bakery", 0.0, needs, RecipeItem.of_dict({"bread": 1}))
+	var far_farm: IndustryData = _site("Far farm", 5.0, RecipeItem.of_dict({}), RecipeItem.of_dict({"grains": 1}))
+	var near_farm: IndustryData = _site("Near farm", 2.0, RecipeItem.of_dict({}), RecipeItem.of_dict({"milk": 1, "grains": 1}))
+	var shop: IndustryData = _site("Shop", 3.0, RecipeItem.of_dict({"bread": 1}), RecipeItem.of_dict({}))
+	var mine: IndustryData = _site("Mine", 1.0, RecipeItem.of_dict({}), RecipeItem.of_dict({"coal": 1}))
 	var all: Array[IndustryData] = [far_farm, bakery, shop, mine, near_farm]
 
 	var sources: Array[PossibleIndustryConnection] = IndustryConnectionFinder.sources_of(bakery, all)
@@ -194,13 +194,13 @@ func test_connections() -> bool:
 ## yard at the forest's own station shares its storage, so nothing has to be carried there.
 func test_all_connections() -> bool:
 	var before: int = views.size()
-	var none: Array[TransformedGood] = TransformedGood.of_dict({})
-	var for_shop: Array[TransformedGood] = TransformedGood.of_dict({"boards": 1})
-	for_shop.append(TransformedGood.new("lumber", 1.0, 0.5))
-	_industry("Forest", none, TransformedGood.of_dict({"lumber": 1}), 40.0)
-	_industry("Mill", TransformedGood.of_dict({"lumber": 1}), TransformedGood.of_dict({"boards": 1}), 1.0)
+	var none: Array[RecipeItem] = RecipeItem.of_dict({})
+	var for_shop: Array[RecipeItem] = RecipeItem.of_dict({"boards": 1})
+	for_shop.append(RecipeItem.new("lumber", 1.0, 0.5))
+	_industry("Forest", none, RecipeItem.of_dict({"lumber": 1}), 40.0)
+	_industry("Mill", RecipeItem.of_dict({"lumber": 1}), RecipeItem.of_dict({"boards": 1}), 1.0)
 	_industry("Kiosk", for_shop, none, 1.0)
-	_industry("Yard", TransformedGood.of_dict({"lumber": 1}), none, 1.0)
+	_industry("Yard", RecipeItem.of_dict({"lumber": 1}), none, 1.0)
 	var all: Array[Industry3D] = views.slice(before)
 	all[1].industry.pos = Vector3(4000.0, 0, 0)
 	all[2].industry.pos = Vector3(1000.0, 0, 0)
@@ -227,7 +227,7 @@ func test_all_connections() -> bool:
 ## Below the industries, the selected one's connections; a click on a partner selects it above and shows its own.
 ## Runs last: it adds a shop, two kilometres away, that buys boards.
 func test_connection_list() -> bool:
-	_industry("Shop", TransformedGood.of_dict({"boards": 1}), TransformedGood.of_dict({}), 1.0)
+	_industry("Shop", RecipeItem.of_dict({"boards": 1}), RecipeItem.of_dict({}), 1.0)
 	var shop: IndustryData = views[2].industry
 	shop.pos = Vector3(2000.0, 0, 0)
 	Managers.industries.storage.add_container(views[2])
@@ -267,7 +267,7 @@ func test_connection_list() -> bool:
 ## The Goods tab: every pair on the map, filtered by good; a click on either industry opens its window. The shop from
 ## the test before is here too, and buys boards from the sawmill and the carpenter, who share a storage.
 func test_goods_tab() -> bool:
-	_industry("Forest", TransformedGood.of_dict({}), TransformedGood.of_dict({"lumber": 1}), 50.0)
+	_industry("Forest", RecipeItem.of_dict({}), RecipeItem.of_dict({"lumber": 1}), 50.0)
 	var forest: Industry3D = views[3]
 	forest.industry.pos = Vector3(-1000.0, 0, 0)
 	Managers.industries.storage.add_container(forest)

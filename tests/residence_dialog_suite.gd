@@ -255,11 +255,11 @@ func _test_shop_catalog() -> bool:
 	check(ConsumptionDemandLoader.new().read("res://game/jsondata/goods.json") != OK, "Another file is refused")
 	var seller := IndustryType.new("TEST", "Seller")
 	check(catalog._read_shop({"kind": "STORE", "radius": 300, "goods": ["bread"]}, seller) and seller.is_shop(), "A valid shop loads")
-	check(seller.requires.size() == 1 and seller.requires[0].res_modifier > 0.0, "with the amount from the demand")
+	check(seller.requires.size() == 1 and seller.requires[0].amount > 0.0, "with the amount from the demand")
 	for broken: Variant in [null, {}, {"kind": "STORE", "goods": ["bread"]}, {"kind": "KIOSK", "radius": 300, "goods": ["bread"]},
 			{"kind": "STORE", "radius": 0, "goods": ["bread"]}, {"kind": "STORE", "radius": 300}, {"kind": "STORE", "radius": 300, "goods": ["ore"]}]:
 		check(not catalog._read_shop(broken, IndustryType.new("TEST", "Broken")), "Refused: %s" % [broken])
-	var maker := IndustryType.new("TEST", "Maker", null, 0, [], TransformedGood.of_dict({"bread": 1}))
+	var maker := IndustryType.new("TEST", "Maker", null, 0, [], RecipeItem.of_dict({"bread": 1}))
 	check(not catalog._read_shop({"kind": "STORE", "radius": 300, "goods": ["bread"]}, maker), "Something that produces is no shop")
 	return true
 
@@ -309,7 +309,7 @@ func _test_sale() -> bool:
 	var old_houses: Array[Residence3D] = GlobalState.res_bld_containers
 	GlobalState.res_bld_containers = [] as Array[Residence3D]
 	var store := _shop("Store", 0.0, EnumShopKind.STORE, 500.0)
-	store.ind_type.requires = TransformedGood.of_dict({"bread": 0.9, "meat": 0.9})
+	store.ind_type.requires = RecipeItem.of_dict({"bread": 0.9, "meat": 0.9})
 	store.ind_type.batch_seconds = GameClock.configured_minutes_per_day() * 60.0 / 24.0
 	var station := InterchangeData.new()
 	station.connections.connect_industry(store)

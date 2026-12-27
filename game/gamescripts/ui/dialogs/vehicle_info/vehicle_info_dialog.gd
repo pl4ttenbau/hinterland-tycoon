@@ -59,6 +59,6 @@ static func load_text(inventory: GoodsInventory) -> String:
 	var parts: PackedStringArray = []
 	for key: StringName in amounts:
 		if amounts[key] > 0.0:
-			var good: BaseGoodsType = GameTypes.resource_types.get(key)
-			parts.append("%s %s" % [InventoryPresentation.quantity(amounts[key]), good.get_display_text() if good != null else String(key)])
+			var good: GoodsType = GameTypes.resource_types.get(key)
+			parts.append("%s %s" % [InventoryPresentationHelper.quantity(amounts[key]), good.get_display_text() if good != null else String(key)])
 	return ", ".join(parts) if not parts.is_empty() else "Nothing"

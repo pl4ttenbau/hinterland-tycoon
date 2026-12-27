@@ -15,7 +15,7 @@ static func summary(service: StopServiceRules.Service, catalog: Dictionary = Gam
 	for action: RouteAction in service.actions:
 		var names: PackedStringArray = []
 		for key: StringName in action.goods:
-			var good: BaseGoodsType = catalog.get(key)
+			var good: GoodsType = catalog.get(key)
 			names.append(good.get_display_text().to_lower() if good != null else String(key))
 		if names.is_empty():
 			continue

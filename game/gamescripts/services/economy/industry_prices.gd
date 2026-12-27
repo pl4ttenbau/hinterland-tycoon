@@ -2,6 +2,7 @@
 ## waited. The one place for this, so that the windows show exactly what is paid.
 ##
 ## Static and without a memory; ask again whenever the price is needed.
+@icon("res://assets/icons/inventory/industry_prices.svg")
 class_name IndustryPrices extends RefCounted
 
 
@@ -81,18 +82,18 @@ static func wanted_at(connections: StationConnections, stock: GoodsInventory, go
 static func _room(industry: IndustryData, stock: GoodsInventory, good: StringName, needed: bool) -> float:
 	if stock.shares.has(good):
 		return stock.shares[good]
-	var rows: Array[TransformedGood] = industry.ind_type.requires if needed else industry.ind_type.produces
+	var rows: Array[RecipeItem] = industry.ind_type.requires if needed else industry.ind_type.produces
 	return stock.capacity() / maxi(1, rows.size())
 
 
 static func _has(industry: IndustryData, good: StringName, needed: bool) -> bool:
 	if industry == null or industry.ind_type == null or _base(good) <= 0.0:
 		return false
-	var rows: Array[TransformedGood] = industry.ind_type.requires if needed else industry.ind_type.produces
-	return rows.any(func(row: TransformedGood) -> bool: return StringName(row.res_key) == good)
+	var rows: Array[RecipeItem] = industry.ind_type.requires if needed else industry.ind_type.produces
+	return rows.any(func(row: RecipeItem) -> bool: return StringName(row.good) == good)
 
 
 ## 0 for passengers and unknown goods.
 static func _base(good: StringName) -> float:
-	var type: BaseGoodsType = GameTypes.resource_types.get(good)
+	var type: GoodsType = GameTypes.resource_types.get(good)
 	return type.price if type != null else 0.0

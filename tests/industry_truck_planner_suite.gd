@@ -45,7 +45,7 @@ func run(tree: SceneTree) -> int:
 	return 0 if failures == 0 else 1
 
 ## An industry at road node `node`, with a storage of its own for 60 units.
-func _industry(label: String, node: int, requires: Array[TransformedGood], produces: Array[TransformedGood]) -> Industry3D:
+func _industry(label: String, node: int, requires: Array[RecipeItem], produces: Array[RecipeItem]) -> Industry3D:
 	var industry := IndustryData.new(label, Vector3(NODES[node], 0, 0), IndustryType.new(label, label, null, 0, requires, produces))
 	industry.road_exit = road.nodes[node]
 	var interchange := InterchangeData.new()
@@ -59,12 +59,12 @@ func _industry(label: String, node: int, requires: Array[TransformedGood], produ
 	return view
 
 func _maker(good: String, amount: float) -> Industry3D:
-	var view: Industry3D = _industry("Maker", 0, TransformedGood.of_dict({}), TransformedGood.of_dict({good: 1}))
+	var view: Industry3D = _industry("Maker", 0, RecipeItem.of_dict({}), RecipeItem.of_dict({good: 1}))
 	check(view.get_inventory().add(good, amount), "The maker has %.0f %s" % [amount, good])
 	return view
 
 func _taker(label: String, node: int, good: String) -> Industry3D:
-	return _industry(label, node, TransformedGood.of_dict({good: 1}), TransformedGood.of_dict({}))
+	return _industry(label, node, RecipeItem.of_dict({good: 1}), RecipeItem.of_dict({}))
 
 func _clear() -> void:
 	for view: Industry3D in views:
@@ -181,8 +181,8 @@ func test_trucks() -> bool:
 ## Who only gets a boost from the good waits behind those who can't work without it.
 func test_optional_last() -> bool:
 	var maker: Industry3D = _maker("tools", 40.0)
-	var boost: Array[TransformedGood] = [TransformedGood.new("tools", 1.0, 0.25)]
-	_industry("Farm", 1, boost, TransformedGood.of_dict({"grains": 1}))
+	var boost: Array[RecipeItem] = [RecipeItem.new("tools", 1.0, 0.25)]
+	_industry("Farm", 1, boost, RecipeItem.of_dict({"grains": 1}))
 	check(_target(maker) == "Farm", "Alone, the farm gets the tools")
 	_taker("Needs them", 2, "tools")
 	check(_target(maker) == "Needs them", "The farther one that needs them comes first")

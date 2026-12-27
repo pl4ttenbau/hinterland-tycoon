@@ -685,7 +685,7 @@ func _confirm_coal_mine(preview: BuildPreview, world: WorldMapScene, camera: Cam
 	var mine: Industry3D = spawner.storage.get_containers()[0]
 	check(mine.global_position.is_equal_approx(selected_position), "The live mine occupies the selected site")
 	check(absf(rad_to_deg(mine.global_basis.get_euler().y) - 40.0) < 0.01, "It is turned like the preview: %f" % rad_to_deg(mine.global_basis.get_euler().y))
-	check(mine.industry.ind_type.produces.size() == 1 and GameTypes.get_ind_type("COAL_MINE").produces[0].res_modifier == 4.0, "The site recipe has one output and preserves the authored coal mine recipe")
+	check(mine.industry.ind_type.produces.size() == 1 and GameTypes.get_ind_type("COAL_MINE").produces[0].amount == 4.0, "The site recipe has one output and preserves the authored coal mine recipe")
 	var production: IndustryProduction = mine.get_node("Production")
 	var starting_reserves: float = MineralReserve.total(mine.industry.mine_reserves)
 	check(production.run_cycle() == IndustryProduction.BatchResult.COMPLETED, "The placed mine runs the standard production batch")

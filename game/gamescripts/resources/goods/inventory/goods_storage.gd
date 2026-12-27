@@ -1,7 +1,7 @@
 ## Stores the quantities and aggregate totals behind a GoodsInventory.
 ## Each placed scene instance owns its stock, including any authored starting goods.
 @icon("res://assets/icons/inventory/goods_storage.svg")
-class_name BaseGoodsStorage extends Resource
+class_name GoodsStorage extends Resource
 
 @export var inventory_dict: Dictionary = Dictionary()
 
@@ -32,7 +32,7 @@ func change_amount(goods_type_key: String, amount_modifier: float) -> float:
 
 ## update total amount of passengers & cargo
 func _change_amount_passengers_cargo(goods_type_key: String, amount_modifier: float):
-	var goods_type: BaseGoodsType = BaseGoodsType.get_by_key(goods_type_key)
+	var goods_type: GoodsType = GoodsType.get_by_key(goods_type_key)
 	if goods_type != null:
 		if goods_type.is_passenger():
 			self.total_passengers += amount_modifier

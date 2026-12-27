@@ -19,11 +19,11 @@ signal goods_change()
 ## rolled-back move, aren't announced). absorb_stock() announces every row it brings in.
 signal stock_changed(key: StringName, destination: int, delta: float)
 
-@export var storage: BaseGoodsStorage
+@export var storage: GoodsStorage
 
 ## Separate allowances: up to amount_max passengers AND amount_max units of cargo.
 ## The one capacity value is authored by scenes. Until
-## 2026-12-01 BaseGoodsStorage.max_storage kept a copy that nothing read.
+## 2026-12-01 GoodsStorage.max_storage kept a copy that nothing read.
 @export var amount_max: float
 ## Room on top of amount_max, for passengers and cargo separately: the buildings of a station (InterchangeData).
 var extra_passengers: float = 0.0
@@ -46,7 +46,7 @@ func capacity(of_passengers: bool = false) -> float:
 func room_for(key: StringName = &"") -> float:
 	if shares.has(key):
 		return maxf(0.0, shares[key] - storage.get_amount(key))
-	var good: BaseGoodsType = GameTypes.resource_types.get(key)
+	var good: GoodsType = GameTypes.resource_types.get(key)
 	var of_passengers: bool = good != null and good.is_passenger()
 	return maxf(0.0, capacity(of_passengers) - used_capacity(of_passengers))
 ## Used space in one allowance; amount_used remains the aggregate for stock accounting.
@@ -73,7 +73,7 @@ func _init() -> void:
 	self.resource_local_to_scene = true
 	# create BaseStorage child if not already done
 	if !self.storage:
-		self.storage = BaseGoodsStorage.new()
+		self.storage = GoodsStorage.new()
 	if passengers == null:
 		passengers = PassengerGroups.new()
 	if owners == null:
@@ -117,7 +117,7 @@ func unowned_amount(key: StringName) -> float:
 ## unless changes are held (a GoodsTransaction is running), then later, once.
 ## Changes that belong together go through a GoodsTransaction rather than several calls of this.
 func change_stack(key: StringName, destination: int, delta: float, owner: OwnerData = null, paid: float = 0.0) -> bool:
-	var good: BaseGoodsType = GameTypes.resource_types.get(key)
+	var good: GoodsType = GameTypes.resource_types.get(key)
 	if good == null or not is_finite(delta) or destination < -1:
 		return false
 	if good.is_passenger() and not is_equal_approx(delta, roundf(delta)):
@@ -200,7 +200,7 @@ func _announce(key: StringName, destination: int, delta: float) -> void:
 func stacks(of_passengers: bool) -> Array[InventoryStack]:
 	var result: Array[InventoryStack] = []
 	for key: String in storage.get_res_key_list():
-		var good: BaseGoodsType = GameTypes.resource_types.get(key)
+		var good: GoodsType = GameTypes.resource_types.get(key)
 		if good == null or good.is_passenger() != of_passengers:
 			continue
 		if of_passengers:

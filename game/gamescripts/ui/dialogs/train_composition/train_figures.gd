@@ -36,7 +36,7 @@ static func of(vehicles: Array[TrainVehicleDto]) -> TrainFigures:
 		figures.length_metres += type.length_metres
 		if type.capacity == null:
 			continue
-		if type.capacity.goods_cat == BaseGoodsType.ResourceCategory.PASSENGER:
+		if type.capacity.goods_cat == GoodsType.ResourceCategory.PASSENGER:
 			figures.seats += type.capacity.amount
 		else:
 			figures.cargo_units += type.capacity.amount

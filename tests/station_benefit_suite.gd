@@ -79,7 +79,7 @@ func test_production_uses_the_room() -> bool:
 	var station: InterchangeData = _station()
 	station.inventory.change_stack(&"coal", -1, 55)
 	var recipe := IndustryType.new("TEST_MINE", "Test mine", null, 20)
-	recipe.produces.append(TransformedGood.new("coal", 10.0))
+	recipe.produces.append(RecipeItem.new("coal", 10.0))
 	check(IndustryProduction.run_batch(recipe, station.inventory) == IndustryProduction.BatchResult.STORAGE_FULL, "65 of 60 do not fit")
 	station.add_benefit(StationBenefit.of(0.0, 0.0, 20.0))
 	check(IndustryProduction.run_batch(recipe, station.inventory) == IndustryProduction.BatchResult.COMPLETED, "In a goods shed they do")

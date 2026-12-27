@@ -25,7 +25,7 @@ static func relevant(stop: AbstractStation, point: RoutePoint, auto: StopService
 	if point != null:
 		_add_actions(found, point.actions)
 	for key: Variant in catalog:
-		var good: BaseGoodsType = catalog[key]
+		var good: GoodsType = catalog[key]
 		if good != null and good.is_passenger():
 			_add(found, [key])
 	found.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))

@@ -58,7 +58,7 @@ static func rent(units: float, road_km: float) -> float:
 ## The truck for a good: the one of the catalogue that carries the most of its kind; null when there is none (liquids,
 ## until there is a model for them).
 static func truck_for(good_key: StringName) -> RoadVehicleTypeData:
-	var good: BaseGoodsType = GameTypes.resource_types.get(good_key)
+	var good: GoodsType = GameTypes.resource_types.get(good_key)
 	if good == null or not good.is_cargo():
 		return null
 	var best: RoadVehicleTypeData = null

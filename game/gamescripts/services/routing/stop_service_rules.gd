@@ -67,7 +67,7 @@ static func serves_passengers(point: RoutePoint, stops: Dictionary, capacity: Go
 		EnumStopService.PASS_THROUGH:
 			return false
 		EnumStopService.AUTO:
-			return (capacity == null or capacity.goods_cat == BaseGoodsType.ResourceCategory.PASSENGER) \
+			return (capacity == null or capacity.goods_cat == GoodsType.ResourceCategory.PASSENGER) \
 				and RouteTransitBuilder.stop_interchange(point, stops) >= 0
 	return point.serve_passengers
 
@@ -138,10 +138,10 @@ static func _industry_goods(stop: AbstractStation, inputs: bool, catalog: Dictio
 		var industry: IndustryData = connection.industry if connection != null else null
 		if industry == null or industry.ind_type == null:
 			continue
-		for transformed: TransformedGood in (industry.ind_type.requires if inputs else industry.ind_type.produces):
-			var key := StringName(transformed.res_key)
-			var good: BaseGoodsType = catalog.get(key)
-			if transformed.res_modifier > 0.0 and good != null and not good.is_passenger() and not found.has(key):
+		for item: RecipeItem in (industry.ind_type.requires if inputs else industry.ind_type.produces):
+			var key := StringName(item.good)
+			var good: GoodsType = catalog.get(key)
+			if item.amount > 0.0 and good != null and not good.is_passenger() and not found.has(key):
 				found.append(key)
 	_sort_keys(found)
 	return found
@@ -153,7 +153,7 @@ static func _action_goods(point: RoutePoint, kind: RouteAction.Kind, catalog: Di
 		if action == null or action.kind != kind:
 			continue
 		for key: StringName in action.goods:
-			var good: BaseGoodsType = catalog.get(key)
+			var good: GoodsType = catalog.get(key)
 			if good != null and not good.is_passenger() and not found.has(key):
 				found.append(key)
 	return found
@@ -164,7 +164,7 @@ static func _carried(keys: Array[StringName], capacity: GoodsCapacity, catalog: 
 		return keys
 	var carried: Array[StringName] = []
 	for key: StringName in keys:
-		var good: BaseGoodsType = catalog.get(key)
+		var good: GoodsType = catalog.get(key)
 		if good != null and good.res_cat == capacity.goods_cat:
 			carried.append(key)
 	return carried
