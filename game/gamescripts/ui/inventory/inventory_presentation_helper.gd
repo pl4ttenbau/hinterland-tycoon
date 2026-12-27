@@ -8,6 +8,21 @@ static var _icons: Dictionary = {}
 static func quantity(amount: float) -> String:
 	return DecimalStringHelper.trimmed(amount, 1)
 
+## What a vehicle has on board: "12 Boards, 3 Passengers", or `empty`.
+static func load_text(inventory: GoodsInventory, empty: String = "Nothing") -> String:
+	if inventory == null:
+		return empty
+	# Added up per good: passengers have a stack for each destination.
+	var amounts: Dictionary[StringName, float] = {}
+	for stack: InventoryStack in inventory.stacks(false) + inventory.stacks(true):
+		amounts[stack.good_key] = amounts.get(stack.good_key, 0.0) + stack.amount
+	var parts: PackedStringArray = []
+	for key: StringName in amounts:
+		if amounts[key] > 0.0:
+			var good: GoodsType = GameTypes.resource_types.get(key)
+			parts.append("%s %s" % [quantity(amounts[key]), good.get_display_text() if good != null else String(key)])
+	return ", ".join(parts) if not parts.is_empty() else empty
+
 ## Each recipe line shows the quantity per batch and the stock available now, and with `industry` what one more unit
 ## costs there: "pays 403 DM", "wants 210 DM", and since when it has been waiting.
 static func fill_recipe_list(list: ItemList, rows: Array[RecipeItem], inventory: GoodsInventory, inputs: bool, period: String = "batch",

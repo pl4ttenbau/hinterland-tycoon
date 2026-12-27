@@ -302,9 +302,15 @@ func test_vehicles_dialog() -> bool:
 	if rows.size() == 2:
 		check(rows[0].get_text(0) == StopEraser.vehicle_name(on_line) and rows[0].get_text(1) in ["Bus", "Truck"],
 			"A row names the vehicle and its kind: %s, %s" % [rows[0].get_text(0), rows[0].get_text(1)])
-		check(rows[0].get_text(2) == "Ring" and rows[0].get_text(3) == on_line.plan_execution.status,
+		check(rows[0].get_text(2) == "Ring" and rows[0].get_text(VehicleList.Column.STATUS) == on_line.plan_execution.status,
 			"A car on a line shows the line and its route status")
-		check(rows[1].get_text(2) == "Own route" and rows[1].get_text(3) == "Driven by you", "A car the player drives says so")
+		check(rows[1].get_text(2) == "Own route" and rows[1].get_text(VehicleList.Column.STATUS) == "Driven by you", "A car the player drives says so")
+		check(rows[0].get_text(VehicleList.Column.LOAD) == "–", "An empty car shows no load")
+	on_line.get_inventory().add(&"coal", 4.0)
+	list.refresh()
+	var coal: GoodsType = GameTypes.resource_types.get(&"coal")
+	var load_cell: String = table.get_root().get_child(0).get_text(VehicleList.Column.LOAD)
+	check(load_cell == "4 %s" % coal.get_display_text(), "A loaded car shows what it carries (%s)" % load_cell)
 	own.set_player_driving(false)
 	own.free()
 	list.refresh()

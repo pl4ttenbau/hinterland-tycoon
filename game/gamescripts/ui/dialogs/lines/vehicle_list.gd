@@ -1,4 +1,5 @@
-## A table of every vehicle of the company: what it is, which line it runs on and what it is doing.
+## A table of every vehicle of the company: what it is, which line it runs on, what it has
+## loaded and what it is doing.
 ## Shown by the VehiclesDialog, which scraps the selected vehicle (selected_vehicle()); later rows
 ## may offer to open a vehicle's route or to follow it.
 ##
@@ -10,9 +11,9 @@ class_name VehicleList extends DataTable
 ## which keeps the same vehicle selected.
 signal vehicle_selected(vehicle: Node)
 
-enum Column { NAME, KIND, LINE, STATUS }
+enum Column { NAME, KIND, LINE, LOAD, STATUS }
 
-const TITLES: Array[String] = ["Vehicle", "Kind", "Line", "Status"]
+const TITLES: Array[String] = ["Vehicle", "Kind", "Line", "Load", "Status"]
 const REFRESH_SECONDS: float = 1.0
 
 ## The vehicles this table shows; by default every route vehicle. The Lines dialog passes a line's
@@ -50,7 +51,22 @@ func _wide_column() -> int:
 
 
 func _column_width(column: int) -> int:
-	return 220 if column == Column.STATUS else 120
+	match column:
+		Column.STATUS:
+			return 220
+		Column.LOAD:
+			return 170
+		Column.KIND:
+			return 70
+	return 120
+
+
+## The load sorts by how much is on board, not by the name of the good.
+func _sort_value(vehicle: Variant, column: int, text: String) -> Variant:
+	if column == Column.LOAD:
+		var inventory: GoodsInventory = vehicle.get_inventory()
+		return inventory.used_capacity(true) + inventory.used_capacity(false) if inventory != null else 0.0
+	return super(vehicle, column, text)
 
 
 func _refresh_seconds() -> float:
@@ -85,9 +101,10 @@ func _on_entry_selected(vehicle: Variant) -> void:
 	vehicle_selected.emit(vehicle)
 
 
-## The cells of `vehicle`'s row: "IFA H6B", "Bus", "Ring", "Driving to Knieper".
+## The cells of `vehicle`'s row: "IFA H6B", "Bus", "Ring", "12 Passengers", "Driving to Knieper".
 static func row(vehicle: Node) -> PackedStringArray:
-	return PackedStringArray([StopEraser.vehicle_name(vehicle), kind(vehicle), line_label(vehicle), status(vehicle)])
+	return PackedStringArray([StopEraser.vehicle_name(vehicle), kind(vehicle), line_label(vehicle),
+		InventoryPresentationHelper.load_text(vehicle.get_inventory(), "–"), status(vehicle)])
 
 
 ## Bus or Truck by what a road vehicle carries; Tram or Train by the locomotive.
