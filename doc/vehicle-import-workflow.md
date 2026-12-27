@@ -818,3 +818,41 @@ forward movement and braking. Wrapper loads in the connected editor. No map
 session or broad test suite. Reference checker has no findings for this vehicle;
 existing unrelated addon issues remain. Hashes and measurements are saved in
 `import_report.json`. The user supplies `preview.png`; none generated.
+
+
+## Soviet torp wagon — replacement merged mesh, 2026-12-27
+
+Rebuilt `rail/soviet_torp_wagon/model_soviet_torp_wagon.tscn` around the user's
+new inherited `mesh/mesh_soviet_torp_wagon.tscn`, preserving the old gameplay
+scene UID `uid://cdfuhygw5roim`, root name and existing catalog key. Uses the
+external `soviet_torp_wagon_merged.gltf`, one mesh/material, 11,924 triangles and
+UV0. The source Blender file, imported mesh node, glTF/binary and atlas images
+are unchanged; inherited scene keeps its UID, Vehicles layer and 220/22 m range.
+The deleted legacy OBJ/textures/preview are not restored.
+
+Gauge remains **750 mm**, explicitly confirmed by the user. No mesh scaling or
+old vertical offset: the new source's tyre tread plane is Y=0 and flanges extend
+to −.025 m. Mesh bounds are X=±1.2615, Y=−.025..2.649, Z=±4.14. Source drawgear
+contact centres are (0, .455, ±4.14), so catalog length changes from the obsolete
+7.241 m to **8.28 m**. The clickable collider is 2.523 × 2.649 × 7.54 m at
+(0, 1.3245, 0), fitted to the hopper/underframe and excluding projecting drawgear.
+Unpowered wagon: no driving camera, lamp controller, load or tipping animation.
+
+Existing balance retained: `Soviet Kipper Wagon`, 80 FREIGHT game units, 60 km/h,
+5.3 t, DM 29,300. The price still matches the rail formula. Game capacity is
+not a verified historical payload; do not silently replace it with capacity from
+the other game's source metadata during a visual replacement.
+
+A single atlas shader restores the coloured specular texture response that
+Godot's glTF importer loses, alongside albedo, green-channel roughness and normal
+maps; metallic remains zero as authored. The original source connects colour
+to Blender's scalar specular input, so the shader uses a luminance conversion.
+Textures remain 2048 × 1024, retaining both original atlas tiles and the different
+tyre roughness produced by the merge.
+
+Focused headless integration checks passed: catalog/price, exact 750 mm depot
+filter, atlas textures/shader, collider/no camera, tread plane, coupling contact
+spacing, factory spawning behind TU6A, forward movement and braking. Reference
+checker has no findings for this vehicle; unrelated addon issues remain. Godot
+MCP transport was unavailable, so no editor or player session was changed. No
+broad suite or preview generation. See `import_report.json` for hashes and results.

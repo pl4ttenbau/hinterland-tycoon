@@ -1,0 +1,27 @@
+[gd_scene format=3 uid="uid://cpbby1m438g5w"]
+
+[ext_resource type="PackedScene" uid="uid://dbkvtyw3uytl3" path="res://assets/meshes/vehicles/rail/soviet_torp_wagon/mesh/soviet_torp_wagon_merged.gltf" id="1_sl2ve"]
+[ext_resource type="Script" uid="uid://bi0j5magigg3g" path="res://game/gamescripts/nodes/vehicle/vehicle_mesh_3d.gd" id="2_xwkie"]
+
+[ext_resource type="Shader" path="res://assets/meshes/vehicles/rail/soviet_torp_wagon/mesh/torp_atlas.gdshader" id="3_shader"]
+[ext_resource type="Texture2D" path="res://assets/meshes/vehicles/rail/soviet_torp_wagon/mesh/tex/soviet_torp_basecolor.png" id="4_albedo"]
+[ext_resource type="Texture2D" path="res://assets/meshes/vehicles/rail/soviet_torp_wagon/mesh/tex/soviet_torp_roughness.png" id="5_roughness"]
+[ext_resource type="Texture2D" path="res://assets/meshes/vehicles/rail/soviet_torp_wagon/mesh/tex/soviet_torp_specular.png" id="6_specular"]
+[ext_resource type="Texture2D" path="res://assets/meshes/vehicles/rail/soviet_torp_wagon/mesh/tex/soviet_torp_normal.png" id="7_normal"]
+
+[sub_resource type="ShaderMaterial" id="Material_atlas"]
+resource_name = "Soviet torp wagon unified atlas"
+shader = ExtResource("3_shader")
+shader_parameter/albedo_map = ExtResource("4_albedo")
+shader_parameter/roughness_map = ExtResource("5_roughness")
+shader_parameter/specular_map = ExtResource("6_specular")
+shader_parameter/normal_map = ExtResource("7_normal")
+
+[node name="MeshSovietTorpWagon" unique_id=824569765 instance=ExtResource("1_sl2ve")]
+script = ExtResource("2_xwkie")
+
+[node name="soviet_torp_wagon_merged" parent="." index="0" unique_id=805043729]
+layers = 64
+visibility_range_end = 220.0
+visibility_range_end_margin = 22.0
+surface_material_override/0 = SubResource("Material_atlas")
