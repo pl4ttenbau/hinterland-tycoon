@@ -164,7 +164,10 @@ func run() -> void:
 			check(dialog.get_node("%PassengerTotal").text == "3" and dialog.get_node("%CargoTotal").text == "1.5", "Company totals refresh while the dialog is open")
 			check(dialog.get_node("%Income").text == "675 DM", "Company shows the income")
 		else:
-			check(dialog.get_node("%Content").get_child_count() == 0, "Game menu remains an empty shell")
+			var quit_button: Button = dialog.get_node("%OkButton")
+			# Not pressed here: that would end the test.
+			check(quit_button.visible and quit_button.text == "Quit game" and quit_button.pressed.is_connected(dialog._quit), "The game menu can quit the game")
+			check(dialog.get_node("%CancelButton").has_focus(), "A stray Enter goes back to the game")
 		check(UiState.movement_blocked and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "Dialog suspends world input")
 		check(not handler._on_action_triggered(action_key), "Cannot open a duplicate dialog")
 		dialog.get_node("%CancelButton").pressed.emit()
@@ -232,6 +235,32 @@ func run() -> void:
 	if radial.tween.is_running():
 		await radial.tween.finished
 	check(not radial.visible and not UiState.movement_blocked, "Escape cancels even during opening and restores input")
+	# A long click without choosing anything, as touchpads make them, keeps the menu open.
+	menu._input(press)
+	if radial.tween.is_running():
+		await radial.tween.finished
+	radial.selected = -1
+	radial.msecs_at_opened = Time.get_ticks_msec() - 500
+	radial._handle_mouse_buttons(release)
+	check(radial.visible and radial.state == radial.MenuState.open, "A long click without a choice keeps the menu open")
+	# C closes it, and opens it again.
+	var key_c := InputEventKey.new()
+	key_c.physical_keycode = KEY_C
+	key_c.pressed = true
+	radial._radial_input(key_c)
+	if radial.tween.is_running():
+		await radial.tween.finished
+	check(not radial.visible and not UiState.movement_blocked, "C closes the menu")
+	var ctrl_c := key_c.duplicate() as InputEventKey
+	ctrl_c.ctrl_pressed = true
+	menu._input(ctrl_c)
+	check(not radial.visible, "Ctrl+C is not the menu key")
+	menu._input(key_c)
+	check(radial.visible and UiState.movement_blocked, "C opens the menu")
+	radial._radial_input(key_c)
+	if radial.tween.is_running():
+		await radial.tween.finished
+	check(not radial.visible and not UiState.movement_blocked, "C closes it even while it is opening")
 	# Prevent the deferred selected action from operating on test doubles.
 	handler.free()
 	menu.free()

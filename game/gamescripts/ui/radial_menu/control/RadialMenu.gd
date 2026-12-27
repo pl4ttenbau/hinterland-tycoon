@@ -199,6 +199,13 @@ func _ready():
 	size_flags_vertical = 0
 
 
+# The key that opened the menu closes it again, like Escape. Empty: only Escape does.
+var close_action: StringName = &""
+
+func _is_cancel(event) -> bool:
+	# Exact: with Ctrl or Alt held it is another shortcut.
+	return event.is_action_pressed("ui_cancel") or (close_action != &"" and event.is_action_pressed(close_action, false, true))
+
 func _input(event):
 	_radial_input(event)
 
@@ -208,7 +215,7 @@ func _radial_input(event):
 	if state == MenuState.closing:
 		return
 	if state == MenuState.opening:
-		if event.is_action_pressed("ui_cancel"):
+		if _is_cancel(event):
 			if tween:
 				tween.kill()
 			state = MenuState.open
@@ -247,7 +254,9 @@ func _handle_mouse_buttons(event):
 			if not is_submenu:
 				get_viewport().set_input_as_handled()
 			activate_selected()
-	elif state == MenuState.open and not is_wheel_button(event):
+	# Nothing chosen yet: stay open. A click on a touchpad easily lasts longer than the timeout, and the menu would
+	# only flash up. Escape or a click in the middle closes it.
+	elif state == MenuState.open and not is_wheel_button(event) and selected != -1:
 		var msecs_since_opened = Time.get_ticks_msec() - msecs_at_opened
 		if msecs_since_opened > MOUSE_RELEASE_TIMEOUT:
 			get_viewport().set_input_as_handled()
@@ -255,7 +264,7 @@ func _handle_mouse_buttons(event):
 
 
 func _handle_actions(event):
-	if event.is_action_pressed("ui_cancel"):
+	if _is_cancel(event):
 		get_viewport().set_input_as_handled()
 		selected = -1
 		activate_selected()

@@ -1,7 +1,7 @@
 # Circular action menu
 
-Right-click opens the menu. Hold and release over a segment to choose it, or
-release quickly and click a segment. Escape cancels, including during opening.
+Right-click or **C** opens the menu, and C closes it again. Hold the right button
+and release over a segment to choose it, or release quickly and click a segment. Escape cancels, including during opening.
 The game pauses walking/driving input while the menu owns it, then restores the
 gameplay mouse and movement settings before launching an action or dialog.
 
@@ -15,7 +15,7 @@ gameplay mouse and movement settings before launching an action or dialog.
 | Build | During gameplay; opens the Build picker |
 | Inventory | During gameplay |
 | Company information | During gameplay; empty themed dialog |
-| Game menu | During gameplay; empty themed dialog |
+| Game menu | During gameplay; quits the game |
 
 Auto-routing opens the existing itinerary editor; it replaces the R shortcut.
 The dispatcher rechecks road-vehicle occupancy when the action runs.
