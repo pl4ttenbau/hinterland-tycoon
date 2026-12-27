@@ -86,7 +86,10 @@ static func _save_failure(report: Dictionary, stage: String, message: String) ->
 
 func save_lines(path: String, lines: Array[EditorInfrLine3D], domain: StringName, world: Node = null, mode: String = "single") -> EditorActionResult:
 	var report: Dictionary = describe_save(path, lines, domain, world, mode)
-	print("[InfrSave] BEGIN " + JSON.stringify(report))
+	# Only a summary: the full report names every reference line in the scene, which made this one message up to
+	# 400 KB long and could slow down the editor's Output panel.
+	print("[InfrSave] BEGIN mode=%s map=%s domain=%s target=%s selected_ids=%s skipped=%d" %
+		[report.mode, report.map, report.domain, report.target, report.selected_ids, report.skipped.size()])
 	if path.is_empty():
 		return _save_failure(report, "target", "The map has no valid infrastructure JSON path.")
 	var source: InfrCatalogReadResult = read_records(path)
@@ -95,16 +98,18 @@ func save_lines(path: String, lines: Array[EditorInfrLine3D], domain: StringName
 	var records: Dictionary = {}
 	for original: Dictionary in source.records:
 		records[int(original.num)] = original.duplicate(true)
-	var existing_ids: Array = records.keys()
-	existing_ids.sort()
 	var missing: Array[int] = []
+	var missing_paths: Array[String] = []
 	for entry: Dictionary in report.skipped:
 		if not records.has(entry.num) and entry.num not in report.selected_ids and entry.num not in missing:
 			missing.append(entry.num)
+			missing_paths.append(entry.path)
 	missing.sort()
-	print("[InfrSave] SOURCE existing_ids=%s missing_excluded_ids=%s" % [existing_ids, missing])
+	print("[InfrSave] SOURCE existing=%d missing_excluded_ids=%s" % [records.size(), missing])
 	var notice: String = ""
 	if not missing.is_empty():
+		# The node paths the notice refers to, of the missing lines only.
+		print("[InfrSave] MISSING paths=%s" % [missing_paths])
 		notice = "Scene IDs %s are absent from JSON and excluded from this save. Check the [InfrSave] node paths; use Save Single or Edit In Cache for intended edits, or reload JSON for intentional deletions." % [missing]
 		push_warning("[InfrSave] " + notice)
 	var seen: Dictionary = {}
