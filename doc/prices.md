@@ -89,7 +89,8 @@ much work is in a good.
      the station has bought isn't there for them, so it doesn't lower their price either. **Written**
    - **7c** Shops pay from their account, with 30,000 DM to start; filling every shelf costs about 22,000. **Written**
    - **7d** Neighbours at one station buy from each other, such as a store from the butcher next door. **Written**
-   - **7e** The shop window shows its money and what it earns per day
+   - **7e** The shop window shows its money and what it earned in the last 24 hours
+     ([ShopSales](../game/gamescripts/resources/structures/industry/shop_sales.gd)). **Written**
 
 ## Changing it
 

@@ -23,19 +23,28 @@ layout_mode = 2
 theme_type_variation = &"MutedLabel"
 text = "Coal Mine"
 
-[node name="IndustryStationList" parent="Panel/Padding/Layout/Content" index="1" instance=ExtResource("3_station")]
+[node name="ShopMoney" type="Label" parent="Panel/Padding/Layout/Content" index="1"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 1
+tooltip_text = "Earned: what the residents paid, minus what the goods cost the shop. The rent for its trucks isn't taken off."
+text = "Money: 30K DM"
+autowrap_mode = 3
+
+[node name="IndustryStationList" parent="Panel/Padding/Layout/Content" index="2" instance=ExtResource("3_station")]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="IndustryConsumption" parent="Panel/Padding/Layout/Content" index="2" instance=ExtResource("4_consumption")]
+[node name="IndustryConsumption" parent="Panel/Padding/Layout/Content" index="3" instance=ExtResource("4_consumption")]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="IndustryProduction" parent="Panel/Padding/Layout/Content" index="3" instance=ExtResource("5_production")]
+[node name="IndustryProduction" parent="Panel/Padding/Layout/Content" index="4" instance=ExtResource("5_production")]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="MineReserves" type="Label" parent="Panel/Padding/Layout/Content" index="4"]
+[node name="MineReserves" type="Label" parent="Panel/Padding/Layout/Content" index="5"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2

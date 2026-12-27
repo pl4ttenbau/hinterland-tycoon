@@ -32,6 +32,7 @@ func run(scene_tree: SceneTree) -> int:
 		&"test_selling",
 		&"test_shops_pay",
 		&"test_neighbours_pay",
+		&"test_shop_sales",
 		&"test_owners",
 		&"test_capacity_in_one_place",
 		&"test_owner_entity_types",
@@ -676,6 +677,21 @@ func test_neighbours_pay() -> bool:
 		"Nobody is paid for goods without a maker, or for one's own")
 	check(player.company.transport_income == 0.0, "The company has no part in it")
 
+	# 7e: the shop's window. It sold bread for 379.53 and 500 DM that cost it 303.63 and 400.
+	GlobalState.player = null
+	var window := IndustryDialog.create(views[2])
+	host.add_child(window)
+	var money: Label = window.get_node("%ShopMoney")
+	check(money.visible and money.text == "Money: 576 DM · sold for 880 DM in the last day, earned 176 DM", "The shop's window shows its money: %s" % money.text)
+	konsum.wealth = 20_000.0
+	stock.add(&"bread", 1)
+	check(money.text.begins_with("Money: 20K DM"), "and follows it: %s" % money.text)
+	window.free()
+	window = IndustryDialog.create(views[1])
+	host.add_child(window)
+	check(not window.get_node("%ShopMoney").visible, "A factory's window doesn't")
+	window.free()
+
 	for view: Industry3D in views:
 		spawner.storage.remove_runtime_industry(view)
 		view.free()
@@ -686,6 +702,17 @@ func test_neighbours_pay() -> bool:
 	spawner.free()
 	GlobalState.player = previous_player
 	player.free()
+	return true
+
+## 7e: sales are forgotten after 24 hours.
+func test_shop_sales() -> bool:
+	var sales := ShopSales.new()
+	check(sales.income(0.0) == 0.0 and sales.earned(0.0) == 0.0, "Nothing sold yet")
+	sales.note(125.0, 100.0, 0.0)
+	sales.note(250.0, 200.0, 600.0)
+	check(sales.income(1439.0) == 375.0 and sales.earned(1439.0) == 75.0, "Two sales in one day add up")
+	check(sales.income(1440.0) == 250.0 and sales.earned(1440.0) == 50.0, "A day later the first one is out")
+	check(sales.income(5000.0) == 0.0, "and later both")
 	return true
 
 ## Two owners in one storage: each has an amount of its own, and what it paid for it.

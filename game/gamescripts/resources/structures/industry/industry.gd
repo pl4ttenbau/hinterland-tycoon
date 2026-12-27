@@ -57,6 +57,8 @@ func pay(amount: float) -> void:
 
 ## How long it has waited for each good it needs, and for someone to fetch what it makes. Moves the prices (GoodsPrice).
 var waiting := GoodsWaiting.new()
+## Shops only: what they sold in the last day.
+var sales := ShopSales.new()
 
 
 ## How much of `good` in its storage `stock` it can use. Shops sell only their own goods, so what the shop next door has
