@@ -44,7 +44,6 @@ func add_project_setting(setting_name: String, default_value : Variant, value_ty
 	ProjectSettings.set_initial_value(setting_name, default_value)
 	ProjectSettings.add_property_info({	"name": setting_name, "type": value_type, "hint": type_hint, "hint_string": hint_string})
 	ProjectSettings.set_as_basic(setting_name, true)
-
-	var error: int = ProjectSettings.save()
-	if error: 
-		push_error("Loggie - Encountered error %d while saving project settings." % error)
+	# HTC patch (a Loggie update undoes it): no ProjectSettings.save() here. It rewrote project.godot once
+	# per setting at every editor start and test import. Nothing is lost: Godot never stores values that
+	# equal their default, and the Project Settings window saves changed ones itself.
