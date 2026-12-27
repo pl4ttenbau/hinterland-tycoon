@@ -22,8 +22,9 @@ const PRODUCER_FULL: float = 0.5
 ## Each game day of waiting moves the price this much further, up for buyers and down for producers, up to the limit.
 const BY_DAY_OF_WAITING: float = 0.02
 const BY_WAITING_MAX: float = 0.1
-## What a shop adds to what it paid (user, 2026-12-26).
-const SHOP_MARGIN: float = 0.25
+## What a shop adds to what it paid, in a town without money and in a rich one (user, 2026-12-27; until then always 25 %).
+const SHOP_MARGIN_POOR: float = 0.20
+const SHOP_MARGIN_RICH: float = 0.35
 ## The part of a shop's profit that goes to the towns of its customers (user, 2026-12-27). It keeps the rest.
 const TOWN_PART_OF_PROFIT: float = 0.5
 
@@ -46,9 +47,9 @@ static func wanted_by_producer(base: float, amount: float, stock: float, room: f
 
 
 ## What residents pay a shop, in DM, for goods that cost it `cost`. They have no money of their own, so the shop simply
-## earns it.
-static func paid_by_residents(cost: float) -> float:
-	return cost * (1.0 + SHOP_MARGIN)
+## earns it. `prosperity`: how rich their town is, 0 to 1 (TownData.prosperity()).
+static func paid_by_residents(cost: float, prosperity: float) -> float:
+	return cost * (1.0 + lerpf(SHOP_MARGIN_POOR, SHOP_MARGIN_RICH, clampf(prosperity, 0.0, 1.0)))
 
 
 static func _by_waiting(days: float) -> float:

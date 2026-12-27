@@ -22,7 +22,7 @@ func _run() -> void:
 	# New industries register with the spawner's store (IndustryData._autoregister()).
 	var spawner := IndustrySpawner.new()
 	Managers.industries = spawner
-	for method: String in ["test_shares", "test_happiness", "test_fading", "test_wanted", "test_shop_for_two_towns"]:
+	for method: String in ["test_shares", "test_happiness", "test_fading", "test_wanted", "test_taxes", "test_prosperity", "test_shop_for_two_towns"]:
 		check(call(method) == true, method + " completes without a runtime error")
 	Managers.industries = null
 	GlobalState.industries.clear()
@@ -104,6 +104,39 @@ func test_wanted() -> bool:
 	manager.free()
 	return true
 
+## 8c: the happier the town, the more taxes.
+func test_taxes() -> bool:
+	var manager := PopulationConsumptionManager.new()
+	add_child(manager)
+	var town: TownData = _town(200, 6000.0)
+	check(town.collect_taxes(1.0) == 0.0 and town.wealth == 0.0, "Nothing to judge yet, no taxes")
+	town.picked_up = 1
+	check(is_equal_approx(town.collect_taxes(1.0), 60.0), "200 happy people pay 60 DM a day")
+	# Without a shop, half of the happiness is gone. One hour of 30 DM a day.
+	manager.end_period([town] as Array[TownData])
+	check(absf(town.wealth - 61.25) < 0.001, "Every hour a part of it: %f" % town.wealth)
+	town.picked_up = 0
+	town.gave_up = 1
+	manager.end_period([town] as Array[TownData])
+	check(absf(town.wealth - 61.25) < 0.001, "An unhappy town gets nothing: %f" % town.wealth)
+	manager.free()
+	return true
+
+## 8d: how rich a town is, and what a shop between a rich and a poor town goes by.
+func test_prosperity() -> bool:
+	var rich: TownData = _town(300, 7000.0)
+	var poor: TownData = _town(100, 8000.0)
+	check(rich.prosperity() == 0.0 and TownData.new().prosperity() == 0.0, "No money, or nobody there")
+	rich.wealth = 750.0
+	check(is_equal_approx(rich.prosperity(), 0.5), "Halfway with 2.50 DM each: %f" % rich.prosperity())
+	rich.wealth = 5000.0
+	check(rich.prosperity() == 1.0, "More than rich is rich")
+	var by_town: Dictionary[int, int] = {rich.num: 300, poor.num: 100}
+	var customers := ShopCustomers.of(by_town)
+	check(is_equal_approx(customers.prosperity(), 0.75), "Three of four customers are rich: %f" % customers.prosperity())
+	check(is_equal_approx(GoodsPrice.paid_by_residents(1000.0, customers.prosperity()), 1312.5), "They pay 31.25 % more")
+	return true
+
 ## One small store between two towns, with bread only.
 func test_shop_for_two_towns() -> bool:
 	var manager := PopulationConsumptionManager.new()
@@ -141,11 +174,11 @@ func test_shop_for_two_towns() -> bool:
 	var in_stock: float = station.inventory.get_amount("bread")
 	var money: float = store.wealth
 	PopulationConsumptionManager.sell(view)
-	var profit: float = (in_stock - station.inventory.get_amount("bread")) * 400.0 * 0.25
+	var profit: float = (in_stock - station.inventory.get_amount("bread")) * 400.0 * 0.2
 	check(profit > 1.0 and absf(old_town.wealth - profit * 0.375) < 0.001 and absf(new_town.wealth - profit * 0.125) < 0.001,
 		"Of %f DM profit the towns get %f and %f" % [profit, old_town.wealth, new_town.wealth])
 	check(far.wealth == 0.0, "The town far away gets no money either")
-	check(absf(store.wealth - money - profit * 4.5) < 0.001, "The shop has the 400 per bread back, and half of the profit: %f" % (store.wealth - money))
+	check(absf(store.wealth - money - profit * 5.5) < 0.001, "The shop has the 400 per bread back, and half of the profit: %f" % (store.wealth - money))
 	check(absf(store.sales.earned(0.0) - profit * 0.5) < 0.001, "Its window shows what it keeps: %f" % store.sales.earned(0.0))
 	view.free()
 	manager.free()

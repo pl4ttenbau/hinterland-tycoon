@@ -43,8 +43,8 @@ How shops sell to residents, how fast each industry uses its inputs, and when th
 
 ## Town wealth
 
-A town's wealth is its money in DM and starts at zero. It gets half of the profit that shops make on its residents; other
-industries, such as power plants, don't add to it. See step 8 in [Prices](prices.md).
+A town's wealth is its money in DM and starts at zero. It gets half of the profit that shops make on its residents, and
+taxes: 0.30 DM per resident and day, times the town's happiness. Other industries, such as power plants, don't add to it. See step 8 in [Prices](prices.md).
 
 ## Mine depletion
 

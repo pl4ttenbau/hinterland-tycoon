@@ -153,7 +153,7 @@ static func run_batch(recipe: IndustryType, inventory: GoodsInventory,
 		if company != null:
 			company.record_delivery(companys, 0, pay, site)
 		if recipe.is_shop() and user != null:
-			var income: float = GoodsPrice.paid_by_residents(cost)
+			var income: float = GoodsPrice.paid_by_residents(cost, customers.prosperity() if customers != null else 0.0)
 			user.earn(income)
 			# What the company had left here and what the neighbours made is only paid for now, out of what the residents
 			# just gave for it. So a shop without money can sell it too.

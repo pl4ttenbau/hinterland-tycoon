@@ -3,8 +3,8 @@
 ## See doc/consumption.md.
 ##
 ## Customers are counted anew for every sale, as houses and shops come and go. Selling is static, so a shop doesn't need
-## the manager for it. The manager itself notes once per game hour what the residents of each town wanted, including
-## those without any shop.
+## the manager for it. Once per game hour the manager itself notes what the residents of each town wanted, including
+## those without any shop, and collects their taxes (TownData.collect_taxes()).
 ##
 ## Made by WorldServicesCoordinator, one per session.
 @icon("res://assets/icons/inventory/population_consumption.svg")
@@ -26,8 +26,16 @@ func _ready() -> void:
 	var timer := Timer.new()
 	timer.wait_time = PERIOD_SECONDS
 	timer.autostart = true
-	timer.timeout.connect(func() -> void: note_wanted(GlobalState.towns))
+	timer.timeout.connect(func() -> void: end_period(GlobalState.towns))
 	add_child(timer)
+
+
+## A game hour has passed in `towns`: note what the residents wanted, then collect the taxes, which depend on how happy they
+## are with what they got.
+func end_period(towns: Array[TownData]) -> void:
+	note_wanted(towns)
+	for town: TownData in towns:
+		town.collect_taxes(_days(PERIOD_SECONDS))
 
 
 ## Note for each town what its residents wanted in the last period. Everyone wants everything: people without a

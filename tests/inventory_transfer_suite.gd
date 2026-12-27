@@ -657,7 +657,7 @@ func test_neighbours_pay() -> bool:
 	# 1 out of 10 in a room for 20: 86.75 % of the base price of 350 DM.
 	check(IndustryProduction.run_batch(types[2], stock, [], 1.0, views[2]) == IndustryProduction.BatchResult.COMPLETED, "A shop without money sells its neighbour's bread")
 	check(is_equal_approx(bakery.wealth, 1303.625), "The bakery next door gets its price: %.3f" % bakery.wealth)
-	check(is_equal_approx(konsum.wealth, 303.625 * 0.25), "and the shop keeps its 25 %%: %.3f" % konsum.wealth)
+	check(is_equal_approx(konsum.wealth, 303.625 * 0.2), "and the shop keeps its 20 %%: %.3f" % konsum.wealth)
 	check(stock.unowned_amount(&"bread") == 9.0, "The bread that is left still belongs to the bakery")
 
 	var before: float = bakery.wealth
@@ -670,19 +670,19 @@ func test_neighbours_pay() -> bool:
 	before = bakery.wealth
 	var shop_before: float = konsum.wealth
 	IndustryProduction.run_batch(types[2], stock, [], 1.0, views[2])
-	check(is_equal_approx(bakery.wealth, before) and is_equal_approx(konsum.wealth - shop_before, 500.0), "For bread it had bought, the neighbour gets nothing")
+	check(is_equal_approx(bakery.wealth, before) and is_equal_approx(konsum.wealth - shop_before, 480.0), "For bread it had bought, the neighbour gets nothing")
 
 	# Nobody here makes meat, so there is nobody to pay.
 	check(IndustryPrices.paid_to_neighbours(konsum, stock, &"meat", 1.0) == 0.0 and IndustryPrices.paid_to_neighbours(bakery, stock, &"bread", 1.0) == 0.0,
 		"Nobody is paid for goods without a maker, or for one's own")
 	check(player.company.transport_income == 0.0, "The company has no part in it")
 
-	# 7e: the shop's window. It sold bread for 379.53 and 500 DM that cost it 303.63 and 400.
+	# 7e: the shop's window. It sold bread for 364.35 and 480 DM that cost it 303.63 and 400.
 	GlobalState.player = null
 	var window := IndustryDialog.create(views[2])
 	host.add_child(window)
 	var money: Label = window.get_node("%ShopMoney")
-	check(money.visible and money.text == "Money: 576 DM · sold for 880 DM in the last day, earned 176 DM", "The shop's window shows its money: %s" % money.text)
+	check(money.visible and money.text == "Money: 541 DM · sold for 844 DM in the last day, earned 141 DM", "The shop's window shows its money: %s" % money.text)
 	konsum.wealth = 20_000.0
 	stock.add(&"bread", 1)
 	check(money.text.begins_with("Money: 20K DM"), "and follows it: %s" % money.text)

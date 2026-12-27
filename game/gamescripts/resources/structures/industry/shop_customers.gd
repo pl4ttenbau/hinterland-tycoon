@@ -37,6 +37,14 @@ func pay_towns(amount: float) -> float:
 	return given
 
 
+## How rich they are on average, 0 to 1: that of their towns, each counted by its customers.
+func prosperity() -> float:
+	var average: float = 0.0
+	for town: TownData in _towns():
+		average += town.prosperity() * _share_of(town)
+	return average
+
+
 func _towns() -> Array[TownData]:
 	var found: Array[TownData] = []
 	for town: TownData in GlobalState.towns:

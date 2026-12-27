@@ -18,7 +18,7 @@ signal buildings_changed()
 @export var pos_xz: Vector2
 @export var is_minor: bool = false
 
-## The town's money, in DM: half of what the shops earn on its residents (ShopCustomers).
+## The town's money, in DM: half of what the shops earn on its residents (ShopCustomers), and taxes.
 @export_storage var wealth: float = 0.0
 
 @export var autogenerate_houses: bool = false
@@ -44,13 +44,32 @@ func satisfaction() -> float:
 var supply := TownSupply.new()
 
 ## How happy the residents are, 0 to 1: half transport (satisfaction()), half shopping (supply). What can't be judged yet
-## is left out; -1 while neither can. Only shown for now, nothing in the game depends on it.
+## is left out; -1 while neither can. The taxes depend on it (collect_taxes()).
 func happiness() -> float:
 	var transport: float = satisfaction()
 	var goods: float = supply.share()
 	if transport < 0.0 or goods < 0.0:
 		return maxf(transport, goods)
 	return (transport + goods) / 2.0
+
+#region Wealth
+## What every resident pays in a game day, in DM, when the town is perfectly happy (user, 2026-12-27).
+const TAX_PER_RESIDENT: float = 0.30
+## With this much money per resident, in DM, a town counts as rich.
+const RICH_PER_RESIDENT: float = 5.0
+
+## `days` game days have passed: everyone pays taxes. The happier they are, the more; a town nobody serves gets nothing, so
+## that it can't become rich by itself. Returns how much came in.
+func collect_taxes(days: float) -> float:
+	var taxes: float = TAX_PER_RESIDENT * population() * maxf(0.0, happiness()) * maxf(0.0, days)
+	wealth += taxes
+	return taxes
+
+## How rich the town is for its size, from 0 (no money) to 1 (rich). A town that grows becomes a bit poorer by that.
+func prosperity() -> float:
+	var residents: int = population()
+	return clampf(wealth / (RICH_PER_RESIDENT * residents), 0.0, 1.0) if residents > 0 else 0.0
+#endregion
 
 @export_group("Town Center")
 ## Persistent road ID. -1 leaves the center unassigned.

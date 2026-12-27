@@ -97,8 +97,9 @@ much work is in a good.
    - **8b** A shop keeps half of its profit. The other half goes to the towns its customers live in
      ([ShopCustomers](../game/gamescripts/resources/structures/industry/shop_customers.gd)). **Written**
    - **8c** Taxes: 0.30 DM per resident and day, times the town's happiness
+     ([TownData](../game/gamescripts/resources/town/town.gd)). **Written**
    - **8d** Shops add 20 % in a poor town and up to 35 % in a rich one, instead of 25 %. A town is rich at 5 DM per
-     resident.
+     resident. A shop between two towns goes by the average of its customers. **Written**
    - **8e** The town window shows the wealth, and a table with taxes and shop income of the last 24 hours
 
 ## Changing it

@@ -43,7 +43,9 @@ func test_buyer() -> bool:
 	_near(GoodsPrice.paid_by_buyer(BREAD, 12, 0, 20, 50), 5838, "Waiting has a limit")
 	_near(GoodsPrice.paid_by_buyer(BREAD, 12, 8, 20), 4242, "Nearly half full")
 	_near(GoodsPrice.paid_by_buyer(BREAD, 1, 40, 20), 280, "More than full still pays 80 %")
-	_near(GoodsPrice.paid_by_residents(1000), 1250, "Residents pay the shop a quarter more")
+	_near(GoodsPrice.paid_by_residents(1000, 0.0), 1200, "Poor residents pay the shop 20 % more")
+	_near(GoodsPrice.paid_by_residents(1000, 0.5), 1275, "In between")
+	_near(GoodsPrice.paid_by_residents(1000, 1.0), 1350, "Rich ones 35 %")
 	check(GoodsPrice.paid_by_buyer(BREAD, 0, 0, 20) == 0.0 and GoodsPrice.paid_by_buyer(BREAD, -3, 0, 20) == 0.0, "Nothing brought, nothing paid")
 	return true
 
