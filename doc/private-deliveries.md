@@ -16,7 +16,7 @@ new map look alive.
    For goods it sent, that is the target's [price](prices.md) of the moment. For goods that were fetched, it is what the
    producer wanted at its own door when the truck left.
 4. If the target is full or the road there is gone, the truck drives back and unloads at the sender. If it can't do that
-   either, or hasn't moved for two minutes, it disappears and the goods go back without it.
+   either, or hasn't moved for a minute, it disappears with a warning in the log and the goods go back without it.
 
 The player can't drive these trucks or take their goods, and isn't paid for the deliveries.
 
@@ -57,7 +57,7 @@ A power plant or a barracks makes nothing to sell, so it never earns enough to o
 | Rent for other trucks | in proportion to their capacity | `IndustryTruckPlanner.rent()` |
 | Time between two trucks | 90 to 150 game minutes | `PrivateDeliveryService.*_WAIT_MINUTES` |
 | Trucks on the road at once | 6 | `PrivateDeliveryService.MAX_TRUCKS` |
-| Gives up when stuck | after 120 seconds | `IndustryTruckRun.STUCK_SECONDS` |
+| Gives up when stuck | after 60 seconds | `IndustryTruckRun.STUCK_SECONDS` |
 
 How far a trip pays depends on the prices: from a full producer to an empty buyer, a truck with 12 boards still makes a
 profit at 20 km, and a nearly full buyer isn't worth the way even next door. 1 km is 1000 metres of the game world, as in the Industries tab.

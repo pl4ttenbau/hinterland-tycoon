@@ -13,8 +13,8 @@ class_name IndustryTruckRun extends Node
 ## The trip is over, the truck is about to disappear. `delivered` is false when the goods went back to the sender.
 signal finished(delivered: bool)
 
-## A truck that hasn't moved this long is stuck. Long enough to wait behind a bus at its stop.
-const STUCK_SECONDS: float = 120.0
+## A truck that hasn't moved for this many seconds is stuck: it is taken away, with a warning (user, 2026-12-27).
+const STUCK_SECONDS: float = 60.0
 ## Less than this many metres is no movement.
 const STUCK_METRES: float = 1.0
 
@@ -102,6 +102,8 @@ func _physics_process(delta: float) -> void:
 	var execution: AbstractRoutePlanExecutor = vehicle.plan_execution
 	if execution.running:
 		if _is_stuck(delta):
+			# With the place, so that whatever holds trucks up there can be found.
+			push_warning("%s hasn't moved for %d seconds at %v and is taken away; its goods go back" % [describe(), STUCK_SECONDS, vehicle.global_position])
 			_give_back()
 		return
 	# Past the last point only when the plan was driven to its end; a plan that failed stays at the point it was heading for.
