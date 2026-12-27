@@ -57,14 +57,7 @@ for name in $only; do
     fi
 done
 
-godot_bin=${GODOT_BIN:-$(command -v godot4 || command -v godot || true)}
-if [ -z "$godot_bin" ]; then
-    godot_bin=/home/cornelinux/Apps/Godot_v4.7.2-stable_linux.x86_64
-fi
-if ! command -v "$godot_bin" >/dev/null 2>&1; then
-    printf '%s\n' 'Godot 4 executable not found. Set GODOT_BIN to its path.' >&2
-    exit 1
-fi
+godot_bin=$(sh "$project_dir/tools/find-godot.sh") || exit 1
 
 # Resource limits for every Godot run (see --help). Godot uses all cores and as much memory as it
 # likes; with other programs open that can make the machine sluggish. nice only lowers the priority,
@@ -90,6 +83,7 @@ failed=0
 # When this run began and what it runs, to tell a new result from an old one.
 printf 'Started %s:%s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "${only:- all tests}"
 printf 'Logs: %s\n' "$logs"
+printf 'Godot: %s\n' "$godot_bin"
 
 # Headless runs do not rescan scripts, so new or renamed class_names stay unknown
 # until the editor updates its class cache. --import does that scan and quits.
@@ -125,8 +119,9 @@ for test in tests/*_test.gd tests/*_test.tscn; do
             ;;
     esac
 
+    # --numbers=us: the tests expect 4,830.5, whatever this computer's language writes (DecimalStringHelper).
     # The game's frame limit (project.godot) would only make the tests wait.
-    set -- "$godot_bin" --max-fps 0 --headless --path . ${verbose:+"$verbose"} "$@" -- --no-mcp
+    set -- "$godot_bin" --max-fps 0 --headless --path . ${verbose:+"$verbose"} "$@" -- --no-mcp --numbers=us
     if command -v timeout >/dev/null 2>&1; then
         set -- timeout 120s "$@"
     fi

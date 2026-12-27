@@ -18,9 +18,13 @@ metre scale, rail-head placement, coupler spacing with a GHE wagon, camera,
 steam wiring, acceleration, braking and reverse. See
 [vehicle import workflow](../doc/vehicle-import-workflow.md) for re-export steps.
 
-The runner checks PATH for `godot4` or `godot`, then falls back to
-`/home/cornelinux/Apps/Godot_v4.7.2-stable_linux.x86_64`. To override either,
-run `GODOT_BIN=/path/to/godot sh tests/run-tests.sh`. Before the suites, the
+The tests expect numbers written the American way (4,830.5). The runner makes sure of that with `--numbers=us`; when
+starting a test by hand on a computer with a European language, add it after `--no-mcp`.
+
+The runner takes the newest Godot 4 on PATH that has its version in the name, such as
+`/usr/bin/godot4.7.2`, then `godot4` or `godot`, then the newest one in `~/Apps`
+(`tools/find-godot.sh`, which our tools use too). It prints which one it took. For
+another one, run `GODOT_BIN=/path/to/godot sh tests/run-tests.sh`. Before the suites, the
 runner calls `godot --headless --import` once. That imports assets and refreshes
 the script class cache, so new or renamed `class_name`s resolve without opening
 the editor first; its output goes to `_import.log`. The runner then starts each
