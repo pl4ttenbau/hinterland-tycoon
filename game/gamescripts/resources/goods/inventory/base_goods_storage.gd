@@ -45,9 +45,6 @@ func _set_amount(good_type_key: String, amount: float):
 #endregion
 
 #region Getters & Converters
-func has_any(goods_type_key: String) -> bool:
-	return self.inventory_dict.has(goods_type_key)
-
 func get_res_key_list() -> Array[String]:
 	var res_key_list: Array[String] = []
 	for res_key: String in self.inventory_dict.keys():

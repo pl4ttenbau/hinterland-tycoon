@@ -1,4 +1,5 @@
-## One selectable inventory row. A destination is always a physical stop ID.
+## One selectable inventory row. Passengers going somewhere have a row per destination, which is
+## the number of an interchange, not of a stop; -1 is everything without a destination, so all cargo.
 @icon("res://assets/icons/inventory/inventory_stack.svg")
 class_name InventoryStack extends RefCounted
 

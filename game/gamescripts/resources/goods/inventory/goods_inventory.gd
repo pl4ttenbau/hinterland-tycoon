@@ -97,8 +97,6 @@ func remove(key: StringName, amount: float) -> bool:
 func get_amount(res_type_key: String) -> float:
 	return self.storage.get_amount(res_type_key)
 
-func has_any(res_type_key: String) -> bool:
-	return self.storage.has_any(res_type_key)
 #endregion
 
 ## Select a passenger batch without merging people with different destinations.
@@ -219,7 +217,7 @@ func stacks(of_passengers: bool) -> Array[InventoryStack]:
 	return result
 
 ## Joining trains folds the retiring inventory into the surviving one. Keep
-## destinations, owners and origins, including legacy passenger groups.
+## destinations, owners and origins.
 func absorb_stock(source: GoodsInventory) -> void:
 	# Joined as one held run: every row brought in is announced, then goods_change once.
 	hold_changes()
