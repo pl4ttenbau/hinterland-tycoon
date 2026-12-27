@@ -36,7 +36,7 @@ func income(now: float) -> float:
 	return sum
 
 
-## What the shop earned with that, in DM. Its trucks aren't taken off: their rent isn't part of a sale.
+## What the shop earned with that, in DM. The rent for goods it had fetched is part of their cost (IndustryTruckRun).
 func earned(now: float) -> float:
 	var sum: float = income(now)
 	for sale: Sale in _sales:

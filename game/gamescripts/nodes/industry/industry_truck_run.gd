@@ -203,8 +203,11 @@ func _unload() -> bool:
 	# A factory pays for what is sent to it whatever it has, but what it orders comes out of its own money.
 	if trip.fetched or buyer.pays_from_account():
 		price = minf(price, maxf(0.0, buyer.wealth))
+	# Who had the goods fetched has paid the rent for them as well. So a shop adds its margin to both (GoodsPrice);
+	# otherwise it could lose money on goods from far away.
+	var cost: float = price + trip.rent if trip.fetched else price
 	var transaction := GoodsTransaction.new()
-	transaction.change(vehicle.get_inventory(), trip.good, -1, -trip.amount).change(stock, trip.good, -1, trip.amount, buyer.as_owner, price)
+	transaction.change(vehicle.get_inventory(), trip.good, -1, -trip.amount).change(stock, trip.good, -1, trip.amount, buyer.as_owner, cost)
 	return transaction.transact(func() -> void:
 		if trip.fetched:
 			buyer.as_owner.spend(price)

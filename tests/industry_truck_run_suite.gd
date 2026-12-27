@@ -232,7 +232,7 @@ func test_fetched() -> bool:
 	check(results == ([true] as Array[bool]), "It arrives")
 	check(is_equal_approx(target.industry.wealth, 2600.0) and is_equal_approx(sender.industry.wealth, start + 2000.0), "Now the boards are paid for, too")
 	var bought: OwnedGoods = target.get_inventory().owners.goods_of(&"boards", target.industry.as_owner)
-	check(bought != null and bought.amount == 12.0 and is_equal_approx(bought.paid, 2000.0), "They are the yard's")
+	check(bought != null and bought.amount == 12.0 and is_equal_approx(bought.paid, 2400.0), "They are the yard's, and cost it the rent as well")
 	return true
 
 ## Nothing else is placed where it stands, and its road can't be split under it.

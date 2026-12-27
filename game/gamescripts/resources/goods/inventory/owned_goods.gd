@@ -7,7 +7,7 @@ class_name OwnedGoods extends Resource
 @export_storage var owner: OwnerData
 ## In units.
 @export_storage var amount: float = 0.0
-## For all of them together, in DM. Goods bought at different prices are mixed, so each unit cost the average.
+## For all of them together, in DM, with the rent for the truck if the owner had them fetched. Goods bought at different prices are mixed, so each unit cost the average.
 @export_storage var paid: float = 0.0
 
 

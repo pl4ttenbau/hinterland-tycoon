@@ -28,7 +28,7 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 2
 mouse_filter = 1
-tooltip_text = "Earned: what the residents paid, minus what the goods cost the shop. The rent for its trucks isn't taken off."
+tooltip_text = "Earned: what the residents paid, minus what the goods cost the shop, with the rent for trucks it ordered."
 text = "Money: 30K DM"
 autowrap_mode = 3
 
