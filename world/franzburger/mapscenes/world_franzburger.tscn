@@ -352,6 +352,60 @@ type_key = "RESTAURANT"
 ind_name = "Barth Gasthof"
 metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
 
+[node name="CharcoalBurner_Barth" type="Marker3D" parent="Industries" unique_id=1720450021]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -643.14343, 23.259857, -530.3917)
+gizmo_extents = 10.0
+script = ExtResource("6_xms7c")
+num = 34
+type_key = "CHARCOAL_BURNER"
+ind_name = "Barth Charcoal Burner"
+metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
+
+[node name="BogIron_Saatel" type="Marker3D" parent="Industries" unique_id=1720450022]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -388.75992, 23.387897, -221.54416)
+gizmo_extents = 10.0
+script = ExtResource("6_xms7c")
+num = 35
+type_key = "IRON_MINE"
+ind_name = "Saatel Bog Iron Pit"
+metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
+
+[node name="CementWorks_Altenwillershagen" type="Marker3D" parent="Industries" unique_id=1720450023]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1019.1607, 24.690569, 60.584023)
+gizmo_extents = 10.0
+script = ExtResource("6_xms7c")
+num = 36
+type_key = "CEMENT_WORKS"
+ind_name = "Altenwillershagen Cement Works"
+metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
+
+[node name="BuildersYard_Stralsund" type="Marker3D" parent="Industries" unique_id=1720450024]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 845.5226, 25.048746, -85.697845)
+gizmo_extents = 10.0
+script = ExtResource("6_xms7c")
+num = 37
+type_key = "BUILDERS_YARD"
+ind_name = "Stralsund Builders' Yard"
+metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
+
+[node name="OilWell_Rambin" type="Marker3D" parent="Industries" unique_id=1720450025]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1349.1659, 23.518435, -646.01404)
+gizmo_extents = 10.0
+script = ExtResource("6_xms7c")
+num = 38
+type_key = "OIL_WELL"
+ind_name = "Rambin Oil Well"
+metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
+
+[node name="Refinery_Zarrendorf" type="Marker3D" parent="Industries" unique_id=1720450026]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 964.5697, 25.480747, 58.81748)
+gizmo_extents = 10.0
+script = ExtResource("6_xms7c")
+num = 39
+type_key = "OIL_REFINERY"
+ind_name = "Zarrendorf Refinery"
+metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
+
 [node name="Deco" type="Node" parent="." unique_id=1694033365]
 script = ExtResource("29_dmvyx")
 metadata/_custom_type_script = "uid://bg2vjcvo5b3ar"

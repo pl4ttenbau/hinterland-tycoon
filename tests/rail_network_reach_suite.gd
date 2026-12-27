@@ -22,7 +22,7 @@ const MAPS: Array[String] = ["franzburger", "harzmountains", "mpsb", "sachalin"]
 const EXPECTED_ISLANDS: Dictionary = {
 	"franzburger": [
 		[4, 5, 7, 9],  # standard gauge: Stralsund HBF and Hafen, Altefähr
-		[2],  # 1000 mm: Stralsund HBF
+		[2, 13, 14, 15, 16],  # 1000 mm: Stralsund HBF, Altenpleen, Klausdorf, Gr. Kordshagen, Barth
 		[10],  # 750 mm: Altefähr
 	],
 	"harzmountains": [

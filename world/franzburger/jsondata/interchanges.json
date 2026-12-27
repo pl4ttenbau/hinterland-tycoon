@@ -131,4 +131,64 @@
 			}
 		]
 	},
+	{
+		"num": 7,
+		"name": "Bahnhof",
+		"townNum": 9,
+		"townName": "Altenpleen",
+		"stops": [
+			{
+				"num": 13,
+				"domain": "RAIL",
+				"trackNum": 6,
+				"nodeIndex": 3,
+				"type": "STATION_PASS"
+			}
+		]
+	},
+	{
+		"num": 8,
+		"name": "Bahnhof",
+		"townNum": 6,
+		"townName": "Klausdorf",
+		"stops": [
+			{
+				"num": 14,
+				"domain": "RAIL",
+				"trackNum": 14,
+				"nodeIndex": 2,
+				"type": "STATION_PASS"
+			}
+		]
+	},
+	{
+		"num": 9,
+		"name": "Bahnhof",
+		"townNum": 10,
+		"townName": "Gr. Kordshagen",
+		"stops": [
+			{
+				"num": 15,
+				"domain": "RAIL",
+				"trackNum": 41,
+				"nodeIndex": 3,
+				"type": "STATION_PASS"
+			}
+		]
+	},
+	{
+		"num": 10,
+		"name": "Bahnhof",
+		"townNum": 1,
+		"townName": "Barth",
+		"stops": [
+			{
+				"num": 16,
+				"domain": "RAIL",
+				"trackNum": 34,
+				"nodeIndex": 2,
+				"type": "STATION_PASS"
+			}
+		]
+	}
 ]

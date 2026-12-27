@@ -84,7 +84,8 @@ func test_invalid_types() -> bool:
 func test_map_industries() -> bool:
 	# Read the authored placeholder blocks without loading unrelated terrain assets.
 	var expected: Dictionary = {
-		"franzburger": ["coal", "ore", "chemicals"],
+		# Charcoal burner, bog iron pit, oil well and refinery placed 2026-12-27.
+		"franzburger": [],
 		# Meat comes from the Wernigerode slaughterhouse (Schlachthofstraße, placed 2026-12-07).
 		"harzmountains": ["chemicals"],
 		"mpsb": ["chemicals"],
