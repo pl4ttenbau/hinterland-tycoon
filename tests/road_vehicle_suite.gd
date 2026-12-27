@@ -360,8 +360,31 @@ func test_fixed_path() -> bool:
 	RoadVehicle3D.follow_road_path = true
 	var run_completed: bool = await _check_fixed_path_run(fixture)
 	var takeover_completed: bool = await _check_fixed_path_takeover(fixture)
+	var blocker_completed: bool = await _check_blocker_is_named(fixture)
 	_free_driving_fixture(fixture)
-	return run_completed and takeover_completed
+	return run_completed and takeover_completed and blocker_completed
+
+## A wall across the straight: the car waits in front of it and says what holds it up, and drives on
+## (and forgets the wall) once it is gone.
+func _check_blocker_is_named(fixture: DrivingFixture) -> bool:
+	var wall: StaticBody3D = _add_corner_house(fixture.roads)
+	wall.name = "Wall"
+	# The box is 7 m deep, so its near face is at z = -56.5; the car starts near z = 0.
+	wall.position = Vector3(0, 3, -60)
+	var body: RoadVehicle3D = fixture.manager.spawn_road_vehicle("trabant_601_green", [9101])
+	if body == null:
+		return false
+	for frame: int in range(1200):
+		await tree.physics_frame
+		if not body._blocked_by.is_empty():
+			break
+	check(body._blocked_by == str(wall.get_path()), "A blocked car knows what is in its way (%s)" % body._blocked_by)
+	check(body._blocker_label().ends_with("/Wall"), "The status line names the obstacle (%s)" % body._blocker_label())
+	wall.free()
+	await frames(30)
+	check(body._blocked_by.is_empty() and body.signed_speed_mps() > 0.1, "With the obstacle gone it drives on")
+	body.free()
+	return true
 
 func _check_fixed_path_run(fixture: DrivingFixture) -> bool:
 	var body: RoadVehicle3D = fixture.manager.spawn_road_vehicle("trabant_601_green", [9101])

@@ -76,6 +76,9 @@ var _uturn := RoadVehicleUTurn.new()
 # Scripted motion: shared kinematic hold for U-turns and fixed-path following.
 var _scripted: bool = false
 var _scripted_velocity: Vector3
+## What stopped the last scripted step, "" while the way is free. Names the obstacle for the route
+## status, so a truck waiting on an empty street tells what it is waiting for.
+var _blocked_by: String = ""
 var _pre_script_freeze: bool
 var _pre_script_freeze_mode: RigidBody3D.FreezeMode
 
@@ -298,13 +301,41 @@ func _scripted_motion_is_clear(pose: Transform3D) -> bool:
 		query.collision_mask = collision_mask
 		query.margin = 0.02
 		query.transform = Transform3D(pose.basis, pose.origin + lift) * child.transform
-		if not space.intersect_shape(query, 1).is_empty():
+		var hits: Array[Dictionary] = space.intersect_shape(query, 1)
+		if not hits.is_empty():
+			_report_blocker(space, query, hits[0].collider)
 			return false
 		query.transform = Transform3D(pose.basis, global_position + lift) * child.transform
 		query.motion = pose.origin - global_position
-		if space.cast_motion(query)[0] < 1.0:
+		var reach: PackedFloat32Array = space.cast_motion(query)
+		if reach[0] < 1.0:
+			# A sweep only says how far it got. Look for the obstacle where it first touches.
+			query.transform.origin += query.motion * reach[1]
+			query.motion = Vector3.ZERO
+			hits = space.intersect_shape(query, 1)
+			_report_blocker(space, query, hits[0].collider if not hits.is_empty() else null)
 			return false
+	_blocked_by = ""
 	return true
+
+## Remember what is in the way and, once per obstacle, write it to the log with everything needed to
+## find it on the map: its node path, where it touches the chassis and which way that surface faces.
+## A normal pointing up means the vehicle scrapes over ground, a level one means it hit a wall.
+func _report_blocker(space: PhysicsDirectSpaceState3D, query: PhysicsShapeQueryParameters3D, obstacle: Object) -> void:
+	var node := obstacle as Node
+	# The path from the map down: names like "Body" alone say nothing about whose body it is.
+	var place: String = str(node.get_path()) if node != null and node.is_inside_tree() else "something unknown"
+	if place == _blocked_by:
+		return
+	_blocked_by = place
+	var touch: Dictionary = space.get_rest_info(query)
+	push_warning("%s at %v is blocked by %s, touching at %v, surface facing %v" % [name, global_position, place,
+		touch.get("point", Vector3.INF), touch.get("normal", Vector3.ZERO)])
+
+## The end of the obstacle's node path, short enough for the HUD line; the log has all of it.
+func _blocker_label() -> String:
+	var parts: PackedStringArray = _blocked_by.split("/", false)
+	return "/".join(parts.slice(maxi(0, parts.size() - 3)))
 
 ## Commit a checked pose, deriving the velocity reported while frozen.
 func _move_scripted(pose: Transform3D, delta: float) -> bool:
@@ -345,7 +376,7 @@ func _drive_automatic_uturn(delta: float) -> void:
 		return
 	var next: float = minf(_uturn.progress + automatic_uturn_speed * delta, _uturn.curve.get_baked_length())
 	if not _move_scripted(_uturn.sample(next), delta):
-		plan_execution.status = "U-turn blocked: waiting for clearance."
+		plan_execution.status = "U-turn blocked by %s: waiting for clearance." % _blocker_label()
 		return
 	_uturn.progress = next
 	plan_execution.status = "Turning at road end"
@@ -387,7 +418,7 @@ func _drive_route_fixed(delta: float) -> void:
 	if not _move_scripted(_route_pose(next), delta):
 		_path_speed = 0.0
 		if plan_execution.running:
-			plan_execution.status = "Blocked: waiting for clearance."
+			plan_execution.status = "Blocked by %s: waiting for clearance." % _blocker_label()
 		return
 	route.progress = next
 	if plan_execution.running:
