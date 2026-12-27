@@ -94,7 +94,8 @@ much work is in a good.
 
 8. Town wealth in DM (user, 2026-12-27). Towns have no expenses yet.
    - **8a** Goods that a shop had fetched cost it the rent for the truck too, so its profit is real. **Written**
-   - **8b** A shop keeps half of its profit. The other half goes to the towns its customers live in.
+   - **8b** A shop keeps half of its profit. The other half goes to the towns its customers live in
+     ([ShopCustomers](../game/gamescripts/resources/structures/industry/shop_customers.gd)). **Written**
    - **8c** Taxes: 0.30 DM per resident and day, times the town's happiness
    - **8d** Shops add 20 % in a poor town and up to 35 % in a rich one, instead of 25 %. A town is rich at 5 DM per
      resident.

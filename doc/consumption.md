@@ -15,7 +15,8 @@ Small stores, big stores and restaurants sell to the people living around them.
 3. **Demand:** the more customers, the more it sells.
 4. **Sale:** once per game hour, each good on its own. Missing bread doesn't stop the meat. Two shops at one station each
    sell only what they have bought themselves.
-5. **Money:** a shop earns 25 % more than it paid for the goods ([prices](prices.md)).
+5. **Money:** residents pay 25 % more than the goods cost the shop. Half of that profit goes to the towns the customers live
+   in ([prices](prices.md)).
 
 What 100 residents buy per day:
 

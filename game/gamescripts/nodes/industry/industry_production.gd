@@ -4,7 +4,6 @@ class_name IndustryProduction extends Node
 enum BatchResult { COMPLETED, MISSING_INPUTS, STORAGE_FULL, UNAVAILABLE, INVALID_RECIPE, DEPOSIT_EXHAUSTED, NO_CUSTOMERS }
 
 const CAPACITY_EPSILON: float = 0.00001
-const WEALTH_PER_CONSUMED_UNIT: float = 0.1
 
 @export var industry3d: Industry3D
 
@@ -32,11 +31,11 @@ func run_cycle() -> BatchResult:
 	if industry.ind_type != null and industry.ind_type.is_shop():
 		return PopulationConsumptionManager.sell(industry3d)
 	if industry.mine_reserves.is_empty():
-		return run_batch(industry.ind_type, inventory, [], 1.0, industry.closest_town, industry3d)
+		return run_batch(industry.ind_type, inventory, [], 1.0, industry3d)
 	var manager: ProspectingManager = Managers.prospecting
 	if not is_instance_valid(manager):
 		return BatchResult.UNAVAILABLE
-	return run_batch(industry.ind_type, inventory, industry.mine_reserves, manager.depletion_factor, null, industry3d)
+	return run_batch(industry.ind_type, inventory, industry.mine_reserves, manager.depletion_factor, industry3d)
 
 ## A batch succeeds as a whole. Inputs free space for this batch's outputs, and
 ## a recipe with only inputs is a consumer that simply removes those goods.
@@ -46,10 +45,10 @@ func run_cycle() -> BatchResult:
 ## Boost inputs (RecipeItem.boost) are optional: a batch that finds them in stock uses them and
 ## makes more. When the bigger batch would not fit, it runs without them and leaves them in stock.
 ## `site` is the industry, named with the payment for delivered cargo so it can be shown there. What the
-## batch makes is added to its produced_total.
+## batch makes is added to its produced_total. `customers`: who buys, if it is a shop; half of its profit goes to their towns.
 static func run_batch(recipe: IndustryType, inventory: GoodsInventory,
 		reserves: Array[MineralReserve] = [], depletion_factor: float = 1.0,
-		closest_town: TownData = null, site: Node3D = null) -> BatchResult:
+		site: Node3D = null, customers: ShopCustomers = null) -> BatchResult:
 	if recipe == null or inventory == null or inventory.storage == null:
 		return BatchResult.UNAVAILABLE
 
@@ -147,7 +146,7 @@ static func run_batch(recipe: IndustryType, inventory: GoodsInventory,
 	for key: StringName in plan.outputs:
 		transaction.change(inventory, key, -1, plan.outputs[key])
 	# Runs inside the transaction, so listeners see the batch fully committed: stock, a mine's
-	# reserves (a following batch sees the updated cells), the payment and the town's wealth.
+	# reserves (a following batch sees the updated cells) and the payments.
 	var commit := func() -> void:
 		if plan.reserve_cost > 0.0:
 			MineralReserve.draw_down(reserves, plan.reserve_cost, available)
@@ -156,17 +155,16 @@ static func run_batch(recipe: IndustryType, inventory: GoodsInventory,
 		if recipe.is_shop() and user != null:
 			var income: float = GoodsPrice.paid_by_residents(cost)
 			user.earn(income)
-			user_industry.sales.note(income, cost, GoodsWaiting.now_minutes())
 			# What the company had left here and what the neighbours made is only paid for now, out of what the residents
 			# just gave for it. So a shop without money can sell it too.
 			user.spend(pay + _total_amount(pay_neighbours))
+			var to_towns: float = customers.pay_towns((income - cost) * GoodsPrice.TOWN_PART_OF_PROFIT) if customers != null else 0.0
+			user.spend(to_towns)
+			user_industry.sales.note(income, cost + to_towns, GoodsWaiting.now_minutes())
 		for key: StringName in pay_neighbours:
 			TransportCredit.pay_makers(inventory.get_instance_id(), key, pay_neighbours[key])
 		if site is Industry3D and site.industry != null:
 			site.industry.record_production(_total_amount(plan.outputs))
-		# A good reaches the end of its chain when the recipe consumes it without producing anything.
-		if closest_town != null and plan.outputs.is_empty():
-			closest_town.wealth += _total_amount(plan.inputs) * WEALTH_PER_CONSUMED_UNIT
 	if not transaction.transact(commit):
 		# Can't happen after the stock and capacity checks above; nothing changed if it does.
 		return BatchResult.INVALID_RECIPE

@@ -46,35 +46,25 @@ func note_wanted(towns: Array[TownData]) -> void:
 ## Sell at `view`, a shop, what its customers want in the time of one batch (IndustryProduction calls this).
 static func sell(view: Industry3D) -> IndustryProduction.BatchResult:
 	var shop: IndustryData = view.industry
-	var by_town: Dictionary[int, int] = customers_by_town(shop, GlobalState.res_bld_containers, GlobalState.industries)
-	var customers: int = _sum(by_town)
-	if customers <= 0:
+	var customers := ShopCustomers.of(customers_by_town(shop, GlobalState.res_bld_containers, GlobalState.industries))
+	if customers.count <= 0:
 		return IndustryProduction.BatchResult.NO_CUSTOMERS
-	var recipe: IndustryType = shop.ind_type.sales_recipe(customers, _days(shop.ind_type.batch_seconds))
+	var recipe: IndustryType = shop.ind_type.sales_recipe(customers.count, _days(shop.ind_type.batch_seconds))
 	var stock: GoodsInventory = view.get_inventory()
 	var before: Dictionary[StringName, float] = {}
 	if stock != null:
 		for row: RecipeItem in recipe.requires:
 			before[StringName(row.good)] = stock.stack_amount(row.good)
-	var result: IndustryProduction.BatchResult = IndustryProduction.run_batch(recipe, stock, [], 1.0, shop.closest_town, view)
+	var result: IndustryProduction.BatchResult = IndustryProduction.run_batch(recipe, stock, [], 1.0, view, customers)
 	if result == IndustryProduction.BatchResult.COMPLETED:
 		for good: StringName in before:
-			_note_sold(good, before[good] - stock.stack_amount(good), by_town, customers)
+			customers.note_sold(good, before[good] - stock.stack_amount(good))
 	return result
-
-
-## Share what was sold among the towns of the customers: when goods are short, everyone gets the same part.
-static func _note_sold(good: StringName, units: float, by_town: Dictionary[int, int], customers: int) -> void:
-	if units <= 0.0:
-		return
-	for town: TownData in GlobalState.towns:
-		if by_town.has(town.num):
-			town.supply.note_sold(good, units * by_town[town.num] / customers)
 
 
 ## How many people buy at `shop`: the residents of all `houses` whose nearest shop of its kind it is, out of `all`.
 static func customers_of(shop: IndustryData, houses: Array[Residence3D], all: Array[IndustryData]) -> int:
-	return _sum(customers_by_town(shop, houses, all))
+	return ShopCustomers.of(customers_by_town(shop, houses, all)).count
 
 
 ## The same by town: number of the town → customers who live there.
@@ -96,13 +86,6 @@ static func customers_by_town(shop: IndustryData, houses: Array[Residence3D], al
 			var town_num: int = house.res_bld_obj.town_num
 			found[town_num] = found.get(town_num, 0) + house.res_bld_obj.population()
 	return found
-
-
-static func _sum(by_town: Dictionary[int, int]) -> int:
-	var total: int = 0
-	for town_num: int in by_town:
-		total += by_town[town_num]
-	return total
 
 
 ## Real seconds of world time in game days.

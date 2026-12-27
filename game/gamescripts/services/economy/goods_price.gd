@@ -24,6 +24,8 @@ const BY_DAY_OF_WAITING: float = 0.02
 const BY_WAITING_MAX: float = 0.1
 ## What a shop adds to what it paid (user, 2026-12-26).
 const SHOP_MARGIN: float = 0.25
+## The part of a shop's profit that goes to the towns of its customers (user, 2026-12-27). It keeps the rest.
+const TOWN_PART_OF_PROFIT: float = 0.5
 
 
 ## What a buyer pays for `amount` more units, in DM, with `stock` units there and `room` for that good in all, after

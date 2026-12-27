@@ -12,7 +12,7 @@ func run() -> int:
 		test_missing_inputs,
 		test_output_capacity,
 		test_producer_and_consumer,
-		test_consumer_wealth,
+		test_end_consumer,
 		test_shop_sells_separately,
 		test_resident_demand,
 		test_pace,
@@ -104,23 +104,19 @@ func test_producer_and_consumer() -> bool:
 	check(IndustryProduction.run_batch(plant, inventory) == Result.MISSING_INPUTS, "The plant needs another delivery")
 	return true
 
-func test_consumer_wealth() -> bool:
-	var town := TownData.new()
+func test_end_consumer() -> bool:
 	var inventory: GoodsInventory = make_inventory(20)
 	var sawmill: IndustryType = GameTypes.get_ind_type("SAWMILL")
 	var plant: IndustryType = GameTypes.get_ind_type("COAL_PLANT")
 	inventory.add("lumber", 9)
 	inventory.add("coal", 4)
 
-	check(IndustryProduction.run_batch(sawmill, inventory, [], 1.0, town) == Result.COMPLETED,
+	check(IndustryProduction.run_batch(sawmill, inventory) == Result.COMPLETED,
 		"The sawmill completes an intermediate batch")
-	check(town.wealth == 0.0, "A recipe that produces anything earns no town wealth")
-	check(IndustryProduction.run_batch(plant, inventory, [], 1.0, town) == Result.COMPLETED,
+	check(IndustryProduction.run_batch(plant, inventory) == Result.COMPLETED,
 		"The power plant uses the coal at the end of its chain")
-	check(is_equal_approx(town.wealth, 0.4), "Four consumed units earn 0.4 wealth")
-	check(IndustryProduction.run_batch(plant, inventory, [], 1.0, town) == Result.MISSING_INPUTS,
+	check(IndustryProduction.run_batch(plant, inventory) == Result.MISSING_INPUTS,
 		"The next batch waits for new coal")
-	check(is_equal_approx(town.wealth, 0.4), "A failed batch cannot credit wealth again")
 	return true
 
 
@@ -327,16 +323,14 @@ func test_shop_sells_separately() -> bool:
 	var shop := IndustryType.new("TEST", "Test shop", null, 0, goods)
 	shop.shop_kind = EnumShopKind.STORE
 	shop.shop_radius = 500.0
-	var town := TownData.new()
 	var inventory: GoodsInventory = make_inventory(20)
-	check(IndustryProduction.run_batch(shop, inventory, [], 1.0, town) == Result.MISSING_INPUTS, "Empty shelves sell nothing")
+	check(IndustryProduction.run_batch(shop, inventory) == Result.MISSING_INPUTS, "Empty shelves sell nothing")
 
 	inventory.add("meat", 3)
 	inventory.add("milk", 0.5)
-	check(IndustryProduction.run_batch(shop, inventory, [], 1.0, town) == Result.COMPLETED, "No bread doesn't stop the rest")
+	check(IndustryProduction.run_batch(shop, inventory) == Result.COMPLETED, "No bread doesn't stop the rest")
 	check(is_equal_approx(inventory.get_amount("meat"), 1.0), "Meat sells at the recipe's speed")
 	check(is_zero_approx(inventory.get_amount("milk")), "The last half unit of milk is sold")
-	check(is_equal_approx(town.wealth, 0.25), "The town earns for the 2.5 units sold: %f" % town.wealth)
 	check(IndustryProduction.run_batch(shop, inventory) == Result.COMPLETED and is_zero_approx(inventory.get_amount("meat")),
 		"Then the last meat")
 	check(IndustryProduction.run_batch(shop, inventory) == Result.MISSING_INPUTS, "Sold out")

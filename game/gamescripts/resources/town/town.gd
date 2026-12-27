@@ -18,7 +18,7 @@ signal buildings_changed()
 @export var pos_xz: Vector2
 @export var is_minor: bool = false
 
-## Accumulated when local end consumers use up goods.
+## The town's money, in DM: half of what the shops earn on its residents (ShopCustomers).
 @export_storage var wealth: float = 0.0
 
 @export var autogenerate_houses: bool = false

@@ -266,7 +266,7 @@ func test_cargo_income() -> bool:
 	var heard: Array = []
 	var listener := func(amount: float, site: Node3D) -> void: heard.append([amount, site])
 	SignalBus.income_earned.connect(listener)
-	check(IndustryProduction.run_batch(consumer, inventory, [], 1.0, null, plant) == IndustryProduction.BatchResult.COMPLETED,
+	check(IndustryProduction.run_batch(consumer, inventory, [], 1.0, plant) == IndustryProduction.BatchResult.COMPLETED,
 		"An industry consumes the first part of the shipment")
 	SignalBus.income_earned.disconnect(listener)
 	check(company.cargo_delivered == 2.0 and company.transport_income == 300.0,
@@ -655,13 +655,13 @@ func test_neighbours_pay() -> bool:
 	konsum.wealth = 0.0
 
 	# 1 out of 10 in a room for 20: 86.75 % of the base price of 350 DM.
-	check(IndustryProduction.run_batch(types[2], stock, [], 1.0, null, views[2]) == IndustryProduction.BatchResult.COMPLETED, "A shop without money sells its neighbour's bread")
+	check(IndustryProduction.run_batch(types[2], stock, [], 1.0, views[2]) == IndustryProduction.BatchResult.COMPLETED, "A shop without money sells its neighbour's bread")
 	check(is_equal_approx(bakery.wealth, 1303.625), "The bakery next door gets its price: %.3f" % bakery.wealth)
 	check(is_equal_approx(konsum.wealth, 303.625 * 0.25), "and the shop keeps its 25 %%: %.3f" % konsum.wealth)
 	check(stock.unowned_amount(&"bread") == 9.0, "The bread that is left still belongs to the bakery")
 
 	var before: float = bakery.wealth
-	check(IndustryProduction.run_batch(types[1], stock, [], 1.0, null, views[1]) == IndustryProduction.BatchResult.COMPLETED, "The bakery bakes with its neighbour's grains")
+	check(IndustryProduction.run_batch(types[1], stock, [], 1.0, views[1]) == IndustryProduction.BatchResult.COMPLETED, "The bakery bakes with its neighbour's grains")
 	check(is_equal_approx(farm.wealth, 1130.125), "The farm gets 86.75 %% of 150 DM: %.3f" % farm.wealth)
 	check(is_equal_approx(bakery.wealth, before), "A factory has no account to pay from yet")
 
@@ -669,7 +669,7 @@ func test_neighbours_pay() -> bool:
 	stock.change_stack(&"bread", -1, 1, konsum.as_owner, 400.0)
 	before = bakery.wealth
 	var shop_before: float = konsum.wealth
-	IndustryProduction.run_batch(types[2], stock, [], 1.0, null, views[2])
+	IndustryProduction.run_batch(types[2], stock, [], 1.0, views[2])
 	check(is_equal_approx(bakery.wealth, before) and is_equal_approx(konsum.wealth - shop_before, 500.0), "For bread it had bought, the neighbour gets nothing")
 
 	# Nobody here makes meat, so there is nobody to pay.

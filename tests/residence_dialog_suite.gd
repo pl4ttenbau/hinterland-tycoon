@@ -333,6 +333,7 @@ func _test_sale() -> bool:
 
 
 ## Two stores at one station: each sells only its own bread, and earns a quarter more than it paid for it.
+## Half of that goes to the town of its customers (8b).
 func _test_shop_money() -> bool:
 	GlobalState.industries = [] as Array[IndustryData]
 	var old_houses: Array[Residence3D] = GlobalState.res_bld_containers
@@ -364,7 +365,7 @@ func _test_shop_money() -> bool:
 	stock.change_stack(&"bread", -1, 1.0, store.as_owner, 400.0)
 	check(IndustryPrices.paid(store, stock, &"bread") < empty_price, "Its own does")
 	check(PopulationConsumptionManager.sell(view) == IndustryProduction.BatchResult.COMPLETED, "It sells its own bread")
-	check(absf(store.wealth - before - each_time * 400.0 * 1.25) < 0.001, "and earns 25 %% more than it paid: %f" % (store.wealth - before))
+	check(absf(store.wealth - before - each_time * 400.0 * 1.125) < 0.001, "and earns 25 %% more than it paid, half of it for the town: %f" % (store.wealth - before))
 	check(is_equal_approx(stock.owners.amount_of(&"bread", rival), 10.0) and rival.money == 0.0, "The rival's bread is still there")
 
 	# Bread the player left there is paid for when it is sold, at the base price of 350 DM.
@@ -374,7 +375,7 @@ func _test_shop_money() -> bool:
 	var income: float = player.company.transport_income
 	PopulationConsumptionManager.sell(view)
 	check(absf(player.company.transport_income - income - each_time * 350.0) < 0.001, "The player is paid: %f" % (player.company.transport_income - income))
-	check(absf(store.wealth - before - each_time * 350.0 * 0.25) < 0.001, "and the store keeps its quarter: %f" % (store.wealth - before))
+	check(absf(store.wealth - before - each_time * 350.0 * 0.125) < 0.001, "and the store keeps half of its quarter: %f" % (store.wealth - before))
 
 	GlobalState.res_bld_containers = old_houses
 	GlobalState.player = old_player

@@ -43,7 +43,8 @@ How shops sell to residents, how fast each industry uses its inputs, and when th
 
 ## Town wealth
 
-An industry remembers the nearest placed town when it spawns, using horizontal distance to the town center. Town wealth starts at zero. Each successful batch with inputs and no outputs adds **0.1 wealth per consumed unit** to that town, whether the goods come from the industry's own inventory or a connected interchange. Power plants, malls, shops, and restaurants currently qualify. Town wealth is available as a session value for future town growth.
+A town's wealth is its money in DM and starts at zero. It gets half of the profit that shops make on its residents; other
+industries, such as power plants, don't add to it. See step 8 in [Prices](prices.md).
 
 ## Mine depletion
 
@@ -79,8 +80,8 @@ godot --headless --path . res://tests/interchanges_test.tscn -- --no-mcp
 ```
 
 The production suite checks inputs, capacity, notifications, mine depletion,
-passenger stock, fractional milk, and which batches earn town wealth. The radial action suite checks shared
+passenger stock, fractional milk. The radial action suite checks shared
 mining areas and production into a real road stop. The interchange suite
 delivers lumber at a road stop, runs a linked sawmill, checks the output from
 a rail stop, and opens the station dialog from both physical models. It also
-verifies that a plant drawing from shared stock credits its closest town.
+verifies that a plant draws from shared stock.

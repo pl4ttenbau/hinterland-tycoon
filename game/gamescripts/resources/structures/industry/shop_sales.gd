@@ -1,5 +1,5 @@
-## What a shop has sold in the last game day, for its window (IndustryDialog): how much the residents paid, and what is
-## left of that after what the goods cost. One per industry (IndustryData.sales), empty for all but shops; not saved.
+## What a shop has sold in the last game day, for its window (IndustryDialog): how much the residents paid, and what the
+## shop keeps of that after what the goods cost and the towns' half of the profit. One per industry (IndustryData.sales), empty for all but shops; not saved.
 ##
 ## Always the last 24 hours, not the day on the calendar: just after midnight the shop would seem to earn nothing.
 @icon("res://assets/icons/inventory/shop_sales.svg")
@@ -9,19 +9,19 @@ class_name ShopSales extends RefCounted
 class Sale extends RefCounted:
 	## On the game clock (GoodsWaiting.now_minutes()).
 	var minute: float
-	## In DM.
+	## In DM. The cost is all the shop has to pay from that income.
 	var income: float
 	var cost: float
 
-	func _init(at_minute: float, paid_by_residents: float, cost_of_goods: float) -> void:
+	func _init(at_minute: float, paid_by_residents: float, costs: float) -> void:
 		minute = at_minute
 		income = paid_by_residents
-		cost = cost_of_goods
+		cost = costs
 
 var _sales: Array[Sale] = []
 
 
-## Residents paid `income` DM for goods that cost the shop `cost` DM, at minute `now`.
+## Residents paid `income` DM at minute `now`. `cost`: what the goods cost the shop, and the towns' part of its profit.
 func note(income: float, cost: float, now: float) -> void:
 	_forget_old(now)
 	_sales.append(Sale.new(now, income, cost))

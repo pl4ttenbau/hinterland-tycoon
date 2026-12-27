@@ -134,6 +134,19 @@ func test_shop_for_two_towns() -> bool:
 	check(old_town.supply.share_of(&"milk") > 0.0 and absf(old_town.supply.share_of(&"milk") - new_town.supply.share_of(&"milk")) < 0.001,
 		"Scarce milk is shared fairly: %f and %f" % [old_town.supply.share_of(&"milk"), new_town.supply.share_of(&"milk")])
 	check(far.supply.share() == 0.0, "The town far away gets nothing")
+
+	# 8b: half of the profit goes to the towns, 3 : 1 like the customers. The bread so far had cost the shop nothing.
+	check(old_town.wealth == 0.0, "No profit, no money for the town")
+	station.inventory.change_stack(&"bread", -1, 1.0, store.as_owner, 400.0)
+	var in_stock: float = station.inventory.get_amount("bread")
+	var money: float = store.wealth
+	PopulationConsumptionManager.sell(view)
+	var profit: float = (in_stock - station.inventory.get_amount("bread")) * 400.0 * 0.25
+	check(profit > 1.0 and absf(old_town.wealth - profit * 0.375) < 0.001 and absf(new_town.wealth - profit * 0.125) < 0.001,
+		"Of %f DM profit the towns get %f and %f" % [profit, old_town.wealth, new_town.wealth])
+	check(far.wealth == 0.0, "The town far away gets no money either")
+	check(absf(store.wealth - money - profit * 4.5) < 0.001, "The shop has the 400 per bread back, and half of the profit: %f" % (store.wealth - money))
+	check(absf(store.sales.earned(0.0) - profit * 0.5) < 0.001, "Its window shows what it keeps: %f" % store.sales.earned(0.0))
 	view.free()
 	manager.free()
 	return true
