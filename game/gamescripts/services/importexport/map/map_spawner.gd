@@ -3,26 +3,30 @@ class_name MapSpawner extends Node
 
 @export var terrain_container: WorldMapScene
 
-func spawn_map(map_data: MapData):
+## Load the map's scene and place it in the world. Returns "" on success, else why the map can't
+## start: without it the player would silently stay in the placeholder world.
+func spawn_map(map_data: MapData) -> String:
 	if not Managers.are_world_services_initialized() or Managers.map_spawner != self:
-		push_error("Cannot spawn a map before world services are initialized")
-		return
+		return _failed(map_data, "the world services are not ready")
 	var tscn_path := map_data.get_scene_file_path()
 	Loggie.info("Loading map scene from %s" % tscn_path)
 	if not ResourceLoader.exists(tscn_path):
-		# Without this the player silently stays in the placeholder world.
-		push_error("Map \"%s\" can't start: its scene %s does not exist" % [map_data.key, tscn_path])
-		return
+		return _failed(map_data, "its scene %s does not exist" % tscn_path)
 	var packed_scene: PackedScene = ResourceLoader.load(tscn_path)
 	var node: Node = packed_scene.instantiate() if packed_scene != null else null
 	var scene: WorldMapScene = node as WorldMapScene
 	if scene == null:
 		if node != null:
 			node.free()
-		push_error("Map \"%s\" can't start: its scene %s did not load as a WorldMapScene (see the errors above)" % [map_data.key, tscn_path])
-		return
+		return _failed(map_data, "its scene %s did not load as a WorldMapScene (see the errors above in the log)" % tscn_path)
 	self.register_scene(scene)
-	
+	return ""
+
+
+func _failed(map_data: MapData, problem: String) -> String:
+	push_error("Map \"%s\" can't start: %s" % [map_data.key, problem])
+	return "The map can't start: %s." % problem
+
 func place_terrain_scene(_terrain_container: WorldMapScene):
 	self.add_child(_terrain_container)
 	

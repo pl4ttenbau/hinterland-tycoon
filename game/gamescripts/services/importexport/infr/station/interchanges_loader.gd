@@ -58,7 +58,7 @@ static func validate_definitions(records: Variant) -> Error:
 		if error != OK:
 			return error
 		for stop: Variant in record["stops"]:
-			error = _validate_stop_record(stop, stop_ids, rail_anchors)
+			error = _validate_stop_record(stop, stop_ids, rail_anchors, _describe_record(record))
 			if error != OK:
 				return error
 	return OK
@@ -74,7 +74,13 @@ static func _validate_interchange_record(record: Variant, parent_ids: Dictionary
 	parent_ids[parent_id] = true
 	return OK
 
-static func _validate_stop_record(stop: Variant, stop_ids: Dictionary, rail_anchors: Dictionary) -> Error:
+## The station of a raw record, for error messages: "Farm" (Rossin).
+static func _describe_record(record: Dictionary) -> String:
+	return "\"%s\" (%s)" % [record.get("name", "?"), record.get("townName", "no town")]
+
+## `stop_ids` maps every stop number seen so far to the station (`owner`) that has it, so a number used
+## twice can name both of them.
+static func _validate_stop_record(stop: Variant, stop_ids: Dictionary, rail_anchors: Dictionary, owner: String) -> Error:
 	var problem: String = StopMapper.validation_error(stop)
 	if not problem.is_empty():
 		return _invalid(problem)
@@ -83,8 +89,9 @@ static func _validate_stop_record(stop: Variant, stop_ids: Dictionary, rail_anch
 			return _invalid("Stop %s belongs to its parent interchange" % shared_field)
 	var stop_id: int = int(stop["num"])
 	if stop_ids.has(stop_id):
-		return _invalid("Duplicate stop number %d across rail/road stops" % stop_id)
-	stop_ids[stop_id] = true
+		return _invalid("Duplicate stop number %d across rail/road stops: used by %s and by %s. Give one of them a free number" % [
+			stop_id, stop_ids[stop_id], owner])
+	stop_ids[stop_id] = owner
 	return _validate_rail_place(stop, rail_anchors)
 
 ## Same track, node and offset (to the centimetre): two platforms in one place. Road stops are not
