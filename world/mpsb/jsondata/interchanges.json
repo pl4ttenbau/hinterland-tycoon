@@ -424,5 +424,20 @@
 				"roadStopDirection": "BOTH_DIRECTIONS"
 			}
 		]
+	},
+	{
+		"num": 26,
+		"name": "Farm",
+		"townNum": 23,
+		"townName": "Rossin",
+		"stops": [
+			{
+				"num": 34,
+				"domain": "ROAD",
+				"roadNum": 269,
+				"nodeIndex": 1,
+				"roadStopDirection": "BOTH_DIRECTIONS"
+			}
+		]
 	}
 ]
