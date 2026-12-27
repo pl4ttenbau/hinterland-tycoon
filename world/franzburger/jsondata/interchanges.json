@@ -190,5 +190,27 @@
 				"type": "STATION_PASS"
 			}
 		]
+	},
+	{
+		"num": 11,
+		"name": "Bahnhof",
+		"townNum": 20,
+		"townName": "Samtens",
+		"stops": [
+			{
+				"num": 17,
+				"domain": "RAIL",
+				"trackNum": 142,
+				"nodeIndex": 4,
+				"type": "STATION_PASS"
+			},
+			{
+				"num": 18,
+				"domain": "ROAD",
+				"roadNum": 50,
+				"nodeIndex": 1,
+				"roadStopDirection": "BOTH_DIRECTIONS"
+			}
+		]
 	}
 ]

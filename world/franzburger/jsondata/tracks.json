@@ -2531,7 +2531,7 @@
 			{
 				"pos": [-233.71, 24.84, -71.69],
 				"fork": {
-					"connectiveTracks": [65, 66]
+					"connectiveTracks": [65, 66, 146]
 				}
 			}
 		]
@@ -5269,7 +5269,7 @@
 		]
 	},
 	{
-		"num": 138,
+		"num": 138.0,
 		"name": "Drawn rail",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -5332,7 +5332,7 @@
 		]
 	},
 	{
-		"num": 139,
+		"num": 139.0,
 		"name": "Drawn rail",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -5395,7 +5395,7 @@
 		]
 	},
 	{
-		"num": 140,
+		"num": 140.0,
 		"name": "Drawn rail",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -5423,7 +5423,7 @@
 		]
 	},
 	{
-		"num": 141,
+		"num": 141.0,
 		"name": "Drawn rail",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -5476,7 +5476,7 @@
 		]
 	},
 	{
-		"num": 142,
+		"num": 142.0,
 		"name": "Drawn rail",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -5534,7 +5534,7 @@
 		]
 	},
 	{
-		"num": 143,
+		"num": 143.0,
 		"name": "Drawn rail",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -5584,7 +5584,7 @@
 		]
 	},
 	{
-		"num": 144,
+		"num": 144.0,
 		"name": "Drawn rail",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -5637,7 +5637,7 @@
 		]
 	},
 	{
-		"num": 145,
+		"num": 145.0,
 		"name": "Drawn rail",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -5672,6 +5672,56 @@
 			{
 				"pos": [1788.83, 23.71, -787.72],
 				"handleIn": [-2.687, 0.01, 0.771],
+				"handleOut": [0.0, 0.0, 0.0]
+			}
+		]
+	},
+	{
+		"num": 146,
+		"name": "Drawn rail",
+		"type": "NORMAL_GAUGE",
+		"points": [
+			{
+				"pos": [-233.71, 24.84, -71.69],
+				"handleIn": [0.0, 0.0, 0.0],
+				"handleOut": [-1.671, -0.046, 3.221],
+				"fork": {
+					"connectiveTracks": [64]
+				}
+			},
+			{
+				"pos": [-238.72, 24.70, -62.03],
+				"handleIn": [1.788, -0.017, -3.304],
+				"handleOut": [-1.92, 0.018, 3.547]
+			},
+			{
+				"pos": [-244.89, 24.97, -51.10],
+				"handleIn": [1.808, -0.049, -3.381],
+				"handleOut": [-1.531, 0.042, 2.862]
+			},
+			{
+				"pos": [-248.95, 25.01, -43.07],
+				"handleIn": [1.466, -0.149, -2.019],
+				"handleOut": [-1.074, 0.109, 1.48]
+			},
+			{
+				"pos": [-252.35, 25.56, -39.69],
+				"handleIn": [1.487, -0.107, -1.086],
+				"handleOut": [-2.053, 0.148, 1.501]
+			},
+			{
+				"pos": [-260.53, 25.57, -35.43],
+				"handleIn": [3.062, -0.032, -1.405],
+				"handleOut": [-3.726, 0.04, 1.71]
+			},
+			{
+				"pos": [-273.20, 25.82, -30.37],
+				"handleIn": [4.123, -0.106, -1.741],
+				"handleOut": [-3.994, 0.102, 1.686]
+			},
+			{
+				"pos": [-284.90, 26.19, -25.16],
+				"handleIn": [3.898, -0.123, -1.737],
 				"handleOut": [0.0, 0.0, 0.0]
 			}
 		]

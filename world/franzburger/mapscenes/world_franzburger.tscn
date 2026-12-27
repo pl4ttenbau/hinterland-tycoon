@@ -19,6 +19,7 @@
 [ext_resource type="PackedScene" uid="uid://cc2d8wpx0yy86" path="res://assets/meshes/vehicles/road/uaz_jeep/static_uaz_jeep.tscn" id="19_ogyq1"]
 [ext_resource type="PackedScene" uid="uid://bijjccja3y731" path="res://assets/meshes/industry/warehouse_wooden/warehouse_wooden_static.tscn" id="24_jmxgc"]
 [ext_resource type="Script" uid="uid://bg2vjcvo5b3ar" path="res://game/gamescripts/nodes/world/collections/world_deco.gd" id="29_dmvyx"]
+[ext_resource type="Script" uid="uid://exijcktehofk" path="res://game/gamescripts/nodes/deco/path_deco_3d.gd" id="30_7dcng"]
 [ext_resource type="PackedScene" uid="uid://csvwuyf7fewuy" path="res://assets/meshes/deco/bauwagen/bauwagen.tscn" id="35_lqwhp"]
 [ext_resource type="PackedScene" uid="uid://du7j51h025uyf" path="res://assets/meshes/deco/statue_1/statue_1.tscn" id="38_ldvym"]
 [ext_resource type="PackedScene" uid="uid://hpd8av52bwn" path="res://assets/meshes/industry/warehouse_1/warehouse_1_static.tscn" id="39_ldvym"]
@@ -35,6 +36,20 @@
 [ext_resource type="PackedScene" uid="uid://bek8pierb4jsv" path="res://assets/meshes/deco/gantry_crane_long/gantry_crane_long.tscn" id="55_pe6wt"]
 [ext_resource type="Script" uid="uid://b3731raomqh8x" path="res://addons/hinterland_tools/editor_cache.gd" id="59_03nvo"]
 [ext_resource type="PackedScene" uid="uid://dwoghaaavp6rv" path="res://world/franzburger/mapscenes/residences_franzburger.tscn" id="residences_franzburger"]
+
+[sub_resource type="Curve3D" id="Curve3D_0r5pq"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -6.51062, -0.14631271, 0.7781372, 0, 0, 0, 0, 0, 0, -14.287476, -0.6061287, 2.9310913, 0, 0, 0, 0, 0, 0, -22.269287, -0.38619232, 7.309021, 0, 0, 0, 0, 0, 0, -28.13086, -0.37755775, 9.690857, 0, 0, 0, 0, 0, 0, -38.99829, -0.39033318, 11.734802, 0, 0, 0, 0, 0, 0, -52.59973, -0.48854446, 12.706482),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 7
+
+[sub_resource type="Curve3D" id="Curve3D_kwchi"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -6.82312, -0.2718811, 1.8757935, 0, 0, 0, 0, 0, 0, -18.950806, -0.7281227, 4.937439, 0, 0, 0, 0, 0, 0, -25.393677, -0.701828, 7.0357666, 0, 0, 0, 0, 0, 0, -26.230103, -0.85181427, 9.772034, 0, 0, 0, 0, 0, 0, -24.239014, -0.7057724, 17.555603),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0)
+}
+point_count = 6
 
 [node name="WorldContainer" type="Node" unique_id=1670658413 node_paths=PackedStringArray("terrain")]
 script = ExtResource("1_hp62h")
@@ -406,6 +421,15 @@ type_key = "OIL_REFINERY"
 ind_name = "Zarrendorf Refinery"
 metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
 
+[node name="KleinStubben_Quarry" type="Marker3D" parent="Industries" unique_id=1384267355]
+editor_description = "Historic Klein Stubben / Berglase chalk pit (54.32395 N, 13.31692 E), represented by the existing stone/gravel QUARRY recipe. Locally registered against terrain landmarks and the likely pit depression; placed on the dry eastern rim rather than in the pit. Historical boundary and loading site are approximate."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1740, 24.707743, -493)
+gizmo_extents = 10.0
+script = ExtResource("6_xms7c")
+num = 40
+type_key = "QUARRY"
+ind_name = "Klein Stubben Quarry"
+
 [node name="Deco" type="Node" parent="." unique_id=1694033365]
 script = ExtResource("29_dmvyx")
 metadata/_custom_type_script = "uid://bg2vjcvo5b3ar"
@@ -615,6 +639,21 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -951.12103, 25.990425, 158.16
 transform = Transform3D(0.041916322, 0, -0.9991211, 0, 1, 0, 0.9991211, 0, 0.041916322, -721.0689, 23.194855, -1097.837)
 
 [node name="20_Samtens" type="Node" parent="Deco" unique_id=550251959]
+
+[node name="PathDeco" type="Path3D" parent="Deco/20_Samtens" unique_id=1903677671]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1602.7622, 23.9856, -703.3148)
+curve = SubResource("Curve3D_0r5pq")
+script = ExtResource("30_7dcng")
+type_key = &"rural_wood_fence_1"
+
+[node name="PathDeco2" type="Path3D" parent="Deco/20_Samtens" unique_id=50299710]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1602.5802, 23.949654, -799.481)
+curve = SubResource("Curve3D_kwchi")
+script = ExtResource("30_7dcng")
+type_key = &"rural_wood_fence_1"
+
+[node name="Tractor" parent="Deco/20_Samtens" unique_id=97992859 instance=ExtResource("41_py302")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1591.2727, 23.15585, -783.40106)
 
 [node name="Warehouse1Static" parent="Deco/20_Samtens" unique_id=1416822858 instance=ExtResource("39_ldvym")]
 transform = Transform3D(0.2739256, 0, 0.9617509, 0, 1, 0, -0.9617509, 0, 0.2739256, 1538.2559, 23.538282, -636.2637)
