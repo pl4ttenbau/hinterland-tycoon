@@ -115,15 +115,15 @@ func _on_entry_activated(view: Variant) -> void:
 
 
 ## The cells of `industry`'s row with `inventory` as its storage: "Altenpleen Farm", "Farm", "320", "35 %", "10 %",
-## "DM 1,800", "95 %", "2.1 km".
+## "1,800 DM", "95 %", "2.1 km".
 static func row(industry: IndustryData, inventory: GoodsInventory) -> PackedStringArray:
 	return PackedStringArray([
 		name_of(industry),
 		industry.ind_type.name,
-		str(roundi(industry.produced_total)) if not industry.ind_type.produces.is_empty() else NONE,
+		DecimalStringHelper.fixed(industry.produced_total, 0) if not industry.ind_type.produces.is_empty() else NONE,
 		percent(industry.transported_share()),
 		percent(industry.own_transported_share()),
-		CompanyData.format_cash(roundf(industry.wealth)).trim_suffix(".00"),
+		DecimalStringHelper.money(industry.wealth),
 		percent(fullness(inventory)),
 		MapDistance.text(MapDistance.km_from_player(industry.pos)),
 	])

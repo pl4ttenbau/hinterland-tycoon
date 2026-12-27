@@ -1,4 +1,4 @@
-## One "+DM 300" above a vehicle or industry that just earned money: it rises a little, holds, then
+## One "+300 DM" above a vehicle or industry that just earned money: it rises a little, holds, then
 ## fades out and frees itself. Made and placed by IncomePopups, which also adds further payments at
 ## the same place into an open popup (add()), so a busy stop shows one growing sum, not a swarm.
 ##
@@ -56,9 +56,9 @@ static func style(popup: Label3D, colour: Color) -> void:
 	popup.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
-## "+DM 1,200" or "−DM 1,200": whole marks, like the fares themselves.
+## "+1,200 DM" or "−1,200 DM": whole marks, like the fares themselves.
 static func text_for(value: float) -> String:
-	return ("+" if value >= 0.0 else "−") + CompanyData.format_cash(roundf(absf(value))).trim_suffix(".00")
+	return ("+" if value >= 0.0 else "−") + DecimalStringHelper.money(absf(value))
 
 
 func _ready() -> void:

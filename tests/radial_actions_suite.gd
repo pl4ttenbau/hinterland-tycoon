@@ -159,10 +159,10 @@ func run() -> void:
 		var expected_key := "GameMenuDialog" if action_key == "Game Menu" else "CompanyInfoDialog"
 		check(is_instance_valid(dialog) and dialog.dialog_key == expected_key, "Correct named dialog is registered")
 		if action_key == "Company":
-			check(dialog.get_node("%Cash").text == CompanyData.format_cash(player.company.cash), "Company shows the player's cash reserves")
+			check(dialog.get_node("%Cash").text == DecimalStringHelper.money(player.company.cash), "Company shows the player's cash reserves")
 			player.company.record_delivery(1.5, 3, 675.0)
 			check(dialog.get_node("%PassengerTotal").text == "3" and dialog.get_node("%CargoTotal").text == "1.5", "Company totals refresh while the dialog is open")
-			check(dialog.get_node("%Income").text == "DM 675.00", "Company shows the income")
+			check(dialog.get_node("%Income").text == "675 DM", "Company shows the income")
 		else:
 			check(dialog.get_node("%Content").get_child_count() == 0, "Game menu remains an empty shell")
 		check(UiState.movement_blocked and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "Dialog suspends world input")
@@ -481,9 +481,9 @@ func _test_survey_marker(handler: ActionHandler, prospecting: ProspectingManager
 	hud.add_child(button)
 	var cash: Label = hud.get_node("OuterBottomBar/ButtomBarLaybout/CashPanel/Margin/Cash")
 	var company := CompanyData.current()
-	check(cash.text.contains("DM 1,000,000.00"), "Cash is visible in the game HUD")
-	company.spend(1)
-	check(cash.text.contains("DM 999,999.00"), "The HUD updates immediately after a purchase")
+	check(cash.text.contains("1 Mio DM"), "Cash is visible in the game HUD")
+	company.spend(10_000)
+	check(cash.text.contains("990K DM"), "The HUD updates immediately after a purchase")
 	await get_tree().process_frame
 	get_viewport().push_input(press, true)
 	get_viewport().push_input(release, true)
@@ -544,7 +544,7 @@ func _test_build(handler: ActionHandler, body: BasicFpsPlayer) -> void:
 		check(options.get_node(tab[1]).visible and options.get_node("Empty").visible != any_available, "%s tab shows its tools or an empty state" % tab[1])
 	tabs.get_child(0).pressed.emit()
 	var mine := options.get_node("Industry/Mine") as Button
-	check(mine != null and mine.text.contains("DM 10,000.00"), "Mine reads its construction cost from the scene")
+	check(mine != null and mine.text.contains("10K DM"), "Mine reads its construction cost from the scene")
 	if mine == null:
 		picker.close_all()
 		await get_tree().process_frame

@@ -1,4 +1,4 @@
-## Puts goods into words and pictures for every window that shows them: amounts, prices, recipe lines, destinations, icons.
+## Puts goods into words and pictures for every window that shows them: amounts, recipe lines with prices, destinations, icons.
 ## Only static functions; it never changes an inventory.
 @icon("res://assets/icons/inventory/inventory_presentation.svg")
 class_name InventoryPresentationHelper extends RefCounted
@@ -6,11 +6,7 @@ class_name InventoryPresentationHelper extends RefCounted
 static var _icons: Dictionary = {}
 
 static func quantity(amount: float) -> String:
-	return str(int(amount)) if is_equal_approx(amount, roundf(amount)) else "%.1f" % amount
-
-## "403 DM", without pfennigs.
-static func price(amount: float) -> String:
-	return CompanyData.format_cash(roundf(amount)).trim_suffix(".00").trim_prefix("DM ") + " DM"
+	return DecimalStringHelper.trimmed(amount, 1)
 
 ## Each recipe line shows the quantity per batch and the stock available now, and with `industry` what one more unit
 ## costs there: "pays 403 DM", "wants 210 DM", and since when it has been waiting.
@@ -24,7 +20,7 @@ static func fill_recipe_list(list: ItemList, rows: Array[RecipeItem], inventory:
 			if inputs:
 				amount = industry.usable_stock(inventory, row.good) if industry != null else inventory.stack_amount(row.good)
 			stock = "%s in stock" % quantity(amount)
-		var batch_amount: String = ("%.3f" % row.amount).rstrip("0").rstrip(".") if row.amount < 1.0 else quantity(row.amount)
+		var batch_amount: String = DecimalStringHelper.trimmed(row.amount, 3) if row.amount < 1.0 else quantity(row.amount)
 		var label: String = "%s × %s per %s · %s" % [batch_amount, row.good.capitalize(), period, stock]
 		label += _price_note(industry, inventory, row.good, inputs)
 		if row.is_boost():
@@ -41,7 +37,7 @@ static func _price_note(industry: IndustryData, inventory: GoodsInventory, good:
 	# Passengers, such as the soldiers of a barracks, have no price.
 	if amount < 0.0:
 		return ""
-	var note: String = " · %s %s" % ["pays" if inputs else "wants", price(amount)]
+	var note: String = " · %s %s" % ["pays" if inputs else "wants", DecimalStringHelper.money(amount)]
 	if inputs and IndustryPrices.affordable(industry, inventory, good, 1.0) < 1.0:
 		note += ", but is short of money"
 	var days: int = floori(industry.waiting.days(good, GoodsWaiting.now_minutes()))

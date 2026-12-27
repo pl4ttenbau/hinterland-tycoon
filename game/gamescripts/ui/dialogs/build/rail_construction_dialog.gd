@@ -18,6 +18,6 @@ func _ready() -> void:
 	%CancelButton.grab_focus()
 
 func _show_quote() -> void:
-	%LengthValue.text = "%.1f m" % quote.length_metres
+	%LengthValue.text = DecimalStringHelper.fixed(quote.length_metres, 1) + " m"
 	%GaugeValue.text = "%d mm" % quote.gauge_mm
-	%PriceValue.text = CompanyData.format_cash(quote.price)
+	%PriceValue.text = DecimalStringHelper.money(quote.price)

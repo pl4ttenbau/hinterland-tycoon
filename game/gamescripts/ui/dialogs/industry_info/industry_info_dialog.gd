@@ -60,7 +60,7 @@ func _process(_delta: float) -> void:
 
 func _refresh_reserves() -> void:
 	var remaining: float = MineralReserve.total(_reserves)
-	%MineReserves.text = "Deposit worked out" if remaining <= 0.0 else "Remaining reserves · %.2f units" % remaining
+	%MineReserves.text = "Deposit worked out" if remaining <= 0.0 else "Remaining reserves · %s units" % DecimalStringHelper.fixed(remaining, 2)
 
 func _refresh_recipe() -> void:
 	%IndustryProduction.show_recipe(_recipe, _inventory, industry_view.industry)

@@ -76,6 +76,7 @@ theme/custom="res://assets/ui/theme/hinterland_theme.tres"
 
 clock/real_minutes_per_day=12.0
 roads/edge_blend=true
+text/number_style="auto"
 
 [input]
 

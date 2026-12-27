@@ -69,9 +69,9 @@ func test_rows() -> bool:
 	carpenter.own_transported_total = 32.0
 	carpenter.wealth = 1234.4
 	var cells: PackedStringArray = IndustryList.row(carpenter, views[0].get_inventory())
-	check(cells == PackedStringArray(["VEB Holz", "Carpenter", "320", "25 %", "10 %", "DM 1,234", "75 %", "—"]), "Row: %s" % [cells])
+	check(cells == PackedStringArray(["VEB Holz", "Carpenter", "320", "25 %", "10 %", "1,234 DM", "75 %", "—"]), "Row: %s" % [cells])
 	cells = IndustryList.row(views[1].industry, null)
-	check(cells == PackedStringArray(["Sawmill", "Sawmill", "0", "—", "—", "DM 1,000", "—", "—"]), "Nothing made yet, no storage: %s" % [cells])
+	check(cells == PackedStringArray(["Sawmill", "Sawmill", "0", "—", "—", "1,000 DM", "—", "—"]), "Nothing made yet, no storage: %s" % [cells])
 	carpenter.ind_name = "Carpenter"
 	carpenter.produced_total = 0.0
 	carpenter.transported_total = 0.0

@@ -147,7 +147,7 @@ func _update_controls() -> void:
 		if source.endpoint != null and target.endpoint != null and source.endpoint.available() and target.endpoint.available():
 			var trade: GoodsTrade = GoodsTrade.of(source.endpoint, target.endpoint, source.selected_stack.good_key, _quantity.value)
 			if trade.cost > 0.0:
-				_hint.text += "\n%s cost %s" % [InventoryPresentationHelper.quantity(_quantity.value), InventoryPresentationHelper.price(trade.cost)]
+				_hint.text += "\n%s cost %s" % [InventoryPresentationHelper.quantity(_quantity.value), DecimalStringHelper.money(trade.cost)]
 			if trade.unpaid > GoodsOwners.NOTHING:
 				_hint.text += "\nThe shop has no money for %s; they stay yours" % InventoryPresentationHelper.quantity(trade.unpaid)
 		if maximum <= 0:

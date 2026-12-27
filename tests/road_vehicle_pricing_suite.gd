@@ -84,7 +84,7 @@ func test_catalog_and_dialog() -> bool:
 	check(types.size() == expected.size(), "Dialog includes all road types")
 	for index: int in range(types.size()):
 		dialog._on_vehicle_selected(index)
-		check(details.text.contains("Purchase price: DM %d" % expected[types[index].key]), "Selection updates the purchase price")
+		check(details.text.contains("Purchase price: %s" % DecimalStringHelper.money(expected[types[index].key])), "Selection updates the purchase price")
 	var first: RoadVehicleTypeData = types[0]
 	var original_speed: Variant = first.max_speed_kmh
 	var original_price: Variant = first.purchase_price

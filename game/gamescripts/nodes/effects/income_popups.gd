@@ -3,7 +3,7 @@
 ## the stop where cargo was sold. What loading costs (SignalBus.goods_bought) shows the same way in its own colour.
 ##
 ## Payments at the same place within MERGE_SECONDS add up into the popup already showing there, so a
-## bus unloading twelve passengers shows "+DM 1,200" once. Payments farther from the camera than
+## bus unloading twelve passengers shows "+1,200 DM" once. Payments farther from the camera than
 ## MAX_DISTANCE show nothing: nobody would read them, and a big network would fill the sky.
 ##
 ## Short notes to the player at a place (SignalBus.place_note, PlaceNote3D) float up the same way; they

@@ -22,17 +22,9 @@ static func current() -> CompanyData:
 	return player.company if is_instance_valid(player) else null
 
 
-static func format_cash(amount: float) -> String:
-	var parts: PackedStringArray = String.num(amount, 2).pad_decimals(2).split(".")
-	var whole: String = parts[0]
-	for index: int in range(whole.length() - 3, 0, -3):
-		whole = whole.insert(index, ",")
-	return "DM %s.%s" % [whole, parts[1]]
-
-
 func spending_error(cost: float) -> String:
 	if not as_owner.can_afford(cost):
-		return "Insufficient funds. This costs %s." % format_cash(cost)
+		return "Insufficient funds. This costs %s." % DecimalStringHelper.money_exact(cost)
 	return ""
 
 

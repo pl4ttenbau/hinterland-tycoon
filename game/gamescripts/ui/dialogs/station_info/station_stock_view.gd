@@ -78,10 +78,10 @@ func _price_note(good: StringName) -> String:
 	var note: String = ""
 	var paid: float = IndustryPrices.paid_at(_stop.interchange.connections, _inventory, good)
 	if paid >= 0.0:
-		note += " · pays %s" % InventoryPresentationHelper.price(paid)
+		note += " · pays %s" % DecimalStringHelper.money(paid)
 	var wanted: float = IndustryPrices.wanted_at(_stop.interchange.connections, _inventory, good)
 	if wanted >= 0.0:
-		note += " · wants %s" % InventoryPresentationHelper.price(wanted)
+		note += " · wants %s" % DecimalStringHelper.money(wanted)
 	return note
 
 func _disconnect_inventory() -> void:

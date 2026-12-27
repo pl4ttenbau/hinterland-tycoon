@@ -156,7 +156,7 @@ func test_industry_prices() -> bool:
 	InventoryPresentationHelper.fill_recipe_list(list, type.requires, stock, true, "batch", mill)
 	check(list.get_item_text(0) == "9 × Lumber per batch · 0 in stock · pays 232 DM, waiting 3 days", "In the window: %s" % list.get_item_text(0))
 	list.free()
-	check(InventoryPresentationHelper.price(12345.6) == "12,346 DM", "Written: %s" % InventoryPresentationHelper.price(12345.6))
+	check(DecimalStringHelper.money(12345.6) == "12.3K DM", "Written: %s" % DecimalStringHelper.money(12345.6))
 	station.connections.clear_industries()
 	Managers.industries = old_spawner
 	Managers.clock = old_clock

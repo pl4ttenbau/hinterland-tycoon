@@ -16,8 +16,8 @@ func _ready() -> void:
 	%CancelButton.grab_focus()
 	_company = CompanyData.current()
 	%DeliveryRates.text = "%s per passenger at their destination plus %s per km travelled. Cargo is bought from its producer and sold where it is needed: the station window shows the prices." % [
-		CompanyData.format_cash(PassengerFares.BASE_FARE),
-		CompanyData.format_cash(PassengerFares.FARE_PER_KM),
+		DecimalStringHelper.money(PassengerFares.BASE_FARE),
+		DecimalStringHelper.money(PassengerFares.FARE_PER_KM),
 	]
 	%Totals.visible = _company != null
 	if _company != null:
@@ -26,11 +26,19 @@ func _ready() -> void:
 
 
 func _update_totals() -> void:
-	%Cash.text = CompanyData.format_cash(_company.cash)
+	_show_money(%Cash, _company.cash)
 	%PassengerTotal.text = str(_company.passengers_delivered)
-	%CargoTotal.text = String.num(_company.cargo_delivered, 2)
-	%Income.text = CompanyData.format_cash(_company.transport_income)
-	%Spending.text = CompanyData.format_cash(_company.spending)
+	%CargoTotal.text = DecimalStringHelper.trimmed(_company.cargo_delivered, 2)
+	_show_money(%Income, _company.transport_income)
+	_show_money(%Spending, _company.spending)
+
+
+## Big sums are shortened; the exact one shows when the mouse is over it.
+func _show_money(label: Label, amount: float) -> void:
+	label.text = DecimalStringHelper.money(amount)
+	label.tooltip_text = DecimalStringHelper.money_exact(amount)
+	# Labels ignore the mouse by default, and then show no tooltip.
+	label.mouse_filter = Control.MOUSE_FILTER_STOP
 
 
 ## The line list opens on top; closing it returns to the company dialog.

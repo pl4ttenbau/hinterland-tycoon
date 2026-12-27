@@ -13,7 +13,7 @@ func show_type(type: VehicleTypeData) -> void:
 	placeholder.visible = image.texture == null
 	var speed: String = "%.0f km/h" % float(type.max_speed_kmh) if type.max_speed_kmh != null else "Unspecified"
 	var price: Variant = type.get_purchase_price()
-	var price_text: String = "DM %d" % price if price != null else "Price unknown"
+	var price_text: String = DecimalStringHelper.money(price) if price != null else "Price unknown"
 	details.text = "Purchase price: %s\nMaximum speed: %s" % [price_text, speed]
 	details.tooltip_text = "Purchase price in game money." if price != null \
 		else "Speed, motor power and transport capacity are required to calculate a price."
