@@ -168,7 +168,7 @@ static func _load(for_trip: IndustryTruckTrip, into: GoodsInventory) -> bool:
 	# What leaves a storage takes from the sold goods and the player's first (DeliveryLedger.on_removed()). These are
 	# neither, so both marks stay as they were.
 	var players: float = stock.deliveries.delivered_amount(for_trip.good)
-	var sold: float = stock.deliveries.sold_amount(for_trip.good)
+	var sold: Array[SoldGoods] = stock.deliveries.sold_copy(for_trip.good)
 	var transaction := GoodsTransaction.new()
 	transaction.change(stock, for_trip.good, -1, -for_trip.amount).change(into, for_trip.good, -1, for_trip.amount)
 	return transaction.transact(func() -> void:
@@ -190,7 +190,7 @@ func _unload() -> bool:
 	transaction.change(vehicle.get_inventory(), trip.good, -1, -trip.amount).change(stock, trip.good, -1, trip.amount)
 	return transaction.transact(func() -> void:
 		var price: float = IndustryPrices.paid(trip.target.industry, stock, trip.good, trip.amount, trip.amount)
-		stock.deliveries.mark_sold(trip.good, trip.amount)
+		stock.deliveries.mark_sold(trip.good, trip.amount, trip.target.industry.as_owner, price)
 		if is_instance_valid(trip.sender):
 			trip.sender.industry.record_own_transport(trip.amount)
 			trip.sender.industry.as_owner.earn(price))

@@ -30,6 +30,7 @@ func run(scene_tree: SceneTree) -> int:
 		&"test_passenger_fares_by_distance",
 		&"test_putting_back_is_no_delivery",
 		&"test_selling",
+		&"test_owners",
 		&"test_capacity_in_one_place",
 		&"test_owner_entity_types",
 		&"test_inventory_roles",
@@ -518,7 +519,9 @@ func test_selling() -> bool:
 	check(is_equal_approx(company.transport_income, 1987.5), "Nobody here needs ore")
 
 	var coal := InventoryStack.new(&"coal", 10)
-	check(stock.deliveries.sold_amount(&"coal") == 10.0 and InventoryTransferService.maximum(stop, truck, coal) == 0.0, "The coal is the plant's now")
+	check(stock.deliveries.sold_amount(&"coal") == 10.0 and InventoryTransferService.maximum(stop, truck, coal) == 0.0, "The coal is sold")
+	var bought: SoldGoods = stock.deliveries.sold_to(&"coal", plant.as_owner)
+	check(bought != null and bought.amount == 10.0 and is_equal_approx(bought.paid, 1987.5), "It is the plant's now, with what it paid for both loads")
 	check(InventoryTransferService.transfer(stop, truck, coal, 1) == "Already sold to the industries here.", "and can't be loaded")
 	check(InventoryTransferService.maximum(stop, truck, InventoryStack.new(&"ore", 2)) == 2.0, "The ore can: it is still the company's")
 	stock.add(&"coal", 3)
@@ -530,6 +533,8 @@ func test_selling() -> bool:
 	IndustryProduction.run_batch(type, stock)
 	check(stock.deliveries.sold_amount(&"coal") == 6.0 and stock.get_amount(&"coal") == 9.0, "The plant uses what it has bought first")
 	check(is_equal_approx(company.transport_income, 1987.5), "and doesn't pay twice")
+	bought = stock.deliveries.sold_to(&"coal", plant.as_owner)
+	check(is_equal_approx(bought.paid, 1987.5 * 0.6), "The 6 that are left cost it 60 %% of that: %.2f" % bought.paid)
 
 	spawner.storage.remove_runtime_industry(view)
 	view.free()
@@ -539,6 +544,39 @@ func test_selling() -> bool:
 	spawner.free()
 	GlobalState.player = previous_player
 	player.free()
+	return true
+
+## Two owners in one storage: each has an amount of its own, and what it paid for it.
+func test_owners() -> bool:
+	var stock := GoodsInventory.new()
+	stock.amount_max = 60.0
+	var ledger: DeliveryLedger = stock.deliveries
+	var konsum: OwnerData = OwnerData.of(EnumOwnerKind.INDUSTRY, "Konsum", 0.0)
+	var mall: OwnerData = OwnerData.of(EnumOwnerKind.INDUSTRY, "Mall", 0.0)
+	stock.add(&"bread", 20)
+	ledger.mark_sold(&"bread", 4, konsum, 1000.0)
+	ledger.mark_sold(&"bread", 2, konsum, 800.0)
+	ledger.mark_sold(&"bread", 6, mall, 2400.0)
+	ledger.mark_delivered(&"bread", 5)
+	check(ledger.sold_to(&"bread", konsum).amount == 6.0 and ledger.sold_to(&"bread", konsum).paid == 1800.0, "Two purchases of one owner add up")
+	check(ledger.sold_amount(&"bread") == 12.0 and ledger.sold_to(&"milk", mall) == null, "12 are sold in all, and no milk")
+
+	stock.remove(&"bread", 3)
+	check(is_equal_approx(ledger.sold_to(&"bread", konsum).amount, 4.5) and is_equal_approx(ledger.sold_to(&"bread", konsum).paid, 1350.0)
+		and is_equal_approx(ledger.sold_to(&"bread", mall).amount, 4.5), "Using 3 of 12 takes a quarter from each")
+
+	# The second change can't happen, so the first is undone.
+	var transaction := GoodsTransaction.new()
+	transaction.change(stock, &"bread", -1, -10.0).change(stock, &"ore", -1, -1.0)
+	check(not transaction.transact() and is_equal_approx(ledger.sold_to(&"bread", konsum).amount, 4.5)
+		and is_equal_approx(ledger.sold_to(&"bread", konsum).paid, 1350.0) and ledger.delivered_amount(&"bread") == 5.0, "An undone change gives everyone theirs back")
+
+	var other := DeliveryLedger.new()
+	other.mark_sold(&"bread", 1.0, mall, 100.0)
+	ledger.merge(other)
+	check(is_equal_approx(ledger.sold_to(&"bread", mall).amount, 5.5) and other.sold_to(&"bread", mall).amount == 1.0, "Joined storages add up by owner")
+	stock.remove(&"bread", 12)
+	check(ledger.sold.is_empty() and is_equal_approx(ledger.delivered_amount(&"bread"), 3.0), "Then the sold goods are gone, and 2 of the company's 5")
 	return true
 
 ## Capacity is GoodsInventory.amount_max alone; what is used is read from the storage, never kept

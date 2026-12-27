@@ -109,7 +109,7 @@ func _delivered_marks() -> Array[Dictionary]:
 		var known: bool = marks.any(func(mark: Dictionary) -> bool: return mark.inventory == step.inventory and mark.key == step.key)
 		if step.inventory != null and not known:
 			marks.append({"inventory": step.inventory, "key": step.key, "amount": step.inventory.deliveries.delivered_amount(step.key),
-				"sold": step.inventory.deliveries.sold_amount(step.key)})
+				"sold": step.inventory.deliveries.sold_copy(step.key)})
 	return marks
 
 

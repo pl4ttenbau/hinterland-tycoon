@@ -161,7 +161,7 @@ static func transfer(source: InventoryEndpoint, target: InventoryEndpoint, stack
 	var to: GoodsInventory = target.inventory()
 	# Read before the move: taking the stock out shrinks the source's marks.
 	var pending_cargo: float = from.deliveries.delivered_amount(key)
-	var sold_before: float = from.deliveries.sold_amount(key)
+	var sold_before: Array[SoldGoods] = from.deliveries.sold_copy(key)
 	# The price depends on the stock before the loading, too.
 	var purchase: CargoPurchase = CargoPurchase.of(source, target, key, amount)
 	transaction.change(from, key, destination, -amount).change(to, key, destination, amount)
@@ -181,10 +181,11 @@ static func transfer(source: InventoryEndpoint, target: InventoryEndpoint, stack
 			var brought: float = maxf(0.0, amount - float(origins.get(target_id, 0.0)))
 			TransportCredit.credit(key, origins, target_id)
 			# Whoever needs it here buys it at once. Otherwise it stays the company's, to be loaded again.
-			var pay: float = IndustryPrices.paid_for_load(to, key, brought) if brought > 0.0 else -1.0
-			if pay >= 0.0:
+			var buyer: IndustryData = IndustryPrices.buyer_of_load(to, key, brought) if brought > 0.0 else null
+			if buyer != null:
+				var pay: float = IndustryPrices.paid(buyer, to, key, brought, brought)
 				company.record_delivery(brought, 0, pay, target.anchor())
-				to.deliveries.mark_sold(key, brought)
+				to.deliveries.mark_sold(key, brought, buyer.as_owner, pay)
 				left_here -= brought
 		to.deliveries.mark_delivered(key, left_here)
 		if purchase.bought > 0.0:

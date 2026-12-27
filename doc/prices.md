@@ -75,9 +75,14 @@ much work is in a good.
    ([CargoPurchase](../game/gamescripts/services/economy/cargo_purchase.gd)). **Written**
 6. The industries' own trucks use the same prices, and only drive when that brings more than the rent
    ([private deliveries](private-deliveries.md)). **Written**
-7. Shops with accounts of their own: they buy the goods and keep what they earn from selling them. Residents pay a bit
-   more than the shop did, for example a quarter more; that margin is what the shop lives on. Goods in a storage then get
-   a real owner (`OwnerData`) instead of just "sold", so that two shops at one station don't sell each other's goods
+7. Shops with accounts of their own. Residents have no money or jobs, and it stays that way for now: when a shop sells
+   something, it simply earns the money.
+   - **7a** Goods in a storage have an owner, who knows what they cost
+     ([SoldGoods](../game/gamescripts/resources/goods/inventory/sold_goods.gd)). **Written**
+   - **7b** Shops earn 25 % more than they paid for what they sell, and sell only their own goods
+   - **7c** Shops pay from their account, with 30,000 DM to start; filling every shelf costs about 22,000
+   - **7d** Neighbours at one station buy from each other, such as a store from the butcher next door
+   - **7e** The shop window shows its money and what it earns per day
 
 ## Changing it
 

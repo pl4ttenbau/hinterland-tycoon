@@ -27,13 +27,17 @@ static func wanted(industry: IndustryData, stock: GoodsInventory, good: StringNa
 		industry.waiting.days(good, GoodsWaiting.now_minutes()))
 
 
-## The best price among all industries that use the storage `stock`, wherever it is; -1 when none needs `good`. For a load
-## of `amount` that is already in there.
-static func paid_for_load(stock: GoodsInventory, good: StringName, amount: float) -> float:
+## Who pays the best price among all industries that use the storage `stock`, wherever it is; null when none needs `good`.
+## For a load of `amount` that is already in there.
+static func buyer_of_load(stock: GoodsInventory, good: StringName, amount: float) -> IndustryData:
 	var best: float = -1.0
+	var buyer: IndustryData = null
 	for industry: IndustryData in TransportCredit.industries_at(stock.get_instance_id()):
-		best = maxf(best, paid(industry, stock, good, amount, amount))
-	return best
+		var price: float = paid(industry, stock, good, amount, amount)
+		if price > best:
+			best = price
+			buyer = industry
+	return buyer
 
 
 ## The lowest price among all industries that use the storage `stock` and make `good`; -1 when none does.

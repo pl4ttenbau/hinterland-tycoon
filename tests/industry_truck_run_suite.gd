@@ -229,7 +229,8 @@ func test_goods() -> bool:
 	check(_boards(target) == 12.0 and _boards(sender) == 28.0, "The yard has the 12 boards")
 	# 12 boards into the empty room for 60: 143 % of 250 DM on average.
 	check(is_equal_approx(sender.industry.wealth, wealth - 400.0 + 4290.0), "The sender earned the yard's price, 4,290: %.0f" % sender.industry.wealth)
-	check(target.get_inventory().deliveries.sold_amount(&"boards") == 12.0, "The boards belong to the yard, so the player can't take them")
+	var bought: SoldGoods = target.get_inventory().deliveries.sold_to(&"boards", target.industry.as_owner)
+	check(bought != null and bought.amount == 12.0 and is_equal_approx(bought.paid, 4290.0), "The boards belong to the yard, so the player can't take them")
 	check(sender.industry.own_transported_total == 12.0 and sender.industry.transported_total == 0.0, "It counts as the sender's own transport, not the player's")
 	check(target.get_inventory().deliveries.delivered_amount(&"boards") == 0.0, "The player won't be paid for them")
 	check(player.company.cash == CompanyData.STARTING_CASH and player.company.cargo_delivered == 0.0, "nor has been")
