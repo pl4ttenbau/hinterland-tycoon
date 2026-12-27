@@ -88,6 +88,8 @@ func test_catalog() -> bool:
 	var house: StationFacilityType = StationFacilityCatalog.find(HOUSE)
 	check(house.construction_cost == 15000 and house.benefit.patience_seconds == 360.0 and house.benefit.passenger_room == 60.0, "Its numbers are read")
 	check(house.describe() == "Passengers wait 6 min longer\nRoom for 60 more passengers", "and told to the player: %s" % house.describe())
+	var hut: StationFacilityType = StationFacilityCatalog.find("wellblechbude")
+	check(hut != null and hut.construction_cost == 5000 and hut.describe() == "Passengers wait 3 min longer\nRoom for 15 more passengers", "The waiting hut is the cheap one")
 	var shed: StationFacilityType = StationFacilityCatalog.find("gartz_goods_shed")
 	check(shed != null and shed.construction_cost == 12000 and shed.describe() == "Room for 60 more units of cargo", "The goods shed makes room for cargo only")
 	return true

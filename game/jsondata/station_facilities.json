@@ -1,5 +1,17 @@
 [
 	{
+		"key": "wellblechbude",
+		"display_name": "Waiting hut",
+		"scene_path": "res://assets/meshes/infr/station/buildings/wellblechbude/building_wellblechbude.tscn",
+		"preview_scene_path": "res://assets/meshes/infr/station/buildings/wellblechbude/mesh/mesh_wellblechbude.tscn",
+		"cost": 5000,
+		"benefit": {
+			"patience_minutes": 3,
+			"passenger_room": 15,
+			"cargo_room": 0
+		}
+	},
+	{
 		"key": "altefaehr_station_house",
 		"display_name": "Station house",
 		"scene_path": "res://assets/meshes/infr/station/buildings/altefaehr_bahnhofsgebaeude/building_altefaehr_bahnhofsgebaeude.tscn",
