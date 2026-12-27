@@ -1,5 +1,6 @@
 ## Stores the quantities and aggregate totals behind a GoodsInventory.
 ## Each placed scene instance owns its stock, including any authored starting goods.
+@icon("res://assets/icons/inventory/goods_storage.svg")
 class_name BaseGoodsStorage extends Resource
 
 @export var inventory_dict: Dictionary = Dictionary()

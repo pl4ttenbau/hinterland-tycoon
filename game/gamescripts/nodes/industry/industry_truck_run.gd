@@ -165,32 +165,28 @@ static func _can_send(for_trip: IndustryTruckTrip) -> bool:
 ## Take the goods out of the sender's storage and pay the rent.
 static func _load(for_trip: IndustryTruckTrip, into: GoodsInventory) -> bool:
 	var stock: GoodsInventory = for_trip.sender.get_inventory()
-	# What leaves a storage takes from the sold goods and the player's first (DeliveryLedger.on_removed()). These are
-	# neither, so both marks stay as they were.
-	var players: float = stock.deliveries.delivered_amount(for_trip.good)
-	var sold: Array[SoldGoods] = stock.deliveries.sold_copy(for_trip.good)
+	# Without an owner, the goods are taken from what is made here (GoodsOwners); _can_send() has seen that it is enough.
 	var transaction := GoodsTransaction.new()
 	transaction.change(stock, for_trip.good, -1, -for_trip.amount).change(into, for_trip.good, -1, for_trip.amount)
 	return transaction.transact(func() -> void:
-		stock.deliveries.restore_delivered(for_trip.good, players)
-		stock.deliveries.restore_sold(for_trip.good, sold)
 		for_trip.sender.industry.waiting.fetched(for_trip.good, GoodsWaiting.now_minutes())
 		for_trip.sender.industry.as_owner.spend(for_trip.rent))
 
 
 ## Sell the goods to the target, at its price of the moment; they are its own then, like those the player sells
-## (DeliveryLedger.sold). False when it is gone or has no room for the whole load.
+## (GoodsOwners). False when it is gone or has no room for the whole load.
 func _unload() -> bool:
 	if not is_instance_valid(trip.target):
 		return false
 	var stock: GoodsInventory = trip.target.get_inventory()
 	if stock == null or stock.capacity() - stock.used_capacity() < trip.amount:
 		return false
+	var buyer: OwnerData = trip.target.industry.as_owner
+	# It may have stopped needing the good since the truck left: then it gets it for nothing.
+	var price: float = maxf(0.0, IndustryPrices.paid(trip.target.industry, stock, trip.good, trip.amount))
 	var transaction := GoodsTransaction.new()
-	transaction.change(vehicle.get_inventory(), trip.good, -1, -trip.amount).change(stock, trip.good, -1, trip.amount)
+	transaction.change(vehicle.get_inventory(), trip.good, -1, -trip.amount).change(stock, trip.good, -1, trip.amount, buyer, price)
 	return transaction.transact(func() -> void:
-		var price: float = IndustryPrices.paid(trip.target.industry, stock, trip.good, trip.amount, trip.amount)
-		stock.deliveries.mark_sold(trip.good, trip.amount, trip.target.industry.as_owner, price)
 		if is_instance_valid(trip.sender):
 			trip.sender.industry.record_own_transport(trip.amount)
 			trip.sender.industry.as_owner.earn(price))

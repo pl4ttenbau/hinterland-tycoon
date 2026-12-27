@@ -229,10 +229,10 @@ func test_goods() -> bool:
 	check(_boards(target) == 12.0 and _boards(sender) == 28.0, "The yard has the 12 boards")
 	# 12 boards into the empty room for 60: 143 % of 250 DM on average.
 	check(is_equal_approx(sender.industry.wealth, wealth - 400.0 + 4290.0), "The sender earned the yard's price, 4,290: %.0f" % sender.industry.wealth)
-	var bought: SoldGoods = target.get_inventory().deliveries.sold_to(&"boards", target.industry.as_owner)
+	var bought: OwnedGoods = target.get_inventory().owners.goods_of(&"boards", target.industry.as_owner)
 	check(bought != null and bought.amount == 12.0 and is_equal_approx(bought.paid, 4290.0), "The boards belong to the yard, so the player can't take them")
 	check(sender.industry.own_transported_total == 12.0 and sender.industry.transported_total == 0.0, "It counts as the sender's own transport, not the player's")
-	check(target.get_inventory().deliveries.delivered_amount(&"boards") == 0.0, "The player won't be paid for them")
+	check(target.get_inventory().owners.amount_of(&"boards", player.company.as_owner) == 0.0, "The player won't be paid for them")
 	check(player.company.cash == CompanyData.STARTING_CASH and player.company.cargo_delivered == 0.0, "nor has been")
 	check(IndustriesTab.title_for(sender) == "Connections of Sawmill", "Nothing under way any more")
 	sender.industry.record_transport(100.0)
@@ -243,10 +243,11 @@ func test_goods() -> bool:
 
 ## Boards the player unloaded at the sender's station stay there, and stay the player's.
 func test_players_goods() -> bool:
-	sender.get_inventory().deliveries.mark_delivered(&"boards", 28.0)
+	var players: OwnerData = OwnerData.of(EnumOwnerKind.PLAYER, "Player", 0.0)
+	sender.get_inventory().owners.add(&"boards", 28.0, players)
 	var drive: IndustryTruckRun = IndustryTruckRun.start(_trip(0, 3))
 	check(drive != null, "The 12 of its own can go")
-	check(sender.get_inventory().deliveries.delivered_amount(&"boards") == 28.0, "The player's 28 are still marked")
+	check(sender.get_inventory().owners.amount_of(&"boards", players) == 28.0, "The player's 28 are still marked")
 	if drive != null:
 		drive.vehicle.free()
 	check(IndustryTruckRun.start(_trip(0, 3)) == null and _boards(sender) == 28.0, "The rest is the player's, so no truck leaves")

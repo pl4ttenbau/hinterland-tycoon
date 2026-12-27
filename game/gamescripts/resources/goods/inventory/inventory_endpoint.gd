@@ -1,4 +1,5 @@
 ## Lightweight UI/service reference to a live inventory component and its access position.
+@icon("res://assets/icons/inventory/inventory_endpoint.svg")
 class_name InventoryEndpoint extends RefCounted
 
 ## What the inventory belongs to: its owner's game entity type (EnumEntityType: VEHICLE, TRAIN,

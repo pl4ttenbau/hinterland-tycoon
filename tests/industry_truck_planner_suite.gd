@@ -107,7 +107,7 @@ func test_stock() -> bool:
 	maker.get_inventory().add(&"boards", 1.0)
 	check(_target(maker) == "Near", "24 are enough")
 	maker.get_inventory().add(&"boards", 5.0)
-	maker.get_inventory().deliveries.mark_delivered(&"boards", 6.0)
+	maker.get_inventory().owners.add(&"boards", 6.0, OwnerData.of(EnumOwnerKind.PLAYER, "Player", 0.0))
 	check(_target(maker) == "", "Of these 29, the player brought 6: too few again")
 	return true
 

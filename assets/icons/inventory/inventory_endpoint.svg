@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <!-- Where an inventory is reached: a crate and a plug. -->
+  <g stroke="#91baf2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M3 9h14v15H3ZM3 14h14"/>
+    <path d="M17 19h5m0-5v10a5 5 0 0 0 0-10M27 19h2"/>
+  </g>
+</svg>

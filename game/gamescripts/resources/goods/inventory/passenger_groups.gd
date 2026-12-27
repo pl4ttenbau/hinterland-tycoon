@@ -8,6 +8,7 @@
 ## Also upgrades old saves: before interchanges, destinations were stop numbers (legacy_by_stop). They
 ## are translated through the stop catalog once it is loaded (upgrade_legacy()); people whose old stop
 ## is gone stay in the stock as unassigned. Split out of GoodsInventory on 2026-12-01 (cleanup step 3).
+@icon("res://assets/icons/inventory/passenger_groups.svg")
 class_name PassengerGroups extends Resource
 
 ## Passenger good → destination interchange number → count.

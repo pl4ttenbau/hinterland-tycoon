@@ -72,13 +72,13 @@ much work is in a good.
 4. Selling: paid on unloading, and the goods then belong to the buyer, so nothing is sold twice. Unloaded where nobody
    needs them, they stay the player's and can be loaded again. **Written**
 5. Buying: loading costs money, and the producers earn it
-   ([CargoPurchase](../game/gamescripts/services/economy/cargo_purchase.gd)). **Written**
+   ([GoodsTrade](../game/gamescripts/services/economy/goods_trade.gd)). **Written**
 6. The industries' own trucks use the same prices, and only drive when that brings more than the rent
    ([private deliveries](private-deliveries.md)). **Written**
 7. Shops with accounts of their own. Residents have no money or jobs, and it stays that way for now: when a shop sells
    something, it simply earns the money.
    - **7a** Goods in a storage have an owner, who knows what they cost
-     ([SoldGoods](../game/gamescripts/resources/goods/inventory/sold_goods.gd)). **Written**
+     ([GoodsOwners](../game/gamescripts/resources/goods/inventory/goods_owners.gd)). **Written**
    - **7b** Shops earn 25 % more than they paid for what they sell, and sell only their own goods
    - **7c** Shops pay from their account, with 30,000 DM to start; filling every shelf costs about 22,000
    - **7d** Neighbours at one station buy from each other, such as a store from the butcher next door

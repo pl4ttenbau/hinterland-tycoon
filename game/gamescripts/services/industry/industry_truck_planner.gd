@@ -6,7 +6,7 @@
 ##
 ## The industries should send sparingly and never get in the player's way:
 ## - only full trucks, and only when at least as much stays behind, so a train that comes for the goods still finds some;
-## - never the goods the player unloaded here to carry them on (DeliveryLedger);
+## - never the goods the player unloaded here to carry them on (GoodsOwners);
 ## - they don't check whether a line of the player already serves the connection (user, 2026-12-25: not at first).
 class_name IndustryTruckPlanner extends RefCounted
 
@@ -73,7 +73,7 @@ static func truck_for(good_key: StringName) -> RoadVehicleTypeData:
 
 ## How much of a good an industry at this storage may send away: all but what the player unloaded there, sold or not.
 static func own_stock(stock: GoodsInventory, good: StringName) -> float:
-	return maxf(0.0, stock.stack_amount(good) - stock.deliveries.delivered_amount(good) - stock.deliveries.sold_amount(good))
+	return stock.unowned_amount(good)
 
 
 ## The trip along this one connection, or null when something speaks against it. The cheap questions come first, the way

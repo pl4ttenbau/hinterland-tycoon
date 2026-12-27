@@ -112,20 +112,22 @@ static func run_batch(recipe: IndustryType, inventory: GoodsInventory,
 	if plan == null:
 		return BatchResult.STORAGE_FULL
 
-	# Usually the inputs were paid for when they were unloaded. But the company may have left goods here before anyone
-	# needed them; the industry pays for those now (IndustryPrices.paid_for_leftover()). It uses up what it has bought first. Read before the
-	# batch, whose removals shrink the marks.
-	var delivered: float = 0.0
+	# Inputs out, outputs in, as one transaction. Removals come first, so a recipe that uses and makes
+	# the same good uses up the old stock before the new arrives.
+	# The industry uses up what it has bought first (GoodsOwners.parts_for_use()). It has paid for that when it was
+	# unloaded. But the company may have left goods here before anyone needed them; those are paid for now.
+	var transaction := GoodsTransaction.new()
+	var company := CompanyData.current()
+	var company_owner: OwnerData = company.as_owner if company != null else null
+	var user: OwnerData = site.industry.as_owner if site is Industry3D and site.industry != null else null
+	var companys: float = 0.0
 	var pay: float = 0.0
 	for key: StringName in plan.inputs:
-		var unpaid: float = clampf(plan.inputs[key] - inventory.deliveries.sold_amount(key), 0.0, inventory.deliveries.delivered_amount(key))
-		delivered += unpaid
-		pay += IndustryPrices.paid_for_leftover(inventory, key, unpaid)
-	# Inputs out, outputs in, as one transaction. Removals come first, so a recipe that uses and makes
-	# the same good settles the delivered input before the new stock arrives.
-	var transaction := GoodsTransaction.new()
-	for key: StringName in plan.inputs:
-		transaction.change(inventory, key, -1, -plan.inputs[key])
+		for part: OwnedGoods in inventory.owners.parts_for_use(key, plan.inputs[key], user, company_owner):
+			transaction.change(inventory, key, -1, -part.amount, part.owner)
+			if company_owner != null and part.owner == company_owner:
+				companys += part.amount
+				pay += IndustryPrices.paid_for_leftover(inventory, key, part.amount)
 	for key: StringName in plan.outputs:
 		transaction.change(inventory, key, -1, plan.outputs[key])
 	# Runs inside the transaction, so listeners see the batch fully committed: stock, a mine's
@@ -133,9 +135,8 @@ static func run_batch(recipe: IndustryType, inventory: GoodsInventory,
 	var commit := func() -> void:
 		if plan.reserve_cost > 0.0:
 			MineralReserve.draw_down(reserves, plan.reserve_cost, available)
-		var company := CompanyData.current()
 		if company != null:
-			company.record_delivery(delivered, 0, pay, site)
+			company.record_delivery(companys, 0, pay, site)
 		if site is Industry3D and site.industry != null:
 			site.industry.record_production(_total_amount(plan.outputs))
 		# A good reaches the end of its chain when the recipe consumes it without producing anything.

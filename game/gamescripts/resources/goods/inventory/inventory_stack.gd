@@ -1,4 +1,5 @@
 ## One selectable inventory row. A destination is always a physical stop ID.
+@icon("res://assets/icons/inventory/inventory_stack.svg")
 class_name InventoryStack extends RefCounted
 
 var good_key: StringName
