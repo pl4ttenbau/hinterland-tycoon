@@ -24,7 +24,7 @@ func run(context: SceneTree) -> int:
 	var spawner := IndustrySpawner.new()
 	Managers.industries = spawner
 	GlobalState.industries = [] as Array[IndustryData]
-	for test: Callable in [_test_population, _test_connected, _test_unconnected, _test_open_station, _test_station_residents, _test_click, _test_nearest_shop, _test_shop_catalog, _test_shops_shown, _test_customers, _test_sale]:
+	for test: Callable in [_test_population, _test_connected, _test_unconnected, _test_open_station, _test_station_residents, _test_click, _test_nearest_shop, _test_shop_catalog, _test_shops_shown, _test_customers, _test_sale, _test_shop_money]:
 		if await test.call() != true:
 			check(false, "%s aborted" % test.get_method())
 	GlobalState.towns = old_towns
@@ -329,5 +329,57 @@ func _test_sale() -> bool:
 	GlobalState.res_bld_containers = old_houses
 	home.free()
 	view.free()
+	return true
+
+
+## Two stores at one station: each sells only its own bread, and earns a quarter more than it paid for it.
+func _test_shop_money() -> bool:
+	GlobalState.industries = [] as Array[IndustryData]
+	var old_houses: Array[Residence3D] = GlobalState.res_bld_containers
+	var old_player: PlayerAvatar = GlobalState.player
+	var player := PlayerAvatar.new()
+	GlobalState.player = player
+	var store := _shop("Store", 0.0, EnumShopKind.STORE, 500.0)
+	store.ind_type.requires = RecipeItem.of_dict({"bread": 0.9})
+	store.ind_type.batch_seconds = GameClock.configured_minutes_per_day() * 60.0 / 24.0
+	var rival: OwnerData = OwnerData.of(EnumOwnerKind.INDUSTRY, "Rival", 0.0)
+	var station := InterchangeData.new()
+	station.connections.connect_industry(store)
+	var stock: GoodsInventory = station.inventory
+	stock.amount_max = 60.0
+	var view := Industry3D.new()
+	view.industry = store
+	var home := Residence3D.new()
+	home.res_bld_obj = _house()
+	tree.root.add_child(home)
+	GlobalState.res_bld_containers = [home] as Array[Residence3D]
+	var each_time: float = 8 * 0.9 / 100.0 / 24.0
+
+	var empty_price: float = IndustryPrices.paid(store, stock, &"bread")
+	stock.change_stack(&"bread", -1, 10.0, rival, 3000.0)
+	check(is_equal_approx(IndustryPrices.paid(store, stock, &"bread"), empty_price), "The rival's bread doesn't lower what the store pays")
+	check(PopulationConsumptionManager.sell(view) == IndustryProduction.BatchResult.MISSING_INPUTS, "The store has nothing to sell")
+
+	var before: float = store.wealth
+	stock.change_stack(&"bread", -1, 1.0, store.as_owner, 400.0)
+	check(IndustryPrices.paid(store, stock, &"bread") < empty_price, "Its own does")
+	check(PopulationConsumptionManager.sell(view) == IndustryProduction.BatchResult.COMPLETED, "It sells its own bread")
+	check(absf(store.wealth - before - each_time * 400.0 * 1.25) < 0.001, "and earns 25 %% more than it paid: %f" % (store.wealth - before))
+	check(is_equal_approx(stock.owners.amount_of(&"bread", rival), 10.0) and rival.money == 0.0, "The rival's bread is still there")
+
+	# Bread the player left there is paid for when it is sold, at the base price of 350 DM.
+	stock.change_stack(&"bread", -1, -stock.owners.amount_of(&"bread", store.as_owner), store.as_owner)
+	stock.change_stack(&"bread", -1, 1.0, player.company.as_owner)
+	before = store.wealth
+	var income: float = player.company.transport_income
+	PopulationConsumptionManager.sell(view)
+	check(absf(player.company.transport_income - income - each_time * 350.0) < 0.001, "The player is paid: %f" % (player.company.transport_income - income))
+	check(absf(store.wealth - before - each_time * 350.0 * 1.25) < 0.001, "and the store earns on it too: %f" % (store.wealth - before))
+
+	GlobalState.res_bld_containers = old_houses
+	GlobalState.player = old_player
+	home.free()
+	view.free()
+	player.free()
 	return true
 #endregion

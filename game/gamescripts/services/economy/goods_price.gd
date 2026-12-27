@@ -11,6 +11,7 @@
 ##
 ## A load changes the stock while it moves, and the price with it. So the amounts here are for the whole load, unit by
 ## unit: many small deliveries bring exactly as much as one big one.
+@icon("res://assets/icons/inventory/goods_price.svg")
 class_name GoodsPrice extends RefCounted
 
 ## All as parts of the base price: with nothing in stock and with a full storage.
@@ -21,6 +22,8 @@ const PRODUCER_FULL: float = 0.5
 ## Each game day of waiting moves the price this much further, up for buyers and down for producers, up to the limit.
 const BY_DAY_OF_WAITING: float = 0.02
 const BY_WAITING_MAX: float = 0.1
+## What a shop adds to what it paid (user, 2026-12-26).
+const SHOP_MARGIN: float = 0.25
 
 
 ## What a buyer pays for `amount` more units, in DM, with `stock` units there and `room` for that good in all, after
@@ -38,6 +41,12 @@ static func wanted_by_producer(base: float, amount: float, stock: float, room: f
 		return 0.0
 	var by_stock: float = lerpf(PRODUCER_EMPTY, PRODUCER_FULL, _mean_fill(maxf(0.0, stock - amount), stock, room))
 	return base * amount * (by_stock - _by_waiting(days))
+
+
+## What residents pay a shop, in DM, for goods that cost it `cost`. They have no money of their own, so the shop simply
+## earns it.
+static func paid_by_residents(cost: float) -> float:
+	return cost * (1.0 + SHOP_MARGIN)
 
 
 static func _by_waiting(days: float) -> float:

@@ -30,7 +30,8 @@ const STARTING_WEALTH: float = 1_000.0
 ## The industry as an owner, of the trucks it rents, with its money.
 @export_storage var as_owner: OwnerData = OwnerData.of(EnumOwnerKind.INDUSTRY, "", STARTING_WEALTH)
 ## The money of as_owner, in DM. It earns when the company loads goods it made (GoodsTrade) or its own trucks
-## sell some elsewhere, and pays the rent for its own trucks (IndustryTruckRun). Not to be confused with TownData.wealth.
+## sell some elsewhere, or when residents buy in it (IndustryProduction), and pays the rent for its own trucks
+## (IndustryTruckRun). Not to be confused with TownData.wealth.
 var wealth: float:
 	set(value): as_owner.money = value
 	get(): return as_owner.money
@@ -42,6 +43,14 @@ var wealth: float:
 
 ## How long it has waited for each good it needs, and for someone to fetch what it makes. Moves the prices (GoodsPrice).
 var waiting := GoodsWaiting.new()
+
+
+## How much of `good` in its storage `stock` it can use. Shops sell only their own goods, so what the shop next door has
+## bought isn't there for them. Factories at one station share.
+func usable_stock(stock: GoodsInventory, good: StringName) -> float:
+	if ind_type != null and ind_type.is_shop():
+		return stock.amount_for(good, as_owner)
+	return stock.stack_amount(good)
 
 #region Statistics
 ## Everything this industry has made since the map was loaded, all goods added together, in units. The

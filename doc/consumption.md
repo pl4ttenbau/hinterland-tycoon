@@ -13,7 +13,9 @@ Small stores, big stores and restaurants sell to the people living around them.
    shop takes customers from the old one. Towns don't matter: one shop can serve both Altstadt and Neustadt in
    Wernigerode.
 3. **Demand:** the more customers, the more it sells.
-4. **Sale:** once per game hour, each good on its own. Missing bread doesn't stop the meat.
+4. **Sale:** once per game hour, each good on its own. Missing bread doesn't stop the meat. Two shops at one station each
+   sell only what they have bought themselves.
+5. **Money:** a shop earns 25 % more than it paid for the goods ([prices](prices.md)).
 
 What 100 residents buy per day:
 

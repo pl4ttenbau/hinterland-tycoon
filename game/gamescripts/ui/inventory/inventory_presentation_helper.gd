@@ -20,7 +20,9 @@ static func fill_recipe_list(list: ItemList, rows: Array[RecipeItem], inventory:
 	for row: RecipeItem in rows:
 		var stock: String = "unavailable"
 		if inventory != null:
-			var amount: float = inventory.stack_amount(row.good) if inputs else inventory.get_amount(row.good)
+			var amount: float = inventory.get_amount(row.good)
+			if inputs:
+				amount = industry.usable_stock(inventory, row.good) if industry != null else inventory.stack_amount(row.good)
 			stock = "%s in stock" % quantity(amount)
 		var batch_amount: String = ("%.3f" % row.amount).rstrip("0").rstrip(".") if row.amount < 1.0 else quantity(row.amount)
 		var label: String = "%s × %s per %s · %s" % [batch_amount, row.good.capitalize(), period, stock]

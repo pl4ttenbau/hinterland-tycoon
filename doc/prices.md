@@ -79,7 +79,10 @@ much work is in a good.
    something, it simply earns the money.
    - **7a** Goods in a storage have an owner, who knows what they cost
      ([GoodsOwners](../game/gamescripts/resources/goods/inventory/goods_owners.gd)). **Written**
-   - **7b** Shops earn 25 % more than they paid for what they sell, and sell only their own goods
+   - **7b** Shops earn 25 % more than they paid for what they sell, and sell only their own goods. What another shop at
+     the station has bought isn't there for them, so it doesn't lower their price either. **Written**
+     - They don't pay for their goods yet (7c), so until then their wealth only grows.
+     - What a neighbour at the station makes they still sell for free, and earn nothing on it (7d).
    - **7c** Shops pay from their account, with 30,000 DM to start; filling every shelf costs about 22,000
    - **7d** Neighbours at one station buy from each other, such as a store from the butcher next door
    - **7e** The shop window shows its money and what it earns per day

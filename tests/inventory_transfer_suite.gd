@@ -574,6 +574,14 @@ func test_owners() -> bool:
 	check(", ".join(used) == "Konsum 6, Mall 6, Company 3", "Whose bread is used first: %s" % [used])
 	var parts: Array[OwnedGoods] = owners.parts_for_use(&"bread", 18.0, konsum, company)
 	check(parts.size() == 4 and parts[3].owner == null and parts[3].amount == 1.0, "The bakery's comes last")
+	check(is_equal_approx(parts[0].paid, 1800.0) and is_equal_approx(parts[1].paid, 2400.0) and parts[3].paid == 0.0, "Each part comes with what it cost")
+
+	# A shop leaves the mall's 6 alone: 6 + 5 + 3 are there for the Konsum.
+	check(stock.amount_for(&"bread", konsum) == 14.0 and stock.amount_for(&"bread", mall) == 14.0, "Each has 6 of its own and the 8 that no industry bought")
+	var own_only: Array[String] = []
+	for part: OwnedGoods in owners.parts_for_use(&"bread", 12.0, konsum, company, true):
+		own_only.append("%s %.0f" % [part.owner.owner_name if part.owner != null else "Bakery", part.amount])
+	check(", ".join(own_only) == "Konsum 6, Company 5, Bakery 1", "The Konsum doesn't sell the mall's: %s" % [own_only])
 
 	check(stock.change_stack(&"bread", -1, -2, konsum) and is_equal_approx(owners.goods_of(&"bread", konsum).paid, 1200.0), "Taking a third of theirs takes a third of the cost")
 	check(not stock.change_stack(&"bread", -1, -5, konsum), "They have only 4 left")

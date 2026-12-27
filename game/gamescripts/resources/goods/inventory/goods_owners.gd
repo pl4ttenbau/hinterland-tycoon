@@ -46,9 +46,19 @@ func total(key: StringName) -> float:
 	return sum
 
 
+## How much of `key` other industries than `owner` have bought.
+func bought_by_others(key: StringName, owner: OwnerData) -> float:
+	var sum: float = 0.0
+	for goods: OwnedGoods in by_good.get(key, []):
+		if _is_others(goods, owner):
+			sum += goods.amount
+	return sum
+
+
 ## Whose goods an industry uses up when it takes `amount` of `key`: first its own (`user`), then what other industries
-## bought, then the company's, and last what belongs to the makers here (a part with the owner null).
-func parts_for_use(key: StringName, amount: float, user: OwnerData, company: OwnerData) -> Array[OwnedGoods]:
+## bought, then the company's, and last what belongs to the makers here (a part with the owner null). Each part comes with
+## what its owner paid for it. `leave_others`: don't touch what other industries bought; shops sell only their own.
+func parts_for_use(key: StringName, amount: float, user: OwnerData, company: OwnerData, leave_others: bool = false) -> Array[OwnedGoods]:
 	var order: Array[OwnedGoods] = []
 	order.assign(by_good.get(key, []))
 	var rank := func(goods: OwnedGoods) -> int:
@@ -59,13 +69,20 @@ func parts_for_use(key: StringName, amount: float, user: OwnerData, company: Own
 	var parts: Array[OwnedGoods] = []
 	var left: float = amount
 	for goods: OwnedGoods in order:
+		if leave_others and _is_others(goods, user):
+			continue
 		var part: float = minf(left, goods.amount)
 		if part > NOTHING:
-			parts.append(OwnedGoods.of(goods.owner, part))
+			parts.append(OwnedGoods.of(goods.owner, part, goods.paid * part / goods.amount))
 			left -= part
 	if left > 0.0:
 		parts.append(OwnedGoods.of(null, left))
 	return parts
+
+
+## Bought by an industry other than `owner`. The company's goods are for whoever needs them, so they don't count.
+static func _is_others(goods: OwnedGoods, owner: OwnerData) -> bool:
+	return goods.owner != owner and not goods.owner.is_player()
 #endregion
 
 

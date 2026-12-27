@@ -12,7 +12,7 @@ static func paid(industry: IndustryData, stock: GoodsInventory, good: StringName
 		in_before: float = 0.0) -> float:
 	if stock == null or not _has(industry, good, true):
 		return -1.0
-	return GoodsPrice.paid_by_buyer(_base(good), amount, stock.stack_amount(good) + in_before,
+	return GoodsPrice.paid_by_buyer(_base(good), amount, industry.usable_stock(stock, good) + in_before,
 		_room(industry, stock, good, true),
 		industry.waiting.days(good, GoodsWaiting.now_minutes()))
 

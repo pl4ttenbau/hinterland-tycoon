@@ -110,6 +110,10 @@ func stack_amount(key: StringName, destination: int = -1) -> float:
 func unowned_amount(key: StringName) -> float:
 	return maxf(0.0, stack_amount(key) - owners.total(key))
 
+## How much of `key` is there for `owner`, an industry: everything but what other industries have bought.
+func amount_for(key: StringName, owner: OwnerData) -> float:
+	return maxf(0.0, stack_amount(key) - owners.bought_by_others(key, owner))
+
 ## Low-level stack mutation: the one way stock changes, keeping passenger groups and owners in
 ## step. `owner` says whose goods come or go: what comes in is theirs for `paid` DM, and only theirs is
 ## taken out. Without an owner, what comes in is the makers', and what goes out is taken from theirs first. False (and nothing changed) when it can't be done: not enough stock in that group, a cargo

@@ -28,7 +28,7 @@ func run_cycle() -> BatchResult:
 	var industry: IndustryData = industry3d.industry
 	var inventory: GoodsInventory = industry3d.get_inventory()
 	if industry.ind_type != null and inventory != null:
-		industry.waiting.update(industry.ind_type, inventory, GoodsWaiting.now_minutes())
+		industry.waiting.update(industry.ind_type, inventory, GoodsWaiting.now_minutes(), industry.as_owner)
 	if industry.ind_type != null and industry.ind_type.is_shop():
 		return PopulationConsumptionManager.sell(industry3d)
 	if industry.mine_reserves.is_empty():
@@ -42,6 +42,7 @@ func run_cycle() -> BatchResult:
 ## a recipe with only inputs is a consumer that simply removes those goods.
 ## The exception is a shop (IndustryType.is_shop()): it sells each good on its own, up to
 ## what its customers want (sales_recipe()), so missing bread doesn't stop the meat and the last remainder is sold too.
+## It leaves alone what other shops at the station have bought, and earns more than its goods cost it (GoodsPrice).
 ## Boost inputs (RecipeItem.boost) are optional: a batch that finds them in stock uses them and
 ## makes more. When the bigger batch would not fit, it runs without them and leaves them in stock.
 ## `site` is the industry, named with the payment for delivered cargo so it can be shown there. What the
@@ -65,8 +66,9 @@ static func run_batch(recipe: IndustryType, inventory: GoodsInventory,
 	if not boost_amounts.is_empty() and outputs.is_empty():
 		return BatchResult.INVALID_RECIPE
 
+	var user: OwnerData = site.industry.as_owner if site is Industry3D and site.industry != null else null
 	if recipe.is_shop():
-		_limit_to_stock(inputs, inventory)
+		_limit_to_stock(inputs, inventory, user)
 		if inputs.is_empty():
 			return BatchResult.MISSING_INPUTS
 
@@ -119,15 +121,20 @@ static func run_batch(recipe: IndustryType, inventory: GoodsInventory,
 	var transaction := GoodsTransaction.new()
 	var company := CompanyData.current()
 	var company_owner: OwnerData = company.as_owner if company != null else null
-	var user: OwnerData = site.industry.as_owner if site is Industry3D and site.industry != null else null
 	var companys: float = 0.0
 	var pay: float = 0.0
+	# What the goods cost the industry. What its neighbours at the station make costs it nothing yet (prices 7d).
+	var cost: float = 0.0
 	for key: StringName in plan.inputs:
-		for part: OwnedGoods in inventory.owners.parts_for_use(key, plan.inputs[key], user, company_owner):
+		for part: OwnedGoods in inventory.owners.parts_for_use(key, plan.inputs[key], user, company_owner, recipe.is_shop() and user != null):
 			transaction.change(inventory, key, -1, -part.amount, part.owner)
 			if company_owner != null and part.owner == company_owner:
 				companys += part.amount
-				pay += IndustryPrices.paid_for_leftover(inventory, key, part.amount)
+				var price: float = IndustryPrices.paid_for_leftover(inventory, key, part.amount)
+				pay += price
+				cost += price
+			else:
+				cost += part.paid
 	for key: StringName in plan.outputs:
 		transaction.change(inventory, key, -1, plan.outputs[key])
 	# Runs inside the transaction, so listeners see the batch fully committed: stock, a mine's
@@ -137,6 +144,8 @@ static func run_batch(recipe: IndustryType, inventory: GoodsInventory,
 			MineralReserve.draw_down(reserves, plan.reserve_cost, available)
 		if company != null:
 			company.record_delivery(companys, 0, pay, site)
+		if recipe.is_shop() and user != null:
+			user.earn(GoodsPrice.paid_by_residents(cost))
 		if site is Industry3D and site.industry != null:
 			site.industry.record_production(_total_amount(plan.outputs))
 		# A good reaches the end of its chain when the recipe consumes it without producing anything.
@@ -147,11 +156,12 @@ static func run_batch(recipe: IndustryType, inventory: GoodsInventory,
 		return BatchResult.INVALID_RECIPE
 	return BatchResult.COMPLETED
 
-## Lower each amount to what is in stock and drop the goods that are sold out. Leftovers from rounding, far below
-## anything visible, count as sold out: otherwise a shop would go on selling nothing.
-static func _limit_to_stock(amounts: Dictionary[StringName, float], inventory: GoodsInventory) -> void:
+## Lower each amount to what is in stock for `shop` (null: for anyone) and drop the goods that are sold out. Leftovers from
+## rounding, far below anything visible, count as sold out: otherwise a shop would go on selling nothing.
+static func _limit_to_stock(amounts: Dictionary[StringName, float], inventory: GoodsInventory, shop: OwnerData) -> void:
 	for key: StringName in amounts.keys():
-		amounts[key] = minf(amounts[key], inventory.stack_amount(key))
+		var there: float = inventory.amount_for(key, shop) if shop != null else inventory.stack_amount(key)
+		amounts[key] = minf(amounts[key], there)
 		if amounts[key] <= CAPACITY_EPSILON:
 			amounts.erase(key)
 

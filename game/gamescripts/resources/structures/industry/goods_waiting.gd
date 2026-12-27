@@ -14,12 +14,14 @@ const NOTHING: float = 0.00001
 var _since: Dictionary[StringName, float] = {}
 
 
-## Look at the stock at minute `now`: begin to wait for what is missing, and stop for what has come.
-func update(type: IndustryType, stock: GoodsInventory, now: float) -> void:
+## Look at the stock at minute `now`: begin to wait for what is missing, and stop for what has come. `owner`: the
+## industry; a shop doesn't count what another one has bought (IndustryData.usable_stock()).
+func update(type: IndustryType, stock: GoodsInventory, now: float, owner: OwnerData = null) -> void:
 	for row: RecipeItem in type.requires:
 		# A shop sells down to the last bit. Everyone else needs enough for a whole batch.
 		var enough: float = NOTHING if type.is_shop() else row.amount
-		_set_waiting(StringName(row.good), stock.stack_amount(row.good) < enough, now)
+		var there: float = stock.amount_for(row.good, owner) if type.is_shop() and owner != null else stock.stack_amount(row.good)
+		_set_waiting(StringName(row.good), there < enough, now)
 	for row: RecipeItem in type.produces:
 		# With nothing in stock there is nothing to fetch.
 		_set_waiting(StringName(row.good), stock.stack_amount(row.good) >= NOTHING, now)

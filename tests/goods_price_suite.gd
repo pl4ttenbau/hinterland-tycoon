@@ -43,6 +43,7 @@ func test_buyer() -> bool:
 	_near(GoodsPrice.paid_by_buyer(BREAD, 12, 0, 20, 50), 5838, "Waiting has a limit")
 	_near(GoodsPrice.paid_by_buyer(BREAD, 12, 8, 20), 4242, "Nearly half full")
 	_near(GoodsPrice.paid_by_buyer(BREAD, 1, 40, 20), 280, "More than full still pays 80 %")
+	_near(GoodsPrice.paid_by_residents(1000), 1250, "Residents pay the shop a quarter more")
 	check(GoodsPrice.paid_by_buyer(BREAD, 0, 0, 20) == 0.0 and GoodsPrice.paid_by_buyer(BREAD, -3, 0, 20) == 0.0, "Nothing brought, nothing paid")
 	return true
 
@@ -113,6 +114,17 @@ func test_shop_waits() -> bool:
 	stock.add(&"bread", 0.1)
 	waiting.update(shop, stock, 0.0)
 	check(waiting.days(&"bread", DAY) == 0.0 and waiting.days(&"milk", DAY) == 1.0, "There is some bread left, but no milk")
+
+	# Two shops share a storage. The bread of one doesn't end the waiting of the other.
+	var konsum: OwnerData = OwnerData.of(EnumOwnerKind.INDUSTRY, "Konsum", 0.0)
+	var mall: OwnerData = OwnerData.of(EnumOwnerKind.INDUSTRY, "Mall", 0.0)
+	var shared: GoodsInventory = _stock()
+	shared.change_stack(&"bread", -1, 5, mall, 2000.0)
+	var konsum_waits := GoodsWaiting.new()
+	var mall_waits := GoodsWaiting.new()
+	konsum_waits.update(shop, shared, 0.0, konsum)
+	mall_waits.update(shop, shared, 0.0, mall)
+	check(konsum_waits.days(&"bread", DAY) == 1.0 and mall_waits.days(&"bread", DAY) == 0.0, "The Konsum waits for bread, the mall doesn't")
 	return true
 
 ## An industry's own price: by its stock, room and waiting, and only for goods it needs or makes.
