@@ -51,6 +51,7 @@ static func _mount_authored_model(body: RoadVehicle3D, model: RoadVehicleModel3D
 	body.dimensions_metres = model.get_dimensions()
 	body.wheelbase = front.position.z - rear.position.z
 	var ride_height: float = rear.position.y + SUSPENSION_REST_LENGTH - WHEEL_MOUNT_HEIGHT
+	body.ride_height = ride_height
 
 	var chassis: CollisionShape3D = model.chassis
 	var chassis_pose: Transform3D = model.get_chassis_transform()
@@ -78,6 +79,7 @@ static func _mount_legacy_model(body: RoadVehicle3D, model: Node3D, type: RoadVe
 	var height: float = float(type.height_metres) if type.height_metres != null else DEFAULT_WIDTH_AND_HEIGHT
 	var wheel_radius: float = clampf(width * 0.2, 0.28, 0.45)
 	var ride_height: float = wheel_radius + SUSPENSION_REST_LENGTH - WHEEL_MOUNT_HEIGHT
+	body.ride_height = ride_height
 	body.dimensions_metres = Vector3(width, height, type.length_metres)
 	body.wheelbase = float(type.wheelbase_metres) if type.wheelbase_metres != null else type.length_metres * DEFAULT_WHEELBASE_RATIO
 

@@ -42,10 +42,18 @@ static var follow_road_path: bool = true
 ## Distance in metres over which fixed-path following eases from the takeover pose.
 const PATH_BLEND_METRES: float = 3.0
 
+## How fast fixed-path following corrects the body's height, in metres per second: quick enough to
+## follow a crossing patch at speed, slow enough that its 2 cm edge is no visible jump.
+const HEIGHT_CORRECTION_SPEED: float = 0.5
+
 ## Scripted obstacle checks run this far above the body. Authored chassis boxes
 ## reach down to the road surface the wheels hold them above, so an unraised
 ## check would report the supporting road itself as an obstruction.
 const SCRIPTED_GROUND_CLEARANCE: float = 0.1
+
+## How many road pieces one check looks past before it stops looking: at a big junction a long vehicle
+## touches the patch, its shoulder ring and the roads that meet there.
+const MAX_ROADS_TOUCHED: int = 16
 
 var vehicle_obj: VehicleData
 var inventory_component: InventoryContainer
@@ -67,6 +75,9 @@ var route := RoadVehicleRoute.new()
 var player_driving: bool = false
 var camera: Camera3D
 var wheelbase: float = 2.5
+## Height of the body's origin above the ground its wheels stand on, springs at rest (set by
+## RoadVehicleFactory, which hangs the model exactly this far below the origin).
+var ride_height: float = 0.0
 var dimensions_metres: Vector3
 var maximum_speed_kmh: float = 50.0
 var motor_power_watts: float = 25000.0
@@ -286,10 +297,12 @@ func _release_scripted(keep_velocity: bool) -> void:
 
 ## Sweep using the next orientation too, so a wide body cannot rotate through
 ## nearby obstacles. Collisions stay enabled throughout scripted motion.
+## Roads never count (_find_obstacle()): the body follows their curves at a fixed height, so touching
+## one only means that a long chassis dips into a hump or a crossing patch, not that the way is shut.
 func _scripted_motion_is_clear(pose: Transform3D) -> bool:
 	# Explicit space queries still work while wheel/body simulation is frozen.
 	# Check the next rotated footprint, then sweep its translation; ignore self.
-	# Both run slightly raised so the road under the wheels is not an obstacle.
+	# Both run slightly raised so the ground under the wheels is not an obstacle.
 	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
 	var lift := Vector3.UP * SCRIPTED_GROUND_CLEARANCE
 	for child: Node in get_children():
@@ -301,22 +314,48 @@ func _scripted_motion_is_clear(pose: Transform3D) -> bool:
 		query.collision_mask = collision_mask
 		query.margin = 0.02
 		query.transform = Transform3D(pose.basis, pose.origin + lift) * child.transform
-		var hits: Array[Dictionary] = space.intersect_shape(query, 1)
-		if not hits.is_empty():
-			_report_blocker(space, query, hits[0].collider)
+		var obstacle: Object = _find_obstacle(space, query)
+		if obstacle != null:
+			_report_blocker(space, query, obstacle)
 			return false
-		query.transform = Transform3D(pose.basis, global_position + lift) * child.transform
-		query.motion = pose.origin - global_position
-		var reach: PackedFloat32Array = space.cast_motion(query)
-		if reach[0] < 1.0:
-			# A sweep only says how far it got. Look for the obstacle where it first touches.
-			query.transform.origin += query.motion * reach[1]
+		# The sweep only says how far it got, not what stopped it: look there, and when that was only a
+		# road (now left out of the query), sweep again.
+		var from: Transform3D = Transform3D(pose.basis, global_position + lift) * (child as CollisionShape3D).transform
+		var motion: Vector3 = pose.origin - global_position
+		var clear: bool = false
+		for attempt: int in MAX_ROADS_TOUCHED:
+			query.transform = from
+			query.motion = motion
+			var reach: PackedFloat32Array = space.cast_motion(query)
+			if reach[0] >= 1.0:
+				clear = true
+				break
+			query.transform.origin = from.origin + motion * reach[1]
 			query.motion = Vector3.ZERO
-			hits = space.intersect_shape(query, 1)
-			_report_blocker(space, query, hits[0].collider if not hits.is_empty() else null)
+			var known: int = query.exclude.size()
+			obstacle = _find_obstacle(space, query)
+			if obstacle != null or query.exclude.size() == known:
+				break
+		if not clear:
+			_report_blocker(space, query, obstacle)
 			return false
 	_blocked_by = ""
 	return true
+
+## The first thing `query` overlaps that is no road, or null. The roads it overlaps are added to the
+## query's exclude list, so they are looked past here and in later uses of the same query.
+func _find_obstacle(space: PhysicsDirectSpaceState3D, query: PhysicsShapeQueryParameters3D) -> Object:
+	for attempt: int in MAX_ROADS_TOUCHED:
+		var hits: Array[Dictionary] = space.intersect_shape(query, 1)
+		if hits.is_empty():
+			return null
+		var node := hits[0].collider as Node
+		if node == null or not RoadVehicleRoute.is_road_view(node):
+			return hits[0].collider
+		var passed: Array[RID] = query.exclude
+		passed.append(hits[0].rid)
+		query.exclude = passed
+	return null
 
 ## Remember what is in the way and, once per obstacle, write it to the log with everything needed to
 ## find it on the map: its node path, where it touches the chassis and which way that surface faces.
@@ -415,6 +454,7 @@ func _drive_route_fixed(delta: float) -> void:
 	var rate: float = path_acceleration if desired > _path_speed else braking_deceleration
 	_path_speed = move_toward(_path_speed, desired, rate * delta)
 	var next: float = minf(route.progress + _path_speed * delta, length)
+	_settle_on_road(next, delta)
 	if not _move_scripted(_route_pose(next), delta):
 		_path_speed = 0.0
 		if plan_execution.running:
@@ -430,7 +470,7 @@ func _drive_route_fixed(delta: float) -> void:
 		route_finished.emit()
 
 ## Start from a settled body (or one already held after a U-turn) near the curve.
-## Its current height above the centreline is kept for the whole path.
+## Its current height above the centreline is where _settle_on_road() starts from.
 func _begin_path_follow() -> bool:
 	if not _scripted and not _is_settled():
 		return false
@@ -446,6 +486,18 @@ func _begin_path_follow() -> bool:
 	_path_curve = route.curve
 	_path_active = true
 	return true
+
+## Bring the body to where its wheels touch the road. The height it had when it set off is only the
+## start: just spawned, it is often taken at the bottom of the springs' first bounce, which left wheels
+## some 20 cm deep in the road for the whole trip. Measured below the vehicle, because the surface's
+## height above the curve differs by road type and on crossing patches. No road found (its collision is
+## not built yet, or the path is no road): the height stays.
+func _settle_on_road(offset: float, delta: float) -> void:
+	var point: Vector3 = route.curve.sample_baked(offset)
+	var surface: float = RoadVehicleRoute.road_surface_at(get_world_3d().direct_space_state, point)
+	if is_nan(surface):
+		return
+	_path_height = move_toward(_path_height, surface - point.y + ride_height, HEIGHT_CORRECTION_SPEED * delta)
 
 ## Heading from a ±0.5 m chord, so slopes pitch the body. Ease in from the
 ## takeover pose so starting a few metres off the centreline does not snap.

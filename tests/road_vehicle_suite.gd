@@ -361,8 +361,35 @@ func test_fixed_path() -> bool:
 	var run_completed: bool = await _check_fixed_path_run(fixture)
 	var takeover_completed: bool = await _check_fixed_path_takeover(fixture)
 	var blocker_completed: bool = await _check_blocker_is_named(fixture)
+	var hump_completed: bool = await _check_road_never_blocks(fixture)
 	_free_driving_fixture(fixture)
-	return run_completed and takeover_completed and blocker_completed
+	return run_completed and takeover_completed and blocker_completed and hump_completed
+
+## MPSB, 2026-12-27: a GAZ-AA stood for good on an empty street, "Blocked by RoadCrossing_…/PatchMesh/Body".
+## Part of a crossing that reaches up into the chassis must not stop a vehicle that follows the road, but a
+## wall behind it must.
+func _check_road_never_blocks(fixture: DrivingFixture) -> bool:
+	var crossing := RoadCrossing3D.new()
+	fixture.roads.add_child(crossing)
+	# The same box as the house, sunk until it reaches 1 m above the road: well into the chassis. It
+	# covers z = -26.5 to -33.5.
+	var hump: StaticBody3D = _add_corner_house(crossing)
+	hump.position = Vector3(0, -2, -30)
+	var wall: StaticBody3D = _add_corner_house(fixture.roads)
+	wall.position = Vector3(0, 3, -60)
+	var body: RoadVehicle3D = fixture.manager.spawn_road_vehicle("gaz_aa_truck", [9101])
+	if body == null:
+		return false
+	for frame: int in range(1800):
+		await tree.physics_frame
+		if not body._blocked_by.is_empty():
+			break
+	check(body.global_position.z < -40.0, "The truck drives over the crossing (%s, blocked by \"%s\")" % [body.global_position, body._blocked_by])
+	check(body._blocked_by == str(wall.get_path()), "The wall behind it still stops the truck (%s)" % body._blocked_by)
+	body.free()
+	wall.free()
+	crossing.free()
+	return true
 
 ## A wall across the straight: the car waits in front of it and says what holds it up, and drives on
 ## (and forgets the wall) once it is gone.
@@ -394,6 +421,7 @@ func _check_fixed_path_run(fixture: DrivingFixture) -> bool:
 	body.route_finished.connect(func(): completions[0] += 1)
 	var started: bool = false
 	var worst: float = 0.0
+	var worst_height: float = 0.0
 	var samples: int = 0
 	for frame: int in range(2400):
 		await tree.physics_frame
@@ -403,12 +431,16 @@ func _check_fixed_path_run(fixture: DrivingFixture) -> bool:
 			if body.route.progress > body._path_entry_progress + RoadVehicle3D.PATH_BLEND_METRES:
 				var on_curve: Vector3 = body.route.curve.sample_baked(body.route.progress)
 				worst = maxf(worst, Vector2(body.global_position.x - on_curve.x, body.global_position.z - on_curve.z).length())
+				# The wheels must stand on the road: the body its ride height above the surface.
+				var surface: float = RoadVehicleRoute.road_surface_at(body.get_world_3d().direct_space_state, on_curve)
+				worst_height = maxf(worst_height, absf(body.global_position.y - surface - body.ride_height))
 				samples += 1
 		if completions[0] > 0:
 			break
 	check(started, "A settled vehicle switches to fixed-path following")
 	check(samples > 100, "Fixed path moves the vehicle past its entry blend (%d samples)" % samples)
 	check(worst < 0.05, "Fixed path stays on the centreline through the tight bend (%.3f m off)" % worst)
+	check(worst_height < 0.03, "The wheels stand on the road, neither in it nor above it (%.3f m off)" % worst_height)
 	check(completions[0] == 1 and body.freeze and absf(body.signed_speed_mps()) < 0.01,
 		"Fixed path stops once at the route end, held and stationary")
 	check(body.global_position.x > 40.0 and body.global_position.y > 0.0 and body.global_position.y < 1.5,
