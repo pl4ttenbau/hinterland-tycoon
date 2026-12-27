@@ -9,6 +9,12 @@ script = ExtResource("1_script")
 unique_name_in_owner = true
 layout_mode = 2
 
+[node name="ShareRoom" type="CheckBox" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Each good needed here gets the same share of the room for cargo, so no good can take it all."
+text = "Share room equally"
+
 [node name="InventoryList" type="ItemList" parent="."]
 unique_name_in_owner = true
 layout_mode = 2

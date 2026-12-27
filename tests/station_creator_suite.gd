@@ -131,7 +131,7 @@ func test_dialogs() -> bool:
 	var previous_blocked: bool = UiState.movement_blocked
 	var dialog: ModalGameDialog = StationCreatorDialog.create(tool, placement)
 	add_child(dialog)
-	check(dialog.dialog_key == "CreateStationDialog" and dialog.get_node("%OkButton").text == "Create station · DM 5,000.00", "No nearby stop opens the new-station menu")
+	check(dialog.dialog_key == "CreateStationDialog" and dialog.get_node("%OkButton").text == "Create station · 5,000 DM", "No nearby stop opens the new-station menu")
 	var sides: OptionButton = dialog.get_node("%RoadOptions/%RoadSide")
 	check(sides.get_item_text(sides.selected) == "Right"
 		and sides.get_selected_id() == Enums.RoadStopDirection.ROAD_NODES_DECREASE,
@@ -178,7 +178,7 @@ func test_dialogs() -> bool:
 	placement = tool.placement_on(road, Vector3(420, 5, 100))
 	dialog = StationCreatorDialog.create(tool, placement)
 	add_child(dialog)
-	check(dialog.dialog_key == "AddStationStopDialog" and dialog.get_node("%OkButton").text == "Add stop · DM 5,000.00", "Nearby stop opens the add-stop menu")
+	check(dialog.dialog_key == "AddStationStopDialog" and dialog.get_node("%OkButton").text == "Add stop · 5,000 DM", "Nearby stop opens the add-stop menu")
 	check(not dialog.get_node("%NewStation/%StationName").is_visible_in_tree(), "Existing station dialog does not rename the interchange")
 	await capture_preview(dialog, "add")
 	dialog.get_node("%OkButton").pressed.emit()

@@ -35,6 +35,11 @@ layout_mode = 2
 script = ExtResource("9")
 building_key = "altefaehr_station_house"
 
+[node name="GoodsShed" parent="Station" instance=ExtResource("2")]
+layout_mode = 2
+script = ExtResource("9")
+building_key = "gartz_goods_shed"
+
 [node name="Rail" type="VBoxContainer" parent="."]
 visible = false
 layout_mode = 2

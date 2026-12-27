@@ -885,6 +885,33 @@ type_key = "BUTCHER"
 ind_name = "Jarmen Schlachterei Krüger"
 metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
 
+[node name="Store_Jarmen" type="Marker3D" parent="Industries" unique_id=408720309]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 948, 12.8, 1292.3)
+gizmo_extents = 10.0
+script = ExtResource("35_emjn5")
+num = 40
+type_key = "SMALL_STORE"
+ind_name = "Jarmen Konsum"
+metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
+
+[node name="Store_Friedland" type="Marker3D" parent="Industries" unique_id=1623357702]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2123.4316, 12.001898, 3247.9548)
+gizmo_extents = 10.0
+script = ExtResource("35_emjn5")
+num = 41
+type_key = "SMALL_STORE"
+ind_name = "Friedland Konsum"
+metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
+
+[node name="Restaurant_Friedland" type="Marker3D" parent="Industries" unique_id=356808017]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2042.3496, 14.1530905, 3085.0186)
+gizmo_extents = 10.0
+script = ExtResource("35_emjn5")
+num = 42
+type_key = "RESTAURANT"
+ind_name = "Friedland Gasthof"
+metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
+
 [node name="DayEnvironment" parent="." unique_id=1951453717 instance=ExtResource("51_rrrix")]
 
 [node name="WorldCursor3D" type="Marker3D" parent="." unique_id=1938592493]

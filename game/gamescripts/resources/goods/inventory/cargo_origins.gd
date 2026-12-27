@@ -9,6 +9,7 @@
 ## changes nothing.
 ##
 ## Runtime only, like the rest of the session: origins are inventory instance ids.
+@icon("res://assets/icons/inventory/cargo_origins.svg")
 class_name CargoOrigins extends RefCounted
 
 ## Good → {origin inventory instance id → amount}.

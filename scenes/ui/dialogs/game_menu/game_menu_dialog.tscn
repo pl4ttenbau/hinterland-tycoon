@@ -9,7 +9,17 @@ dialog_key = "GameMenuDialog"
 title_text = "Game menu"
 
 [node name="Panel" parent="." index="0"]
-custom_minimum_size = Vector2(520, 320)
+custom_minimum_size = Vector2(460, 0)
 
 [node name="Headline" parent="Panel/Padding/Layout" index="0"]
 text = "Game menu"
+
+[node name="OkButton" parent="Panel/Padding/Layout/Buttons" index="0"]
+visible = true
+size_flags_horizontal = 3
+theme_type_variation = &"DangerButton"
+text = "Quit game"
+
+[node name="CancelButton" parent="Panel/Padding/Layout/Buttons" index="1"]
+size_flags_horizontal = 3
+text = "Back to game"

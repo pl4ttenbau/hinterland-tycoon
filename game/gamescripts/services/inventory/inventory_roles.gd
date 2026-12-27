@@ -22,8 +22,8 @@ const CARRIERS: Array[StringName] = [EnumEntityType.VEHICLE, EnumEntityType.TRAI
 ## but no deliverer: goods carried by hand are a convenience, not transport the company is paid for.
 const DELIVERERS: Array[StringName] = [EnumEntityType.VEHICLE, EnumEntityType.TRAIN]
 
-## Receivers are where unloaded cargo counts as delivered and waits for a consumer to use it (it is
-## paid then, see IndustryProduction): stops (road stops and rail platforms) and industries. A stop
+## Receivers are where unloaded cargo counts as delivered (an industry there that needs it buys it at once, see
+## InventoryTransferService.transfer()): stops (road stops and rail platforms) and industries. A stop
 ## that belongs to an interchange shows the interchange's shared stock, which its linked industries
 ## use too; the endpoint is still the stop (STOP), as vehicles stand at stops, never at an
 ## interchange, so INTERCHANGE needs no role here.
@@ -50,7 +50,7 @@ static func is_deliverer(type: StringName) -> bool:
 
 
 ## Whether cargo unloaded by an owner of type `source` into one of type `target` counts as delivered
-## (paid once a consumer uses it): a company vehicle unloading at a stop or an industry. How much of
+## (paid if an industry there needs it): a company vehicle unloading at a stop or an industry. How much of
 ## it counts is still up to where it was loaded (CargoOrigins).
 static func counts_as_delivery(source: StringName, target: StringName) -> bool:
 	return is_deliverer(source) and target in RECEIVERS

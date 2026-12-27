@@ -1,4 +1,5 @@
-## What buildings do for a station: longer patience and more room (StationBenefit, InterchangeData).
+## What buildings do for a station: longer patience and more room (StationBenefit, InterchangeData), and how a station
+## shares that room among the goods needed there.
 ## godot --headless --path . --script res://tests/station_benefit_test.gd -- --no-mcp
 extends Node
 
@@ -19,8 +20,17 @@ func check(ok: bool, message: String) -> void:
 func _run() -> void:
 	get_tree().create_timer(30.0).timeout.connect(func() -> void: get_tree().quit(1))
 	check(GameTypes.ensure_initialized() == OK, "Goods are known")
-	for method: String in ["test_adding_up", "test_room", "test_production_uses_the_room", "test_patience"]:
+	# New industries register with the spawner's store (IndustryData._autoregister()).
+	var old_spawner: IndustrySpawner = Managers.industries
+	var old_industries: Array[IndustryData] = GlobalState.industries.duplicate()
+	var spawner := IndustrySpawner.new()
+	Managers.industries = spawner
+	for method: String in ["test_adding_up", "test_room", "test_production_uses_the_room", "test_patience",
+			"test_sharing_default", "test_shares", "test_sharing_a_full_station", "test_fishery_keeps_going", "test_stock_view"]:
 		check(call(method) == true, method + " completes without a runtime error")
+	Managers.industries = old_spawner
+	GlobalState.industries.assign(old_industries)
+	spawner.free()
 	print("Station benefit tests: %d checks, %d failures" % [checks, failures])
 	get_tree().quit(1 if failures else 0)
 
@@ -69,7 +79,7 @@ func test_production_uses_the_room() -> bool:
 	var station: InterchangeData = _station()
 	station.inventory.change_stack(&"coal", -1, 55)
 	var recipe := IndustryType.new("TEST_MINE", "Test mine", null, 20)
-	recipe.produces.append(TransformedGood.new("coal", 10.0))
+	recipe.produces.append(RecipeItem.new("coal", 10.0))
 	check(IndustryProduction.run_batch(recipe, station.inventory) == IndustryProduction.BatchResult.STORAGE_FULL, "65 of 60 do not fit")
 	station.add_benefit(StationBenefit.of(0.0, 0.0, 20.0))
 	check(IndustryProduction.run_batch(recipe, station.inventory) == IndustryProduction.BatchResult.COMPLETED, "In a goods shed they do")
@@ -90,3 +100,99 @@ func test_patience() -> bool:
 	check(absi(gone[0] - 632) < 80, "Without buildings 63 %% gave up: %d of 1000" % gone[0])
 	check(absi(gone[1] - 393) < 80, "With twice the patience 39 %% gave up: %d of 1000" % gone[1])
 	return true
+
+
+func _connect(station: InterchangeData, type_key: String) -> IndustryData:
+	var industry := IndustryData.new(type_key, Vector3.ZERO, GameTypes.get_ind_type(type_key))
+	station.connections.connect_industry(industry)
+	return industry
+
+func test_sharing_default() -> bool:
+	for case: Array in [[["BIG_STORE"], true], [["SMALL_STORE", "RESTAURANT"], true], [["BIG_STORE", "COAL_MINE"], true],
+			[["BIG_STORE", "COAL_PLANT"], false], [["BAKERY"], false], [["COAL_MINE"], false], [[], false]]:
+		var station: InterchangeData = _station()
+		for key: String in case[0]:
+			_connect(station, key)
+		check(station.shares_room() == case[1] and station.inventory.shares.is_empty() != case[1], "Sharing at %s: %s" % [case[0], case[1]])
+	var chosen: InterchangeData = _station()
+	_connect(chosen, "BIG_STORE")
+	chosen.share_room(false)
+	_connect(chosen, "RESTAURANT")
+	check(not chosen.shares_room() and chosen.inventory.shares.is_empty(), "The player's choice stays")
+	return true
+
+func test_shares() -> bool:
+	var station: InterchangeData = _station()
+	_connect(station, "BIG_STORE")
+	check(station.inventory.shares.size() == 6 and station.inventory.shares[&"bread"] == 10.0, "Six goods get 10 each")
+	station.add_benefit(StationBenefit.of(0.0, 0.0, 60.0))
+	check(station.inventory.shares[&"bread"] == 20.0, "A goods shed raises every share")
+	var inn: IndustryData = _connect(station, "RESTAURANT")
+	check(station.inventory.shares.size() == 7, "The restaurant adds only the fish")
+	station.connections.disconnect_industry(inn.station_connection)
+	check(station.inventory.shares.size() == 6 and inn.station_connection == null, "It takes the fish along when it goes")
+	var bakery: InterchangeData = _station()
+	_connect(bakery, "BAKERY")
+	bakery.share_room(true)
+	check(bakery.inventory.shares.size() == 3 and bakery.inventory.shares[&"grains"] == 20.0, "A bakery shares by its inputs")
+	return true
+
+## Ticking the box in a full station throws nothing away, and the missing goods come in all the same.
+func test_sharing_a_full_station() -> bool:
+	var station: InterchangeData = _station()
+	_connect(station, "BIG_STORE")
+	station.share_room(false)
+	var access := InventoryContainer.new()
+	access.inventory = station.inventory
+	station.inventory.add(&"coal", 60)
+	check(access.free_capacity(&"bread") == 0.0, "Without shares the coal keeps the bread out")
+	station.share_room(true)
+	check(station.inventory.get_amount("coal") == 60.0 and access.free_capacity(&"coal") == 0.0, "The coal stays, but no more comes in")
+	check(access.free_capacity(&"bread") == 10.0, "The bread gets its share")
+	check(access.free_capacity(&"ore") == 0.0, "What nobody here needs still waits for free room")
+	station.inventory.add(&"bread", 4)
+	check(access.free_capacity(&"bread") == 6.0, "Its own stock counts")
+	station.inventory.remove(&"coal", 55)
+	check(access.free_capacity(&"coal") == 5.0, "Once enough is sold, coal comes in again")
+	access.free()
+	return true
+
+## A fishery makes more than it uses, so it needs room for its fish.
+func test_fishery_keeps_going() -> bool:
+	var station: InterchangeData = _station()
+	var fishery: IndustryType = _connect(station, "FISHERY").ind_type
+	station.inventory.add(&"lumber", 60)
+	station.share_room(true)
+	check(station.inventory.shares.size() == 3 and station.inventory.shares[&"fish"] == 20.0, "Lumber, grain and fish get 20 each")
+	station.inventory.add(&"grains", 20)
+	for batch: int in 4:
+		check(IndustryProduction.run_batch(fishery, station.inventory) == IndustryProduction.BatchResult.COMPLETED, "Batch %d finds room" % batch)
+	check(IndustryProduction.run_batch(fishery, station.inventory) == IndustryProduction.BatchResult.STORAGE_FULL, "20 fish are enough")
+	return true
+
+func test_stock_view() -> bool:
+	var station: InterchangeData = _station()
+	_connect(station, "BIG_STORE")
+	station.inventory.add(&"bread", 4)
+	station.inventory.add(&"ore", 5)
+	var stop := RoadStationData.new()
+	stop.interchange = station
+	var view: StationStockView = (load("res://scenes/ui/dialogs/station_info/station_stock_view.tscn") as PackedScene).instantiate()
+	add_child(view)
+	view.show_inventory(stop)
+	var box: CheckBox = view.get_node("%ShareRoom")
+	var list: ItemList = view.get_node("%InventoryList")
+	check(box.visible and box.button_pressed, "The box is ticked at a shop")
+	check(list.item_count == 7 and _texts(list).has("Bread · 4 / 10 · pays 415 DM") and _texts(list).has("Meat · 0 / 10 · pays 513 DM"),
+		"Each share is shown, with the price: %s" % [_texts(list)])
+	box.button_pressed = false
+	check(not station.shares_room() and list.item_count == 7 and _texts(list).has("Bread · 4 · pays 415 DM") and _texts(list).has("5 × Ore"),
+		"Unticked without shares; nobody here buys the ore: %s" % [_texts(list)])
+	view.free()
+	return true
+
+func _texts(list: ItemList) -> Array[String]:
+	var texts: Array[String] = []
+	for index: int in list.item_count:
+		texts.append(list.get_item_text(index))
+	return texts

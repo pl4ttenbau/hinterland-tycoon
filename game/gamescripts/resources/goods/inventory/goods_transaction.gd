@@ -16,12 +16,12 @@
 ## What transact() does, step by step:
 ## 1. Holds every inventory involved (GoodsInventory.hold_changes()): from now on their changes are
 ##    real at once (anyone reading sees them) but aren't announced with goods_change yet.
-## 2. Notes what it may have to put back: the delivered marks of the goods it touches (DeliveryLedger),
+## 2. Notes what it may have to put back: the owners of the goods it touches (GoodsOwners),
 ##    which a removal shrinks and a mere re-adding wouldn't restore.
 ## 3. Applies the changes in the order they were added (GoodsInventory.change_stack(), which checks
 ##    each one: enough stock, a valid destination, whole passengers).
-## 4. If a change refuses: undoes the ones already applied, newest first, restores the noted delivered
-##    marks, and releases the holds without announcing anything. The stock is exactly as before;
+## 4. If a change refuses: undoes the ones already applied, newest first, restores the noted
+##    owners, and releases the holds without announcing anything. The stock is exactly as before;
 ##    failed_at is the index of the refusing change. transact() returns false.
 ## 5. If all went through: runs `after` (optional) while still held, for work that belongs to the
 ##    same moment, such as delivery bookkeeping, payment or a mine's reserves, so listeners see that
@@ -30,21 +30,27 @@
 ## A transaction is used once: transact() runs it, a second call does nothing and returns false.
 ## Introduced 2026-12-01 (inventory signals step 1); until then callers passed notify = false to
 ## each change and fired goods_change, and rolled back, by hand at every exit.
+@icon("res://assets/icons/inventory/goods_transaction.svg")
 class_name GoodsTransaction extends RefCounted
 
 ## One stock change of the transaction: `delta` of good `key` with passenger destination
 ## `destination` (-1 for none) in `inventory`, as GoodsInventory.change_stack() takes it.
+## `owner` and `paid`: whose goods they are.
 class Change extends RefCounted:
 	var inventory: GoodsInventory
 	var key: StringName
 	var destination: int
 	var delta: float
+	var owner: OwnerData
+	var paid: float
 
-	func _init(target: GoodsInventory, good: StringName, to: int, amount: float) -> void:
+	func _init(target: GoodsInventory, good: StringName, to: int, amount: float, whose: OwnerData, price: float) -> void:
 		inventory = target
 		key = good
 		destination = to
 		delta = amount
+		owner = whose
+		paid = price
 
 ## The changes in the order they will be applied.
 var changes: Array[Change] = []
@@ -55,10 +61,11 @@ var _done: bool = false
 
 
 ## Add a change: `delta` (negative to take out) of good `key` with passenger destination
-## `destination` (-1: none) in `inventory`. Nothing happens until transact(). Returns this
+## `destination` (-1: none) in `inventory`. `owner` and `paid`: whose goods they are, see change_stack(). Nothing happens until transact(). Returns this
 ## transaction, so changes can be chained.
-func change(inventory: GoodsInventory, key: StringName, destination: int, delta: float) -> GoodsTransaction:
-	changes.append(Change.new(inventory, key, destination, delta))
+func change(inventory: GoodsInventory, key: StringName, destination: int, delta: float,
+		owner: OwnerData = null, paid: float = 0.0) -> GoodsTransaction:
+	changes.append(Change.new(inventory, key, destination, delta, owner, paid))
 	return self
 
 
@@ -71,11 +78,11 @@ func transact(after: Callable = Callable()) -> bool:
 	var inventories: Array[GoodsInventory] = _inventories()
 	for inventory: GoodsInventory in inventories:
 		inventory.hold_changes()
-	var marks: Array[Dictionary] = _delivered_marks()
+	var marks: Array[Dictionary] = _owners_before()
 	var applied: int = 0
 	while applied < changes.size():
 		var step: Change = changes[applied]
-		if not step.inventory.change_stack(step.key, step.destination, step.delta):
+		if not step.inventory.change_stack(step.key, step.destination, step.delta, step.owner, step.paid):
 			break
 		applied += 1
 	if applied < changes.size():
@@ -101,21 +108,21 @@ func _inventories() -> Array[GoodsInventory]:
 	return found
 
 
-## The delivered mark of every (inventory, good) the changes touch, before anything happens:
-## [{inventory, key, amount}], for _undo() to put back.
-func _delivered_marks() -> Array[Dictionary]:
+## The owners of every (inventory, good) the changes touch, before anything happens:
+## [{inventory, key, owners}], for _undo() to put back.
+func _owners_before() -> Array[Dictionary]:
 	var marks: Array[Dictionary] = []
 	for step: Change in changes:
 		var known: bool = marks.any(func(mark: Dictionary) -> bool: return mark.inventory == step.inventory and mark.key == step.key)
 		if step.inventory != null and not known:
-			marks.append({"inventory": step.inventory, "key": step.key, "amount": step.inventory.deliveries.delivered_amount(step.key)})
+			marks.append({"inventory": step.inventory, "key": step.key, "owners": step.inventory.owners.copy_of(step.key)})
 	return marks
 
 
-## Take back the first `applied` changes, newest first, and restore the delivered marks.
+## Take back the first `applied` changes, newest first, and restore the owners.
 func _undo(applied: int, marks: Array[Dictionary]) -> void:
 	for index: int in range(applied - 1, -1, -1):
 		var step: Change = changes[index]
 		step.inventory.change_stack(step.key, step.destination, -step.delta)
 	for mark: Dictionary in marks:
-		(mark.inventory as GoodsInventory).deliveries.restore_delivered(mark.key, mark.amount)
+		(mark.inventory as GoodsInventory).owners.restore(mark.key, mark.owners)

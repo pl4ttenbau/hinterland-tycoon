@@ -1,9 +1,9 @@
 ## Shows the money the company earns where it is earned (economy plan 3d): listens to
 ## SignalBus.income_earned and puts an IncomePopup3D above the vehicle that delivered passengers or
-## the industry that used delivered cargo.
+## the stop where cargo was sold. What loading costs (SignalBus.goods_bought) shows the same way in its own colour.
 ##
 ## Payments at the same place within MERGE_SECONDS add up into the popup already showing there, so a
-## bus unloading twelve passengers shows "+DM 1,200" once. Payments farther from the camera than
+## bus unloading twelve passengers shows "+1,200 DM" once. Payments farther from the camera than
 ## MAX_DISTANCE show nothing: nobody would read them, and a big network would fill the sky.
 ##
 ## Short notes to the player at a place (SignalBus.place_note, PlaceNote3D) float up the same way; they
@@ -22,23 +22,33 @@ const DEFAULT_HEIGHT: float = 4.5
 ## Room between a road vehicle's roof and the text, in metres.
 const ROOF_CLEARANCE: float = 0.8
 
-## Site instance id → the popup last opened there.
+## Site instance id → the popup last opened there; for costs the negative id, so they never mix with income.
 var _open: Dictionary = {}
 
 
 func _ready() -> void:
 	SignalBus.income_earned.connect(show_income)
+	SignalBus.goods_bought.connect(show_cost)
 	SignalBus.place_note.connect(show_note)
 
 
 ## Show `amount` above `site`, joining a popup still young there. Returns the popup, or null when
 ## nothing is shown (no money, no site, or too far away to see).
 func show_income(amount: float, site: Node3D) -> IncomePopup3D:
-	if amount <= 0.0 or not is_instance_valid(site) or not site.is_inside_tree():
+	return _show_money(amount, site, 1) if amount > 0.0 else null
+
+
+## Show that `cost` was paid at `site`, like show_income().
+func show_cost(cost: float, site: Node3D) -> IncomePopup3D:
+	return _show_money(-cost, site, -1) if cost > 0.0 else null
+
+
+func _show_money(amount: float, site: Node3D, direction: int) -> IncomePopup3D:
+	if not is_instance_valid(site) or not site.is_inside_tree():
 		return null
 	if not _in_view(site.global_position):
 		return null
-	var key: int = site.get_instance_id()
+	var key: int = direction * site.get_instance_id()
 	var open: IncomePopup3D = _open.get(key) as IncomePopup3D
 	if is_instance_valid(open) and not open.is_queued_for_deletion() and open.age < MERGE_SECONDS:
 		open.add(amount)

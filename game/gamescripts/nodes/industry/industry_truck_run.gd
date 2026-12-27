@@ -13,8 +13,8 @@ class_name IndustryTruckRun extends Node
 ## The trip is over, the truck is about to disappear. `delivered` is false when the goods went back to the sender.
 signal finished(delivered: bool)
 
-## A truck that hasn't moved this long is stuck. Long enough to wait behind a bus at its stop.
-const STUCK_SECONDS: float = 120.0
+## A truck that hasn't moved for this many seconds is stuck: it is taken away, with a warning (user, 2026-12-27).
+const STUCK_SECONDS: float = 60.0
 ## Less than this many metres is no movement.
 const STUCK_METRES: float = 1.0
 
@@ -35,7 +35,7 @@ static func start(for_trip: IndustryTruckTrip) -> IndustryTruckRun:
 	if leg.is_empty():
 		return null
 	var truck: RoadVehicle3D = Managers.vehicles.spawn_hired_truck(for_trip.truck.key, leg[0], leg[1],
-		for_trip.sender.industry.as_owner)
+		for_trip.renter().industry.as_owner)
 	if truck == null:
 		return null
 	if not _drive(truck, for_trip.road.front(), for_trip.road.back()) or not _load(for_trip, truck.get_inventory()):
@@ -50,13 +50,24 @@ static func start(for_trip: IndustryTruckTrip) -> IndustryTruckRun:
 	return run
 
 
-## The truck `sender` has under way, or null.
+## The truck that is under way with goods of `sender`, whoever ordered it, or null.
 static func sent_by(sender: Industry3D) -> IndustryTruckRun:
 	if not is_instance_valid(Managers.vehicles):
 		return null
 	for truck: RoadVehicle3D in Managers.vehicles.hired_trucks:
 		var run: IndustryTruckRun = of_truck(truck)
 		if run != null and run.trip.sender == sender:
+			return run
+	return null
+
+
+## The truck `buyer` has ordered to fetch something, or null.
+static func ordered_by(buyer: Industry3D) -> IndustryTruckRun:
+	if not is_instance_valid(Managers.vehicles):
+		return null
+	for truck: RoadVehicle3D in Managers.vehicles.hired_trucks:
+		var run: IndustryTruckRun = of_truck(truck)
+		if run != null and run.trip.fetched and run.trip.target == buyer:
 			return run
 	return null
 
@@ -80,7 +91,7 @@ func heading() -> String:
 
 ## For the player: "Truck to Yard: 12 Boards", or "Truck coming back with 12 Boards".
 func describe() -> String:
-	var good: BaseGoodsType = GameTypes.resource_types.get(trip.good)
+	var good: GoodsType = GameTypes.resource_types.get(trip.good)
 	var goods: String = "%d %s" % [roundi(trip.amount), good.get_display_text() if good != null else String(trip.good)]
 	if returning or not is_instance_valid(trip.target):
 		return "Truck coming back with %s" % goods
@@ -91,6 +102,8 @@ func _physics_process(delta: float) -> void:
 	var execution: AbstractRoutePlanExecutor = vehicle.plan_execution
 	if execution.running:
 		if _is_stuck(delta):
+			# With the place, so that whatever holds trucks up there can be found.
+			push_warning("%s hasn't moved for %d seconds at %v and is taken away; its goods go back" % [describe(), STUCK_SECONDS, vehicle.global_position])
 			_give_back()
 		return
 	# Past the last point only when the plan was driven to its end; a plan that failed stays at the point it was heading for.
@@ -154,9 +167,13 @@ static func _point_at(node: RoadNode) -> RoutePoint:
 
 
 #region Goods and money
-## The sender still has the goods, not counting the player's, and the rent.
+## The sender still has the goods, not counting the player's, and who ordered the truck still has the money: for the rent,
+## and for the goods when it has them fetched.
 static func _can_send(for_trip: IndustryTruckTrip) -> bool:
-	if not is_instance_valid(for_trip.sender) or not for_trip.sender.industry.as_owner.can_afford(for_trip.rent):
+	if not is_instance_valid(for_trip.sender) or not is_instance_valid(for_trip.renter()):
+		return false
+	var needed_cash: float = for_trip.rent + for_trip.earnings if for_trip.fetched else for_trip.rent
+	if not for_trip.renter().industry.as_owner.can_afford(needed_cash):
 		return false
 	var stock: GoodsInventory = for_trip.sender.get_inventory()
 	return stock != null and IndustryTruckPlanner.own_stock(stock, for_trip.good) >= for_trip.amount
@@ -165,29 +182,42 @@ static func _can_send(for_trip: IndustryTruckTrip) -> bool:
 ## Take the goods out of the sender's storage and pay the rent.
 static func _load(for_trip: IndustryTruckTrip, into: GoodsInventory) -> bool:
 	var stock: GoodsInventory = for_trip.sender.get_inventory()
-	# What leaves a storage counts as the player's delivered goods first (DeliveryLedger.on_removed()). These aren't, so
-	# the mark stays as it was, or the player would lose the pay for them.
-	var players: float = stock.deliveries.delivered_amount(for_trip.good)
+	# Without an owner, the goods are taken from what is made here (GoodsOwners); _can_send() has seen that it is enough.
 	var transaction := GoodsTransaction.new()
 	transaction.change(stock, for_trip.good, -1, -for_trip.amount).change(into, for_trip.good, -1, for_trip.amount)
 	return transaction.transact(func() -> void:
-		stock.deliveries.restore_delivered(for_trip.good, players)
-		for_trip.sender.industry.as_owner.spend(for_trip.rent))
+		for_trip.sender.industry.waiting.fetched(for_trip.good, GoodsWaiting.now_minutes())
+		for_trip.renter().industry.as_owner.spend(for_trip.rent))
 
 
-## Unload at the target and earn the money. False when it is gone or has no room for the whole load.
+## Sell the goods to the target, at its price of the moment; they are its own then, like those the player sells
+## (GoodsOwners). Goods it has ordered itself cost what the sender asked for them when the truck left. Who has spent the
+## money since then pays what is left. False when the target is gone or has no room for the whole load.
 func _unload() -> bool:
 	if not is_instance_valid(trip.target):
 		return false
 	var stock: GoodsInventory = trip.target.get_inventory()
 	if stock == null or stock.capacity() - stock.used_capacity() < trip.amount:
 		return false
+	var buyer: IndustryData = trip.target.industry
+	# It may have stopped needing the good since the truck left: then it gets it for nothing.
+	var price: float = trip.earnings if trip.fetched else maxf(0.0, IndustryPrices.paid(buyer, stock, trip.good, trip.amount))
+	# A factory pays for what is sent to it whatever it has, but what it orders comes out of its own money.
+	if trip.fetched or buyer.pays_from_account():
+		price = minf(price, maxf(0.0, buyer.wealth))
+	# Who had the goods fetched has paid the rent for them as well. So a shop adds its margin to both (GoodsPrice);
+	# otherwise it could lose money on goods from far away.
+	var cost: float = price + trip.rent if trip.fetched else price
 	var transaction := GoodsTransaction.new()
-	transaction.change(vehicle.get_inventory(), trip.good, -1, -trip.amount).change(stock, trip.good, -1, trip.amount)
+	transaction.change(vehicle.get_inventory(), trip.good, -1, -trip.amount).change(stock, trip.good, -1, trip.amount, buyer.as_owner, cost)
 	return transaction.transact(func() -> void:
+		if trip.fetched:
+			buyer.as_owner.spend(price)
+		else:
+			buyer.pay(price)
 		if is_instance_valid(trip.sender):
 			trip.sender.industry.record_own_transport(trip.amount)
-			trip.sender.industry.as_owner.earn(trip.earnings))
+			trip.sender.industry.as_owner.earn(price))
 
 
 ## Put the goods back into the sender's storage, wherever the truck is, and end the trip. Even when the storage is full by

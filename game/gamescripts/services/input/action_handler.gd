@@ -16,7 +16,8 @@ func _on_action_triggered(action_name: String) -> bool:
 		"Game Menu":
 			return _open_dialog("res://scenes/ui/dialogs/game_menu/game_menu_dialog.tscn")
 		"Company":
-			return _open_dialog(CompanyInfoDialog.SCENE_PATH)
+			WorldDialog.open_on(WorldDialog.Page.COMPANY)
+			return true
 		"AutoRoute":
 			return _open_route_dialog()
 		"TakeControls":
@@ -47,7 +48,7 @@ func _on_action_triggered(action_name: String) -> bool:
 	return false
 
 
-## C opens the company dialog, L the line list, V the vehicle list, M the world (towns, industries).
+## L opens the line list, V the vehicle list, M the world (towns, industries, goods, passengers, the company).
 ## New lists become tabs there instead of taking another key. Screens are reached by keys (later a Tab menu),
 ## not by new radial-menu entries: the ring is for what the player can do right here and now.
 ## P pauses the world or lets it run (WorldPause), also with a dialog open.
@@ -66,10 +67,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	if UiState.current_diag != null:
 		return
-	if event.is_action_pressed(&"company_info"):
-		_open_dialog(CompanyInfoDialog.SCENE_PATH)
-		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed(&"show_lines"):
+	if event.is_action_pressed(&"show_lines"):
 		get_tree().root.add_child(LinesDialog.create())
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"show_vehicles"):

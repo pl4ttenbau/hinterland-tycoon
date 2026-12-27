@@ -45,10 +45,26 @@ func _ready() -> void:
 	if not Engine.is_editor_hint():
 		visible = false
 		return
+	# Tells _notification() when the node is dragged, for the warning about it.
+	set_notify_local_transform(true)
 	_prepare_existing.call_deferred()
 	# Deleting a cached house gives up its move, so the saved house has to show up again.
 	child_exiting_tree.connect(_refresh_residences.unbind(1), CONNECT_DEFERRED)
 	_refresh_residences.call_deferred()
+
+func _notification(what: int) -> void:
+	if Engine.is_editor_hint() and (what == NOTIFICATION_ENTER_TREE or what == NOTIFICATION_LOCAL_TRANSFORM_CHANGED):
+		update_configuration_warnings()
+
+## The cache belongs directly below the map (find()), otherwise nothing in it is saved. A moved cache still saves
+## correctly, as lines are saved with their place in the world, but it's an accident and confusing in the Inspector.
+func _get_configuration_warnings() -> PackedStringArray:
+	var warnings: PackedStringArray = []
+	if not get_parent() is WorldMapScene:
+		warnings.append("The EditorCache must be directly below the world node (WorldMapScene). Here its roads, rails and houses can't be saved.")
+	if not transform.is_equal_approx(Transform3D.IDENTITY):
+		warnings.append("The EditorCache was moved. Reset its transform while it is empty.")
+	return warnings
 
 ## Not while the whole map scene is being closed or switched away from.
 func _refresh_residences() -> void:

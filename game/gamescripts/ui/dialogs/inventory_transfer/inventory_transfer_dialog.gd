@@ -7,6 +7,7 @@
 ## Coordinates the two panels, the Passengers/Cargo tabs and the transfer
 ## controls. InventoryTransferService owns all stock mutation and every rule
 ## about what may move; layout lives in transfer_inventory_dialog.tscn.
+@icon("res://assets/icons/icon_dialog_ui.svg")
 class_name InventoryTransferDialog extends ModalGameDialog
 
 ## Tests/previews can supply components without requiring a running map.
@@ -32,7 +33,7 @@ func _ready() -> void:
 	# 2. Content: nearby inventories on both sides.
 	_refresh_available()
 	# 3. Initial state: start on Passengers when the left side carries them, else Cargo.
-	var passenger_default: bool = _left.endpoint != null and BaseGoodsType.ResourceCategory.PASSENGER in _left.endpoint.component().accepted_categories
+	var passenger_default: bool = _left.endpoint != null and GoodsType.ResourceCategory.PASSENGER in _left.endpoint.component().accepted_categories
 	_tabs.current_tab = 0 if passenger_default else 1
 	_set_mode(_tabs.current_tab)
 	# 4. Layout: fit the window now and whenever it resizes.
@@ -142,7 +143,13 @@ func _update_controls() -> void:
 	_maximum.disabled = maximum <= 0
 	_hint.text = "Select a row on either side."
 	if source.selected_stack != null:
-		_hint.text = "%s\nUp to %s can move" % [str(source.selected_stack.good_key).capitalize(), InventoryPresentation.quantity(maximum)]
+		_hint.text = "%s\nUp to %s can move" % [str(source.selected_stack.good_key).capitalize(), InventoryPresentationHelper.quantity(maximum)]
+		if source.endpoint != null and target.endpoint != null and source.endpoint.available() and target.endpoint.available():
+			var trade: GoodsTrade = GoodsTrade.of(source.endpoint, target.endpoint, source.selected_stack.good_key, _quantity.value)
+			if trade.cost > 0.0:
+				_hint.text += "\n%s cost %s" % [InventoryPresentationHelper.quantity(_quantity.value), DecimalStringHelper.money(trade.cost)]
+			if trade.unpaid > GoodsOwners.NOTHING:
+				_hint.text += "\nThe shop has no money for %s; they stay yours" % InventoryPresentationHelper.quantity(trade.unpaid)
 		if maximum <= 0:
 			_hint.text = left_error if _active_side == 0 else right_error
 
@@ -168,7 +175,7 @@ func _transfer(source: InventoryTransferPanel, target: InventoryTransferPanel) -
 	if not error.is_empty():
 		show_status(error, StatusTone.ERROR)
 		return
-	var quantity_text: String = InventoryPresentation.quantity(amount)
+	var quantity_text: String = InventoryPresentationHelper.quantity(amount)
 	if completes_trip:
 		show_status("%s %s arrived at %s." % [quantity_text, str(stack.good_key).capitalize(), destination_label], StatusTone.SUCCESS)
 	else:

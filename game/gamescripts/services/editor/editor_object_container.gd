@@ -10,20 +10,26 @@ var _stop_labels_store: EditorStopLabelsStore
 var _tram_tracks_store: EditorTramTracksStore
 
 @export_group("Infrastructure JSON")
-@export_tool_button("Load Roads JSON")
-var load_roads_json = Callable(self, "do_load_roads_json")
-@export_tool_button("Load Rails JSON")
-var load_rails_json = Callable(self, "do_load_rails_json")
 @export_tool_button("Load Stop Labels JSON")
 var load_stop_labels_json = Callable(self, "do_load_stop_labels_json")
-@export_tool_button("Load Tram Tracks JSON")
-var load_tram_tracks_json = Callable(self, "do_load_tram_tracks_json")
 
-func do_load_roads_json() -> void:
-	_load_json(EnumInfrDomain.ROAD)
+## For the "Load … JSON" buttons on EditorRails and EditorRoads: load the lines of `domain` into `container`, one of
+## those two. The work is done by the root they belong to, which knows the map and the undo history.
+static func load_lines_into(container: Node, domain: StringName) -> void:
+	# Inside a world map the owner is the WorldMapScene, and this is only a locked instance.
+	var objects := WorldUtils.owning_map(container) as WorldEditorObjects
+	if objects == null:
+		push_warning("Open the EditorObjects scene separately to load %s from JSON." % EnumInfrDomain.plural(domain))
+		return
+	objects._load_json(domain)
 
-func do_load_rails_json() -> void:
-	_load_json(EnumInfrDomain.RAIL)
+## For the "Load Tram Tracks JSON" button on EditorRoads, as tram tracks lie on roads.
+static func load_tram_tracks_from(container: Node) -> void:
+	var objects := WorldUtils.owning_map(container) as WorldEditorObjects
+	if objects == null:
+		push_warning("Open the EditorObjects scene separately to load tram tracks from JSON.")
+		return
+	objects._load_tram_tracks_json()
 
 func do_load_stop_labels_json() -> void:
 	if not Engine.is_editor_hint() or EditorInterface.get_edited_scene_root() != self:
@@ -39,9 +45,9 @@ func do_load_stop_labels_json() -> void:
 	print("Loaded %d stop labels from JSON. Save this EditorObjects scene with Ctrl+S." % result.count)
 
 ## Tram tracks are shown as a preview (two thin lines per track); they are authored in tram_tracks.json.
-func do_load_tram_tracks_json() -> void:
+func _load_tram_tracks_json() -> void:
 	if not Engine.is_editor_hint() or EditorInterface.get_edited_scene_root() != self:
-		push_warning("Open the EditorObjects scene separately and select its root to load tram tracks.")
+		push_warning("Open the EditorObjects scene separately to load tram tracks from JSON.")
 		return
 	if _tram_tracks_store == null:
 		_tram_tracks_store = EditorTramTracksStore.new()
@@ -56,7 +62,7 @@ func _load_json(domain: StringName) -> void:
 	# Load the actual source scene, never the locked instance inside a world.
 	# Keeping this action explicit avoids silently overwriting scene-side edits.
 	if not Engine.is_editor_hint() or EditorInterface.get_edited_scene_root() != self:
-		push_warning("Open the EditorObjects scene separately and select its root to load infrastructure JSON.")
+		push_warning("Open the EditorObjects scene separately to load infrastructure JSON.")
 		return
 	if _json_store == null:
 		_json_store = InfrJsonStore.new()

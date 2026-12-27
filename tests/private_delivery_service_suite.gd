@@ -47,7 +47,7 @@ func run(tree: SceneTree) -> int:
 	for frame: int in range(4):
 		await tree.process_frame
 
-	for test: StringName in [&"test_sends_one", &"test_draws_again", &"test_one_per_target", &"test_weight", &"test_limit", &"test_clock"]:
+	for test: StringName in [&"test_sends_one", &"test_draws_again", &"test_one_per_target", &"test_fetches", &"test_weight", &"test_limit", &"test_clock"]:
 		service = PrivateDeliveryService.new()
 		service.random.seed = 7
 		if call(test) != true:
@@ -76,7 +76,7 @@ func _clear() -> void:
 
 ## An industry at road node `node`, with a storage of its own for 60 units.
 func _industry(label: String, node: int, requires: Dictionary, produces: Dictionary) -> Industry3D:
-	var recipe := IndustryType.new(label, label, null, 0, TransformedGood.of_dict(requires), TransformedGood.of_dict(produces))
+	var recipe := IndustryType.new(label, label, null, 0, RecipeItem.of_dict(requires), RecipeItem.of_dict(produces))
 	var industry := IndustryData.new(label, road.nodes[node].position, recipe)
 	industry.road_exit = road.nodes[node]
 	var interchange := InterchangeData.new()
@@ -133,12 +133,24 @@ func test_one_per_target() -> bool:
 	check(drive != null and drive.trip.target == other, "The other sawmill sends to the other yard")
 	return true
 
-## A hundred times as rich is ten times as likely; without money there is no chance.
+## A sawmill without money can't send its boards, but a yard with money has them fetched.
+func test_fetches() -> bool:
+	var mill: Industry3D = _sawmill(0, 50.0)
+	var yard: Industry3D = _yard(4)
+	mill.industry.wealth = 0.0
+	check(service.send_one() == null, "The yard can't afford them yet")
+	yard.industry.wealth = 20_000.0
+	var drive: IndustryTruckRun = service.send_one()
+	check(drive != null and drive.trip.fetched and drive.trip.sender == mill and drive.trip.target == yard, "Now it orders a truck")
+	check(service.send_one() == null, "and no second one while that is on its way")
+	return true
+
+## Ten times as rich is ten times as likely; without money there is no chance.
 func test_weight() -> bool:
 	var poor: Industry3D = _sawmill(0, 0.0)
 	var rich: Industry3D = _sawmill(1, 0.0)
 	var broke: Industry3D = _sawmill(2, 0.0)
-	poor.industry.wealth = 100.0
+	poor.industry.wealth = 1000.0
 	rich.industry.wealth = 10_000.0
 	broke.industry.wealth = 0.0
 	var times: Dictionary = {poor: 0, rich: 0, broke: 0}

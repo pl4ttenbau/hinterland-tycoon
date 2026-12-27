@@ -81,7 +81,7 @@ func setup(capacity: GoodsCapacity, destinations: Dictionary[int, String], relev
 	var keys: Array = catalog.keys()
 	keys.sort_custom(func(a: Variant, b: Variant) -> bool: return String(a) < String(b))
 	for key: Variant in keys:
-		var type: BaseGoodsType = catalog[key]
+		var type: GoodsType = catalog[key]
 		if capacity != null and type.res_cat != capacity.goods_cat:
 			continue
 		var new_row := StopGoodsRow.create(type)
@@ -98,7 +98,7 @@ func setup(capacity: GoodsCapacity, destinations: Dictionary[int, String], relev
 
 ## Where the row of `type` goes: travellers to their own section, other goods first when
 ## `relevant` (null: all) names them, else under "Other goods".
-func _section_for(type: BaseGoodsType, relevant: Variant) -> VBoxContainer:
+func _section_for(type: GoodsType, relevant: Variant) -> VBoxContainer:
 	if type.is_passenger():
 		return _traveller_rows
 	if relevant == null or (relevant as Array).has(type.key):

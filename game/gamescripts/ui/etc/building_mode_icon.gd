@@ -4,7 +4,7 @@ class_name BuildingModeIcon extends MarginContainer
 
 
 func _ready() -> void:
-	_cost_label.text = "%s per track segment" % CompanyData.format_cash(CompanyData.TRACK_SEGMENT_COST)
+	_cost_label.text = "%s per track segment" % DecimalStringHelper.money(CompanyData.TRACK_SEGMENT_COST)
 	SignalBus.ui_mode_switched.connect(_on_ui_mode_switched)
 
 

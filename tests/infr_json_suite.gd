@@ -592,6 +592,12 @@ func test_standalone_editorobjects(tree: SceneTree) -> bool:
 	check(store.load_world(source, EnumInfrDomain.ROAD, history).ok and roads.get_child_count() == 1, "Repeated Inspector loading replaces source lines without duplicates")
 	history.undo.undo()
 	check(loaded.get_parent() == roads and loaded.owner == source, "Undo of repeated load restores lines after their renderer children rebuild")
+	# The load buttons sit on the two containers, each for its own kind.
+	var rails := GeneratedRailLines.new()
+	check(roads.get("load_roads_json") is Callable and rails.get("load_rails_json") is Callable, "EditorRoads and EditorRails have their load button")
+	check(roads.get("load_tram_tracks_json") is Callable and source.get("load_tram_tracks_json") == null, "Tram tracks load from the roads")
+	check(source.get("load_roads_json") == null and source.get("load_rails_json") == null, "The root has them no more")
+	rails.free()
 	history.undo.clear_history()
 	history.undo.free()
 	source.free()

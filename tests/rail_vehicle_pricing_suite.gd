@@ -36,7 +36,7 @@ func test_locomotives() -> bool:
 	vehicle.tractive_effort_kn = 200.0
 	check(vehicle.get_purchase_price() > base, "More pulling strength costs more")
 	vehicle.tractive_effort_kn = 100.0
-	vehicle.capacity = GoodsCapacity.of(50, BaseGoodsType.ResourceCategory.PASSENGER)
+	vehicle.capacity = GoodsCapacity.of(50, GoodsType.ResourceCategory.PASSENGER)
 	check(vehicle.get_purchase_price() > base, "Railcar capacity is charged in addition to its motor")
 	vehicle.tractive_effort_kn = null
 	vehicle.mass_tonnes = 40.0
@@ -50,7 +50,7 @@ func test_locomotives() -> bool:
 func test_wagons() -> bool:
 	var vehicle := RailVehicleTypeData.new()
 	vehicle.max_speed_kmh = 60
-	vehicle.capacity = GoodsCapacity.of(50, BaseGoodsType.ResourceCategory.FREIGHT)
+	vehicle.capacity = GoodsCapacity.of(50, GoodsType.ResourceCategory.FREIGHT)
 	var base: int = vehicle.get_purchase_price()
 	check(base == 19200, "Reference wagon price rounds up to 100 DM")
 	vehicle.capacity.amount = 100

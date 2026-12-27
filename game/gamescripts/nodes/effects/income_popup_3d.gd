@@ -1,4 +1,4 @@
-## One "+DM 300" above a vehicle or industry that just earned money: it rises a little, holds, then
+## One "+300 DM" above a vehicle or industry that just earned money: it rises a little, holds, then
 ## fades out and frees itself. Made and placed by IncomePopups, which also adds further payments at
 ## the same place into an open popup (add()), so a busy stop shows one growing sum, not a swarm.
 ##
@@ -16,11 +16,12 @@ const FADE_FROM: float = 0.55
 const BUMP_SECONDS: float = 0.2
 ## How much bigger the text is at the start of a swell.
 const BUMP_SCALE: float = 0.3
-## Gold for income; costs (later) will get their own colour.
+## Gold for income, a soft red for costs.
 const INCOME_COLOUR := Color("ffd34d")
+const COST_COLOUR := Color("ff8a70")
 const OUTLINE_COLOUR := Color(0.12, 0.08, 0.0)
 
-## The sum shown, in DM.
+## The sum shown, in DM; negative for costs.
 var amount: float = 0.0
 ## Seconds since the popup appeared.
 var age: float = 0.0
@@ -35,7 +36,7 @@ static func create(value: float) -> IncomePopup3D:
 	var popup := IncomePopup3D.new()
 	popup.amount = value
 	popup.text = text_for(value)
-	style(popup, INCOME_COLOUR)
+	style(popup, INCOME_COLOUR if value >= 0.0 else COST_COLOUR)
 	return popup
 
 
@@ -55,9 +56,9 @@ static func style(popup: Label3D, colour: Color) -> void:
 	popup.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
-## "+DM 1,200": whole marks, like the fares themselves.
+## "+1,200 DM" or "−1,200 DM": whole marks, like the fares themselves.
 static func text_for(value: float) -> String:
-	return "+" + CompanyData.format_cash(roundf(value)).trim_suffix(".00")
+	return ("+" if value >= 0.0 else "−") + DecimalStringHelper.money(absf(value))
 
 
 func _ready() -> void:

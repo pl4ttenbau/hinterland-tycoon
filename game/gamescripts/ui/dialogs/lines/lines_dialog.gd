@@ -1,5 +1,5 @@
 ## Every transit line of the company in one list (LineList). Opened with L, or with "Show lines" in
-## the company dialog, on top of it. The Line Manager will grow from here.
+## the Company tab of the WorldDialog, on top of it. The Line Manager will grow from here.
 ##
 ## Layout: two sections, each a SectionHeader with its actions on the heading's row, so a button
 ## sits next to what it acts on. "Lines" carries New line…, Edit route…, the colour and a "⋯" menu

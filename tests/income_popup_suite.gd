@@ -1,5 +1,5 @@
 extends RefCounted
-## The floating "+DM" texts where money is earned (economy plan 3d): IncomePopups placing, merging
+## The floating "+300 DM" texts where money is earned (economy plan 3d): IncomePopups placing, merging
 ## and leaving out popups, and IncomePopup3D rising, fading and freeing itself.
 
 var failures: int = 0
@@ -35,9 +35,9 @@ func free_all(nodes: Array) -> void:
 #endregion
 
 func test_text() -> bool:
-	check(IncomePopup3D.text_for(300.0) == "+DM 300", "Whole marks: %s" % IncomePopup3D.text_for(300.0))
-	check(IncomePopup3D.text_for(1200.0) == "+DM 1,200", "Thousands are grouped: %s" % IncomePopup3D.text_for(1200.0))
-	check(IncomePopup3D.text_for(62.5) == "+DM 63", "Fractions are rounded: %s" % IncomePopup3D.text_for(62.5))
+	check(IncomePopup3D.text_for(300.0) == "+300 DM", "Whole marks: %s" % IncomePopup3D.text_for(300.0))
+	check(IncomePopup3D.text_for(1200.0) == "+1,200 DM", "Thousands are grouped: %s" % IncomePopup3D.text_for(1200.0))
+	check(IncomePopup3D.text_for(62.5) == "+63 DM", "Fractions are rounded: %s" % IncomePopup3D.text_for(62.5))
 	return true
 
 ## A payment shows above the site; another one there soon after joins it; a later one opens a new popup.
@@ -46,19 +46,19 @@ func test_place_and_merge() -> bool:
 	var popups: IncomePopups = nodes[0]
 	var site: Node3D = nodes[1]
 	var first: IncomePopup3D = popups.show_income(300.0, site)
-	check(first != null and first.text == "+DM 300", "A popup shows the payment")
+	check(first != null and first.text == "+300 DM", "A popup shows the payment")
 	if first != null:
 		check(first.global_position.is_equal_approx(Vector3(10, IncomePopups.DEFAULT_HEIGHT, 5)), "It starts above the site: %s" % first.global_position)
 		check(first.billboard == BaseMaterial3D.BILLBOARD_ENABLED and first.no_depth_test, "It faces the camera and shows through roofs")
 	var joined: IncomePopup3D = popups.show_income(200.0, site)
-	check(joined == first and first != null and first.text == "+DM 500", "A payment soon after joins the open popup")
+	check(joined == first and first != null and first.text == "+500 DM", "A payment soon after joins the open popup")
 	if first != null:
 		first.advance(0.01)
 		check(first.scale.x > 1.0, "Joining makes the text swell: %.2f" % first.scale.x)
 	if first != null:
 		first.advance(IncomePopups.MERGE_SECONDS + 0.1)
 	var later: IncomePopup3D = popups.show_income(100.0, site)
-	check(later != null and later != first and later.text == "+DM 100", "A later payment opens a new popup")
+	check(later != null and later != first and later.text == "+100 DM", "A later payment opens a new popup")
 	var other := Node3D.new()
 	tree.root.add_child(other)
 	var elsewhere: IncomePopup3D = popups.show_income(50.0, other)
@@ -95,6 +95,7 @@ func test_signal_and_refusals() -> bool:
 	var popups: IncomePopups = nodes[0]
 	SignalBus.income_earned.emit(250.0, nodes[1])
 	check(popups.get_child_count() == 1, "SignalBus.income_earned shows a popup")
+	check(IncomePopup3D.text_for(-1200.0) == "−1,200 DM" and IncomePopup3D.text_for(250.0) == "+250 DM", "Costs have a minus")
 	check(popups.show_income(0.0, nodes[1]) == null and popups.show_income(-5.0, nodes[1]) == null, "No money, no popup")
 	check(popups.show_income(100.0, null) == null, "No site, no popup")
 	var detached := Node3D.new()

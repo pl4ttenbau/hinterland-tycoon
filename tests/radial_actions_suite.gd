@@ -156,15 +156,20 @@ func run() -> void:
 		var previous_blocked := UiState.movement_blocked
 		check(handler._on_action_triggered(action_key), "Menu action opens its dialog: " + action_key)
 		var dialog: GameDialog = UiState.current_diag
-		var expected_key := "GameMenuDialog" if action_key == "Game Menu" else "CompanyInfoDialog"
+		var expected_key := "GameMenuDialog" if action_key == "Game Menu" else "WorldDialog"
 		check(is_instance_valid(dialog) and dialog.dialog_key == expected_key, "Correct named dialog is registered")
 		if action_key == "Company":
-			check(dialog.get_node("%Cash").text == CompanyData.format_cash(player.company.cash), "Company shows the player's cash reserves")
-			player.company.record_delivery(1.5, 3, 300.0)
-			check(dialog.get_node("%PassengerTotal").text == "3" and dialog.get_node("%CargoTotal").text == "1.5", "Company totals refresh while the dialog is open")
-			check(dialog.get_node("%Income").text == "DM 675.00", "Company shows income at the fixed transport rates")
+			check((dialog.get_node("%Tabs") as CategoryTabs).current_tab == WorldDialog.Page.COMPANY and dialog.get_node("%Company").visible, "The world dialog opens on its Company tab")
+			var company_tab: CompanyTab = dialog.get_node("%Company")
+			check(company_tab.get_node("%Cash").text == DecimalStringHelper.money(player.company.cash), "Company shows the player's cash reserves")
+			player.company.record_delivery(1.5, 3, 675.0)
+			check(company_tab.get_node("%PassengerTotal").text == "3" and company_tab.get_node("%CargoTotal").text == "1.5", "Company totals refresh while the dialog is open")
+			check(company_tab.get_node("%Income").text == "675 DM", "Company shows the income")
 		else:
-			check(dialog.get_node("%Content").get_child_count() == 0, "Game menu remains an empty shell")
+			var quit_button: Button = dialog.get_node("%OkButton")
+			# Not pressed here: that would end the test.
+			check(quit_button.visible and quit_button.text == "Quit game" and quit_button.pressed.is_connected(dialog._quit), "The game menu can quit the game")
+			check(dialog.get_node("%CancelButton").has_focus(), "A stray Enter goes back to the game")
 		check(UiState.movement_blocked and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "Dialog suspends world input")
 		check(not handler._on_action_triggered(action_key), "Cannot open a duplicate dialog")
 		dialog.get_node("%CancelButton").pressed.emit()
@@ -232,6 +237,32 @@ func run() -> void:
 	if radial.tween.is_running():
 		await radial.tween.finished
 	check(not radial.visible and not UiState.movement_blocked, "Escape cancels even during opening and restores input")
+	# A long click without choosing anything, as touchpads make them, keeps the menu open.
+	menu._input(press)
+	if radial.tween.is_running():
+		await radial.tween.finished
+	radial.selected = -1
+	radial.msecs_at_opened = Time.get_ticks_msec() - 500
+	radial._handle_mouse_buttons(release)
+	check(radial.visible and radial.state == radial.MenuState.open, "A long click without a choice keeps the menu open")
+	# C closes it, and opens it again.
+	var key_c := InputEventKey.new()
+	key_c.physical_keycode = KEY_C
+	key_c.pressed = true
+	radial._radial_input(key_c)
+	if radial.tween.is_running():
+		await radial.tween.finished
+	check(not radial.visible and not UiState.movement_blocked, "C closes the menu")
+	var ctrl_c := key_c.duplicate() as InputEventKey
+	ctrl_c.ctrl_pressed = true
+	menu._input(ctrl_c)
+	check(not radial.visible, "Ctrl+C is not the menu key")
+	menu._input(key_c)
+	check(radial.visible and UiState.movement_blocked, "C opens the menu")
+	radial._radial_input(key_c)
+	if radial.tween.is_running():
+		await radial.tween.finished
+	check(not radial.visible and not UiState.movement_blocked, "C closes it even while it is opening")
 	# Prevent the deferred selected action from operating on test doubles.
 	handler.free()
 	menu.free()
@@ -481,9 +512,9 @@ func _test_survey_marker(handler: ActionHandler, prospecting: ProspectingManager
 	hud.add_child(button)
 	var cash: Label = hud.get_node("OuterBottomBar/ButtomBarLaybout/CashPanel/Margin/Cash")
 	var company := CompanyData.current()
-	check(cash.text.contains("DM 1,000,000.00"), "Cash is visible in the game HUD")
-	company.spend(1)
-	check(cash.text.contains("DM 999,999.00"), "The HUD updates immediately after a purchase")
+	check(cash.text.contains("1 Mio DM"), "Cash is visible in the game HUD")
+	company.spend(10_000)
+	check(cash.text.contains("990K DM"), "The HUD updates immediately after a purchase")
 	await get_tree().process_frame
 	get_viewport().push_input(press, true)
 	get_viewport().push_input(release, true)
@@ -544,7 +575,7 @@ func _test_build(handler: ActionHandler, body: BasicFpsPlayer) -> void:
 		check(options.get_node(tab[1]).visible and options.get_node("Empty").visible != any_available, "%s tab shows its tools or an empty state" % tab[1])
 	tabs.get_child(0).pressed.emit()
 	var mine := options.get_node("Industry/Mine") as Button
-	check(mine != null and mine.text.contains("DM 10,000.00"), "Mine reads its construction cost from the scene")
+	check(mine != null and mine.text.contains("10K DM"), "Mine reads its construction cost from the scene")
 	if mine == null:
 		picker.close_all()
 		await get_tree().process_frame
@@ -685,7 +716,7 @@ func _confirm_coal_mine(preview: BuildPreview, world: WorldMapScene, camera: Cam
 	var mine: Industry3D = spawner.storage.get_containers()[0]
 	check(mine.global_position.is_equal_approx(selected_position), "The live mine occupies the selected site")
 	check(absf(rad_to_deg(mine.global_basis.get_euler().y) - 40.0) < 0.01, "It is turned like the preview: %f" % rad_to_deg(mine.global_basis.get_euler().y))
-	check(mine.industry.ind_type.produces.size() == 1 and GameTypes.get_ind_type("COAL_MINE").produces[0].res_modifier == 4.0, "The site recipe has one output and preserves the authored coal mine recipe")
+	check(mine.industry.ind_type.produces.size() == 1 and GameTypes.get_ind_type("COAL_MINE").produces[0].amount == 4.0, "The site recipe has one output and preserves the authored coal mine recipe")
 	var production: IndustryProduction = mine.get_node("Production")
 	var starting_reserves: float = MineralReserve.total(mine.industry.mine_reserves)
 	check(production.run_cycle() == IndustryProduction.BatchResult.COMPLETED, "The placed mine runs the standard production batch")

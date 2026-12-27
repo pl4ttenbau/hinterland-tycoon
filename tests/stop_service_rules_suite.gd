@@ -47,8 +47,8 @@ func _setup() -> void:
 	spawner = IndustrySpawner.new()
 	tree.root.add_child(spawner)
 	Managers.industries = spawner
-	_stop(1, _industry("test_farm", TransformedGood.of_dict({}), TransformedGood.of_dict({"grains": 1})))
-	var bakery_stop: RoadStationData = _stop(2, _industry("test_bakery", TransformedGood.of_dict({"grains": 2, "milk": 1}), TransformedGood.of_dict({"bread": 1})))
+	_stop(1, _industry("test_farm", RecipeItem.of_dict({}), RecipeItem.of_dict({"grains": 1})))
+	var bakery_stop: RoadStationData = _stop(2, _industry("test_bakery", RecipeItem.of_dict({"grains": 2, "milk": 1}), RecipeItem.of_dict({"bread": 1})))
 	interchange = InterchangeData.new()
 	interchange.num = 20
 	interchange.interchange_name = "Bakery station"
@@ -56,7 +56,7 @@ func _setup() -> void:
 	interchange.connections.connect_industry(bakery_stop.connections.industries[0].industry)
 	bakery_stop.interchange = interchange
 	interchange.stops.append(bakery_stop)
-	_stop(3, _industry("test_sawmill", TransformedGood.of_dict({"lumber": 1}), TransformedGood.of_dict({"boards": 1})))
+	_stop(3, _industry("test_sawmill", RecipeItem.of_dict({"lumber": 1}), RecipeItem.of_dict({"boards": 1})))
 
 func _teardown() -> void:
 	for industry: IndustryData in industries:
@@ -64,7 +64,7 @@ func _teardown() -> void:
 	Managers.industries = old_industries
 	spawner.free()
 
-func _industry(key: String, requires: Array[TransformedGood], produces: Array[TransformedGood]) -> IndustryData:
+func _industry(key: String, requires: Array[RecipeItem], produces: Array[RecipeItem]) -> IndustryData:
 	var recipe := IndustryType.new(key, key, null, 0, requires, produces)
 	var industry := IndustryData.new(key, Vector3.ZERO, recipe)
 	industries.append(industry)
@@ -103,7 +103,7 @@ func _goods(service: StopServiceRules.Service, kind: RouteAction.Kind) -> Array[
 			return action.goods
 	return []
 
-static func freight(category: BaseGoodsType.ResourceCategory) -> GoodsCapacity:
+static func freight(category: GoodsType.ResourceCategory) -> GoodsCapacity:
 	return GoodsCapacity.of(10, category)
 #endregion
 
@@ -146,18 +146,18 @@ func test_route_without_repeat() -> bool:
 ## A tanker only gets liquids, a freight truck only freight.
 func test_capacity_filter() -> bool:
 	var plan := _plan([_point(1), _point(2)])
-	var tanker := StopServiceRules.service_at(plan, 0, stops, freight(BaseGoodsType.ResourceCategory.LIQUID))
+	var tanker := StopServiceRules.service_at(plan, 0, stops, freight(GoodsType.ResourceCategory.LIQUID))
 	check(_goods(tanker, RouteAction.Kind.LOAD) == [MILK], "A tanker loads milk only: %s" % [_goods(tanker, RouteAction.Kind.LOAD)])
-	var bulk := StopServiceRules.service_at(plan, 0, stops, freight(BaseGoodsType.ResourceCategory.AGGREGATE))
+	var bulk := StopServiceRules.service_at(plan, 0, stops, freight(GoodsType.ResourceCategory.AGGREGATE))
 	check(_goods(bulk, RouteAction.Kind.LOAD) == [GRAINS], "A bulk truck loads grains only")
-	var truck := StopServiceRules.service_at(plan, 0, stops, freight(BaseGoodsType.ResourceCategory.FREIGHT))
+	var truck := StopServiceRules.service_at(plan, 0, stops, freight(GoodsType.ResourceCategory.FREIGHT))
 	check(truck.is_empty(), "A box truck has nothing to do at the farm")
 	return true
 
 ## A bus serves passengers automatically, but only at stops in an interchange, and moves no goods.
 func test_passengers() -> bool:
 	var plan := _plan([_point(1), _point(2)])
-	var bus := freight(BaseGoodsType.ResourceCategory.PASSENGER)
+	var bus := freight(GoodsType.ResourceCategory.PASSENGER)
 	var at_bakery := StopServiceRules.service_at(plan, 1, stops, bus)
 	check(at_bakery.serve_passengers, "A bus serves passengers at a stop in an interchange")
 	check(at_bakery.actions.is_empty(), "A bus moves no goods")
@@ -183,7 +183,7 @@ func test_pass_through() -> bool:
 	var plan := _plan([_point(1), _point(2, EnumStopService.PASS_THROUGH)])
 	check(StopServiceRules.service_at(plan, 1, stops, null).is_empty(), "Passing through serves nothing")
 	check(StopServiceRules.loaded_goods(plan, 0, stops).is_empty(), "Nothing is loaded for a stop the vehicle only passes")
-	var bus := freight(BaseGoodsType.ResourceCategory.PASSENGER)
+	var bus := freight(GoodsType.ResourceCategory.PASSENGER)
 	check(not StopServiceRules.service_at(plan, 1, stops, bus).serve_passengers, "Passing through serves no passengers either")
 	return true
 
@@ -210,8 +210,8 @@ func test_mode_keys() -> bool:
 
 ## One answer for "are passengers served here", per mode and vehicle.
 func test_serves_passengers() -> bool:
-	var bus := freight(BaseGoodsType.ResourceCategory.PASSENGER)
-	var truck := freight(BaseGoodsType.ResourceCategory.FREIGHT)
+	var bus := freight(GoodsType.ResourceCategory.PASSENGER)
+	var truck := freight(GoodsType.ResourceCategory.FREIGHT)
 	check(StopServiceRules.serves_passengers(_point(2), stops, bus), "AUTO serves passengers at an interchange stop for a bus")
 	check(not StopServiceRules.serves_passengers(_point(2), stops, truck), "AUTO serves none for a truck")
 	check(StopServiceRules.serves_passengers(_point(2), stops, null), "AUTO serves passengers for an unknown vehicle, as it keeps every good")
@@ -233,9 +233,9 @@ func test_transit_route() -> bool:
 	sawmill_stop.interchange = second
 	second.stops.append(sawmill_stop)
 	var plan := _plan([_point(1), _point(2), _point(3)])
-	var bus_route: TransitRoute = RouteTransitBuilder.build(plan, stops, Callable(), EnumInfrDomain.ROAD, freight(BaseGoodsType.ResourceCategory.PASSENGER))
+	var bus_route: TransitRoute = RouteTransitBuilder.build(plan, stops, Callable(), EnumInfrDomain.ROAD, freight(GoodsType.ResourceCategory.PASSENGER))
 	check(bus_route != null and str(bus_route.stops) == "[20, 30]", "A bus on AUTO stops visits both interchanges: %s" % [bus_route.stops if bus_route != null else null])
-	check(RouteTransitBuilder.build(plan, stops, Callable(), EnumInfrDomain.ROAD, freight(BaseGoodsType.ResourceCategory.FREIGHT)) == null, "A truck carries no passengers")
+	check(RouteTransitBuilder.build(plan, stops, Callable(), EnumInfrDomain.ROAD, freight(GoodsType.ResourceCategory.FREIGHT)) == null, "A truck carries no passengers")
 	sawmill_stop.interchange = null
 	return true
 

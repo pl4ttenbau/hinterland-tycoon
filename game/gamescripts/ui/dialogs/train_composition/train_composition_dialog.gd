@@ -59,7 +59,7 @@ func _selected_index() -> int:
 func _redraw_train() -> void:
 	var price: int = vehicle_rows.purchase_price()
 	%OkButton.disabled = price < 0
-	%OkButton.text = "Buy train · %s" % CompanyData.format_cash(price) if price >= 0 else "Buy train"
+	%OkButton.text = "Buy train · %s" % DecimalStringHelper.money(price) if price >= 0 else "Buy train"
 	# An error was about the train as it was before this change.
 	clear_status()
 	for child: Node in %TrainVehicles.get_children():

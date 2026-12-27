@@ -1,4 +1,6 @@
-## Shared transactions for manual transfers and automatic route actions.
+## Shared transactions for manual transfers and automatic route actions. Moves the goods; what is bought and sold on the
+## way is up to GoodsTrade.
+@icon("res://assets/icons/inventory/inventory_transfer_service.svg")
 class_name InventoryTransferService extends RefCounted
 
 const REACH_METRES: float = 20.0
@@ -16,7 +18,10 @@ static func validate(source: InventoryEndpoint, target: InventoryEndpoint, stack
 		return "The destination cannot carry this resource category."
 	if target.component().free_capacity(stack.good_key) + 0.00001 < amount:
 		return "There is not enough free capacity."
-	return ""
+	var company := CompanyData.current()
+	var cost: float = GoodsTrade.of(source, target, stack.good_key, amount).cost
+	# What costs nothing always works, even with an empty account.
+	return company.spending_error(cost) if company != null and cost > 0.0 else ""
 
 ## Physical access is also required for disembarking passengers, even though
 ## their completed trip does not consume any destination inventory capacity.
@@ -34,14 +39,24 @@ static func validate_access(source: InventoryEndpoint, target: InventoryEndpoint
 static func _validate_stock(source: InventoryEndpoint, stack: InventoryStack, amount: float) -> String:
 	if stack == null or not is_finite(amount) or amount <= 0:
 		return "Choose a resource and a positive quantity."
-	var good: BaseGoodsType = GameTypes.resource_types.get(stack.good_key)
+	var good: GoodsType = GameTypes.resource_types.get(stack.good_key)
 	if good == null or (not good.is_passenger() and stack.destination_interchange != -1) or stack.destination_interchange < -1:
 		return "Invalid resource or passenger destination."
 	if good.is_passenger() and not is_equal_approx(amount, roundf(amount)):
 		return "Passengers must be transferred in whole numbers."
 	if source.inventory().stack_amount(stack.good_key, stack.destination_interchange) < amount:
 		return "There is not enough stock in that group."
+	if loadable(source.inventory(), stack) < amount:
+		return "Already sold to the industries here."
 	return ""
+
+## How much of a stock row may be taken away: all but what the industries there have bought (GoodsOwners).
+static func loadable(stock: GoodsInventory, stack: InventoryStack) -> float:
+	if stack.destination_interchange >= 0:
+		return stock.stack_amount(stack.good_key, stack.destination_interchange)
+	var company := CompanyData.current()
+	var companys: float = stock.owners.amount_of(stack.good_key, company.as_owner) if company != null else 0.0
+	return stock.unowned_amount(stack.good_key) + companys
 
 ## Keep the carriers' CargoOrigins in step with `amount` of cargo `key` moving from `source` to
 ## `target`. Returns where it was loaded: origin inventory instance id → amount.
@@ -50,12 +65,12 @@ static func _track_origins(source: InventoryEndpoint, target: InventoryEndpoint,
 	var parts: Dictionary
 	# Carriers (InventoryRoles.CARRIERS) remember where their cargo came from; hand those records on.
 	if InventoryRoles.is_carrier(source.entity_type):
-		parts = source.inventory().deliveries.origins.take(key, amount, target_id)
+		parts = source.inventory().origins.take(key, amount, target_id)
 	else:
 		# Out of a stop or an industry: that is where it was loaded.
 		parts = {source.inventory().get_instance_id(): amount}
 	if InventoryRoles.is_carrier(target.entity_type):
-		target.inventory().deliveries.origins.add(key, parts)
+		target.inventory().origins.add(key, parts)
 	return parts
 
 ## Keep the passengers' origins (where they first boarded, for their fare: PassengerFares) in step
@@ -67,7 +82,7 @@ static func _track_origins(source: InventoryEndpoint, target: InventoryEndpoint,
 static func _track_passenger_origins(source: InventoryEndpoint, target: InventoryEndpoint, key: StringName,
 		destination: int, amount: float) -> void:
 	var origin_key: StringName = PassengerFares.origin_key(key, destination)
-	var parts: Dictionary = source.inventory().deliveries.origins.take(origin_key, amount)
+	var parts: Dictionary = source.inventory().origins.take(origin_key, amount)
 	if not InventoryRoles.is_carrier(source.entity_type):
 		var recorded: float = 0.0
 		for origin: int in parts:
@@ -75,7 +90,7 @@ static func _track_passenger_origins(source: InventoryEndpoint, target: Inventor
 		if recorded < amount:
 			var source_id: int = source.inventory().get_instance_id()
 			parts[source_id] = float(parts.get(source_id, 0.0)) + amount - recorded
-	target.inventory().deliveries.origins.add(origin_key, parts)
+	target.inventory().origins.add(origin_key, parts)
 
 ## Compare the actual shared stock so every access point at the destination
 ## completes the trip, regardless of which physical stop the vehicle reached.
@@ -88,12 +103,15 @@ static func completes_passenger_trip(target: InventoryEndpoint, stack: Inventory
 static func maximum(source: InventoryEndpoint, target: InventoryEndpoint, stack: InventoryStack) -> float:
 	if source == null or target == null or stack == null or not source.available() or not target.available():
 		return 0
-	var amount: float = source.inventory().stack_amount(stack.good_key, stack.destination_interchange)
+	var amount: float = loadable(source.inventory(), stack)
 	if not completes_passenger_trip(target, stack):
 		amount = minf(amount, target.component().free_capacity(stack.good_key))
-	var good: BaseGoodsType = GameTypes.resource_types.get(stack.good_key)
+	var good: GoodsType = GameTypes.resource_types.get(stack.good_key)
 	if good != null and good.is_passenger():
 		amount = floorf(amount)
+	var company := CompanyData.current()
+	if company != null and amount > 0.0:
+		amount = GoodsTrade.affordable(source, target, stack.good_key, amount, company.cash)
 	return amount if validate(source, target, stack, amount).is_empty() else 0.0
 
 ## Move as much of one stock row as the target takes, as automatic services do (route stops,
@@ -136,29 +154,23 @@ static func transfer(source: InventoryEndpoint, target: InventoryEndpoint, stack
 		transaction.change(from, key, destination, -amount)
 		var pay_fare := func() -> void:
 			# Their origin records leave with them, paid or not.
-			var origins: Dictionary = from.deliveries.origins.take(PassengerFares.origin_key(key, destination), amount)
+			var origins: Dictionary = from.origins.take(PassengerFares.origin_key(key, destination), amount)
 			# Fares are paid for passengers a company vehicle brings, not for ones the player walks over.
 			if company != null and InventoryRoles.is_deliverer(source.entity_type):
 				var fares: float = PassengerFares.total(origins, amount, Managers.interchanges.by_num.get(destination))
 				company.record_delivery(0.0, roundi(amount), fares, source.anchor())
 		return "" if transaction.transact(pay_fare) else "Passenger stock changed before arrival."
 
-	var to: GoodsInventory = target.inventory()
-	# Read before the move: taking the stock out shrinks the source's delivered mark.
-	var pending_cargo: float = from.deliveries.delivered_amount(key)
-	transaction.change(from, key, destination, -amount).change(to, key, destination, amount)
+	var good: GoodsType = GameTypes.resource_types[key]
+	# The prices depend on the stock before the move, so the trade is worked out first.
+	var trade: GoodsTrade = GoodsTrade.of(source, target, key, amount) if good.is_cargo() else null
+	if trade != null:
+		trade.add_changes(transaction)
+	else:
+		transaction.change(from, key, destination, -amount).change(target.inventory(), key, destination, amount)
 	var bookkeeping := func() -> void:
-		var good: BaseGoodsType = GameTypes.resource_types[key]
-		var origins: Dictionary = _track_origins(source, target, key, amount) if good.is_cargo() else {}
-		# Delivered cargo moved on stays delivered (a stop's delivered stock loaded onwards).
-		var moved_delivery: float = minf(amount, pending_cargo)
-		# A company vehicle unloading at a stop or an industry delivers (InventoryRoles.counts_as_delivery).
-		if company != null and good.is_cargo() and InventoryRoles.counts_as_delivery(source.entity_type, target.entity_type):
-			# Only what didn't come from this very place is delivered; the rest is just put back.
-			var target_id: int = to.get_instance_id()
-			moved_delivery = maxf(0.0, amount - float(origins.get(target_id, 0.0)))
-			TransportCredit.credit(key, origins, target_id, target.position())
-		to.deliveries.mark_delivered(key, moved_delivery)
+		if trade != null:
+			trade.book(_track_origins(source, target, key, amount))
 		# Passengers taken on from a stop count as picked up for its town (lines 7c, TownSatisfaction).
 		if good.is_passenger() and destination >= 0:
 			_track_passenger_origins(source, target, key, destination, amount)
@@ -166,6 +178,5 @@ static func transfer(source: InventoryEndpoint, target: InventoryEndpoint, stack
 			SignalBus.passengers_boarded.emit(from, roundi(amount))
 	if transaction.transact(bookkeeping):
 		return ""
-	# Change 0 takes the stock out of the source, change 1 puts it into the target.
-	return "Source inventory changed; select the resource again." if transaction.failed_at == 0 \
+	return "Source inventory changed; select the resource again." if transaction.changes[transaction.failed_at].inventory == from \
 		else "The destination rejected the transfer."

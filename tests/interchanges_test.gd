@@ -142,7 +142,6 @@ func test_mixed_loading() -> bool:
 	var bus: BusStop3D = coordinator.road_stops.containers_by_num[13]
 	self.check(bus.station == road and bus.get_node("Model").get_child_count() == 2, "BOTH creates two shelters for one logical bus stop")
 	self.check(bus.get_node("Model/Shelter").global_position.distance_to(bus.get_node("Model/OppositeShelter").global_position) > 7.9, "The two shelters occupy opposite road sides")
-	test_legacy_passenger_destinations(interchange)
 	var bus_sign: StationSign3D = bus.get_node("StationSign3D")
 	var inventory: GoodsInventory = interchange.inventory
 	inventory.change_stack(&"passenger", rail.num, 2)
@@ -155,7 +154,7 @@ func test_mixed_loading() -> bool:
 	inventory.remove("lumber", 4)
 	check(test_shared_stock(rail_view, bus), "Shared-stock test completed")
 	check(test_station_dialogs(rail.platform_view, bus), "Station dialogs test completed")
-	test_town_wealth_from_shared_stock(bus, town)
+	test_plant_on_shared_stock(bus, town)
 	coordinator.road_stops.spawn_stops()
 	self.check(coordinator.road_stops.containers_by_num.size() == 1, "Repeated road spawning does not duplicate stops")
 	self.check(coordinator.load_map_data(key) == ERR_ALREADY_IN_USE, "Repeated map loading cannot duplicate network resources")
@@ -171,14 +170,6 @@ func test_mixed_loading() -> bool:
 	MapPaths.use_default_root()
 	GlobalState.station_objs.clear()
 	return true
-
-func test_legacy_passenger_destinations(interchange: InterchangeData) -> void:
-	var stock := GoodsInventory.new()
-	stock.add("passenger", 4)
-	# Stops 12 and 13 share interchange 7. Stop 999 was deleted from the map.
-	stock.passengers.legacy_by_stop = {&"passenger": {12: 1.0, 13: 2.0, 999: 1.0}}
-	check(stock.stack_amount(&"passenger", interchange.num) == 3, "Old stop targets merge into the destination interchange")
-	check(stock.stack_amount(&"passenger") == 1 and stock.get_amount("passenger") == 4, "A deleted legacy target becomes unassigned without losing stock")
 
 func test_shared_stock(rail_view: RailStation3D, bus: BusStop3D) -> bool:
 	var interchange: InterchangeData = rail_view.station.interchange
@@ -222,7 +213,7 @@ func test_shared_stock(rail_view: RailStation3D, bus: BusStop3D) -> bool:
 	delivery.free()
 	return true
 
-func test_town_wealth_from_shared_stock(bus: BusStop3D, station_town: TownData) -> void:
+func test_plant_on_shared_stock(bus: BusStop3D, station_town: TownData) -> void:
 	var site: Vector3 = bus.global_position
 	var nearest_town := TownData.new()
 	nearest_town.town_name = "Nearby town"
@@ -243,8 +234,7 @@ func test_town_wealth_from_shared_stock(bus: BusStop3D, station_town: TownData) 
 
 	var production: IndustryProduction = building.get_node("Production")
 	check(production.run_cycle() == IndustryProduction.BatchResult.COMPLETED, "The plant consumes the shared coal")
-	check(is_equal_approx(nearest_town.wealth, 0.4) and station_town.wealth == 0.0,
-		"Wealth goes to the industry's town even when the station belongs to another town")
+	check(nearest_town.wealth == 0.0 and station_town.wealth == 0.0, "A power plant makes no town rich, only shops do")
 
 	building.free()
 	nearest_center.free()

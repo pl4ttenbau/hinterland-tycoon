@@ -68,7 +68,7 @@ func resolve(roads: RoadStore, stops: Dictionary, depots: Array[RoadDepotData], 
 func passenger_service_error(stops: Dictionary, capacity: GoodsCapacity) -> String:
 	if RouteTransitBuilder.stop_interchange(self, stops) < 0:
 		return "Automatic passenger service needs a stop that belongs to an interchange."
-	if capacity == null or capacity.goods_cat != BaseGoodsType.ResourceCategory.PASSENGER:
+	if capacity == null or capacity.goods_cat != GoodsType.ResourceCategory.PASSENGER:
 		return "This vehicle cannot carry passengers."
 	return ""
 

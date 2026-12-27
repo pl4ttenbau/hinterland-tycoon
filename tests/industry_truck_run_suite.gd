@@ -46,7 +46,7 @@ func run(scene_tree: SceneTree) -> int:
 	for frame: int in range(4):
 		await tree.process_frame
 
-	for test: StringName in [&"test_drive", &"test_not_the_players", &"test_click", &"test_in_the_way", &"test_goods", &"test_players_goods", &"test_target_full", &"test_cannot_go_on", &"test_stuck", &"test_cannot_leave"]:
+	for test: StringName in [&"test_drive", &"test_not_the_players", &"test_click", &"test_in_the_way", &"test_goods", &"test_players_goods", &"test_shop_pays", &"test_fetched", &"test_target_full", &"test_cannot_go_on", &"test_stuck", &"test_cannot_leave"]:
 		_make_industries()
 		if await call(test) != true:
 			check(false, "%s aborted" % test)
@@ -67,7 +67,7 @@ func _make_industries() -> void:
 	sender.industry.record_production(40.0)
 
 func _industry(label: String, requires: Dictionary, produces: Dictionary) -> Industry3D:
-	var recipe := IndustryType.new(label, label, null, 0, TransformedGood.of_dict(requires), TransformedGood.of_dict(produces))
+	var recipe := IndustryType.new(label, label, null, 0, RecipeItem.of_dict(requires), RecipeItem.of_dict(produces))
 	var industry := IndustryData.new(label, Vector3.ZERO, recipe)
 	var interchange := InterchangeData.new()
 	interchange.connections.connect_industry(industry)
@@ -100,7 +100,7 @@ func _finish(drive: IndustryTruckRun, frames: int = 2700) -> Array[bool]:
 	await tree.process_frame
 	return results
 
-## A trip with 12 boards between two nodes of the road, for 400 DM that earn 1,200.
+## A trip with 12 boards between two nodes of the road, for 400 DM.
 func _trip(from: int, to: int) -> IndustryTruckTrip:
 	var trip := IndustryTruckTrip.new()
 	trip.sender = sender
@@ -108,7 +108,6 @@ func _trip(from: int, to: int) -> IndustryTruckTrip:
 	trip.good = &"boards"
 	trip.amount = 12.0
 	trip.rent = 400.0
-	trip.earnings = 1200.0
 	trip.truck = GameTypes.get_veh_type("ifa_w50_covered") as RoadVehicleTypeData
 	trip.road = network.find_path(road.nodes[from], road.nodes[to])
 	return trip
@@ -202,6 +201,40 @@ func test_click() -> bool:
 	Input.mouse_mode = old_mouse
 	return true
 
+## A shop pays for what the truck brings, but never more than it has by then.
+func test_shop_pays() -> bool:
+	target.industry.ind_type.shop_kind = EnumShopKind.STORE
+	target.industry.wealth = 1000.0
+	var start: float = sender.industry.wealth
+	var results: Array[bool] = await _finish(IndustryTruckRun.start(_trip(0, 3)))
+	check(results == ([true] as Array[bool]) and _boards(target) == 12.0, "The boards arrive")
+	check(target.industry.wealth == 0.0, "They cost more than the shop has, so it gives all of it: %.2f" % target.industry.wealth)
+	check(is_equal_approx(sender.industry.wealth, start - 400.0 + 1000.0), "The sender gets that, less the rent: %.2f" % sender.industry.wealth)
+	return true
+
+## The yard orders the boards itself: it pays the rent at once and the goods on arrival.
+func test_fetched() -> bool:
+	var trip: IndustryTruckTrip = _trip(0, 3)
+	trip.fetched = true
+	trip.earnings = 2000.0
+	target.industry.wealth = 2399.0
+	check(IndustryTruckRun.start(trip) == null and target.industry.wealth == 2399.0, "2,399 DM aren't enough for goods and rent")
+	target.industry.wealth = 5000.0
+	var start: float = sender.industry.wealth
+	var drive: IndustryTruckRun = IndustryTruckRun.start(trip)
+	check(drive != null, "5,000 are")
+	if drive == null:
+		return true
+	check(drive.vehicle.owned_by == target.industry.as_owner, "The truck is the yard's")
+	check(IndustryTruckRun.ordered_by(target) == drive and IndustryTruckRun.ordered_by(sender) == null and IndustryTruckRun.sent_by(sender) == drive, "The Industries tab finds it for both")
+	check(target.industry.wealth == 4600.0 and sender.industry.wealth == start, "So far only the rent is paid")
+	var results: Array[bool] = await _finish(drive)
+	check(results == ([true] as Array[bool]), "It arrives")
+	check(is_equal_approx(target.industry.wealth, 2600.0) and is_equal_approx(sender.industry.wealth, start + 2000.0), "Now the boards are paid for, too")
+	var bought: OwnedGoods = target.get_inventory().owners.goods_of(&"boards", target.industry.as_owner)
+	check(bought != null and bought.amount == 12.0 and is_equal_approx(bought.paid, 2400.0), "They are the yard's, and cost it the rent as well")
+	return true
+
 ## Nothing else is placed where it stands, and its road can't be split under it.
 func test_in_the_way() -> bool:
 	check(Managers.roads._split_blocker(road) == OK, "The empty road can be split")
@@ -228,9 +261,12 @@ func test_goods() -> bool:
 	check(IndustriesTab.title_for(sender) == "Connections of Sawmill · Truck to Yard: 12 Boards", "The Industries tab says where it goes: %s" % IndustriesTab.title_for(sender))
 	check(await _finish(drive) == ([true] as Array[bool]), "The truck delivers")
 	check(_boards(target) == 12.0 and _boards(sender) == 28.0, "The yard has the 12 boards")
-	check(sender.industry.wealth == wealth + 800.0, "The sender earned 1,200: %.0f" % sender.industry.wealth)
+	# 12 boards into the empty room for 60: 143 % of 250 DM on average.
+	check(is_equal_approx(sender.industry.wealth, wealth - 400.0 + 4290.0), "The sender earned the yard's price, 4,290: %.0f" % sender.industry.wealth)
+	var bought: OwnedGoods = target.get_inventory().owners.goods_of(&"boards", target.industry.as_owner)
+	check(bought != null and bought.amount == 12.0 and is_equal_approx(bought.paid, 4290.0), "The boards belong to the yard, so the player can't take them")
 	check(sender.industry.own_transported_total == 12.0 and sender.industry.transported_total == 0.0, "It counts as the sender's own transport, not the player's")
-	check(target.get_inventory().deliveries.delivered_amount(&"boards") == 0.0, "The player won't be paid for them")
+	check(target.get_inventory().owners.amount_of(&"boards", player.company.as_owner) == 0.0, "The player won't be paid for them")
 	check(player.company.cash == CompanyData.STARTING_CASH and player.company.cargo_delivered == 0.0, "nor has been")
 	check(IndustriesTab.title_for(sender) == "Connections of Sawmill", "Nothing under way any more")
 	sender.industry.record_transport(100.0)
@@ -241,10 +277,11 @@ func test_goods() -> bool:
 
 ## Boards the player unloaded at the sender's station stay there, and stay the player's.
 func test_players_goods() -> bool:
-	sender.get_inventory().deliveries.mark_delivered(&"boards", 28.0)
+	var players: OwnerData = OwnerData.of(EnumOwnerKind.PLAYER, "Player", 0.0)
+	sender.get_inventory().owners.add(&"boards", 28.0, players)
 	var drive: IndustryTruckRun = IndustryTruckRun.start(_trip(0, 3))
 	check(drive != null, "The 12 of its own can go")
-	check(sender.get_inventory().deliveries.delivered_amount(&"boards") == 28.0, "The player's 28 are still marked")
+	check(sender.get_inventory().owners.amount_of(&"boards", players) == 28.0, "The player's 28 are still marked")
 	if drive != null:
 		drive.vehicle.free()
 	check(IndustryTruckRun.start(_trip(0, 3)) == null and _boards(sender) == 28.0, "The rest is the player's, so no truck leaves")

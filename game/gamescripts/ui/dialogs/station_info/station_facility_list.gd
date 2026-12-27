@@ -41,9 +41,9 @@ func show_station(station: InterchangeData) -> void:
 ## "People wait 18 min on average · Room for 90 people and 60 cargo": the station with all its buildings.
 static func totals(station: InterchangeData) -> String:
 	return "People wait %s min on average · Room for %s people and %s cargo" % [
-		InventoryPresentation.quantity(station.patience_seconds() / 60.0),
-		InventoryPresentation.quantity(station.inventory.capacity(true)),
-		InventoryPresentation.quantity(station.inventory.capacity(false))]
+		InventoryPresentationHelper.quantity(station.patience_seconds() / 60.0),
+		InventoryPresentationHelper.quantity(station.inventory.capacity(true)),
+		InventoryPresentationHelper.quantity(station.inventory.capacity(false))]
 
 
 ## Forget a first press, e.g. because the player is about to remove something else.

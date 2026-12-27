@@ -94,7 +94,7 @@ static func row(vehicle: Node) -> PackedStringArray:
 static func kind(vehicle: Node) -> String:
 	if vehicle is RoadVehicle3D:
 		var capacity: GoodsCapacity = RouteTransferService.capacity_of(vehicle)
-		return "Bus" if capacity != null and capacity.goods_cat == BaseGoodsType.ResourceCategory.PASSENGER else "Truck"
+		return "Bus" if capacity != null and capacity.goods_cat == GoodsType.ResourceCategory.PASSENGER else "Truck"
 	if vehicle is Train3D:
 		return "Tram" if vehicle.locomotive is TramVehicle3D else "Train"
 	return "Vehicle"

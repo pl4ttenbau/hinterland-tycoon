@@ -20,7 +20,7 @@ func vehicle() -> RoadVehicleTypeData:
 	definition.has_motor = true
 	definition.max_speed_kmh = 80
 	definition.motor_power_kw = 40.0
-	definition.capacity = GoodsCapacity.of(4, BaseGoodsType.ResourceCategory.PASSENGER)
+	definition.capacity = GoodsCapacity.of(4, GoodsType.ResourceCategory.PASSENGER)
 	return definition
 
 func test_incentives() -> bool:
@@ -56,7 +56,7 @@ func test_unknown_specs() -> bool:
 	definition.motor_power_kw = 40.0
 	definition.capacity = null
 	check(definition.get_purchase_price() == null, "Unknown capacity is unpriced")
-	definition.capacity = GoodsCapacity.of(4, BaseGoodsType.ResourceCategory.PASSENGER)
+	definition.capacity = GoodsCapacity.of(4, GoodsType.ResourceCategory.PASSENGER)
 	definition.has_motor = false
 	check(definition.get_purchase_price() == null, "Trailer pricing is not silently inferred")
 	return true
@@ -84,7 +84,7 @@ func test_catalog_and_dialog() -> bool:
 	check(types.size() == expected.size(), "Dialog includes all road types")
 	for index: int in range(types.size()):
 		dialog._on_vehicle_selected(index)
-		check(details.text.contains("Purchase price: DM %d" % expected[types[index].key]), "Selection updates the purchase price")
+		check(details.text.contains("Purchase price: %s" % DecimalStringHelper.money(expected[types[index].key])), "Selection updates the purchase price")
 	var first: RoadVehicleTypeData = types[0]
 	var original_speed: Variant = first.max_speed_kmh
 	var original_price: Variant = first.purchase_price

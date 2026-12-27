@@ -18,7 +18,7 @@ func _ready() -> void:
 	# 1. Content: one choice per resource found at this site.
 	_fill_resources()
 	# 2. Initial state: building needs at least one resource.
-	_build.text = "Build mine · %s" % CompanyData.format_cash(construction_cost)
+	_build.text = "Build mine · %s" % DecimalStringHelper.money(construction_cost)
 	_build.disabled = _resources.is_empty()
 	if _resources.is_empty():
 		show_status("There are no resources to mine at this site.", StatusTone.ERROR)

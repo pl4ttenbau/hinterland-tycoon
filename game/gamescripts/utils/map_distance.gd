@@ -20,4 +20,4 @@ static func km_from_player(place: Vector3) -> float:
 
 ## "4.2 km", or a dash for a negative distance.
 static func text(km: float) -> String:
-	return "%.1f km" % km if km >= 0.0 else NONE
+	return DecimalStringHelper.fixed(km, 1) + " km" if km >= 0.0 else NONE

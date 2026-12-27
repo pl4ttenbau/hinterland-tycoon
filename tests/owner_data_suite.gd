@@ -43,14 +43,14 @@ func test_company() -> bool:
 	check(company.spend(1000) and company.as_owner.money == CompanyData.STARTING_CASH - 1000.0 and company.spending == 1000, "Spending takes the owner's money and is booked")
 	company.cash = 10.0
 	check(company.as_owner.money == 10.0 and not company.spend(11) and company.spending == 1000, "Too little cash: nothing is booked")
-	company.record_delivery(2.0, 0)
-	check(company.as_owner.money == 10.0 + 2.0 * CompanyData.CARGO_UNIT_REWARD, "A delivery is earned by the owner")
+	company.record_delivery(2.0, 0, 500.0)
+	check(company.as_owner.money == 510.0, "A delivery is earned by the owner")
 	check(CompanyData.new().as_owner != company.as_owner, "Another company is another owner")
 	return true
 
 ## Its name follows the industry's, and no two industries share an owner.
 func test_industry() -> bool:
-	var recipe := IndustryType.new("MILL", "Sawmill", null, 0, [], TransformedGood.of_dict({"boards": 1}))
+	var recipe := IndustryType.new("MILL", "Sawmill", null, 0, [], RecipeItem.of_dict({"boards": 1}))
 	var mill := IndustryData.new("MILL", Vector3.ZERO, recipe)
 	var other := IndustryData.new("MILL", Vector3.ZERO, recipe)
 	check(mill.as_owner.kind == EnumOwnerKind.INDUSTRY and mill.as_owner.owner_name == "Sawmill", "An industry without a name of its own goes by its type")

@@ -68,5 +68,5 @@ theme_override_constants/margin_right = 14
 
 [node name="Cash" type="Label" parent="ButtomBarLaybout/CashPanel/Margin"]
 layout_mode = 2
-text = "Cash  DM 0.00"
+text = "Cash  0 DM"
 horizontal_alignment = 2

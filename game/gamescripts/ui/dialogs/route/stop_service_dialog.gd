@@ -69,7 +69,7 @@ func _ready() -> void:
 	_goods.setup(_capacity, destinations, StopGoodsRelevance.relevant(_stops.get(_point.target_num), _point, _auto_service()))
 	_goods.show_actions(_point.actions, _stops)
 	# Automatic passenger service only makes sense for vehicles that may carry passengers.
-	%ServePassengers.visible = _capacity == null or _capacity.goods_cat == BaseGoodsType.ResourceCategory.PASSENGER
+	%ServePassengers.visible = _capacity == null or _capacity.goods_cat == GoodsType.ResourceCategory.PASSENGER
 	%ServePassengers.set_pressed_no_signal(_point.serve_passengers)
 	%AutoPreview.text = "Auto would do: %s" % StopServicePresentation.summary(_auto_service())
 	_custom_filled = not _point.actions.is_empty() or _point.serve_passengers

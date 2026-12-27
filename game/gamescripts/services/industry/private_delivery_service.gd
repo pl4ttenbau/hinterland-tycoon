@@ -1,8 +1,9 @@
-## Private deliveries: sends the industries' rented trucks (doc/private-deliveries.md): about every two game hours, one industry of the map
-## sends one. Which one is drawn at random, richer ones more often.
+## Private deliveries: sends the industries' rented trucks (doc/private-deliveries.md). About every two game hours, one
+## industry of the map orders one: to send its goods to someone, or to fetch what it needs. Which one is drawn at random, by its cash. So the
+## popular ones look after themselves, and the poor and forgotten ones are left to the player (user, 2026-12-27).
 ##
 ## Drawing one instead of asking all keeps it sparing and cheap: only the drawn industry has to look for a way. When it
-## can't send, another is drawn, so a truck leaves as long as any industry has a sensible trip.
+## has no trip, another is drawn, so a truck leaves as long as any industry has a sensible one.
 ##
 ## Waits on the game clock, so it stands still while the world is paused. Made by WorldServicesCoordinator, one per
 ## session.
@@ -37,7 +38,7 @@ func _process(_delta: float) -> void:
 		send_one()
 
 
-## Let one industry send a truck now. Null when none can, or enough are on the road.
+## Let one industry order a truck now. Null when none can, or enough are on the road.
 func send_one() -> IndustryTruckRun:
 	if not is_instance_valid(Managers.industries) or not is_instance_valid(Managers.roads) or not is_instance_valid(Managers.vehicles):
 		return null
@@ -55,17 +56,26 @@ func send_one() -> IndustryTruckRun:
 			targets.append(view)
 
 	_refresh_network()
-	while not senders.is_empty():
-		var sender: Industry3D = draw(senders)
-		if sender == null:
+	var orderers: Array[Industry3D] = senders.duplicate()
+	for view: Industry3D in targets:
+		if not orderers.has(view):
+			orderers.append(view)
+	while not orderers.is_empty():
+		var orderer: Industry3D = draw(orderers)
+		if orderer == null:
 			return null
-		var run: IndustryTruckRun = IndustryTruckRun.start(IndustryTruckPlanner.trip_for(sender, targets, _network))
+		# It first tries to sell what it makes, then to get what it needs.
+		var run: IndustryTruckRun = null
+		if senders.has(orderer):
+			run = IndustryTruckRun.start(IndustryTruckPlanner.trip_for(orderer, targets, _network))
+		if run == null and targets.has(orderer):
+			run = IndustryTruckRun.start(IndustryTruckPlanner.fetch_for(orderer, senders, _network))
 		if run != null:
 			var trip: IndustryTruckTrip = run.trip
 			_under_way.append(trip)
 			run.tree_exiting.connect(func() -> void: _under_way.erase(trip), CONNECT_ONE_SHOT)
 			return run
-		senders.erase(sender)
+		orderers.erase(orderer)
 	return null
 
 
@@ -89,10 +99,10 @@ func draw(views: Array[Industry3D]) -> Industry3D:
 	return last
 
 
-## How likely an industry is drawn, compared with the others. The square root keeps the rich from sending everything:
-## who sends more earns more, but a hundred times the wealth is only ten times the chance.
+## How likely an industry is drawn, compared with the others: twice the cash, twice the chance. The rich may well order most
+## trucks; whoever nobody drives for is the player's business.
 static func weight(industry: IndustryData) -> float:
-	return sqrt(maxf(0.0, industry.wealth))
+	return maxf(0.0, industry.wealth)
 
 
 func _wait() -> float:

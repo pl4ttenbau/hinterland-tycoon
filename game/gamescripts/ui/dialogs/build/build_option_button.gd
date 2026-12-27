@@ -29,7 +29,7 @@ func _ready() -> void:
 		_preview_scene = null
 		hide()
 	else:
-		text = "%s  ·  %s" % [_definition.display_name, CompanyData.format_cash(_definition.construction_cost)]
+		text = "%s  ·  %s" % [_definition.display_name, DecimalStringHelper.money(_definition.construction_cost)]
 		if component.visual_model != null:
 			_model_transform = component.visual_model.transform
 	building.free()
@@ -57,4 +57,4 @@ func preview_title() -> String:
 
 
 func preview_details() -> String:
-	return "Construction cost: %s" % CompanyData.format_cash(_definition.construction_cost) if _definition != null else ""
+	return "Construction cost: %s" % DecimalStringHelper.money(_definition.construction_cost) if _definition != null else ""

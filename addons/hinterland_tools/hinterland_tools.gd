@@ -209,7 +209,7 @@ func _on_scene_changed(root: Node) -> void:
 		if tool != Enums.EnumEditorTool.NONE:
 			tool_buttons[tool].disabled = self.active_world == null
 	self._update_tool_status()
-	self.file_status.text = "Save JSON from the EditorCache Inspector. Load JSON from the EditorObjects Inspector."
+	self.file_status.text = "Save JSON from the EditorCache Inspector. Load it with EditorRails or EditorRoads in the EditorObjects scene."
 	if self.active_world:
 		var connections: Node = RoadEndpointConnection.ensure(self.active_world)
 		connections.edit_history = self.get_undo_redo()
@@ -508,7 +508,7 @@ func _on_json_save(domain: StringName) -> void:
 		return
 	var kind: String = EnumInfrDomain.plural(domain)
 	self.json_store.flush_saved(self.active_world, domain, self.get_undo_redo())
-	self.file_status.text = "Saved %d edited %s (%d total in JSON). Cache cleared; load JSON in the EditorObjects Inspector." % [result.saved_ids.size(), kind, result.count]
+	self.file_status.text = "Saved %d edited %s (%d total in JSON). Cache cleared; load JSON with EditorRails or EditorRoads in the EditorObjects scene." % [result.saved_ids.size(), kind, result.count]
 	self.file_status.text += " Backup: " + result.backup if not result.backup.is_empty() else " New JSON file created."
 	if not result.notice.is_empty():
 		self.file_status.text += " " + result.notice

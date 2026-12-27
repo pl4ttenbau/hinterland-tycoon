@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <!-- Moving goods from one crate to the other. -->
+  <g stroke="#91baf2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M3 17h10v11H3ZM19 17h10v11H19ZM3 21h10M19 21h10"/>
+    <path d="M8 12a8 7 0 0 1 16 0m-3.500-2.500L24 12l2.500-3.500"/>
+  </g>
+</svg>

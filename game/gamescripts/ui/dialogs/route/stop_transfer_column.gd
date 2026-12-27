@@ -188,7 +188,7 @@ func _on_key_toggled() -> void:
 ## Whether a passenger good is ticked in this column.
 func _any_passengers() -> bool:
 	for good: StringName in _keys:
-		var type: BaseGoodsType = _catalog.get(good)
+		var type: GoodsType = _catalog.get(good)
 		if _keys[good].button_pressed and type != null and type.is_passenger():
 			return true
 	return false

@@ -53,8 +53,7 @@ func _remove_runtime_industry(view: Industry3D) -> void:
 	# Break the interchange's back-reference before the view and its data go away.
 	var connection: StationIndustryConnection = view.industry.station_connection
 	if connection != null and connection.interchange != null:
-		connection.interchange.connections.industries.erase(connection)
-		view.industry.station_connection = null
+		connection.interchange.connections.disconnect_industry(connection)
 	storage.remove_runtime_industry(view)
 
 #region Getters

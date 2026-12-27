@@ -1,7 +1,6 @@
 # Idea: station buildings
 
-*Noted 2026-12-25, first mentioned 2026-12-01. In progress: the station house can be built. The goods
-building is still missing.*
+*Noted 2026-12-25, first mentioned 2026-12-01. The station house and the goods shed can be built.*
 
 The player places buildings near a station: a shelter, a waiting room, a station hall. Passengers there
 
@@ -45,7 +44,7 @@ The player places buildings near a station: a shelter, a waiting room, a station
 - **Goods get the same** with buildings of their own. Room for people and room for cargo become separate numbers.
 - **Shorter waiting without buildings, maybe:** once they exist, the general 12 minutes can come down again. A bare
   stop then loses more passengers, and a building earns that time back.
-- **Models:** the passenger building is in the project (Altefähr). The goods building still has to be made.
+- **Models:** the station house is from Altefähr, the goods shed from Gartz (12,000 DM, room for 60 more units of cargo).
 
 ## Checking the site
 

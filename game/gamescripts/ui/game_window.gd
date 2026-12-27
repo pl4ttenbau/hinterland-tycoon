@@ -43,7 +43,7 @@ func _on_cinematic_mode_changed(enabled: bool) -> void:
 
 
 func _update_cash() -> void:
-	_cash_label.text = "Cash  %s" % CompanyData.format_cash(_company.cash)
+	_cash_label.text = "Cash  %s" % DecimalStringHelper.money(_company.cash)
 
 
 ## Show the current session's clock (Managers.clock), leaving the last session's; hide the panel

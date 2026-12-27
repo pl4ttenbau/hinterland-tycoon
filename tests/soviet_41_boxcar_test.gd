@@ -25,7 +25,7 @@ func _check_vehicle() -> bool:
 	if definition == null:
 		return false
 	check(not definition.has_motor and definition.usable_infr.subtype == "750_MM", "Unpowered 750 mm rail wagon")
-	check(definition.capacity.amount == 20 and definition.capacity.goods_cat == BaseGoodsType.ResourceCategory.FREIGHT, "Twenty units of general freight")
+	check(definition.capacity.amount == 20 and definition.capacity.goods_cat == GoodsType.ResourceCategory.FREIGHT, "Twenty units of general freight")
 	check(definition.get_purchase_price() == definition.PRICING.price_for(definition), "Catalog price matches the pricing formula")
 	var raw := load("res://assets/meshes/vehicles/rail/soviet_41_boxcar/model_soviet_41_boxcar.tscn").instantiate() as RailVehicle3D
 	var mesh := raw.get_node("MeshSoviet41Boxcar/body") as MeshInstance3D

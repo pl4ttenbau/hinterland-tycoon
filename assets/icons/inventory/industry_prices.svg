@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <!-- What industries pay and want: a factory and a coin. -->
+  <g stroke="#91baf2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M14 27H3V11l6 4v-4l6 4V9"/><circle cx="23" cy="21" r="6"/>
+  </g>
+  <g fill="#91baf2"><circle cx="23" cy="21" r="2"/></g>
+</svg>

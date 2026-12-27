@@ -1,5 +1,5 @@
 ## Every vehicle of the company in one list (VehicleList). Opened with V, or with "Show vehicles" in
-## the company dialog, on top of it.
+## the Company tab of the WorldDialog, on top of it.
 ##
 ## "Scrap vehicle" scraps the selected vehicle (VehicleScrapper) with a confirming second press, like
 ## "Remove this stop" in the station dialog: the first press says what is lost and asks again.

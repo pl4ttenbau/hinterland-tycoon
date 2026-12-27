@@ -4,7 +4,7 @@ An industry linked to an interchange consumes and produces goods in the intercha
 
 Each interchange starts with a capacity of 60 units shared by all its stops and linked industries. Physical stops retain their positions and IDs for transfer reach and route actions. Click a rail platform or a road shelter to see the city above the station name, followed by stops, connected industries, connected home count, and live inventory. Passenger destinations use the interchange and show its city and station name. Click an industry to see its inventory location, recipe quantities, and current stock.
 
-`IndustryProduction.run_cycle()` runs one batch on the existing five-second timer. Each batch checks all inputs and the space left after they are consumed. A successful batch consumes the inputs, adds the outputs, and signals the inventory once. When inputs are missing or a batch would exceed capacity, the stock stays as it was. A batch that drains stock can still run if older stock already exceeds capacity.
+`IndustryProduction.run_cycle()` runs one batch on the existing five-second timer (some less often, see [Consumption](consumption.md)). Each batch checks all inputs and the space left after they are consumed. A successful batch consumes the inputs, adds the outputs, and signals the inventory once. When inputs are missing or a batch would exceed capacity, the stock stays as it was. A batch that drains stock can still run if older stock already exceeds capacity.
 
 Raw producers such as coal mines have no inputs. Consumers such as coal plants remove their inputs every successful cycle. Recipes can use fractional cargo quantities, while passenger quantities use whole numbers. Recipes only use unassigned passengers, which keeps passengers with a destination available for their trips.
 
@@ -36,9 +36,15 @@ retaining the original estate and farm buildings. Seasonal production and
 farm/ranch modernization are future features.
 
 
+## Consumption
+
+How shops sell to residents, how fast each industry uses its inputs, and when the player is paid is described in
+[Consumption](consumption.md).
+
 ## Town wealth
 
-An industry remembers the nearest placed town when it spawns, using horizontal distance to the town center. Town wealth starts at zero. Each successful batch with inputs and no outputs adds **0.1 wealth per consumed unit** to that town, whether the goods come from the industry's own inventory or a connected interchange. Power plants, malls, shops, and restaurants currently qualify. Town wealth is available as a session value for future town growth.
+A town's wealth is its money in DM and starts at zero. It gets half of the profit that shops make on its residents, and
+taxes: 0.30 DM per resident and day, times the town's happiness. Other industries, such as power plants, don't add to it. See step 8 in [Prices](prices.md).
 
 ## Mine depletion
 
@@ -52,8 +58,8 @@ apart can work separate ground. Rebuilding reuses any worked-out cells.
 Tune **Depletion Factor** on the **Prospecting** node in the World Services scene.
 It defaults to **1.0**, so each cargo unit uses one reserve unit. Doubling the
 factor halves the amount a deposit can deliver. At full richness across the
-whole area, one mine has roughly **34 hours** of uninterrupted production at
-the current five-second batch cadence. Time spent waiting for storage to clear
+whole area, one mine has roughly **200 hours** of uninterrupted production at
+the current pace of one batch per game hour. Time spent waiting for storage to clear
 doesn't use reserves. The final batch ships whatever is left, and the industry
 dialog shows remaining reserves or **Deposit worked out**.
 
@@ -74,8 +80,8 @@ godot --headless --path . res://tests/interchanges_test.tscn -- --no-mcp
 ```
 
 The production suite checks inputs, capacity, notifications, mine depletion,
-passenger stock, fractional milk, and which batches earn town wealth. The radial action suite checks shared
+passenger stock, fractional milk. The radial action suite checks shared
 mining areas and production into a real road stop. The interchange suite
 delivers lumber at a road stop, runs a linked sawmill, checks the output from
 a rail stop, and opens the station dialog from both physical models. It also
-verifies that a plant drawing from shared stock credits its closest town.
+verifies that a plant draws from shared stock.

@@ -309,11 +309,11 @@ func test_station_list() -> bool:
 # 7d-2c: population, picked up, gave up and satisfaction as shown; dashes where there is nothing to say.
 func test_figure_values() -> bool:
 	var js: TownData = _town("Jushno-Sachalinsk")
-	check(TownFigures.values(js) == PackedStringArray(["0", "—", "0", "0", "—"]), "Nobody counted yet: no satisfaction: %s" % [TownFigures.values(js)])
+	check(TownFigures.values(js) == PackedStringArray(["0", "—", "0", "0", "—", "—", "—"]), "Nobody counted yet: no satisfaction: %s" % [TownFigures.values(js)])
 	js.picked_up = 5
 	js.gave_up = 1
-	check(TownFigures.values(js) == PackedStringArray(["0", "—", "5", "1", "83%"]), "5 of 6 picked up: %s" % [TownFigures.values(js)])
-	check(TownFigures.values(null) == PackedStringArray(["—", "—", "—", "—", "—"]), "No town, only dashes")
+	check(TownFigures.values(js) == PackedStringArray(["0", "—", "5", "1", "83%", "—", "83%"]), "5 of 6 picked up: %s" % [TownFigures.values(js)])
+	check(TownFigures.values(null) == PackedStringArray(["—", "—", "—", "—", "—", "—", "—"]), "No town, only dashes")
 	check(TownFigures.percent(1.0) == "100%" and TownFigures.percent(0.0) == "0%" and TownFigures.percent(-1.0) == "—",
 		"Whole percent, dash for nothing counted")
 	return true
@@ -364,7 +364,7 @@ func test_figures_on_screen() -> bool:
 	await tree.process_frame
 
 	var figures: TownFigures = screen.get_node("%Figures")
-	check(_figure_texts(figures) == ["Population", "300", "With a station", "0%", "Picked up", "3", "Gave up", "1", "Satisfaction", "75%"],
+	check(_figure_texts(figures) == ["Population", "300", "With a station", "0%", "Picked up", "3", "Gave up", "1", "Transport", "75%", "Supply", "—", "Happiness", "75%"],
 		"Figures shown: %s" % [_figure_texts(figures)])
 	js.picked_up = 9
 	stations.get_node("%RefreshTimer").timeout.emit()

@@ -131,7 +131,7 @@ func _test_construction() -> bool:
 		"Review quotes the smoothed length, inherited gauge, and price of both spans")
 	check(dialog.get_node("%LengthValue").text == "%.1f m" % dialog.quote.length_metres
 		and dialog.get_node("%GaugeValue").text == "1000 mm"
-		and dialog.get_node("%PriceValue").text == CompanyData.format_cash(dialog.quote.price),
+		and dialog.get_node("%PriceValue").text == DecimalStringHelper.money(dialog.quote.price),
 		"The quote is visible in the review")
 	builder._on_terrain_click(Vector3(40, 0, 23))
 	dialog.get_node("%CancelButton").pressed.emit()

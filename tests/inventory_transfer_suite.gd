@@ -29,6 +29,11 @@ func run(scene_tree: SceneTree) -> int:
 		&"test_passenger_income_signal",
 		&"test_passenger_fares_by_distance",
 		&"test_putting_back_is_no_delivery",
+		&"test_selling",
+		&"test_shops_pay",
+		&"test_neighbours_pay",
+		&"test_shop_sales",
+		&"test_owners",
 		&"test_capacity_in_one_place",
 		&"test_owner_entity_types",
 		&"test_inventory_roles",
@@ -112,7 +117,7 @@ func test_transfers() -> bool:
 	(target._anchor.get_ref() as Node3D).position.x = 21
 	check(InventoryTransferService.maximum(source, target, stack) == 0, "Distant inventories cannot transfer")
 	(target._anchor.get_ref() as Node3D).position.x = 0
-	target.component().accepted_categories = [BaseGoodsType.ResourceCategory.PASSENGER]
+	target.component().accepted_categories = [GoodsType.ResourceCategory.PASSENGER]
 	check(not InventoryTransferService.validate(source, target, stack, 1).is_empty(), "Unsupported resource category is rejected")
 	target.component().accepted_categories.clear()
 
@@ -130,7 +135,7 @@ func test_transfers() -> bool:
 	check(outcome.error.is_empty() and outcome.moved == 0 and source.inventory().get_amount("coal") == 1,
 		"A full target moves nothing and is no error")
 	var passengers_only: InventoryEndpoint = endpoint("PassengersOnly")
-	passengers_only.component().accepted_categories = [BaseGoodsType.ResourceCategory.PASSENGER]
+	passengers_only.component().accepted_categories = [GoodsType.ResourceCategory.PASSENGER]
 	check(not InventoryTransferService.transfer_maximum(source, passengers_only, stack).error.is_empty(),
 		"A target that never takes the good is an error")
 	(target._anchor.get_ref() as Node3D).free()
@@ -254,27 +259,27 @@ func test_cargo_income() -> bool:
 	inventory.change_stack(&"coal", -1, 0.5)
 	var stack := InventoryStack.new(&"coal", 2.5)
 	check(InventoryTransferService.transfer(truck, stop, stack, 2.5).is_empty(), "The truck unloads a fractional shipment")
-	check(company.cash == CompanyData.STARTING_CASH, "Unloading leaves payment pending")
-	var consumer := IndustryType.new("TEST", "Test power plant", null, 0, TransformedGood.of_dict({"coal": 2}), TransformedGood.of_dict({}))
+	check(company.cash == CompanyData.STARTING_CASH, "Nobody needs it here yet: no pay")
+	var consumer := IndustryType.new("TEST", "Test power plant", null, 0, RecipeItem.of_dict({"coal": 2}), RecipeItem.of_dict({}))
 	var plant := Node3D.new()
 	host.add_child(plant)
 	var heard: Array = []
 	var listener := func(amount: float, site: Node3D) -> void: heard.append([amount, site])
 	SignalBus.income_earned.connect(listener)
-	check(IndustryProduction.run_batch(consumer, inventory, [], 1.0, null, plant) == IndustryProduction.BatchResult.COMPLETED,
+	check(IndustryProduction.run_batch(consumer, inventory, [], 1.0, plant) == IndustryProduction.BatchResult.COMPLETED,
 		"An industry consumes the first part of the shipment")
 	SignalBus.income_earned.disconnect(listener)
-	check(company.cargo_delivered == 2.0 and company.transport_income == 500.0,
-		"The company is paid for the cargo consumed")
-	check(heard.size() == 1 and is_equal_approx(heard[0][0], 500.0) and heard[0][1] == plant,
+	check(company.cargo_delivered == 2.0 and company.transport_income == 300.0,
+		"An industry that uses it later pays the base price")
+	check(heard.size() == 1 and is_equal_approx(heard[0][0], 300.0) and heard[0][1] == plant,
 		"The payment is announced at the industry: %s" % [heard])
 	plant.free()
 	check(IndustryProduction.run_batch(consumer, inventory) == IndustryProduction.BatchResult.MISSING_INPUTS,
 		"An incomplete delivery cannot pay out")
-	var final_batch := IndustryType.new("TEST", "Test boiler", null, 0, TransformedGood.of_dict({"coal": 1}), TransformedGood.of_dict({}))
+	var final_batch := IndustryType.new("TEST", "Test boiler", null, 0, RecipeItem.of_dict({"coal": 1}), RecipeItem.of_dict({}))
 	check(IndustryProduction.run_batch(final_batch, inventory) == IndustryProduction.BatchResult.COMPLETED,
 		"Delivered and existing stock can be used together")
-	check(company.cargo_delivered == 2.5 and company.cash == CompanyData.STARTING_CASH + 625.0,
+	check(company.cargo_delivered == 2.5 and company.cash == CompanyData.STARTING_CASH + 375.0,
 		"Fractional cargo pays once and pre-existing stock earns nothing")
 	GlobalState.player = previous_player
 	player.free()
@@ -358,7 +363,7 @@ func test_passenger_fares_by_distance() -> bool:
 	stops[0].inventory().change_stack(&"passenger", destination, 3)
 	InventoryTransferService.transfer(stops[0], bus_a, group.call(3), 3)
 	InventoryTransferService.transfer(bus_a, stops[1], group.call(3), 3)
-	check(is_equal_approx(stops[1].inventory().deliveries.origins.amount_from(origin_key, stops[0].inventory().get_instance_id()), 3.0),
+	check(is_equal_approx(stops[1].inventory().origins.amount_from(origin_key, stops[0].inventory().get_instance_id()), 3.0),
 		"The transfer stop remembers where the passengers first boarded")
 	check(player.company.transport_income == 0.0, "Changing vehicles on the way pays nothing yet")
 	# One more starts at the transfer stop: half the distance.
@@ -370,13 +375,16 @@ func test_passenger_fares_by_distance() -> bool:
 		+ (PassengerFares.BASE_FARE + 0.5 * PassengerFares.FARE_PER_KM)
 	check(is_equal_approx(player.company.transport_income, expected) and player.company.passengers_delivered == 4,
 		"Three pay for 1 km, one for 0.5 km: %.2f, expected %.2f" % [player.company.transport_income, expected])
-	check(bus_b.inventory().deliveries.origins.amount_from(origin_key, stops[0].inventory().get_instance_id()) == 0.0,
+	check(bus_b.inventory().origins.amount_from(origin_key, stops[0].inventory().get_instance_id()) == 0.0,
 		"The arrived passengers' origins are gone")
 	Managers.interchanges = previous_catalog
 	catalog.free()
 	GlobalState.player = previous_player
 	player.free()
 	return true
+
+func _companys_coal(stock: GoodsInventory) -> float:
+	return stock.owners.amount_of(&"coal", CompanyData.current().as_owner)
 
 func test_putting_back_is_no_delivery() -> bool:
 	var player := PlayerAvatar.new()
@@ -399,7 +407,7 @@ func test_putting_back_is_no_delivery() -> bool:
 	var old_industries: IndustrySpawner = Managers.industries
 	var spawner := IndustrySpawner.new()
 	Managers.industries = spawner
-	var mine := IndustryData.new("TEST_MINE", Vector3.ZERO, IndustryType.new("TEST_MINE", "Test mine", null, 0, [], TransformedGood.of_dict({"coal": 1})))
+	var mine := IndustryData.new("TEST_MINE", Vector3.ZERO, IndustryType.new("TEST_MINE", "Test mine", null, 0, [], RecipeItem.of_dict({"coal": 1})))
 	mine.record_production(10.0)
 	var interchange := InterchangeData.new()
 	interchange.inventory = mine_stop.inventory()
@@ -408,17 +416,48 @@ func test_putting_back_is_no_delivery() -> bool:
 	mine_view.industry = mine
 	spawner.storage.add_container(mine_view)
 
+	# Two days ago the mine began to wait for someone to fetch its coal.
+	var old_clock: GameClock = Managers.clock
+	var clock := GameClock.new()
+	Managers.clock = clock
+	mine.waiting.update(mine.ind_type, mine_stop.inventory(), clock.elapsed_minutes)
+	clock.elapsed_minutes += 2.0 * GameClock.MINUTES_PER_DAY
+	check(is_equal_approx(mine.waiting.days(&"coal", clock.elapsed_minutes), 2.0), "It has waited for two days")
 	check(InventoryTransferService.transfer(mine_stop, truck, coal.call(4), 4).is_empty(), "The truck loads 4 coal at the mine stop")
-	check(is_equal_approx(truck.inventory().deliveries.origins.amount_from(&"coal", mine_id), 4.0), "The truck remembers where it loaded")
+	check(mine.waiting.days(&"coal", clock.elapsed_minutes) == 0.0, "Loading ends the mine's waiting")
+	Managers.clock = old_clock
+	clock.free()
+	# 6 of 20 units in stock, 4 taken, two days of waiting: 102 % of 150 DM on average.
+	check(is_equal_approx(company.spending, 612.0) and is_equal_approx(company.cash, CompanyData.STARTING_CASH - 612.0), "It pays for them: %.2f" % company.spending)
+	check(is_equal_approx(mine.wealth, IndustryData.STARTING_WEALTH + 612.0), "and the mine gets the money: %.2f" % mine.wealth)
+	check(is_equal_approx(truck.inventory().origins.amount_from(&"coal", mine_id), 4.0), "The truck remembers where it loaded")
 	InventoryTransferService.transfer(truck, mine_stop, coal.call(2), 2)
-	check(mine_stop.inventory().deliveries.delivered_amount(&"coal") == 0.0, "Unloading at the same stop is no delivery")
+	check(company.transport_income == 0.0 and _companys_coal(mine_stop.inventory()) == 2.0,
+		"Unloading at the same stop is no delivery; the coal stays the company's")
+	InventoryTransferService.transfer(mine_stop, truck, coal.call(2), 2)
+	InventoryTransferService.transfer(truck, mine_stop, coal.call(2), 2)
+	check(is_equal_approx(company.spending, 612.0), "so loading it again costs nothing")
 	check(mine.transported_total == 0.0, "Neither loading nor putting back counts as transported")
-	check(mine.wealth == IndustryData.STARTING_WEALTH, "nor earns the mine anything")
 	InventoryTransferService.transfer(truck, plant_stop, coal.call(2), 2)
-	check(is_equal_approx(plant_stop.inventory().deliveries.delivered_amount(&"coal"), 2.0), "Unloading at another stop is a delivery")
+	check(is_equal_approx(_companys_coal(plant_stop.inventory()), 2.0), "Unloading at another stop is a delivery")
 	check(is_equal_approx(mine.transported_share(), 0.2), "2 of the mine's 10 coal were transported: %.2f" % mine.transported_share())
-	check(is_equal_approx(mine.wealth, IndustryData.STARTING_WEALTH + CargoValue.of(&"coal", 2.0, Vector3.ZERO, Vector3.ZERO)),
-		"and the mine is paid for those 2: %.0f" % mine.wealth)
+	check(is_equal_approx(mine.wealth, IndustryData.STARTING_WEALTH + 612.0), "and the mine isn't paid a second time")
+	check(is_equal_approx(IndustryPrices.paid_for_leftover(mine_stop.inventory(), &"coal", 2.0), 120.0)
+		and is_equal_approx(IndustryPrices.paid_for_leftover(plant_stop.inventory(), &"coal", 2.0), 300.0),
+		"Coal put down where it is mined brings less than anyone pays for it")
+	# In stock: the company's own 2 and 2 of the mine's.
+	company.cash = 100.0
+	var few: float = InventoryTransferService.maximum(mine_stop, truck, coal.call(4))
+	check(is_equal_approx(few, 2.5), "With 100 DM it loads its own 2 and half of a third: %.3f" % few)
+	check(InventoryTransferService.transfer(mine_stop, truck, coal.call(4), 4).begins_with("Insufficient funds"), "but not all 4")
+	InventoryTransferService.transfer(mine_stop, truck, coal.call(few), few)
+	check(is_equal_approx(company.cash, 100.0 - 75.0 * 1.13875), "That half costs 85 DM: %.4f" % company.cash)
+	company.cash = 0.0
+	check(InventoryTransferService.maximum(mine_stop, truck, coal.call(1)) == 0.0, "With nothing left, it buys nothing")
+	InventoryTransferService.transfer(truck, mine_stop, coal.call(few), few)
+	var two: Array[OwnedGoods] = [OwnedGoods.of(company.as_owner, 2.0)]
+	mine_stop.inventory().owners.restore(&"coal", two)
+	company.cash = CompanyData.STARTING_CASH
 	spawner.storage.remove_runtime_industry(mine_view)
 	mine_view.free()
 	Managers.industries = old_industries
@@ -429,21 +468,303 @@ func test_putting_back_is_no_delivery() -> bool:
 	InventoryTransferService.transfer(truck, bag, coal.call(2), 2)
 	InventoryTransferService.transfer(bag, truck, coal.call(2), 2)
 	InventoryTransferService.transfer(truck, mine_stop, coal.call(2), 2)
-	check(mine_stop.inventory().deliveries.delivered_amount(&"coal") == 0.0, "Through the bag and back is still no delivery")
+	check(company.transport_income == 0.0 and _companys_coal(mine_stop.inventory()) == 2.0, "Through the bag and back is still no delivery")
 
 	# Mixed loads: put-back coal is matched first, the rest is delivered.
 	InventoryTransferService.transfer(mine_stop, truck, coal.call(2), 2)
 	InventoryTransferService.transfer(plant_stop, truck, coal.call(2), 2)
 	InventoryTransferService.transfer(truck, mine_stop, coal.call(3), 3)
-	check(is_equal_approx(mine_stop.inventory().deliveries.delivered_amount(&"coal"), 1.0),
-		"Of 3 coal unloaded at the mine stop, only the 1 from the plant stop is delivered")
+	check(is_equal_approx(truck.inventory().origins.amount_from(&"coal", plant_stop.inventory().get_instance_id()), 1.0),
+		"Of 3 coal unloaded at the mine stop, only 1 is from the plant stop; the other is still on the truck")
+	check(is_equal_approx(_companys_coal(mine_stop.inventory()), 3.0), "All 3 are the company's")
 
-	var burner := IndustryType.new("TEST", "Test burner", null, 0, TransformedGood.of_dict({"coal": 1}), TransformedGood.of_dict({}))
+	var burner := IndustryType.new("TEST", "Test burner", null, 0, RecipeItem.of_dict({"coal": 1}), RecipeItem.of_dict({}))
 	var before: float = company.transport_income
 	IndustryProduction.run_batch(burner, mine_stop.inventory())
-	check(is_equal_approx(company.transport_income - before, CompanyData.CARGO_UNIT_REWARD), "Only the delivered coal pays: %.0f" % (company.transport_income - before))
+	check(is_equal_approx(company.transport_income - before, 150.0), "An industry that uses 1 of them pays for it: %.0f" % (company.transport_income - before))
 	GlobalState.player = previous_player
 	player.free()
+	return true
+
+## Cargo is sold where an industry needs it: paid on unloading at the price of the moment, and nobody can load it again.
+func test_selling() -> bool:
+	var player := PlayerAvatar.new()
+	var previous_player: PlayerAvatar = GlobalState.player
+	GlobalState.player = player
+	var company: CompanyData = player.company
+	var old_industries: IndustrySpawner = Managers.industries
+	var spawner := IndustrySpawner.new()
+	Managers.industries = spawner
+	var stop: InventoryEndpoint = endpoint("Plant stop", 20)
+	stop.entity_type = EnumEntityType.STOP
+	var truck: InventoryEndpoint = endpoint("Truck")
+	truck.entity_type = EnumEntityType.VEHICLE
+	var stock: GoodsInventory = stop.inventory()
+	var type := IndustryType.new("TEST_PLANT", "Test plant", null, 0, RecipeItem.of_dict({"coal": 4}), RecipeItem.of_dict({}))
+	var plant := IndustryData.new("TEST_PLANT", Vector3.ZERO, type)
+	var interchange := InterchangeData.new()
+	interchange.inventory = stock
+	interchange.connections.connect_industry(plant)
+	var view := Industry3D.new()
+	view.industry = plant
+	spawner.storage.add_container(view)
+	truck.inventory().change_stack(&"coal", -1, 10)
+	truck.inventory().change_stack(&"ore", -1, 2)
+	var heard: Array = []
+	var listener := func(amount: float, site: Node3D) -> void: heard.append([amount, site])
+	SignalBus.income_earned.connect(listener)
+
+	# 10 coal into the empty room for 20: from 150 % down to 115 % of 150 DM.
+	var announced: float = IndustryPrices.paid_at(interchange.connections, stock, &"coal", 10)
+	check(InventoryTransferService.transfer(truck, stop, InventoryStack.new(&"coal", 6), 6).is_empty(), "The truck unloads 6 coal")
+	InventoryTransferService.transfer(truck, stop, InventoryStack.new(&"coal", 4), 4)
+	check(is_equal_approx(company.transport_income, 1987.5) and is_equal_approx(announced, 1987.5),
+		"Two loads bring as much as one, and what the window says: %.2f, %.2f" % [company.transport_income, announced])
+	check(company.cargo_delivered == 10.0 and heard.size() == 2 and heard[0][1] == stop.anchor(), "Paid at once, at the stop")
+	SignalBus.income_earned.disconnect(listener)
+	InventoryTransferService.transfer(truck, stop, InventoryStack.new(&"ore", 2), 2)
+	check(is_equal_approx(company.transport_income, 1987.5), "Nobody here needs ore")
+
+	var coal := InventoryStack.new(&"coal", 10)
+	check(stock.owners.amount_of(&"coal", plant.as_owner) == 10.0 and InventoryTransferService.maximum(stop, truck, coal) == 0.0, "The coal is sold")
+	var bought: OwnedGoods = stock.owners.goods_of(&"coal", plant.as_owner)
+	check(bought != null and bought.amount == 10.0 and is_equal_approx(bought.paid, 1987.5), "It is the plant's now, with what it paid for both loads")
+	check(InventoryTransferService.transfer(stop, truck, coal, 1) == "Already sold to the industries here.", "and can't be loaded")
+	check(InventoryTransferService.maximum(stop, truck, InventoryStack.new(&"ore", 2)) == 2.0, "The ore can: it is still the company's")
+	stock.add(&"coal", 3)
+	check(InventoryTransferService.maximum(stop, truck, coal) == 3.0, "So can coal that wasn't sold")
+	InventoryTransferService.transfer(stop, truck, coal, 3)
+	check(stock.owners.amount_of(&"coal", plant.as_owner) == 10.0, "Loading it leaves the sold coal alone")
+	InventoryTransferService.transfer(truck, stop, coal, 3)
+	check(is_equal_approx(company.transport_income, 1987.5), "Put back where it came from, it earns nothing")
+	IndustryProduction.run_batch(type, stock)
+	check(stock.owners.amount_of(&"coal", plant.as_owner) == 6.0 and stock.get_amount(&"coal") == 9.0, "The plant uses what it has bought first")
+	check(is_equal_approx(company.transport_income, 1987.5), "and doesn't pay twice")
+	bought = stock.owners.goods_of(&"coal", plant.as_owner)
+	check(is_equal_approx(bought.paid, 1987.5 * 0.6), "The 6 that are left cost it 60 %% of that: %.2f" % bought.paid)
+
+	spawner.storage.remove_runtime_industry(view)
+	view.free()
+	interchange.connections.clear_industries()
+	GlobalState.industries.erase(plant)
+	Managers.industries = old_industries
+	spawner.free()
+	GlobalState.player = previous_player
+	player.free()
+	return true
+
+## Shops buy from their account: one short of money takes what it can pay for, and the rest stays the player's.
+func test_shops_pay() -> bool:
+	var player := PlayerAvatar.new()
+	var previous_player: PlayerAvatar = GlobalState.player
+	GlobalState.player = player
+	var company: CompanyData = player.company
+	var old_industries: IndustrySpawner = Managers.industries
+	var spawner := IndustrySpawner.new()
+	Managers.industries = spawner
+	var stop: InventoryEndpoint = endpoint("Shop stop", 20)
+	stop.entity_type = EnumEntityType.STOP
+	var truck: InventoryEndpoint = endpoint("Bread truck", 20)
+	truck.entity_type = EnumEntityType.VEHICLE
+	var stock: GoodsInventory = stop.inventory()
+	var interchange := InterchangeData.new()
+	interchange.inventory = stock
+	var shops: Array[IndustryData] = []
+	var views: Array[Industry3D] = []
+	for label: String in ["KONSUM", "MALL"]:
+		var type := IndustryType.new(label, label, null, 0, RecipeItem.of_dict({"bread": 1}), RecipeItem.of_dict({}))
+		type.shop_kind = EnumShopKind.STORE
+		var shop := IndustryData.new(label, Vector3.ZERO, type)
+		var view := Industry3D.new()
+		view.industry = shop
+		shops.append(shop)
+		views.append(view)
+	var konsum: IndustryData = shops[0]
+	var mall: IndustryData = shops[1]
+	interchange.connections.connect_industry(konsum)
+	spawner.storage.add_container(views[0])
+	check(konsum.wealth == 30_000.0, "A shop starts with 30,000 DM")
+
+	# 1.9 bread for an empty shelf cost 975 DM, 2 would be more than 1,000.
+	konsum.wealth = 1000.0
+	truck.inventory().change_stack(&"bread", -1, 16)
+	var trade: GoodsTrade = GoodsTrade.of(truck, stop, &"bread", 12)
+	check(is_equal_approx(trade.sold, 1.9) and is_equal_approx(trade.unpaid, 10.1), "It can pay for 1.9 of 12: %.2f" % trade.sold)
+	check(InventoryTransferService.transfer(truck, stop, InventoryStack.new(&"bread", 12), 12).is_empty(), "All 12 are unloaded")
+	var paid: float = 1000.0 - konsum.wealth
+	check(paid > 970.0 and paid < 980.0 and is_equal_approx(company.transport_income, paid), "What it pays is what the company gets: %.2f" % paid)
+	check(is_equal_approx(stock.owners.amount_of(&"bread", konsum.as_owner), 1.9) and is_equal_approx(stock.owners.amount_of(&"bread", company.as_owner), 10.1),
+		"The rest stays the company's")
+	check(absf(InventoryTransferService.maximum(stop, truck, InventoryStack.new(&"bread", 12)) - 10.1) < 0.001, "and can be loaded again")
+
+	# A shop with money comes before one without, though both need bread.
+	interchange.connections.connect_industry(mall)
+	spawner.storage.add_container(views[1])
+	konsum.wealth = 0.0
+	var before: float = company.transport_income
+	InventoryTransferService.transfer(truck, stop, InventoryStack.new(&"bread", 4), 4)
+	check(is_equal_approx(stock.owners.amount_of(&"bread", mall.as_owner), 4.0) and konsum.wealth == 0.0, "The mall buys the next 4")
+	check(is_equal_approx(30_000.0 - mall.wealth, company.transport_income - before) and mall.wealth < 30_000.0, "and pays for them")
+
+	for view: Industry3D in views:
+		spawner.storage.remove_runtime_industry(view)
+		view.free()
+	interchange.connections.clear_industries()
+	for shop: IndustryData in shops:
+		GlobalState.industries.erase(shop)
+	Managers.industries = old_industries
+	spawner.free()
+	GlobalState.player = previous_player
+	player.free()
+	return true
+
+## 7d: what a neighbour at the station has made is paid for when it is used, by a shop and by a factory.
+func test_neighbours_pay() -> bool:
+	var player := PlayerAvatar.new()
+	var previous_player: PlayerAvatar = GlobalState.player
+	GlobalState.player = player
+	var old_industries: IndustrySpawner = Managers.industries
+	var spawner := IndustrySpawner.new()
+	Managers.industries = spawner
+	var stop: InventoryEndpoint = endpoint("Shared stop", 20)
+	stop.entity_type = EnumEntityType.STOP
+	var stock: GoodsInventory = stop.inventory()
+	var interchange := InterchangeData.new()
+	interchange.inventory = stock
+	var types: Array[IndustryType] = [
+		IndustryType.new("TEST_FARM", "Farm", null, 0, RecipeItem.of_dict({}), RecipeItem.of_dict({"grains": 1})),
+		IndustryType.new("TEST_BAKERY", "Bakery", null, 0, RecipeItem.of_dict({"grains": 1}), RecipeItem.of_dict({"bread": 1})),
+		IndustryType.new("TEST_KONSUM", "Konsum", null, 0, RecipeItem.of_dict({"bread": 1}), RecipeItem.of_dict({})),
+	]
+	types[2].shop_kind = EnumShopKind.STORE
+	var industries: Array[IndustryData] = []
+	var views: Array[Industry3D] = []
+	for type: IndustryType in types:
+		var industry := IndustryData.new(type.key, Vector3.ZERO, type)
+		var view := Industry3D.new()
+		view.industry = industry
+		interchange.connections.connect_industry(industry)
+		spawner.storage.add_container(view)
+		industries.append(industry)
+		views.append(view)
+	var farm: IndustryData = industries[0]
+	var bakery: IndustryData = industries[1]
+	var konsum: IndustryData = industries[2]
+	stock.add(&"grains", 10)
+	stock.add(&"bread", 10)
+	konsum.wealth = 0.0
+
+	# 1 out of 10 in a room for 20: 86.75 % of the base price of 350 DM.
+	check(IndustryProduction.run_batch(types[2], stock, [], 1.0, views[2]) == IndustryProduction.BatchResult.COMPLETED, "A shop without money sells its neighbour's bread")
+	check(is_equal_approx(bakery.wealth, 1303.625), "The bakery next door gets its price: %.3f" % bakery.wealth)
+	check(is_equal_approx(konsum.wealth, 303.625 * 0.2), "and the shop keeps its 20 %%: %.3f" % konsum.wealth)
+	check(stock.unowned_amount(&"bread") == 9.0, "The bread that is left still belongs to the bakery")
+
+	var before: float = bakery.wealth
+	check(IndustryProduction.run_batch(types[1], stock, [], 1.0, views[1]) == IndustryProduction.BatchResult.COMPLETED, "The bakery bakes with its neighbour's grains")
+	check(is_equal_approx(farm.wealth, 1130.125), "The farm gets 86.75 %% of 150 DM: %.3f" % farm.wealth)
+	check(is_equal_approx(bakery.wealth, before), "A factory has no account to pay from yet")
+
+	# Its own bread is used first, and was paid for already.
+	stock.change_stack(&"bread", -1, 1, konsum.as_owner, 400.0)
+	before = bakery.wealth
+	var shop_before: float = konsum.wealth
+	IndustryProduction.run_batch(types[2], stock, [], 1.0, views[2])
+	check(is_equal_approx(bakery.wealth, before) and is_equal_approx(konsum.wealth - shop_before, 480.0), "For bread it had bought, the neighbour gets nothing")
+
+	# Nobody here makes meat, so there is nobody to pay.
+	check(IndustryPrices.paid_to_neighbours(konsum, stock, &"meat", 1.0) == 0.0 and IndustryPrices.paid_to_neighbours(bakery, stock, &"bread", 1.0) == 0.0,
+		"Nobody is paid for goods without a maker, or for one's own")
+	check(player.company.transport_income == 0.0, "The company has no part in it")
+
+	# 7e: the shop's window. It sold bread for 364.35 and 480 DM that cost it 303.63 and 400.
+	GlobalState.player = null
+	var window := IndustryDialog.create(views[2])
+	host.add_child(window)
+	var money: Label = window.get_node("%ShopMoney")
+	check(money.visible and money.text == "Money: 541 DM · sold for 844 DM in the last day, earned 141 DM", "The shop's window shows its money: %s" % money.text)
+	konsum.wealth = 20_000.0
+	stock.add(&"bread", 1)
+	check(money.text.begins_with("Money: 20K DM"), "and follows it: %s" % money.text)
+	window.free()
+	window = IndustryDialog.create(views[1])
+	host.add_child(window)
+	check(not window.get_node("%ShopMoney").visible, "A factory's window doesn't")
+	window.free()
+
+	for view: Industry3D in views:
+		spawner.storage.remove_runtime_industry(view)
+		view.free()
+	interchange.connections.clear_industries()
+	for industry: IndustryData in industries:
+		GlobalState.industries.erase(industry)
+	Managers.industries = old_industries
+	spawner.free()
+	GlobalState.player = previous_player
+	player.free()
+	return true
+
+## 7e: sales are forgotten after 24 hours.
+func test_shop_sales() -> bool:
+	var sales := ShopSales.new()
+	check(sales.income(0.0) == 0.0 and sales.earned(0.0) == 0.0, "Nothing sold yet")
+	sales.note(125.0, 100.0, 0.0)
+	sales.note(250.0, 200.0, 600.0)
+	check(sales.income(1439.0) == 375.0 and sales.earned(1439.0) == 75.0, "Two sales in one day add up")
+	check(sales.income(1440.0) == 250.0 and sales.earned(1440.0) == 50.0, "A day later the first one is out")
+	check(sales.income(5000.0) == 0.0, "and later both")
+	return true
+
+## Two owners in one storage: each has an amount of its own, and what it paid for it.
+func test_owners() -> bool:
+	var stock := GoodsInventory.new()
+	stock.amount_max = 60.0
+	var owners: GoodsOwners = stock.owners
+	var konsum: OwnerData = OwnerData.of(EnumOwnerKind.INDUSTRY, "Konsum", 0.0)
+	var mall: OwnerData = OwnerData.of(EnumOwnerKind.INDUSTRY, "Mall", 0.0)
+	var company: OwnerData = OwnerData.of(EnumOwnerKind.PLAYER, "Company", 0.0)
+	stock.change_stack(&"bread", -1, 4, konsum, 1000.0)
+	stock.change_stack(&"bread", -1, 2, konsum, 800.0)
+	stock.change_stack(&"bread", -1, 6, mall, 2400.0)
+	stock.change_stack(&"bread", -1, 5, company)
+	stock.add(&"bread", 3)
+	check(owners.amount_of(&"bread", konsum) == 6.0 and owners.goods_of(&"bread", konsum).paid == 1800.0, "Two purchases of one owner add up")
+	check(owners.total(&"bread") == 17.0 and stock.unowned_amount(&"bread") == 3.0 and owners.goods_of(&"milk", mall) == null,
+		"Of the 20, 3 are the bakery's; there is no milk")
+
+	# Using 15: its own 6, the mall's 6, then 3 of the company's; the bakery's stay.
+	var used: Array[String] = []
+	for part: OwnedGoods in owners.parts_for_use(&"bread", 15.0, konsum, company):
+		used.append("%s %.0f" % [part.owner.owner_name, part.amount])
+	check(", ".join(used) == "Konsum 6, Mall 6, Company 3", "Whose bread is used first: %s" % [used])
+	var parts: Array[OwnedGoods] = owners.parts_for_use(&"bread", 18.0, konsum, company)
+	check(parts.size() == 4 and parts[3].owner == null and parts[3].amount == 1.0, "The bakery's comes last")
+	check(is_equal_approx(parts[0].paid, 1800.0) and is_equal_approx(parts[1].paid, 2400.0) and parts[3].paid == 0.0, "Each part comes with what it cost")
+
+	# A shop leaves the mall's 6 alone: 6 + 5 + 3 are there for the Konsum.
+	check(stock.amount_for(&"bread", konsum) == 14.0 and stock.amount_for(&"bread", mall) == 14.0, "Each has 6 of its own and the 8 that no industry bought")
+	var own_only: Array[String] = []
+	for part: OwnedGoods in owners.parts_for_use(&"bread", 12.0, konsum, company, true):
+		own_only.append("%s %.0f" % [part.owner.owner_name if part.owner != null else "Bakery", part.amount])
+	check(", ".join(own_only) == "Konsum 6, Company 5, Bakery 1", "The Konsum doesn't sell the mall's: %s" % [own_only])
+
+	check(stock.change_stack(&"bread", -1, -2, konsum) and is_equal_approx(owners.goods_of(&"bread", konsum).paid, 1200.0), "Taking a third of theirs takes a third of the cost")
+	check(not stock.change_stack(&"bread", -1, -5, konsum), "They have only 4 left")
+	# 18 are left: 3 of nobody, 4 + 6 + 5 owned. Taking 6 leaves 80 % to everyone.
+	stock.remove(&"bread", 6)
+	check(is_equal_approx(owners.amount_of(&"bread", konsum), 3.2) and is_equal_approx(owners.amount_of(&"bread", mall), 4.8)
+		and is_equal_approx(owners.amount_of(&"bread", company), 4.0), "Without an owner, first what is nobody's goes, then the same share of everyone's")
+
+	# The second change can't happen, so the first is undone.
+	var transaction := GoodsTransaction.new()
+	transaction.change(stock, &"bread", -1, -3.0, konsum).change(stock, &"ore", -1, -1.0)
+	check(not transaction.transact() and is_equal_approx(owners.amount_of(&"bread", konsum), 3.2)
+		and is_equal_approx(owners.goods_of(&"bread", konsum).paid, 960.0) and is_equal_approx(stock.get_amount("bread"), 12.0), "An undone change gives everyone theirs back")
+
+	var other := GoodsOwners.new()
+	other.add(&"bread", 1.0, mall, 100.0)
+	owners.merge(other)
+	check(is_equal_approx(owners.amount_of(&"bread", mall), 5.8) and other.amount_of(&"bread", mall) == 1.0, "Joined storages add up by owner")
 	return true
 
 ## Capacity is GoodsInventory.amount_max alone; what is used is read from the storage, never kept
@@ -524,11 +845,11 @@ func test_container_capacity_and_sharing() -> bool:
 	return true
 
 
-## GoodsInventory keeps the stock; PassengerGroups and DeliveryLedger keep where passengers go and
-## what was delivered, and change_stack() keeps all three in step (inventory cleanup step 3).
+## GoodsInventory keeps the stock; PassengerGroups and GoodsOwners keep where passengers go and
+## whose the cargo is, and change_stack() keeps all three in step (inventory cleanup step 3).
 func test_inventory_parts() -> bool:
 	var stock := GoodsInventory.new()
-	check(stock.passengers is PassengerGroups and stock.deliveries is DeliveryLedger, "Every inventory has both helpers")
+	check(stock.passengers is PassengerGroups and stock.owners is GoodsOwners, "Every inventory has both helpers")
 	stock.change_stack(&"passenger", 7, 3)
 	stock.add(&"passenger", 2)
 	check(stock.passengers.amount(&"passenger", 7) == 3.0 and stock.passengers.assigned_total(&"passenger") == 3.0
@@ -536,17 +857,20 @@ func test_inventory_parts() -> bool:
 	stock.change_stack(&"passenger", 7, -3)
 	check(stock.passengers.destinations(&"passenger").is_empty(), "An emptied group goes")
 	stock.add(&"coal", 5)
-	stock.deliveries.mark_delivered(&"coal", 3)
+	var someone: OwnerData = OwnerData.of(EnumOwnerKind.PLAYER, "Someone", 0.0)
+	stock.owners.add(&"coal", 3, someone)
 	stock.remove(&"coal", 2)
-	check(stock.deliveries.delivered_amount(&"coal") == 1.0, "Removed stock takes the delivered mark with it first")
+	check(stock.owners.amount_of(&"coal", someone) == 3.0 and stock.unowned_amount(&"coal") == 0.0, "What nobody owns is removed first")
+	check(not stock.change_stack(&"coal", -1, -1.0, OwnerData.new()) and stock.get_amount("coal") == 3.0, "Nobody can take what isn't theirs")
+	check(stock.change_stack(&"coal", -1, -2.0, someone) and stock.owners.amount_of(&"coal", someone) == 1.0, "Their own they can")
 
 	var other := GoodsInventory.new()
 	other.change_stack(&"passenger", 9, 4)
 	other.add(&"coal", 1)
-	other.deliveries.mark_delivered(&"coal", 1)
+	other.owners.add(&"coal", 1, someone)
 	stock.absorb_stock(other)
-	check(stock.stack_amount(&"passenger", 9) == 4.0 and stock.deliveries.delivered_amount(&"coal") == 2.0,
-		"Joining stock merges passenger groups and delivery marks")
+	check(stock.stack_amount(&"passenger", 9) == 4.0 and stock.owners.amount_of(&"coal", someone) == 2.0,
+		"Joining stock merges passenger groups and owners")
 	return true
 
 
@@ -587,7 +911,8 @@ func test_goods_transaction() -> bool:
 	var truck := GoodsInventory.new()
 	var stop := GoodsInventory.new()
 	truck.add(&"coal", 4)
-	truck.deliveries.mark_delivered(&"coal", 3)
+	var someone: OwnerData = OwnerData.of(EnumOwnerKind.PLAYER, "Someone", 0.0)
+	truck.owners.add(&"coal", 3, someone)
 	var heard: Array[int] = [0, 0]
 	truck.goods_change.connect(func() -> void: heard[0] += 1)
 	stop.goods_change.connect(func() -> void: heard[1] += 1)
@@ -610,10 +935,10 @@ func test_goods_transaction() -> bool:
 	check(heard == [1, 1] and not ran_after[0], "A failed transaction announces nothing and skips `after`")
 
 	var marked := GoodsTransaction.new()
-	var before: float = truck.deliveries.delivered_amount(&"coal")
+	var before: float = truck.owners.amount_of(&"coal", someone)
 	marked.change(truck, &"coal", -1, -1.0).change(truck, &"passenger", 5, 0.5)
-	check(not marked.transact() and truck.deliveries.delivered_amount(&"coal") == before,
-		"Undoing a removal restores the delivered mark it shrank: %.1f" % truck.deliveries.delivered_amount(&"coal"))
+	check(not marked.transact() and truck.owners.amount_of(&"coal", someone) == before,
+		"Undoing a removal gives the owner back what it took: %.1f" % truck.owners.amount_of(&"coal", someone))
 	return true
 
 
@@ -791,7 +1116,7 @@ func _test_nearby_stops() -> bool:
 		if item.entity_type == EnumEntityType.STOP:
 			stop_count += 1
 	check(stop_count == 2, "Discovery includes both nearby physical road stops and excludes distant stops")
-	check(InventoryPresentation.destination(201) != InventoryPresentation.destination(202), "Unknown interchange IDs retain distinct fallback labels")
+	check(InventoryPresentationHelper.destination(201) != InventoryPresentationHelper.destination(202), "Unknown interchange IDs retain distinct fallback labels")
 	stops.free()
 	interchanges.free()
 	Managers.road_stops = previous_stops

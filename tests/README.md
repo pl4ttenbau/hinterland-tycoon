@@ -18,15 +18,21 @@ metre scale, rail-head placement, coupler spacing with a GHE wagon, camera,
 steam wiring, acceleration, braking and reverse. See
 [vehicle import workflow](../doc/vehicle-import-workflow.md) for re-export steps.
 
-The runner checks PATH for `godot4` or `godot`, then falls back to
-`/home/cornelinux/Apps/Godot_v4.7.2-stable_linux.x86_64`. To override either,
-run `GODOT_BIN=/path/to/godot sh tests/run-tests.sh`. Before the suites, the
+The tests expect numbers written the American way (4,830.5). The runner makes sure of that with `--numbers=us`; when
+starting a test by hand on a computer with a European language, add it after `--no-mcp`.
+
+The runner takes the newest Godot 4 on PATH that has its version in the name, such as
+`/usr/bin/godot4.7.2`, then `godot4` or `godot`, then the newest one in `~/Apps`
+(`tools/find-godot.sh`, which our tools use too). It prints which one it took. For
+another one, run `GODOT_BIN=/path/to/godot sh tests/run-tests.sh`. Before the suites, the
 runner calls `godot --headless --import` once. That imports assets and refreshes
 the script class cache, so new or renamed `class_name`s resolve without opening
 the editor first; its output goes to `_import.log`. The runner then starts each
 suite in a separate headless process. Logs go to the git-ignored `tmp/` folder
 in the project, which each full run empties first. For each suite it prints
-PASS, FAIL or TIMEOUT and the seconds taken.
+PASS, FAIL, ERROR or TIMEOUT and the seconds taken.
+ERROR means the checks passed, but the log has script errors. The runner shows the
+first one. Plain `ERROR:` lines don't count, as some suites cause them on purpose.
 Every Godot run gets a lower CPU priority (`nice`, `TEST_NICE`, default 10), so the
 desktop stays responsive while tests use idle CPU at full speed. For hard caps, set
 `TEST_CPU` (e.g. `200%` = two cores) and/or `TEST_MEMORY` (e.g. `4G`; a run above it
@@ -185,13 +191,13 @@ Infrastructure JSON persistence checks:
 godot --headless --path . --log-file /tmp/infr-json-tests.log --script res://tests/infr_json_test.gd -- --no-mcp
 ```
 
-Select the **EditorCache** node in the open world to use its **Save Roads JSON** and **Save Rails JSON** Inspector buttons. These emit `EditorSignals.infrastructure_save_requested(cache, domain)`; the plugin validates the active map, then performs backup, write and flush. Saving a scene does not save JSON. Finish or cancel a draft before saving. To load saved geometry, open `editorobjects_<map>.tscn` separately, select its WorldEditorObjects root, and use its **Load Roads JSON** / **Load Rails JSON** Inspector buttons. They use that root's `map_key` and `world/<map>/jsondata/roads.json` or `tracks.json`. Ctrl+S saves the generated view into the EditorObjects subscene.
+Select the **EditorCache** node in the open world to use its **Save Roads JSON** and **Save Rails JSON** Inspector buttons. These emit `EditorSignals.infrastructure_save_requested(cache, domain)`; the plugin validates the active map, then performs backup, write and flush. Saving a scene does not save JSON. Finish or cancel a draft before saving. To load saved geometry, open `editorobjects_<map>.tscn` separately, select **EditorInfr → EditorRoads** or **EditorRails**, and use its **Load Roads JSON** / **Load Rails JSON** Inspector button. They use the scene root's `map_key` and `world/<map>/jsondata/roads.json` or `tracks.json`. Ctrl+S saves the generated view into the EditorObjects subscene.
 
 Each overwrite retains a separate, byte-for-byte backup beside the original (`roads.json.bak-<timestamp>-<unique suffix>`, likewise for tracks). The complete replacement is written to a temporary file before backup and rename; if backup fails, the original stays unchanged. A first save creates the file without a backup because no previous file exists.
 
 The two editor representations have separate roles:
 
-- **EditorObjects:** saved geometry loaded explicitly through the standalone scene root's Inspector. Generated nodes belong to that edited root, so they are selectable and persist with Ctrl+S. Loads use the plugin's undo history when available. World activation and world JSON saving never regenerate this scene automatically.
+- **EditorObjects:** saved geometry loaded explicitly through the Inspector of EditorRoads and EditorRails in the standalone scene. Generated nodes belong to that edited root, so they are selectable and persist with Ctrl+S. Loads use the plugin's undo history when available. World activation and world JSON saving never regenerate this scene automatically.
 - **EditorCache:** map-owned, unsaved new/edited lines directly under the cache, without number groups. It can be saved with the map scene to preserve unfinished authoring work across restarts. Runtime spawning removes both editor representations.
 
 For a line inside a world map, use **Edit In Cache** in its Inspector to create an independent working copy with the same ID and world transform. Repeated clicks select the existing copy. The corresponding source line is temporarily hidden. Staging is undoable; removing/undoing a working copy restores the saved reference without deleting the JSON record. The old Export To Log control has been removed.

@@ -215,7 +215,8 @@ func _test_coupling(placer: VehiclePlacer, train: Train3D, track: RailTrackData)
 	var source_stock: GoodsInventory = parked.get_inventory()
 	var target_stock: GoodsInventory = train.get_inventory()
 	source_stock.storage.change_amount(&"coal", 2.0)
-	source_stock.deliveries.mark_delivered(&"coal", 1.0)
+	var someone: OwnerData = OwnerData.of(EnumOwnerKind.PLAYER, "Player", 0.0)
+	source_stock.owners.add(&"coal", 1.0, someone)
 	target_stock.storage.change_amount(&"coal", 149.0)
 	check(not TrainCoupling.join(train, rear).is_empty() and wagon.train3d == parked,
 		"A join that cannot fit the combined stock leaves both consists intact")
@@ -228,7 +229,7 @@ func _test_coupling(placer: VehiclePlacer, train: Train3D, track: RailTrackData)
 	check(TrainCoupling.join(train, rear).is_empty() and train.vehicles == [engine, wagon]
 		and wagon.global_transform.is_equal_approx(wagon_pose), "Rear coupling restores the consist without moving either vehicle")
 	check(is_equal_approx(target_stock.storage.get_amount(&"coal"), 2.0)
-		and is_equal_approx(target_stock.deliveries.delivered_amount(&"coal"), 1.0), "Coupling retains stock and delivery metadata")
+		and is_equal_approx(target_stock.owners.amount_of(&"coal", someone), 1.0), "Coupling retains stock and owners")
 	check(target_stock.used_capacity(true) == joined_capacity and target_stock.used_capacity(false) == 2,
 		"Coupling allows a full passenger allowance plus cargo in the joined inventory")
 	target_stock.remove(&"passenger", joined_capacity)

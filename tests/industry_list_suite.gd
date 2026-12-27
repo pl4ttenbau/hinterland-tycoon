@@ -32,8 +32,8 @@ func run(scene_tree: SceneTree) -> int:
 	viewport.size = Vector2i(1280, 720)
 	tree.root.add_child(viewport)
 	# A carpenter three quarters full, and a sawmill, nearly empty.
-	_industry("Carpenter", TransformedGood.of_dict({"lumber": 2}), TransformedGood.of_dict({"boards": 1}), 45.0)
-	_industry("Sawmill", TransformedGood.of_dict({"lumber": 1}), TransformedGood.of_dict({"boards": 1, "bread": 1}), 6.0)
+	_industry("Carpenter", RecipeItem.of_dict({"lumber": 2}), RecipeItem.of_dict({"boards": 1}), 45.0)
+	_industry("Sawmill", RecipeItem.of_dict({"lumber": 1}), RecipeItem.of_dict({"boards": 1, "bread": 1}), 6.0)
 	for view: Industry3D in views:
 		spawner.storage.add_container(view)
 
@@ -50,7 +50,7 @@ func run(scene_tree: SceneTree) -> int:
 	print("Industry list tests: %d passed, %d failures" % [passed, failures])
 	return 0 if failures == 0 else 1
 
-func _industry(industry_name: String, requires: Array[TransformedGood], produces: Array[TransformedGood], stock: float) -> void:
+func _industry(industry_name: String, requires: Array[RecipeItem], produces: Array[RecipeItem], stock: float) -> void:
 	var industry := IndustryData.new(industry_name, Vector3.ZERO, IndustryType.new(industry_name, industry_name, null, 0, requires, produces))
 	var interchange := InterchangeData.new()
 	interchange.connections.connect_industry(industry)
@@ -69,9 +69,9 @@ func test_rows() -> bool:
 	carpenter.own_transported_total = 32.0
 	carpenter.wealth = 1234.4
 	var cells: PackedStringArray = IndustryList.row(carpenter, views[0].get_inventory())
-	check(cells == PackedStringArray(["VEB Holz", "Carpenter", "320", "25 %", "10 %", "DM 1,234", "75 %", "—"]), "Row: %s" % [cells])
+	check(cells == PackedStringArray(["VEB Holz", "Carpenter", "320", "25 %", "10 %", "1,234 DM", "75 %", "—"]), "Row: %s" % [cells])
 	cells = IndustryList.row(views[1].industry, null)
-	check(cells == PackedStringArray(["Sawmill", "Sawmill", "0", "—", "—", "DM 1,000", "—", "—"]), "Nothing made yet, no storage: %s" % [cells])
+	check(cells == PackedStringArray(["Sawmill", "Sawmill", "0", "—", "—", "1,000 DM", "—", "—"]), "Nothing made yet, no storage: %s" % [cells])
 	carpenter.ind_name = "Carpenter"
 	carpenter.produced_total = 0.0
 	carpenter.transported_total = 0.0
@@ -129,8 +129,8 @@ func test_links() -> bool:
 	return true
 
 ## Boards from a storage that two industries share are credited by what each has made, and never beyond that.
-## Goods nobody there makes, and cargo put back where it was loaded, credit no one. What is credited is also paid
-## for: the industries' wealth grows with it.
+## Goods nobody there makes, and cargo put back where it was loaded, credit no one. What the company pays for a
+## load is split the same way.
 func test_transport_credit() -> bool:
 	var carpenter: IndustryData = views[0].industry
 	var sawmill: IndustryData = views[1].industry
@@ -144,38 +144,35 @@ func test_transport_credit() -> bool:
 	TransportCredit.credit(&"boards", {storage_id: 20.0}, 0)
 	check(is_equal_approx(carpenter.transported_total, 15.0) and is_equal_approx(sawmill.transported_total, 5.0),
 		"20 boards, split 3 : 1: %.1f and %.1f" % [carpenter.transported_total, sawmill.transported_total])
-	check(is_equal_approx(carpenter.wealth, start + _worth(15.0)) and is_equal_approx(sawmill.wealth, start + _worth(5.0)),
-		"Each is paid for its share: %.0f and %.0f" % [carpenter.wealth, sawmill.wealth])
 	TransportCredit.credit(&"bread", {storage_id: 2.0}, 0)
 	check(is_equal_approx(carpenter.transported_total, 15.0) and is_equal_approx(sawmill.transported_total, 7.0), "Only the sawmill makes bread")
 	TransportCredit.credit(&"lumber", {storage_id: 5.0}, 0)
 	TransportCredit.credit(&"boards", {storage_id: 5.0}, storage_id)
 	check(is_equal_approx(carpenter.transported_total, 15.0), "Goods they don't make and cargo put back count for nobody")
-	check(is_equal_approx(carpenter.wealth, start + _worth(15.0)), "and earn nothing")
 	TransportCredit.credit(&"boards", {storage_id: 500.0}, 0)
 	check(carpenter.transported_share() == 1.0 and sawmill.transported_share() == 1.0, "Never more than was made")
-	check(is_equal_approx(carpenter.wealth, start + _worth(30.0)) and is_equal_approx(sawmill.wealth, start + _worth(10.0)),
-		"nor paid for more: %.0f and %.0f" % [carpenter.wealth, sawmill.wealth])
+	check(carpenter.wealth == start and sawmill.wealth == start, "They are paid when their goods are loaded, not here")
+	TransportCredit.pay_makers(storage_id, &"boards", 400.0)
+	check(is_equal_approx(carpenter.wealth, start + 300.0) and is_equal_approx(sawmill.wealth, start + 100.0),
+		"400 DM for boards, split 3 : 1: %.0f and %.0f" % [carpenter.wealth, sawmill.wealth])
+	TransportCredit.pay_makers(storage_id, &"bread", 50.0)
+	check(is_equal_approx(carpenter.wealth, start + 300.0) and is_equal_approx(sawmill.wealth, start + 150.0), "The bread is the sawmill's alone")
 	return true
 
-## What `amount` of the test goods is worth to their maker.
-func _worth(amount: float) -> float:
-	return CargoValue.of(&"boards", amount, Vector3.ZERO, Vector3.INF)
-
-func _site(industry_name: String, km: float, requires: Array[TransformedGood], produces: Array[TransformedGood]) -> IndustryData:
+func _site(industry_name: String, km: float, requires: Array[RecipeItem], produces: Array[RecipeItem]) -> IndustryData:
 	var position := Vector3(km * 1000.0, 0, 0)
 	return IndustryData.new(industry_name, position, IndustryType.new(industry_name, industry_name, null, 0, requires, produces))
 
 ## A bakery between farms and shops: its sources and targets, nearest first, in kilometres; goods the taker can
 ## do without are optional, and industries with nothing in common don't appear.
 func test_connections() -> bool:
-	var needs: Array[TransformedGood] = TransformedGood.of_dict({"grains": 2})
-	needs.append(TransformedGood.new("milk", 1.0, 0.5))
-	var bakery: IndustryData = _site("Bakery", 0.0, needs, TransformedGood.of_dict({"bread": 1}))
-	var far_farm: IndustryData = _site("Far farm", 5.0, TransformedGood.of_dict({}), TransformedGood.of_dict({"grains": 1}))
-	var near_farm: IndustryData = _site("Near farm", 2.0, TransformedGood.of_dict({}), TransformedGood.of_dict({"milk": 1, "grains": 1}))
-	var shop: IndustryData = _site("Shop", 3.0, TransformedGood.of_dict({"bread": 1}), TransformedGood.of_dict({}))
-	var mine: IndustryData = _site("Mine", 1.0, TransformedGood.of_dict({}), TransformedGood.of_dict({"coal": 1}))
+	var needs: Array[RecipeItem] = RecipeItem.of_dict({"grains": 2})
+	needs.append(RecipeItem.new("milk", 1.0, 0.5))
+	var bakery: IndustryData = _site("Bakery", 0.0, needs, RecipeItem.of_dict({"bread": 1}))
+	var far_farm: IndustryData = _site("Far farm", 5.0, RecipeItem.of_dict({}), RecipeItem.of_dict({"grains": 1}))
+	var near_farm: IndustryData = _site("Near farm", 2.0, RecipeItem.of_dict({}), RecipeItem.of_dict({"milk": 1, "grains": 1}))
+	var shop: IndustryData = _site("Shop", 3.0, RecipeItem.of_dict({"bread": 1}), RecipeItem.of_dict({}))
+	var mine: IndustryData = _site("Mine", 1.0, RecipeItem.of_dict({}), RecipeItem.of_dict({"coal": 1}))
 	var all: Array[IndustryData] = [far_farm, bakery, shop, mine, near_farm]
 
 	var sources: Array[PossibleIndustryConnection] = IndustryConnectionFinder.sources_of(bakery, all)
@@ -197,13 +194,13 @@ func test_connections() -> bool:
 ## yard at the forest's own station shares its storage, so nothing has to be carried there.
 func test_all_connections() -> bool:
 	var before: int = views.size()
-	var none: Array[TransformedGood] = TransformedGood.of_dict({})
-	var for_shop: Array[TransformedGood] = TransformedGood.of_dict({"boards": 1})
-	for_shop.append(TransformedGood.new("lumber", 1.0, 0.5))
-	_industry("Forest", none, TransformedGood.of_dict({"lumber": 1}), 40.0)
-	_industry("Mill", TransformedGood.of_dict({"lumber": 1}), TransformedGood.of_dict({"boards": 1}), 1.0)
+	var none: Array[RecipeItem] = RecipeItem.of_dict({})
+	var for_shop: Array[RecipeItem] = RecipeItem.of_dict({"boards": 1})
+	for_shop.append(RecipeItem.new("lumber", 1.0, 0.5))
+	_industry("Forest", none, RecipeItem.of_dict({"lumber": 1}), 40.0)
+	_industry("Mill", RecipeItem.of_dict({"lumber": 1}), RecipeItem.of_dict({"boards": 1}), 1.0)
 	_industry("Kiosk", for_shop, none, 1.0)
-	_industry("Yard", TransformedGood.of_dict({"lumber": 1}), none, 1.0)
+	_industry("Yard", RecipeItem.of_dict({"lumber": 1}), none, 1.0)
 	var all: Array[Industry3D] = views.slice(before)
 	all[1].industry.pos = Vector3(4000.0, 0, 0)
 	all[2].industry.pos = Vector3(1000.0, 0, 0)
@@ -230,7 +227,7 @@ func test_all_connections() -> bool:
 ## Below the industries, the selected one's connections; a click on a partner selects it above and shows its own.
 ## Runs last: it adds a shop, two kilometres away, that buys boards.
 func test_connection_list() -> bool:
-	_industry("Shop", TransformedGood.of_dict({"boards": 1}), TransformedGood.of_dict({}), 1.0)
+	_industry("Shop", RecipeItem.of_dict({"boards": 1}), RecipeItem.of_dict({}), 1.0)
 	var shop: IndustryData = views[2].industry
 	shop.pos = Vector3(2000.0, 0, 0)
 	Managers.industries.storage.add_container(views[2])
@@ -270,7 +267,7 @@ func test_connection_list() -> bool:
 ## The Goods tab: every pair on the map, filtered by good; a click on either industry opens its window. The shop from
 ## the test before is here too, and buys boards from the sawmill and the carpenter, who share a storage.
 func test_goods_tab() -> bool:
-	_industry("Forest", TransformedGood.of_dict({}), TransformedGood.of_dict({"lumber": 1}), 50.0)
+	_industry("Forest", RecipeItem.of_dict({}), RecipeItem.of_dict({"lumber": 1}), 50.0)
 	var forest: Industry3D = views[3]
 	forest.industry.pos = Vector3(-1000.0, 0, 0)
 	Managers.industries.storage.add_container(forest)

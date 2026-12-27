@@ -70,7 +70,7 @@ static func of_types(types: Array[VehicleTypeData]) -> TrainDynamics:
 			dynamics.braked_mass_kg += vehicle_kg * DEFAULT_BRAKE_PERCENTAGE / 100.0
 		if not veh_type.has_motor:
 			all_powered = false
-			if veh_type.capacity != null and veh_type.capacity.goods_cat != BaseGoodsType.ResourceCategory.PASSENGER:
+			if veh_type.capacity != null and veh_type.capacity.goods_cat != GoodsType.ResourceCategory.PASSENGER:
 				freight_wagons += 1
 			elif veh_type.capacity != null:
 				passenger_wagons += 1

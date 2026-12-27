@@ -190,7 +190,7 @@ func refresh_capacity() -> void:
 	if container == null:
 		return
 	container.capacity_override = Train3D.capacity_of(self.vehicles)
-	var categories: Array[BaseGoodsType.ResourceCategory] = []
+	var categories: Array[GoodsType.ResourceCategory] = []
 	for vehicle: RailVehicle3D in self.vehicles:
 		var capacity: GoodsCapacity = Train3D._capacity_of_vehicle(vehicle)
 		if capacity != null and capacity.goods_cat not in categories:

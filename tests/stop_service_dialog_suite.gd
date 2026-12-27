@@ -56,8 +56,8 @@ func _setup() -> void:
 	spawner = IndustrySpawner.new()
 	tree.root.add_child(spawner)
 	Managers.industries = spawner
-	_stop(1, _industry("test_farm", TransformedGood.of_dict({}), TransformedGood.of_dict({"grains": 1})))
-	var bakery_stop: RoadStationData = _stop(2, _industry("test_bakery", TransformedGood.of_dict({"grains": 2, "milk": 1}), TransformedGood.of_dict({"bread": 1})))
+	_stop(1, _industry("test_farm", RecipeItem.of_dict({}), RecipeItem.of_dict({"grains": 1})))
+	var bakery_stop: RoadStationData = _stop(2, _industry("test_bakery", RecipeItem.of_dict({"grains": 2, "milk": 1}), RecipeItem.of_dict({"bread": 1})))
 	interchange = InterchangeData.new()
 	interchange.num = 20
 	interchange.interchange_name = "Bakery"
@@ -65,7 +65,7 @@ func _setup() -> void:
 	interchange.connections.connect_industry(bakery_stop.connections.industries[0].industry)
 	bakery_stop.interchange = interchange
 	interchange.stops.append(bakery_stop)
-	_stop(3, _industry("test_sawmill", TransformedGood.of_dict({"lumber": 1}), TransformedGood.of_dict({"boards": 1})))
+	_stop(3, _industry("test_sawmill", RecipeItem.of_dict({"lumber": 1}), RecipeItem.of_dict({"boards": 1})))
 
 func _teardown() -> void:
 	for industry: IndustryData in industries:
@@ -74,7 +74,7 @@ func _teardown() -> void:
 	spawner.free()
 	viewport.free()
 
-func _industry(key: String, requires: Array[TransformedGood], produces: Array[TransformedGood]) -> IndustryData:
+func _industry(key: String, requires: Array[RecipeItem], produces: Array[RecipeItem]) -> IndustryData:
 	var industry := IndustryData.new(key, Vector3.ZERO, IndustryType.new(key, key, null, 0, requires, produces))
 	industries.append(industry)
 	return industry
@@ -145,7 +145,7 @@ func test_checklist() -> bool:
 ## Only goods the vehicle carries are offered, one row each with a key per direction.
 func test_table_goods() -> bool:
 	var table := _table()
-	table.setup(GoodsCapacity.of(10, BaseGoodsType.ResourceCategory.AGGREGATE), {})
+	table.setup(GoodsCapacity.of(10, GoodsType.ResourceCategory.AGGREGATE), {})
 	var unload: StopTransferColumn = table.column(RouteAction.Kind.UNLOAD)
 	check(unload.has_good(GRAINS) and not unload.has_good(MILK) and not unload.has_good(PASSENGER),
 		"A bulk vehicle sees bulk goods only: %s" % [unload.offered()])
@@ -223,10 +223,10 @@ func test_table_travellers() -> bool:
 	check(table.row(GRAINS).get_parent() != traveller_rows, "Goods stay out of the Travellers section")
 	check((table.get_node("%TravellersHeading") as Control).visible and (table.get_node("%GoodsScroll") as Control).visible,
 		"Goods and travellers each show their section")
-	table.setup(GoodsCapacity.of(40, BaseGoodsType.ResourceCategory.PASSENGER), {}, relevant)
+	table.setup(GoodsCapacity.of(40, GoodsType.ResourceCategory.PASSENGER), {}, relevant)
 	check(not (table.get_node("%GoodsScroll") as Control).visible and not (table.get_node("%TravellersHeading") as Control).visible
 		and (table.get_node("%GoodsHeading") as Label).text == "Travellers", "A bus shows only travellers, under the table heading")
-	table.setup(GoodsCapacity.of(10, BaseGoodsType.ResourceCategory.FREIGHT), {}, relevant)
+	table.setup(GoodsCapacity.of(10, GoodsType.ResourceCategory.FREIGHT), {}, relevant)
 	check(traveller_rows.get_child_count() == 0 and not (table.get_node("%TravellersMargin") as Control).visible,
 		"A truck has no Travellers section")
 	var gap: float = (table.get_node("%GoodsScroll") as ScrollContainer).get_v_scroll_bar().get_combined_minimum_size().x
@@ -401,7 +401,7 @@ func test_dialog_keeps_custom() -> bool:
 	point.service = EnumStopService.CUSTOM
 	point.actions = [_action(RouteAction.Kind.LOAD, [LUMBER]), _action(RouteAction.Kind.LOAD, [GRAINS])]
 	var results: Array = []
-	var dialog := _open(plan, 0, GoodsCapacity.of(10, BaseGoodsType.ResourceCategory.FREIGHT), results)
+	var dialog := _open(plan, 0, GoodsCapacity.of(10, GoodsType.ResourceCategory.FREIGHT), results)
 	var load_panel: StopTransferColumn = _column(dialog, RouteAction.Kind.LOAD)
 	check(load_panel.goods() == [LUMBER], "A freight truck's panel shows the lumber it may carry: %s" % [load_panel.goods()])
 	_choose_mode(dialog, EnumStopService.AUTO)

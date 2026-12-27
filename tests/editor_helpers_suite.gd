@@ -13,7 +13,7 @@ func check(condition: bool, message: String) -> void:
 ## Loaded by editor_helpers_test.gd once autoloads exist; returns the exit code.
 func run(scene_tree: SceneTree) -> int:
 	root = scene_tree.root
-	for test: Callable in [test_infr_domains, test_map_paths, test_cache_lookup, test_owning_map, test_line_storage]:
+	for test: Callable in [test_infr_domains, test_map_paths, test_cache_lookup, test_cache_warnings, test_owning_map, test_line_storage]:
 		check(test.call() == true, "%s completed without runtime errors" % test.get_method())
 	print("Editor helper tests: %d failures" % failures)
 	return 1 if failures > 0 else 0
@@ -70,6 +70,30 @@ func test_cache_lookup() -> bool:
 	check(cache.name == EditorCache.NODE_NAME and EditorCache.find(world) == cache, "The created cache is found by its name")
 	check(EditorCache.ensure_container(world, EnumInfrDomain.RAIL) == cache, "Both domains share one cache per map")
 	check(cache.has_meta("initialized_roads") and cache.has_meta("initialized_rails"), "Cache upgrade keys keep their names per domain")
+	world.free()
+	return true
+
+## A map without a cache warns, and so does a cache that is moved or not directly below the map.
+func test_cache_warnings() -> bool:
+	var world := WorldMapScene.new()
+	root.add_child(world)
+	var missing := "EditorCache child node missing"
+	check(world._get_configuration_warnings().has(missing), "A map without a cache warns")
+	var cache: Node3D = EditorCache.ensure_container(world, EnumInfrDomain.ROAD)
+	check(not world._get_configuration_warnings().has(missing), "With a cache it doesn't")
+	check(cache._get_configuration_warnings().is_empty(), "A cache below the map is fine")
+
+	cache.position = Vector3(10, 0, 0)
+	var warnings: PackedStringArray = cache._get_configuration_warnings()
+	check(warnings.size() == 1 and warnings[0].contains("moved"), "A moved cache warns")
+	cache.position = Vector3.ZERO
+
+	var folder := Node3D.new()
+	world.add_child(folder)
+	cache.reparent(folder)
+	warnings = cache._get_configuration_warnings()
+	check(warnings.size() == 1 and warnings[0].contains("directly below"), "A cache in a folder of the map warns")
+	check(world._get_configuration_warnings().has(missing), "and the map misses it")
 	world.free()
 	return true
 

@@ -78,9 +78,9 @@ func _collect_placed_industries(catalog: Array[IndustryType], warnings: PackedSt
 func _collect_produced_goods(placed_industries: Dictionary[IndustryPlaceholder, IndustryType]) -> Dictionary[String, bool]:
 	var produced_goods: Dictionary[String, bool] = {}
 	for definition: IndustryType in placed_industries.values():
-		for output: TransformedGood in definition.produces:
-			if output.res_modifier > 0:
-				produced_goods[output.res_key] = true
+		for output: RecipeItem in definition.produces:
+			if output.amount > 0:
+				produced_goods[output.good] = true
 	return produced_goods
 
 ## Group demand by good so several consumers share one warning listing their names.
@@ -89,14 +89,14 @@ func _collect_consumers_by_good(placed_industries: Dictionary[IndustryPlaceholde
 	for industry: IndustryPlaceholder in placed_industries:
 		var definition: IndustryType = placed_industries[industry]
 		var label: String = _industry_label(industry)
-		for input: TransformedGood in definition.requires:
+		for input: RecipeItem in definition.requires:
 			# Boosts are optional: an industry runs without them, so no producer is missing.
-			if input.res_modifier <= 0 or input.is_boost():
+			if input.amount <= 0 or input.is_boost():
 				continue
-			var names: PackedStringArray = consumers_by_good.get(input.res_key, PackedStringArray())
+			var names: PackedStringArray = consumers_by_good.get(input.good, PackedStringArray())
 			if not names.has(label):
 				names.append(label)
-			consumers_by_good[input.res_key] = names
+			consumers_by_good[input.good] = names
 	return consumers_by_good
 
 ## Any one matching recipe is enough; alternative producers are suggestions,
@@ -104,8 +104,8 @@ func _collect_consumers_by_good(placed_industries: Dictionary[IndustryPlaceholde
 func _find_producer_choices(good_key: String, catalog: Array[IndustryType]) -> PackedStringArray:
 	var choices: PackedStringArray = []
 	for definition: IndustryType in catalog:
-		for output: TransformedGood in definition.produces:
-			if output.res_key == good_key and output.res_modifier > 0:
+		for output: RecipeItem in definition.produces:
+			if output.good == good_key and output.amount > 0:
 				choices.append("%s (%s)" % [definition.name, definition.key])
 				break
 	choices.sort()

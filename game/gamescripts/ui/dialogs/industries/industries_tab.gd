@@ -34,6 +34,8 @@ static func title_for(view: Industry3D) -> String:
 		return "Connections"
 	var title: String = "Connections of %s" % IndustryList.name_of(view.industry)
 	var truck: IndustryTruckRun = IndustryTruckRun.sent_by(view)
+	if truck == null:
+		truck = IndustryTruckRun.ordered_by(view)
 	return "%s · %s" % [title, truck.describe()] if truck != null else title
 
 

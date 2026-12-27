@@ -1,8 +1,9 @@
 ## The goods one place holds: a stop or interchange, an industry, a vehicle, the player's bag. Keeps
-## the stock and its capacity; two helpers keep what is known about it besides:
+## the stock and its capacity; three helpers keep what is known about it besides:
 ## - passengers: where the passengers in it are going (PassengerGroups);
-## - deliveries: cargo delivered here and, for carriers, where cargo was loaded (DeliveryLedger).
-## change_stack() is the one way stock changes and keeps all three in step. Moves between inventories
+## - owners: whose the cargo in it is (GoodsOwners);
+## - origins: for carriers, where their load comes from (CargoOrigins).
+## change_stack() is the one way stock changes and keeps passengers and owners in step. Moves between inventories
 ## go through InventoryTransferService. Split into these parts on 2026-12-01 (inventory cleanup).
 @icon("res://assets/icons/inventory/goods_inventory.svg")
 class_name GoodsInventory extends Resource
@@ -18,17 +19,20 @@ signal goods_change()
 ## rolled-back move, aren't announced). absorb_stock() announces every row it brings in.
 signal stock_changed(key: StringName, destination: int, delta: float)
 
-@export var storage: BaseGoodsStorage
+@export var storage: GoodsStorage
 
 ## Separate allowances: up to amount_max passengers AND amount_max units of cargo.
 ## The one capacity value is authored by scenes. Until
-## 2026-12-01 BaseGoodsStorage.max_storage kept a copy that nothing read.
+## 2026-12-01 GoodsStorage.max_storage kept a copy that nothing read.
 @export var amount_max: float
 ## Room on top of amount_max, for passengers and cargo separately: the buildings of a station (InterchangeData).
 var extra_passengers: float = 0.0
 var extra_cargo: float = 0.0
 ## At most this many of amount_max for passengers: a bus stop has less room for people than for cargo.
 var passenger_limit: float = INF
+## Room of its own for each of these goods, when a station shares its room equally (InterchangeData.shares_room()).
+## Empty: all cargo takes from the same room.
+var shares: Dictionary[StringName, float] = {}
 ## How much it holds now: read straight from the storage, never stored twice (until 2026-12-01 a copy
 ## refreshed on every change).
 var amount_used: float:
@@ -36,6 +40,15 @@ var amount_used: float:
 ## The whole room in one allowance: always ask this rather than amount_max.
 func capacity(of_passengers: bool = false) -> float:
 	return minf(amount_max, passenger_limit) + extra_passengers if of_passengers else amount_max + extra_cargo
+## How much more of `key` may come in; no key means cargo in general. A good with a share only looks at that, even when
+## the storage as a whole is full: one good that took all the room must not keep the others out. So a storage can hold
+## more than its capacity for a while.
+func room_for(key: StringName = &"") -> float:
+	if shares.has(key):
+		return maxf(0.0, shares[key] - storage.get_amount(key))
+	var good: GoodsType = GameTypes.resource_types.get(key)
+	var of_passengers: bool = good != null and good.is_passenger()
+	return maxf(0.0, capacity(of_passengers) - used_capacity(of_passengers))
 ## Used space in one allowance; amount_used remains the aggregate for stock accounting.
 func used_capacity(of_passengers: bool = false) -> float:
 	if storage == null:
@@ -44,8 +57,10 @@ func used_capacity(of_passengers: bool = false) -> float:
 
 ## Where the passengers in the stock are going.
 @export var passengers: PassengerGroups
-## Cargo delivered here and, for carriers, where their cargo was loaded.
-@export_storage var deliveries: DeliveryLedger
+## Whose the cargo in the stock is.
+@export_storage var owners: GoodsOwners
+## Where a carrier's cargo was loaded and its passengers boarded. Runtime only.
+var origins := CargoOrigins.new()
 
 ## How many hold_changes() are open; goods_change waits while above 0.
 var _holds: int = 0
@@ -58,11 +73,11 @@ func _init() -> void:
 	self.resource_local_to_scene = true
 	# create BaseStorage child if not already done
 	if !self.storage:
-		self.storage = BaseGoodsStorage.new()
+		self.storage = GoodsStorage.new()
 	if passengers == null:
 		passengers = PassengerGroups.new()
-	if deliveries == null:
-		deliveries = DeliveryLedger.new()
+	if owners == null:
+		owners = GoodsOwners.new()
 
 #region Add Or Remove
 ## Add `amount` of `key` as stock without a destination (cargo, or passengers not yet bound for
@@ -82,8 +97,6 @@ func remove(key: StringName, amount: float) -> bool:
 func get_amount(res_type_key: String) -> float:
 	return self.storage.get_amount(res_type_key)
 
-func has_any(res_type_key: String) -> bool:
-	return self.storage.has_any(res_type_key)
 #endregion
 
 ## Select a passenger batch without merging people with different destinations.
@@ -93,25 +106,44 @@ func stack_amount(key: StringName, destination: int = -1) -> float:
 		return passengers.amount(key, destination)
 	return maxf(0, storage.get_amount(key) - passengers.assigned_total(key))
 
-## Low-level stack mutation: the one way stock changes, keeping passenger groups and delivery marks in
-## step. False (and nothing changed) when it can't be done: not enough stock in that group, a cargo
+## How much of `key` belongs to nobody in particular, which means to those who make it here (GoodsOwners).
+func unowned_amount(key: StringName) -> float:
+	return maxf(0.0, stack_amount(key) - owners.total(key))
+
+## How much of `key` is there for `owner`, an industry: everything but what other industries have bought.
+func amount_for(key: StringName, owner: OwnerData) -> float:
+	return maxf(0.0, stack_amount(key) - owners.bought_by_others(key, owner))
+
+## Low-level stack mutation: the one way stock changes, keeping passenger groups and owners in
+## step. `owner` says whose goods come or go: what comes in is theirs for `paid` DM, and only theirs is
+## taken out. Without an owner, what comes in is the makers', and what goes out is taken from theirs first. False (and nothing changed) when it can't be done: not enough stock in that group, a cargo
 ## good with a destination, a fraction of a passenger. Announces the change with goods_change at once,
 ## unless changes are held (a GoodsTransaction is running), then later, once.
 ## Changes that belong together go through a GoodsTransaction rather than several calls of this.
-func change_stack(key: StringName, destination: int, delta: float) -> bool:
-	var good: BaseGoodsType = GameTypes.resource_types.get(key)
+func change_stack(key: StringName, destination: int, delta: float, owner: OwnerData = null, paid: float = 0.0) -> bool:
+	var good: GoodsType = GameTypes.resource_types.get(key)
 	if good == null or not is_finite(delta) or destination < -1:
 		return false
 	if good.is_passenger() and not is_equal_approx(delta, roundf(delta)):
 		return false
 	if not good.is_passenger() and destination != -1:
 		return false
-	if delta < 0 and stack_amount(key, destination) < -delta:
-		return false
+	if delta < 0.0:
+		# A load can be taken in several parts, one per owner; their sum may be off by a rounding error.
+		var there: float = stack_amount(key, destination)
+		if there < -delta - GoodsOwners.NOTHING:
+			return false
+		if owner != null and owners.amount_of(key, owner) < -delta - GoodsOwners.NOTHING:
+			return false
+		delta = maxf(delta, -there)
 	if good.is_passenger() and destination >= 0:
 		passengers.change(key, destination, delta)
-	if delta < 0.0:
-		deliveries.on_removed(key, -delta)
+	if delta > 0.0:
+		owners.add(key, delta, owner, paid)
+	elif owner != null:
+		owners.take(key, -delta, owner)
+	else:
+		owners.take_any(key, -delta, unowned_amount(key))
 	storage.change_amount(key, delta)
 	_announce(key, destination, delta)
 	return true
@@ -172,7 +204,7 @@ func _announce(key: StringName, destination: int, delta: float) -> void:
 func stacks(of_passengers: bool) -> Array[InventoryStack]:
 	var result: Array[InventoryStack] = []
 	for key: String in storage.get_res_key_list():
-		var good: BaseGoodsType = GameTypes.resource_types.get(key)
+		var good: GoodsType = GameTypes.resource_types.get(key)
 		if good == null or good.is_passenger() != of_passengers:
 			continue
 		if of_passengers:
@@ -189,7 +221,7 @@ func stacks(of_passengers: bool) -> Array[InventoryStack]:
 	return result
 
 ## Joining trains folds the retiring inventory into the surviving one. Keep
-## destination and delivery metadata, including legacy passenger groups.
+## destinations, owners and origins.
 func absorb_stock(source: GoodsInventory) -> void:
 	# Joined as one held run: every row brought in is announced, then goods_change once.
 	hold_changes()
@@ -206,5 +238,6 @@ func absorb_stock(source: GoodsInventory) -> void:
 		if unassigned > 0.0:
 			_announce(key, -1, unassigned)
 	passengers.merge(source.passengers)
-	deliveries.merge(source.deliveries)
+	owners.merge(source.owners)
+	origins.merge(source.origins)
 	release_changes()

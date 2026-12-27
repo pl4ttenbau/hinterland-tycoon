@@ -18,6 +18,8 @@ var _income_popups: IncomePopups
 var _clock: GameClock
 ## Sends the industries' own trucks, made in _register_services() like the clock.
 var _private_deliveries: PrivateDeliveryService
+## Notes how well the residents of each town are supplied, made in _register_services() too.
+var _population_consumption: PopulationConsumptionManager
 var _connections: Array[Dictionary] = []
 
 @onready var towns: TownPlacer = $Towns
@@ -119,10 +121,16 @@ func _register_services() -> void:
 	self._private_deliveries = PrivateDeliveryService.new()
 	self._private_deliveries.name = "PrivateDeliveries"
 	self.add_child(self._private_deliveries)
+	if is_instance_valid(self._population_consumption):
+		self._population_consumption.queue_free()
+	self._population_consumption = PopulationConsumptionManager.new()
+	self._population_consumption.name = "PopulationConsumption"
+	self.add_child(self._population_consumption)
 	# What stops while the world is paused (economy plan 1d); everything else keeps running, see
 	# WorldPause. Vehicles, trains, industries and depots' vehicles are children of these.
 	WorldPause.mark_simulation([self.vehicles, self.industries, self.passenger_spawner,
-		self.passenger_transit, self.world_timer, self._clock, self._income_popups] as Array[Node])
+		self.passenger_transit, self.world_timer, self._clock, self._income_popups,
+		self._population_consumption] as Array[Node])
 	self.town_buildings.has_res_bld_types_loaded = GameTypes.is_initialized
 
 func _start_services() -> void:

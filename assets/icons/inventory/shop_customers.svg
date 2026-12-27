@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <!-- Who buys at a shop: a person and a shopping bag. -->
+  <g stroke="#91baf2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <circle cx="10" cy="9" r="4"/><path d="M3 27v-4a7 7 0 0 1 12-5M17 17h12l-1 10H18ZM20 17v-2a3 3 0 0 1 6 0v2"/>
+  </g>
+</svg>

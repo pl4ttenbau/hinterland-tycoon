@@ -4,6 +4,8 @@ class_name RadialActionMenu extends Control
 
 signal action_requested(action_name: String)
 
+## C opens the menu and closes it again, for touchpads where a right-click is awkward.
+const OPEN_ACTION: StringName = &"circular_menu"
 const ICONS := "res://assets/ui/icons/actions/"
 
 @onready var _menu: HinterlandRadialMenu = %RadialMenu
@@ -13,6 +15,7 @@ func _ready() -> void:
 	UiState.keep_in_cinematic_mode(self)
 	mouse_behavior_recursive = MOUSE_BEHAVIOR_ENABLED
 	focus_behavior_recursive = FOCUS_BEHAVIOR_ENABLED
+	_menu.close_action = OPEN_ACTION
 	_menu.set_items(available_actions())
 	_menu.item_selected.connect(_on_radial_action_selected)
 	_menu.item_hovered.connect(_on_radial_action_hovered)
@@ -87,7 +90,9 @@ func hide_label() -> void:
 
 func _input(event: InputEvent) -> void:
 	# The control handles release, selection and cancel once the menu is open.
-	if not event is InputEventMouseButton or event.button_index != MOUSE_BUTTON_RIGHT or not event.pressed:
+	var right_click: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and event.pressed
+	# Exact: with Ctrl or Alt held it is another shortcut.
+	if not right_click and not event.is_action_pressed(OPEN_ACTION, false, true):
 		return
 	if _menu.visible or UiState.is_world_input_blocked():
 		return

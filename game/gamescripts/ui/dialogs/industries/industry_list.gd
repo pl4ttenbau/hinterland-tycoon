@@ -6,7 +6,7 @@
 ##
 ## "Produced" counts since the map was loaded, all goods together (IndustryData.produced_total), and
 ## "Transported" is the share of it company vehicles have delivered elsewhere (TransportCredit), "Own trucks" the share
-## the industry has sent off itself (PrivateDeliveryService). "Wealth" is its own money, which pays for those trucks:
+## that left with rented trucks, sent or fetched (PrivateDeliveryService). "Wealth" is its own money, which pays for those trucks:
 ## the richer, the more often it sends one. "Full" is one
 ## number for the whole industry, because all its goods share one storage: the station's when it is connected to
 ## one, else its own. At 100 % it usually has to stop. "Distance" is from where the player is now (MapDistance).
@@ -115,15 +115,15 @@ func _on_entry_activated(view: Variant) -> void:
 
 
 ## The cells of `industry`'s row with `inventory` as its storage: "Altenpleen Farm", "Farm", "320", "35 %", "10 %",
-## "DM 1,800", "95 %", "2.1 km".
+## "1,800 DM", "95 %", "2.1 km".
 static func row(industry: IndustryData, inventory: GoodsInventory) -> PackedStringArray:
 	return PackedStringArray([
 		name_of(industry),
 		industry.ind_type.name,
-		str(roundi(industry.produced_total)) if not industry.ind_type.produces.is_empty() else NONE,
+		DecimalStringHelper.fixed(industry.produced_total, 0) if not industry.ind_type.produces.is_empty() else NONE,
 		percent(industry.transported_share()),
 		percent(industry.own_transported_share()),
-		CompanyData.format_cash(roundf(industry.wealth)).trim_suffix(".00"),
+		DecimalStringHelper.money(industry.wealth),
 		percent(fullness(inventory)),
 		MapDistance.text(MapDistance.km_from_player(industry.pos)),
 	])

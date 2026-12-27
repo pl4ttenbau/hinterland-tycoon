@@ -34,4 +34,4 @@ static func next_num() -> int:
 func on_click() -> bool:
 	if res_bld_obj == null or UiState.ui_mode == Enums.UiMode.BUILD_INFR:
 		return false
-	return GameDialog.open(ResidenceDialog.create(res_bld_obj))
+	return GameDialog.open(ResidenceDialog.create(res_bld_obj, global_position))

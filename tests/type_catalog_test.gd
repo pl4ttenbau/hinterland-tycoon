@@ -144,7 +144,7 @@ func test_catalog_lifecycle() -> bool:
 	self.check(GameTypes.get_veh_type("loco_faur").max_speed_kmh == 40, "Current FAUR speed (L45H, 40 km/h) survives migration")
 	self.check(is_equal_approx(GameTypes.get_veh_type("loco_faur").length_metres, 9.5), "Vehicle length survives migration")
 	self.check(GameTypes.get_veh_type("wismar_railbus").capacity.amount == 65, "Current railbus capacity survives migration")
-	self.check(GameTypes.get_veh_type("mpsb_open_wagon").capacity.goods_cat == BaseGoodsType.ResourceCategory.AGGREGATE, "Capacity category survives migration")
+	self.check(GameTypes.get_veh_type("mpsb_open_wagon").capacity.goods_cat == GoodsType.ResourceCategory.AGGREGATE, "Capacity category survives migration")
 	var first_vehicle: VehicleTypeData = GameTypes.vehicle_types[0]
 	self.check(GameTypes.get_veh_type(first_vehicle.key) == first_vehicle, "Vehicle array and lookup share definitions")
 	self.check(GameTypes.get_res_bld_type("wooden_shack") != null, "Residential lookup works")
@@ -264,7 +264,7 @@ func test_road_catalogs() -> bool:
 			self.check(definition.capacity == null, "Unknown road capacity remains null")
 		else:
 			self.check(definition.capacity != null and definition.capacity.amount == int(entry["capacity"]["amount"]) \
-				and definition.capacity.goods_cat == BaseGoodsType.ResourceCategory[entry["capacity"]["cat"]], "Road capacity loads its amount and shared goods category")
+				and definition.capacity.goods_cat == GoodsType.ResourceCategory[entry["capacity"]["cat"]], "Road capacity loads its amount and shared goods category")
 		self.check(definition.payload_tonnes == entry.get("payload_tonnes"), "Physical payload loads independently of game cargo counts")
 		self.check(definition.get_mesh_path() == entry["model_scene_path"] \
 			and FileAccess.file_exists(definition.get_mesh_path()), "Road model path is explicit and exists")
@@ -328,9 +328,9 @@ func test_goods_catalog() -> bool:
 	check(GameTypes.resource_types.size() == rows.size(), "Every catalog row becomes one good")
 	check(GameTypes.resource_types.keys() == rows.map(func(row: Dictionary) -> StringName: return StringName(row.key)),
 		"Goods keep the catalog order")
-	var milk: BaseGoodsType = GameTypes.resource_types.get(&"milk")
-	check(milk != null and milk.res_cat == BaseGoodsType.ResourceCategory.LIQUID, "Categories load by name")
-	var passenger: BaseGoodsType = GameTypes.resource_types.get(&"passenger")
+	var milk: GoodsType = GameTypes.resource_types.get(&"milk")
+	check(milk != null and milk.res_cat == GoodsType.ResourceCategory.LIQUID, "Categories load by name")
+	var passenger: GoodsType = GameTypes.resource_types.get(&"passenger")
 	check(passenger != null and passenger.is_passenger(), "Passenger kinds load as passengers")
 
 	var registered: Dictionary = GameTypes.resource_types
@@ -339,7 +339,8 @@ func test_goods_catalog() -> bool:
 		"{broken json", "[]", "{}", '["milk"]',
 		'[{"key": "milk"}]', '[{"key": "milk", "category": "liquid"}]', '[{"key": "milk", "category": "SOUP"}]',
 		'[{"key": "Milk", "category": "LIQUID"}]', '[{"key": "", "category": "LIQUID"}]', '[{"key": 7, "category": "LIQUID"}]',
-		'[{"key": "milk", "category": "LIQUID"}, {"key": "milk", "category": "FREIGHT"}]',
+		'[{"key": "milk", "category": "LIQUID"}]', '[{"key": "passenger", "category": "PASSENGER", "price": 5}]',
+		'[{"key": "milk", "category": "LIQUID", "price": 5}, {"key": "milk", "category": "FREIGHT", "price": 5}]',
 	]
 	print("Checking invalid goods catalogs; the following validation errors are expected.")
 	for contents: String in fixtures:
