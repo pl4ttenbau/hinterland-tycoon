@@ -32,7 +32,7 @@ func pay_towns(amount: float) -> float:
 	var given: float = 0.0
 	for town: TownData in _towns():
 		var part: float = maxf(0.0, amount) * _share_of(town)
-		town.wealth += part
+		town.earn(part, TownBudget.SHOPS)
 		given += part
 	return given
 

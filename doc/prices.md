@@ -101,6 +101,7 @@ much work is in a good.
    - **8d** Shops add 20 % in a poor town and up to 35 % in a rich one, instead of 25 %. A town is rich at 5 DM per
      resident. A shop between two towns goes by the average of its customers. **Written**
    - **8e** The town window shows the wealth, and a table with taxes and shop income of the last 24 hours
+     ([TownBudget](../game/gamescripts/resources/town/town_budget.gd)). **Written**
 
 ## Changing it
 

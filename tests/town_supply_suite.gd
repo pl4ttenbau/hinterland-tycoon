@@ -22,7 +22,7 @@ func _run() -> void:
 	# New industries register with the spawner's store (IndustryData._autoregister()).
 	var spawner := IndustrySpawner.new()
 	Managers.industries = spawner
-	for method: String in ["test_shares", "test_happiness", "test_fading", "test_wanted", "test_taxes", "test_prosperity", "test_shop_for_two_towns"]:
+	for method: String in ["test_shares", "test_happiness", "test_fading", "test_wanted", "test_taxes", "test_prosperity", "test_budget", "test_shop_for_two_towns"]:
 		check(call(method) == true, method + " completes without a runtime error")
 	Managers.industries = null
 	GlobalState.industries.clear()
@@ -137,6 +137,28 @@ func test_prosperity() -> bool:
 	check(is_equal_approx(GoodsPrice.paid_by_residents(1000.0, customers.prosperity()), 1312.5), "They pay 31.25 % more")
 	return true
 
+## 8e: where a town's money came from in the last 24 hours, and the table in its window.
+func test_budget() -> bool:
+	var budget := TownBudget.new()
+	budget.note(TownBudget.TAXES, 10.0, 0.0)
+	budget.note(TownBudget.SHOPS, 80.0, 600.0)
+	budget.note(TownBudget.TAXES, 5.0, 700.0)
+	check(budget.last_day(TownBudget.TAXES, 1439.0) == 15.0 and budget.last_day(TownBudget.SHOPS, 1439.0) == 80.0, "Each source adds up by itself")
+	check(budget.last_day(TownBudget.TAXES, 1440.0) == 5.0, "After 24 hours the first taxes are out")
+	check(budget.last_day(TownBudget.SHOPS, 9000.0) == 0.0, "and later everything")
+
+	var town: TownData = _town(300, 9000.0)
+	town.earn(26.6, TownBudget.TAXES)
+	town.earn(80.4, TownBudget.SHOPS)
+	check(is_equal_approx(town.wealth, 107.0), "The wealth grows by both: %f" % town.wealth)
+	town.wealth = 620.0
+	var shown: PackedStringArray = TownBudgetTable.values(town, 0.0)
+	check(shown == PackedStringArray(["620 DM", "1,500 DM", "", "27 DM", "80 DM", "107 DM"]), "The table: %s" % [shown])
+	shown = TownBudgetTable.values(TownData.new(), 0.0)
+	check(shown == PackedStringArray(["0 DM", "—", "", "0 DM", "0 DM", "0 DM"]), "A town without residents: %s" % [shown])
+	check(TownBudgetTable.values(null, 0.0).size() == TownBudgetTable.LABELS.size(), "No town, only dashes")
+	return true
+
 ## One small store between two towns, with bread only.
 func test_shop_for_two_towns() -> bool:
 	var manager := PopulationConsumptionManager.new()
@@ -178,6 +200,7 @@ func test_shop_for_two_towns() -> bool:
 	check(profit > 1.0 and absf(old_town.wealth - profit * 0.375) < 0.001 and absf(new_town.wealth - profit * 0.125) < 0.001,
 		"Of %f DM profit the towns get %f and %f" % [profit, old_town.wealth, new_town.wealth])
 	check(far.wealth == 0.0, "The town far away gets no money either")
+	check(is_equal_approx(old_town.budget.last_day(TownBudget.SHOPS, 0.0), old_town.wealth), "Its window says that it came from the shops")
 	check(absf(store.wealth - money - profit * 5.5) < 0.001, "The shop has the 400 per bread back, and half of the profit: %f" % (store.wealth - money))
 	check(absf(store.sales.earned(0.0) - profit * 0.5) < 0.001, "Its window shows what it keeps: %f" % store.sales.earned(0.0))
 	view.free()

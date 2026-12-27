@@ -2,7 +2,7 @@
 ## closing it returns to the list.
 ##
 ## Headed with the town's name (7d-2a). First its figures: population, passengers picked up and given
-## up, supply with goods, happiness (TownFigures, 7d-2c), and the supply good by good. Below, its stations with the kinds of stops and the passengers
+## up, supply with goods, happiness (TownFigures, 7d-2c), next to them its money (TownBudgetTable), and the supply good by good. Below, its stations with the kinds of stops and the passengers
 ## waiting at each (TownStationList, 7d-2b). Both redraw every few seconds on the station list's tick.
 ## A double-click or Enter on a station opens its StationInfoDialog on top; closing it returns here.
 ##
@@ -15,6 +15,7 @@ const SCENE_PATH = "res://scenes/ui/dialogs/towns/town_dialog.tscn"
 var town: TownData
 
 @onready var _figures: TownFigures = %Figures
+@onready var _budget: TownBudgetTable = %Budget
 @onready var _stations: TownStationList = %Stations
 
 
@@ -27,9 +28,10 @@ static func create(shown: TownData) -> TownDialog:
 func _ready() -> void:
 	# The headline is the town's name: the screen is about this one town.
 	title_text = town.town_name if town != null else "Town"
-	# Both drew themselves empty in their own _ready(), before the town was known. The station list's
-	# refresh also refreshes the figures, now and on every tick.
+	# They drew themselves empty in their own _ready(), before the town was known. The station list's
+	# refresh also refreshes the figures and the money, now and on every tick.
 	_figures.town = town
+	_budget.town = town
 	_stations.town = town
 	_stations.refreshed.connect(_refresh_figures)
 	_stations.station_activated.connect(show_station)
@@ -41,6 +43,7 @@ func _ready() -> void:
 
 func _refresh_figures() -> void:
 	_figures.refresh()
+	_budget.refresh()
 	%SupplyByGood.text = TownFigures.supply_text(town)
 	%SupplyByGood.visible = not %SupplyByGood.text.is_empty()
 

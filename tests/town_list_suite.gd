@@ -369,6 +369,14 @@ func test_figures_on_screen() -> bool:
 	js.picked_up = 9
 	stations.get_node("%RefreshTimer").timeout.emit()
 	check(_figure_texts(figures)[5] == "9" and _figure_texts(figures)[9] == "90%", "The tick shows the new counts: %s" % [_figure_texts(figures)])
+	# 8e: next to them the town's money. 300 residents: rich from 1,500 DM.
+	var budget: TownBudgetTable = screen.get_node("%Budget")
+	js.earn(120.0, TownBudget.SHOPS)
+	stations.get_node("%RefreshTimer").timeout.emit()
+	var money: Array[String] = []
+	for child: Node in budget.get_children():
+		money.append((child as Label).text)
+	check(money == ["Wealth", "120 DM", "Rich from", "1,500 DM", "Last 24 hours", "", "Taxes", "0 DM", "From shops", "120 DM", "Total", "120 DM"], "The money shown: %s" % [money])
 	home.free()
 	viewport.free()
 	return true

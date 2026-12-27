@@ -58,11 +58,19 @@ const TAX_PER_RESIDENT: float = 0.30
 ## With this much money per resident, in DM, a town counts as rich.
 const RICH_PER_RESIDENT: float = 5.0
 
+## Where the wealth came from in the last day.
+var budget := TownBudget.new()
+
+## `amount` DM come in from `source` (TownBudget.TAXES or SHOPS).
+func earn(amount: float, source: StringName) -> void:
+	wealth += amount
+	budget.note(source, amount, GoodsWaiting.now_minutes())
+
 ## `days` game days have passed: everyone pays taxes. The happier they are, the more; a town nobody serves gets nothing, so
 ## that it can't become rich by itself. Returns how much came in.
 func collect_taxes(days: float) -> float:
 	var taxes: float = TAX_PER_RESIDENT * population() * maxf(0.0, happiness()) * maxf(0.0, days)
-	wealth += taxes
+	earn(taxes, TownBudget.TAXES)
 	return taxes
 
 ## How rich the town is for its size, from 0 (no money) to 1 (rich). A town that grows becomes a bit poorer by that.
