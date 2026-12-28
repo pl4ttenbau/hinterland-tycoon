@@ -77,7 +77,7 @@ static func anchor_problem(definition: Dictionary, lines: AbstractInfrLineStore)
 
 ## Index the stop and resolve its world position from its line and anchor. The anchor is normalized
 ## here, once the line exists: records may name any node, the invariant wants the nearest one.
-## Also used for stops built at runtime (StationCreator).
+## Also used for stops built at runtime (StopBuilder).
 func register_stop(stop: AbstractStation) -> void:
 	var line: AbstractInfrLine = self._line_store().find(stop.line_num)
 	stop.anchor = stop.anchor.normalized(line)

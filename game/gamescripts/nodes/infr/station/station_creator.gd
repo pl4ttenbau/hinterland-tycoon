@@ -1,15 +1,10 @@
-## Gameplay placement is captured before opening a dialog; no authored geometry is edited.
+## Placing a stop during play: finds the road or track under the player, opens the dialog and makes its 3D previews.
+## StopBuilder then checks and builds the stop. The placement is captured before the dialog opens; no authored geometry
+## is edited.
 class_name StationCreator extends Node
 
-const JOIN_RADIUS: float = 50.0
-const MIN_STOP_DISTANCE: float = 2.0
 var _message: Label
 var _rail_buildings: Dictionary[String, StationBuildingCatalog] = {}
-
-func is_available() -> bool:
-	return is_instance_valid(Managers.interchanges) and Managers.interchanges.is_loaded \
-		and is_instance_valid(Managers.stations) and Managers.stations.is_loaded \
-		and is_instance_valid(Managers.road_stops) and Managers.road_stops.is_loaded
 
 func action_title(player: BasicFpsPlayer) -> String:
 	if is_instance_valid(player) and player.is_inside_tree():
@@ -20,7 +15,7 @@ func action_title(player: BasicFpsPlayer) -> String:
 
 
 func open_placement_dialog() -> bool:
-	if not is_available() or UiState.current_diag != null or not is_instance_valid(GlobalState.player):
+	if not StopBuilder.is_available() or UiState.current_diag != null or not is_instance_valid(GlobalState.player):
 		return false
 	if GlobalState.player.control.is_in_vehicle():
 		return false
@@ -35,7 +30,7 @@ func open_placement_dialog() -> bool:
 	if placement.is_empty():
 		_show_message("Stand on a road or track to create a stop.")
 		return false
-	var problem: String = placement_error(placement)
+	var problem: String = StopBuilder.placement_error(placement)
 	if not problem.is_empty():
 		_show_message(problem)
 		return false
@@ -48,7 +43,7 @@ func open_placement_dialog() -> bool:
 
 ## Instance the shelter art only. The actual stop owns collision, signs and inventory.
 func make_road_preview(placement: Dictionary) -> Node3D:
-	var road := _infrastructure(placement) as RoadData
+	var road := StopBuilder.line_of(placement) as RoadData
 	if road == null:
 		return null
 	var preview := Node3D.new()
@@ -65,7 +60,7 @@ func make_road_preview(placement: Dictionary) -> Node3D:
 	return preview
 
 func make_rail_preview(placement: Dictionary) -> Node3D:
-	var track: AbstractInfrLine = _infrastructure(placement)
+	var track: AbstractInfrLine = StopBuilder.line_of(placement)
 	if track == null or track.curve == null:
 		return null
 	var model: BuildingMesh3D = make_rail_preview_model("STATION_PASS")
@@ -154,148 +149,6 @@ func placement_on(infrastructure: AbstractInfrLine, position: Vector3, view_forw
 		# views have no preferred direction, so use the increasing direction there.
 		placement.right_direction = decreasing if heading.dot(view_forward) < -0.0001 else increasing
 	return placement
-
-## One entry per interchange, sorted by its nearest physical stop (across modes).
-func nearby_interchanges(position: Vector3) -> Array[InterchangeData]:
-	var distances: Dictionary = {}
-	var result: Array[InterchangeData] = []
-	for interchange: InterchangeData in Managers.interchanges.interchanges:
-		var nearest: float = INF
-		for stop: AbstractStation in interchange.stops:
-			nearest = minf(nearest, position.distance_squared_to(stop.position))
-		if nearest <= JOIN_RADIUS * JOIN_RADIUS:
-			result.append(interchange)
-			distances[interchange.num] = nearest
-	result.sort_custom(func(a: InterchangeData, b: InterchangeData) -> bool:
-		return a.num < b.num if is_equal_approx(distances[a.num], distances[b.num]) else distances[a.num] < distances[b.num])
-	return result
-
-func _infrastructure(placement: Dictionary) -> AbstractInfrLine:
-	if placement.get("domain") == EnumInfrDomain.ROAD and is_instance_valid(Managers.roads):
-		return Managers.roads.storage.find(placement.get("infrastructure_num"))
-	if placement.get("domain") == EnumInfrDomain.RAIL and is_instance_valid(Managers.rails):
-		return Managers.rails.track_storage.find(placement.get("infrastructure_num"))
-	return null
-
-func placement_error(placement: Dictionary) -> String:
-	var infrastructure: AbstractInfrLine = _infrastructure(placement)
-	if infrastructure == null or infrastructure.curve == null:
-		return "The road or track is no longer available."
-	var offset: float = placement.get("offset", -1.0)
-	if not is_finite(offset) or offset < 0.0 or offset > infrastructure.curve.get_baked_length():
-		return "The road or track has changed. Close this dialog and place again."
-	var nodes: Array = infrastructure.get_nodes()
-	var node_index: int = placement.get("node_index", -1)
-	if node_index < 0 or node_index >= nodes.size():
-		return "The road or track has changed. Close this dialog and place again."
-	var position: Vector3 = infrastructure.curve.sample_baked(offset)
-	if not position.is_equal_approx(placement.position):
-		return "The road or track has changed. Close this dialog and place again."
-	for stop: AbstractStation in Managers.interchanges.stops_by_num.values():
-		if stop.is_on_line(placement.domain, infrastructure.num) and position.distance_squared_to(stop.position) < MIN_STOP_DISTANCE * MIN_STOP_DISTANCE:
-			return "A stop already exists at this location."
-	return ""
-
-## Validate everything before publishing the new parent or stop.
-func create_stop(placement: Dictionary, interchange_num: int, title: String, town_num: int,
-		station_type: String, direction: Enums.RoadStopDirection) -> Dictionary:
-	if not is_available():
-		return {"error": "Station services are no longer available."}
-	var problem: String = placement_error(placement)
-	if not problem.is_empty():
-		return {"error": problem}
-	if placement.domain == EnumInfrDomain.RAIL and station_type not in ["STATION_PASS", "STATION_GOODS"]:
-		return {"error": "Choose a passenger or goods stop."}
-	if placement.domain == EnumInfrDomain.ROAD and Enums.RoadStopDirection.find_key(direction) == null:
-		return {"error": "Choose the direction of travel."}
-	var catalog: InterchangesLoader = Managers.interchanges
-	var company := CompanyData.current()
-	if company != null:
-		problem = company.spending_error(CompanyData.STOP_COST)
-		if not problem.is_empty():
-			return {"error": problem}
-	var nearby: Array[InterchangeData] = nearby_interchanges(placement.origin)
-	var interchange: InterchangeData = catalog.by_num.get(interchange_num)
-	var created_interchange: bool = interchange_num < 0
-	var town: TownData
-	if interchange_num >= 0:
-		if interchange == null or interchange not in nearby:
-			return {"error": "The selected station is no longer within 50 m."}
-		if placement.domain == EnumInfrDomain.RAIL:
-			for stop: AbstractStation in interchange.stops:
-				if stop.is_on_line(EnumInfrDomain.RAIL, placement.infrastructure_num):
-					return {"error": "This station already has a platform on this track."}
-	else:
-		if not nearby.is_empty():
-			return {"error": "A station is now nearby. Close this dialog and place again."}
-		if title.strip_edges().is_empty():
-			return {"error": "Enter a station name."}
-		for candidate: TownData in GlobalState.towns:
-			if candidate.num == town_num:
-				town = candidate
-				break
-		if town == null:
-			return {"error": "Choose a town for the station."}
-
-	var building: RailPlatform3D
-	var platform_side: RailStationData.PlatformSide = RailStationData.PlatformSide.RIGHT
-	if placement.domain == EnumInfrDomain.RAIL:
-		platform_side = placement.get("platform_side", RailStationData.PlatformSide.RIGHT) as RailStationData.PlatformSide
-		if platform_side not in [RailStationData.PlatformSide.RIGHT, RailStationData.PlatformSide.LEFT]:
-			return {"error": "Choose a platform side."}
-		var scenes: StationBuildingCatalog = _rail_platform(station_type)
-		if scenes == null:
-			return {"error": "The rail platform definition is unavailable."}
-		var instance: Node = scenes.building_scene.instantiate()
-		if not instance is RailPlatform3D:
-			instance.free()
-			return {"error": "The rail platform scene requires a RailPlatform3D root."}
-		building = instance
-		if not is_instance_valid(building.platform_mesh):
-			building.free()
-			return {"error": "The rail platform is missing its BuildingMesh3D."}
-	if created_interchange:
-		interchange = catalog.create_runtime_interchange(title, town)
-
-	var stop: AbstractStation
-	if placement.domain == EnumInfrDomain.ROAD:
-		var road_stop := RoadStationData.new(catalog.next_stop_num())
-		road_stop.road_num = placement.infrastructure_num
-		# Like rail stops: the clicked curve distance, kept as nearest node + offset.
-		road_stop.anchor = LineAnchor.at_curve_offset(_infrastructure(placement), placement.offset)
-		road_stop.direction = direction
-		road_stop.position = placement.position
-		stop = road_stop
-	else:
-		var rail_stop := RailStationData.new(catalog.next_stop_num())
-		rail_stop.track_num = placement.infrastructure_num
-		# The clicked curve distance, kept as nearest node + offset so later edits elsewhere leave it.
-		rail_stop.anchor = LineAnchor.at_curve_offset(_infrastructure(placement), placement.offset)
-		rail_stop.position = placement.position
-		rail_stop.station_type = station_type
-		rail_stop.platform_side = platform_side
-		rail_stop.hide_building = placement.get("hide_platform", false)
-		stop = rail_stop
-	var error: Error = catalog.register_stop(stop, interchange.num)
-	if error != OK:
-		if building != null:
-			building.free()
-		if created_interchange:
-			catalog.interchanges.erase(interchange)
-			catalog.by_num.erase(interchange.num)
-		return {"error": "The stop could not be registered."}
-	if company != null:
-		company.spend(CompanyData.STOP_COST)
-	stop.connected_town = interchange.connected_town
-	if interchange.connected_town != null:
-		interchange.connected_town.connect_new_station(stop)
-	if stop is RoadStationData:
-		Managers.road_stops.add_runtime_stop(stop)
-	else:
-		Managers.stations.add_runtime_stop(stop, building)
-	if is_instance_valid(Managers.world_services):
-		Managers.world_services.reconnect_catchments()
-	return {"stop": stop}
 
 func _show_message(message: String) -> void:
 	if not is_instance_valid(_message):

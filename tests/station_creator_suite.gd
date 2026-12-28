@@ -71,7 +71,7 @@ func test_create_and_join() -> bool:
 	var industry := IndustryData.new(GameTypes.industry_types[0].key, Vector3(160, 5, 110))
 	var placement: Dictionary = tool.placement_on(road, Vector3(150, 5, 100))
 	check(placement.position.is_equal_approx(Vector3(150, 5, 100)), "Placement retains a point between authored nodes")
-	var result: Dictionary = tool.create_stop(placement, -1, "New station", town.num, "", Enums.RoadStopDirection.BOTH_DIRECTIONS)
+	var result: Dictionary = StopBuilder.build(placement, -1, "New station", town.num, "", Enums.RoadStopDirection.BOTH_DIRECTIONS)
 	check(result.has("stop"), "First stop creates a new interchange")
 	if not result.has("stop"):
 		return false
@@ -88,10 +88,10 @@ func test_create_and_join() -> bool:
 	check(anchor is RoadRouteAnchor and anchor.position.is_equal_approx(stop.position), "Routing targets the actual stop instead of its nearest node")
 	check((anchor as RoadRouteAnchor).arrival_direction == 0, "BOTH permits either approach")
 	check(house.res_bld_obj.connected_interchange == stop.interchange and industry.station_connection != null, "Runtime placement refreshes residence and industry catchments")
-	check(tool.nearby_interchanges(stop.position + Vector3(50, 0, 0)) == [stop.interchange], "Exactly 50 m joins the existing interchange")
-	check(tool.nearby_interchanges(stop.position + Vector3(50.01, 0, 0)).is_empty(), "Beyond 50 m creates a new interchange")
+	check(StopBuilder.nearby_interchanges(stop.position + Vector3(50, 0, 0)) == [stop.interchange], "Exactly 50 m joins the existing interchange")
+	check(StopBuilder.nearby_interchanges(stop.position + Vector3(50.01, 0, 0)).is_empty(), "Beyond 50 m creates a new interchange")
 	var rail_placement: Dictionary = tool.placement_on(rail, Vector3(170, 5, 130))
-	var joined: Dictionary = tool.create_stop(rail_placement, stop.interchange_num, "Ignored", -1, "STATION_GOODS", Enums.RoadStopDirection.ROAD_NODES_INCREASE)
+	var joined: Dictionary = StopBuilder.build(rail_placement, stop.interchange_num, "Ignored", -1, "STATION_GOODS", Enums.RoadStopDirection.ROAD_NODES_INCREASE)
 	check(joined.has("stop"), "Rail stop can join a nearby road interchange")
 	if not joined.has("stop"):
 		return false
@@ -104,7 +104,7 @@ func test_create_and_join() -> bool:
 	check(road.nodes.size() == 2 and rail.nodes.size() == 2, "Placement preserves authored geometry")
 	check(rail_stop.anchor.position_on(rail).is_equal_approx(rail_stop.position), "The new rail stop is anchored where it was placed")
 	check(services.interchanges.stop_definitions.is_empty(), "Gameplay does not rewrite the authored catalog")
-	check(tool.nearby_interchanges(Vector3(160, 5, 115)).size() == 1, "Several physical stops yield one nearby station entry")
+	check(StopBuilder.nearby_interchanges(Vector3(160, 5, 115)).size() == 1, "Several physical stops yield one nearby station entry")
 	# Both 95 m from the platform and far from the bus stop: only with the right building are they in reach.
 	house.position = Vector3(265, 5, 130)
 	industry.pos = Vector3(265, 5, 130)
@@ -137,15 +137,15 @@ func _build_facility(benefit: StationBenefit, station: InterchangeData) -> Stati
 func test_validation() -> bool:
 	var placement: Dictionary = tool.placement_on(road, Vector3(400, 5, 100))
 	var count: int = services.interchanges.interchanges.size()
-	check(tool.create_stop(placement, -1, " ", town.num, "", Enums.RoadStopDirection.ROAD_NODES_INCREASE).has("error"), "Blank name is rejected")
-	check(tool.create_stop(placement, -1, "Orphan", -1, "", Enums.RoadStopDirection.ROAD_NODES_INCREASE).has("error"), "Missing town is rejected")
-	check(tool.create_stop(placement, 0, "", -1, "", Enums.RoadStopDirection.ROAD_NODES_INCREASE).has("error"), "Distant interchange cannot be joined")
+	check(StopBuilder.build(placement, -1, " ", town.num, "", Enums.RoadStopDirection.ROAD_NODES_INCREASE).has("error"), "Blank name is rejected")
+	check(StopBuilder.build(placement, -1, "Orphan", -1, "", Enums.RoadStopDirection.ROAD_NODES_INCREASE).has("error"), "Missing town is rejected")
+	check(StopBuilder.build(placement, 0, "", -1, "", Enums.RoadStopDirection.ROAD_NODES_INCREASE).has("error"), "Distant interchange cannot be joined")
 	check(services.interchanges.interchanges.size() == count, "Failed creation does not publish an empty parent")
 	var duplicate: Dictionary = tool.placement_on(road, Vector3(150, 5, 100))
-	check(not tool.placement_error(duplicate).is_empty(), "Duplicate placement is rejected")
+	check(not StopBuilder.placement_error(duplicate).is_empty(), "Duplicate placement is rejected")
 	var stale: Dictionary = placement.duplicate()
 	stale.offset = 10000.0
-	check(not tool.placement_error(stale).is_empty(), "Outdated infrastructure anchors are rejected")
+	check(not StopBuilder.placement_error(stale).is_empty(), "Outdated infrastructure anchors are rejected")
 	return true
 
 func test_dialogs() -> bool:
@@ -293,7 +293,7 @@ func test_rail_confirmation() -> bool:
 	var clicked := body.click_owner() as RailStop3D
 	check(clicked != null and clicked.stop == stop, "The cargo platform collider opens its station information")
 	var duplicate: Dictionary = tool.placement_on(rail, Vector3(290, 5, 130))
-	var rejected: Dictionary = tool.create_stop(duplicate, stop.interchange_num, "", -1, "STATION_PASS", Enums.RoadStopDirection.ROAD_NODES_INCREASE)
+	var rejected: Dictionary = StopBuilder.build(duplicate, stop.interchange_num, "", -1, "STATION_PASS", Enums.RoadStopDirection.ROAD_NODES_INCREASE)
 	check(rejected.has("error") and rejected.error.contains("already has a platform")
 		and player.company.cash == cash - CompanyData.STOP_COST,
 		"The same interchange cannot buy another platform on this track")
@@ -332,12 +332,12 @@ func _free_placement_player(player: PlayerAvatar, handler: ActionHandler) -> voi
 
 func test_multiple_stations() -> bool:
 	var placement: Dictionary = tool.placement_on(road, Vector3(250, 5, 100))
-	var created: Dictionary = tool.create_stop(placement, -1, "Another station", town.num, "", Enums.RoadStopDirection.ROAD_NODES_DECREASE)
+	var created: Dictionary = StopBuilder.build(placement, -1, "Another station", town.num, "", Enums.RoadStopDirection.ROAD_NODES_DECREASE)
 	check(created.has("stop"), "A separate station can be created beyond every existing stop's 50 m radius")
 	if not created.has("stop"):
 		return false
 	placement = tool.placement_on(road, Vector3(210, 5, 100))
-	var nearby: Array[InterchangeData] = tool.nearby_interchanges(placement.origin)
+	var nearby: Array[InterchangeData] = StopBuilder.nearby_interchanges(placement.origin)
 	check(nearby.size() == 2 and nearby[0] == created.stop.interchange, "Nearby stations are deduplicated and ordered by closest stop")
 	var dialog: ModalGameDialog = StationCreatorDialog.create(tool, placement)
 	add_child(dialog)
@@ -372,13 +372,13 @@ func test_action_dispatch() -> bool:
 	check(body.process_mode == Node.PROCESS_MODE_WHEN_PAUSED and services.interchanges.stops_by_num.size() == before, "Escape restores the exact player process mode without creating a stop")
 	var placement: Dictionary = tool.placement_on(road, Vector3(300, 5, 100))
 	player.company.cash = 4_999
-	var rejected: Dictionary = tool.create_stop(placement, 0, "", -1, "", Enums.RoadStopDirection.BOTH_DIRECTIONS)
+	var rejected: Dictionary = StopBuilder.build(placement, 0, "", -1, "", Enums.RoadStopDirection.BOTH_DIRECTIONS)
 	check(rejected.has("error") and rejected.error.contains("Insufficient funds")
 		and services.interchanges.stops_by_num.size() == before and player.company.cash == 4_999,
 		"An unaffordable stop leaves cash and infrastructure unchanged")
 	player.company.cash = 5_000
-	var nearby: Array[InterchangeData] = tool.nearby_interchanges(placement.origin)
-	var created: Dictionary = tool.create_stop(placement, nearby[0].num, "", -1, "", Enums.RoadStopDirection.BOTH_DIRECTIONS)
+	var nearby: Array[InterchangeData] = StopBuilder.nearby_interchanges(placement.origin)
+	var created: Dictionary = StopBuilder.build(placement, nearby[0].num, "", -1, "", Enums.RoadStopDirection.BOTH_DIRECTIONS)
 	check(created.has("stop") and player.company.cash == 0, "A successful stop charges the company once")
 	var vehicle := RoadVehicle3D.of("trabant_601_green")
 	vehicle.freeze = true

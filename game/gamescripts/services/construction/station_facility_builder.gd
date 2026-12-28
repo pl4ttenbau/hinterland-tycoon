@@ -2,7 +2,7 @@
 class_name StationFacilityBuilder extends RefCounted
 
 ## At most this far from a stop to its walls, in metres; the same distance at which a new stop joins a station.
-const STATION_RADIUS: float = StationCreator.JOIN_RADIUS
+const STATION_RADIUS: float = StopBuilder.JOIN_RADIUS
 
 
 ## The station a building at `site` would belong to: the one with the nearest stop, or null if none is near enough.

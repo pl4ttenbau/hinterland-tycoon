@@ -19,7 +19,7 @@ The player places buildings near a station: a shelter, a waiting room, a station
   passengers, room for cargo. `InterchangeData.add_benefit()` adds it to a station and `remove_benefit()` takes it away
   again; several add up. How waiting works: [passenger-waiting.md](passenger-waiting.md).
 - **"Near a station"** has a precedent: a new stop joins an existing station within 50 m
-  (`StationCreator.JOIN_RADIUS`).
+  (`StopBuilder.JOIN_RADIUS`).
 - **Names.** In the code these buildings are *station facilities*, because `StationBuilding3D` and
   `station_buildings.json` already mean the platforms.
 - **Building one:** `FacilityPlacement` shows the preview, `StationFacilityBuilder` finds the station, charges the price
@@ -66,7 +66,7 @@ missing: saying *what* is in the way.
 1. **How much** patience and room each building gives, and what it costs. With 12 minutes of patience, a train every
    20 minutes loses about half of its passengers. With 24 it would be about a third.
 2. **A limit.** Without one, enough waiting rooms make service unimportant. Does each further building add less?
-3. **How near** is near? A new stop joins a station within 50 m (`StationCreator.JOIN_RADIUS`).
+3. **How near** is near? A new stop joins a station within 50 m (`StopBuilder.JOIN_RADIUS`).
 4. **Saving.** Buildings the player places have to be saved with the game once there are savegames.
 
 ## Related

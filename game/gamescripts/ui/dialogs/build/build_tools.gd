@@ -13,7 +13,7 @@ static func available(tool: StringName) -> bool:
 			return is_instance_valid(Managers.rails)
 		EnumBuildTool.CREATE_STOP:
 			var creator := _station_creator()
-			return is_instance_valid(creator) and creator.is_available()
+			return is_instance_valid(creator) and StopBuilder.is_available()
 	return false
 
 ## A caption that depends on where the player stands, or "" to keep the scene's text.

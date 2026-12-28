@@ -6,7 +6,7 @@
 ##   an interchange left without stops);
 ## - its domain's stop loader and 3D view (AbstractStopLoader.remove_stop());
 ## - the houses and industries it served, which are handed out again among the remaining stations,
-##   as after building a stop (StationCreator.create_stop());
+##   as after building a stop (StopBuilder.build());
 ## - the buildings the player added to the station (StationFacility3D), which go when the station goes.
 ##
 ## Refused while a route plan visits the stop, the vehicle's own plan or the copy it is driving, or

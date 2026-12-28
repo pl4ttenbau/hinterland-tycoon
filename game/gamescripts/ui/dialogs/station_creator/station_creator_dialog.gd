@@ -1,6 +1,6 @@
 ## Form shared by new interchanges and additions to existing ones. Each section
 ## is its own scene; this dialog shows the relevant ones, keeps the 3D preview
-## in sync with them, and hands the result to StationCreator.
+## in sync with them, and hands the result to StopBuilder.
 ##
 ## Opened by the Build picker's Create stop tool where the player stands: on a
 ## road it adds a bus stop, on a track a rail platform. With an interchange
@@ -14,7 +14,7 @@ var tool: StationCreator
 ## Where and how the stop is built, as captured by StationCreator.placement_at():
 ## domain (EnumInfrDomain.ROAD or RAIL), origin, and per domain the stop direction (road)
 ## or platform side and visibility (rail). The form writes the player's choices
-## back into it, and create_stop() receives it on confirm.
+## back into it, and StopBuilder.build() receives it on confirm.
 var placement: Dictionary
 ## Interchanges close enough to join. Empty means "create a new one".
 var nearby: Array[InterchangeData] = []
@@ -34,7 +34,7 @@ static func create(source: StationCreator, location: Dictionary) -> StationCreat
 	var frame := (load(SCENE_PATH) as PackedScene).instantiate() as StationCreatorDialog
 	frame.tool = source
 	frame.placement = location.duplicate(true)
-	frame.nearby = source.nearby_interchanges(location.origin)
+	frame.nearby = StopBuilder.nearby_interchanges(location.origin)
 	frame._preview = source.make_rail_preview(location) if location.domain == EnumInfrDomain.RAIL else source.make_road_preview(location)
 	if frame._preview == null:
 		frame.free()
@@ -122,7 +122,7 @@ func _update_platform_preview(side: RailStationData.PlatformSide, hidden: bool) 
 	_preview.get_node("StopMarker").visible = hidden
 #endregion
 
-## Builds the stop through StationCreator, which also charges the company. On
+## Builds the stop through StopBuilder, which also charges the company. On
 ## success the dialog closes with the new stop's number; otherwise it stays open
 ## with the reason.
 func submit() -> String:
@@ -142,7 +142,7 @@ func submit() -> String:
 		direction = _road_options.direction()
 	else:
 		station_type = _rail_options.station_type()
-	var result: Dictionary = tool.create_stop(placement, interchange_num, station_name, town_num, station_type, direction)
+	var result: Dictionary = StopBuilder.build(placement, interchange_num, station_name, town_num, station_type, direction)
 	if result.has("error"):
 		return result.error
 	close_with(result.stop.num)
