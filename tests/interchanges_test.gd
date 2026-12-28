@@ -333,8 +333,12 @@ func test_station_dialogs(rail_link: RailStop3D, bus: BusStop3D) -> bool:
 
 func test_catchments(rail: RailStationData, road: RoadStationData, town: TownData) -> void:
 	var catalog: InterchangesLoader = coordinator.interchanges
-	self.check(catalog.find_access(Vector3(210, 2, 20)).stops == [rail], "Catchment includes exactly 200 metres and excludes stops outside the radius")
-	self.check(catalog.find_access(Vector3(210.01, 2, 20)).is_empty(), "Buildings beyond every stop's catchment remain disconnected")
+	# The platform stands at x = 10. It reaches 90 m, a bus stop 60 m.
+	self.check(catalog.find_access(Vector3(100, 2, 20)).stops == [rail], "A platform reaches exactly 90 m, and the bus stop not that far")
+	self.check(catalog.find_access(Vector3(100.01, 2, 20)).is_empty(), "Buildings beyond every stop's reach remain disconnected")
+	var beside: Vector3 = road.position + Vector3(0, 0, 60)
+	self.check(road.interchange.reachable_stops(beside).has(road), "A bus stop reaches exactly 60 m")
+	self.check(not road.interchange.reachable_stops(beside + Vector3(0, 0, 0.01)).has(road), "but no further")
 	var house := Residence3D.new()
 	house.res_bld_obj = ResidenceBuildingData.new(3, null)
 	self.add_child(house)
@@ -351,6 +355,15 @@ func test_catchments(rail: RailStationData, road: RoadStationData, town: TownDat
 	coordinator.industry_connector.has_connected = false
 	coordinator.industry_connector.connect_industries()
 	self.check(industry.station_connection != null and industry.station_connection.interchange == road.interchange and industry.station_connection.station == road, "Industries connect to road-only interchange access")
+	# The platform is away at x = 1000: industries have the same 90 m as homes.
+	industry.pos = Vector3(1090, 2, 20)
+	coordinator.industry_connector.has_connected = false
+	coordinator.industry_connector.connect_industries()
+	self.check(industry.station_connection != null and industry.station_connection.station == rail, "A platform reaches an industry exactly 90 m away")
+	industry.pos = Vector3(1090.01, 2, 20)
+	coordinator.industry_connector.has_connected = false
+	coordinator.industry_connector.connect_industries()
+	self.check(industry.station_connection == null, "but not further")
 	industry.pos = Vector3(3000, 0, 0)
 	coordinator.industry_connector.has_connected = false
 	coordinator.industry_connector.connect_industries()

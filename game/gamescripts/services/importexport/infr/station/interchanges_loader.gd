@@ -201,11 +201,11 @@ func create_runtime_interchange(title: String, town: TownData) -> InterchangeDat
 
 ## A building belongs once to the interchange with the closest reachable stop.
 ## Retain every reachable stop in that interchange for later boarding/routing.
-func find_access(position: Vector3, radius: float = 200.0) -> Dictionary:
+func find_access(position: Vector3) -> Dictionary:
 	var best: Dictionary = {}
 	var best_distance: float = INF
 	for interchange: InterchangeData in interchanges:
-		var reachable: Array[AbstractStation] = interchange.reachable_stops(position, radius)
+		var reachable: Array[AbstractStation] = interchange.reachable_stops(position)
 		if reachable.is_empty():
 			continue
 		var distance: float = position.distance_squared_to(reachable[0].position)

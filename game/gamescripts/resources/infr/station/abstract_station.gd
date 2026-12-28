@@ -58,6 +58,10 @@ func _init():
 ## Which kind of line line_num refers to: EnumInfrDomain.RAIL or ROAD.
 @abstract func domain() -> StringName
 
+## How far the stop reaches, in metres, for homes and industries alike (user, 2026-12-28; until then 200 m for every
+## stop, which covered the biggest towns whole). Who wants to reach further builds another stop that joins the station.
+@abstract func reach() -> float
+
 ## The name the GUI shows, with the town: "Wernigerode-HBF" (see StationNames).
 func get_display_name() -> String:
 	return StationNames.full(town_name, station_name)

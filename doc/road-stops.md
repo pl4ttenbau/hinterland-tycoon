@@ -85,7 +85,10 @@ provides the road-specific one.
 ### Building catchments
 
 Residences and industries connect once to an interchange using the union of
-its physical stops' 200-metre 3D catchments. The interchange with the nearest
+its physical stops' 3D catchments: 90 metres around a platform and 60 around a bus or
+tram stop (`AbstractStation.reach()`), the same for homes and industries. Until 2026-12-28
+it was 200 for all. To reach further, build another stop that joins the station.
+The interchange with the nearest
 reachable stop wins; equal-distance ties use manual IDs. The connection retains
 all reachable stops within that interchange, ordered by distance. It does not
 make distant stops in the same interchange directly accessible to that building.

@@ -77,11 +77,11 @@ func update_room() -> void:
 		inventory.shares[key] = inventory.capacity() / goods.size()
 #endregion
 
-## Catchment is the union of physical stops, not a radius around a centroid.
-func reachable_stops(position: Vector3, radius: float = 200.0) -> Array[AbstractStation]:
+## Catchment is the union of physical stops, not a radius around a centroid: every stop has its own reach(). Nearest first.
+func reachable_stops(position: Vector3) -> Array[AbstractStation]:
 	var result: Array[AbstractStation] = []
 	for stop: AbstractStation in stops:
-		if position.distance_squared_to(stop.position) <= radius * radius:
+		if position.distance_squared_to(stop.position) <= stop.reach() * stop.reach():
 			result.append(stop)
 	result.sort_custom(func(a: AbstractStation, b: AbstractStation) -> bool:
 		var da: float = position.distance_squared_to(a.position)
