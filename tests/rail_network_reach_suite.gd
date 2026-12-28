@@ -36,7 +36,7 @@ const EXPECTED_ISLANDS: Dictionary = {
 	"mpsb": [
 		# Jarmen has a harbour stop on each narrow-gauge network (8, 33).
 		# 600 mm MPSB from Friedland through Wegezin-Dennin to Jarmen and Anklam.
-		[2, 3, 4, 5, 6, 8, 11, 12, 13, 14, 15, 16, 23, 24],
+		[1, 2, 3, 4, 5, 6, 8, 11, 12, 13, 14, 15, 16, 23, 24],
 		# 750 mm DKBO and GJK, through Jarmen to Gützkow and Züssow.
 		[7, 9, 10, 17, 18, 19, 20, 21, 22, 33],
 		[25, 26],  # standard gauge at Anklam HBF
