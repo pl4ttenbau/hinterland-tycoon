@@ -130,6 +130,9 @@ func _assign_route(train: Train3D, route: RailRoutePath, place: TrackStopPoint, 
 		if setting.metres_from_start < until_metres:
 			_pending.append(setting)
 	_waiting_for_switch = false
+	# A vehicle just bought may still be rolling out of its depot. The end of the rollout would set the
+	# speed target to zero and leave it standing there with its plan "running", so the plan takes over.
+	train.movement.cancel_rollout()
 	_aim(train)
 	_update_switches(train)
 	train.movement.speed.brake_applied = false
@@ -146,6 +149,9 @@ func _aim(train: Train3D) -> void:
 
 ## Walk the pending switches in route order: drop those passed, set those within reach, and wait in
 ## front of the first one that is wrong and occupied (the switches behind it can wait too).
+## A switch already under the train's own nose can neither be set (that would derail it) nor waited for
+## (the train itself occupies it, so it would wait forever). This happens at depots right in front of a
+## switch. The train then runs over it the way it is set, and the section is planned afresh behind it.
 func _update_switches(train: Train3D) -> void:
 	var travelled: float = train.movement.get_front_distance() - _route_origin
 	var reach: float = train.movement.get_stopping_distance() + SWITCH_LOOKAHEAD_METRES
@@ -153,6 +159,7 @@ func _update_switches(train: Train3D) -> void:
 		if not _pending[0].is_set():
 			_needs_replan = true
 		_pending.pop_front()
+	var half_length: float = RailSignalBlocks.half_length(train.locomotive)
 	var blocked: RailRoutePath.SwitchSetting = null
 	for setting: RailRoutePath.SwitchSetting in _pending:
 		if setting.metres_from_start - travelled > reach:
@@ -162,11 +169,12 @@ func _update_switches(train: Train3D) -> void:
 		if AbstractRailPlanExecutor.is_fork_free(setting.junction, train):
 			setting.junction.set_connected_track(setting.movable_track_num)
 		else:
-			blocked = setting
+			# The same margin as TrainMovement.occupies_path_distance().
+			if setting.metres_from_start - travelled > half_length + 0.01:
+				blocked = setting
 			break
 	if blocked != null:
-		var clearance: float = SWITCH_CLEARANCE_METRES + RailSignalBlocks.half_length(train.locomotive)
-		train.movement.set_stop_target(blocked.waiting_point(clearance))
+		train.movement.set_stop_target(blocked.waiting_point(SWITCH_CLEARANCE_METRES + half_length))
 		if not _waiting_for_switch:
 			_waiting_for_switch = true
 			status = "Waiting for a switch on the way to point %d" % (current_point + 1)
