@@ -87,11 +87,11 @@ func test_catalog() -> bool:
 		building.free()
 	var house: StationFacilityType = StationFacilityCatalog.find(HOUSE)
 	check(house.construction_cost == 15000 and house.benefit.patience_seconds == 360.0 and house.benefit.passenger_room == 60.0, "Its numbers are read")
-	check(house.describe() == "Passengers wait 6 min longer\nRoom for 60 more passengers", "and told to the player: %s" % house.describe())
+	check(house.describe() == "Passengers wait 6 min longer\nRoom for 60 more passengers\nPlatforms reach homes 10 m further away", "and told to the player: %s" % house.describe())
 	var hut: StationFacilityType = StationFacilityCatalog.find("wellblechbude")
-	check(hut != null and hut.construction_cost == 5000 and hut.describe() == "Passengers wait 3 min longer\nRoom for 15 more passengers", "The waiting hut is the cheap one")
+	check(hut != null and hut.construction_cost == 5000 and hut.describe() == "Passengers wait 3 min longer\nRoom for 15 more passengers\nPlatforms reach homes 5 m further away", "The waiting hut is the cheap one")
 	var shed: StationFacilityType = StationFacilityCatalog.find("gartz_goods_shed")
-	check(shed != null and shed.construction_cost == 12000 and shed.describe() == "Room for 60 more units of cargo", "The goods shed makes room for cargo only")
+	check(shed != null and shed.construction_cost == 12000 and shed.describe() == "Room for 60 more units of cargo\nPlatforms reach industries 10 m further away", "The goods shed is for cargo only")
 	return true
 
 func test_nearest_station() -> bool:
@@ -163,7 +163,7 @@ func test_placing() -> bool:
 ## The Stops tab lists the station's buildings, and "Remove" tears one down on the second press.
 func test_station_dialog() -> bool:
 	var type: StationFacilityType = StationFacilityCatalog.find(HOUSE)
-	check(type.summary() == "+6 min patience · +60 people", "One row says what it adds: %s" % type.summary())
+	check(type.summary() == "+6 min patience · +60 people · +10 m to homes", "One row says what it adds: %s" % type.summary())
 	var station: InterchangeData = interchanges.by_num[0]
 	var houses: Array[StationFacility3D] = [_house(), _house()]
 	for index: int in houses.size():
@@ -186,7 +186,7 @@ func test_station_dialog() -> bool:
 		dialog.free()
 		return true
 	var caption: Label = rows.get_child(0).get_node("%Caption")
-	check(caption.text == "Station house · +6 min patience · +60 people", "The row: %s" % caption.text)
+	check(caption.text == "Station house · +6 min patience · +60 people · +10 m to homes", "The row: %s" % caption.text)
 
 	var remove: Button = rows.get_child(0).get_node("%Remove")
 	remove.pressed.emit()

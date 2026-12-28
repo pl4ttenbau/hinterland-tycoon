@@ -82,6 +82,9 @@ func _on_facility_removed() -> void:
 	clear_status()
 	# The Inventory tab shows the room, too.
 	(%Inventory as StationStockView).show_inventory(stop)
+	# It may reach fewer homes and industries.
+	(%Coverage as StationCoverageList).show_coverage(stop)
+	_coverage.show(stop)
 	# The pressed button is gone.
 	%CancelButton.grab_focus()
 

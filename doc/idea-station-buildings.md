@@ -33,7 +33,7 @@ The player places buildings near a station: a shelter, a waiting room, a station
 1. A scene with a `StationFacility3D` root, a collision body and a `Constructable` child (example:
    `building_altefaehr_bahnhofsgebaeude.tscn`). A `preview.png` next to it shows up in the build menu.
 2. An entry in `game/jsondata/station_facilities.json` with its scenes, `cost`, and `benefit`: `patience_minutes`,
-   `passenger_room`, `cargo_room`.
+   `passenger_room`, `cargo_room`, `passenger_reach`, `cargo_reach` (metres).
 3. A button in `scenes/ui/dialogs/build/build_option_list.tscn` with that key.
 
 ## Decided (user, 2026-12-25)
@@ -48,6 +48,11 @@ The player places buildings near a station: a shelter, a waiting room, a station
   room for 60 more units of cargo).
 - **Waiting hut** (user, 2026-12-27): a corrugated iron hut for small stops, with half the patience of the station house and
   room for 15 people. 5,000 DM.
+
+- **Reach** (user, 2026-12-28): a bare platform reaches homes and industries within 90 m, a bus stop 60 m
+  (`AbstractStation.reach()`). The waiting hut reaches homes 5 m further away, the station house 10 m; the goods shed
+  reaches industries 10 m further away, not homes. Only the station's best building counts, and only for platforms;
+  otherwise a few cheap huts would cover a whole town again. Building or removing one connects homes and industries anew.
 
 ## Checking the site
 

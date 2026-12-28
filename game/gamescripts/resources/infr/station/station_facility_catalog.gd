@@ -37,7 +37,8 @@ static func _read(row: Dictionary) -> StationFacilityType:
 	var benefit: Variant = row.get("benefit")
 	if not benefit is Dictionary:
 		return null
-	for number: Variant in [row.get("cost"), benefit.get("patience_minutes", 0.0), benefit.get("passenger_room", 0.0), benefit.get("cargo_room", 0.0)]:
+	for number: Variant in [row.get("cost"), benefit.get("patience_minutes", 0.0), benefit.get("passenger_room", 0.0), benefit.get("cargo_room", 0.0),
+			benefit.get("passenger_reach", 0.0), benefit.get("cargo_reach", 0.0)]:
 		if not (number is float or number is int) or number < 0:
 			return null
 	var facility := StationFacilityType.new()
@@ -46,5 +47,6 @@ static func _read(row: Dictionary) -> StationFacilityType:
 	facility.scene_path = row.scene_path
 	facility.preview_scene_path = row.preview_scene_path
 	facility.construction_cost = int(row.cost)
-	facility.benefit = StationBenefit.of(benefit.get("patience_minutes", 0.0) * 60.0, benefit.get("passenger_room", 0.0), benefit.get("cargo_room", 0.0))
+	facility.benefit = StationBenefit.of(benefit.get("patience_minutes", 0.0) * 60.0, benefit.get("passenger_room", 0.0),
+		benefit.get("cargo_room", 0.0), benefit.get("passenger_reach", 0.0), benefit.get("cargo_reach", 0.0))
 	return facility

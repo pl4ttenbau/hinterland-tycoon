@@ -1,5 +1,5 @@
-## What one building does for its station: passengers wait longer there, and more of them, or more cargo, find room.
-## InterchangeData adds up the benefits of all its buildings.
+## What one building does for its station: passengers wait longer there, more of them, or more cargo, find room, and its
+## platforms reach further. InterchangeData adds up patience and room of all its buildings; of the reach only the best counts.
 @icon("res://assets/icons/icon_station_white.png")
 class_name StationBenefit extends Resource
 
@@ -10,11 +10,18 @@ class_name StationBenefit extends Resource
 @export_range(0.0, 500.0, 1.0, "or_greater") var passenger_room: float = 0.0
 ## Room for this many more units of cargo.
 @export_range(0.0, 500.0, 1.0, "or_greater") var cargo_room: float = 0.0
+## The station's platforms reach homes this much further, in metres (RailStationData.reach()). Bus stops don't.
+@export_range(0.0, 50.0, 1.0, "or_greater", "suffix:m") var passenger_reach: float = 0.0
+## The same for industries.
+@export_range(0.0, 50.0, 1.0, "or_greater", "suffix:m") var cargo_reach: float = 0.0
 
 
-static func of(_patience_seconds: float, _passenger_room: float, _cargo_room: float) -> StationBenefit:
+static func of(_patience_seconds: float, _passenger_room: float, _cargo_room: float,
+		_passenger_reach: float = 0.0, _cargo_reach: float = 0.0) -> StationBenefit:
 	var benefit := StationBenefit.new()
 	benefit.patience_seconds = _patience_seconds
 	benefit.passenger_room = _passenger_room
 	benefit.cargo_room = _cargo_room
+	benefit.passenger_reach = _passenger_reach
+	benefit.cargo_reach = _cargo_reach
 	return benefit

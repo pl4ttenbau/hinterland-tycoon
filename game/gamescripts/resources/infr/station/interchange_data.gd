@@ -19,8 +19,8 @@ func display_name() -> String:
 @export var connections: StationConnections = StationConnections.new(self)
 ## Every stop in this interchange accesses this same stock and capacity.
 @export var inventory: GoodsInventory
-## What the buildings of this station do for it, one entry per building; they add up. Change it with add_benefit() and
-## remove_benefit(), which keep the room in the inventory in step (update_room()).
+## What the buildings of this station do for it, one entry per building; they add up, except for extra_reach().
+## Change it with add_benefit() and remove_benefit(), which keep the room in the inventory in step (update_room()).
 var benefits: Array[StationBenefit] = []
 ## The player's choice in the station window; it counts once _sharing_chosen is set (share_room()).
 var _sharing: bool = false
@@ -43,6 +43,14 @@ func patience_seconds() -> float:
 	for benefit: StationBenefit in benefits:
 		total += benefit.patience_seconds
 	return total
+
+## How much further the platforms reach thanks to the buildings, in metres: homes, or with `cargo` industries. Only the
+## best building counts, or a few cheap huts would cover a town again (user, 2026-12-28).
+func extra_reach(cargo: bool) -> float:
+	var best: float = 0.0
+	for benefit: StationBenefit in benefits:
+		best = maxf(best, benefit.cargo_reach if cargo else benefit.passenger_reach)
+	return best
 
 ## Whether each good needed here gets an equal share of the room for cargo, so that no good can take it all. Until the
 ## player chooses: only where nothing but shops needs goods. A shop sells many goods slowly, while a power plant next to
@@ -77,11 +85,12 @@ func update_room() -> void:
 		inventory.shares[key] = inventory.capacity() / goods.size()
 #endregion
 
-## Catchment is the union of physical stops, not a radius around a centroid: every stop has its own reach(). Nearest first.
-func reachable_stops(position: Vector3) -> Array[AbstractStation]:
+## Catchment is the union of physical stops, not a radius around a centroid: every stop has its own reach().
+## For a home at `position`, or with `cargo` an industry. Nearest first.
+func reachable_stops(position: Vector3, cargo: bool) -> Array[AbstractStation]:
 	var result: Array[AbstractStation] = []
 	for stop: AbstractStation in stops:
-		if position.distance_squared_to(stop.position) <= stop.reach() * stop.reach():
+		if position.distance_squared_to(stop.position) <= stop.reach(cargo) ** 2:
 			result.append(stop)
 	result.sort_custom(func(a: AbstractStation, b: AbstractStation) -> bool:
 		var da: float = position.distance_squared_to(a.position)

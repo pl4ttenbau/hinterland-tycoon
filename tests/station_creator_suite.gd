@@ -105,11 +105,34 @@ func test_create_and_join() -> bool:
 	check(rail_stop.anchor.position_on(rail).is_equal_approx(rail_stop.position), "The new rail stop is anchored where it was placed")
 	check(services.interchanges.stop_definitions.is_empty(), "Gameplay does not rewrite the authored catalog")
 	check(tool.nearby_interchanges(Vector3(160, 5, 115)).size() == 1, "Several physical stops yield one nearby station entry")
+	# Both 95 m from the platform and far from the bus stop: only with the right building are they in reach.
+	house.position = Vector3(265, 5, 130)
+	industry.pos = Vector3(265, 5, 130)
+	services.reconnect_catchments()
+	check(house.res_bld_obj.connected_interchange == null and industry.station_connection == null, "95 m is too far for a bare platform")
+	var waiting_room: StationFacility3D = _build_facility(StationBenefit.of(0.0, 0.0, 0.0, 10.0), stop.interchange)
+	check(house.res_bld_obj.connected_interchange == stop.interchange and house.res_bld_obj.reachable_stops == [rail_stop], "A building for passengers connects the home at once")
+	check(industry.station_connection == null, "but not the industry")
+	StationFacilityBuilder.remove(waiting_room)
+	check(house.res_bld_obj.connected_interchange == null, "Without the building the home is out of reach again")
+	var shed: StationFacility3D = _build_facility(StationBenefit.of(0.0, 0.0, 0.0, 0.0, 10.0), stop.interchange)
+	check(industry.station_connection != null and industry.station_connection.interchange == stop.interchange, "A building for goods connects the industry")
+	check(house.res_bld_obj.connected_interchange == null, "but not the home")
+	StationFacilityBuilder.remove(shed)
+	check(industry.station_connection == null, "Without it the industry is out of reach again")
 	GlobalState.industries.erase(industry)
 	GlobalState.res_blds.erase(house.res_bld_obj)
 	town.res_bld_containers.erase(house)
 	house.free()
 	return true
+
+func _build_facility(benefit: StationBenefit, station: InterchangeData) -> StationFacility3D:
+	var type := StationFacilityType.new()
+	type.benefit = benefit
+	var building := StationFacility3D.new()
+	var place := Transform3D(Basis.IDENTITY, Vector3(170, 5, 140))
+	check(StationFacilityBuilder.build(type, building, place, station).is_empty(), "A building is put up")
+	return building
 
 func test_validation() -> bool:
 	var placement: Dictionary = tool.placement_on(road, Vector3(400, 5, 100))

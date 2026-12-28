@@ -20,7 +20,7 @@ func _init(_num: int = -1, _name: String = "", _town_num: int = -1) -> void:
 func domain() -> StringName:
 	return EnumInfrDomain.ROAD
 
-func reach() -> float:
+func reach(_cargo: bool) -> float:
 	return REACH
 
 func get_inventory_view() -> InventoryEntity3D:

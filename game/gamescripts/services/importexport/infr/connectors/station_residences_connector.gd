@@ -30,7 +30,7 @@ func _connect_residence(house: Residence3D) -> bool:
 		return false
 	var data: ResidenceBuildingData = house.res_bld_obj
 	_clear_residence_connection(house, data)
-	var access: Dictionary = Managers.interchanges.find_access(house.global_position)
+	var access: Dictionary = Managers.interchanges.find_access(house.global_position, false)
 	if access.is_empty():
 		return false
 	data.connected_interchange = access.interchange

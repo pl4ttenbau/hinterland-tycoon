@@ -28,7 +28,7 @@ func _run() -> void:
 	var old_industries: Array[IndustryData] = GlobalState.industries.duplicate()
 	var spawner := IndustrySpawner.new()
 	Managers.industries = spawner
-	for method: String in ["test_adding_up", "test_room", "test_production_uses_the_room", "test_patience",
+	for method: String in ["test_adding_up", "test_reach", "test_room", "test_production_uses_the_room", "test_patience",
 			"test_sharing_default", "test_shares", "test_sharing_a_full_station", "test_fishery_keeps_going", "test_stock_view"]:
 		check(call(method) == true, method + " completes without a runtime error")
 	Managers.industries = old_spawner
@@ -59,6 +59,29 @@ func test_adding_up() -> bool:
 	station.remove_benefit(hall)
 	check(station.patience_seconds() == normal + 60.0 and station.inventory.capacity(true) == 70.0 and station.inventory.capacity(false) == 160.0,
 		"A building that goes takes only its own share along")
+	return true
+
+## Of the reach only the best building counts, and only platforms gain by it. Homes and industries apart.
+func test_reach() -> bool:
+	var station: InterchangeData = _station()
+	var platform := RailStationData.new(1)
+	var bus_stop := RoadStationData.new(2)
+	platform.interchange = station
+	bus_stop.interchange = station
+	for cargo: bool in [false, true]:
+		check(platform.reach(cargo) == 90.0 and bus_stop.reach(cargo) == 60.0, "Without buildings: 90 m and 60 m")
+	var house: StationBenefit = StationBenefit.of(0.0, 0.0, 0.0, 10.0)
+	station.add_benefit(StationBenefit.of(0.0, 0.0, 0.0, 5.0))
+	station.add_benefit(StationBenefit.of(0.0, 0.0, 0.0, 5.0))
+	check(platform.reach(false) == 95.0, "Two huts reach no further than one: %f" % platform.reach(false))
+	station.add_benefit(house)
+	check(platform.reach(false) == 100.0 and bus_stop.reach(false) == 60.0, "The station house counts instead, and not for the bus stop")
+	check(platform.reach(true) == 90.0, "None of them reaches further for industries")
+	station.remove_benefit(house)
+	check(platform.reach(false) == 95.0, "Without it the huts count again")
+	station.add_benefit(StationBenefit.of(0.0, 0.0, 0.0, 0.0, 10.0))
+	check(platform.reach(true) == 100.0 and platform.reach(false) == 95.0 and bus_stop.reach(true) == 60.0, "A goods shed is for industries only")
+	check(RailStationData.new(3).reach(false) == 90.0, "A platform without a station reaches 90 m")
 	return true
 
 func test_room() -> bool:

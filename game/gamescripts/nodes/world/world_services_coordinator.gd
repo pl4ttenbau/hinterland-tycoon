@@ -213,6 +213,12 @@ func _wire_depots() -> void:
 	self._listen(SignalBus.roads_spawned, self.depots._on_roads_spawned)
 #endregion
 
+## Hand homes and industries out again among the stations. After a stop or a station building was built or removed.
+func reconnect_catchments() -> void:
+	self.residence_connector.reassign_all_buildings_to_stations()
+	self.industry_connector.has_connected = false
+	self.industry_connector.connect_industries()
+
 #region Ordered map loading
 func load_map_data(map_key: String) -> Error:
 	if not self.is_initialized:

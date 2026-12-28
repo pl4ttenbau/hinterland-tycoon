@@ -294,9 +294,7 @@ func create_stop(placement: Dictionary, interchange_num: int, title: String, tow
 	else:
 		Managers.stations.add_runtime_stop(stop, building)
 	if is_instance_valid(Managers.world_services):
-		Managers.world_services.residence_connector.reassign_all_buildings_to_stations()
-		Managers.world_services.industry_connector.has_connected = false
-		Managers.world_services.industry_connector.connect_industries()
+		Managers.world_services.reconnect_catchments()
 	return {"stop": stop}
 
 func _show_message(message: String) -> void:
