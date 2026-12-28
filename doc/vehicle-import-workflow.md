@@ -856,3 +856,36 @@ spacing, factory spawning behind TU6A, forward movement and braking. Reference
 checker has no findings for this vehicle; unrelated addon issues remain. Godot
 MCP transport was unavailable, so no editor or player session was changed. No
 broad suite or preview generation. See `import_report.json` for hashes and results.
+
+
+## MPSB covered wagon DR 96-01-43 — integration, 2026-12-28
+
+Key `mpsb_covered_wagon`, display name `MPSB Covered Wagon`. Added
+`model_mpsb_covered_wagon.tscn` with `RailVehicle3D`, the existing inherited mesh
+and a fitted clickable collider. **600 mm**, explicitly chosen by the user to
+match this new mesh. Existing MPSB vehicles using 750 mm remain unchanged.
+
+One mesh/material, 9,720 triangles, UV0 and three 4096² albedo/normal/packed
+roughness-metallic maps. The user's inherited scene UID, `DR 96-01-43` imported
+node, Vehicles layer, 220/22 m visibility and all glTF/binary/texture resources
+are unchanged. Identity mesh transform; tyre tread datum Y=0, flanges −.025 m.
+Width 2.15 m, height 2.589033 m; contact faces Z=±3.435, nominal buffer centre
+Y=.397, giving **6.87 m** coupling length. Collider is 2.15 × 2.589033 × 6.226 m
+at (0, 1.2945165, 0), excluding projecting buffers/couplers. No wagon camera.
+
+Capacity **20 FREIGHT game units**, below the German standard-gauge Boxcar's 50,
+as requested. Capacity is a balancing choice, not a 20 t historical payload.
+Empty mass 4.48 t follows the source's 4480 kg inscription, whose reference notes
+attribute the weights to the DME 1/1993 article. Speed **35 km/h is provisional**,
+matching existing MPSB wagon balancing. The source notes identify the 1958 wagon
+as unbraked, so `braked_mass_tonnes = 0`. Formula price **DM 7,800**.
+Source/attribution: asset-library `mpsb_96_01_43/MAKER.md` and `insp/REFERENCE-NOTES.md`;
+original model and textures, based on the article drawings and period photographs.
+
+Focused checks passed: catalog/price, capacity below German Boxcar, unbraked data,
+exact 600 mm depot filter, imported material/textures, collider/no camera,
+tread plane and coupling spacing, factory spawn behind MKD-35, movement and
+braking. Wrapper loads in the connected editor. No map play session or broad suite.
+Reference checker has no findings for this vehicle; existing addon issues remain.
+Source/export hashes and measurements are in `import_report.json`. No door/bogie
+animation added; source door groups retained. The user supplies `preview.png`.

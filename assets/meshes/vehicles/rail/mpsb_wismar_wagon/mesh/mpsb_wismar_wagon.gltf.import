@@ -3,19 +3,21 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dfk3aocx2e8xn"
-path="res://.godot/imported/mpsb_open_wagon.obj-eb524408702610e427ca234d9715b957.scn"
+uid="uid://c58srjcfaca6j"
+path="res://.godot/imported/mpsb_wismar_wagon.gltf-431ca307438d81aaafc72b5c816fef9d.scn"
 
 [deps]
 
-source_file="res://assets/meshes/vehicles/rail/mpsb_open_wagon/mesh/mpsb_open_wagon.obj"
-dest_files=["res://.godot/imported/mpsb_open_wagon.obj-eb524408702610e427ca234d9715b957.scn"]
+source_file="res://assets/meshes/vehicles/rail/mpsb_wismar_wagon/mesh/mpsb_wismar_wagon.gltf"
+dest_files=["res://.godot/imported/mpsb_wismar_wagon.gltf-431ca307438d81aaafc72b5c816fef9d.scn"]
 
 [params]
 
 nodes/root_type=""
 nodes/root_name=""
 nodes/root_script=null
+mesh_library/use_node_names_as_mesh_names=false
+array_mesh/deduplicate_surfaces=true
 nodes/apply_root_scale=true
 nodes/root_scale=1.0
 nodes/import_as_skeleton_bones=false
@@ -38,3 +40,6 @@ materials/extract=0
 materials/extract_format=0
 materials/extract_path=""
 _subresources={}
+gltf/naming_version=2
+gltf/embedded_image_handling=1
+gltf/texture_map_mode=1

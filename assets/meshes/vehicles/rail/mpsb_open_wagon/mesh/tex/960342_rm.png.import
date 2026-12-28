@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://pxo4idf5p38q"
-path.s3tc="res://.godot/imported/tex_mpsb_pasenger_wagon_d.png-e58d95850245a77f9767b58494703bc5.s3tc.ctex"
+uid="uid://vwrjf8s8m708"
+path.s3tc="res://.godot/imported/960342_rm.png-46a1ce75bb5b5e8dc6c208db69095072.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/meshes/vehicles/rail/mpsb_wismar_wagon/tex_mpsb_pasenger_wagon_d.png"
-dest_files=["res://.godot/imported/tex_mpsb_pasenger_wagon_d.png-e58d95850245a77f9767b58494703bc5.s3tc.ctex"]
+source_file="res://assets/meshes/vehicles/rail/mpsb_open_wagon/mesh/tex/960342_rm.png"
+dest_files=["res://.godot/imported/960342_rm.png-46a1ce75bb5b5e8dc6c208db69095072.s3tc.ctex"]
 
 [params]
 

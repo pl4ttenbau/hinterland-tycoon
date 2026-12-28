@@ -59,7 +59,7 @@
 		"model_scene_path": "res://assets/meshes/vehicles/rail/mpsb_wismar_wagon/model_mpsb_wismar_wagon.tscn",
 		"max_speed_kmh": 35,
 		"usable_infr": {
-			"subtype": "750_MM"
+			"subtype": "600_MM"
 		},
 		"has_motor": false,
 		"motor_type": "UNKNOWN",
@@ -97,7 +97,7 @@
 		"model_scene_path": "res://assets/meshes/vehicles/rail/mpsb_12/model_mpsb_12.tscn",
 		"max_speed_kmh": 25,
 		"usable_infr": {
-			"subtype": "750_MM"
+			"subtype": "600_MM"
 		},
 		"has_motor": true,
 		"motor_type": "STEAM",
@@ -114,7 +114,7 @@
 		"model_scene_path": "res://assets/meshes/vehicles/rail/mpsb_12_tender/model_mpsb_12_tender.tscn",
 		"max_speed_kmh": 25,
 		"usable_infr": {
-			"subtype": "750_MM"
+			"subtype": "600_MM"
 		},
 		"has_motor": false,
 		"motor_type": "UNKNOWN",
@@ -289,7 +289,7 @@
 		"model_scene_path": "res://assets/meshes/vehicles/rail/mpsb_open_wagon/model_mpsb_open_wagon.tscn",
 		"max_speed_kmh": 35,
 		"usable_infr": {
-			"subtype": "750_MM"
+			"subtype": "600_MM"
 		},
 		"has_motor": false,
 		"motor_type": "UNKNOWN",
@@ -597,5 +597,25 @@
 		"length_metres": 7.0,
 		"motor_power_kw": null,
 		"mass_tonnes": 8.0
+	},
+	{
+		"key": "mpsb_covered_wagon",
+		"purchase_price": 7800,
+		"display_name": "MPSB Covered Wagon",
+		"model_scene_path": "res://assets/meshes/vehicles/rail/mpsb_covered_wagon/model_mpsb_covered_wagon.tscn",
+		"max_speed_kmh": 35,
+		"usable_infr": {
+			"subtype": "600_MM"
+		},
+		"has_motor": false,
+		"motor_type": "UNKNOWN",
+		"capacity": {
+			"cat": "FREIGHT",
+			"amount": 20
+		},
+		"length_metres": 6.87,
+		"motor_power_kw": null,
+		"mass_tonnes": 4.48,
+		"braked_mass_tonnes": 0.0
 	}
 ]

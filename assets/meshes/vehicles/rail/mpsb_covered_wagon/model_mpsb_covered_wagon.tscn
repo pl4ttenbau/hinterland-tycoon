@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/gamescripts/nodes/vehicle/rail_vehicle_3d.gd" id="1_vehicle"]
+[ext_resource type="PackedScene" uid="uid://us67ulq7xfei" path="res://assets/meshes/vehicles/rail/mpsb_covered_wagon/mesh/mesh_mpsb_covered_wagon.tscn" id="2_mesh"]
+[ext_resource type="Script" path="res://game/gamescripts/nodes/vehicle/vehicle_collider.gd" id="3_collider"]
+
+[sub_resource type="BoxShape3D" id="Box_wagon"]
+size = Vector3(2.15, 2.589033, 6.226)
+
+[node name="MpsbCoveredWagon" type="Node3D"]
+script = ExtResource("1_vehicle")
+
+[node name="MeshMpsbCoveredWagon" parent="." instance=ExtResource("2_mesh")]
+
+[node name="VehicleCollider" type="StaticBody3D" parent="."]
+visible = false
+script = ExtResource("3_collider")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="VehicleCollider"]
+position = Vector3(0, 1.2945165, 0)
+shape = SubResource("Box_wagon")

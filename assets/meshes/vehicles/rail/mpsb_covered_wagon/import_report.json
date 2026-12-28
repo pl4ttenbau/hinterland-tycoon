@@ -1,0 +1,106 @@
+{
+  "key": "mpsb_covered_wagon",
+  "display_name": "MPSB Covered Wagon",
+  "prototype_identity": "MPSB GGw 205 / DR 96-01-43, Friedland October 1958",
+  "source_blend": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/rail/mpsb_96_01_43/blend/mpsb_96_01_43_friedland_1958_10k_atlas4k_joined.blend",
+  "source_sha256": "a5fcbd0ffca1cd06be78388cbe6409800480b8bbcca22adb81fc9a7fc655c616",
+  "source_modified": false,
+  "user_mesh_and_export_preserved": true,
+  "meshes": 1,
+  "materials": 1,
+  "triangles": 9720,
+  "atlas_uv": "TEXCOORD_0",
+  "texture_size": [
+    4096,
+    4096
+  ],
+  "normal_strength": 1,
+  "gauge_mm": 600,
+  "gauge_choice": "Explicit user confirmation: 600 mm, matching the new mesh; other MPSB catalog entries unchanged",
+  "runtime_transform": "identity; treads at Y=0, flanges extend to -.025",
+  "bounds_xyz_metres": [
+    [
+      -1.074999452,
+      1.074999452
+    ],
+    [
+      -0.025,
+      2.589032888
+    ],
+    [
+      -3.435,
+      3.435
+    ]
+  ],
+  "coupler_contact_centres": [
+    [
+      0,
+      0.397,
+      -3.435
+    ],
+    [
+      0,
+      0.397,
+      3.435
+    ]
+  ],
+  "length_metres": 6.87,
+  "collider_size_xyz_metres": [
+    2.15,
+    2.589033,
+    6.226
+  ],
+  "collider_centre_xyz_metres": [
+    0,
+    1.2945165,
+    0
+  ],
+  "operating_specs": {
+    "empty_mass_tonnes": 4.48,
+    "mass_basis": "4480 kg inscription in authored source model, whose reference notes attribute weights to the DME article",
+    "maximum_speed_kmh": 35,
+    "speed_status": "Provisional balancing cap, matching existing MPSB wagons; not established as prototype maximum",
+    "game_freight_capacity": 20,
+    "capacity_basis": "Game balance chosen below German Boxcar capacity 50; not 20 tonnes of verified prototype payload",
+    "braked_mass_tonnes": 0,
+    "brake_basis": "Source reference notes identify the 1958 wagon as unbraked",
+    "purchase_price_dm": 7800
+  },
+  "provenance": {
+    "maker_record": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/rail/mpsb_96_01_43/MAKER.md",
+    "reference_notes": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/rail/mpsb_96_01_43/insp/REFERENCE-NOTES.md",
+    "primary_reference": "Wolf-Dietger Machel and Günter König, Die Museums-Eisenbahn 1/1993, pp.15–17",
+    "primary_reference_url": "https://www.museumseisenbahn.de/images/dev_dme/dme93_1_mpsb_ggw205%20206.pdf",
+    "geometry_and_textures": "Original authored reconstruction, baked atlas and weathering; no external photo pixels in maps"
+  },
+  "input_sha256": {
+    "mesh/mpsb_covered_wagon.gltf": "aae9e804de15d9fe76771a0b18b7318a4e77501154a5045c78ef478e10bed19b",
+    "mesh/mpsb_covered_wagon.bin": "421bf318650b9ee22cbec2d1a5d19f26a4ff5f2aaa8b6adacc2a76e37da3ce4d",
+    "mesh/tex/96-01-43_atlas4k_n.png": "ccbe46b1e958b4a11f33e97aa4632bd109727032232ef928171b01c6fb7fa22a",
+    "mesh/tex/96-01-43_atlas4k_d.png": "a23b1eff3711c68abef5e73995715e023a942c89fe8dc03d125ba7dd1bdf1dd4",
+    "mesh/tex/96-01-43_atlas4k_orm.png": "6cd7b67ac6b3987c4620f073a57d04d353372ff70dac95cf0f43e940a0c5f055",
+    "mesh/mesh_mpsb_covered_wagon.tscn": "e92b4bd67737594a7ac26644a68f5130745a3b83ed1333c1b38b9c3744d4d0f1"
+  },
+  "verification": {
+    "passed": true,
+    "checks": [
+      "catalog and price",
+      "exact 600 mm depot filter",
+      "single atlas and normal map",
+      "collider and no camera",
+      "gauge fit and tread plane",
+      "coupler spacing",
+      "MKD-35 factory consist",
+      "forward movement and braking",
+      "capacity below German standard-gauge boxcar",
+      "unbraked catalog data"
+    ],
+    "scene_loaded_in_connected_editor": true,
+    "scene_reference_issues": [],
+    "unrelated_project_reference_errors": 13,
+    "map_play_session": false,
+    "broad_test_suite": false
+  },
+  "animation": "Authored door groups retained in source; no door or bogie animation added.",
+  "preview": "User creates preview.png; none generated."
+}

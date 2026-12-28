@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://us67ulq7xfei"]
+
+[ext_resource type="PackedScene" uid="uid://dboopqy3ys5fc" path="res://assets/meshes/vehicles/rail/mpsb_covered_wagon/mesh/mpsb_covered_wagon.gltf" id="1_i2c7b"]
+[ext_resource type="Script" uid="uid://bi0j5magigg3g" path="res://game/gamescripts/nodes/vehicle/vehicle_mesh_3d.gd" id="2_wmd5s"]
+
+[node name="MeshMpsbCoveredWagon" unique_id=373744535 instance=ExtResource("1_i2c7b")]
+script = ExtResource("2_wmd5s")
+
+[node name="DR 96-01-43" parent="." index="0" unique_id=425193104]
+layers = 64
+visibility_range_end = 220.0
+visibility_range_end_margin = 22.0
