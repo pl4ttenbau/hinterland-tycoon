@@ -186,10 +186,10 @@ func test_stock_view() -> bool:
 	var box: CheckBox = view.get_node("%ShareRoom")
 	var list: ItemList = view.get_node("%InventoryList")
 	check(box.visible and box.button_pressed, "The box is ticked at a shop")
-	check(list.item_count == 7 and _texts(list).has("Bread · 4 / 10 · pays 415 DM") and _texts(list).has("Meat · 0 / 10 · pays 513 DM"),
+	check(list.item_count == 7 and _texts(list).has("Bread · 4 / 10 · pays 415 DM (+19 %)") and _texts(list).has("Meat · 0 / 10 · pays 513 DM (+47 %)"),
 		"Each share is shown, with the price: %s" % [_texts(list)])
 	box.button_pressed = false
-	check(not station.shares_room() and list.item_count == 7 and _texts(list).has("Bread · 4 · pays 415 DM") and _texts(list).has("5 × Ore"),
+	check(not station.shares_room() and list.item_count == 7 and _texts(list).has("Bread · 4 · pays 415 DM (+19 %)") and _texts(list).has("5 × Ore"),
 		"Unticked without shares; nobody here buys the ore: %s" % [_texts(list)])
 	view.free()
 	return true

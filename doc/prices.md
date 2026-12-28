@@ -30,6 +30,8 @@ Passengers have no price, they pay fares.
 | **Buyers pay** | 150 % | 80 % | +2 % per day without the good, up to +10 % | **80–160 %** |
 | **Producers want** | 120 % | 50 % | −2 % per day without a pickup, up to −10 % | **40–120 %** |
 
+- **In the windows** the price stands next to its distance from the base price: "pays 415 DM (+19 %)". From 10 % on it has a
+  colour: green is good for you, red is bad. Buyers should pay more than the base price, producers want less.
 - Buyers are shops, factories and end consumers. Between empty and full the price moves evenly.
 - **The gap** between buyers and producers is what the carrier earns. Without it, an average trip would bring nothing.
 - **A bad trip loses money:** goods from a nearly empty producer to a nearly full shop.

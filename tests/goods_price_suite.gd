@@ -157,8 +157,25 @@ func test_industry_prices() -> bool:
 	check(IndustryPrices.paid_at(station.connections, stock, &"boards") == -1.0, "Nobody here buys boards")
 
 	var list := ItemList.new()
+	add_child(list)
 	InventoryPresentationHelper.fill_recipe_list(list, type.requires, stock, true, "batch", mill)
-	check(list.get_item_text(0) == "9 × Lumber per batch · 0 in stock · pays 232 DM, waiting 3 days", "In the window: %s" % list.get_item_text(0))
+	check(list.get_item_text(0) == "9 × Lumber per batch · 0 in stock · pays 232 DM (+55 %), waiting 3 days", "In the window: %s" % list.get_item_text(0))
+	var good_price: Color = list.get_theme_color(&"font_color", &"SuccessLabel")
+	var bad_price: Color = list.get_theme_color(&"font_color", &"ErrorLabel")
+	check(good_price != bad_price and list.get_item_custom_fg_color(0) == good_price, "A good price for selling is green")
+	check(InventoryPresentationHelper.price_text(&"boards", 250.0) == "250 DM (±0 %)" and InventoryPresentationHelper.price_text(&"boards", 150.0) == "150 DM (−40 %)",
+		"Written: %s" % InventoryPresentationHelper.price_text(&"boards", 150.0))
+	# Boards at 80 %: good to buy, bad to sell. At 95 % the line keeps its colour, like the last one, which has none.
+	var lines := ItemList.new()
+	add_child(lines)
+	for line: int in 4:
+		lines.add_item("Boards")
+	InventoryPresentationHelper.tint_price(lines, 0, &"boards", 200.0, false)
+	InventoryPresentationHelper.tint_price(lines, 1, &"boards", 200.0, true)
+	InventoryPresentationHelper.tint_price(lines, 2, &"boards", 237.5, true)
+	check(lines.get_item_custom_fg_color(0) == good_price and lines.get_item_custom_fg_color(1) == bad_price, "Cheap boards are good to buy and bad to sell")
+	check(lines.get_item_custom_fg_color(2) == lines.get_item_custom_fg_color(3), "Near the base price there is no colour")
+	lines.free()
 	list.free()
 	check(DecimalStringHelper.money(12345.6) == "12.3K DM", "Written: %s" % DecimalStringHelper.money(12345.6))
 	station.connections.clear_industries()
