@@ -35,7 +35,7 @@ static func fill_recipe_list(list: ItemList, rows: Array[RecipeItem], inventory:
 			if inputs:
 				amount = industry.usable_stock(inventory, row.good) if industry != null else inventory.stack_amount(row.good)
 			stock = "%s in stock" % quantity(amount)
-		var batch_amount: String = DecimalStringHelper.trimmed(row.amount, 3) if row.amount < 1.0 else quantity(row.amount)
+		var batch_amount: String = DecimalStringHelper.trimmed(row.amount, 3 if row.amount < 1.0 else 2)
 		var label: String = "%s × %s per %s · %s" % [batch_amount, row.good.capitalize(), period, stock]
 		label += _price_note(industry, inventory, row.good, inputs)
 		if row.is_boost():

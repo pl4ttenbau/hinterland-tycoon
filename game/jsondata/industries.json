@@ -4,7 +4,7 @@
 		"display_name": "Farm",
 		"building_key": "windmill_2",
 		"workers": 8,
-		"requires": [{"good": "fertilizer", "amount": 0.03, "boost": 0.5}, {"good": "tools", "amount": 0.03, "boost": 0.25}],
+		"requires": [{"good": "fertilizer", "amount": 0.03, "boost": 0.5}, {"good": "tools", "amount": 0.01, "boost": 1}],
 		"produces": [{"good": "grains", "amount": 0.12}, {"good": "beets", "amount": 0.06}]
 	},
 	{
@@ -34,8 +34,8 @@
 		"building_key": "wooden_storehouse",
 		"workers": 9,
 		"batch_seconds": 30,
-		"requires": [{"good": "lumber", "amount": 2}, {"good": "grains", "amount": 1}],
-		"produces": [{"good": "fish", "amount": 5}]
+		"requires": [{"good": "lumber", "amount": 0.25}, {"good": "grains", "amount": 0.25}],
+		"produces": [{"good": "fish", "amount": 1}]
 	},
 	{
 		"key": "COAL_MINE",
@@ -43,7 +43,7 @@
 		"building_key": "mineshaft",
 		"workers": 20,
 		"batch_seconds": 30,
-		"requires": [{"good": "tools", "amount": 1, "boost": 0.25}],
+		"requires": [{"good": "tools", "amount": 0.1, "boost": 0.25}],
 		"produces": [{"good": "coal", "amount": 4}]
 	},
 	{
@@ -52,7 +52,7 @@
 		"building_key": "mineshaft",
 		"workers": 30,
 		"batch_seconds": 30,
-		"requires": [{"good": "tools", "amount": 1, "boost": 0.25}],
+		"requires": [{"good": "tools", "amount": 0.1, "boost": 0.25}],
 		"produces": [{"good": "ore", "amount": 6}]
 	},
 	{
@@ -61,8 +61,8 @@
 		"building_key": "mineshaft",
 		"workers": 12,
 		"batch_seconds": 30,
-		"requires": [{"good": "tools", "amount": 1, "boost": 0.25}],
-		"produces": [{"good": "stone", "amount": 8}, {"good": "gravel", "amount": 3}]
+		"requires": [{"good": "tools", "amount": 0.1, "boost": 0.25}],
+		"produces": [{"good": "stone", "amount": 1.5}, {"good": "gravel", "amount": 1}]
 	},
 	{
 		"key": "FOREST",
@@ -71,7 +71,7 @@
 		"workers": 9,
 		"batch_seconds": 30,
 		"requires": [],
-		"produces": [{"good": "lumber", "amount": 10}]
+		"produces": [{"good": "lumber", "amount": 2}]
 	},
 	{
 		"key": "CHARCOAL_BURNER",
@@ -79,8 +79,8 @@
 		"building_key": "warehouse_1",
 		"workers": 15,
 		"batch_seconds": 30,
-		"requires": [{"good": "lumber", "amount": 3}],
-		"produces": [{"good": "coal", "amount": 2}]
+		"requires": [{"good": "lumber", "amount": 0.75}],
+		"produces": [{"good": "coal", "amount": 1}]
 	},
 	{
 		"key": "OIL_WELL",
@@ -89,7 +89,7 @@
 		"workers": 15,
 		"batch_seconds": 30,
 		"requires": [],
-		"produces": [{"good": "oil", "amount": 9}]
+		"produces": [{"good": "oil", "amount": 2}]
 	},
 	{
 		"key": "SUGAR_MILL",
@@ -97,8 +97,8 @@
 		"building_key": "factory_small",
 		"workers": 9,
 		"batch_seconds": 30,
-		"requires": [{"good": "beets", "amount": 6}],
-		"produces": [{"good": "sugar", "amount": 3}]
+		"requires": [{"good": "beets", "amount": 1}],
+		"produces": [{"good": "sugar", "amount": 1}]
 	},
 	{
 		"key": "BREWERY",
@@ -106,8 +106,8 @@
 		"building_key": "factory_small",
 		"workers": 9,
 		"batch_seconds": 30,
-		"requires": [{"good": "grains", "amount": 6}, {"good": "sugar", "amount": 2}],
-		"produces": [{"good": "alcohol", "amount": 3}]
+		"requires": [{"good": "grains", "amount": 1.5}, {"good": "sugar", "amount": 0.5}],
+		"produces": [{"good": "alcohol", "amount": 1.5}]
 	},
 	{
 		"key": "BAKERY",
@@ -115,8 +115,8 @@
 		"building_key": "restaurant",
 		"workers": 5,
 		"batch_seconds": 30,
-		"requires": [{"good": "grains", "amount": 5}, {"good": "sugar", "amount": 1}, {"good": "milk", "amount": 1}],
-		"produces": [{"good": "bread", "amount": 2}]
+		"requires": [{"good": "grains", "amount": 1.25}, {"good": "sugar", "amount": 0.25}, {"good": "milk", "amount": 0.25}],
+		"produces": [{"good": "bread", "amount": 1.25}]
 	},
 	{
 		"key": "BUTCHER",
@@ -124,8 +124,8 @@
 		"building_key": "warehouse_1",
 		"workers": 9,
 		"batch_seconds": 30,
-		"requires": [{"good": "livestock", "amount": 3}],
-		"produces": [{"good": "meat", "amount": 3}]
+		"requires": [{"good": "livestock", "amount": 1}],
+		"produces": [{"good": "meat", "amount": 1}]
 	},
 	{
 		"key": "SMELTER",
@@ -133,8 +133,8 @@
 		"building_key": "factory_small",
 		"workers": 22,
 		"batch_seconds": 30,
-		"requires": [{"good": "ore", "amount": 3}, {"good": "coal", "amount": 3}],
-		"produces": [{"good": "ingots", "amount": 3}]
+		"requires": [{"good": "ore", "amount": 2}, {"good": "coal", "amount": 1}],
+		"produces": [{"good": "ingots", "amount": 2.5}]
 	},
 	{
 		"key": "SAWMILL",
@@ -142,8 +142,8 @@
 		"building_key": "sawmill",
 		"workers": 12,
 		"batch_seconds": 30,
-		"requires": [{"good": "lumber", "amount": 9}],
-		"produces": [{"good": "boards", "amount": 3}]
+		"requires": [{"good": "lumber", "amount": 2}],
+		"produces": [{"good": "boards", "amount": 1.75}]
 	},
 	{
 		"key": "BRICKWORKS",
@@ -151,8 +151,8 @@
 		"building_key": "factory_small",
 		"workers": 12,
 		"batch_seconds": 30,
-		"requires": [{"good": "gravel", "amount": 5}],
-		"produces": [{"good": "bricks", "amount": 2}]
+		"requires": [{"good": "gravel", "amount": 1}],
+		"produces": [{"good": "bricks", "amount": 1}]
 	},
 	{
 		"key": "CEMENT_WORKS",
@@ -160,8 +160,8 @@
 		"building_key": "factory_small",
 		"workers": 15,
 		"batch_seconds": 30,
-		"requires": [{"good": "stone", "amount": 4}, {"good": "gravel", "amount": 2}],
-		"produces": [{"good": "concrete", "amount": 3}]
+		"requires": [{"good": "stone", "amount": 1.5}, {"good": "gravel", "amount": 0.5}],
+		"produces": [{"good": "concrete", "amount": 1.75}]
 	},
 	{
 		"key": "PAPER_MILL",
@@ -169,8 +169,8 @@
 		"building_key": "production_hall",
 		"workers": 12,
 		"batch_seconds": 30,
-		"requires": [{"good": "lumber", "amount": 6}, {"good": "chemicals", "amount": 2}],
-		"produces": [{"good": "paper", "amount": 2}]
+		"requires": [{"good": "lumber", "amount": 1}, {"good": "chemicals", "amount": 0.5}],
+		"produces": [{"good": "paper", "amount": 1.5}]
 	},
 	{
 		"key": "FERTILIZER_FACTORY",
@@ -178,8 +178,8 @@
 		"building_key": "oil_derrick",
 		"workers": 12,
 		"batch_seconds": 30,
-		"requires": [{"good": "chemicals", "amount": 2}, {"good": "beets", "amount": 5}],
-		"produces": [{"good": "fertilizer", "amount": 2}]
+		"requires": [{"good": "chemicals", "amount": 0.5}, {"good": "beets", "amount": 0.5}],
+		"produces": [{"good": "fertilizer", "amount": 1.25}]
 	},
 	{
 		"key": "SMITHY",
@@ -187,8 +187,8 @@
 		"building_key": "factory_small",
 		"workers": 12,
 		"batch_seconds": 30,
-		"requires": [{"good": "ingots", "amount": 2}, {"good": "coal", "amount": 1}, {"good": "lumber", "amount": 2}],
-		"produces": [{"good": "tools", "amount": 2}, {"good": "rail_tracks", "amount": 1}]
+		"requires": [{"good": "ingots", "amount": 1}, {"good": "coal", "amount": 0.5}, {"good": "lumber", "amount": 0.5}],
+		"produces": [{"good": "tools", "amount": 1}, {"good": "rail_tracks", "amount": 0.5}]
 	},
 	{
 		"key": "WORKSHOP",
@@ -196,8 +196,8 @@
 		"building_key": "production_hall",
 		"workers": 12,
 		"batch_seconds": 30,
-		"requires": [{"good": "ingots", "amount": 3}, {"good": "coal", "amount": 2}],
-		"produces": [{"good": "weapons", "amount": 1}, {"good": "machines", "amount": 1}]
+		"requires": [{"good": "ingots", "amount": 1}, {"good": "coal", "amount": 0.5}],
+		"produces": [{"good": "weapons", "amount": 0.5}, {"good": "machines", "amount": 0.5}]
 	},
 	{
 		"key": "OIL_REFINERY",
@@ -205,8 +205,8 @@
 		"building_key": "oil_derrick",
 		"workers": 12,
 		"batch_seconds": 30,
-		"requires": [{"good": "oil", "amount": 6}],
-		"produces": [{"good": "chemicals", "amount": 4}]
+		"requires": [{"good": "oil", "amount": 2}],
+		"produces": [{"good": "chemicals", "amount": 1.75}]
 	},
 	{
 		"key": "COAL_PLANT",
@@ -214,7 +214,7 @@
 		"building_key": "factory_small",
 		"workers": 25,
 		"batch_seconds": 30,
-		"requires": [{"good": "coal", "amount": 4}],
+		"requires": [{"good": "coal", "amount": 2}],
 		"produces": []
 	},
 	{
@@ -223,7 +223,7 @@
 		"building_key": "warehouse_wooden",
 		"workers": 10,
 		"batch_seconds": 30,
-		"requires": [{"good": "bricks", "amount": 2}, {"good": "boards", "amount": 2}, {"good": "concrete", "amount": 2}],
+		"requires": [{"good": "bricks", "amount": 0.75}, {"good": "boards", "amount": 0.75}, {"good": "concrete", "amount": 0.75}],
 		"produces": []
 	},
 	{
@@ -232,7 +232,7 @@
 		"building_key": "production_hall",
 		"workers": 10,
 		"batch_seconds": 30,
-		"requires": [{"good": "paper", "amount": 3}],
+		"requires": [{"good": "paper", "amount": 1}],
 		"produces": []
 	},
 	{
@@ -271,7 +271,7 @@
 		"building_key": "warehouse_1",
 		"workers": 25,
 		"batch_seconds": 30,
-		"requires": [{"good": "alcohol", "amount": 3}, {"good": "meat", "amount": 2}, {"good": "weapons", "amount": 1}],
+		"requires": [{"good": "alcohol", "amount": 0.5}, {"good": "meat", "amount": 0.5}, {"good": "weapons", "amount": 0.25}],
 		"produces": [{"good": "soldier", "amount": 2}]
 	}
 ]

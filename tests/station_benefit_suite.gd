@@ -165,7 +165,7 @@ func test_fishery_keeps_going() -> bool:
 	station.share_room(true)
 	check(station.inventory.shares.size() == 3 and station.inventory.shares[&"fish"] == 20.0, "Lumber, grain and fish get 20 each")
 	station.inventory.add(&"grains", 20)
-	for batch: int in 4:
+	for batch: int in 20:
 		check(IndustryProduction.run_batch(fishery, station.inventory) == IndustryProduction.BatchResult.COMPLETED, "Batch %d finds room" % batch)
 	check(IndustryProduction.run_batch(fishery, station.inventory) == IndustryProduction.BatchResult.STORAGE_FULL, "20 fish are enough")
 	return true

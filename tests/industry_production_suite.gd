@@ -22,6 +22,7 @@ func run() -> int:
 		test_boosted_mine,
 		test_boost_catalog,
 		test_catalog_boosts,
+		test_catalog_gains_value,
 		test_estate_profiles,
 		test_invalid_output,
 		test_tagged_passengers,
@@ -100,6 +101,8 @@ func test_producer_and_consumer() -> bool:
 	check(IndustryProduction.run_batch(mine, inventory) == Result.COMPLETED, "A mine can produce without inputs")
 	check(IndustryProduction.run_batch(mine, inventory) == Result.STORAGE_FULL, "A full mine stops producing")
 	check(IndustryProduction.run_batch(plant, inventory) == Result.COMPLETED, "A coal plant can consume without outputs")
+	check(inventory.get_amount("coal") == 2, "The mine digs enough for two batches of the plant")
+	check(IndustryProduction.run_batch(plant, inventory) == Result.COMPLETED, "The plant runs again on the rest")
 	check(inventory.get_amount("coal") == 0, "The plant removes its coal requirement")
 	check(IndustryProduction.run_batch(plant, inventory) == Result.MISSING_INPUTS, "The plant needs another delivery")
 	return true
@@ -108,8 +111,8 @@ func test_end_consumer() -> bool:
 	var inventory: GoodsInventory = make_inventory(20)
 	var sawmill: IndustryType = GameTypes.get_ind_type("SAWMILL")
 	var plant: IndustryType = GameTypes.get_ind_type("COAL_PLANT")
-	inventory.add("lumber", 9)
-	inventory.add("coal", 4)
+	inventory.add("lumber", 2)
+	inventory.add("coal", 2)
 
 	check(IndustryProduction.run_batch(sawmill, inventory) == Result.COMPLETED,
 		"The sawmill completes an intermediate batch")
@@ -249,6 +252,29 @@ func test_catalog_boosts() -> bool:
 		check(recipe_keys(key, true).has("tools"), "%s takes tools as a boost" % key)
 	check(recipe_keys("FARM", true).has("fertilizer"), "Farms take fertilizer as a boost")
 	return true
+
+## At base prices a factory's products are worth more than what goes in, and each boost adds more than it costs (user,
+## 2026-12-28). Until then 11 of 16 factories lost value, which nobody saw, as factories can't run out of money. For the
+## numbers: python3 tools/economy/balance.py.
+func test_catalog_gains_value() -> bool:
+	for industry: IndustryType in GameTypes.industry_types:
+		var made: float = _worth(industry.produces)
+		# End consumers and shops make nothing that has a price; the barracks' soldiers have none either.
+		if made <= 0.0:
+			continue
+		var needed: Array[RecipeItem] = industry.requires.filter(func(row: RecipeItem) -> bool: return not row.is_boost())
+		check(made > _worth(needed), "%s makes goods worth %.0f DM out of %.0f DM" % [industry.key, made, _worth(needed)])
+		for row: RecipeItem in industry.requires:
+			if row.is_boost():
+				var cost: float = _worth([row] as Array[RecipeItem])
+				check(made * row.boost > cost, "%s: %s adds %.0f DM and costs %.0f DM" % [industry.key, row.good, made * row.boost, cost])
+	return true
+
+func _worth(rows: Array[RecipeItem]) -> float:
+	var total: float = 0.0
+	for row: RecipeItem in rows:
+		total += GoodsType.get_by_key(StringName(row.good)).price * row.amount
+	return total
 
 func _with(row: Dictionary, field: String, value: Array) -> Dictionary:
 	var copy: Dictionary = row.duplicate(true)
