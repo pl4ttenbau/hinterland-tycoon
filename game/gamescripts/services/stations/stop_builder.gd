@@ -23,6 +23,11 @@ static func is_available() -> bool:
 		and is_instance_valid(Managers.road_stops) and Managers.road_stops.is_loaded
 
 
+## What a stop costs. `station_type` as for build(); only the kinds of road stops differ in price.
+static func cost(domain: StringName, station_type: String) -> int:
+	return RoadStopTypeCatalog.get_type(station_type).cost if domain == EnumInfrDomain.ROAD else CompanyData.STOP_COST
+
+
 #region Checks
 ## The road or track of `placement`, or null when it is gone.
 static func line_of(placement: Dictionary) -> AbstractInfrLine:
@@ -79,10 +84,12 @@ static func _stop_error(placement: Dictionary, station_type: String, direction: 
 		return problem
 	if placement.domain == EnumInfrDomain.RAIL and station_type not in PLATFORM_TYPES:
 		return "Choose a passenger or goods stop."
+	if placement.domain == EnumInfrDomain.ROAD and not station_type.is_empty() and not RoadStopTypeCatalog.has(station_type):
+		return "Choose the kind of stop."
 	if placement.domain == EnumInfrDomain.ROAD and Enums.RoadStopDirection.find_key(direction) == null:
 		return "Choose the direction of travel."
 	var company := CompanyData.current()
-	return company.spending_error(CompanyData.STOP_COST) if company != null else ""
+	return company.spending_error(cost(placement.domain, station_type)) if company != null else ""
 
 
 ## Why the stop can't join `station`, or "".
@@ -108,7 +115,8 @@ static func _opening_error(placement: Dictionary, title: String, town: TownData)
 
 #region Building
 ## Build the stop. It joins station `interchange_num`; -1 opens a new one called `title`, in town `town_num`.
-## `station_type` (PLATFORM_TYPES) counts for platforms, `direction` for bus stops. Returns {"stop": the new stop}, or
+## `station_type` is one of PLATFORM_TYPES for a platform, a key of RoadStopTypeCatalog for a road stop (empty: a
+## shelter). `direction` counts for road stops only. Returns {"stop": the new stop}, or
 ## {"error": why not}.
 static func build(placement: Dictionary, interchange_num: int, title: String, town_num: int,
 		station_type: String, direction: Enums.RoadStopDirection) -> Dictionary:
@@ -133,7 +141,7 @@ static func build(placement: Dictionary, interchange_num: int, title: String, to
 	# 2. Register it with its station.
 	if opens_station:
 		station = catalog.create_runtime_interchange(title, town)
-	var stop: AbstractStation = _make_road_stop(placement, direction) if platform == null else _make_rail_stop(placement, station_type)
+	var stop: AbstractStation = _make_road_stop(placement, station_type, direction) if platform == null else _make_rail_stop(placement, station_type)
 	if catalog.register_stop(stop, station.num) != OK:
 		if platform != null:
 			platform.free()
@@ -145,7 +153,7 @@ static func build(placement: Dictionary, interchange_num: int, title: String, to
 	# 3. Pay for it, put it into the world and connect the homes and industries around it.
 	var company := CompanyData.current()
 	if company != null:
-		company.spend(CompanyData.STOP_COST)
+		company.spend(cost(placement.domain, station_type))
 	stop.connected_town = station.connected_town
 	if station.connected_town != null:
 		station.connected_town.connect_new_station(stop)
@@ -187,9 +195,10 @@ static func _platform_side(placement: Dictionary) -> RailStationData.PlatformSid
 	return placement.get("platform_side", RailStationData.PlatformSide.RIGHT) as RailStationData.PlatformSide
 
 
-static func _make_road_stop(placement: Dictionary, direction: Enums.RoadStopDirection) -> RoadStationData:
+static func _make_road_stop(placement: Dictionary, station_type: String, direction: Enums.RoadStopDirection) -> RoadStationData:
 	var stop := RoadStationData.new(Managers.interchanges.next_stop_num())
 	stop.road_num = placement.infrastructure_num
+	stop.station_type = station_type
 	stop.direction = direction
 	_put_at(stop, placement)
 	return stop

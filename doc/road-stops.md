@@ -85,9 +85,11 @@ provides the road-specific one.
 ### Building catchments
 
 Residences and industries connect once to an interchange using the union of
-its physical stops' 3D catchments: 90 metres around a platform and 60 around a bus or
-tram stop (`StationReach`), the same for homes and industries. Until 2026-12-28
-it was 200 for all. To reach further, build another stop that joins the station;
+its physical stops' 3D catchments: 90 metres around a platform; around a bus or tram
+stop it depends on its kind (`StationReach`, `game/jsondata/road_stop_types.json`):
+40 for a sign, 60 for a shelter, and for a cargo drop-off 40 to homes and 80 to
+industries. A stop without a `type`, or with one the file doesn't list, is a
+shelter. Until 2026-12-28 it was 200 for all. To reach further, build another stop that joins the station;
 a [station building](idea-station-buildings.md) adds up to 10 metres to platforms.
 The interchange with the nearest
 reachable stop wins; equal-distance ties use manual IDs. The connection retains

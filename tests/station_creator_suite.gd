@@ -380,6 +380,17 @@ func test_action_dispatch() -> bool:
 	var nearby: Array[InterchangeData] = StopBuilder.nearby_interchanges(placement.origin)
 	var created: Dictionary = StopBuilder.build(placement, nearby[0].num, "", -1, "", Enums.RoadStopDirection.BOTH_DIRECTIONS)
 	check(created.has("stop") and player.company.cash == 0, "A successful stop charges the company once")
+	# The kinds of road stops have their own prices. 30 m further on, so the stop joins the same station.
+	placement = tool.placement_on(road, Vector3(330, 5, 100))
+	var station_num: int = nearby[0].num
+	player.company.cash = 7_999
+	check(StopBuilder.build(placement, station_num, "", -1, "CARGO_DROP_OFF", Enums.RoadStopDirection.BOTH_DIRECTIONS).has("error")
+		and player.company.cash == 7_999, "A cargo drop-off costs more than a shelter")
+	check(StopBuilder.build(placement, station_num, "", -1, "STATION_GOODS", Enums.RoadStopDirection.BOTH_DIRECTIONS).has("error"),
+		"A platform type is no kind of road stop")
+	player.company.cash = 2_000
+	created = StopBuilder.build(placement, station_num, "", -1, "H_SIGN", Enums.RoadStopDirection.BOTH_DIRECTIONS)
+	check(created.has("stop") and player.company.cash == 0 and created.stop.stop_type().key == "H_SIGN", "A stop with only a sign costs 2,000 and remembers its kind")
 	var vehicle := RoadVehicle3D.of("trabant_601_green")
 	vehicle.freeze = true
 	add_child(vehicle)

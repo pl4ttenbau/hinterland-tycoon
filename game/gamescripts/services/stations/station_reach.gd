@@ -1,8 +1,8 @@
 ## Which homes and industries a stop reaches, and which station they belong to. The one place for these rules; the
 ## connectors (StationResidencesConnector, StationIndustriesConnector) ask here and then do the connecting.
 ##
-## - A platform reaches PLATFORM_METRES, a bus or tram stop ROAD_STOP_METRES (user, 2026-12-28; until then 200 m for
-##   every stop, which covered the biggest towns whole).
+## - A platform reaches PLATFORM_METRES, a bus or tram stop as far as its kind does (RoadStopType, in
+##   road_stop_types.json). Until 2026-12-28 every stop reached 200 m, which covered the biggest towns whole.
 ## - The station's buildings extend its platforms: a station house for homes, a goods shed for industries
 ##   (StationBenefit). Only the best building counts, or a few cheap huts would cover a town again.
 ## - A station reaches what any of its stops reaches. Who wants to reach further builds another stop that joins it.
@@ -15,14 +15,12 @@ class_name StationReach extends RefCounted
 
 ## From a station at the edge of a town, such as Friedland's, this covers only the nearest houses.
 const PLATFORM_METRES: float = 90.0
-## Less than a platform: people walk further to a train, and buses can stop more often.
-const ROAD_STOP_METRES: float = 60.0
 
 
 ## How far `stop` reaches, in metres, with the buildings of its station.
 static func of_stop(stop: AbstractStation, cargo: bool) -> float:
-	if not stop is RailStationData:
-		return ROAD_STOP_METRES
+	if stop is RoadStationData:
+		return (stop as RoadStationData).stop_type().reach(cargo)
 	return PLATFORM_METRES + (extra_by_buildings(stop.interchange, cargo) if stop.interchange != null else 0.0)
 
 

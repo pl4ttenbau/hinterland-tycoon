@@ -28,7 +28,7 @@ func _run() -> void:
 	var old_industries: Array[IndustryData] = GlobalState.industries.duplicate()
 	var spawner := IndustrySpawner.new()
 	Managers.industries = spawner
-	for method: String in ["test_adding_up", "test_reach", "test_room", "test_production_uses_the_room", "test_patience",
+	for method: String in ["test_adding_up", "test_reach", "test_road_stop_types", "test_room", "test_production_uses_the_room", "test_patience",
 			"test_sharing_default", "test_shares", "test_sharing_a_full_station", "test_fishery_keeps_going", "test_stock_view"]:
 		check(call(method) == true, method + " completes without a runtime error")
 	Managers.industries = old_spawner
@@ -82,6 +82,24 @@ func test_reach() -> bool:
 	station.add_benefit(StationBenefit.of(0.0, 0.0, 0.0, 0.0, 10.0))
 	check(StationReach.of_stop(platform, true) == 100.0 and StationReach.of_stop(platform, false) == 95.0 and StationReach.of_stop(bus_stop, true) == 60.0, "A goods shed is for industries only")
 	check(StationReach.of_stop(RailStationData.new(3), false) == 90.0, "A platform without a station reaches 90 m")
+	return true
+
+## The kinds of road stops differ in price and reach; everything older is a shelter.
+func test_road_stop_types() -> bool:
+	var keys: Array = RoadStopTypeCatalog.all().map(func(type: RoadStopType) -> String: return type.key)
+	check(keys == ["H_SIGN", "SHELTER", "CARGO_DROP_OFF"], "Three kinds, in the order of the file: %s" % [keys])
+	var expected: Dictionary = {"H_SIGN": [2_000, 40.0, 40.0], "SHELTER": [5_000, 60.0, 60.0], "CARGO_DROP_OFF": [8_000, 40.0, 80.0],
+		"": [5_000, 60.0, 60.0], "STATION_GOODS": [5_000, 60.0, 60.0]}
+	for key: String in expected:
+		var stop := RoadStationData.new(2)
+		stop.station_type = key
+		var found: Array = [StopBuilder.cost(EnumInfrDomain.ROAD, key), StationReach.of_stop(stop, false), StationReach.of_stop(stop, true)]
+		check(found == expected[key], "Price and reach of \"%s\": %s" % [key, found])
+	check(StopBuilder.cost(EnumInfrDomain.RAIL, "STATION_GOODS") == CompanyData.STOP_COST, "Platforms keep their price")
+	var good: Dictionary = {"key": "A", "display_name": "A", "cost": 1, "passenger_reach": 2, "cargo_reach": 3}
+	var problems: Array[String] = []
+	var types: Dictionary[String, RoadStopType] = RoadStopTypeCatalog.read_types([good, good, {"key": "B"}, 5], problems)
+	check(types.keys() == ["A"] and problems.size() == 3, "Duplicate and broken entries are left out and reported: %s" % [problems])
 	return true
 
 func test_room() -> bool:
