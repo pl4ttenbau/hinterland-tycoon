@@ -3,6 +3,8 @@
 ## godot --headless --path . --script res://tests/station_benefit_test.gd -- --no-mcp
 extends Node
 
+const FixedPrices = preload("res://tests/fixed_prices.gd")
+
 const TARGET: int = 7
 
 var failures: int = 0
@@ -20,6 +22,7 @@ func check(ok: bool, message: String) -> void:
 func _run() -> void:
 	get_tree().create_timer(30.0).timeout.connect(func() -> void: get_tree().quit(1))
 	check(GameTypes.ensure_initialized() == OK, "Goods are known")
+	FixedPrices.apply()
 	# New industries register with the spawner's store (IndustryData._autoregister()).
 	var old_spawner: IndustrySpawner = Managers.industries
 	var old_industries: Array[IndustryData] = GlobalState.industries.duplicate()

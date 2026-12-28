@@ -3,7 +3,8 @@
 ## godot --headless --path . --script res://tests/goods_price_test.gd -- --no-mcp
 extends Node
 
-const BREAD: float = 350.0
+const FixedPrices = preload("res://tests/fixed_prices.gd")
+const BREAD: float = FixedPrices.FOOD_AND_TOOLS
 
 var failures: int = 0
 var checks: int = 0
@@ -31,10 +32,11 @@ func _run() -> void:
 func test_base_prices() -> bool:
 	for good: GoodsType in GoodsType.get_all():
 		check((good.price > 0.0) == good.is_cargo(), "%s: cargo has a price, passengers don't" % good.key)
-	check(GoodsType.get_by_key(&"bread").price == BREAD, "Bread costs 350")
 	for broken: Dictionary in [{"key": "milk", "category": "LIQUID"}, {"key": "milk", "category": "LIQUID", "price": 0},
 			{"key": "milk", "category": "LIQUID", "price": "much"}, {"key": "tourist", "category": "PASSENGER", "price": 5}]:
 		check(not GoodsTypesLoader._row_problem(broken, RegEx.create_from_string(GoodsTypesLoader.KEY_PATTERN)).is_empty(), "Refused: %s" % broken)
+	# The catalog has been checked; the amounts in the other tests need prices that stay.
+	FixedPrices.apply()
 	return true
 
 func test_buyer() -> bool:

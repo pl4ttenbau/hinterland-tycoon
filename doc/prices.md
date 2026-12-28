@@ -7,15 +7,19 @@ unloading. Both prices move around the good's **base price**, by at most 60 %.
 
 ## Base prices
 
-One per good, in DM per unit (half a tonne), in [`goods.json`](../game/jsondata/goods.json). The more work goes into a
-good, the more it costs:
+One per good, in DM per unit (half a tonne), in [`goods.json`](../game/jsondata/goods.json):
 
-| Base price | Goods |
+| | Goods |
 |---|---|
-| 150 | raw: grains, beets, lumber, gravel, stone, coal, ore, oil |
-| 250 | processed once: sugar, boards, bricks, concrete, chemicals, ingots, paper, fertilizer, fish; also livestock and milk |
-| 350 | food and tools: bread, meat, alcohol, tools |
-| 500 | machines, weapons, rail tracks |
+| Raw | gravel 90, lumber 100, stone 110, ore 110, coal 120, beets 130, grains 150, oil 160 |
+| Processed once | boards 240, concrete 300, ingots 310, bricks 320, chemicals 320, sugar 330 |
+| Farm animals, fish, food | milk 250, fish 260, livestock 280, bread 370, alcohol 420, meat 440 |
+| More work in it | paper 330, fertilizer 370, tools 400, rail tracks 500, machines 600, weapons 650 |
+
+Each comes from the recipes (since 2026-12-28; until then there were only four levels): the ingredients, plus about 500 DM
+of work per worker and day, divided by what is made in a day. So what is made quickly is cheap. The results are rounded by
+hand and written down as fixed numbers: a new recipe or speed doesn't change them by itself. `balance.py` (see the end)
+shows whether they still fit.
 
 Passengers have no price, they pay fares.
 
@@ -54,9 +58,9 @@ Room for 60 bread at the bakery, 20 at the store.
 
 | | Bakery wants | Store pays | Profit |
 |---|---|---|---|
-| Bakery nearly empty, 8 bread in the store | 4,746 | 4,242 | **−504** |
-| Bakery half full, 4 bread in the store | 3,864 | 4,830 | **966** |
-| Bakery full and waiting for 3 days, store empty for 5 | 2,142 | 5,838 | **3,696** |
+| Bakery nearly empty, 8 bread in the store | 5,017 | 4,484 | **−533** |
+| Bakery half full, 4 bread in the store | 4,085 | 5,106 | **1,021** |
+| Bakery full and waiting for 3 days, store empty for 5 | 2,264 | 6,172 | **3,907** |
 
 ## Where the idea comes from: Ricardo
 
@@ -65,8 +69,7 @@ in his *Principles of Political Economy and Taxation* (1817): what a good is wor
 make it. That includes the labour in its materials and in the tools used. A machine is worth more than coal because the
 miner's, the smelter's and the workshop's labour are all in it. Ricardo also knew that the price in the market is another
 matter: it swings around this *natural price* with supply and demand. That is just how it works here: `goods.json` holds
-the natural price, `GoodsPrice` the market. We don't count hours, though. The four price levels are a rough guess at how
-much work is in a good.
+the natural price, `GoodsPrice` the market. We do count the work, too: workers and days, as far as our recipes know them.
 
 ## Steps
 

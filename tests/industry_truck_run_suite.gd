@@ -1,4 +1,6 @@
 extends RefCounted
+
+const FixedPrices = preload("res://tests/fixed_prices.gd")
 ## IndustryTruckRun: a rented truck brings goods from one industry to another and disappears there, or brings them back.
 ## It is none of the player's vehicles, but it is in the way like one.
 
@@ -23,6 +25,7 @@ func check(condition: bool, message: String) -> void:
 func run(scene_tree: SceneTree) -> int:
 	tree = scene_tree
 	GameTypes.ensure_initialized()
+	FixedPrices.apply()
 	var old_roads: RoadsLoader = Managers.roads
 	var old_vehicles: VehiclePlacer = Managers.vehicles
 	var old_industries: IndustrySpawner = Managers.industries

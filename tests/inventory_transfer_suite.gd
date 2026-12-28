@@ -1,5 +1,7 @@
 extends RefCounted
 
+const FixedPrices = preload("res://tests/fixed_prices.gd")
+
 var tree: SceneTree
 var passed: int = 0
 var failures: int = 0
@@ -15,6 +17,7 @@ func check(condition: bool, message: String) -> void:
 func run(scene_tree: SceneTree) -> int:
 	tree = scene_tree
 	GameTypes.ensure_initialized()
+	FixedPrices.apply()
 	host = Node3D.new()
 	tree.root.add_child(host)
 
