@@ -23016,39 +23016,29 @@
 		"num": 484.0,
 		"name": "Drawn road",
 		"type": "rural_road",
-		"autosmooth": true,
+		"autosmooth": false,
 		"points": [
 			{
 				"pos": [102.52, 24.45, 403.96],
 				"handleIn": [0.0, 0.0, 0.0],
-				"handleOut": [-1.385, -0.02, -2.059],
+				"handleOut": [-2.467, -0.036, -3.667],
 				"cross": {
 					"autoConnectiveRoads": [494, 495]
 				}
 			},
 			{
-				"pos": [98.36, 24.39, 397.78],
-				"handleIn": [1.699, -0.001, 1.624],
-				"handleOut": [-1.599, 0.001, -1.528]
-			},
-			{
 				"pos": [92.73, 24.45, 394.35],
-				"handleIn": [2.069, -0.015, 0.308],
+				"handleIn": [4.983, -0.036, 0.742],
 				"handleOut": [-2.21, 0.016, -0.329]
 			},
 			{
 				"pos": [85.44, 24.49, 396.22],
 				"handleIn": [2.378, -0.006, -0.759],
-				"handleOut": [-2.366, 0.006, 0.755]
+				"handleOut": [-4.712, 0.012, 1.503]
 			},
 			{
-				"pos": [78.49, 24.48, 398.89],
-				"handleIn": [2.293, -0.039, -0.934],
-				"handleOut": [-2.286, 0.039, 0.931]
-			},
-			{
-				"pos": [71.70, 24.72, 401.81],
-				"handleIn": [2.262, -0.078, -0.976],
+				"pos": [71.7, 24.72, 401.81],
+				"handleIn": [4.532, -0.156, -1.956],
 				"handleOut": [0.0, 0.0, 0.0],
 				"cross": {
 					"autoConnectiveRoads": [485, 494]
@@ -23063,7 +23053,7 @@
 		"autosmooth": true,
 		"points": [
 			{
-				"pos": [71.70, 24.72, 401.81],
+				"pos": [71.7, 24.72, 401.81],
 				"handleIn": [0.0, 0.0, 0.0],
 				"handleOut": [-0.586, 0.26, -2.509],
 				"cross": {
@@ -23071,7 +23061,7 @@
 				}
 			},
 			{
-				"pos": [69.95, 25.50, 394.29],
+				"pos": [69.95, 25.5, 394.29],
 				"handleIn": [0.36, -0.038, 2.585],
 				"handleOut": [-0.372, 0.039, -2.667]
 			},
@@ -23090,7 +23080,7 @@
 				"handleIn": [-0.125, -0.177, 1.896],
 				"handleOut": [0.0, 0.0, 0.0],
 				"cross": {
-					"autoConnectiveRoads": [486]
+					"autoConnectiveRoads": [486, 509]
 				}
 			}
 		]
@@ -23099,24 +23089,19 @@
 		"num": 486.0,
 		"name": "Drawn road",
 		"type": "rural_road",
-		"autosmooth": true,
+		"autosmooth": false,
 		"points": [
 			{
 				"pos": [69.01, 26.06, 372.38],
 				"handleIn": [0.0, 0.0, 0.0],
-				"handleOut": [-3.098, -0.002, -0.224],
+				"handleOut": [-6.997, -0.005, -0.506],
 				"cross": {
-					"autoConnectiveRoads": [485]
+					"autoConnectiveRoads": [485, 509]
 				}
 			},
 			{
-				"pos": [59.72, 26.05, 371.71],
-				"handleIn": [3.279, -0.017, 0.187],
-				"handleOut": [-3.681, 0.019, -0.21]
-			},
-			{
 				"pos": [47.99, 26.18, 371.22],
-				"handleIn": [3.627, -0.05, 0.311],
+				"handleIn": [6.981, -0.096, 0.599],
 				"handleOut": [-3.159, 0.044, -0.271]
 			},
 			{
@@ -23125,11 +23110,11 @@
 				"handleOut": [-2.11, 0.012, 0.052]
 			},
 			{
-				"pos": [33.46, 26.29, 371.10],
+				"pos": [33.46, 26.29, 371.1],
 				"handleIn": [1.898, 0.011, -0.342],
 				"handleOut": [0.0, 0.0, 0.0],
 				"cross": {
-					"autoConnectiveRoads": [487]
+					"autoConnectiveRoads": [487, 497]
 				}
 			}
 		]
@@ -23138,64 +23123,34 @@
 		"num": 487.0,
 		"name": "Drawn road",
 		"type": "rural_road",
-		"autosmooth": true,
+		"autosmooth": false,
 		"points": [
 			{
-				"pos": [33.46, 26.29, 371.10],
+				"pos": [33.46, 26.29, 371.1],
 				"handleIn": [0.0, 0.0, 0.0],
-				"handleOut": [-2.469, 0.008, -1.786],
+				"handleOut": [-9.374, 0.03, -6.781],
 				"cross": {
-					"autoConnectiveRoads": [486]
+					"autoConnectiveRoads": [486, 497]
 				}
 			},
 			{
-				"pos": [26.06, 26.32, 365.74],
-				"handleIn": [2.732, -0.004, 1.941],
-				"handleOut": [-3.34, 0.005, -2.373]
-			},
-			{
-				"pos": [14.86, 26.31, 357.92],
-				"handleIn": [3.576, 0.045, 2.558],
-				"handleOut": [-3.34, -0.042, -2.389]
-			},
-			{
 				"pos": [5.25, 26.08, 350.88],
-				"handleIn": [3.336, 0.059, 2.348],
-				"handleOut": [-3.524, -0.062, -2.48]
+				"handleIn": [9.459, 0.167, 6.657],
+				"handleOut": [-13.946, -0.245, -9.814]
 			},
 			{
-				"pos": [-5.77, 25.96, 343.44],
-				"handleIn": [3.681, 0.042, 2.315],
-				"handleOut": [-3.549, -0.04, -2.232]
-			},
-			{
-				"pos": [-16.44, 25.83, 337.20],
-				"handleIn": [3.678, 0.021, 1.91],
-				"handleOut": [-3.73, -0.021, -1.937]
-			},
-			{
-				"pos": [-28.00, 25.84, 331.91],
-				"handleIn": [3.959, -0.02, 1.404],
-				"handleOut": [-3.921, 0.02, -1.391]
-			},
-			{
-				"pos": [-40.07, 25.95, 328.80],
-				"handleIn": [3.932, -0.016, 0.748],
+				"pos": [-40.07, 25.95, 328.8],
+				"handleIn": [16.976, -0.069, 3.229],
 				"handleOut": [-3.665, 0.015, -0.697]
 			},
 			{
 				"pos": [-50.83, 25.94, 327.46],
 				"handleIn": [3.25, 0.01, 0.898],
-				"handleOut": [-2.903, -0.009, -0.802]
+				"handleOut": [-6.124, -0.019, -1.692]
 			},
 			{
-				"pos": [-58.74, 25.90, 323.97],
-				"handleIn": [2.654, 0.021, 1.404],
-				"handleOut": [-2.902, -0.023, -1.536]
-			},
-			{
-				"pos": [-67.51, 25.80, 318.50],
-				"handleIn": [2.923, 0.033, 1.824],
+				"pos": [-67.51, 25.8, 318.5],
+				"handleIn": [5.309, 0.06, 3.313],
 				"handleOut": [0.0, 0.0, 0.0],
 				"cross": {
 					"autoConnectiveRoads": [488]
@@ -23207,38 +23162,28 @@
 		"num": 488.0,
 		"name": "Drawn road",
 		"type": "rural_road",
-		"autosmooth": true,
+		"autosmooth": false,
 		"points": [
 			{
-				"pos": [-67.51, 25.80, 318.50],
+				"pos": [-67.51, 25.8, 318.5],
 				"handleIn": [0.0, 0.0, 0.0],
-				"handleOut": [-2.698, -0.083, -2.434],
+				"handleOut": [-5.993, -0.184, -5.407],
 				"cross": {
 					"autoConnectiveRoads": [487]
 				}
 			},
 			{
-				"pos": [-75.60, 25.55, 311.20],
-				"handleIn": [2.884, 0.035, 2.489],
-				"handleOut": [-3.177, -0.039, -2.743]
-			},
-			{
 				"pos": [-85.81, 25.61, 302.76],
-				"handleIn": [3.28, -0.001, 2.672],
-				"handleOut": [-3.019, 0.001, -2.46]
-			},
-			{
-				"pos": [-94.55, 25.57, 295.74],
-				"handleIn": [2.323, -0.011, 2.148],
-				"handleOut": [-1.711, 0.008, -1.582]
+				"handleIn": [6.261, -0.002, 5.101],
+				"handleOut": [-4.206, 0.001, -3.427]
 			},
 			{
 				"pos": [-98.72, 25.63, 291.31],
-				"handleIn": [1.159, -0.028, 1.932],
+				"handleIn": [2.869, -0.069, 4.782],
 				"handleOut": [-1.528, 0.037, -2.546]
 			},
 			{
-				"pos": [-102.11, 25.77, 281.30],
+				"pos": [-102.11, 25.77, 281.3],
 				"handleIn": [1.044, 0.001, 3.541],
 				"handleOut": [-1.152, -0.001, -3.907]
 			},
@@ -23258,7 +23203,7 @@
 				"handleOut": [-0.622, -0.025, -3.424]
 			},
 			{
-				"pos": [-111.84, 25.24, 237.00],
+				"pos": [-111.84, 25.24, 237.0],
 				"handleIn": [0.723, 0.035, 3.481],
 				"handleOut": [-0.699, -0.034, -3.368]
 			},
@@ -23276,7 +23221,7 @@
 		"num": 489.0,
 		"name": "Drawn road",
 		"type": "rural_road",
-		"autosmooth": true,
+		"autosmooth": false,
 		"points": [
 			{
 				"pos": [-122.34, 23.99, 99.77],
@@ -23292,32 +23237,22 @@
 				"handleOut": [0.227, 0.039, 2.411]
 			},
 			{
-				"pos": [-121.02, 24.22, 114.00],
+				"pos": [-121.02, 24.22, 114.0],
 				"handleIn": [0.606, 0.004, -2.244],
 				"handleOut": [-0.598, -0.004, 2.215]
 			},
 			{
-				"pos": [-125.02, 24.10, 120.00],
+				"pos": [-125.02, 24.1, 120.0],
 				"handleIn": [1.241, 0.016, -2.075],
-				"handleOut": [-1.257, -0.016, 2.102]
-			},
-			{
-				"pos": [-128.51, 24.12, 126.53],
-				"handleIn": [0.942, -0.016, -2.438],
-				"handleOut": [-1.075, 0.019, 2.784]
-			},
-			{
-				"pos": [-130.87, 24.22, 135.90],
-				"handleIn": [0.425, -0.044, -3.154],
-				"handleOut": [-0.42, 0.043, 3.12]
+				"handleOut": [-4.622, -0.059, 7.728]
 			},
 			{
 				"pos": [-131.06, 24.39, 145.35],
-				"handleIn": [-0.36, -0.054, -3.434],
+				"handleIn": [-0.951, -0.143, -9.073],
 				"handleOut": [0.443, 0.067, 4.232]
 			},
 			{
-				"pos": [-127.80, 24.57, 159.34],
+				"pos": [-127.8, 24.57, 159.34],
 				"handleIn": [-1.088, -0.063, -4.663],
 				"handleOut": [0.0, 0.0, 0.0],
 				"cross": {
@@ -23330,10 +23265,10 @@
 		"num": 490.0,
 		"name": "Drawn road",
 		"type": "rural_road",
-		"autosmooth": true,
+		"autosmooth": false,
 		"points": [
 			{
-				"pos": [-127.80, 24.57, 159.34],
+				"pos": [-127.8, 24.57, 159.34],
 				"handleIn": [0.0, 0.0, 0.0],
 				"handleOut": [1.102, 0.083, 4.259],
 				"cross": {
@@ -23341,28 +23276,18 @@
 				}
 			},
 			{
-				"pos": [-124.50, 24.82, 172.12],
+				"pos": [-124.5, 24.82, 172.12],
 				"handleIn": [-0.819, -0.039, -4.366],
 				"handleOut": [0.839, 0.04, 4.472]
 			},
 			{
 				"pos": [-122.87, 24.81, 185.87],
 				"handleIn": [-0.814, 0.001, -4.35],
-				"handleOut": [0.753, -0.001, 4.024]
+				"handleOut": [2.042, -0.003, 10.913]
 			},
 			{
-				"pos": [-119.91, 24.81, 197.34],
-				"handleIn": [-0.984, 0.014, -3.703],
-				"handleOut": [0.927, -0.014, 3.49]
-			},
-			{
-				"pos": [-117.13, 24.73, 207.49],
-				"handleIn": [-0.858, -0.013, -3.435],
-				"handleOut": [0.875, 0.013, 3.501]
-			},
-			{
-				"pos": [-114.72, 24.90, 218.16],
-				"handleIn": [-0.607, -0.058, -3.401],
+				"pos": [-114.72, 24.9, 218.16],
+				"handleIn": [-1.955, -0.187, -10.955],
 				"handleOut": [0.548, 0.052, 3.07]
 			},
 			{
@@ -23379,33 +23304,23 @@
 		"num": 491.0,
 		"name": "Drawn road",
 		"type": "rural_road",
-		"autosmooth": true,
+		"autosmooth": false,
 		"points": [
 			{
 				"pos": [79.36, 26.83, 678.66],
 				"handleIn": [0.0, 0.0, 0.0],
-				"handleOut": [3.815, 0.046, -0.442],
+				"handleOut": [13.164, 0.159, -1.525],
 				"cross": {
 					"autoConnectiveRoads": [492]
 				}
 			},
 			{
-				"pos": [90.80, 26.97, 677.33],
-				"handleIn": [-4.067, -0.001, 0.397],
-				"handleOut": [4.624, 0.001, -0.452]
-			},
-			{
-				"pos": [105.65, 26.80, 676.15],
-				"handleIn": [-4.755, -0.015, 0.721],
-				"handleOut": [4.489, 0.014, -0.68]
-			},
-			{
-				"pos": [118.60, 27.03, 673.24],
-				"handleIn": [-4.013, -0.194, 1.133],
+				"pos": [118.6, 27.03, 673.24],
+				"handleIn": [-12.807, -0.619, 3.616],
 				"handleOut": [3.595, 0.173, -1.015]
 			},
 			{
-				"pos": [128.65, 27.83, 669.80],
+				"pos": [128.65, 27.83, 669.8],
 				"handleIn": [-3.351, -0.266, 1.145],
 				"handleOut": [0.0, 0.0, 0.0]
 			}
@@ -23415,7 +23330,7 @@
 		"num": 492.0,
 		"name": "Drawn road",
 		"type": "rural_road",
-		"autosmooth": true,
+		"autosmooth": false,
 		"points": [
 			{
 				"pos": [79.36, 26.83, 678.66],
@@ -23426,27 +23341,17 @@
 				}
 			},
 			{
-				"pos": [78.10, 27.05, 671.63],
+				"pos": [78.1, 27.05, 671.63],
 				"handleIn": [0.622, -0.165, 2.518],
-				"handleOut": [-0.752, 0.199, -3.045]
-			},
-			{
-				"pos": [74.96, 28.05, 661.72],
-				"handleIn": [1.368, -0.347, 3.076],
-				"handleOut": [-1.31, 0.332, -2.945]
-			},
-			{
-				"pos": [70.15, 29.08, 653.52],
-				"handleIn": [1.724, -0.272, 2.547],
-				"handleOut": [-1.624, 0.256, -2.399]
+				"handleOut": [-2.297, 0.608, -9.302]
 			},
 			{
 				"pos": [64.95, 29.66, 646.82],
-				"handleIn": [1.614, 0.02, 1.742],
+				"handleIn": [6.572, 0.081, 7.094],
 				"handleOut": [-1.18, -0.014, -1.274]
 			},
 			{
-				"pos": [61.60, 29.28, 643.78],
+				"pos": [61.6, 29.28, 643.78],
 				"handleIn": [0.894, 0.121, 1.383],
 				"handleOut": [-1.161, -0.157, -1.796]
 			},
@@ -23469,7 +23374,7 @@
 		"num": 493.0,
 		"name": "Drawn road",
 		"type": "rural_road",
-		"autosmooth": true,
+		"autosmooth": false,
 		"points": [
 			{
 				"pos": [57.52, 27.54, 627.39],
@@ -23485,7 +23390,7 @@
 				"handleOut": [-1.022, -0.345, -2.671]
 			},
 			{
-				"pos": [51.50, 25.43, 611.72],
+				"pos": [51.5, 25.43, 611.72],
 				"handleIn": [1.119, 0.491, 2.868],
 				"handleOut": [-1.248, -0.548, -3.198]
 			},
@@ -23502,17 +23407,15 @@
 			{
 				"pos": [39.63, 23.98, 586.92],
 				"handleIn": [1.376, 0.039, 2.371],
-				"handleOut": [-1.305, -0.037, -2.249]
-			},
-			{
-				"pos": [35.28, 23.95, 580.66],
-				"handleIn": [1.51, -0.013, 1.829],
-				"handleOut": [-1.329, 0.012, -1.61]
+				"handleOut": [-2.333, -0.066, -4.02]
 			},
 			{
 				"pos": [31.16, 24.04, 576.43],
-				"handleIn": [1.375, -0.031, 1.41],
-				"handleOut": [0.0, 0.0, 0.0]
+				"handleIn": [3.212, -0.072, 3.294],
+				"handleOut": [0.0, 0.0, 0.0],
+				"cross": {
+					"autoConnectiveRoads": [504, 505, 506]
+				}
 			}
 		]
 	},
@@ -23520,10 +23423,10 @@
 		"num": 494.0,
 		"name": "Drawn road",
 		"type": "rural_road",
-		"autosmooth": true,
+		"autosmooth": false,
 		"points": [
 			{
-				"pos": [71.70, 24.72, 401.81],
+				"pos": [71.7, 24.72, 401.81],
 				"handleIn": [0.0, 0.0, 0.0],
 				"handleOut": [-1.071, 0.125, 1.629],
 				"cross": {
@@ -23531,23 +23434,13 @@
 				}
 			},
 			{
-				"pos": [68.49, 25.10, 406.70],
+				"pos": [68.49, 25.1, 406.7],
 				"handleIn": [0.601, -0.083, -1.808],
-				"handleOut": [-0.613, 0.085, 1.845]
-			},
-			{
-				"pos": [68.12, 25.22, 412.80],
-				"handleIn": [-0.502, 0.04, -1.982],
-				"handleOut": [0.561, -0.045, 2.216]
-			},
-			{
-				"pos": [72.15, 24.78, 419.26],
-				"handleIn": [-1.708, 0.102, -1.857],
-				"handleOut": [1.744, -0.104, 1.897]
+				"handleOut": [-2.353, 0.326, 7.081]
 			},
 			{
 				"pos": [78.52, 24.61, 424.02],
-				"handleIn": [-2.453, 0.01, -0.971],
+				"handleIn": [-6.485, 0.026, -2.567],
 				"handleOut": [2.606, -0.01, 1.032]
 			},
 			{
@@ -23558,16 +23451,11 @@
 			{
 				"pos": [93.93, 25.22, 424.15],
 				"handleIn": [-1.785, 0.017, 0.711],
-				"handleOut": [1.487, -0.014, -0.592]
-			},
-			{
-				"pos": [97.61, 24.81, 421.50],
-				"handleIn": [-1.043, 0.119, 1.205],
-				"handleOut": [1.233, -0.141, -1.425]
+				"handleOut": [3.712, -0.035, -1.478]
 			},
 			{
 				"pos": [100.54, 24.46, 415.87],
-				"handleIn": [-0.809, 0.046, 1.838],
+				"handleIn": [-1.513, 0.086, 3.437],
 				"handleOut": [0.733, -0.042, -1.664]
 			},
 			{
@@ -23589,24 +23477,19 @@
 		"num": 495.0,
 		"name": "Drawn road",
 		"type": "rural_road",
-		"autosmooth": true,
+		"autosmooth": false,
 		"points": [
 			{
 				"pos": [102.52, 24.45, 403.96],
 				"handleIn": [0.0, 0.0, 0.0],
-				"handleOut": [1.367, 0.004, -2.696],
+				"handleOut": [2.736, 0.008, -5.395],
 				"cross": {
 					"autoConnectiveRoads": [484, 494]
 				}
 			},
 			{
-				"pos": [106.62, 24.47, 395.87],
-				"handleIn": [-1.348, -0.033, 2.707],
-				"handleOut": [1.35, 0.033, -2.711]
-			},
-			{
-				"pos": [110.61, 24.65, 387.70],
-				"handleIn": [-1.404, -0.111, 2.663],
+				"pos": [110.61, 24.65, 387.7],
+				"handleIn": [-2.819, -0.223, 5.346],
 				"handleOut": [1.388, 0.11, -2.633]
 			},
 			{
@@ -23617,7 +23500,10 @@
 			{
 				"pos": [116.97, 25.13, 373.91],
 				"handleIn": [-0.662, 0.0, 2.021],
-				"handleOut": [0.0, 0.0, 0.0]
+				"handleOut": [0.0, 0.0, 0.0],
+				"cross": {
+					"autoConnectiveRoads": [509, 510]
+				}
 			}
 		]
 	},
@@ -23653,6 +23539,478 @@
 			{
 				"pos": [1656.22, 24.38, -998.86],
 				"handleIn": [-0.687, 0.125, -2.312],
+				"handleOut": [0.0, 0.0, 0.0]
+			}
+		]
+	},
+	{
+		"num": 497,
+		"name": "Richtenberg – Franzburg",
+		"type": "rural_road",
+		"autosmooth": false,
+		"points": [
+			{
+				"pos": [33.46, 26.29, 371.1],
+				"handleIn": [0.0, 0.0, 0.0],
+				"handleOut": [-20.46, 1.089, 17.9],
+				"cross": {
+					"autoConnectiveRoads": [486, 487]
+				}
+			},
+			{
+				"pos": [-26.0, 26.61, 437.0],
+				"handleIn": [-2.0, 0.662, -22.0],
+				"handleOut": [0.0, 0.0, 0.0],
+				"cross": {
+					"autoConnectiveRoads": [498]
+				}
+			}
+		]
+	},
+	{
+		"num": 498,
+		"name": "Richtenberg – Franzburg",
+		"type": "rural_road",
+		"autosmooth": false,
+		"points": [
+			{
+				"pos": [-26.0, 26.61, 437.0],
+				"handleIn": [0.0, 0.0, 0.0],
+				"handleOut": [1.0, 0.043, 15.0],
+				"cross": {
+					"autoConnectiveRoads": [497]
+				}
+			},
+			{
+				"pos": [-15.0, 24.96, 486.0],
+				"handleIn": [4.0, -0.26, -20.0],
+				"handleOut": [-1.0, 1.512, 11.0]
+			},
+			{
+				"pos": [-19.0, 26.11, 513.0],
+				"handleIn": [1.0, -0.26, -8.0],
+				"handleOut": [0.0, 0.0, 0.0],
+				"cross": {
+					"autoConnectiveRoads": [499, 504]
+				}
+			}
+		]
+	},
+	{
+		"num": 499,
+		"name": "Franzburg – east road",
+		"type": "rural_road",
+		"autosmooth": false,
+		"points": [
+			{
+				"pos": [-19.0, 26.11, 513.0],
+				"handleIn": [0.0, 0.0, 0.0],
+				"handleOut": [19.0, -0.073, 11.0],
+				"cross": {
+					"autoConnectiveRoads": [498, 504]
+				}
+			},
+			{
+				"pos": [43.0, 24.05, 545.0],
+				"handleIn": [-16.0, -0.13, -10.0],
+				"handleOut": [0.0, 0.0, 0.0],
+				"cross": {
+					"autoConnectiveRoads": [500, 505]
+				}
+			}
+		]
+	},
+	{
+		"num": 500,
+		"name": "Franzburg – east road",
+		"type": "rural_road",
+		"autosmooth": false,
+		"points": [
+			{
+				"pos": [43.0, 24.05, 545.0],
+				"handleIn": [0.0, 0.0, 0.0],
+				"handleOut": [12.0, 0.534, 7.0],
+				"cross": {
+					"autoConnectiveRoads": [499, 505]
+				}
+			},
+			{
+				"pos": [71.0, 27.34, 563.0],
+				"handleIn": [-12.0, 2.188, 0.0],
+				"handleOut": [0.0, 0.0, 0.0],
+				"cross": {
+					"autoConnectiveRoads": [501]
+				}
+			}
+		]
+	},
+	{
+		"num": 501,
+		"name": "Franzburg – east road",
+		"type": "rural_road",
+		"autosmooth": false,
+		"points": [
+			{
+				"pos": [71.0, 27.34, 563.0],
+				"handleIn": [0.0, 0.0, 0.0],
+				"handleOut": [25.372, -1.029, -1.45],
+				"cross": {
+					"autoConnectiveRoads": [500]
+				}
+			},
+			{
+				"pos": [164.72, 26.35, 553.66],
+				"handleIn": [-35.491, 0.287, 4.604],
+				"handleOut": [0.0, 0.0, 0.0],
+				"cross": {
+					"autoConnectiveRoads": [502]
+				}
+			}
+		]
+	},
+	{
+		"num": 502,
+		"name": "Franzburg – east road",
+		"type": "rural_road",
+		"autosmooth": false,
+		"points": [
+			{
+				"pos": [164.72, 26.35, 553.66],
+				"handleIn": [0.0, 0.0, 0.0],
+				"handleOut": [30.132, 0.701, -3.909],
+				"cross": {
+					"autoConnectiveRoads": [501]
+				}
+			},
+			{
+				"pos": [257.84, 26.79, 539.41],
+				"handleIn": [-30.953, 0.166, 5.485],
+				"handleOut": [0.0, 0.0, 0.0],
+				"cross": {
+					"autoConnectiveRoads": [503]
+				}
+			}
+		]
+	},
+	{
+		"num": 503,
+		"name": "Franzburg – east road",
+		"type": "rural_road",
+		"autosmooth": false,
+		"points": [
+			{
+				"pos": [257.84, 26.79, 539.41],
+				"handleIn": [0.0, 0.0, 0.0],
+				"handleOut": [33.177, -0.114, -5.879],
+				"cross": {
+					"autoConnectiveRoads": [502]
+				}
+			},
+			{
+				"pos": [350.0, 26.48, 520.0],
+				"handleIn": [-27.046, 0.321, 6.926],
+				"handleOut": [0.0, 0.0, 0.0]
+			}
+		]
+	},
+	{
+		"num": 504,
+		"name": "Franzburg – north street",
+		"type": "rural_road",
+		"autosmooth": false,
+		"points": [
+			{
+				"pos": [-19.0, 26.11, 513.0],
+				"handleIn": [0.0, 0.0, 0.0],
+				"handleOut": [-6.0, 0.669, 6.0],
+				"cross": {
+					"autoConnectiveRoads": [498, 499]
+				}
+			},
+			{
+				"pos": [-24.0, 26.86, 536.0],
+				"handleIn": [-7.0, -2.208, -9.0],
+				"handleOut": [4.088, 0.589, 5.62]
+			},
+			{
+				"pos": [-0.3, 28.82, 555.77],
+				"handleIn": [-10.561, -0.072, -7.221],
+				"handleOut": [10.109, -0.195, 6.912]
+			},
+			{
+				"pos": [31.16, 24.04, 576.43],
+				"handleIn": [-9.859, 1.757, -6.568],
+				"handleOut": [0.0, 0.0, 0.0],
+				"cross": {
+					"autoConnectiveRoads": [493, 505, 506]
+				}
+			}
+		]
+	},
+	{
+		"num": 505,
+		"name": "Franzburg – church street",
+		"type": "rural_road",
+		"autosmooth": false,
+		"points": [
+			{
+				"pos": [43.0, 24.05, 545.0],
+				"handleIn": [0.0, 0.0, 0.0],
+				"handleOut": [-6.0, -0.137, 10.0],
+				"cross": {
+					"autoConnectiveRoads": [499, 500]
+				}
+			},
+			{
+				"pos": [31.16, 24.04, 576.43],
+				"handleIn": [3.84, 0.027, -7.43],
+				"handleOut": [0.0, 0.0, 0.0],
+				"cross": {
+					"autoConnectiveRoads": [493, 504, 506]
+				}
+			}
+		]
+	},
+	{
+		"num": 506,
+		"name": "Franzburg – church street",
+		"type": "rural_road",
+		"autosmooth": false,
+		"points": [
+			{
+				"pos": [31.16, 24.04, 576.43],
+				"handleIn": [0.0, 0.0, 0.0],
+				"handleOut": [-6.66, 0.758, 9.57],
+				"cross": {
+					"autoConnectiveRoads": [493, 504, 505]
+				}
+			},
+			{
+				"pos": [9.0, 28.38, 598.0],
+				"handleIn": [6.0, -0.379, -2.0],
+				"handleOut": [0.0, 0.0, 0.0],
+				"cross": {
+					"autoConnectiveRoads": [507, 508]
+				}
+			}
+		]
+	},
+	{
+		"num": 507,
+		"name": "Franzburg – church loop",
+		"type": "rural_road",
+		"autosmooth": false,
+		"points": [
+			{
+				"pos": [9.0, 28.38, 598.0],
+				"handleIn": [0.0, 0.0, 0.0],
+				"handleOut": [-5.0, 0.176, 7.0],
+				"cross": {
+					"autoConnectiveRoads": [506, 508]
+				}
+			},
+			{
+				"pos": [-10.0, 28.45, 607.0],
+				"handleIn": [7.0, -0.261, 3.0],
+				"handleOut": [-12.0, 1.005, -3.0]
+			},
+			{
+				"pos": [-17.0, 28.67, 587.0],
+				"handleIn": [-9.0, 0.413, 8.0],
+				"handleOut": [0.0, 0.0, 0.0],
+				"cross": {
+					"autoConnectiveRoads": [508]
+				}
+			}
+		]
+	},
+	{
+		"num": 508,
+		"name": "Franzburg – church loop",
+		"type": "rural_road",
+		"autosmooth": false,
+		"points": [
+			{
+				"pos": [-17.0, 28.67, 587.0],
+				"handleIn": [0.0, 0.0, 0.0],
+				"handleOut": [5.0, 0.305, -5.0],
+				"cross": {
+					"autoConnectiveRoads": [507]
+				}
+			},
+			{
+				"pos": [-3.0, 28.14, 586.0],
+				"handleIn": [-5.0, -0.142, -6.0],
+				"handleOut": [4.0, 0.222, 5.0]
+			},
+			{
+				"pos": [9.0, 28.38, 598.0],
+				"handleIn": [-3.0, 0.079, -4.0],
+				"handleOut": [0.0, 0.0, 0.0],
+				"cross": {
+					"autoConnectiveRoads": [506, 507]
+				}
+			}
+		]
+	},
+	{
+		"num": 509,
+		"name": "Richtenberg – main street",
+		"type": "rural_road",
+		"autosmooth": false,
+		"points": [
+			{
+				"pos": [69.01, 26.06, 372.38],
+				"handleIn": [0.0, 0.0, 0.0],
+				"handleOut": [13.99, -0.435, 0.62],
+				"cross": {
+					"autoConnectiveRoads": [485, 486]
+				}
+			},
+			{
+				"pos": [116.97, 25.13, 373.91],
+				"handleIn": [-14.97, -1.006, 0.09],
+				"handleOut": [0.0, 0.0, 0.0],
+				"cross": {
+					"autoConnectiveRoads": [495, 510]
+				}
+			}
+		]
+	},
+	{
+		"num": 510,
+		"name": "Richtenberg – main street",
+		"type": "rural_road",
+		"autosmooth": false,
+		"points": [
+			{
+				"pos": [116.97, 25.13, 373.91],
+				"handleIn": [0.0, 0.0, 0.0],
+				"handleOut": [11.03, 0.459, 0.09],
+				"cross": {
+					"autoConnectiveRoads": [495, 509]
+				}
+			},
+			{
+				"pos": [146.0, 25.4, 375.0],
+				"handleIn": [-9.0, 0.212, 1.0],
+				"handleOut": [0.0, 0.0, 0.0],
+				"cross": {
+					"autoConnectiveRoads": [511, 513]
+				}
+			}
+		]
+	},
+	{
+		"num": 511,
+		"name": "Richtenberg – main street",
+		"type": "rural_road",
+		"autosmooth": false,
+		"points": [
+			{
+				"pos": [146.0, 25.4, 375.0],
+				"handleIn": [0.0, 0.0, 0.0],
+				"handleOut": [18.145, 0.372, -2.792],
+				"cross": {
+					"autoConnectiveRoads": [510, 513]
+				}
+			},
+			{
+				"pos": [199.03, 25.98, 357.96],
+				"handleIn": [-16.735, 0.11, 7.563],
+				"handleOut": [0.0, 0.0, 0.0],
+				"cross": {
+					"autoConnectiveRoads": [512]
+				}
+			}
+		]
+	},
+	{
+		"num": 512,
+		"name": "Richtenberg – main street",
+		"type": "rural_road",
+		"autosmooth": false,
+		"points": [
+			{
+				"pos": [199.03, 25.98, 357.96],
+				"handleIn": [0.0, 0.0, 0.0],
+				"handleOut": [19.234, 0.118, -8.692],
+				"cross": {
+					"autoConnectiveRoads": [511]
+				}
+			},
+			{
+				"pos": [249.0, 25.4, 333.0],
+				"handleIn": [-13.369, 0.37, 6.417],
+				"handleOut": [0.0, 0.0, 0.0]
+			}
+		]
+	},
+	{
+		"num": 513,
+		"name": "Richtenberg – northeast road",
+		"type": "rural_road",
+		"autosmooth": false,
+		"points": [
+			{
+				"pos": [146.0, 25.4, 375.0],
+				"handleIn": [0.0, 0.0, 0.0],
+				"handleOut": [6.0, 0.504, -21.0],
+				"cross": {
+					"autoConnectiveRoads": [510, 511]
+				}
+			},
+			{
+				"pos": [194.0, 25.29, 323.0],
+				"handleIn": [-24.0, 0.381, 12.0],
+				"handleOut": [0.0, 0.0, 0.0],
+				"cross": {
+					"autoConnectiveRoads": [514]
+				}
+			}
+		]
+	},
+	{
+		"num": 514,
+		"name": "Richtenberg – northeast road",
+		"type": "rural_road",
+		"autosmooth": false,
+		"points": [
+			{
+				"pos": [194.0, 25.29, 323.0],
+				"handleIn": [0.0, 0.0, 0.0],
+				"handleOut": [21.024, 1.029, -11.467],
+				"cross": {
+					"autoConnectiveRoads": [513]
+				}
+			},
+			{
+				"pos": [261.66, 25.07, 288.51],
+				"handleIn": [-23.101, -1.474, 10.874],
+				"handleOut": [0.0, 0.0, 0.0],
+				"cross": {
+					"autoConnectiveRoads": [515]
+				}
+			}
+		]
+	},
+	{
+		"num": 515,
+		"name": "Richtenberg – northeast road",
+		"type": "rural_road",
+		"autosmooth": false,
+		"points": [
+			{
+				"pos": [261.66, 25.07, 288.51],
+				"handleIn": [0.0, 0.0, 0.0],
+				"handleOut": [25.247, 0.818, -11.884],
+				"cross": {
+					"autoConnectiveRoads": [514]
+				}
+			},
+			{
+				"pos": [332.0, 25.86, 260.0],
+				"handleIn": [-20.365, -0.34, 6.266],
 				"handleOut": [0.0, 0.0, 0.0]
 			}
 		]
