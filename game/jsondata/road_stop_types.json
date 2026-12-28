@@ -1,7 +1,7 @@
 [
 	{
 		"key": "H_SIGN",
-		"display_name": "Stop sign",
+		"display_name": "H sign",
 		"cost": 2000,
 		"passenger_reach": 40,
 		"cargo_reach": 40

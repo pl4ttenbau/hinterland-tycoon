@@ -17,3 +17,11 @@ class_name RoadStopType extends Resource
 ## How far it reaches, in metres: industries with `cargo`, else homes.
 func reach(cargo: bool) -> float:
 	return cargo_reach if cargo else passenger_reach
+
+
+## The reach in words: "Reaches homes and industries within 60 m".
+func describe_reach() -> String:
+	var homes: String = InventoryPresentationHelper.quantity(passenger_reach)
+	if passenger_reach == cargo_reach:
+		return "Reaches homes and industries within %s m" % homes
+	return "Reaches homes within %s m, industries within %s m" % [homes, InventoryPresentationHelper.quantity(cargo_reach)]

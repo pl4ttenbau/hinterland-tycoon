@@ -5,6 +5,19 @@
 [node name="RoadStopOptions" type="VBoxContainer"]
 script = ExtResource("1_script")
 
+[node name="StopTypeLabel" type="Label" parent="."]
+layout_mode = 2
+text = "Kind of stop"
+
+[node name="StopType" type="OptionButton" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="StopReach" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 2
+
 [node name="RoadSideLabel" type="Label" parent="."]
 layout_mode = 2
 text = "Side of the road"

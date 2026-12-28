@@ -65,8 +65,7 @@ func _ready() -> void:
 		_road_options.setup(placement.right_direction, placement.direction)
 		_update_road_preview(_road_options.direction())
 	# 4. Buttons: the action and its cost; a new station needs a town.
-	var action: String = "Build platform" if rail_placement else ("Add stop" if adding else "Create station")
-	_confirm_button.text = "%s · %s" % [action, DecimalStringHelper.money(StopBuilder.cost(placement.domain, ""))]
+	_show_cost()
 	_confirm_button.disabled = not adding and not _new_station.has_towns()
 	if _confirm_button.disabled:
 		show_status("No towns are available for this station.", StatusTone.ERROR)
@@ -81,9 +80,21 @@ func _ready() -> void:
 ## OK is wired by ConfirmDialog, %CancelButton by GameDialog.
 func _connect_signals() -> void:
 	_new_station.submitted.connect(confirm)
+	_road_options.stop_type_changed.connect(func(_type: RoadStopType) -> void: _show_cost())
 	_road_options.direction_changed.connect(_update_road_preview)
 	_rail_options.platform_type_changed.connect(_change_platform_model)
 	_rail_options.layout_changed.connect(_update_platform_preview)
+
+## The button names the action and what it costs, which for a road stop depends on its kind.
+func _show_cost() -> void:
+	var action: String = "Build platform"
+	if placement.domain == EnumInfrDomain.ROAD:
+		action = "Create station" if nearby.is_empty() else "Add stop"
+	_confirm_button.text = "%s · %s" % [action, DecimalStringHelper.money(StopBuilder.cost(placement.domain, _station_type()))]
+
+## What StopBuilder.build() takes as station_type: the kind of road stop or of platform.
+func _station_type() -> String:
+	return _road_options.station_type() if placement.domain == EnumInfrDomain.ROAD else _rail_options.station_type()
 
 #region Preview
 ## Shows a shelter on each side the stop will serve.
@@ -136,13 +147,10 @@ func submit() -> String:
 	else:
 		station_name = _new_station.station_name()
 		town_num = _new_station.town_num()
-	var station_type: String = ""
 	var direction := Enums.RoadStopDirection.ROAD_NODES_INCREASE
 	if placement.domain == EnumInfrDomain.ROAD:
 		direction = _road_options.direction()
-	else:
-		station_type = _rail_options.station_type()
-	var result: Dictionary = StopBuilder.build(placement, interchange_num, station_name, town_num, station_type, direction)
+	var result: Dictionary = StopBuilder.build(placement, interchange_num, station_name, town_num, _station_type(), direction)
 	if result.has("error"):
 		return result.error
 	close_with(result.stop.num)

@@ -179,6 +179,14 @@ func test_dialogs() -> bool:
 	check(sides.get_item_text(sides.selected) == "Left"
 		and sides.get_selected_id() == Enums.RoadStopDirection.ROAD_NODES_DECREASE,
 		"Turning around changes the label while keeping the default shelter on the player's side of the road")
+	var kinds: OptionButton = dialog.get_node("%RoadOptions/%StopType")
+	var reach: Label = dialog.get_node("%RoadOptions/%StopReach")
+	check(kinds.item_count == 3 and kinds.get_item_text(kinds.selected) == "Shelter · 5,000 DM"
+		and reach.text == "Reaches homes and industries within 60 m", "The shelter is the usual choice, with its price and reach")
+	kinds.select(2)
+	kinds.item_selected.emit(2)
+	check(dialog.get_node("%OkButton").text == "Create station · 8,000 DM"
+		and reach.text == "Reaches homes within 40 m, industries within 80 m", "Another kind shows its own price and reach")
 	sides.select(1)
 	sides.item_selected.emit(sides.selected)
 	preview = dialog.get_node("RoadPlacementPreview")
@@ -195,6 +203,7 @@ func test_dialogs() -> bool:
 	check(services.interchanges.stops_by_num.size() == before + 1, "Confirm creates a station through the actual dialog")
 	var created: RoadStationData = services.interchanges.stops_by_num.get(next_stop_num)
 	check(created != null and created.direction == Enums.RoadStopDirection.ROAD_NODES_INCREASE, "The created stop keeps the direction for the selected side")
+	check(created != null and created.station_type == "CARGO_DROP_OFF", "and the chosen kind")
 	var view: BusStop3D = services.road_stops.containers_by_num.get(next_stop_num)
 	var shelter: Node3D = view.get_node("Model/Shelter")
 	check(shelter.global_transform.is_equal_approx(expected_transform), "The finished shelter matches the preview position and rotation")
