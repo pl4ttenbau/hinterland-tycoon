@@ -107,3 +107,5 @@ much work is in a good.
 
 - **One good:** its `price` in `goods.json`.
 - **How far prices move:** the constants at the top of `goods_price.gd`.
+- **Checking recipes and speeds:** `python3 tools/economy/balance.py` prints what every industry uses and makes in a game
+  day, whether that gains or loses value, and whether the boosts pay off. It only reads.
