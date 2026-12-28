@@ -248,7 +248,7 @@ func apply_driver_input(turn: float, pedal: float, service_brake: float, delta: 
 	if pedal * speed < -0.3:
 		braking = maxf(braking, absf(pedal))
 		pedal = 0.0
-	if absf(speed) * GameConstants.KMH_PER_MPS >= (maximum_speed_kmh if pedal >= 0.0 else 15.0):
+	if absf(speed) * GameConstants.KMH_PER_MPS >= (maximum_speed_kmh if pedal >= 0.0 else minf(15.0, maximum_speed_kmh)):
 		pedal = 0.0
 	engine_force = clampf(pedal, -1.0, 1.0) * _available_engine_force(speed) if braking < 0.01 else 0.0
 	brake = braking * mass * 0.04

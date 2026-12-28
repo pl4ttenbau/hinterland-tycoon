@@ -66,13 +66,13 @@ func test_catalog_and_dialog() -> bool:
 	var expected: Dictionary = {
 		"oldtimer_car": 12300, "gaz_aa_truck": 10200, "trabant_601_green": 9600,
 		"daimler_1911_bus": 12000, "ifa_w50_covered": 23900, "vaz1201": 15700,
-		"zis_155": 40500, "zil_157_covered_truck": 18100,
+		"zis_155": 40500, "zil_157_covered_truck": 18100, "mulecart_open": 2000, "mulecart_covered": 2000,
 	}
 	for key: String in expected:
 		check(GameTypes.get_veh_type(key).get_purchase_price() == expected[key], "%s gets its catalog price" % key)
 		var definition: RoadVehicleTypeData = GameTypes.get_veh_type(key)
-		# The Daimler has a hand-set price. Other catalog prices follow the generator.
-		if key != "daimler_1911_bus":
+		# The Daimler and the mulecarts have hand-set prices. Other catalog prices follow the generator.
+		if key not in ["daimler_1911_bus", "mulecart_open", "mulecart_covered"]:
 			check(definition.purchase_price == RoadVehicleTypeData.PRICING.price_for(definition), "Stored road price matches the generator")
 	var depot := RoadDepotData.new()
 	depot.depot_name = "Pricing test depot"

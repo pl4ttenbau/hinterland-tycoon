@@ -1,0 +1,58 @@
+[gd_scene format=3 uid="uid://c12wvxbhqy64n"]
+
+[ext_resource type="PackedScene" uid="uid://cbuqpf2kxyyu2" path="res://assets/meshes/vehicles/road/mulecart/open/mesh/mulecart_open.gltf" id="1_kgnt4"]
+
+[node name="MeshMulecartOpen" unique_id=242733761 instance=ExtResource("1_kgnt4")]
+
+[node name="Skeleton3D" parent="Donkey Cart Rig" parent_id_path=PackedInt32Array(1814052124) index="0" unique_id=981099362]
+bones/1/position = Vector3(0.024336314, -0.99913967, 0.22717641)
+bones/1/rotation = Quaternion(0.70706844, -0.0073594083, -0.0073594074, 0.70706856)
+bones/2/position = Vector3(8.23903e-08, 0.7664928, -0.49380547)
+bones/2/rotation = Quaternion(0.82831234, -6.197348e-07, -7.954836e-07, 0.5602667)
+bones/4/rotation = Quaternion(0.10674979, -1.852863e-05, -2.4629535e-06, 0.99428594)
+bones/6/rotation = Quaternion(0.1387962, 1.6414267e-06, -4.14959e-07, 0.99032104)
+bones/8/rotation = Quaternion(-0.018322708, 0.050578423, -0.011005, 0.9984914)
+bones/9/rotation = Quaternion(-0.61614, 8.318851e-08, 8.955145e-07, 0.7876367)
+bones/10/rotation = Quaternion(0.7940805, -0.031533025, 0.014234023, 0.60682726)
+bones/13/rotation = Quaternion(0.0009368737, -0.011918233, -0.07212288, 0.9973241)
+bones/14/rotation = Quaternion(0.7940803, 0.03153464, -0.014235689, 0.6068273)
+bones/17/rotation = Quaternion(0.00093640405, 0.011918322, 0.072122246, 0.9973242)
+bones/18/position = Vector3(-0.07618716, 0.4171293, -0.11604158)
+bones/19/rotation = Quaternion(0.75891346, 0.6508517, 0.0025960354, 0.020871177)
+bones/20/rotation = Quaternion(6.8676e-07, 0.88229555, 0.47069597, 2.0237444e-06)
+bones/21/position = Vector3(0.076176435, 0.41484672, -0.1433157)
+bones/21/rotation = Quaternion(0.46397004, 0.5290451, 0.5341946, -0.46848607)
+bones/22/rotation = Quaternion(0.7239798, -0.64502424, -0.17041516, 0.17537329)
+bones/23/rotation = Quaternion(-1.9334747e-07, 0.98329157, 0.18203753, -1.8250604e-06)
+bones/24/rotation = Quaternion(0.75618315, 0.5884472, 0.1254964, -0.25723085)
+bones/25/rotation = Quaternion(0.71934, 0.5968952, 0.21154599, 0.28550732)
+bones/26/rotation = Quaternion(0.8524802, -0.010038811, 0.061573032, 0.5190238)
+bones/27/rotation = Quaternion(-0.035686698, 0.8374981, -0.5449921, -0.017522339)
+bones/28/rotation = Quaternion(0.66281414, -0.5383415, -0.30575857, -0.4211623)
+bones/29/rotation = Quaternion(0.718845, -0.6267716, -0.19295429, 0.23062506)
+bones/30/rotation = Quaternion(0.7422568, 0.006637483, -0.025222639, 0.6696078)
+bones/31/rotation = Quaternion(0.012832945, 0.8752604, -0.48344207, 0.00618572)
+bones/32/rotation = Quaternion(0.9980554, -6.397515e-08, -1.1575762e-06, -0.062334727)
+bones/32/scale = Vector3(1.0000001, 1, 1.0000147)
+bones/34/rotation = Quaternion(-0.34291506, -2.1856816e-09, 1.025111e-07, 0.9393665)
+bones/35/rotation = Quaternion(-0.07710417, 2.5085612e-07, -7.8418845e-09, 0.9970231)
+bones/36/rotation = Quaternion(-0.039066304, -2.4731503e-07, 3.4020613e-09, 0.99923664)
+bones/37/rotation = Quaternion(-0.0009508922, -1.09749205e-08, 9.016554e-09, 0.9999995)
+bones/38/rotation = Quaternion(0.011653038, -5.504553e-09, 5.32334e-09, 0.9999321)
+bones/43/position = Vector3(0.1441311, -0.67656195, 0.2724958)
+bones/43/rotation = Quaternion(-0.5282573, -2.8682777e-07, 1.6709977e-07, 0.8490843)
+bones/44/rotation = Quaternion(1.1583921e-08, 0.9998002, 0.01998977, -7.53768e-08)
+bones/45/position = Vector3(0.14430025, -1.297223, 0.18430585)
+bones/45/rotation = Quaternion(-0.34826824, -3.0533252e-07, 1.1889088e-07, 0.937395)
+bones/46/rotation = Quaternion(1.9506098e-08, 0.9998002, 0.019988267, 3.1438736e-07)
+bones/47/position = Vector3(-0.1441311, -0.3707359, 0.13324244)
+bones/47/rotation = Quaternion(-0.82678765, 1.8424905e-07, -2.708108e-07, 0.5625142)
+bones/48/rotation = Quaternion(-1.3329592e-08, 0.9998002, 0.019989777, -7.568405e-08)
+bones/49/position = Vector3(-0.14430027, -1.7455305, 0.133243)
+bones/49/rotation = Quaternion(-0.82678795, 1.8633453e-07, -2.7387628e-07, 0.56251377)
+bones/50/rotation = Quaternion(-1.7125453e-08, 0.9998002, 0.019988544, -1.9510645e-07)
+bones/51/rotation = Quaternion(0, 0, -0.7071068, 0.7071068)
+bones/52/rotation = Quaternion(0, 0, -0.7071068, 0.7071068)
+
+[node name="Donkey Cart" parent="Donkey Cart Rig/Skeleton3D" index="0" unique_id=1055119256]
+layers = 64

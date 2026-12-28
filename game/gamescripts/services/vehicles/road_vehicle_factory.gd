@@ -31,6 +31,10 @@ static func create(type_key: String) -> RoadVehicle3D:
 		_mount_legacy_model(body, model, type)
 	_prepare_model_visuals(model)
 	body.add_child(model)
+	if type.drive_animation != null:
+		var animation: VehicleDriveAnimation = VehicleDriveAnimation.create(body, model, type.drive_animation)
+		if animation != null:
+			body.add_child(animation)
 	_add_camera(body, body.dimensions_metres.z, body.dimensions_metres.y)
 	_add_inventory(body, type)
 	return body

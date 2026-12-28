@@ -17,3 +17,5 @@ var axle_offset_metres: float = 0.0
 var model_yaw_degrees: float = 0.0
 ## Physical load limit, independent of the game's category-based cargo unit counts.
 var payload_tonnes: Variant = null
+## What the model plays while driving; null for the many models without moving parts.
+var drive_animation: DriveAnimationData = null

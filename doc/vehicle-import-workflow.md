@@ -889,3 +889,23 @@ braking. Wrapper loads in the connected editor. No map play session or broad sui
 Reference checker has no findings for this vehicle; existing addon issues remain.
 Source/export hashes and measurements are in `import_report.json`. No door/bogie
 animation added; source door groups retained. The user supplies `preview.png`.
+
+## Mulecart (Open), first animated vehicle, 2026-12-28
+
+`assets/meshes/vehicles/road/mulecart/open`: the user's glTF, one skinned mesh and one
+material, 4,440 triangles, 53 bones, one animation `Walk`. Mule **and** wheels are bones
+of the same rig, so one animation moves both.
+
+- The catalog names the animation: `"drive_animation": {"name": "Walk", "metres_per_loop": 3.52}`.
+  `VehicleDriveAnimation` plays it at the real speed, backwards in reverse, paused at rest.
+- `metres_per_loop` is measured: the wheels (radius .5605 m) turn exactly once per loop.
+  The hooves on the ground move at about the same speed (.9 to 1.4 m/s, wheels 1.0).
+- The keys start at frame 1, not 0. `animation/trimming=true` in the `.import` file cuts
+  the empty first frame, which would show as a hitch in every loop. Keep it when exporting again.
+- A road vehicle needs two axles: `CartAxle` has the measured wheel hubs, `MuleAxle` stands
+  between the mule's legs and only steers. Mule and cart turn as one piece.
+- 7 km/h and 3 FREIGHT units (user), 0.5 kW and DM 2,000 are balance choices. `motor_type` `ANIMAL`: no horn.
+- `mulecart_covered` started as a full copy of the open one, with its own files under
+  `mulecart/covered`. Replace `mesh/mulecart_covered.gltf`, `.bin` and `tex/` with the covered
+  model, keep the `.import` file, then fit the chassis box to the cover's height.
+- An export with `export_vehicle.py` would drop the animation; the script doesn't export any yet.

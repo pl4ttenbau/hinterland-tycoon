@@ -9,7 +9,9 @@ enum MotorType {
 	UNKNOWN = -1,
 	STEAM,
 	DIESEL,
-	ELECTRIC
+	ELECTRIC,
+	## Drawn by a mule, donkey or horse: has_motor is true, since it moves by itself.
+	ANIMAL
 }
 
 enum Location {

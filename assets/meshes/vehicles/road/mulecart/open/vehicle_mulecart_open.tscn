@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://c12wvxbhqy64n" path="res://assets/meshes/vehicles/road/mulecart/open/mesh/mesh_mulecart_open.tscn" id="1_mesh"]
+[ext_resource type="Script" path="res://game/gamescripts/nodes/vehicle/road/road_vehicle_model_3d.gd" id="2_model"]
+[ext_resource type="Script" path="res://game/gamescripts/nodes/vehicle/road/road_vehicle_axle_3d.gd" id="3_axle"]
+
+[sub_resource type="BoxShape3D" id="Box_chassis"]
+size = Vector3(1.674, 1.35, 4.617)
+
+[node name="MulecartOpen" type="Node3D" node_paths=PackedStringArray("chassis")]
+script = ExtResource("2_model")
+chassis = NodePath("Chassis/CollisionShape3D")
+
+[node name="MeshMulecartOpen" parent="." instance=ExtResource("1_mesh")]
+
+[node name="Chassis" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Chassis"]
+position = Vector3(0, 1.025, 0)
+shape = SubResource("Box_chassis")
+
+[node name="CartAxle" type="Marker3D" parent="."]
+position = Vector3(0, 0.5605, -1.49)
+script = ExtResource("3_axle")
+track_width = 1.442
+wheel_radius = 0.5605
+
+[node name="MuleAxle" type="Marker3D" parent="."]
+position = Vector3(0, 0.3, 1.05)
+script = ExtResource("3_axle")
+track_width = 0.6
+wheel_radius = 0.3

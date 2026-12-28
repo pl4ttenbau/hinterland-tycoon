@@ -159,6 +159,9 @@ static func of(vehicle: Node3D) -> VehicleHorn:
 static func sound_for(definition: VehicleTypeData, on_rail: bool) -> HornSound:
 	if definition == null or not definition.has_motor:
 		return null
+	# A mule has no horn. It gets its bray here once there is a recording.
+	if definition.motor_type == GameEnums.MotorType.ANIMAL:
+		return null
 	if not on_rail:
 		return HornSound.new(car_horn_stream(), 0.0, CAR_HORN_SECONDS, CAR_VOLUME_DB)
 	if definition is TramVehicleTypeData:

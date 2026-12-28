@@ -35,7 +35,7 @@ func run(scene_tree: SceneTree) -> int:
 	tree = scene_tree
 	# Tests may switch the global driving mode; each one starts from the game default.
 	var default_follow: bool = RoadVehicle3D.follow_road_path
-	for test: StringName in [&"test_models", &"test_vaz_ground_clearance", &"test_routes", &"test_driving", &"test_corner_braking", &"test_fixed_path", &"test_depot_spawning", &"test_spawn_dialog"]:
+	for test: StringName in [&"test_models", &"test_drive_animation", &"test_vaz_ground_clearance", &"test_routes", &"test_driving", &"test_corner_braking", &"test_fixed_path", &"test_depot_spawning", &"test_spawn_dialog"]:
 		RoadVehicle3D.follow_road_path = default_follow
 		if await call(test) != true:
 			check(false, "%s aborted" % test)
@@ -85,6 +85,55 @@ func test_models() -> bool:
 		body._physics_process(1.0 / 60.0)
 		check(body.brake > 0.0 and is_zero_approx(body.engine_force), "Unassigned vehicle parks safely")
 		body.free()
+	return true
+
+## The mule cart walks at the speed it drives, and every catalog entry names an animation its model really has.
+func test_drive_animation() -> bool:
+	for type: VehicleTypeData in GameTypes.vehicle_types:
+		if type is RoadVehicleTypeData and type.drive_animation != null:
+			var vehicle := RoadVehicle3D.of(type.key)
+			check(vehicle != null and vehicle.has_node("DriveAnimation"), "%s has the animation its catalog entry names" % type.key)
+			if vehicle != null:
+				vehicle.free()
+	var car := RoadVehicle3D.of("vaz1201")
+	check(not car.has_node("DriveAnimation"), "Vehicles without an entry play nothing")
+	car.free()
+
+	var cart := RoadVehicle3D.of("mulecart_open")
+	check(cart != null and is_equal_approx(cart.wheelbase, 2.54), "The cart spawns with its axle and the mule's")
+	if cart == null or not cart.has_node("DriveAnimation"):
+		return false
+	tree.root.add_child(cart)
+	cart.freeze = true
+	var animation: VehicleDriveAnimation = cart.get_node("DriveAnimation")
+	animation.set_process(false)
+	var player: AnimationPlayer = animation.player
+	var walk: Animation = player.get_animation(&"Walk")
+	check(walk.loop_mode == Animation.LOOP_LINEAR and absf(walk.length - 3.5) < 0.02, "The walk repeats, without a pause at its start: %f s" % walk.length)
+	animation.show_speed(0.0)
+	check(not player.is_playing(), "A standing mule doesn't walk")
+	animation.show_speed(3.52 / walk.length)
+	check(player.is_playing() and is_equal_approx(player.speed_scale, 1.0), "One loop takes the cart 3.52 m: %f" % player.speed_scale)
+	animation.show_speed(-2.0 * 3.52 / walk.length)
+	check(is_equal_approx(player.speed_scale, -2.0), "Twice as fast backwards")
+	var skeleton: Skeleton3D = cart.find_children("*", "Skeleton3D", true, false)[0]
+	# Godot may replace the dot of the glTF's "Wheel.L".
+	var wheel: int = -1
+	for bone: int in skeleton.get_bone_count():
+		if skeleton.get_bone_name(bone).begins_with("Wheel"):
+			wheel = bone
+	check(wheel >= 0, "The cart's wheels are bones")
+	if wheel >= 0:
+		player.seek(0.0, true)
+		var before: Quaternion = skeleton.get_bone_pose_rotation(wheel)
+		player.seek(walk.length * 0.25, true)
+		check(absf(before.angle_to(skeleton.get_bone_pose_rotation(wheel)) - PI * 0.5) < 0.05, "A quarter of the loop turns the wheels by a quarter")
+	animation.show_speed(0.0)
+	check(not player.is_playing(), "It stops with the cart")
+	cart.free()
+
+	for broken: Variant in [5, {}, {"name": "", "metres_per_loop": 1.0}, {"name": "Walk"}, {"name": "Walk", "metres_per_loop": 0}]:
+		check(not DriveAnimationData.validation_error(broken).is_empty(), "Broken entry is refused: %s" % [broken])
 	return true
 
 ## A body-sized collider must leave the tyres supporting the car, not the chassis.
