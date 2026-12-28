@@ -722,7 +722,9 @@ func _confirm_coal_mine(preview: BuildPreview, world: WorldMapScene, camera: Cam
 	check(production.run_cycle() == IndustryProduction.BatchResult.COMPLETED, "The placed mine runs the standard production batch")
 	var road_access: InventoryEndpoint = InventoryEndpoint.from_node(bus)
 	var amount: float = road_access.inventory().get_amount("coal")
-	check(is_equal_approx(amount, readings["coal"] * MinePlacement.FULL_RICHNESS_BATCH), "The nearby road stop receives coal scaled by local richness")
+	check(is_equal_approx(amount, 4.0 * readings["coal"] / 0.5), "The nearby road stop receives coal scaled by local richness")
+	check(production.seconds_between_batches() == 30.0, "It runs once per game hour, like the mines on the map: %f" % production.seconds_between_batches())
+	_check_mine_recipes()
 	var spent: float = starting_reserves - MineralReserve.total(mine.industry.mine_reserves)
 	check(is_equal_approx(spent, amount * Managers.prospecting.depletion_factor), "The placed mine spends reserves as cargo reaches the stop")
 	var truck := Node3D.new()
@@ -732,6 +734,25 @@ func _confirm_coal_mine(preview: BuildPreview, world: WorldMapScene, camera: Cam
 	var cargo: InventoryEndpoint = InventoryEndpoint.from_node(truck)
 	check(InventoryTransferService.transfer(road_access, cargo, InventoryStack.new(&"coal", amount), amount).is_empty(), "A vehicle inventory can load the mine's coal from the road stop")
 	truck.free()
+
+
+## On good ground (50 %) a built mine makes as much as the map's mine for that good, and tools help it in the same way.
+func _check_mine_recipes() -> void:
+	for case: Array in [["coal", "COAL_MINE"], ["ore", "IRON_MINE"], ["stone", "QUARRY"], ["gravel", "QUARRY"]]:
+		var model: IndustryType = GameTypes.get_ind_type(case[1])
+		var recipe: IndustryType = MinePlacement.recipe_for(case[0], 0.5, model.building)
+		if recipe == null:
+			check(false, "There is a recipe for %s" % case[0])
+			continue
+		var amount: float = 0.0
+		for row: RecipeItem in model.produces:
+			amount += row.amount
+		check(recipe.produces.size() == 1 and recipe.produces[0].good == case[0] and is_equal_approx(recipe.produces[0].amount, amount),
+			"A %s mine makes %.2f per batch" % [case[0], recipe.produces[0].amount])
+		check(recipe.batch_seconds == model.batch_seconds, "at the same pace")
+		check(recipe.requires.size() == 1 and recipe.requires[0].good == "tools" and recipe.requires[0].is_boost(), "and takes tools as a boost")
+		check(is_equal_approx(MinePlacement.recipe_for(case[0], 0.25, model.building).produces[0].amount, amount / 2.0), "On half as rich ground it makes half")
+	check(MinePlacement.recipe_for("bread", 0.5, null) == null, "Nobody mines bread")
 
 
 func _open_mine_preview(handler: ActionHandler) -> BuildPreview:
