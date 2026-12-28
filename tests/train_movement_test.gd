@@ -93,7 +93,7 @@ func _test_spawn() -> bool:
 	action.last_clicked_depot_num = depot.num
 	var composition := TrainVehicleListDto.new()
 	composition.append(TrainVehicleDto.of(0, "loco_tu6a"))
-	composition.append(TrainVehicleDto.of(1, "mpsb_wismar_wagon"))
+	composition.append(TrainVehicleDto.of(1, "pv40_soviet_wagon"))
 	var player := PlayerAvatar.new()
 	GlobalState.player = player
 	var price: int = composition.purchase_price()
@@ -102,7 +102,7 @@ func _test_spawn() -> bool:
 		and player.company.cash == price - 1, "Unaffordable train order leaves cash and the depot unchanged")
 	player.company.cash = CompanyData.STARTING_CASH
 	check(action.spawn_train(composition).is_empty(), "The full consist can be purchased")
-	check(price == 106_300 and player.company.cash == CompanyData.STARTING_CASH - price,
+	check(price == 109_700 and player.company.cash == CompanyData.STARTING_CASH - price,
 		"Train purchase charges both the locomotive and wagon")
 	check(placer.trains[0].vehicles.all(func(bought: RailVehicle3D) -> bool: return bought.vehicle_obj.owned_by == player.company.as_owner),
 		"Every vehicle of the bought train belongs to the company")

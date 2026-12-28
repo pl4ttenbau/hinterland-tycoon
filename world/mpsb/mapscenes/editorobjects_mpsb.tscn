@@ -114,13 +114,6 @@ _data = {
 }
 point_count = 4
 
-[sub_resource type="Curve3D" id="Curve3D_7myp8"]
-_data = {
-"points": PackedVector3Array(0, 0, 0, -5.1666665, -0.060000103, -6.9333496, 0, 0, 0, 8.05, -0.02, 9.08, -8.05, 0.02, -9.08, -15.5, -0.1800003, -20.800049, 5.5, -0.01, 5.34, -5.5, 0.01, -5.34, -34.599976, -0.1600008, -39.78003, 6.100016, -0.0533336, 5.8733315, 0, 0, 0, -52.900024, 0, -57.400024),
-"tilts": PackedFloat32Array(0, 0, 0, 0)
-}
-point_count = 4
-
 [sub_resource type="Curve3D" id="Curve3D_mrux0"]
 _data = {
 "points": PackedVector3Array(0, 0, 0, 4.4200034, -0.0666666, -3.756673, 0, 0, 0, -3.0248394, 0.030156983, 4.114893, 2.4985201, -0.024909696, -3.3989055, 13.26001, -0.19999981, -11.27002, -1.5466309, 0, 3.6433105, 0, 0, 0, 17.899902, -0.19999981, -22.199951),
@@ -508,14 +501,14 @@ point_count = 14
 
 [sub_resource type="Curve3D" id="Curve3D_cuw8i"]
 _data = {
-"points": PackedVector3Array(0, 0, 0, -6.399984, 0.0666666, 0.9000244, 0, 0, 0, 6.1118455, 0.02623699, -0.5243204, -5.536403, -0.023766724, 0.47495458, -19.199951, 0.19999981, 2.7000732, 5.907747, 0.06745192, 0.00090496143, -7.436861, -0.08491064, -0.0011391945, -35.099854, -0.09999943, 3.2000732, 5.9533505, 0.0119663635, 0.7825067, -3.3340962, -0.0067016054, -0.43823266, -60.299805, -0.19999981, 2.4000244, 2.5667317, 0, 0.6000163, 0, 0, 0, -68, -0.19999981, 0.5999756),
+"points": PackedVector3Array(0, 0, 0, -6.4000001, -0.0199999996, -0.159999996, 0, 0, 0, 6.11184549, 0.0262369905, -0.524320424, -5.53640318, -0.0237667244, 0.474954575, -19.1999512, 0.199999809, 2.70007324, 5.9081111, 0.0674512163, -0.163223013, -7.43649912, -0.0849004015, 0.205447719, -35.0998535, -0.0999994278, 3.20007324, 5.97528648, 0.0118858824, -0.380892605, -3.31140232, -0.00658695539, 0.211084232, -60.2998047, -0.199999809, 3.80004883, 2.56673169, 0, -0.266642243, 0, 0, 0, -68, -0.199999809, 4.59997559),
 "tilts": PackedFloat32Array(0, 0, 0, 0, 0)
 }
 point_count = 5
 
 [sub_resource type="Curve3D" id="Curve3D_j24bs"]
 _data = {
-"points": PackedVector3Array(0, 0, 0, -6.4666343, 0, -0.4666748, 0, 0, 0, 5.5428452, 0.07633741, 0.3016077, -4.1515326, -0.05717592, -0.225901, -19.399902, 0, -1.4000244, 4.472861, 0.053507116, 0.12211218, -7.1529536, -0.08556804, -0.19528055, -30.299805, -0.3000002, -1.7999268, 6.869039, -0.012567344, -0.9322231, -4.157038, 0.0076055657, 0.56416726, -58.19995, -0.19999981, -2.2999268, 3.2666829, 0, -0.9666341, 0, 0, 0, -68, -0.19999981, 0.5999756),
+"points": PackedVector3Array(0, 0, 0, -6.46663427, 0, 1.06665039, 0, 0, 0, 5.55579185, 0.0769295245, -0.352823108, -4.13876772, -0.057308387, 0.26283434, -19.3999023, 0, 3.19995117, 4.47276258, 0.0535084046, 0.0339048356, -7.15304947, -0.0855731294, -0.0542221852, -30.2998047, -0.300000191, 2.80004883, 6.90066528, -0.0124678649, -0.703328907, -4.12337017, 0.00744995149, 0.420261711, -58.1999512, -0.199999809, 3.40002441, 3.29999995, 0.0199999996, 0.109999999, 0, 0, 0, -68, -0.199999809, 5.19995117),
 "tilts": PackedFloat32Array(0, 0, 0, 0, 0)
 }
 point_count = 5
@@ -3269,7 +3262,7 @@ curve = SubResource("Curve3D_hkfi2")
 script = ExtResource("4_axtmg")
 num = 1
 infr_name = "Friedland Station MPSB Track 1"
-rail_gauge = "750_MM"
+rail_gauge = "600_MM"
 autosmooth = true
 
 [node name="RailTrack_2" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1312956159]
@@ -3278,7 +3271,7 @@ curve = SubResource("Curve3D_6664a")
 script = ExtResource("4_axtmg")
 num = 2
 infr_name = "Friedland Station MPSB Track 2"
-rail_gauge = "750_MM"
+rail_gauge = "600_MM"
 autosmooth = true
 
 [node name="RailTrack_3" type="Path3D" parent="EditorInfr/EditorRails" unique_id=872838613]
@@ -3287,7 +3280,7 @@ curve = SubResource("Curve3D_axtmg")
 script = ExtResource("4_axtmg")
 num = 3
 infr_name = "Friedland Station-Fork MPSB"
-rail_gauge = "750_MM"
+rail_gauge = "600_MM"
 autosmooth = true
 
 [node name="RailTrack_4" type="Path3D" parent="EditorInfr/EditorRails" unique_id=430375947]
@@ -3296,7 +3289,7 @@ curve = SubResource("Curve3D_d4aj7")
 script = ExtResource("4_axtmg")
 num = 4
 infr_name = "Bresewitz Gbf.-Ramelow S Bridge MPSB"
-rail_gauge = "750_MM"
+rail_gauge = "600_MM"
 autosmooth = true
 
 [node name="RailTrack_5" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1836554301]
@@ -3305,7 +3298,7 @@ curve = SubResource("Curve3D_thibv")
 script = ExtResource("4_axtmg")
 num = 5
 infr_name = "Ramelow S Bridge MPSB"
-rail_gauge = "750_MM"
+rail_gauge = "600_MM"
 autosmooth = true
 
 [node name="RailTrack_6" type="Path3D" parent="EditorInfr/EditorRails" unique_id=218879976]
@@ -3314,7 +3307,7 @@ curve = SubResource("Curve3D_ss2rq")
 script = ExtResource("4_axtmg")
 num = 6
 infr_name = "Ramelow Island Stretch MPSB"
-rail_gauge = "750_MM"
+rail_gauge = "600_MM"
 autosmooth = true
 
 [node name="RailTrack_7" type="Path3D" parent="EditorInfr/EditorRails" unique_id=333824040]
@@ -3323,7 +3316,7 @@ curve = SubResource("Curve3D_r7veo")
 script = ExtResource("4_axtmg")
 num = 7
 infr_name = "Ramelow N Bridge MPSB"
-rail_gauge = "750_MM"
+rail_gauge = "600_MM"
 autosmooth = true
 
 [node name="RailTrack_8" type="Path3D" parent="EditorInfr/EditorRails" unique_id=458770670]
@@ -3332,7 +3325,7 @@ curve = SubResource("Curve3D_6qt2x")
 script = ExtResource("4_axtmg")
 num = 8
 infr_name = "Rebelow Climb MPSB"
-rail_gauge = "750_MM"
+rail_gauge = "600_MM"
 autosmooth = true
 
 [node name="RailTrack_9" type="Path3D" parent="EditorInfr/EditorRails" unique_id=486245475]
@@ -3341,7 +3334,7 @@ curve = SubResource("Curve3D_ih8y5")
 script = ExtResource("4_axtmg")
 num = 9
 infr_name = "MPSB Fork-Wegezin"
-rail_gauge = "750_MM"
+rail_gauge = "600_MM"
 autosmooth = true
 
 [node name="RailTrack_10" type="Path3D" parent="EditorInfr/EditorRails" unique_id=986614652]
@@ -3350,7 +3343,7 @@ curve = SubResource("Curve3D_ctkqf")
 script = ExtResource("4_axtmg")
 num = 10
 infr_name = "MPSB Wegezin-Thurow Fork"
-rail_gauge = "750_MM"
+rail_gauge = "600_MM"
 autosmooth = true
 
 [node name="RailTrack_11" type="Path3D" parent="EditorInfr/EditorRails" unique_id=580660836]
@@ -3359,7 +3352,7 @@ curve = SubResource("Curve3D_32v8f")
 script = ExtResource("4_axtmg")
 num = 11
 infr_name = "Krien Northern"
-rail_gauge = "750_MM"
+rail_gauge = "600_MM"
 autosmooth = true
 
 [node name="RailTrack_12" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1106605700]
@@ -3368,7 +3361,7 @@ curve = SubResource("Curve3D_a7fo7")
 script = ExtResource("4_axtmg")
 num = 12
 infr_name = "Neetzow Southern"
-rail_gauge = "750_MM"
+rail_gauge = "600_MM"
 autosmooth = true
 
 [node name="RailTrack_13" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1528162124]
@@ -3377,7 +3370,7 @@ curve = SubResource("Curve3D_arq7j")
 script = ExtResource("4_axtmg")
 num = 13
 infr_name = "Neetzow Northern"
-rail_gauge = "750_MM"
+rail_gauge = "600_MM"
 autosmooth = true
 
 [node name="RailTrack_14" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1809802729]
@@ -3386,7 +3379,7 @@ curve = SubResource("Curve3D_f7ttx")
 script = ExtResource("4_axtmg")
 num = 14
 infr_name = "Neetzow North-Jarmen Fork"
-rail_gauge = "750_MM"
+rail_gauge = "600_MM"
 autosmooth = true
 
 [node name="RailTrack_15" type="Path3D" parent="EditorInfr/EditorRails" unique_id=2110179980]
@@ -3395,16 +3388,7 @@ curve = SubResource("Curve3D_1vvpj")
 script = ExtResource("4_axtmg")
 num = 15
 infr_name = "Jarmen Hafenbhf Track 1"
-rail_gauge = "750_MM"
-autosmooth = true
-
-[node name="RailTrack_16" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1410496602]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1092.1, 11.1, 1271.8)
-curve = SubResource("Curve3D_7myp8")
-script = ExtResource("4_axtmg")
-num = 16
-infr_name = "Jarmen Hafenbhf Track 2"
-rail_gauge = "750_MM"
+rail_gauge = "600_MM"
 autosmooth = true
 
 [node name="RailTrack_17" type="Path3D" parent="EditorInfr/EditorRails" unique_id=181087773]
@@ -3413,7 +3397,7 @@ curve = SubResource("Curve3D_mrux0")
 script = ExtResource("4_axtmg")
 num = 17
 infr_name = "Friedland Depot Track"
-rail_gauge = "750_MM"
+rail_gauge = "600_MM"
 autosmooth = true
 
 [node name="RailTrack_18" type="Path3D" parent="EditorInfr/EditorRails" unique_id=222364081]
@@ -3422,7 +3406,7 @@ curve = SubResource("Curve3D_lyp0q")
 script = ExtResource("4_axtmg")
 num = 18
 infr_name = "Friedland Station Exit Soutwards"
-rail_gauge = "750_MM"
+rail_gauge = "600_MM"
 autosmooth = true
 
 [node name="RailTrack_19" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1937471129]
@@ -3440,7 +3424,7 @@ curve = SubResource("Curve3D_ig7ve")
 script = ExtResource("4_axtmg")
 num = 20
 infr_name = "MPSB Thurow Fork-Nerdin"
-rail_gauge = "750_MM"
+rail_gauge = "600_MM"
 autosmooth = true
 
 [node name="RailTrack_21" type="Path3D" parent="EditorInfr/EditorRails" unique_id=799301783]
@@ -3449,7 +3433,7 @@ curve = SubResource("Curve3D_t08g3")
 script = ExtResource("4_axtmg")
 num = 21
 infr_name = "MPSB Nerdin-Alt Sanitz"
-rail_gauge = "750_MM"
+rail_gauge = "600_MM"
 autosmooth = true
 
 [node name="RailTrack_22" type="Path3D" parent="EditorInfr/EditorRails" unique_id=652022417]
@@ -3458,7 +3442,7 @@ curve = SubResource("Curve3D_wc7k3")
 script = ExtResource("4_axtmg")
 num = 22
 infr_name = "MPSB Blesewitz Fork Southwards"
-rail_gauge = "750_MM"
+rail_gauge = "600_MM"
 autosmooth = true
 
 [node name="RailTrack_23" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1337651033]
@@ -3467,7 +3451,7 @@ curve = SubResource("Curve3D_ykv41")
 script = ExtResource("4_axtmg")
 num = 23
 infr_name = "MPSB Blesewitz-Medow Branch"
-rail_gauge = "750_MM"
+rail_gauge = "600_MM"
 autosmooth = true
 
 [node name="RailTrack_24" type="Path3D" parent="EditorInfr/EditorRails" unique_id=456308265]
@@ -3476,7 +3460,7 @@ curve = SubResource("Curve3D_3mn43")
 script = ExtResource("4_axtmg")
 num = 24
 infr_name = "MPSB Blesewitz-Medow Branch"
-rail_gauge = "750_MM"
+rail_gauge = "600_MM"
 autosmooth = true
 
 [node name="RailTrack_25" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1949262832]
@@ -3647,7 +3631,7 @@ curve = SubResource("Curve3D_yr5ka")
 script = ExtResource("4_axtmg")
 num = 44
 infr_name = "MPSB Blesewitz Fork Westward"
-rail_gauge = "750_MM"
+rail_gauge = "600_MM"
 autosmooth = true
 
 [node name="RailTrack_45" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1546672720]
@@ -3656,7 +3640,7 @@ curve = SubResource("Curve3D_64pir")
 script = ExtResource("4_axtmg")
 num = 45
 infr_name = "MPSB Blesewitz-Anklam"
-rail_gauge = "750_MM"
+rail_gauge = "600_MM"
 autosmooth = true
 
 [node name="RailTrack_46" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1227614878]
@@ -3665,7 +3649,7 @@ curve = SubResource("Curve3D_1jqgn")
 script = ExtResource("4_axtmg")
 num = 46
 infr_name = "MPSB Anklam By Airport"
-rail_gauge = "750_MM"
+rail_gauge = "600_MM"
 autosmooth = true
 
 [node name="RailTrack_47" type="Path3D" parent="EditorInfr/EditorRails" unique_id=773230665]
@@ -3674,7 +3658,7 @@ curve = SubResource("Curve3D_pp7wl")
 script = ExtResource("4_axtmg")
 num = 47
 infr_name = "MPSB Anklam Suburbs"
-rail_gauge = "750_MM"
+rail_gauge = "600_MM"
 autosmooth = true
 
 [node name="RailTrack_48" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1943643615]
@@ -3683,7 +3667,7 @@ curve = SubResource("Curve3D_73nhh")
 script = ExtResource("4_axtmg")
 num = 48
 infr_name = "MPSB Anklam Kleinbhf 1"
-rail_gauge = "750_MM"
+rail_gauge = "600_MM"
 autosmooth = true
 
 [node name="RailTrack_49" type="Path3D" parent="EditorInfr/EditorRails" unique_id=2037571104]
@@ -3692,7 +3676,7 @@ curve = SubResource("Curve3D_fux13")
 script = ExtResource("4_axtmg")
 num = 49
 infr_name = "MPSB Anklam Kleinbhf 2"
-rail_gauge = "750_MM"
+rail_gauge = "600_MM"
 autosmooth = true
 
 [node name="RailTrack_50" type="Path3D" parent="EditorInfr/EditorRails" unique_id=427743994]
@@ -3701,7 +3685,7 @@ curve = SubResource("Curve3D_bndck")
 script = ExtResource("4_axtmg")
 num = 50
 infr_name = "MPSB Anklam Harbour"
-rail_gauge = "750_MM"
+rail_gauge = "600_MM"
 autosmooth = true
 
 [node name="RailTrack_51" type="Path3D" parent="EditorInfr/EditorRails" unique_id=116758406]
@@ -3710,7 +3694,7 @@ curve = SubResource("Curve3D_hcbhv")
 script = ExtResource("4_axtmg")
 num = 51
 infr_name = "MPSB Anklam Depot"
-rail_gauge = "750_MM"
+rail_gauge = "600_MM"
 autosmooth = true
 
 [node name="RailTrack_52" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1075972097]
@@ -3764,7 +3748,7 @@ curve = SubResource("Curve3D_0ewxs")
 script = ExtResource("4_axtmg")
 num = 57
 infr_name = "MPSB Wegezin-Dennin Bhf Track 2"
-rail_gauge = "750_MM"
+rail_gauge = "600_MM"
 autosmooth = true
 
 [node name="RailTrack_58" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1645597617]
@@ -3773,7 +3757,7 @@ curve = SubResource("Curve3D_p5s7j")
 script = ExtResource("4_axtmg")
 num = 58
 infr_name = "MPSB Wegezin-Dennin Bhf Track 2 N"
-rail_gauge = "750_MM"
+rail_gauge = "600_MM"
 autosmooth = true
 
 [node name="RailTrack_59" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1618496750]
@@ -3782,7 +3766,7 @@ curve = SubResource("Curve3D_wgbyc")
 script = ExtResource("4_axtmg")
 num = 59
 infr_name = "MPSB Wegezin-Dennin Bhf Track 1"
-rail_gauge = "750_MM"
+rail_gauge = "600_MM"
 autosmooth = true
 
 [node name="RailTrack_60" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1618246833]
@@ -3791,7 +3775,7 @@ curve = SubResource("Curve3D_65v3o")
 script = ExtResource("4_axtmg")
 num = 60
 infr_name = "MPSB Wegezin-Dennin Station-Fork A"
-rail_gauge = "750_MM"
+rail_gauge = "600_MM"
 autosmooth = true
 
 [node name="RailTrack_61" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1576405855]
@@ -3800,7 +3784,7 @@ curve = SubResource("Curve3D_mil8d")
 script = ExtResource("4_axtmg")
 num = 61
 infr_name = "MPSB Wegezin-Dennin Fork A-B"
-rail_gauge = "750_MM"
+rail_gauge = "600_MM"
 autosmooth = true
 
 [node name="RailTrack_62" type="Path3D" parent="EditorInfr/EditorRails" unique_id=718418954]
@@ -3809,7 +3793,7 @@ curve = SubResource("Curve3D_5wrl7")
 script = ExtResource("4_axtmg")
 num = 62
 infr_name = "MPSB Wegezin-Dennin<>Krien"
-rail_gauge = "750_MM"
+rail_gauge = "600_MM"
 autosmooth = true
 
 [node name="RailTrack_63" type="Path3D" parent="EditorInfr/EditorRails" unique_id=233781080]
@@ -3818,7 +3802,7 @@ curve = SubResource("Curve3D_5m2cn")
 script = ExtResource("4_axtmg")
 num = 63
 infr_name = "MPSB Blesewitz Fork Eastward"
-rail_gauge = "750_MM"
+rail_gauge = "600_MM"
 autosmooth = true
 
 [node name="RailTrack_64" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1631063455]
@@ -3827,7 +3811,7 @@ curve = SubResource("Curve3D_abfwe")
 script = ExtResource("4_axtmg")
 num = 64
 infr_name = "MPSB Thurow Fork-Neuenkirchen"
-rail_gauge = "750_MM"
+rail_gauge = "600_MM"
 autosmooth = true
 
 [node name="RailTrack_65" type="Path3D" parent="EditorInfr/EditorRails" unique_id=2044522195]
@@ -3836,7 +3820,7 @@ curve = SubResource("Curve3D_tbe1q")
 script = ExtResource("4_axtmg")
 num = 65
 infr_name = "MPSB Krien Town"
-rail_gauge = "750_MM"
+rail_gauge = "600_MM"
 autosmooth = true
 
 [node name="RailTrack_66" type="Path3D" parent="EditorInfr/EditorRails" unique_id=267296079]
@@ -3845,7 +3829,7 @@ curve = SubResource("Curve3D_78agi")
 script = ExtResource("4_axtmg")
 num = 66
 infr_name = "MPSB Medow Branch End"
-rail_gauge = "750_MM"
+rail_gauge = "600_MM"
 autosmooth = true
 
 [node name="RailTrack_67" type="Path3D" parent="EditorInfr/EditorRails" unique_id=871352334]
@@ -3854,7 +3838,7 @@ curve = SubResource("Curve3D_d4qga")
 script = ExtResource("4_axtmg")
 num = 67
 infr_name = "MPSB Wegezin-Dennin Storehouse Branch"
-rail_gauge = "750_MM"
+rail_gauge = "600_MM"
 autosmooth = true
 
 [node name="RailTrack_68" type="Path3D" parent="EditorInfr/EditorRails" unique_id=318990207]
@@ -3863,7 +3847,7 @@ curve = SubResource("Curve3D_fjoot")
 script = ExtResource("4_axtmg")
 num = 68
 infr_name = "MPSB Wegezin-Dennin Fork B<>Iven Branch"
-rail_gauge = "750_MM"
+rail_gauge = "600_MM"
 autosmooth = true
 
 [node name="RailTrack_69" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1533248442]
@@ -3872,7 +3856,7 @@ curve = SubResource("Curve3D_7nnmx")
 script = ExtResource("4_axtmg")
 num = 69
 infr_name = "MPSB Iven"
-rail_gauge = "750_MM"
+rail_gauge = "600_MM"
 autosmooth = true
 
 [node name="RailTrack_70" type="Path3D" parent="EditorInfr/EditorRails" unique_id=133202470]
@@ -3881,7 +3865,7 @@ curve = SubResource("Curve3D_b3xtb")
 script = ExtResource("4_axtmg")
 num = 70
 infr_name = "MPSB Janow"
-rail_gauge = "750_MM"
+rail_gauge = "600_MM"
 autosmooth = true
 
 [node name="RailTrack_71" type="Path3D" parent="EditorInfr/EditorRails" unique_id=491343332]
@@ -3890,7 +3874,7 @@ curve = SubResource("Curve3D_xw3ej")
 script = ExtResource("4_axtmg")
 num = 71
 infr_name = "MPSB Neuenkirchen"
-rail_gauge = "750_MM"
+rail_gauge = "600_MM"
 autosmooth = true
 
 [node name="RailTrack_72" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1396696672]
@@ -3899,7 +3883,7 @@ curve = SubResource("Curve3D_t03bg")
 script = ExtResource("4_axtmg")
 num = 72
 infr_name = "MPSB Müggenburg"
-rail_gauge = "750_MM"
+rail_gauge = "600_MM"
 autosmooth = true
 
 [node name="RailTrack_73" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1034332680]
@@ -3907,16 +3891,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2820.4, 11.2, 1690.1)
 curve = SubResource("Curve3D_cuw8i")
 script = ExtResource("4_axtmg")
 num = 73
-infr_name = "Anklam Harbour Track 1"
-rail_gauge = "750_MM"
+infr_name = "Anklam Harbour MPSB"
+rail_gauge = "600_MM"
 autosmooth = true
 
 [node name="RailTrack_74" type="Path3D" parent="EditorInfr/EditorRails" unique_id=956183377]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2820.4, 11.2, 1690.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2820.4, 11.2, 1685.5)
 curve = SubResource("Curve3D_j24bs")
 script = ExtResource("4_axtmg")
 num = 74
-infr_name = "Anklam Harbour Track 2"
+infr_name = "Anklam Harbour ALKB"
 rail_gauge = "750_MM"
 autosmooth = true
 
@@ -4070,7 +4054,7 @@ curve = SubResource("Curve3D_35gcv")
 script = ExtResource("4_axtmg")
 num = 91
 infr_name = "Salow-Bresewitz Gbf. MPSB"
-rail_gauge = "750_MM"
+rail_gauge = "600_MM"
 autosmooth = true
 
 [node name="RailTrack_92" type="Path3D" parent="EditorInfr/EditorRails" unique_id=679383971]
@@ -4079,7 +4063,7 @@ curve = SubResource("Curve3D_8q4kt")
 script = ExtResource("4_axtmg")
 num = 92
 infr_name = "Bresewitz Gbf. MPSB Track 1 (Through)"
-rail_gauge = "750_MM"
+rail_gauge = "600_MM"
 autosmooth = true
 
 [node name="RailTrack_93" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1768184085]
@@ -4088,7 +4072,7 @@ curve = SubResource("Curve3D_3s55r")
 script = ExtResource("4_axtmg")
 num = 93
 infr_name = "Bresewitz Gbf. MPSB Track 2 (End)"
-rail_gauge = "750_MM"
+rail_gauge = "600_MM"
 autosmooth = true
 
 [node name="RailTrack_94" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1071835807]
@@ -4097,7 +4081,7 @@ curve = SubResource("Curve3D_6t4sn")
 script = ExtResource("4_axtmg")
 num = 94
 infr_name = "Rebelow-Dennnin MPSB"
-rail_gauge = "750_MM"
+rail_gauge = "600_MM"
 autosmooth = true
 
 [node name="RailTrack_96" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1784072870]

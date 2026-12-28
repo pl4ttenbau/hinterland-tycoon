@@ -83,7 +83,7 @@ func test_mandatory_tenders() -> bool:
 	Managers.rails = RailsLoader.new()
 	var track := RailTrackData.new()
 	track.num = 142
-	track.infr_type_key = "750_MM"
+	track.infr_type_key = engine.usable_infr.subtype
 	track.add_node(RailNodeData.of(0, Vector3.ZERO, track), false)
 	track.add_node(RailNodeData.of(1, Vector3(0, 0, -100), track), false)
 	track.build_curve()
@@ -106,7 +106,7 @@ func test_depot_gauges() -> bool:
 	for definition: VehicleTypeData in GameTypes.vehicle_types_dict.values():
 		if definition is RailVehicleTypeData:
 			picker.all_vehicle_types.append(definition)
-	for gauge: String in ["750_MM", "NORMAL_GAUGE"]:
+	for gauge: String in ["600_MM", "750_MM", "NORMAL_GAUGE"]:
 		track.infr_type_key = gauge
 		picker.filter()
 		check(not picker.filtered.is_empty(), "%s depot has matching vehicles" % gauge)

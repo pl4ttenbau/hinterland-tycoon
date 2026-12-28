@@ -2,7 +2,8 @@
 	{
 		"num": 1.0,
 		"name": "Friedland Station MPSB Track 1",
-		"type": "750_MM",
+		"type": "600_MM",
+		"tag": "MPSB",
 		"offset": [0.0, 0.0, 0.0],
 		"points": [
 			{
@@ -37,7 +38,8 @@
 	{
 		"num": 2.0,
 		"name": "Friedland Station MPSB Track 2",
-		"type": "750_MM",
+		"type": "600_MM",
+		"tag": "MPSB",
 		"offset": [0.0, 0.0, 0.0],
 		"points": [
 			{
@@ -72,7 +74,8 @@
 	{
 		"num": 3.0,
 		"name": "Friedland Station-Fork MPSB",
-		"type": "750_MM",
+		"type": "600_MM",
+		"tag": "MPSB",
 		"points": [
 			{
 				"pos": [2061.20, 14.60, 3118.20],
@@ -97,7 +100,8 @@
 	{
 		"num": 4.0,
 		"name": "Bresewitz Gbf.-Ramelow S Bridge MPSB",
-		"type": "750_MM",
+		"type": "600_MM",
+		"tag": "MPSB",
 		"offset": [0.0, 0.0, 0.0],
 		"points": [
 			{
@@ -135,7 +139,8 @@
 	{
 		"num": 5.0,
 		"name": "Ramelow S Bridge MPSB",
-		"type": "750_MM",
+		"type": "600_MM",
+		"tag": "MPSB",
 		"offset": [0.0, 0.0, 0.0],
 		"hideBed": true,
 		"points": [
@@ -156,7 +161,8 @@
 	{
 		"num": 6.0,
 		"name": "Ramelow Island Stretch MPSB",
-		"type": "750_MM",
+		"type": "600_MM",
+		"tag": "MPSB",
 		"points": [
 			{
 				"pos": [1843.30, 16.60, 2881.00],
@@ -211,7 +217,8 @@
 	{
 		"num": 7.0,
 		"name": "Ramelow N Bridge MPSB",
-		"type": "750_MM",
+		"type": "600_MM",
+		"tag": "MPSB",
 		"hideBed": true,
 		"points": [
 			{
@@ -231,7 +238,8 @@
 	{
 		"num": 8.0,
 		"name": "Rebelow Climb MPSB",
-		"type": "750_MM",
+		"type": "600_MM",
+		"tag": "MPSB",
 		"points": [
 			{
 				"pos": [1753.20, 13.30, 2696.50],
@@ -277,7 +285,8 @@
 	{
 		"num": 9.0,
 		"name": "MPSB Fork-Wegezin",
-		"type": "750_MM",
+		"type": "600_MM",
+		"tag": "MPSB",
 		"offset": [0.0, 0.0, 0.0],
 		"points": [
 			{
@@ -312,7 +321,8 @@
 	{
 		"num": 10.0,
 		"name": "MPSB Wegezin-Thurow Fork",
-		"type": "750_MM",
+		"type": "600_MM",
+		"tag": "MPSB",
 		"points": [
 			{
 				"pos": [1780.70, 13.30, 2304.20],
@@ -366,7 +376,8 @@
 	{
 		"num": 11.0,
 		"name": "Krien Northern",
-		"type": "750_MM",
+		"type": "600_MM",
+		"tag": "MPSB",
 		"points": [
 			{
 				"pos": [1608.70, 11.60, 1951.50],
@@ -419,7 +430,8 @@
 	{
 		"num": 12.0,
 		"name": "Neetzow Southern",
-		"type": "750_MM",
+		"type": "600_MM",
+		"tag": "MPSB",
 		"points": [
 			{
 				"pos": [1487.60, 12.30, 1811.10],
@@ -459,7 +471,8 @@
 	{
 		"num": 13.0,
 		"name": "Neetzow Northern",
-		"type": "750_MM",
+		"type": "600_MM",
+		"tag": "MPSB",
 		"points": [
 			{
 				"pos": [1369.90, 11.60, 1788.20],
@@ -517,7 +530,8 @@
 	{
 		"num": 14.0,
 		"name": "Neetzow North-Jarmen Fork",
-		"type": "750_MM",
+		"type": "600_MM",
+		"tag": "MPSB",
 		"points": [
 			{
 				"pos": [1232.80, 12.00, 1551.00],
@@ -564,7 +578,7 @@
 			{
 				"pos": [1092.10, 11.10, 1271.80],
 				"fork": {
-					"connectiveTracks": [15, 16]
+					"connectiveTracks": [15]
 				}
 			}
 		]
@@ -572,7 +586,8 @@
 	{
 		"num": 15.0,
 		"name": "Jarmen Hafenbhf Track 1",
-		"type": "750_MM",
+		"type": "600_MM",
+		"tag": "MPSB",
 		"points": [
 			{
 				"pos": [1092.10, 11.10, 1271.80],
@@ -595,34 +610,10 @@
 		]
 	},
 	{
-		"num": 16.0,
-		"name": "Jarmen Hafenbhf Track 2",
-		"type": "750_MM",
-		"points": [
-			{
-				"pos": [1092.10, 11.10, 1271.80],
-				"fork": {
-					"connectiveTracks": [14]
-				}
-			},
-			{
-				"pos": [1076.60, 10.92, 1251.00],
-				"handleIn": [8.05, -0.02, 9.08]
-			},
-			{
-				"pos": [1057.50, 10.94, 1232.02],
-				"handleIn": [5.5, -0.01, 5.34]
-			},
-			{
-				"pos": [1039.20, 11.10, 1214.40],
-				"end": true
-			}
-		]
-	},
-	{
 		"num": 17.0,
 		"name": "Friedland Depot Track",
-		"type": "750_MM",
+		"type": "600_MM",
+		"tag": "MPSB",
 		"points": [
 			{
 				"pos": [2084.80, 12.50, 3099.40],
@@ -641,7 +632,8 @@
 	{
 		"num": 18.0,
 		"name": "Friedland Station Exit Soutwards",
-		"type": "750_MM",
+		"type": "600_MM",
+		"tag": "MPSB",
 		"points": [
 			{
 				"pos": [2033.20, 14.90, 3243.90],
@@ -727,7 +719,8 @@
 	{
 		"num": 20.0,
 		"name": "MPSB Thurow Fork-Nerdin",
-		"type": "750_MM",
+		"type": "600_MM",
+		"tag": "MPSB",
 		"points": [
 			{
 				"pos": [1988.90, 12.60, 2217.40],
@@ -778,7 +771,8 @@
 	{
 		"num": 21.0,
 		"name": "MPSB Nerdin-Alt Sanitz",
-		"type": "750_MM",
+		"type": "600_MM",
+		"tag": "MPSB",
 		"points": [
 			{
 				"pos": [2123.80, 13.00, 2097.10],
@@ -839,7 +833,8 @@
 	{
 		"num": 22.0,
 		"name": "MPSB Blesewitz Fork Southwards",
-		"type": "750_MM",
+		"type": "600_MM",
+		"tag": "MPSB",
 		"points": [
 			{
 				"pos": [2395.00, 11.70, 2128.90],
@@ -885,7 +880,8 @@
 	{
 		"num": 23.0,
 		"name": "MPSB Blesewitz-Medow Branch",
-		"type": "750_MM",
+		"type": "600_MM",
+		"tag": "MPSB",
 		"points": [
 			{
 				"pos": [2119.60, 13.50, 1974.60],
@@ -938,7 +934,8 @@
 	{
 		"num": 24.0,
 		"name": "MPSB Blesewitz-Medow Branch",
-		"type": "750_MM",
+		"type": "600_MM",
+		"tag": "MPSB",
 		"points": [
 			{
 				"pos": [2322.20, 11.70, 1922.10],
@@ -1108,6 +1105,7 @@
 		"num": 28.0,
 		"name": "GJK Gützkow Station Track 1",
 		"type": "750_MM",
+		"tag": "GJK",
 		"points": [
 			{
 				"pos": [1289.04, 14.27, 1032.04],
@@ -1139,6 +1137,7 @@
 		"num": 29.0,
 		"name": "GJK Gützkow Station Track 1",
 		"type": "750_MM",
+		"tag": "GJK",
 		"points": [
 			{
 				"pos": [1289.04, 14.27, 1032.04],
@@ -1170,6 +1169,7 @@
 		"num": 30.0,
 		"name": "GJK Gützkow Station Outwards",
 		"type": "750_MM",
+		"tag": "GJK",
 		"points": [
 			{
 				"pos": [1320.00, 15.90, 970.10],
@@ -1210,6 +1210,7 @@
 		"num": 31.0,
 		"name": "GJK Gützkow Fork-Branch Jarmen",
 		"type": "750_MM",
+		"tag": "GJK",
 		"points": [
 			{
 				"pos": [1270.20, 14.70, 1084.00],
@@ -1250,6 +1251,7 @@
 		"num": 32.0,
 		"name": "GJK Jarmen North Of Bridge",
 		"type": "750_MM",
+		"tag": "GJK",
 		"points": [
 			{
 				"pos": [1082.10, 12.90, 1140.20],
@@ -1293,6 +1295,7 @@
 		"num": 34.0,
 		"name": "GJK Dargezin Fork SW-W",
 		"type": "750_MM",
+		"tag": "GJK",
 		"points": [
 			{
 				"pos": [1454.30, 18.30, 880.60],
@@ -1321,6 +1324,7 @@
 		"num": 35.0,
 		"name": "GJK Dargezin Fork SW-N",
 		"type": "750_MM",
+		"tag": "GJK",
 		"points": [
 			{
 				"pos": [1454.30, 18.30, 880.60],
@@ -1346,6 +1350,7 @@
 		"num": 36.0,
 		"name": "GJK Dargezin",
 		"type": "750_MM",
+		"tag": "GJK",
 		"points": [
 			{
 				"pos": [1488.80, 18.20, 864.30],
@@ -1392,6 +1397,7 @@
 		"num": 37.0,
 		"name": "GJK Dargezin Outwards",
 		"type": "750_MM",
+		"tag": "GJK",
 		"points": [
 			{
 				"pos": [1619.30, 16.20, 921.60],
@@ -1441,6 +1447,7 @@
 		"num": 38.0,
 		"name": "GJK Ranzin Bridge",
 		"type": "750_MM",
+		"tag": "GJK",
 		"points": [
 			{
 				"pos": [1775.10, 17.40, 952.70],
@@ -1492,6 +1499,7 @@
 		"num": 39.0,
 		"name": "GJK Züssow Outwards",
 		"type": "750_MM",
+		"tag": "GJK",
 		"points": [
 			{
 				"pos": [1902.50, 19.30, 925.90],
@@ -1526,6 +1534,7 @@
 		"num": 40.0,
 		"name": "GJK Züssow Town",
 		"type": "750_MM",
+		"tag": "GJK",
 		"points": [
 			{
 				"pos": [1959.70, 17.90, 886.50],
@@ -1563,6 +1572,7 @@
 		"num": 41.0,
 		"name": "GJK Züsssow Track 1",
 		"type": "750_MM",
+		"tag": "GJK",
 		"points": [
 			{
 				"pos": [2026.90, 21.60, 784.90],
@@ -1594,6 +1604,7 @@
 		"num": 42.0,
 		"name": "GJK Züssow Track 2",
 		"type": "750_MM",
+		"tag": "GJK",
 		"points": [
 			{
 				"pos": [2026.90, 21.60, 784.90],
@@ -1625,6 +1636,7 @@
 		"num": 43.0,
 		"name": "GJK Züssow Depot",
 		"type": "750_MM",
+		"tag": "GJK",
 		"points": [
 			{
 				"pos": [1992.30, 22.00, 732.00],
@@ -1643,7 +1655,8 @@
 	{
 		"num": 44.0,
 		"name": "MPSB Blesewitz Fork Westward",
-		"type": "750_MM",
+		"type": "600_MM",
+		"tag": "MPSB",
 		"points": [
 			{
 				"pos": [2418.70, 12.90, 2025.10],
@@ -1677,7 +1690,8 @@
 	{
 		"num": 45.0,
 		"name": "MPSB Blesewitz-Anklam",
-		"type": "750_MM",
+		"type": "600_MM",
+		"tag": "MPSB",
 		"points": [
 			{
 				"pos": [2611.10, 11.80, 2038.30],
@@ -1720,7 +1734,8 @@
 	{
 		"num": 46.0,
 		"name": "MPSB Anklam By Airport",
-		"type": "750_MM",
+		"type": "600_MM",
+		"tag": "MPSB",
 		"points": [
 			{
 				"pos": [2755.70, 12.00, 1995.10],
@@ -1793,7 +1808,8 @@
 	{
 		"num": 47.0,
 		"name": "MPSB Anklam Suburbs",
-		"type": "750_MM",
+		"type": "600_MM",
+		"tag": "MPSB",
 		"points": [
 			{
 				"pos": [2886.43, 12.15, 1864.73],
@@ -1831,7 +1847,8 @@
 	{
 		"num": 48.0,
 		"name": "MPSB Anklam Kleinbhf 1",
-		"type": "750_MM",
+		"type": "600_MM",
+		"tag": "MPSB",
 		"points": [
 			{
 				"pos": [2963.50, 11.90, 1821.10],
@@ -1884,7 +1901,8 @@
 	{
 		"num": 49.0,
 		"name": "MPSB Anklam Kleinbhf 2",
-		"type": "750_MM",
+		"type": "600_MM",
+		"tag": "MPSB",
 		"points": [
 			{
 				"pos": [2963.50, 11.90, 1821.10],
@@ -1932,7 +1950,8 @@
 	{
 		"num": 50.0,
 		"name": "MPSB Anklam Harbour",
-		"type": "750_MM",
+		"type": "600_MM",
+		"tag": "MPSB",
 		"points": [
 			{
 				"pos": [2864.10, 11.80, 1717.60],
@@ -1952,7 +1971,7 @@
 				"handleIn": [8.5, 0.02, 0.21],
 				"handleOut": [-0.0, -0.0, -0.0],
 				"fork": {
-					"connectiveTracks": [73, 74]
+					"connectiveTracks": [73]
 				}
 			}
 		]
@@ -1960,7 +1979,8 @@
 	{
 		"num": 51.0,
 		"name": "MPSB Anklam Depot",
-		"type": "750_MM",
+		"type": "600_MM",
+		"tag": "MPSB",
 		"points": [
 			{
 				"pos": [2886.43, 12.15, 1864.73],
@@ -2189,7 +2209,8 @@
 	{
 		"num": 57.0,
 		"name": "MPSB Wegezin-Dennin Bhf Track 2",
-		"type": "750_MM",
+		"type": "600_MM",
+		"tag": "MPSB",
 		"points": [
 			{
 				"pos": [1743.20, 14.30, 2451.60],
@@ -2217,7 +2238,8 @@
 	{
 		"num": 58.0,
 		"name": "MPSB Wegezin-Dennin Bhf Track 2 N",
-		"type": "750_MM",
+		"type": "600_MM",
+		"tag": "MPSB",
 		"points": [
 			{
 				"pos": [1704.50, 14.10, 2377.40],
@@ -2239,7 +2261,8 @@
 	{
 		"num": 59.0,
 		"name": "MPSB Wegezin-Dennin Bhf Track 1",
-		"type": "750_MM",
+		"type": "600_MM",
+		"tag": "MPSB",
 		"points": [
 			{
 				"pos": [1743.20, 14.30, 2451.60],
@@ -2270,7 +2293,8 @@
 	{
 		"num": 60.0,
 		"name": "MPSB Wegezin-Dennin Station-Fork A",
-		"type": "750_MM",
+		"type": "600_MM",
+		"tag": "MPSB",
 		"points": [
 			{
 				"pos": [1685.30, 14.00, 2352.90],
@@ -2289,7 +2313,8 @@
 	{
 		"num": 61.0,
 		"name": "MPSB Wegezin-Dennin Fork A-B",
-		"type": "750_MM",
+		"type": "600_MM",
+		"tag": "MPSB",
 		"points": [
 			{
 				"pos": [1674.80, 14.10, 2335.20],
@@ -2311,7 +2336,8 @@
 	{
 		"num": 62.0,
 		"name": "MPSB Wegezin-Dennin<>Krien",
-		"type": "750_MM",
+		"type": "600_MM",
+		"tag": "MPSB",
 		"points": [
 			{
 				"pos": [1675.10, 13.60, 2307.10],
@@ -2349,7 +2375,8 @@
 	{
 		"num": 63.0,
 		"name": "MPSB Blesewitz Fork Eastward",
-		"type": "750_MM",
+		"type": "600_MM",
+		"tag": "MPSB",
 		"points": [
 			{
 				"pos": [2539.40, 11.80, 2041.10],
@@ -2377,7 +2404,8 @@
 	{
 		"num": 64.0,
 		"name": "MPSB Thurow Fork-Neuenkirchen",
-		"type": "750_MM",
+		"type": "600_MM",
+		"tag": "MPSB",
 		"points": [
 			{
 				"pos": [1988.90, 12.60, 2217.40],
@@ -2422,7 +2450,8 @@
 	{
 		"num": 65.0,
 		"name": "MPSB Krien Town",
-		"type": "750_MM",
+		"type": "600_MM",
+		"tag": "MPSB",
 		"points": [
 			{
 				"pos": [1679.70, 12.94, 2121.50],
@@ -2460,7 +2489,8 @@
 	{
 		"num": 66.0,
 		"name": "MPSB Medow Branch End",
-		"type": "750_MM",
+		"type": "600_MM",
+		"tag": "MPSB",
 		"points": [
 			{
 				"pos": [2119.60, 13.50, 1974.60],
@@ -2496,7 +2526,8 @@
 	{
 		"num": 67.0,
 		"name": "MPSB Wegezin-Dennin Storehouse Branch",
-		"type": "750_MM",
+		"type": "600_MM",
+		"tag": "MPSB",
 		"points": [
 			{
 				"pos": [1674.80, 14.10, 2335.20],
@@ -2528,7 +2559,8 @@
 	{
 		"num": 68.0,
 		"name": "MPSB Wegezin-Dennin Fork B<>Iven Branch",
-		"type": "750_MM",
+		"type": "600_MM",
+		"tag": "MPSB",
 		"points": [
 			{
 				"pos": [1675.10, 13.60, 2307.10],
@@ -2571,7 +2603,8 @@
 	{
 		"num": 69.0,
 		"name": "MPSB Iven",
-		"type": "750_MM",
+		"type": "600_MM",
+		"tag": "MPSB",
 		"points": [
 			{
 				"pos": [1574.70, 13.90, 2295.30],
@@ -2620,7 +2653,8 @@
 	{
 		"num": 70.0,
 		"name": "MPSB Janow",
-		"type": "750_MM",
+		"type": "600_MM",
+		"tag": "MPSB",
 		"points": [
 			{
 				"pos": [1375.30, 13.90, 2374.70],
@@ -2657,7 +2691,8 @@
 	{
 		"num": 71.0,
 		"name": "MPSB Neuenkirchen",
-		"type": "750_MM",
+		"type": "600_MM",
+		"tag": "MPSB",
 		"points": [
 			{
 				"pos": [2151.60, 12.60, 2180.20],
@@ -2706,7 +2741,8 @@
 	{
 		"num": 72.0,
 		"name": "MPSB Müggenburg",
-		"type": "750_MM",
+		"type": "600_MM",
+		"tag": "MPSB",
 		"points": [
 			{
 				"pos": [2323.80, 12.70, 2250.00],
@@ -2757,11 +2793,13 @@
 	},
 	{
 		"num": 73.0,
-		"name": "Anklam Harbour Track 1",
-		"type": "750_MM",
+		"name": "Anklam Harbour MPSB",
+		"type": "600_MM",
+		"tag": "MPSB",
 		"points": [
 			{
 				"pos": [2820.40, 11.20, 1690.10],
+				"handleOut": [-6.40, -0.02, -0.16],
 				"fork": {
 					"connectiveTracks": [50]
 				}
@@ -2773,26 +2811,23 @@
 				"pos": [2785.30, 11.10, 1693.30]
 			},
 			{
-				"pos": [2760.10, 11.00, 1692.50]
+				"pos": [2760.10, 11.00, 1693.90]
 			},
 			{
-				"pos": [2752.40, 11.00, 1690.70],
-				"fork": {
-					"connectiveTracks": [75]
-				}
+				"pos": [2752.40, 11.00, 1694.70],
+				"end": true
 			}
 		]
 	},
 	{
 		"num": 74.0,
-		"name": "Anklam Harbour Track 2",
+		"name": "Anklam Harbour ALKB",
 		"type": "750_MM",
+		"tag": "ALKB",
 		"points": [
 			{
-				"pos": [2820.40, 11.20, 1690.10],
-				"fork": {
-					"connectiveTracks": [50]
-				}
+				"pos": [2820.40, 11.20, 1685.50],
+				"end": true
 			},
 			{
 				"pos": [2801.00, 11.20, 1688.70]
@@ -2801,10 +2836,12 @@
 				"pos": [2790.10, 10.90, 1688.30]
 			},
 			{
-				"pos": [2762.20, 11.00, 1687.80]
+				"pos": [2762.20, 11.00, 1688.90]
 			},
 			{
 				"pos": [2752.40, 11.00, 1690.70],
+				"handleIn": [3.30, 0.02, 0.11],
+				"handleOut": [0.0, 0.0, 0.0],
 				"fork": {
 					"connectiveTracks": [75]
 				}
@@ -2815,11 +2852,12 @@
 		"num": 75.0,
 		"name": "Anklam Harbour Bridge ALKB",
 		"type": "750_MM",
+		"tag": "ALKB",
 		"points": [
 			{
 				"pos": [2752.40, 11.00, 1690.70],
 				"fork": {
-					"connectiveTracks": [73, 74]
+					"connectiveTracks": [74]
 				}
 			},
 			{
@@ -2845,6 +2883,7 @@
 		"num": 76.0,
 		"name": "Schmarsow Demmin Exit DKBO",
 		"type": "750_MM",
+		"tag": "DKBO",
 		"points": [
 			{
 				"pos": [264.40, 13.50, 1600.40]
@@ -2873,6 +2912,7 @@
 		"num": 77.0,
 		"name": "Schmarsow Fork-Eastwards DKBO",
 		"type": "750_MM",
+		"tag": "DKBO",
 		"points": [
 			{
 				"pos": [346.90, 14.50, 1633.60],
@@ -2916,6 +2956,7 @@
 		"num": 78.0,
 		"name": "Schmarsow Fork-Southwards DKBO",
 		"type": "750_MM",
+		"tag": "DKBO",
 		"points": [
 			{
 				"pos": [346.90, 14.50, 1633.60],
@@ -2959,6 +3000,7 @@
 		"num": 79.0,
 		"name": "Schmarsow Southern Bend DKBO",
 		"type": "750_MM",
+		"tag": "DKBO",
 		"points": [
 			{
 				"pos": [341.90, 14.10, 1787.10],
@@ -3017,6 +3059,7 @@
 		"num": 80.0,
 		"name": "Schmarsow Southern Bend DKBO",
 		"type": "750_MM",
+		"tag": "DKBO",
 		"points": [
 			{
 				"pos": [584.70, 15.10, 1883.10],
@@ -3072,6 +3115,7 @@
 		"num": 81.0,
 		"name": "Daberkow Stretch DKBO",
 		"type": "750_MM",
+		"tag": "DKBO",
 		"points": [
 			{
 				"pos": [780.20, 14.50, 1860.80],
@@ -3127,6 +3171,7 @@
 		"num": 82.0,
 		"name": "Daberkow-Bartow DKBO",
 		"type": "750_MM",
+		"tag": "DKBO",
 		"points": [
 			{
 				"pos": [888.20, 14.80, 2017.40],
@@ -3179,6 +3224,7 @@
 		"num": 83.0,
 		"name": "Bartow Track 1 DKBO",
 		"type": "750_MM",
+		"tag": "DKBO",
 		"points": [
 			{
 				"pos": [1024.40, 18.40, 2184.20],
@@ -3210,6 +3256,7 @@
 		"num": 84.0,
 		"name": "Bartow Track 2 DKBO",
 		"type": "750_MM",
+		"tag": "DKBO",
 		"points": [
 			{
 				"pos": [1024.40, 18.40, 2184.20],
@@ -3241,6 +3288,7 @@
 		"num": 85.0,
 		"name": "Bartow-Peene Bridge DKBO",
 		"type": "750_MM",
+		"tag": "DKBO",
 		"points": [
 			{
 				"pos": [1003.20, 19.60, 2247.40],
@@ -3296,6 +3344,7 @@
 		"num": 86.0,
 		"name": "Peene Bridge DKBO",
 		"type": "750_MM",
+		"tag": "DKBO",
 		"hideBed": true,
 		"points": [
 			{
@@ -3316,6 +3365,7 @@
 		"num": 87.0,
 		"name": "Landgraben Climb DKBO",
 		"type": "750_MM",
+		"tag": "DKBO",
 		"points": [
 			{
 				"pos": [963.60, 13.00, 2407.70],
@@ -3353,6 +3403,7 @@
 		"num": 88.0,
 		"name": "Kölln Climb DKBO",
 		"type": "750_MM",
+		"tag": "DKBO",
 		"points": [
 			{
 				"pos": [1054.60, 11.80, 2444.70],
@@ -3387,6 +3438,7 @@
 		"num": 89.0,
 		"name": "Wodarg DKBO",
 		"type": "750_MM",
+		"tag": "DKBO",
 		"points": [
 			{
 				"pos": [1109.10, 17.20, 2513.90],
@@ -3436,6 +3488,7 @@
 		"num": 90.0,
 		"name": "Siedenbollentin Northwards DKBO",
 		"type": "750_MM",
+		"tag": "DKBO",
 		"points": [
 			{
 				"pos": [1153.10, 24.30, 2740.80],
@@ -3481,7 +3534,8 @@
 	{
 		"num": 91.0,
 		"name": "Salow-Bresewitz Gbf. MPSB",
-		"type": "750_MM",
+		"type": "600_MM",
+		"tag": "MPSB",
 		"points": [
 			{
 				"pos": [1932.20, 21.80, 3228.50],
@@ -3533,7 +3587,8 @@
 	{
 		"num": 92.0,
 		"name": "Bresewitz Gbf. MPSB Track 1 (Through)",
-		"type": "750_MM",
+		"type": "600_MM",
+		"tag": "MPSB",
 		"points": [
 			{
 				"pos": [1862.40, 21.00, 3086.20],
@@ -3571,7 +3626,8 @@
 	{
 		"num": 93.0,
 		"name": "Bresewitz Gbf. MPSB Track 2 (End)",
-		"type": "750_MM",
+		"type": "600_MM",
+		"tag": "MPSB",
 		"points": [
 			{
 				"pos": [1862.40, 21.00, 3086.20],
@@ -3604,7 +3660,8 @@
 	{
 		"num": 94.0,
 		"name": "Rebelow-Dennnin MPSB",
-		"type": "750_MM",
+		"type": "600_MM",
+		"tag": "MPSB",
 		"points": [
 			{
 				"pos": [1710.80, 16.60, 2603.60],
@@ -3654,6 +3711,7 @@
 		"num": 96.0,
 		"name": "Borgwall DKBO",
 		"type": "750_MM",
+		"tag": "DKBO",
 		"points": [
 			{
 				"pos": [503.70, 15.10, 1665.10],
@@ -3712,6 +3770,7 @@
 		"num": 97.0,
 		"name": "Heydehof DKBO",
 		"type": "750_MM",
+		"tag": "DKBO",
 		"points": [
 			{
 				"pos": [699.70, 16.00, 1663.90],
@@ -3770,6 +3829,7 @@
 		"num": 98.0,
 		"name": "Heydenholz DKBO",
 		"type": "750_MM",
+		"tag": "DKBO",
 		"points": [
 			{
 				"pos": [741.20, 12.70, 1489.50],
@@ -3825,6 +3885,7 @@
 		"num": 99.0,
 		"name": "Jarmen-West DKBO",
 		"type": "750_MM",
+		"tag": "DKBO",
 		"points": [
 			{
 				"pos": [893.20, 13.40, 1382.30],
@@ -3877,6 +3938,7 @@
 		"num": 100.0,
 		"name": "Jarmen Kleinbhf. DKBO Track 1",
 		"type": "750_MM",
+		"tag": "DKBO",
 		"points": [
 			{
 				"pos": [967.80, 12.70, 1279.80],
@@ -3905,6 +3967,7 @@
 		"num": 101.0,
 		"name": "Jarmen Kleinbhf. DKBO Track 2 End",
 		"type": "750_MM",
+		"tag": "DKBO",
 		"points": [
 			{
 				"pos": [977.40, 12.40, 1223.60],
@@ -3927,6 +3990,7 @@
 		"num": 102.0,
 		"name": "Jarmen Kleinbhf. DKBO Track 2 Start",
 		"type": "750_MM",
+		"tag": "DKBO",
 		"points": [
 			{
 				"pos": [967.80, 12.70, 1279.80],
@@ -3961,6 +4025,7 @@
 		"num": 103.0,
 		"name": "Jarmen. DKBO Harbour Track",
 		"type": "750_MM",
+		"tag": "DKBO",
 		"points": [
 			{
 				"pos": [977.40, 12.40, 1223.60],
@@ -3990,6 +4055,7 @@
 		"num": 104.0,
 		"name": "Jarmen DKBO Kleinbhf-Bridge",
 		"type": "750_MM",
+		"tag": "DKBO",
 		"points": [
 			{
 				"pos": [975.70, 11.80, 1208.00],
@@ -4021,6 +4087,7 @@
 		"num": 105.0,
 		"name": "Jarmen DKBO Bridge",
 		"type": "750_MM",
+		"tag": "GJK",
 		"hideBed": true,
 		"points": [
 			{
@@ -4258,6 +4325,7 @@
 		"num": 111,
 		"name": "Siedenbollentin Track 1 DKBO",
 		"type": "750_MM",
+		"tag": "DKBO",
 		"points": [
 			{
 				"pos": [1201.00, 21.90, 2938.30],
@@ -4311,6 +4379,7 @@
 		"num": 112,
 		"name": "Siedenbollentin Track 2 DKBO",
 		"type": "750_MM",
+		"tag": "DKBO",
 		"points": [
 			{
 				"pos": [1201.00, 21.90, 2938.30],
@@ -4364,6 +4433,7 @@
 		"num": 113,
 		"name": "Siedenbollentin Southwards DKBO",
 		"type": "750_MM",
+		"tag": "DKBO",
 		"points": [
 			{
 				"pos": [1175.63, 18.37, 3031.97],
