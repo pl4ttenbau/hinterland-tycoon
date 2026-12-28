@@ -30,12 +30,12 @@ func _connect_residence(house: Residence3D) -> bool:
 		return false
 	var data: ResidenceBuildingData = house.res_bld_obj
 	_clear_residence_connection(house, data)
-	var access: Dictionary = Managers.interchanges.find_access(house.global_position, false)
-	if access.is_empty():
+	var stops: Array[AbstractStation] = StationReach.stops_for(Managers.interchanges.interchanges, house.global_position, false)
+	if stops.is_empty():
 		return false
-	data.connected_interchange = access.interchange
-	data.reachable_stops.assign(access.stops)
-	access.interchange.connections.connect_house(house, data.reachable_stops)
+	data.connected_interchange = stops[0].interchange
+	data.reachable_stops.assign(stops)
+	data.connected_interchange.connections.connect_house(house, data.reachable_stops)
 	return true
 
 func _clear_residence_connection(house: Residence3D, data: ResidenceBuildingData) -> void:

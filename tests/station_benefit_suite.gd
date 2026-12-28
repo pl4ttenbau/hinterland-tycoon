@@ -69,19 +69,19 @@ func test_reach() -> bool:
 	platform.interchange = station
 	bus_stop.interchange = station
 	for cargo: bool in [false, true]:
-		check(platform.reach(cargo) == 90.0 and bus_stop.reach(cargo) == 60.0, "Without buildings: 90 m and 60 m")
+		check(StationReach.of_stop(platform, cargo) == 90.0 and StationReach.of_stop(bus_stop, cargo) == 60.0, "Without buildings: 90 m and 60 m")
 	var house: StationBenefit = StationBenefit.of(0.0, 0.0, 0.0, 10.0)
 	station.add_benefit(StationBenefit.of(0.0, 0.0, 0.0, 5.0))
 	station.add_benefit(StationBenefit.of(0.0, 0.0, 0.0, 5.0))
-	check(platform.reach(false) == 95.0, "Two huts reach no further than one: %f" % platform.reach(false))
+	check(StationReach.of_stop(platform, false) == 95.0, "Two huts reach no further than one: %f" % StationReach.of_stop(platform, false))
 	station.add_benefit(house)
-	check(platform.reach(false) == 100.0 and bus_stop.reach(false) == 60.0, "The station house counts instead, and not for the bus stop")
-	check(platform.reach(true) == 90.0, "None of them reaches further for industries")
+	check(StationReach.of_stop(platform, false) == 100.0 and StationReach.of_stop(bus_stop, false) == 60.0, "The station house counts instead, and not for the bus stop")
+	check(StationReach.of_stop(platform, true) == 90.0, "None of them reaches further for industries")
 	station.remove_benefit(house)
-	check(platform.reach(false) == 95.0, "Without it the huts count again")
+	check(StationReach.of_stop(platform, false) == 95.0, "Without it the huts count again")
 	station.add_benefit(StationBenefit.of(0.0, 0.0, 0.0, 0.0, 10.0))
-	check(platform.reach(true) == 100.0 and platform.reach(false) == 95.0 and bus_stop.reach(true) == 60.0, "A goods shed is for industries only")
-	check(RailStationData.new(3).reach(false) == 90.0, "A platform without a station reaches 90 m")
+	check(StationReach.of_stop(platform, true) == 100.0 and StationReach.of_stop(platform, false) == 95.0 and StationReach.of_stop(bus_stop, true) == 60.0, "A goods shed is for industries only")
+	check(StationReach.of_stop(RailStationData.new(3), false) == 90.0, "A platform without a station reaches 90 m")
 	return true
 
 func test_room() -> bool:

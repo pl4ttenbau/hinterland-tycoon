@@ -86,7 +86,7 @@ provides the road-specific one.
 
 Residences and industries connect once to an interchange using the union of
 its physical stops' 3D catchments: 90 metres around a platform and 60 around a bus or
-tram stop (`AbstractStation.reach()`), the same for homes and industries. Until 2026-12-28
+tram stop (`StationReach`), the same for homes and industries. Until 2026-12-28
 it was 200 for all. To reach further, build another stop that joins the station;
 a [station building](idea-station-buildings.md) adds up to 10 metres to platforms.
 The interchange with the nearest

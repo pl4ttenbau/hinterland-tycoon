@@ -19,9 +19,9 @@ func connect_industries() -> void:
 static func connect_industry(industry: IndustryData) -> void:
 	if not is_instance_valid(Managers.interchanges) or not Managers.interchanges.is_loaded:
 		return
-	var access: Dictionary = Managers.interchanges.find_access(industry.pos, true)
-	if not access.is_empty():
-		access.interchange.connections.connect_industry(industry, access.stops)
+	var stops: Array[AbstractStation] = StationReach.stops_for(Managers.interchanges.interchanges, industry.pos, true)
+	if not stops.is_empty():
+		stops[0].interchange.connections.connect_industry(industry, stops)
 
 func _on_rail_stops_spawned() -> void:
 	connect_industries()

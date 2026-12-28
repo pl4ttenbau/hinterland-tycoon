@@ -199,22 +199,6 @@ func create_runtime_interchange(title: String, town: TownData) -> InterchangeDat
 	by_num[interchange.num] = interchange
 	return interchange
 
-## A building belongs once to the interchange with the closest reachable stop.
-## Retain every reachable stop in that interchange for later boarding/routing.
-## `cargo`: for an industry, not a home.
-func find_access(position: Vector3, cargo: bool) -> Dictionary:
-	var best: Dictionary = {}
-	var best_distance: float = INF
-	for interchange: InterchangeData in interchanges:
-		var reachable: Array[AbstractStation] = interchange.reachable_stops(position, cargo)
-		if reachable.is_empty():
-			continue
-		var distance: float = position.distance_squared_to(reachable[0].position)
-		if best.is_empty() or distance < best_distance or (is_equal_approx(distance, best_distance) and interchange.num < best.interchange.num):
-			best = {"interchange": interchange, "stops": reachable}
-			best_distance = distance
-	return best
-
 func _on_map_towns_loaded(towns: Array[TownData]) -> void:
 	var towns_by_num: Dictionary = {}
 	for town: TownData in towns:

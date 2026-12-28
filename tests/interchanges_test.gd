@@ -334,11 +334,11 @@ func test_station_dialogs(rail_link: RailStop3D, bus: BusStop3D) -> bool:
 func test_catchments(rail: RailStationData, road: RoadStationData, town: TownData) -> void:
 	var catalog: InterchangesLoader = coordinator.interchanges
 	# The platform stands at x = 10. It reaches 90 m, a bus stop 60 m.
-	self.check(catalog.find_access(Vector3(100, 2, 20), false).stops == [rail], "A platform reaches exactly 90 m, and the bus stop not that far")
-	self.check(catalog.find_access(Vector3(100.01, 2, 20), false).is_empty(), "Buildings beyond every stop's reach remain disconnected")
+	self.check(StationReach.stops_for(catalog.interchanges, Vector3(100, 2, 20), false) == [rail], "A platform reaches exactly 90 m, and the bus stop not that far")
+	self.check(StationReach.stops_for(catalog.interchanges, Vector3(100.01, 2, 20), false).is_empty(), "Buildings beyond every stop's reach remain disconnected")
 	var beside: Vector3 = road.position + Vector3(0, 0, 60)
-	self.check(road.interchange.reachable_stops(beside, false).has(road), "A bus stop reaches exactly 60 m")
-	self.check(not road.interchange.reachable_stops(beside + Vector3(0, 0, 0.01), false).has(road), "but no further")
+	self.check(StationReach.stops_reaching(road.interchange, beside, false).has(road), "A bus stop reaches exactly 60 m")
+	self.check(not StationReach.stops_reaching(road.interchange, beside + Vector3(0, 0, 0.01), false).has(road), "but no further")
 	var house := Residence3D.new()
 	house.res_bld_obj = ResidenceBuildingData.new(3, null)
 	self.add_child(house)

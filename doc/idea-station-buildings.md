@@ -50,7 +50,7 @@ The player places buildings near a station: a shelter, a waiting room, a station
   room for 15 people. 5,000 DM.
 
 - **Reach** (user, 2026-12-28): a bare platform reaches homes and industries within 90 m, a bus stop 60 m
-  (`AbstractStation.reach()`). The waiting hut reaches homes 5 m further away, the station house 10 m; the goods shed
+  (`StationReach`). The waiting hut reaches homes 5 m further away, the station house 10 m; the goods shed
   reaches industries 10 m further away, not homes. Only the station's best building counts, and only for platforms;
   otherwise a few cheap huts would cover a whole town again. Building or removing one connects homes and industries anew.
 

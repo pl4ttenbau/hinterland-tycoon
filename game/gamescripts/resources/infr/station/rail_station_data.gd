@@ -4,10 +4,6 @@ class_name RailStationData extends AbstractStation
 ## Looking from the track start toward its end.
 enum PlatformSide { RIGHT, LEFT }
 
-## See reach(). From a station at the edge of a town, such as Friedland's, it covers only the nearest houses.
-## The station's buildings extend it (InterchangeData.extra_reach()).
-const REACH: float = 90.0
-
 @export var platform_side: PlatformSide = PlatformSide.RIGHT
 
 ## The track the platform stands on: AbstractStation.line_num under its rail name. Not stored twice.
@@ -29,9 +25,6 @@ func _init(_num: int = -1, _name: String = "", _town_num: int = -1):
 
 func domain() -> StringName:
 	return EnumInfrDomain.RAIL
-
-func reach(cargo: bool) -> float:
-	return REACH + (interchange.extra_reach(cargo) if interchange != null else 0.0)
 
 func get_inventory_view() -> InventoryEntity3D:
 	return Managers.stations.get_station_3d_with_num(self.num) if is_instance_valid(Managers.stations) else null

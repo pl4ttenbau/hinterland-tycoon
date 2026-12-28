@@ -1,5 +1,6 @@
 ## What one building does for its station: passengers wait longer there, more of them, or more cargo, find room, and its
-## platforms reach further. InterchangeData adds up patience and room of all its buildings; of the reach only the best counts.
+## platforms reach further. InterchangeData adds up patience and room of all its buildings; of the reach only the best counts
+## (StationReach).
 @icon("res://assets/icons/icon_station_white.png")
 class_name StationBenefit extends Resource
 
@@ -10,7 +11,7 @@ class_name StationBenefit extends Resource
 @export_range(0.0, 500.0, 1.0, "or_greater") var passenger_room: float = 0.0
 ## Room for this many more units of cargo.
 @export_range(0.0, 500.0, 1.0, "or_greater") var cargo_room: float = 0.0
-## The station's platforms reach homes this much further, in metres (RailStationData.reach()). Bus stops don't.
+## The station's platforms reach homes this much further, in metres (StationReach). Bus stops don't.
 @export_range(0.0, 50.0, 1.0, "or_greater", "suffix:m") var passenger_reach: float = 0.0
 ## The same for industries.
 @export_range(0.0, 50.0, 1.0, "or_greater", "suffix:m") var cargo_reach: float = 0.0
