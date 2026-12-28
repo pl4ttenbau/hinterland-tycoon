@@ -54,6 +54,11 @@ static func create_transform(pos: Vector3, rot: Vector3, scale: Vector3) -> Tran
 	return Transform3D(base, pos)
 
 #region GPS Coords
+const UtmProjection = preload("res://game/gamescripts/utils/utm_projection.gd")
+# Six-decimal GPS text (as displayed by the cursor) may move a boundary point
+# by a few centimetres. Snap only that small projected rounding margin.
+const PROJECTED_BOUNDARY_EPSILON_METRES := 0.1
+
 ## Parses decimal degrees in latitude, longitude order. Invalid input is empty.
 static func gps_coords_str_to_float_arr(gps_coords_str: String) -> Array[float]:
 	var parts: PackedStringArray = gps_coords_str.strip_edges().split(",", true)
@@ -74,7 +79,7 @@ static func gps_coords_str_to_float_arr(gps_coords_str: String) -> Array[float]:
 	return coords
 
 ## Returns fractional heightmap sample coordinates, including rasterOffset.
-## The two GPS corners identify the outer sample centres, so N samples have
+## The geographic or projected corners identify the outer sample centres, so N samples have
 ## N-1 intervals. +X is east; +Y here becomes world +Z (south).
 ## Multiply by Terrain3D.vertex_spacing to get world-space coordinates.
 ## Invalid data or a point outside the map returns an infinite vector.
@@ -87,6 +92,26 @@ static func gps_coords_to_map_pos(gps_coords: Array[float], map_pos_size: MapSiz
 	if not map_error.is_empty():
 		Loggie.warn("Cannot convert GPS position: %s" % map_error)
 		return invalid
+	if map_pos_size.projected_bounds != null:
+		var projected := map_pos_size.projected_bounds
+		var utm := UtmProjection.gps_to_utm(gps_coords, projected.crs)
+		if utm.is_empty():
+			Loggie.warn("Cannot project GPS position to %s" % projected.crs)
+			return invalid
+		var west: float = projected.top_left[0]
+		var east: float = projected.bottom_right[0]
+		var north: float = projected.top_left[1]
+		var south: float = projected.bottom_right[1]
+		var epsilon := PROJECTED_BOUNDARY_EPSILON_METRES
+		if utm[0] < west - epsilon or utm[0] > east + epsilon \
+				or utm[1] < south - epsilon or utm[1] > north + epsilon:
+			Loggie.warn("GPS position is outside this map's projected bounds")
+			return invalid
+		return _fractions_to_map_pos(
+			clampf(inverse_lerp(west, east, utm[0]), 0.0, 1.0),
+			clampf(inverse_lerp(north, south, utm[1]), 0.0, 1.0),
+			map_pos_size
+		)
 	var bounds: MapLongLat = map_pos_size.long_lat
 	var north: float = bounds.top
 	var south: float = bounds.bottom
@@ -100,22 +125,31 @@ static func gps_coords_to_map_pos(gps_coords: Array[float], map_pos_size: MapSiz
 		return invalid
 	var x_fraction: float = (longitude - west) / (east - west)
 	var z_fraction: float = (north - latitude) / (north - south)
+	return _fractions_to_map_pos(x_fraction, z_fraction, map_pos_size)
+
+static func _fractions_to_map_pos(x_fraction: float, z_fraction: float, map_pos_size: MapSizeAndPosData) -> Vector2:
 	return Vector2(
 		x_fraction * (map_pos_size.raster_width - 1.0) + map_pos_size.raster_offset[0],
 		z_fraction * (map_pos_size.raster_height - 1.0) + map_pos_size.raster_offset[1]
 	)
 
 static func gps_map_validation_error(map_pos_size: MapSizeAndPosData) -> String:
-	if map_pos_size == null or map_pos_size.long_lat == null:
+	if map_pos_size == null:
+		return "missing map metadata"
+	if map_pos_size.raster_size.size() != 2 or map_pos_size.raster_offset.size() != 2:
+		return "incomplete map metadata"
+	if map_pos_size.raster_width < 2 or map_pos_size.raster_height < 2:
+		return "invalid map bounds or raster size"
+	if map_pos_size.projected_bounds != null:
+		return map_pos_size.projected_bounds.validation_error()
+	if map_pos_size.long_lat == null:
 		return "missing map metadata"
 	var bounds: MapLongLat = map_pos_size.long_lat
-	if bounds.topLeft.size() != 2 or bounds.bottomRight.size() != 2 \
-			or map_pos_size.raster_size.size() != 2 or map_pos_size.raster_offset.size() != 2:
+	if bounds.topLeft.size() != 2 or bounds.bottomRight.size() != 2:
 		return "incomplete map metadata"
 	if not is_finite(bounds.top) or not is_finite(bounds.bottom) \
 			or not is_finite(bounds.left) or not is_finite(bounds.right) \
-			or bounds.top <= bounds.bottom or bounds.right <= bounds.left \
-			or map_pos_size.raster_width < 2 or map_pos_size.raster_height < 2:
+			or bounds.top <= bounds.bottom or bounds.right <= bounds.left:
 		return "invalid map bounds or raster size"
 	return ""
 
@@ -139,9 +173,16 @@ static func world_pos_to_gps_coords(world_xz: Vector2, vertex_spacing: float, ma
 			or world_xz.x < northwest.x or world_xz.x > southeast.x \
 			or world_xz.y < northwest.y or world_xz.y > southeast.y:
 		return []
-	var bounds: MapLongLat = map_pos_size.long_lat
 	var x_fraction: float = inverse_lerp(northwest.x, southeast.x, world_xz.x)
 	var z_fraction: float = inverse_lerp(northwest.y, southeast.y, world_xz.y)
+	if map_pos_size.projected_bounds != null:
+		var projected := map_pos_size.projected_bounds
+		var utm: Array[float] = [
+			lerpf(projected.top_left[0], projected.bottom_right[0], x_fraction),
+			lerpf(projected.top_left[1], projected.bottom_right[1], z_fraction)
+		]
+		return UtmProjection.utm_to_gps(utm, projected.crs)
+	var bounds: MapLongLat = map_pos_size.long_lat
 	return [
 		lerpf(bounds.top, bounds.bottom, z_fraction),
 		lerpf(bounds.left, bounds.right, x_fraction)

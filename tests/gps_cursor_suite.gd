@@ -1,6 +1,8 @@
 ## godot --headless --path . --script res://tests/gps_cursor_test.gd -- --no-mcp
 extends Node
 
+const UtmProjection = preload("res://game/gamescripts/utils/utm_projection.gd")
+
 class FixtureCursor:
 	extends WorldCursor3D
 	var metadata: MapSizeAndPosData
@@ -24,7 +26,7 @@ func check(ok: bool, message: String) -> void:
 
 func _run() -> void:
 	get_tree().create_timer(30.0).timeout.connect(func() -> void: get_tree().quit(1))
-	for method: String in ["test_conversion", "test_input", "test_cursor", "test_world_lookup", "test_slope", "test_industry_marker"]:
+	for method: String in ["test_conversion", "test_projected_conversion", "test_mpsb_harz_projection", "test_utm_zones", "test_projected_metadata", "test_input", "test_cursor", "test_world_lookup", "test_slope", "test_industry_marker"]:
 		check(call(method) == true, method + " completes without a runtime error")
 	print("GPS cursor tests: %d checks, %d failures" % [checks, failures])
 	get_tree().quit(1 if failures else 0)
@@ -53,6 +55,7 @@ func test_conversion() -> bool:
 	check(WorldUtils.world_pos_to_gps_coords(Vector2(0, 8), 1.0, map).is_empty(), "Inverse rejects degenerate metadata")
 	var gdansk: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://world/gdansk/jsondata/mapinfo.json"))
 	var actual := MapSizeAndPosData.of_dict(gdansk["sizeAndPos"])
+	check(actual.projected_bounds == null, "Legacy metadata has no projection")
 	var actual_offset := Vector2(actual.raster_offset[0], actual.raster_offset[1])
 	check(WorldUtils.gps_coords_to_map_pos([54.37, 18.66], actual) == actual_offset, "Gdansk NW")
 	check(WorldUtils.gps_coords_to_map_pos([54.0465, 19.213], actual) == actual_offset + Vector2(3599, 3599), "Gdansk SE")
@@ -60,6 +63,154 @@ func test_conversion() -> bool:
 	check(town.distance_to(actual_offset + Vector2(2961.75312, 1728.52238)) < 0.02, "Nowy Dwor GPS matches the heightmap sample grid")
 	var origin_coords: Array[float] = WorldUtils.world_pos_to_gps_coords(Vector2.ZERO, 1.0, actual)
 	check(origin_coords.size() == 2 and "%.6f, %.6f" % origin_coords == "54.208205, 18.936577", "Gdansk cursor at the saved world origin")
+	return true
+
+func _check_gps(actual: Array[float], expected: Array[float], message: String) -> void:
+	# Do not use Vector2 for decimal degrees: it loses precision near the poles.
+	check(actual.size() == 2 and absf(actual[0] - expected[0]) < 0.0000001 \
+		and absf(actual[1] - expected[1]) < 0.0000001, message + " (got %s)" % [actual])
+
+func test_projected_conversion() -> bool:
+	var map_data := MapData.parse("franzburger")
+	check(map_data != null and map_data.size_and_pos != null, "Read Franzburger's actual map metadata")
+	if map_data == null or map_data.size_and_pos == null:
+		return false
+	var map := map_data.size_and_pos
+	check(map.projected_bounds != null and map.projected_bounds.crs == "EPSG:25832", "Projected CRS loads from mapinfo.json")
+	check(WorldUtils.gps_map_validation_error(map).is_empty(), "Franzburger projected metadata is valid")
+	# The calibrated terrain's vertex spacing is 1.0; these references are from
+	# independent georeferencing, not from the inverse function under test.
+	var landmarks: Array = [
+		["Liebitz", [54.39951, 13.21327], Vector2(1287.88, -964.08)],
+		["Poseritz church", [54.29811, 13.27669], Vector2(1574.14, -306.49)],
+		["Klein Stubben chalk pit", [54.32395, 13.31692], Vector2(1719.68, -487.36)]
+	]
+	for landmark: Array in landmarks:
+		var gps: Array[float] = []
+		gps.assign(landmark[1])
+		var pos := WorldUtils.gps_coords_to_map_pos(gps, map)
+		check(pos.distance_to(landmark[2]) < 0.02, "%s: calibrated position %v" % [landmark[0], pos])
+		print("%s: X %.5f, Z %.5f" % [landmark[0], pos.x, pos.y])
+		_check_gps(WorldUtils.world_pos_to_gps_coords(pos, 1.0, map), gps, landmark[0] + " GPS round trip")
+	# Independent PROJ coordinates of all four sample-centre corners. The NE
+	# longitude lies east of longLat.bottomRight: longLat is not a GPS crop.
+	var corners: Array = [
+		[[54.459841853857, 12.394524813600], Vector2(-1900, -1193)],
+		[[54.428297818193, 13.374280331050], Vector2(1899, -1193)],
+		[[54.101118191914, 12.365130776559], Vector2(-1900, 1192)],
+		[[54.069985285945, 13.336460167010], Vector2(1899, 1192)]
+	]
+	for corner: Array in corners:
+		var gps: Array[float] = []
+		gps.assign(corner[0])
+		var sample: Vector2 = corner[1]
+		var spacing := 1.3
+		var pos := WorldUtils.gps_coords_to_map_pos(gps, map)
+		check(pos.distance_to(sample) < 0.001, "GPS corner maps to outer sample centre %v" % sample)
+		var inverse := WorldUtils.world_pos_to_gps_coords(sample * spacing, spacing, map)
+		_check_gps(inverse, gps, "Corner inverse with non-unit vertex spacing")
+		check(WorldUtils.gps_coords_to_map_pos(inverse, map).distance_to(sample) < 0.001, "Corner round trip stays inside")
+		var rounded := WorldUtils.gps_coords_str_to_float_arr("%.6f, %.6f" % inverse)
+		check(WorldUtils.gps_coords_to_map_pos(rounded, map).distance_to(sample) < 0.01, "Six-decimal cursor text stays at the boundary")
+	# Geographic coordinates intentionally inside the legacy rectangle but
+	# beyond the actual projected north/south boundaries.
+	# Also check points two metres beyond each projected edge (from PROJ).
+	for raw_gps: Array in [
+		[54.45, 13.33], [54.08, 12.40],
+		[54.280484924993, 12.379716753766], [54.249145373247, 13.355297626540],
+		[54.445992285598, 12.856177399120], [54.087413573020, 12.822804894573]
+	]:
+		var outside_gps: Array[float] = []
+		outside_gps.assign(raw_gps)
+		check(not WorldUtils.gps_coords_to_map_pos(outside_gps, map).is_finite(), "Reject GPS outside projected raster: %s" % [outside_gps])
+	for pos: Vector2 in [Vector2(-1901, 0), Vector2(1900, 0), Vector2(0, -1194), Vector2(0, 1193)]:
+		check(WorldUtils.world_pos_to_gps_coords(pos, 1.0, map).is_empty(), "Reject world position outside sample centres: %v" % pos)
+	var interior := Vector2(-410.375, 723.625)
+	var spacing := 2.75
+	var gps := WorldUtils.world_pos_to_gps_coords(interior * spacing, spacing, map)
+	check(WorldUtils.gps_coords_to_map_pos(gps, map).distance_to(interior) < 0.001, "Fractional sample/world round trip respects offset and spacing")
+	check(WorldUtils.world_pos_to_gps_coords(Vector2.ZERO, 0.0, map).is_empty(), "Projected inverse rejects invalid spacing")
+	map.long_lat = null
+	check(WorldUtils.gps_coords_to_map_pos([54.39951, 13.21327], map).distance_to(Vector2(1287.88, -964.08)) < 0.02, "Projected-only metadata does not require longLat")
+	return true
+
+func test_mpsb_harz_projection() -> bool:
+	# PROJ inverses of independently terrain-fitted UTM sample centres. These
+	# test the coordinate conversion and raster convention, not survey accuracy.
+	var cases: Array = [
+		["mpsb", 3072, [
+			[[54.0756823879, 13.1572047331], Vector2.ZERO],
+			[[53.6960085364, 13.7241976853], Vector2(3071, 3071)],
+			[[53.9324971519, 13.2419642375], Vector2(500.25, 1200.75)]
+		]],
+		["harzmountains", 4096, [
+			[[51.9077105708, 10.5453634138], Vector2.ZERO],
+			[[51.7086106515, 10.8518480904], Vector2(4095, 4095)],
+			[[51.8501457901, 10.5817806787], Vector2(500.25, 1200.75)]
+		]]
+	]
+	for fixture: Array in cases:
+		var key: String = fixture[0]
+		var size: int = fixture[1]
+		var map_data := MapData.parse(key)
+		if map_data == null or map_data.size_and_pos == null:
+			check(false, key + " metadata loads")
+			continue
+		var map := map_data.size_and_pos
+		check(map.projected_bounds != null and map.projected_bounds.crs == "EPSG:25832", key + " uses UTM 32N")
+		check(map.raster_size == [size, size] and map.raster_offset == [0, 0], key + " preserves original raster size and offset")
+		for point: Array in fixture[2]:
+			var gps: Array[float] = []
+			gps.assign(point[0])
+			var sample: Vector2 = point[1]
+			var actual := WorldUtils.gps_coords_to_map_pos(gps, map)
+			check(actual.distance_to(sample) < 0.001, key + " projected sample %v" % sample)
+			_check_gps(WorldUtils.world_pos_to_gps_coords(sample, 1.0, map), gps, key + " inverse projected sample %v" % sample)
+	return true
+
+func test_utm_zones() -> bool:
+	# Independent PROJ references, including another zone, the southern
+	# hemisphere's false northing and a zone extending across the antimeridian.
+	var references: Array = [
+		["EPSG:25832", [54.39951, 13.21327], [773447.334007, 6036153.918242]],
+		["EPSG:32634", [54.2146299, 19.1150846], [377088.088610651, 6009042.258446638]],
+		["EPSG:32756", [-33.8688, 151.2093], [334368.633648097, 6250948.345385009]],
+		["EPSG:32660", [0.0, -179.9], [845121.945909950, 0.0]]
+	]
+	for reference: Array in references:
+		var crs: String = reference[0]
+		var gps: Array[float] = []
+		var utm: Array[float] = []
+		gps.assign(reference[1])
+		utm.assign(reference[2])
+		var actual := UtmProjection.gps_to_utm(gps, crs)
+		check(actual.size() == 2 and absf(actual[0] - utm[0]) < 0.01 and absf(actual[1] - utm[1]) < 0.01, crs + " matches PROJ (got %s)" % [actual])
+		_check_gps(UtmProjection.utm_to_gps(utm, crs), gps, crs + " inverse matches PROJ")
+		_check_gps(UtmProjection.utm_to_gps(actual, crs), gps, crs + " round trip")
+	check(UtmProjection.gps_to_utm([85.0, 13.0], "EPSG:32632").is_empty(), "Reject latitude outside UTM coverage")
+	check(UtmProjection.gps_to_utm([NAN, 13.0], "EPSG:25832").is_empty(), "Reject non-finite GPS")
+	check(UtmProjection.gps_to_utm([54.0, 13.0], "EPSG:3857").is_empty(), "Reject unsupported CRS")
+	return true
+
+func test_projected_metadata() -> bool:
+	var fixture := {
+		"longLat": {"topLeft": [54.0, 18.0], "bottomRight": [53.0, 20.0]},
+		"rasterSize": [5, 3], "rasterOffset": [-2, 7]
+	}
+	# A declared but unusable projection is an error, never a fallback to longLat.
+	for invalid: Variant in [
+		null, {}, "EPSG:25832",
+		{"crs": "EPSG:3857", "topLeft": [720000, 6040000], "bottomRight": [783700, 6000000], "pixelReference": "sampleCenters"},
+		{"crs": "EPSG:25832", "topLeft": [720000, 6040000], "bottomRight": [783700, 6000000], "pixelReference": "pixelEdges"},
+		{"crs": "EPSG:25832", "topLeft": [720000], "bottomRight": [783700, 6000000], "pixelReference": "sampleCenters"},
+		{"crs": "EPSG:25832", "topLeft": [720000, 6040000], "bottomRight": [720000, 6000000], "pixelReference": "sampleCenters"},
+		{"crs": "EPSG:25832", "topLeft": [720000, INF], "bottomRight": [783700, 6000000], "pixelReference": "sampleCenters"}
+	]:
+		fixture["projectedBounds"] = invalid
+		var map := MapSizeAndPosData.of_dict(fixture)
+		check(not WorldUtils.gps_map_validation_error(map).is_empty(), "Invalid declared projection fails validation: %s" % [invalid])
+		check(not WorldUtils.gps_coords_to_map_pos([53.5, 19.0], map).is_finite(), "No silent geographic fallback")
+		check(WorldUtils.world_pos_to_gps_coords(Vector2(0, 8), 1.0, map).is_empty(), "Invalid projected inverse fails safely")
 	return true
 
 func test_input() -> bool:
@@ -95,6 +246,19 @@ func test_cursor() -> bool:
 		"rasterSize": [5, 3], "rasterOffset": [2, 3]})
 	var previous_world: WorldMapScene = GlobalState.world_container
 	GlobalState.world_container = null
+	# A projected S-hemisphere fixture centred on the independent Sydney UTM
+	# reference, using the existing 10-unit spaced terrain and transformed parent.
+	var legacy_metadata := cursor.metadata
+	cursor.metadata = MapSizeAndPosData.of_dict({
+		"projectedBounds": {"crs": "EPSG:32756", "pixelReference": "sampleCenters",
+			"topLeft": [334168.633648097, 6251048.345385009],
+			"bottomRight": [334568.633648097, 6250848.345385009]},
+		"rasterSize": [5, 3], "rasterOffset": [2, 3]})
+	cursor.gps_coords = "-33.8688, 151.2093"
+	cursor.do_apply_gps_coords_pos()
+	check(cursor.global_position.is_equal_approx(Vector3(40, -3.5, 40)), "Projected cursor uses terrain height, offset, spacing, and global position")
+	check(cursor.gps_current_gps == "-33.868800, 151.209300", "Projected current GPS reverses editor placement")
+	cursor.metadata = legacy_metadata
 	cursor.gps_coords = "53.5,19"
 	cursor.do_apply_gps_coords_pos()
 	check(cursor.global_position.is_equal_approx(Vector3(40, -3.5, 40)), "Editor cursor uses terrain height, spacing and global position without runtime world")
