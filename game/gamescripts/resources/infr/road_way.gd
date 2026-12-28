@@ -25,11 +25,13 @@ static func of(_num: int, _type: String) -> RoadData:
 ## Runtime only, derived from the neighbouring roads: never exported or saved.
 var start_heading: Vector3 = Vector3.ZERO
 var end_heading: Vector3 = Vector3.ZERO
+
 ## Horizontal length of the end handle that carries each heading, in metres; 0 uses smoothing's own
 ## length (a third of the chord to the neighbouring node), capped at MAX_END_HANDLE. A shorter handle
 ## turns the road into the heading closer to the joint, so it swings out less (see RoadJoints).
 var start_handle_length: float = 0.0
 var end_handle_length: float = 0.0
+
 ## How far before each end the road's mesh stops, in metres, where it meets other roads; 0 for a
 ## free end. At a sharp corner a RoadCorner3D draws the gap along a rounded line (RoadCorner); at a
 ## crossing a RoadCrossing3D patch covers it (RoadCrossing). Vehicles turning between two such ends
@@ -37,6 +39,7 @@ var end_handle_length: float = 0.0
 ## offsets keep measuring along it. Set by RoadJoints; runtime only, never saved.
 var start_corner_trim: float = 0.0
 var end_corner_trim: float = 0.0
+
 ## How the road's texture lies along it, so it carries on across joints into the neighbouring roads
 ## instead of starting again at each road (RoadJoints.chain_textures()): the texture position, in
 ## metres, at the curve's start, and whether it counts down along the curve (a neighbour drawn the
