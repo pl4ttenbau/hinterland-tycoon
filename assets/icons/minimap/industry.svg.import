@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dgifetba18dgl"
-path="res://.godot/imported/rail_depot.svg-e8025d11c061a438ded48479241ad2ca.ctex"
+uid="uid://b5krl86c2oki3"
+path="res://.godot/imported/industry.svg-8b02e4fc514585895889ad009f23c1af.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/icons/minimap/rail_depot.svg"
-dest_files=["res://.godot/imported/rail_depot.svg-e8025d11c061a438ded48479241ad2ca.ctex"]
+source_file="res://assets/icons/minimap/industry.svg"
+dest_files=["res://.godot/imported/industry.svg-8b02e4fc514585895889ad009f23c1af.ctex"]
 
 [params]
 

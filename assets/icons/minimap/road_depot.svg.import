@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://myho50rp4a2f"
-path="res://.godot/imported/player.svg-d809ebccb6ad10f77528ecd62d06532c.ctex"
+uid="uid://dv5c1a11qmeqe"
+path="res://.godot/imported/road_depot.svg-1a1ecbc193158ecae28f805f5b59f3fe.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/icons/minimap/player.svg"
-dest_files=["res://.godot/imported/player.svg-d809ebccb6ad10f77528ecd62d06532c.ctex"]
+source_file="res://assets/icons/minimap/road_depot.svg"
+dest_files=["res://.godot/imported/road_depot.svg-1a1ecbc193158ecae28f805f5b59f3fe.ctex"]
 
 [params]
 

@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://game/gamescripts/ui/minimap/minimap.gd" id="1_script"]
 [ext_resource type="Shader" path="res://assets/packed/shaders/minimap_ground.gdshader" id="2_ground"]
 [ext_resource type="Script" path="res://game/gamescripts/ui/minimap/minimap_rim.gd" id="3_rim"]
-[ext_resource type="Texture2D" uid="uid://myho50rp4a2f" path="res://assets/ui/icons/minimap/player.svg" id="4_player"]
+[ext_resource type="Texture2D" uid="uid://myho50rp4a2f" path="res://assets/icons/minimap/player.svg" id="4_player"]
 [ext_resource type="Script" path="res://game/gamescripts/ui/minimap/minimap_ground.gd" id="5_ground"]
 [ext_resource type="Script" path="res://game/gamescripts/ui/minimap/minimap_icons.gd" id="6_icons"]
 [ext_resource type="Shader" path="res://assets/packed/shaders/minimap_line.gdshader" id="7_line"]

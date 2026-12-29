@@ -50,7 +50,7 @@ across a junction. Colours and widths are in the materials in `minimap.tscn`.
 
 ## Icons
 
-The pictures are in `assets/ui/icons/minimap/`. A place on the map has its icon where it is. A place outside sticks to the
+The pictures are in `assets/icons/minimap/`. A place on the map has its icon where it is. A place outside sticks to the
 edge and shows the way there, but only up to 500 m beyond the edge (`MinimapIcons.EDGE_REACH`); its icon gets smaller with
 the distance and fades out at the end. So on foot icons reach about 630 m from the player, at full speed about 1.15 km.
 

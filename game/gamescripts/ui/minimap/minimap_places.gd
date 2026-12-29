@@ -4,11 +4,11 @@
 ## A new kind of icon is a new function here, added to all().
 class_name MinimapPlaces extends RefCounted
 
-const STATION: Texture2D = preload("res://assets/ui/icons/minimap/station.svg")
-const TOWN: Texture2D = preload("res://assets/ui/icons/minimap/town_center.svg")
-const INDUSTRY: Texture2D = preload("res://assets/ui/icons/minimap/industry.svg")
-const RAIL_DEPOT: Texture2D = preload("res://assets/ui/icons/minimap/rail_depot.svg")
-const ROAD_DEPOT: Texture2D = preload("res://assets/ui/icons/minimap/road_depot.svg")
+const STATION: Texture2D = preload("res://assets/icons/minimap/station.svg")
+const TOWN: Texture2D = preload("res://assets/icons/minimap/town_center.svg")
+const INDUSTRY: Texture2D = preload("res://assets/icons/minimap/industry.svg")
+const RAIL_DEPOT: Texture2D = preload("res://assets/icons/minimap/rail_depot.svg")
+const ROAD_DEPOT: Texture2D = preload("res://assets/icons/minimap/road_depot.svg")
 
 
 ## Every place of the running map. Later ones are drawn over earlier ones, so stations, which the player looks for most,
