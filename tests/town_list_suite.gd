@@ -23,7 +23,7 @@ func check(condition: bool, message: String) -> void:
 func run(scene_tree: SceneTree) -> int:
 	tree = scene_tree
 	GameTypes.ensure_initialized()
-	for test: StringName in [&"test_town_stations", &"test_rows", &"test_list", &"test_sorting", &"test_key", &"test_dialog", &"test_open_town", &"test_station_rows", &"test_station_list", &"test_figure_values", &"test_connected_share", &"test_figures_on_screen", &"test_open_station", &"test_pick_stop"]:
+	for test: StringName in [&"test_town_stations", &"test_rows", &"test_list", &"test_sorting", &"test_calm_redraw", &"test_wheel", &"test_key", &"test_dialog", &"test_open_town", &"test_station_rows", &"test_station_list", &"test_figure_values", &"test_connected_share", &"test_figures_on_screen", &"test_open_station", &"test_pick_stop"]:
 		if await call(test) != true:
 			check(false, "%s aborted" % test)
 	print("Town list tests: %d passed, %d failures" % [passed, failures])
@@ -167,6 +167,91 @@ func test_sorting() -> bool:
 	check(names.call()[0] == "Nevelsk", "and turn around to Z")
 	table.column_title_clicked.emit(TownList.Column.STATIONS, MOUSE_BUTTON_RIGHT)
 	check(names.call()[0] == "Nevelsk" and table.get_column_title(TownList.Column.STATIONS) == "Stations", "Only the left button sorts")
+	viewport.free()
+	return true
+
+# A redraw keeps the rows and only changes them (DataTable). Under the mouse they also keep their places.
+func test_calm_redraw() -> bool:
+	var aniva: TownData = _town("Aniva")
+	var korsakov: TownData = _town("Korsakov")
+	var nevelsk: TownData = _town("Nevelsk")
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(800, 600)
+	tree.root.add_child(viewport)
+	var list: TownList = (load("res://scenes/ui/dialogs/towns/town_list.tscn") as PackedScene).instantiate()
+	list.use_given = true
+	var at_aniva: InterchangeData = _interchange(aniva, 2)
+	list.towns = [aniva, korsakov, nevelsk] as Array[TownData]
+	list.interchanges = [at_aniva, _interchange(korsakov, 5)] as Array[InterchangeData]
+	viewport.add_child(list)
+	await tree.process_frame
+
+	var table: Tree = list.get_node("%TownsTable")
+	var timer: Timer = list.get_node("%RefreshTimer")
+	var names := func() -> Array[String]:
+		var shown: Array[String] = []
+		for item: TreeItem in table.get_root().get_children():
+			shown.append(item.get_text(TownList.Column.NAME))
+		return shown
+	table.column_title_clicked.emit(TownList.Column.WAITING, MOUSE_BUTTON_LEFT)
+	check(names.call() == (["Korsakov", "Aniva", "Nevelsk"] as Array[String]), "Most waiting first: %s" % [names.call()])
+	var row: TreeItem = table.get_root().get_child(1)
+	list.select_town(aniva)
+
+	table.mouse_entered.emit()
+	check(at_aniva.inventory.change_stack(&"passenger", 900, 7), "Seven more arrive in Aniva")
+	list.towns.append(_town("Dolinsk"))
+	timer.timeout.emit()
+	check(names.call() == (["Korsakov", "Aniva", "Nevelsk", "Dolinsk"] as Array[String]), "Under the mouse no row moves, new ones come last: %s" % [names.call()])
+	check(is_instance_valid(row) and row == table.get_root().get_child(1) and row.get_text(TownList.Column.WAITING) == "9", "The same row shows the new number")
+
+	table.mouse_exited.emit()
+	timer.timeout.emit()
+	check(names.call()[0] == "Aniva" and table.get_root().get_child(0) == row, "Without the mouse the row moves to its place: %s" % [names.call()])
+	check(table.get_selected() == row and list.selected_town() == aniva, "and stays selected")
+
+	list.towns.erase(korsakov)
+	list.refresh()
+	check(not names.call().has("Korsakov") and table.get_root().get_child_count() == 3, "A town that is gone loses its row: %s" % [names.call()])
+	check(is_instance_valid(row) and table.get_selected() == row, "The others keep theirs")
+	viewport.free()
+	return true
+
+# The mouse wheel glides (DataTable): not there at once, but after GLIDE_SECONDS; clicks add up.
+func test_wheel() -> bool:
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(800, 600)
+	tree.root.add_child(viewport)
+	var list: TownList = (load("res://scenes/ui/dialogs/towns/town_list.tscn") as PackedScene).instantiate()
+	list.use_given = true
+	for num: int in range(100):
+		list.towns.append(_town("Town %d" % num))
+	viewport.add_child(list)
+	list.size = Vector2(700, 400)
+	for frame: int in range(3):
+		await tree.process_frame
+
+	var table: Tree = list.get_node("%TownsTable")
+	var bar: VScrollBar = list._scroll_bar()
+	check(bar != null and bar.visible and bar.max_value > bar.page, "A hundred towns need scrolling")
+	if bar == null:
+		viewport.free()
+		return true
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	click.pressed = true
+	var step: float = bar.page * DataTable.WHEEL_PART
+	table.gui_input.emit(click)
+	check(bar.value < step, "It does not jump: %f" % bar.value)
+	table.gui_input.emit(click)
+	await tree.create_timer(DataTable.GLIDE_SECONDS + 0.2).timeout
+	check(absf(bar.value - 2.0 * step) < 1.0, "Two clicks go two steps: %f, expected %f" % [bar.value, 2.0 * step])
+
+	click.button_index = MOUSE_BUTTON_WHEEL_UP
+	for turn: int in range(5):
+		table.gui_input.emit(click)
+	await tree.create_timer(DataTable.GLIDE_SECONDS + 0.2).timeout
+	check(is_zero_approx(bar.value), "Back up it stops at the top: %f" % bar.value)
 	viewport.free()
 	return true
 
