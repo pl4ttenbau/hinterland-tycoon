@@ -7,6 +7,7 @@
 ##   MinimapGround  draws the land
 ##   MinimapLines   draws roads and tracks, and the way ahead of the player's vehicle
 ##   MinimapIcons   draws stations, towns, industries and depots (MinimapPlaces finds them)
+##   MinimapLabels  writes the names of towns below their icons
 ##   MinimapRim     draws the rim with N, E, S and W
 ## All drawing parts get the same view, so they always fit together. doc/minimap.md has the overview.
 class_name Minimap extends Control
@@ -17,6 +18,7 @@ var zoom := MinimapZoom.new()
 @onready var _ground: MinimapGround = %Ground
 @onready var _lines: MinimapLines = %Lines
 @onready var _icons: MinimapIcons = %Icons
+@onready var _labels: MinimapLabels = %Labels
 @onready var _rim: MinimapRim = %Rim
 
 
@@ -50,4 +52,6 @@ func refresh() -> void:
 	_ground.show_view(view)
 	_lines.show_view(view)
 	_icons.show_view(view)
+	_labels.places = _icons.places
+	_labels.show_view(view)
 	_rim.show_view(view)

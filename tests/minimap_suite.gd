@@ -28,6 +28,7 @@ func run(tree: SceneTree) -> int:
 	_test_ribbon()
 	_test_line_layer(map)
 	_test_route(tree, map)
+	_test_labels(tree)
 	for part: Node in [map] + map.find_children("*", "Control", true, false):
 		check((part as Control).mouse_filter == Control.MOUSE_FILTER_IGNORE, "Clicks go through %s into the world" % part.name)
 	map.free()
@@ -257,3 +258,24 @@ func _test_route(tree: SceneTree, map: Minimap) -> void:
 	check(layer.mesh == null, "Getting out hides it")
 	bus.free()
 	path.free()
+
+
+## Towns have their name below the icon, as long as it fits into the round map.
+func _test_labels(tree: SceneTree) -> void:
+	var centre: Town3D = load(WorldTowns.TOWN_ROOT_SCENE_PATH).instantiate()
+	centre.town = TownData.of("Elend", Vector2(3, 4))
+	tree.root.add_child(centre)
+	centre.global_position = Vector3(30, 5, 40)
+	var towns: Array[MinimapPlace] = MinimapPlaces.towns([centre])
+	check(towns.size() == 1 and towns[0].label == "Elend" and towns[0].place == Vector2(30, 40), "A town has its name, where its centre stands")
+	centre.free()
+	var box: Rect2 = MinimapLabels.label_box(Vector2(10, 0), Vector2(50, 16))
+	check(is_equal_approx(box.get_center().x, 10.0) and box.position.y > 0.0, "The name is centred below the icon: %s" % box)
+	check(MinimapLabels.visibility(box, 100.0) == 1.0, "In the middle of the map it can be read")
+	var last: float = 1.0
+	for x: float in [60.0, 65.0, 70.0, 75.0, 80.0]:
+		var strength: float = MinimapLabels.visibility(MinimapLabels.label_box(Vector2(x, 0), Vector2(50, 16)), 100.0)
+		check(strength <= last, "It fades towards the edge")
+		last = strength
+	check(last == 0.0, "and never runs into the rim")
+	check(MinimapLabels.visibility(MinimapLabels.label_box(Vector2(-80, 0), Vector2(50, 16)), 100.0) == 0.0, "nor on the left")

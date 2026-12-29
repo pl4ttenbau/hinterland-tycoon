@@ -29,9 +29,13 @@ static func all() -> Array[MinimapPlace]:
 	return places
 
 
-## The placed centres and not TownData.pos_xz, because a centre can have been moved on the map.
+## With their names. The placed centres and not TownData.pos_xz, because a centre can have been moved on the map.
 static func towns(centres: Array[Town3D]) -> Array[MinimapPlace]:
-	return views(centres, TOWN)
+	var places: Array[MinimapPlace] = []
+	for centre: Variant in centres:
+		if is_instance_valid(centre) and (centre as Town3D).is_inside_tree() and (centre as Town3D).town != null:
+			places.append(MinimapPlace.of(TOWN, (centre as Town3D).global_position, (centre as Town3D).town.town_name))
+	return places
 
 
 static func industries(sites: Array[IndustryData]) -> Array[MinimapPlace]:

@@ -24,6 +24,7 @@ The scripts are in `game/gamescripts/ui/minimap/`, the scene is `scenes/ui/ingam
 | `MinimapRouteLayer` | The way ahead of the vehicle the player sits in |
 | `MinimapRibbon` | One road or track as triangles for `minimap_line.gdshader` |
 | `MinimapIcons` | Draws the icons, on the map or at its edge |
+| `MinimapLabels` | Writes the names of towns below their icons |
 | `MinimapPlaces`, `MinimapPlace` | Finds what gets an icon: stations, town centres, industries, depots |
 | `MinimapRim` | The rim with the letters |
 | `WaterPlanes` | Finds lakes, rivers and sea for shaders (`nodes/world/water_planes.gd`), also used by the grass |
@@ -63,6 +64,9 @@ edge and shows the way there, but only up to 500 m beyond the edge (`MinimapIcon
 the distance and fades out at the end. So on foot icons reach about 630 m from the player, at full speed about 1.15 km.
 
 A new kind of icon is a new function in `MinimapPlaces`, added to `all()`.
+
+Towns have their name below the icon (`MinimapPlace.label`). It is always upright. Icons at the edge have no name, a name
+that would run into the rim fades away, and of two names on top of each other only the first is written.
 
 ## Putting something new on the map
 
