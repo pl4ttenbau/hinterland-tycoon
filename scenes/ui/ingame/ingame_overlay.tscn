@@ -9,7 +9,7 @@
 [ext_resource type="Texture2D" uid="uid://bp3o3csdxx07v" path="res://assets/ui/baustelle.png" id="7_ki5ow"]
 [ext_resource type="PackedScene" uid="uid://cpu7v0c5kunqc" path="res://scenes/ui/radial_menu/radial_action_menu.tscn" id="9_fjjva"]
 [ext_resource type="Script" path="res://game/gamescripts/ui/etc/route_status_label.gd" id="10_route"]
-[ext_resource type="PackedScene" path="res://scenes/ui/ingame/hud_compass.tscn" id="11_compass"]
+[ext_resource type="PackedScene" path="res://scenes/ui/ingame/minimap.tscn" id="11_minimap"]
 
 [node name="GameWindow" type="Control" unique_id=357452690]
 layout_mode = 3
@@ -108,15 +108,15 @@ horizontal_alignment = 1
 autowrap_mode = 3
 script = ExtResource("10_route")
 
-[node name="HudCompass" parent="." instance=ExtResource("11_compass")]
+[node name="Minimap" parent="." instance=ExtResource("11_minimap")]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -160.0
+offset_left = -256.0
 offset_top = 16.0
 offset_right = -16.0
-offset_bottom = 160.0
+offset_bottom = 256.0
 grow_horizontal = 0
 
 [node name="OuterRadialMenu" parent="." unique_id=942340805 instance=ExtResource("9_fjjva")]

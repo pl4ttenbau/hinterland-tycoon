@@ -66,6 +66,7 @@ metadata/_custom_type_script = "uid://xrq8d2iqxk0u"
 [node name="WorldDefault" parent="Features" unique_id=883819597 instance=ExtResource("15_kyr8p")]
 
 [node name="MonitorOverlay" type="VBoxContainer" parent="." unique_id=1124311776]
+visible = false
 custom_minimum_size = Vector2(300, 0)
 offset_right = 300.0
 offset_bottom = 40.0
