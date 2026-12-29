@@ -5,6 +5,7 @@
 ##   MinimapView    which piece of the world is shown, and where a place in the world lies on the map
 ##   MinimapZoom    how large that piece is, by the player's speed
 ##   MinimapGround  draws the land
+##   MinimapIcons   draws stations, towns, industries and depots (MinimapPlaces finds them)
 ##   MinimapRim     draws the rim with N, E, S and W
 ## All drawing parts get the same view, so they always fit together. doc/minimap.md has the overview.
 class_name Minimap extends Control
@@ -13,6 +14,7 @@ var view := MinimapView.new()
 var zoom := MinimapZoom.new()
 
 @onready var _ground: MinimapGround = %Ground
+@onready var _icons: MinimapIcons = %Icons
 @onready var _rim: MinimapRim = %Rim
 
 
@@ -34,4 +36,5 @@ func _process(delta: float) -> void:
 func refresh() -> void:
 	view.pixels_across = _ground.size.x
 	_ground.show_view(view)
+	_icons.show_view(view)
 	_rim.show_view(view)

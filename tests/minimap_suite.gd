@@ -23,6 +23,8 @@ func run(tree: SceneTree) -> int:
 	_test_zoom()
 	_test_view_reaches_ground(map)
 	_test_ground(tree, map)
+	_test_icon_places()
+	_test_places_found(tree)
 	for part: Node in [map] + map.find_children("*", "Control", true, false):
 		check((part as Control).mouse_filter == Control.MOUSE_FILTER_IGNORE, "Clicks go through %s into the world" % part.name)
 	map.free()
@@ -132,3 +134,45 @@ func _test_ground(tree: SceneTree, map: Minimap) -> void:
 	check(limits.size() == WaterPlanes.MOST and limits[0].is_equal_approx(Vector4(20, 10, 7.0 + WaterPlanes.SHORE, 0)), "Its size and height: %s" % limits[0])
 	world.free()
 	GlobalState.world_container = previous
+
+
+## On the map an icon is where its place is, a little outside at the edge in the right direction, far away nowhere.
+func _test_icon_places() -> void:
+	var view := MinimapView.new()
+	view.centre = Vector2(100, 100)
+	view.pixels_across = 200.0
+	view.metres_across = 400.0
+	var near: Vector2 = view.centre + Vector2(50, 0)
+	check(MinimapIcons.icon_place(view, near).is_equal_approx(Vector2(25, 0)) and MinimapIcons.metres_beyond(view, near) == 0.0,
+		"50 m east at 2 m per pixel: %s" % MinimapIcons.icon_place(view, near))
+	var outside: Vector2 = view.centre + Vector2(0, -400)
+	var at_edge: Vector2 = MinimapIcons.icon_place(view, outside)
+	check(is_zero_approx(at_edge.x) and is_equal_approx(at_edge.y, -MinimapIcons.edge(view)), "North of the map: at the top edge: %s" % at_edge)
+	check(-at_edge.y + MinimapIcons.ICON_SIZE / 2.0 < view.radius(), "and all of the icon is on the map")
+	var beyond: float = MinimapIcons.metres_beyond(view, outside)
+	check(beyond > 200.0 and beyond < MinimapIcons.EDGE_REACH, "It is near enough to be shown: %f m" % beyond)
+	check(MinimapIcons.metres_beyond(view, view.centre + Vector2(900, 0)) > MinimapIcons.EDGE_REACH, "900 m away is too far")
+	view.metres_across = 1500.0
+	check(MinimapIcons.metres_beyond(view, view.centre + Vector2(900, 0)) < MinimapIcons.EDGE_REACH, "but not when the map is zoomed out")
+
+
+## Stations count once however many stops they have, and what is gone has no icon.
+func _test_places_found(tree: SceneTree) -> void:
+	var station := InterchangeData.new()
+	for x: float in [10.0, 30.0]:
+		var stop := RoadStationData.new()
+		stop.position = Vector3(x, 5, 40)
+		station.stops.append(stop)
+	var empty := InterchangeData.new()
+	var stations: Array[MinimapPlace] = MinimapPlaces.stations([station, empty])
+	check(stations.size() == 1, "Two stops are one station; one without stops is nowhere: %d" % stations.size())
+	check(stations[0].place == Vector2(20, 40) and stations[0].icon == MinimapPlaces.STATION, "in the middle of its stops: %s" % stations[0].place)
+	var depot := Node3D.new()
+	tree.root.add_child(depot)
+	depot.global_position = Vector3(7, 1, 8)
+	var gone := Node3D.new()
+	var nodes: Array = [depot, gone]
+	gone.free()
+	var depots: Array[MinimapPlace] = MinimapPlaces.views(nodes, MinimapPlaces.ROAD_DEPOT)
+	check(depots.size() == 1 and depots[0].place == Vector2(7, 8), "A depot is where it stands, a removed one nowhere")
+	depot.free()

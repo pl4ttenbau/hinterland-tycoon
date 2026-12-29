@@ -20,6 +20,8 @@ The scripts are in `game/gamescripts/ui/minimap/`, the scene is `scenes/ui/ingam
 | `MinimapView` | Which piece of the world is shown (place, heading, metres across), and where a place lies on the map |
 | `MinimapZoom` | How many metres across, by the player's speed; all zoom numbers are constants here |
 | `MinimapGround` | The land: hands terrain, water and view to `assets/packed/shaders/minimap_ground.gdshader` |
+| `MinimapIcons` | Draws the icons, on the map or at its edge |
+| `MinimapPlaces`, `MinimapPlace` | Finds what gets an icon: stations, town centres, industries, depots |
 | `MinimapRim` | The rim with the letters |
 | `WaterPlanes` | Finds lakes, rivers and sea for shaders (`nodes/world/water_planes.gd`), also used by the grass |
 
@@ -29,14 +31,23 @@ One frame:
 player's camera ──> MinimapView <── MinimapZoom <── speed of the player's vehicle
                         │
                         ├──> MinimapGround
+                        ├──> MinimapIcons <── MinimapPlaces (once a second)
                         └──> MinimapRim
 ```
+
+## Icons
+
+The pictures are in `assets/ui/icons/minimap/`. A place on the map has its icon where it is. A place outside sticks to the
+edge and shows the way there, but only up to 500 m beyond the edge (`MinimapIcons.EDGE_REACH`); its icon gets smaller with
+the distance and fades out at the end. So on foot icons reach about 630 m from the player, at full speed about 1.15 km.
+
+A new kind of icon is a new function in `MinimapPlaces`, added to `all()`.
 
 ## Putting something new on the map
 
 Make it a control of its own in `minimap.tscn` between `Ground` and `Player` (the arrow stays on top), with a `show_view(view: MinimapView)` like the
 others have, and call that in `Minimap.refresh()`. `view.to_map(place)` gives the place in pixels from the middle of the
-map; beyond `view.radius()` it is outside. Planned that way: roads and tracks, the route, icons, vehicles.
+map; beyond `view.radius()` it is outside. Planned that way: roads and tracks, the route, vehicles.
 
 ## How the ground is drawn
 
