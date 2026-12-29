@@ -42,6 +42,7 @@ func run(tree: SceneTree) -> int:
 func _test_directions(map: Minimap) -> void:
 	var rim: MinimapRim = map.get_node("%Rim")
 	var ways: Dictionary[String, Vector3] = {"N": Vector3.FORWARD, "E": Vector3.RIGHT, "S": Vector3.BACK, "W": Vector3.LEFT}
+	check(rim.font != null, "The letters have the lettering of the name plates")
 	map.view.centre = Vector2(500, -200)
 	for letter: String in ways:
 		var level: Basis = Basis.looking_at(ways[letter])

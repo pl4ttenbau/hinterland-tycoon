@@ -12,6 +12,8 @@
 [ext_resource type="Script" path="res://game/gamescripts/ui/minimap/minimap_route_layer.gd" id="10_route"]
 [ext_resource type="Script" path="res://game/gamescripts/ui/minimap/minimap_labels.gd" id="11_labels"]
 [ext_resource type="Script" path="res://game/gamescripts/ui/minimap/minimap_vehicles.gd" id="12_vehicles"]
+[ext_resource type="Texture2D" path="res://assets/ui/theme/textures/gauge_frame.svg" id="13_frame"]
+[ext_resource type="FontFile" uid="uid://3uwyug806m1g" path="res://assets/ui/fonts/TGL_0-1451Eng.ttf" id="14_font"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ground"]
 resource_local_to_scene = true
@@ -62,10 +64,10 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 18.0
-offset_top = 18.0
-offset_right = -18.0
-offset_bottom = -18.0
+offset_left = 24.0
+offset_top = 24.0
+offset_right = -24.0
+offset_bottom = -24.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
@@ -148,6 +150,17 @@ texture = ExtResource("4_player")
 expand_mode = 1
 stretch_mode = 5
 
+[node name="Frame" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("13_frame")
+expand_mode = 1
+
 [node name="Rim" type="Control" parent="."]
 unique_name_in_owner = true
 layout_mode = 1
@@ -158,3 +171,4 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("3_rim")
+font = ExtResource("14_font")

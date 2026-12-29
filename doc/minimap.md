@@ -28,7 +28,7 @@ The scripts are in `game/gamescripts/ui/minimap/`, the scene is `scenes/ui/ingam
 | `MinimapVehicles` | The player's other vehicles as dots |
 | `MinimapLabels` | Writes the names of towns and vehicles |
 | `MinimapPlaces`, `MinimapPlace` | Finds what gets an icon: stations, town centres, industries, depots |
-| `MinimapRim` | The rim with the letters |
+| `MinimapRim` | The letters and marks going round on the rim; the rim itself is the picture `assets/ui/theme/textures/gauge_frame.svg` |
 | `WaterPlanes` | Finds lakes, rivers and sea for shaders (`nodes/world/water_planes.gd`), also used by the grass |
 
 One frame:
