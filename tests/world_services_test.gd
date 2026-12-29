@@ -130,10 +130,21 @@ func test_road_depot() -> bool:
 	self.check(coordinator.initialize() == OK, "Depot fixture initializes its services")
 	GlobalState.selected_map_name = "franzburger"
 	coordinator.roads.load_roads()
-	self.check(coordinator.depots.road_depots.size() == 1, "Road-loaded signal loads the authored road depot")
+	# Found by its road, not by place or count: the map may get more depots at any time.
+	var depot: RoadDepotData = null
+	for candidate: RoadDepotData in coordinator.depots.road_depots:
+		if candidate.road_num == 363:
+			depot = candidate
+	self.check(depot != null, "Road-loaded signal loads the authored road depot")
+	if depot == null:
+		coordinator.free()
+		GlobalState.selected_map_name = previous_map
+		GlobalState.road_depots = previous_depots
+		return false
 	self.check(coordinator.depots.rail_depots.is_empty(), "Road loading does not reload rail depots")
-	var depot: RoadDepotData = coordinator.depots.road_depots[0]
-	self.check(depot.road_num == 363 and depot.road_pos == "END", "Road depot JSON uses road anchor fields")
+	self.check(depot.road_pos == "END", "Road depot JSON uses road anchor fields")
+	# Only this depot from here on, as only its road is spawned below.
+	coordinator.depots.road_depots.assign([depot])
 	depot.num = 73
 	coordinator.roads.spawn_road(depot.road)
 	var road: RoadWay3D = coordinator.roads.storage.get_container_by_num(depot.road_num)
