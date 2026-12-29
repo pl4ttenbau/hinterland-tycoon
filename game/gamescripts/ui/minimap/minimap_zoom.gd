@@ -27,15 +27,7 @@ static func metres_at(speed_kmh: float) -> float:
 	return remap(clampf(speed_kmh, SLOW_KMH, FAST_KMH), SLOW_KMH, FAST_KMH, METRES_ON_FOOT, METRES_FAST)
 
 
-## Speed of the vehicle the player sits in, driving or riding along, forwards or backwards; 0 on foot.
-static func player_speed_kmh() -> float:
-	var player := GlobalState.player
-	if not is_instance_valid(player) or player.control == null:
-		return 0.0
-	return speed_kmh_of(player.control.current_route_vehicle())
-
-
-## Speed of `vehicle` (a RoadVehicle3D or Train3D, or null).
+## Speed of `vehicle` (a RoadVehicle3D or Train3D), forwards or backwards; 0 for null, so on foot.
 static func speed_kmh_of(vehicle: Node3D) -> float:
 	if vehicle is RoadVehicle3D:
 		return (vehicle as RoadVehicle3D).current_velocity().length() * GameConstants.KMH_PER_MPS

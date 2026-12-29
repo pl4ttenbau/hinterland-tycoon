@@ -26,6 +26,14 @@ var switch_settings: Array[SwitchSetting] = []
 var reversals: Array[TrackStopPoint] = []
 ## Metres along the path from its start point to each of `reversals`.
 var reversal_metres: Array[float] = []
+## Where the path starts and ends.
+var from_point: TrackStopPoint
+var to_point: TrackStopPoint
+## The track of each of `vertices`, so the path can be drawn without the graph (points()).
+var tracks: Array[RailTrackData] = []
+
+## Metres between two of the points() on a track.
+const POINT_SPACING: float = 5.0
 
 ## One switch the path enters on its static arm and the movable arm it must be set to.
 class SwitchSetting extends RefCounted:
@@ -58,8 +66,11 @@ static func find(graph: RailNetworkGraph, from: TrackStopPoint, to: TrackStopPoi
 	if graph == null or not graph.has_vertex(from.vertex_id()) or not graph.has_vertex(to.vertex_id()):
 		return null
 	var path := RailRoutePath.new()
+	path.from_point = from
+	path.to_point = to
 	if from.is_ahead_on_track(to):
 		path.vertices.append(from.vertex_id())
+		path.tracks.append(from.track)
 		path.length = absf(to.offset - from.offset)
 		return path
 	# Leave the start track first, then search from every track it can continue on: the target may
@@ -86,6 +97,8 @@ static func find(graph: RailNetworkGraph, from: TrackStopPoint, to: TrackStopPoi
 		return null
 	path.vertices.append(from.vertex_id())
 	path.vertices.append_array(best)
+	for id: int in path.vertices:
+		path.tracks.append(graph.get_track(RailNetworkGraph.vertex_track_num(id)))
 	path.length = best_length
 	path.switch_settings = RailRoutePath._switches_on(graph, path.vertices, from.remaining_on_track())
 	path.reversals = RailRoutePath._reversals_on(graph, path.vertices)
@@ -134,6 +147,24 @@ static func _switches_on(graph: RailNetworkGraph, vertices: Array[int], first_le
 		setting.metres_from_start = metres
 		settings.append(setting)
 	return settings
+
+## The way as a line through the world, from start to target point, e.g. for the minimap.
+func points() -> PackedVector3Array:
+	var line: PackedVector3Array = []
+	for index: int in range(vertices.size()):
+		var curve: Curve3D = tracks[index].curve
+		var track_length: float = curve.get_baked_length()
+		var increasing: bool = RailNetworkGraph.vertex_direction(vertices[index]) == Enums.PathDirection.TRACK_NODES_INCREASE
+		var start: float = 0.0 if increasing else track_length
+		var end: float = track_length - start
+		if index == 0:
+			start = from_point.offset
+		if index == vertices.size() - 1:
+			end = to_point.offset
+		var pieces: int = maxi(1, ceili(absf(end - start) / POINT_SPACING))
+		for piece: int in range(pieces + 1):
+			line.append(curve.sample_baked(lerpf(start, end, float(piece) / pieces), true))
+	return line
 
 ## Set every switch on the path so a vehicle following it takes the planned way. Switches already
 ## set are left alone: setting a switch tells every train whose route crosses it to rebuild that

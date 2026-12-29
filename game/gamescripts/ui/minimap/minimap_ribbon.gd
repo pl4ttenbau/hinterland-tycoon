@@ -14,10 +14,15 @@ var uvs: PackedVector2Array = []
 
 
 static func of_curve(curve: Curve3D) -> MinimapRibbon:
-	var points: PackedVector2Array = []
-	for point: Vector3 in curve.tessellate(MOST_HALVINGS, TOLERANCE_DEGREES):
-		points.append(Vector2(point.x, point.z))
-	return of_points(points)
+	return of_points(flat(curve.tessellate(MOST_HALVINGS, TOLERANCE_DEGREES)))
+
+
+## Points in the world as seen from above.
+static func flat(points: PackedVector3Array) -> PackedVector2Array:
+	var seen: PackedVector2Array = []
+	for point: Vector3 in points:
+		seen.append(Vector2(point.x, point.z))
+	return seen
 
 
 static func of_points(line: PackedVector2Array) -> MinimapRibbon:

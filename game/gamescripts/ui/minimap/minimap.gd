@@ -5,7 +5,7 @@
 ##   MinimapView    which piece of the world is shown, and where a place in the world lies on the map
 ##   MinimapZoom    how large that piece is, by the player's speed
 ##   MinimapGround  draws the land
-##   MinimapLines   draws roads and tracks
+##   MinimapLines   draws roads and tracks, and the way ahead of the player's vehicle
 ##   MinimapIcons   draws stations, towns, industries and depots (MinimapPlaces finds them)
 ##   MinimapRim     draws the rim with N, E, S and W
 ## All drawing parts get the same view, so they always fit together. doc/minimap.md has the overview.
@@ -28,10 +28,20 @@ func _process(delta: float) -> void:
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	if camera == null or not _ground.follow_world(GlobalState.world_container):
 		return
-	zoom.follow(MinimapZoom.player_speed_kmh(), delta)
+	var vehicle: Node3D = player_vehicle()
+	zoom.follow(MinimapZoom.speed_kmh_of(vehicle), delta)
+	_lines.follow(vehicle)
 	view.metres_across = zoom.metres_across
 	view.look_from(camera)
 	refresh()
+
+
+## The vehicle the player sits in, driving or riding along; null on foot.
+static func player_vehicle() -> Node3D:
+	var player := GlobalState.player
+	if not is_instance_valid(player) or player.control == null:
+		return null
+	return player.control.current_route_vehicle()
 
 
 ## Draw everything as `view` says.

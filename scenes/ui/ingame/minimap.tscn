@@ -9,6 +9,7 @@
 [ext_resource type="Shader" path="res://assets/packed/shaders/minimap_line.gdshader" id="7_line"]
 [ext_resource type="Script" path="res://game/gamescripts/ui/minimap/minimap_lines.gd" id="8_lines"]
 [ext_resource type="Script" path="res://game/gamescripts/ui/minimap/minimap_line_layer.gd" id="9_layer"]
+[ext_resource type="Script" path="res://game/gamescripts/ui/minimap/minimap_route_layer.gd" id="10_route"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ground"]
 resource_local_to_scene = true
@@ -37,6 +38,12 @@ shader = ExtResource("7_line")
 shader_parameter/metres_wide = 1.4
 shader_parameter/least_pixels = 1.2
 shader_parameter/colour = Color(0.65, 0.13, 0.1, 1)
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_route"]
+resource_local_to_scene = true
+shader = ExtResource("7_line")
+shader_parameter/metres_wide = 6.0
+shader_parameter/least_pixels = 5.0
+
 [node name="Minimap" type="Control"]
 custom_minimum_size = Vector2(240, 240)
 layout_mode = 3
@@ -82,6 +89,10 @@ script = ExtResource("9_layer")
 [node name="TramTracks" type="MeshInstance2D" parent="Lines"]
 material = SubResource("ShaderMaterial_tram")
 script = ExtResource("9_layer")
+
+[node name="Route" type="MeshInstance2D" parent="Lines"]
+material = SubResource("ShaderMaterial_route")
+script = ExtResource("10_route")
 
 [node name="Icons" type="Control" parent="."]
 unique_name_in_owner = true

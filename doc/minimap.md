@@ -21,6 +21,7 @@ The scripts are in `game/gamescripts/ui/minimap/`, the scene is `scenes/ui/ingam
 | `MinimapZoom` | How many metres across, by the player's speed; all zoom numbers are constants here |
 | `MinimapGround` | The land: hands terrain, water and view to `assets/packed/shaders/minimap_ground.gdshader` |
 | `MinimapLines`, `MinimapLineLayer` | Roads, railway and tram tracks; one layer each |
+| `MinimapRouteLayer` | The way ahead of the vehicle the player sits in |
 | `MinimapRibbon` | One road or track as triangles for `minimap_line.gdshader` |
 | `MinimapIcons` | Draws the icons, on the map or at its edge |
 | `MinimapPlaces`, `MinimapPlace` | Finds what gets an icon: stations, town centres, industries, depots |
@@ -48,6 +49,13 @@ few pixels, so they stay visible when zoomed out. It also cuts them off at the r
 railways. The dark edges of the roads are the same mesh once more, a little wider, below all roads: that way no edge runs
 across a junction. Colours and widths are in the materials in `minimap.tscn`.
 
+## The route
+
+In a vehicle that drives by itself, a thick line shows its way to the next point of its route, in the colour of its line,
+or pink if it runs on a route of its own. It gets shorter while the vehicle drives and is gone while it stands at a stop. A
+vehicle the player steers has no route. On roads the line is the curve the vehicle follows, on rails the tracks its plan
+found (`RailRoutePath.points()`).
+
 ## Icons
 
 The pictures are in `assets/icons/minimap/`. A place on the map has its icon where it is. A place outside sticks to the
@@ -60,7 +68,7 @@ A new kind of icon is a new function in `MinimapPlaces`, added to `all()`.
 
 Make it a control of its own in `minimap.tscn` between `Ground` and `Player` (the arrow stays on top), with a `show_view(view: MinimapView)` like the
 others have, and call that in `Minimap.refresh()`. `view.to_map(place)` gives the place in pixels from the middle of the
-map; beyond `view.radius()` it is outside. Planned that way: the route, vehicles.
+map; beyond `view.radius()` it is outside. Planned that way: vehicles.
 
 ## How the ground is drawn
 

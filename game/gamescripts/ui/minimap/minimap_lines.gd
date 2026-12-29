@@ -1,5 +1,5 @@
-## Roads, railway and tram tracks on the minimap, each a MinimapLineLayer. Looks once a second whether something was built
-## or removed. This node stands in the middle of the map.
+## Roads, railway and tram tracks on the minimap, each a MinimapLineLayer, and over them the way ahead of the player's
+## vehicle (MinimapRouteLayer). Looks once a second whether something was built or removed. This node stands in the middle of the map.
 class_name MinimapLines extends Node2D
 
 const REFRESH_SECONDS: float = 1.0
@@ -12,6 +12,7 @@ var _since_refresh: float = REFRESH_SECONDS
 @onready var _roads: MinimapLineLayer = $Roads
 @onready var _tracks: MinimapLineLayer = $Tracks
 @onready var _tram_tracks: MinimapLineLayer = $TramTracks
+@onready var _route: MinimapRouteLayer = $Route
 
 
 func _process(delta: float) -> void:
@@ -32,6 +33,11 @@ func take_roads(roads: Array[RoadData]) -> void:
 		_road_edges.mesh = _roads.mesh
 
 
+## Show where `vehicle`, the one the player sits in (or null), is going.
+func follow(vehicle: Node3D) -> void:
+	_route.follow(vehicle)
+
+
 func show_view(view: MinimapView) -> void:
-	for layer: MinimapLineLayer in [_road_edges, _roads, _tracks, _tram_tracks]:
+	for layer: MinimapLineLayer in [_road_edges, _roads, _tracks, _tram_tracks, _route]:
 		layer.show_view(view)

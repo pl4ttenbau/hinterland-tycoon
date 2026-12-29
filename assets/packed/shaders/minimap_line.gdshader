@@ -25,6 +25,8 @@ uniform float border_pixels = 0.0;
 uniform vec4 colour : source_color = vec4(1.0);
 uniform bool dashed = false;
 uniform vec4 dash_colour : source_color = vec4(1.0);
+// Metres along the line before which nothing is drawn: the part of a route already driven (MinimapRouteLayer).
+uniform float starts_at = 0.0;
 
 varying vec2 world;
 varying float side;
@@ -54,6 +56,7 @@ void fragment() {
 		line = mix(line, dash_colour, in_dash * (1.0 - smoothstep(half_width() - 1.5, half_width() - 0.5, from_middle)));
 	}
 	line.a *= 1.0 - smoothstep(half_width() - 0.5, half_width() + 0.5, from_middle);
+	line.a *= step(starts_at, along);
 	// The map is round.
 	line.a *= 1.0 - smoothstep(radius_pixels - 1.0, radius_pixels, distance(world, centre) * pixels_per_metre);
 	COLOR = line;

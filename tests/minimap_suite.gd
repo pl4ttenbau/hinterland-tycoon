@@ -27,6 +27,7 @@ func run(tree: SceneTree) -> int:
 	_test_places_found(tree)
 	_test_ribbon()
 	_test_line_layer(map)
+	_test_route(tree, map)
 	for part: Node in [map] + map.find_children("*", "Control", true, false):
 		check((part as Control).mouse_filter == Control.MOUSE_FILTER_IGNORE, "Clicks go through %s into the world" % part.name)
 	map.free()
@@ -223,3 +224,36 @@ func _road(num: int, from: Vector3, to: Vector3) -> RoadData:
 	road.curve.add_point(from)
 	road.curve.add_point(to)
 	return road
+
+
+## The way ahead of a bus: only while it has one, and in the colour of its line.
+func _test_route(tree: SceneTree, map: Minimap) -> void:
+	var layer: MinimapRouteLayer = map.get_node("%Lines/Route")
+	layer.follow(null)
+	check(layer.mesh == null, "On foot there is no route")
+	var path := Path3D.new()
+	path.curve = Curve3D.new()
+	path.curve.add_point(Vector3.ZERO)
+	path.curve.add_point(Vector3(100, 0, 0))
+	tree.root.add_child(path)
+	var bus := RoadVehicle3D.new()
+	layer.follow(bus)
+	check(layer.mesh == null, "nor for a bus without one")
+	var paths: Array[Path3D] = [path]
+	check(bus.route.assign(paths), "The bus gets a way")
+	bus.route.progress = 30.0
+	layer.follow(bus)
+	var drawn := layer.material as ShaderMaterial
+	check(layer.mesh != null and is_equal_approx(drawn.get_shader_parameter("starts_at"), 30.0), "Its way is shown from where it is")
+	check(drawn.get_shader_parameter("colour") == MinimapRouteLayer.OWN_ROUTE_COLOUR, "in pink without a line")
+	var line := TransitLine.new()
+	line.color = Color.GREEN
+	check(MinimapRouteLayer.colour_of(line) == Color.GREEN, "in the line's colour with one")
+	var before: Mesh = layer.mesh
+	bus.route.progress = 40.0
+	layer.follow(bus)
+	check(layer.mesh == before, "Driving on makes no new mesh")
+	layer.follow(null)
+	check(layer.mesh == null, "Getting out hides it")
+	bus.free()
+	path.free()
