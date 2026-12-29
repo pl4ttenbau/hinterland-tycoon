@@ -215,7 +215,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2762.041, 12.121558, 1829.929
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2759.3079, 11.355581, 1753.6616)
 
 [node name="Cathedral" parent="Deco/AnklamCity" unique_id=2132434768 instance=ExtResource("28_6w6pc")]
-transform = Transform3D(0.2315102, 0, 0.9728326, 0, 1, 0, -0.9728326, 0, 0.2315102, 2697.5796, 13.479055, 1809.212)
+transform = Transform3D(0.27840537, 0, 0.96046376, 0, 1, 0, -0.96046376, 0, 0.27840537, 2696.0537, 13.479057, 1808.7261)
 
 [node name="WaterTowerBig" parent="Deco/AnklamCity" unique_id=1073500479 instance=ExtResource("7_jynyo")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2936.0698, 2.5098944, 1803.4937)
