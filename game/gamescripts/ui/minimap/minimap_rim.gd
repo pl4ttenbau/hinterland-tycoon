@@ -18,13 +18,17 @@ const MARKS: int = 12
 ## Smallest turn (radians, about 0.06°) worth drawing the rim anew.
 const REDRAW_ANGLE: float = 0.001
 
-## Where the player looks (Minimap.heading).
+## Where the player looks (MinimapView.heading).
 var heading: float = 0.0:
 	set(value):
 		if absf(angle_difference(heading, value)) < REDRAW_ANGLE:
 			return
 		heading = value
 		queue_redraw()
+
+
+func show_view(view: MinimapView) -> void:
+	heading = view.heading
 
 
 func _draw() -> void:
@@ -37,7 +41,7 @@ func _draw() -> void:
 		# Every third one is a letter.
 		if mark % 3 == 0:
 			continue
-		var way: Vector2 = Minimap.on_map(Vector2.UP.rotated(TAU * mark / MARKS), heading)
+		var way: Vector2 = MinimapView.turned(Vector2.UP.rotated(TAU * mark / MARKS), heading)
 		draw_line(middle + way * (outer - WIDTH + 6.0), middle + way * (outer - 6.0), BRASS, 1.5, true)
 	var font: Font = get_theme_default_font()
 	var drop: float = (font.get_ascent(FONT_SIZE) - font.get_descent(FONT_SIZE)) / 2.0
@@ -49,4 +53,4 @@ func _draw() -> void:
 
 ## The middle of a letter on the rim, in this control's pixels.
 func letter_place(letter: String) -> Vector2:
-	return size / 2.0 + Minimap.on_map(DIRECTIONS[letter], heading) * (size.x - WIDTH) / 2.0
+	return size / 2.0 + MinimapView.turned(DIRECTIONS[letter], heading) * (size.x - WIDTH) / 2.0

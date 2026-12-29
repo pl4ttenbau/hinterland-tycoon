@@ -2,7 +2,7 @@
 //
 // There is no second camera. For every pixel of the round map this works out which spot of the world it shows, looks up
 // the ground's height there and decides on a colour. The heights are the ones Terrain3D has on the graphics card anyway,
-// so this costs next to nothing and always fits the terrain. minimap.gd (class Minimap) sets all uniforms.
+// so this costs next to nothing and always fits the terrain. minimap_ground.gd (class MinimapGround) sets all uniforms.
 //
 // Step by step, see fragment():
 //   1. pixel -> place in the world, turned so that the player looks towards the top
@@ -16,7 +16,7 @@
 shader_type canvas_item;
 
 // What the map shows: the place in the middle (world x, z), how many metres it is across, and where the player looks:
-// radians, 0 = north, PI/2 = west (Minimap.heading_of()).
+// radians, 0 = north, PI/2 = west (MinimapView.heading_of()).
 uniform vec2 centre = vec2(0.0);
 uniform float metres_across = 300.0;
 uniform float heading = 0.0;

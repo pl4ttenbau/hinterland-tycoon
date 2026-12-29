@@ -4,16 +4,39 @@ The round map at the top right of the HUD: the land around the player, drawn lik
 
 - **What lies ahead is at the top.** The map turns with the player's camera, and N, E, S and W go round on the rim, so it
   is the compass too (the 3D compass went on 2026-12-29).
+- **It zooms out with speed:** 300 m across on foot and up to 10 km/h, 1.5 km from 80 km/h on, evenly in between. It counts
+  the vehicle the player sits in, driving or riding along.
 - **The ground** comes straight from Terrain3D's height maps on the graphics card. There is no second camera, so it costs
   next to nothing, and it always fits the terrain.
 
-| Part | File |
+## Who does what
+
+The scripts are in `game/gamescripts/ui/minimap/`, the scene is `scenes/ui/ingame/minimap.tscn`, placed in
+`ingame_overlay.tscn`.
+
+| Class | Job |
 |---|---|
-| Scene | `scenes/ui/ingame/minimap.tscn`, placed in `ingame_overlay.tscn` |
-| Place, heading, zoom, `to_map()` | `game/gamescripts/ui/minimap/minimap.gd` |
-| Rim with letters | `game/gamescripts/ui/minimap/minimap_rim.gd` |
-| Ground | `assets/packed/shaders/minimap_ground.gdshader` |
-| Lakes, rivers, sea for shaders | `game/gamescripts/nodes/world/water_planes.gd`, also used by the grass |
+| `Minimap` | Brings the parts together, once per frame |
+| `MinimapView` | Which piece of the world is shown (place, heading, metres across), and where a place lies on the map |
+| `MinimapZoom` | How many metres across, by the player's speed; all zoom numbers are constants here |
+| `MinimapGround` | The land: hands terrain, water and view to `assets/packed/shaders/minimap_ground.gdshader` |
+| `MinimapRim` | The rim with the letters |
+| `WaterPlanes` | Finds lakes, rivers and sea for shaders (`nodes/world/water_planes.gd`), also used by the grass |
+
+One frame:
+
+```
+player's camera ──> MinimapView <── MinimapZoom <── speed of the player's vehicle
+                        │
+                        ├──> MinimapGround
+                        └──> MinimapRim
+```
+
+## Putting something new on the map
+
+Make it a control of its own in `minimap.tscn` between `Ground` and `Player` (the arrow stays on top), with a `show_view(view: MinimapView)` like the
+others have, and call that in `Minimap.refresh()`. `view.to_map(place)` gives the place in pixels from the middle of the
+map; beyond `view.radius()` it is outside. Planned that way: roads and tracks, the route, icons, vehicles.
 
 ## How the ground is drawn
 
@@ -26,7 +49,3 @@ For each pixel the shader works out its place in the world, reads the height the
 3. **Water** wherever the ground is lower than a water plane, with a darker line along the shore.
 
 Colours and strengths are uniforms at the top of the shader and can be changed in the scene's material.
-
-## Putting something on the map
-
-`Minimap.to_map(world_xz)` gives the place in pixels from the middle of the map. Beyond `radius()` it is outside.

@@ -19,7 +19,9 @@ func run(tree: SceneTree) -> int:
 	# Only what the tests show, whatever camera there may be.
 	map.set_process(false)
 	_test_directions(map)
-	_test_places(map)
+	_test_places()
+	_test_zoom()
+	_test_view_reaches_ground(map)
 	_test_ground(tree, map)
 	for part: Node in [map] + map.find_children("*", "Control", true, false):
 		check((part as Control).mouse_filter == Control.MOUSE_FILTER_IGNORE, "Clicks go through %s into the world" % part.name)
@@ -32,35 +34,77 @@ func run(tree: SceneTree) -> int:
 func _test_directions(map: Minimap) -> void:
 	var rim: MinimapRim = map.get_node("%Rim")
 	var ways: Dictionary[String, Vector3] = {"N": Vector3.FORWARD, "E": Vector3.RIGHT, "S": Vector3.BACK, "W": Vector3.LEFT}
+	map.view.centre = Vector2(500, -200)
 	for letter: String in ways:
 		var level: Basis = Basis.looking_at(ways[letter])
 		# 0 = level, then steeply down, straight down and up: pitch must not change the heading.
 		for pitch: float in [0.0, -80.0, -90.0, 60.0]:
-			map.look_at_place(Vector2(500, -200), Minimap.heading_of(level * Basis(Vector3.RIGHT, deg_to_rad(pitch))))
-			var ahead := Vector2(500, -200) + Vector2(ways[letter].x, ways[letter].z) * 100.0
-			var shown: Vector2 = map.to_map(ahead)
+			map.view.heading = MinimapView.heading_of(level * Basis(Vector3.RIGHT, deg_to_rad(pitch)))
+			map.refresh()
+			var shown: Vector2 = map.view.to_map(map.view.centre + Vector2(ways[letter].x, ways[letter].z) * 100.0)
 			check(absf(shown.x) < 0.01 and shown.y < 0.0, "Looking %s at pitch %d, what is ahead is at the top: %s" % [letter, pitch, shown])
 			var place: Vector2 = rim.letter_place(letter)
 			check(absf(place.x - rim.size.x / 2.0) < 0.1 and place.y < MinimapRim.WIDTH, "and so is %s on the rim: %s" % [letter, place])
-	map.look_at_place(Vector2.ZERO, 0.0)
-	check(map.to_map(Vector2(100, 0)).x > 0.0, "Looking north, east is on the right")
-	map.look_at_place(Vector2.ZERO, Minimap.heading_of(Basis.looking_at(Vector3.RIGHT)))
-	check(map.to_map(Vector2(0, 100)).x > 0.0, "Looking east, south is on the right")
+	check(MinimapView.turned(Vector2(100, 0), 0.0).x > 0.0, "Looking north, east is on the right")
+	var east: float = MinimapView.heading_of(Basis.looking_at(Vector3.RIGHT))
+	check(MinimapView.turned(Vector2(0, 100), east).x > 0.0, "Looking east, south is on the right")
 
 
-func _test_places(map: Minimap) -> void:
-	map.look_at_place(Vector2(1000, 2000), 0.7)
-	check(map.to_map(Vector2(1000, 2000)).is_zero_approx(), "The player is in the middle")
-	var edge: Vector2 = map.to_map(Vector2(1000, 2000) + Vector2(Minimap.METRES_ON_FOOT / 2.0, 0))
-	check(is_equal_approx(edge.length(), map.radius()), "Half the metres across are at the edge: %f of %f" % [edge.length(), map.radius()])
+func _test_places() -> void:
+	var view := MinimapView.new()
+	view.centre = Vector2(1000, 2000)
+	view.heading = 0.7
+	view.pixels_across = 200.0
+	check(view.to_map(view.centre).is_zero_approx(), "The player is in the middle")
+	for metres: float in [MinimapZoom.METRES_ON_FOOT, MinimapZoom.METRES_FAST]:
+		view.metres_across = metres
+		var edge: Vector2 = view.to_map(view.centre + Vector2(metres / 2.0, 0))
+		check(is_equal_approx(edge.length(), view.radius()), "%d m across: half of that is at the edge: %f" % [metres, edge.length()])
 
 
-## The shader gets the place, the terrain and the water.
+## Faster means farther, slowly, and the same at any frame rate.
+func _test_zoom() -> void:
+	check(MinimapZoom.metres_at(0.0) == MinimapZoom.METRES_ON_FOOT and MinimapZoom.metres_at(MinimapZoom.SLOW_KMH) == MinimapZoom.METRES_ON_FOOT,
+		"On foot and when crawling, the map stays close")
+	check(is_equal_approx(MinimapZoom.metres_at(MinimapZoom.FAST_KMH), MinimapZoom.METRES_FAST)
+		and MinimapZoom.metres_at(300.0) == MinimapZoom.metres_at(MinimapZoom.FAST_KMH), "There is an end to zooming out")
+	check(MinimapZoom.metres_at(30.0) > MinimapZoom.METRES_ON_FOOT and MinimapZoom.metres_at(60.0) > MinimapZoom.metres_at(30.0),
+		"Faster shows more")
+	check(MinimapZoom.speed_kmh_of(null) == 0.0, "On foot there is no vehicle's speed")
+	var bus := RoadVehicle3D.new()
+	bus.linear_velocity = Vector3(0, 0, -10)
+	check(is_equal_approx(MinimapZoom.speed_kmh_of(bus), 36.0), "10 m/s backwards are 36 km/h: %f" % MinimapZoom.speed_kmh_of(bus))
+	bus.free()
+
+	var one_frame := MinimapZoom.new()
+	one_frame.follow(80.0, 0.025)
+	check(one_frame.metres_across > MinimapZoom.METRES_ON_FOOT and one_frame.metres_across < 400.0, "One frame zooms a little: %f" % one_frame.metres_across)
+	var smooth := MinimapZoom.new()
+	for frame: int in 60:
+		smooth.follow(80.0, 1.0 / 60.0)
+	var jerky := MinimapZoom.new()
+	for frame: int in 10:
+		jerky.follow(80.0, 0.1)
+	check(absf(jerky.metres_across - smooth.metres_across) < 0.5, "10 fps zoom as quickly as 60: %f, %f" % [jerky.metres_across, smooth.metres_across])
+
+
+func _test_view_reaches_ground(map: Minimap) -> void:
+	var ground: MinimapGround = map.get_node("%Ground")
+	map.view.centre = Vector2(12, 34)
+	map.view.heading = 0.5
+	map.view.metres_across = 700.0
+	map.refresh()
+	var drawn: ShaderMaterial = ground.shader_material()
+	check(drawn.get_shader_parameter("centre") == Vector2(12, 34) and is_equal_approx(drawn.get_shader_parameter("heading"), 0.5)
+		and is_equal_approx(drawn.get_shader_parameter("metres_across"), 700.0), "The ground follows place, heading and zoom")
+	check(is_equal_approx(map.view.radius() * 2.0, ground.size.x), "Things on the map are placed at the ground's size")
+
+
+## The shader gets the terrain and the water.
 func _test_ground(tree: SceneTree, map: Minimap) -> void:
-	var material: ShaderMaterial = map.ground_material()
-	map.look_at_place(Vector2(12, 34), 0.5)
-	check(material.get_shader_parameter("centre") == Vector2(12, 34) and is_equal_approx(material.get_shader_parameter("heading"), 0.5),
-		"The ground follows the player")
+	var ground: MinimapGround = map.get_node("%Ground")
+	var material: ShaderMaterial = ground.shader_material()
+	check(not ground.follow_world(null), "Without a map there is no ground")
 	var world := WorldMapScene.new()
 	var terrain := Terrain3D.new()
 	terrain.vertex_spacing = 10.0
@@ -79,7 +123,7 @@ func _test_ground(tree: SceneTree, map: Minimap) -> void:
 	wall.mesh = PlaneMesh.new()
 	terrain.add_child(wall)
 	wall.rotation.x = PI / 2.0
-	map.show_ground_of(world)
+	check(ground.follow_world(world), "A map with terrain has ground")
 	check(material.get_shader_parameter("_vertex_spacing") == 10.0 and material.get_shader_parameter("_region_size") == float(terrain.region_size),
 		"The ground knows the terrain's grid")
 	check((material.get_shader_parameter("_region_map") as PackedInt32Array).size() == 1024, "and which region lies where")
