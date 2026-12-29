@@ -83,7 +83,7 @@
 		"has_motor": false,
 		"motor_type": "UNKNOWN",
 		"capacity": {
-			"cat": "FREIGHT",
+			"cat": "AGGREGATE",
 			"amount": 80
 		},
 		"length_metres": 8.28,
@@ -425,7 +425,7 @@
 		"has_motor": false,
 		"motor_type": "UNKNOWN",
 		"capacity": {
-			"cat": "FREIGHT",
+			"cat": "AGGREGATE",
 			"amount": 26
 		},
 		"length_metres": 10.36,
@@ -444,7 +444,7 @@
 		"has_motor": false,
 		"motor_type": "UNKNOWN",
 		"capacity": {
-			"cat": "FREIGHT",
+			"cat": "AGGREGATE",
 			"amount": 26
 		},
 		"length_metres": 10.0,

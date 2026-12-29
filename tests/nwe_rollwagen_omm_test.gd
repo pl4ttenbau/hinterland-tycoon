@@ -5,7 +5,7 @@ func _ready() -> void:
 
 func _run() -> void:
 	var passed := _check_consist()
-	print("Rollwagen freight consist: ", "PASS" if passed else "FAIL")
+	print("Rollwagen aggregate consist: ", "PASS" if passed else "FAIL")
 	_release_loaders()
 	get_tree().quit(0 if passed else 1)
 
@@ -42,6 +42,7 @@ func _check_consist() -> bool:
 	var train := Train3D.of("harz_99_23_24", start)
 	train.spawn_wagon(VehicleData.of(coach.key))
 	add_child(train)
+	var inventory := InventoryContainer.find_on(train)
 	train.movement.set_physics_process(false)
 	train.movement.place_vehicles()
 	var wagon: RailVehicle3D = train.vehicles[1]
@@ -85,6 +86,7 @@ func _check_consist() -> bool:
 	for tick: int in range(600):
 		train.movement._physics_process(1.0/60.0)
 	ok = ok and wagon.position.distance_to(before) > 1.0
+	ok = ok and inventory != null and inventory.accepts(&"coal") and not inventory.accepts(&"boards")
 	train.free()
 	return ok
 
