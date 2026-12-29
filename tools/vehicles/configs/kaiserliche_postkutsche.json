@@ -1,0 +1,31 @@
+{
+  "key": "kaiserliche_postkutsche",
+  "source": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/road/kaiserliche_postkutsche/blend/kaiserliche_postkutsche_walk.blend",
+  "destination": "assets/meshes/vehicles/road/kaiserliche_postkutsche/mesh",
+  "texture_directory": "tex",
+  "material_count": 3,
+  "animated_scene": {
+    "armature": "Kaiserliche Postkutsche • team rig",
+    "meshes": [
+      "Kaiserliche Postkutsche • coach",
+      "Pair hitch • static standing assembly",
+      "Left • Bay horse • skinned mesh",
+      "Right • Bay horse • skinned mesh"
+    ],
+    "atlas_uv": "UV0",
+    "animation": "Walk",
+    "frame_range": [
+      1,
+      309
+    ],
+    "metres_per_loop": 13.485442,
+    "allow_degenerate_triangle_removal": 8
+  },
+  "copyright": "Coach, hitch and textures authored for this project. Horses, rig and donor walk derived from Quaternius Ultimate Animated Animal Pack (CC0). See source MAKER.md.",
+  "notes": [
+    "Complete four-mesh skinned assembly, including coach and animated wheels omitted from the first user export.",
+    "In-place Walk: 13.485442 m per loop. Source frame 1–309 at 24 fps.",
+    "Passenger transport chosen by user. Deployed with the existing VehicleDriveAnimation controller; preserve Walk and its metre calibration on re-export.",
+    "Retain separate skinned mesh parts and the unified rig; do not use the static vehicle merge path."
+  ]
+}

@@ -930,3 +930,52 @@ One mesh, 5,134 triangles, three materials on one atlas: vehicle, bright trim, g
   Sources: [Wikipedia](https://de.wikipedia.org/wiki/Mercedes-Benz_W_37),
   [Mercedes-Benz archive](https://mercedes-benz-publicarchive.com/marsClassic/en/instance/ko/L-1000-Express.xhtml?oid=4219).
 - The user creates `preview.png`.
+
+
+## Kaiserliche Postkutsche — animated passenger vehicle, 2026-12-29
+
+Key `kaiserliche_postkutsche`, display name `Kaiserliche Postkutsche`, road scene
+`road/kaiserliche_postkutsche/vehicle_kaiserliche_postkutsche.tscn`. The user chose
+passenger transport. Nine places follow the source coach description; WIP balance
+uses 7 km/h, 1.8 t for coach/team, 1.5 kW animal power and formula price DM 6,100.
+These speed/mass/power values are estimates, not verified historical specifications.
+`motor_type = ANIMAL` follows mulecart, including its existing no-horn behaviour.
+
+The initial user export omitted the coach. The saved source was re-exported via
+`tools/vehicles/export_vehicle.py` animated_scene mode and
+`tools/vehicles/configs/kaiserliche_postkutsche.json`. Complete separate glTF/binary
+with six textures in `mesh/tex/`: four skinned meshes, one rig, three materials,
+15,324 triangles, UV0 and tangents. Blender source and the finished export are
+unchanged by gameplay deployment. Source MAKER.md credits the original coach,
+hitch and artwork; horse meshes/rig/donor gait derive from Quaternius CC0 assets.
+
+Catalog `drive_animation` is `Walk`, **13.485442 metres per full loop**, exactly as
+provided by the user. Imported duration is about 12.833333 seconds, already starts
+at zero; no trimming adjustment needed. Existing `VehicleDriveAnimation` sets a
+loop, scales by signed speed, reverses in reverse, and pauses below the standing
+threshold. No new animation controller or changes to shared gameplay were needed.
+
+The inherited visual sets Vehicles layer and 200/20 m range on all four meshes,
+retaining the complete skeleton hierarchy. Coach glass surface 1 uses a transparent
+material because its Blender shader exported no useful glTF glass parameters.
+The outer mesh instance shifts Z by −1.727535129 to centre the full team envelope;
++Z remains forward and the tread plane stays Y=0. Chassis box is
+2.174 × 2.922941 × 8.285658 m centred at (0, 1.8114705, 0), .35 m above ground.
+Rear coach axle is (0, .7239216, −3.292633129), front coach axle
+(0, .5301961, −.692633129), tracks 1.796/1.750 m. A virtual horse steering support
+at (0, .3, 2.972464871), track 1 m/radius .3, follows the existing mulecart setup.
+The factory creates six invisible physics wheels, rear traction, horse-front
+steering, inventory and the standard external driving camera. This is one rigid
+vehicle; no separate horse steering, forecarriage articulation or rein controls.
+
+The saved earlier export backup initially shared live resource UIDs, making Godot
+resolve the obsolete three-mesh export. `tmp/postkutsche_export/.gdignore` now
+excludes those backup resources; the inherited visual explicitly loads the live
+resource path. Keep backups ignored if retaining their copied `.import` files.
+
+Focused checks passed: passenger catalog/animal type/price, complete four-mesh
+skin and textures, clear glass, axles/virtual steering support, factory camera and
+inventory, user loop calibration, forward/double-speed/reverse animation, moving
+wheel and horse bones, rest pause, loop wrap and safe parking. Headless loading
+passed; the editor disconnected before the final scene read. Reference checker
+has no postkutsche issues; 13 unrelated addon errors remain. No interactive map driving or broad suite. User supplies preview.png.

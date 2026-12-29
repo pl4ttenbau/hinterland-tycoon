@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/meshes/vehicles/road/kaiserliche_postkutsche/mesh/mesh_kaiserliche_postkutsche.tscn" id="1_mesh"]
+[ext_resource type="Script" path="res://game/gamescripts/nodes/vehicle/road/road_vehicle_model_3d.gd" id="2_model"]
+[ext_resource type="Script" path="res://game/gamescripts/nodes/vehicle/road/road_vehicle_axle_3d.gd" id="3_axle"]
+
+[sub_resource type="BoxShape3D" id="Box_chassis"]
+size = Vector3(2.174, 2.922941, 8.285658)
+
+[node name="KaiserlichePostkutsche" type="Node3D" node_paths=PackedStringArray("chassis")]
+script = ExtResource("2_model")
+chassis = NodePath("Chassis/CollisionShape3D")
+
+[node name="MeshKaiserlichePostkutsche" parent="." instance=ExtResource("1_mesh")]
+position = Vector3(0, 0, -1.727535129)
+
+[node name="Chassis" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Chassis"]
+position = Vector3(0, 1.8114705, 0)
+shape = SubResource("Box_chassis")
+
+[node name="RearAxle" type="Marker3D" parent="."]
+position = Vector3(0, 0.72392160, -3.292633129)
+script = ExtResource("3_axle")
+track_width = 1.796
+wheel_radius = 0.7239216
+
+[node name="CoachFrontAxle" type="Marker3D" parent="."]
+position = Vector3(0, 0.53019610, -0.692633129)
+script = ExtResource("3_axle")
+track_width = 1.75
+wheel_radius = 0.5301961
+
+[node name="HorseSteeringAxle" type="Marker3D" parent="."]
+position = Vector3(0, 0.30000000, 2.972464871)
+script = ExtResource("3_axle")
+track_width = 1.0
+wheel_radius = 0.3
