@@ -102,10 +102,17 @@ func book(origins: Dictionary) -> void:
 		if buyer != null:
 			buyer.pay(income)
 			company.record_delivery(sold, 0, income, target.anchor())
+			var seller: VehicleAccount = VehicleAccount.of(source)
+			if seller != null:
+				seller.earn(income, GoodsWaiting.now_minutes())
 	if bought > 0.0:
 		var storage_id: int = source.inventory().get_instance_id()
 		if company != null and cost > 0.0:
 			company.spend(cost)
+			# None for the player's bag, which buys too.
+			var loader: VehicleAccount = VehicleAccount.of(target)
+			if loader != null:
+				loader.spend(cost, GoodsWaiting.now_minutes())
 			TransportCredit.pay_makers(storage_id, key, cost)
 			SignalBus.goods_bought.emit(cost, target.anchor())
 		TransportCredit.note_fetched(storage_id, key)

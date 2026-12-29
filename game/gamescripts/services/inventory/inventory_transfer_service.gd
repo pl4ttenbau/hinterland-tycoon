@@ -159,6 +159,9 @@ static func transfer(source: InventoryEndpoint, target: InventoryEndpoint, stack
 			if company != null and InventoryRoles.is_deliverer(source.entity_type):
 				var fares: float = PassengerFares.total(origins, amount, Managers.interchanges.by_num.get(destination))
 				company.record_delivery(0.0, roundi(amount), fares, source.anchor())
+				var account: VehicleAccount = VehicleAccount.of(source)
+				if account != null:
+					account.earn(fares, GoodsWaiting.now_minutes())
 		return "" if transaction.transact(pay_fare) else "Passenger stock changed before arrival."
 
 	var good: GoodsType = GameTypes.resource_types[key]
