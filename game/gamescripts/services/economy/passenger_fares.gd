@@ -2,9 +2,10 @@
 ## rate per kilometre of the straight line from where they first boarded to their destination. Until
 ## then every passenger paid the same flat 100, so a 300 m hop earned as much as a cross-country trip.
 ##
-## Tuned so a trip of about 1 km pays the old 100 (user: "it's very hard to get money", but "balance
-## wasn't that bad"): shorter trips pay a little less, longer ones clearly more. Distance only for now;
-## a speed bonus may follow (economy 4b).
+## A trip of about 1 km pays 200: shorter trips pay a little less, longer ones clearly more. Both numbers were
+## doubled on 2026-12-29 (40 + 60 per km before, so 1 km paid the old 100), together with twice as many
+## travellers, because money was far too tight in a passengers-only game. Distance only for now; a speed bonus
+## may follow (economy 4b).
 ##
 ## Where a passenger first boarded comes from CargoOrigins, which InventoryTransferService keeps for
 ## passengers too (per destination, see origin_key()): the origin travels with them from vehicle to
@@ -13,9 +14,9 @@
 class_name PassengerFares extends RefCounted
 
 ## Paid for every passenger brought to their destination, however short the trip.
-const BASE_FARE: float = 40.0
+const BASE_FARE: float = 80.0
 ## Paid per real kilometre (world metres / GameConstants.MAP_DISTANCE_SCALE) from origin to destination.
-const FARE_PER_KM: float = 60.0
+const FARE_PER_KM: float = 120.0
 
 
 ## The CargoOrigins key for passengers of `key` going to interchange `destination`: kept apart per

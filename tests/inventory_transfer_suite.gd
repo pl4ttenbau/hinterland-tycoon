@@ -362,7 +362,7 @@ func test_passenger_fares_by_distance() -> bool:
 	var group := func(amount: float) -> InventoryStack: return InventoryStack.new(&"passenger", amount, destination)
 	var origin_key: StringName = PassengerFares.origin_key(&"passenger", destination)
 
-	check(is_equal_approx(PassengerFares.fare(Vector3.ZERO, Vector3(real_km, 0, 0)), 100.0), "A 1 km trip pays the old flat 100")
+	check(is_equal_approx(PassengerFares.fare(Vector3.ZERO, Vector3(real_km, 0, 0)), 200.0), "A 1 km trip pays 200")
 	stops[0].inventory().change_stack(&"passenger", destination, 3)
 	InventoryTransferService.transfer(stops[0], bus_a, group.call(3), 3)
 	InventoryTransferService.transfer(bus_a, stops[1], group.call(3), 3)

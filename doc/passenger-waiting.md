@@ -13,8 +13,9 @@ up, who never does, and where the player sees it. Which vehicle they take is in
 
 ## From home to the vehicle
 
-1. **A trip is planned**, one every 3 seconds on the whole map (`SpawnPassengersTimer`). Origin and destination
-   are drawn by population, so large towns travel more (`PassengerTripPlanner`).
+1. **A trip is planned**, one every 1.5 seconds on the whole map (`SpawnPassengersTimer`). Origin and destination
+   are drawn by population, so large towns travel more (`PassengerTripPlanner`). Until 2026-12-29 it was one every
+   3 seconds, which left too few travellers to fill even one railcar.
 2. **They walk to a stop near their home.** Without a stop near home or near the destination, the trip fails at once.
    If both are served by the same interchange, they walk and nothing is counted.
 3. **They need room at the stop.** A station with a platform holds 60 passengers
@@ -36,7 +37,7 @@ So in every stretch of time each waiting passenger leaves with the same small ch
 
     chance = 1 − e^(−seconds / 720)
 
-Every 3 seconds that is about 0.4 %. `StationGoodsSpawner.send_home()` draws it for each passenger on its own.
+Every 1.5 seconds that is about 0.2 %. `StationGoodsSpawner.send_home()` draws it for each passenger on its own.
 
 After this long without a vehicle, so many of the people who were waiting have left:
 
