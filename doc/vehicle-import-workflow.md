@@ -909,3 +909,24 @@ of the same rig, so one animation moves both.
   `mulecart/covered`. Replace `mesh/mulecart_covered.gltf`, `.bin` and `tex/` with the covered
   model, keep the `.import` file, then fit the chassis box to the cover's height.
 - An export with `export_vehicle.py` would drop the animation; the script doesn't export any yet.
+
+## Mercedes-Benz L 1000 Express (Covered), 2026-12-29
+
+Key `mercedes_l1000_covered`, scene `road/mercedes_l1000_covered/vehicle_mercedes_l1000_covered.tscn`.
+One mesh, 5,134 triangles, three materials on one atlas: vehicle, bright trim, glass.
+
+- **The glTF was changed after the Blender export.** The export had 13 materials and four UV layers, with the
+  atlas on the second one. Godot reads these textures from the first layer only, so it would have shown them scrambled.
+  Now the atlas layer is the only one, and materials with equal values are one. The normal map is
+  flat outside the tyres and wheels, so it can apply to the whole vehicle material. Triangles, normals and atlas
+  UVs were compared with the export and are identical.
+- **Before exporting again:** in Blender, delete the other UV layers, merge the materials, and name the object
+  `Mercedes_L1000_Covered`, or the mesh scene loses its render layer and visibility range.
+- Measured: 1.718 x 1.97 x 4.75 m, wheelbase 3.25 m, wheel radius .4 m, track 1.425 m, +Z forward. The box is
+  .31 m behind the middle of the axles, as the body is, and starts at Y=.55 to keep the wheels free.
+- Data: 37 kW (50 hp), 1 t payload. Sources disagree on the top speed (60 or 65 km/h); 65 is used. 1.6 t is the gross
+  2.6 t minus the payload. Four FREIGHT units are a balance choice, formula price DM 10,100. `motor_type` stays
+  `UNKNOWN`, as there is no petrol value.
+  Sources: [Wikipedia](https://de.wikipedia.org/wiki/Mercedes-Benz_W_37),
+  [Mercedes-Benz archive](https://mercedes-benz-publicarchive.com/marsClassic/en/instance/ko/L-1000-Express.xhtml?oid=4219).
+- The user creates `preview.png`.

@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/meshes/vehicles/road/mercedes_l1000_covered/mesh/mesh_mercedes_l1000_covered.tscn" id="1_mesh"]
+[ext_resource type="Script" path="res://game/gamescripts/nodes/vehicle/road/road_vehicle_model_3d.gd" id="2_model"]
+[ext_resource type="Script" path="res://game/gamescripts/nodes/vehicle/road/road_vehicle_axle_3d.gd" id="3_axle"]
+
+[sub_resource type="BoxShape3D" id="Box_chassis"]
+size = Vector3(1.718, 1.42, 4.75)
+
+[node name="MercedesL1000Covered" type="Node3D" node_paths=PackedStringArray("chassis")]
+script = ExtResource("2_model")
+chassis = NodePath("Chassis/CollisionShape3D")
+
+[node name="MeshMercedesL1000Covered" parent="." instance=ExtResource("1_mesh")]
+
+[node name="Chassis" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Chassis"]
+position = Vector3(0, 1.26, -0.31)
+shape = SubResource("Box_chassis")
+
+[node name="RearAxle" type="Marker3D" parent="."]
+position = Vector3(0, 0.4, -1.625)
+script = ExtResource("3_axle")
+track_width = 1.425
+wheel_radius = 0.4
+
+[node name="FrontAxle" type="Marker3D" parent="."]
+position = Vector3(0, 0.4, 1.625)
+script = ExtResource("3_axle")
+track_width = 1.425
+wheel_radius = 0.4
