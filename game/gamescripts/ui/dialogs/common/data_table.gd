@@ -10,6 +10,9 @@
 ## Single cells can be links (_is_link()): shown in the accent colour with a hand cursor, a click opens
 ## something, while a click anywhere else in the row only selects it.
 ##
+## Where a table gets too wide, a cell can have two lines ("IFA H6B\nBus · Driving to Knieper", see two_lines()), and
+## its column can cut off what is too long (_cuts_off()); the mouse over the cell shows all of it. It sorts by the first line.
+##
 ## Made to feel calm while it is used: a redraw only changes what is different, rows keep their places while the
 ## mouse is over the table, and the mouse wheel glides instead of jumping.
 ##
@@ -91,7 +94,7 @@ func _cells(_entry: Variant) -> PackedStringArray:
 	return PackedStringArray()
 
 
-## What to sort an entry's row by in this column; `text` is its cell. Numbers are compared as numbers, texts
+## What to sort an entry's row by in this column; `text` is the first line of its cell. Numbers are compared as numbers, texts
 ## as people read them ("Town 2" before "Town 10"). Override where the text sorts wrongly ("every 3 min").
 func _sort_value(_entry: Variant, _column: int, text: String) -> Variant:
 	return text.to_float() if text.is_valid_float() else text
@@ -100,6 +103,12 @@ func _sort_value(_entry: Variant, _column: int, text: String) -> Variant:
 ## Least width of a column in pixels.
 func _column_width(_column: int) -> int:
 	return 90
+
+
+## Whether texts too long for this column end in "…". Otherwise the column grows with its longest text, and the table
+## with it.
+func _cuts_off(_column: int) -> bool:
+	return false
 
 
 ## The column that takes the spare width.
@@ -317,6 +326,7 @@ func _set_up_columns() -> void:
 		_table.set_column_title_alignment(column, HORIZONTAL_ALIGNMENT_LEFT)
 		_table.set_column_expand(column, column == _wide_column())
 		_table.set_column_custom_minimum_width(column, maxi(_column_width(column), _header_width(titles[column])))
+		_table.set_column_clip_content(column, _cuts_off(column))
 
 
 ## Room for a header with its sort arrow, in pixels. A title that gets too long for its column when the arrow is added
@@ -397,7 +407,7 @@ func _on_column_title_clicked(column: int, mouse_button: int) -> void:
 ## column where the lowest matters most, such as a distance.
 func _starts_descending(column: int) -> bool:
 	for entry: Variant in _entries():
-		if not _sort_value(entry, column, _cells(entry)[column]) is String:
+		if not _sort_value(entry, column, first_line(_cells(entry)[column])) is String:
 			return true
 	return false
 
@@ -408,7 +418,7 @@ func _sort_rows(rows: Array[Dictionary]) -> void:
 	if _sort_column < 0:
 		return
 	for shown: Dictionary in rows:
-		shown.value = _sort_value(shown.entry, _sort_column, shown.cells[_sort_column])
+		shown.value = _sort_value(shown.entry, _sort_column, first_line(shown.cells[_sort_column]))
 	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		var order: int = _compare(a.value, b.value)
 		if order == 0:
@@ -431,6 +441,15 @@ func _show_sort_arrow() -> void:
 		var arrow: String = "" if column != _sort_column else (ARROW_DOWN if _sort_descending else ARROW_UP)
 		_table.set_column_title(column, titles[column] + arrow)
 #endregion
+
+
+## A cell with a second line, or only the first if there is nothing to say in the second.
+static func two_lines(first: String, second: String) -> String:
+	return "%s\n%s" % [first, second] if not second.is_empty() else first
+
+
+static func first_line(cell: String) -> String:
+	return cell.get_slice("\n", 0)
 
 
 func _on_visibility_changed() -> void:

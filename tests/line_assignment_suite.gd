@@ -222,17 +222,35 @@ func test_lines_dialog() -> bool:
 	var rows: Array[TreeItem] = table.get_root().get_children()
 	check(rows.size() == 2 and table.visible, "One row per line: %d" % rows.size())
 	if rows.size() == 2:
-		check(rows[0].get_text(0) == "Ring" and rows[0].get_text(1) == "Road" and rows[0].get_text(3) == "1",
+		check(rows[0].get_text(LineList.Column.NAME) == "Ring\nRoad · no stops" and rows[0].get_text(LineList.Column.VEHICLES) == "1",
 			"The bus line shows its kind and its car")
-		check(rows[1].get_text(0) == "Harbour" and rows[1].get_text(1) == "Tram" and rows[1].get_text(2) == "0",
+		check(rows[1].get_text(LineList.Column.NAME) == "Harbour\nTram · no stops" and rows[1].get_text(LineList.Column.VEHICLES) == "0",
 			"The tram line shows its kind and no stops")
 	store.remove(ring.num)
 	check(table.get_root().get_child_count() == 1, "A removed line drops out of the open dialog")
-	check(LineList.row(ring, 3)[2] == "0" and LineList.row(ring, 3)[3] == "3", "Node points are no stops; the vehicle count is shown")
-	check(LineList.row(ring, 3, "every 3 min")[4] == "every 3 min" and LineList.row(ring, 0)[4] == "—", "The last column tells how often one comes")
+	check(LineList.route_text(ring, {}) == "Road · no stops" and LineList.row(ring, 3)[LineList.Column.VEHICLES] == "3", "Node points are no stops; the vehicle count is shown")
+	check(LineList.row(ring, 3, "every 3 min")[LineList.Column.FREQUENCY] == "every 3 min" and LineList.row(ring, 0)[LineList.Column.FREQUENCY] == "—", "The last column tells how often one comes")
+	_check_route_text(store)
 	viewport.free()
 	car.free()
 	return true
+
+## Below a line's name: its kind and its stations in order, each once, without those it only drives through.
+func _check_route_text(store: LineStore) -> void:
+	var stops: Dictionary = {}
+	for num: int in [601, 602, 603]:
+		stops[num] = RoadStationData.new(num, ["Barth", "Velgast", "Franzburg"][num - 601])
+	var line: TransitLine = _line_to(store, "Coast", 601)
+	check(LineList.route_text(line, stops) == "Road · 1 stop · Barth", "One stop: %s" % LineList.route_text(line, stops))
+	for num: int in [602, 603, 602]:
+		var point := RoutePoint.new()
+		point.kind = RoutePoint.Kind.STOP
+		point.target_num = num
+		line.plan.points.append(point)
+	check(LineList.route_text(line, stops) == "Road · 3 stops · Barth, Velgast, Franzburg", "There and back names each once: %s" % LineList.route_text(line, stops))
+	line.plan.points[2].service = EnumStopService.PASS_THROUGH
+	check(LineList.route_text(line, stops) == "Road · 2 stops · Barth, Velgast", "Driving through is no stop: %s" % LineList.route_text(line, stops))
+	check(LineList.route_text(line, {}) == "Road · 2 stops", "Unknown stops are counted, not named")
 
 ## The Lines tab of the station dialog lists the lines that stop anywhere at the station: also at its other
 ## stop, but not those that only drive through or go elsewhere.
@@ -261,7 +279,7 @@ func test_station_lines() -> bool:
 	var table: Tree = list.get_node("%LinesTable")
 	var names: Array[String] = []
 	for row: TreeItem in table.get_root().get_children():
-		names.append(row.get_text(LineList.Column.NAME))
+		names.append(DataTable.first_line(row.get_text(LineList.Column.NAME)))
 	check(names == (["Here", "Other platform"] as Array[String]), "The lines of this station: %s" % [names])
 	store.remove(here.num)
 	check(table.get_root().get_child_count() == 1, "A removed line drops out")
@@ -300,17 +318,25 @@ func test_vehicles_dialog() -> bool:
 	var rows: Array[TreeItem] = table.get_root().get_children()
 	check(rows.size() == 2 and table.visible, "One row per vehicle: %d" % rows.size())
 	if rows.size() == 2:
-		check(rows[0].get_text(0) == StopEraser.vehicle_name(on_line) and rows[0].get_text(1) in ["Bus", "Truck"],
-			"A row names the vehicle and its kind: %s, %s" % [rows[0].get_text(0), rows[0].get_text(1)])
-		check(rows[0].get_text(2) == "Ring" and rows[0].get_text(VehicleList.Column.STATUS) == on_line.plan_execution.status,
-			"A car on a line shows the line and its route status")
-		check(rows[1].get_text(2) == "Own route" and rows[1].get_text(VehicleList.Column.STATUS) == "Driven by you", "A car the player drives says so")
-		check(rows[0].get_text(VehicleList.Column.LOAD) == "–", "An empty car shows no load")
+		var lines_of_name: PackedStringArray = rows[0].get_text(VehicleList.Column.NAME).split("\n")
+		check(lines_of_name.size() == 2 and lines_of_name[0] == StopEraser.vehicle_name(on_line), "A row names the vehicle: %s" % [lines_of_name])
+		check(lines_of_name[-1] == "%s · %s" % [VehicleList.kind(on_line), on_line.plan_execution.status] and VehicleList.kind(on_line) in ["Bus", "Truck"],
+			"Below that its kind and its route status: %s" % [lines_of_name])
+		check(rows[0].get_text(VehicleList.Column.LINE) == "Ring", "A car on a line shows the line")
+		check(rows[1].get_text(VehicleList.Column.LINE) == "Own route" and rows[1].get_text(VehicleList.Column.NAME).ends_with(" · Driven by you"),
+			"A car the player drives says so")
+		check(rows[0].get_text(VehicleList.Column.LOAD) == _load_amounts(on_line, "0"), "An empty car only shows its room: %s" % rows[0].get_text(VehicleList.Column.LOAD))
 	on_line.get_inventory().add(&"coal", 4.0)
 	list.refresh()
 	var coal: GoodsType = GameTypes.resource_types.get(&"coal")
 	var load_cell: String = table.get_root().get_child(0).get_text(VehicleList.Column.LOAD)
-	check(load_cell == "4 %s" % coal.get_display_text(), "A loaded car shows what it carries (%s)" % load_cell)
+	check(load_cell == "%s\n4 %s" % [_load_amounts(on_line, "4"), coal.get_display_text()], "A loaded car shows how full it is and what it carries (%s)" % load_cell)
+	var narrow: float = table.get_column_width(VehicleList.Column.LOAD)
+	check(on_line.get_inventory().change_stack(&"passenger", 900, 3), "Three passengers get on as well")
+	list.refresh()
+	await tree.process_frame
+	check(table.get_root().get_child(0).get_text(VehicleList.Column.LOAD).contains(", ") and is_equal_approx(table.get_column_width(VehicleList.Column.LOAD), narrow), "More on board makes the table no wider")
+	check(DataTable.first_line("IFA H6B\nBus") == "IFA H6B" and DataTable.two_lines("Bus", "") == "Bus", "Sorting looks at the first line; an empty second one is left out")
 	own.set_player_driving(false)
 	own.free()
 	list.refresh()
@@ -318,6 +344,10 @@ func test_vehicles_dialog() -> bool:
 	viewport.free()
 	on_line.free()
 	return true
+
+## "4 / 10": the first line of a car's load.
+func _load_amounts(car: RoadVehicle3D, amount: String) -> String:
+	return "%s / %s" % [amount, InventoryPresentationHelper.quantity(car.get_inventory().capacity())]
 
 ## Scrapping stops the car, takes it off its line, tells listeners and removes it.
 func test_scrap() -> bool:
@@ -423,7 +453,7 @@ func test_line_actions() -> bool:
 	input.confirm()
 	await tree.process_frame
 	var row: TreeItem = (list.get_node("%LinesTable") as Tree).get_root().get_child(0)
-	check(ring.line_name == "Harbour" and row.get_text(0) == "Harbour", "Renaming shows in the open list")
+	check(ring.line_name == "Harbour" and DataTable.first_line(row.get_text(0)) == "Harbour", "Renaming shows in the open list")
 	check(list.selected_line() == ring, "The renamed line stays selected")
 	menu.get_popup().id_pressed.emit(LinesDialog.MENU_REMOVE)
 	check(lines.get_by_num(ring.num) != null and dialog.menu_text(LinesDialog.MENU_REMOVE) == LinesDialog.CONFIRM_TEXT, "The first pick only asks")
