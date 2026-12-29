@@ -1,12 +1,13 @@
 # Minimap
 
-The round map at the top right of the HUD: the land around the player, drawn like a printed map with green land.
+The round map at the bottom left of the HUD, standing on the plate with the player's position: the land around the player, drawn like a printed map with green land.
 
 - **What lies ahead is at the top.** The map turns with the player's camera, and N, E, S and W go round on the rim, so it
   is the compass too (the 3D compass went on 2026-12-29).
 - **It zooms out with speed:** 300 m across on foot and up to 10 km/h, 1.5 km from 80 km/h on, evenly in between. It counts
   the vehicle the player sits in, driving or riding along.
-- **G hides it** and shows it again (input action `toggle_minimap`). A hidden map costs nothing.
+- **G hides it** and shows it again (input action `toggle_minimap`). A hidden map costs nothing. The position
+  plate stays; it belongs to the bottom bar (`bottom_bar.tscn`) and is as wide as the map.
 - **The ground** comes straight from Terrain3D's height maps on the graphics card. There is no second camera, so it costs
   next to nothing, and it always fits the terrain.
 

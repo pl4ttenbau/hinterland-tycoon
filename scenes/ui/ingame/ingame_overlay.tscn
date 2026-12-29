@@ -110,14 +110,14 @@ script = ExtResource("10_route")
 
 [node name="Minimap" parent="." instance=ExtResource("11_minimap")]
 layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -256.0
-offset_top = 16.0
-offset_right = -16.0
-offset_bottom = 256.0
-grow_horizontal = 0
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = -287.0
+offset_right = 258.0
+offset_bottom = -47.0
+grow_vertical = 0
 
 [node name="OuterRadialMenu" parent="." unique_id=942340805 instance=ExtResource("9_fjjva")]
 layout_mode = 1
