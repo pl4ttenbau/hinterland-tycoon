@@ -242,6 +242,9 @@ func test_transit_route() -> bool:
 func test_station_names() -> bool:
 	check(StationNames.full("Wernigerode", "HBF") == "Wernigerode-HBF", "Town first, then the station")
 	check(StationNames.full("Anklam", "Anklam HBF") == "Anklam HBF", "A station named after its town keeps its name")
+	check(StationNames.full("Stralsund-Knieper", "Knieper") == "Stralsund-Knieper", "What the town ends with is not said twice")
+	check(StationNames.full("Stralsund-Knieper", "Knieper Nord") == "Stralsund-Knieper Nord", "also when the station's name goes on")
+	check(StationNames.full("Stralsund-Hafen", "Hafenstraße") == "Stralsund-Hafen-Hafenstraße", "Only whole words count")
 	check(StationNames.full("", "Knieper") == "Knieper", "No town: the station alone")
 	check(StationNames.full("Elend", " ") == "Elend", "No station name: the town alone")
 	check(StationNames.full("", "") == "Station", "Nothing known: a generic name")
