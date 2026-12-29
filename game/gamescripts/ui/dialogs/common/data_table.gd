@@ -28,6 +28,11 @@ signal refreshed
 const GLIDE_SECONDS: float = 0.18
 ## How far one click of the wheel goes, as a part of the visible rows. The same as Godot's own Tree.
 const WHEEL_PART: float = 1.0 / 8.0
+## Behind the title of the column the table is sorted by.
+const ARROW_DOWN: String = " ↓"
+const ARROW_UP: String = " ↑"
+## Pixels a header is wider than its text needs, so rounding never makes it wrap.
+const HEADER_SPARE: int = 6
 
 ## The key of the selected entry (null: none). Rows are rebuilt on every redraw, so the selection is
 ## remembered by entry, not by row.
@@ -311,7 +316,20 @@ func _set_up_columns() -> void:
 		_table.set_column_title(column, titles[column])
 		_table.set_column_title_alignment(column, HORIZONTAL_ALIGNMENT_LEFT)
 		_table.set_column_expand(column, column == _wide_column())
-		_table.set_column_custom_minimum_width(column, _column_width(column))
+		_table.set_column_custom_minimum_width(column, maxi(_column_width(column), _header_width(titles[column])))
+
+
+## Room for a header with its sort arrow, in pixels. A title that gets too long for its column when the arrow is added
+## wraps, and the whole header row grows for a moment.
+func _header_width(title: String) -> int:
+	var font: Font = _table.get_theme_font(&"title_button_font")
+	var font_size: int = _table.get_theme_font_size(&"title_button_font_size")
+	var frame: StyleBox = _table.get_theme_stylebox(&"title_button_normal")
+	# The wider of the two arrows, so turning the order around changes nothing either.
+	var text_width: float = 0.0
+	for arrow: String in [ARROW_DOWN, ARROW_UP]:
+		text_width = maxf(text_width, font.get_string_size(title + arrow, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
+	return ceili(text_width + frame.get_minimum_size().x) + HEADER_SPARE
 #endregion
 
 
@@ -410,7 +428,7 @@ func _compare(a: Variant, b: Variant) -> int:
 func _show_sort_arrow() -> void:
 	var titles: Array[String] = _titles()
 	for column: int in range(titles.size()):
-		var arrow: String = "" if column != _sort_column else (" ↓" if _sort_descending else " ↑")
+		var arrow: String = "" if column != _sort_column else (ARROW_DOWN if _sort_descending else ARROW_UP)
 		_table.set_column_title(column, titles[column] + arrow)
 #endregion
 

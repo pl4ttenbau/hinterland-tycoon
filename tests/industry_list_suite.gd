@@ -94,6 +94,11 @@ func test_list() -> bool:
 	var first := func() -> String: return table.get_root().get_child(0).get_text(IndustryList.Column.NAME)
 	check(table.get_root().get_child_count() == 2 and first.call() == "Carpenter", "One entry per industry, by name")
 
+	# Else a title wraps when it gets its sort arrow, and the header row jumps.
+	for column: int in range(IndustryList.TITLES.size()):
+		var needed: int = list._header_width(IndustryList.TITLES[column])
+		check(table.get_column_width(column) >= needed, "%s has room for its arrow: %d of %d px" % [IndustryList.TITLES[column], table.get_column_width(column), needed])
+
 	views[1].industry.wealth = 20_000.0
 	table.column_title_clicked.emit(IndustryList.Column.WEALTH, MOUSE_BUTTON_LEFT)
 	check(first.call() == "Sawmill", "By wealth, 20,000 comes before 1,000")
