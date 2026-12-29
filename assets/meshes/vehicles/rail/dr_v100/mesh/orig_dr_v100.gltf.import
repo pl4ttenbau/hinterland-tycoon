@@ -3,19 +3,21 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bstf0dwxtkvr5"
-path="res://.godot/imported/dr_v100.obj-a9c4ad01a0bc050978a865c839b561a6.scn"
+uid="uid://ch0andiv70uts"
+path="res://.godot/imported/orig_dr_v100.gltf-f40dadbe1e3bc276179ac86de5a972c6.scn"
 
 [deps]
 
-source_file="res://assets/meshes/vehicles/rail/dr_v100/mesh/dr_v100.obj"
-dest_files=["res://.godot/imported/dr_v100.obj-a9c4ad01a0bc050978a865c839b561a6.scn"]
+source_file="res://assets/meshes/vehicles/rail/dr_v100/mesh/orig_dr_v100.gltf"
+dest_files=["res://.godot/imported/orig_dr_v100.gltf-f40dadbe1e3bc276179ac86de5a972c6.scn"]
 
 [params]
 
 nodes/root_type=""
 nodes/root_name=""
 nodes/root_script=null
+mesh_library/use_node_names_as_mesh_names=false
+array_mesh/deduplicate_surfaces=true
 nodes/apply_root_scale=true
 nodes/root_scale=1.0
 nodes/import_as_skeleton_bones=false
@@ -38,3 +40,6 @@ materials/extract=0
 materials/extract_format=0
 materials/extract_path=""
 _subresources={}
+gltf/naming_version=2
+gltf/embedded_image_handling=1
+gltf/texture_map_mode=1

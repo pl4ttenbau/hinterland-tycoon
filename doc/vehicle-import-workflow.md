@@ -979,3 +979,40 @@ inventory, user loop calibration, forward/double-speed/reverse animation, moving
 wheel and horse bones, rest pause, loop wrap and safe parking. Headless loading
 passed; the editor disconnected before the final scene read. Reference checker
 has no postkutsche issues; 13 unrelated addon errors remain. No interactive map driving or broad suite. User supplies preview.png.
+
+
+## DR Zas-w tank wagon, Dok. 8105 — integration
+
+Key `dr_zas_tank_wagon`, display name `DR Zas-w (Dok. 8105)`. Added
+`model_dr_zas_tank_wagon.tscn` with `RailVehicle3D`, the existing inherited mesh
+and a fitted clickable collider. Unpowered **NORMAL_GAUGE / LIQUID**, explicitly
+requested by the user. Capacity **30 game liquid units**, reduced from the first
+57-unit proposal and approved by the user. Game units are distinct from prototype
+volume and mass. No camera, animated unloading or gameplay-system changes.
+
+One mesh/material, 14,576 triangles, UV0 and the provided 4096² painted base-colour
+atlas. Preserve the inherited UID, imported `DR Zas-w 8105` node, Vehicles layer,
+220/22 m visibility, glTF/binary/texture and original Blender source. The export
+contains no roughness/normal maps; source procedural finish was not rebaked as
+part of this deployment. Hashes and source attribution are in `import_report.json`.
+
+Mesh placement is identity: treads Y=0, flanges −.03. Bounds X=±1.5225,
+Y=−.03..4.27, Z=±8.155. Use **16.31 m** catalog length, with buffer centres at
+X=±.875, Y=1.06 and contact faces Z=±8.155. Collider is 3.045 × 4.27 × 15.45 m
+at (0, 2.135, 0), excluding projecting buffers and coupling gear.
+
+The [Dok.8105 reference](https://www.schweriner-hauptbahnhof.de/pageID_4048105.html)
+records 22.74 t tare, 57.2 t physical payload and 85,150 l tank volume, with
+100 km/h loaded and 120 km/h empty. Catalog uses **22.74 t / 100 km/h**; its single
+speed limit also applies empty. The [GATX type1085 operator sheet](https://www.gatx.eu/wp-content/uploads/sites/5/2021/11/Zas_GATX-type-1085_EN.pdf)
+corroborates 16.31 m length, approximately 85 m³ capacity and approximately 23 t
+mass for the later operator example. **30-unit game capacity** gives formula
+price **DM 15,200**, independent of physical tank volume or maximum payload.
+
+Focused checks passed: LIQUID category and approved capacity, catalog/price,
+normal-gauge-only depot filtering, original atlas/layers, collider/no camera,
+tread plane, adjacent buffer alignment, factory spawning behind V100, forward
+movement and braking. Wrapper loads in the connected editor. No map driving
+session or broad suite. Reference checker has no findings for this vehicle;
+13 unrelated addon issues remain. V100 fixture retains a pre-existing scene-UID
+warning and loads by path. The user supplies preview.png; none generated.
