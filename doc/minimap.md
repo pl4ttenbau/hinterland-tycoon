@@ -1,11 +1,12 @@
 # Minimap
 
-The round map at the top right of the HUD: the land around the player, drawn like an old survey map.
+The round map at the top right of the HUD: the land around the player, drawn like a printed map with green land.
 
 - **What lies ahead is at the top.** The map turns with the player's camera, and N, E, S and W go round on the rim, so it
   is the compass too (the 3D compass went on 2026-12-29).
 - **It zooms out with speed:** 300 m across on foot and up to 10 km/h, 1.5 km from 80 km/h on, evenly in between. It counts
   the vehicle the player sits in, driving or riding along.
+- **G hides it** and shows it again (input action `toggle_minimap`). A hidden map costs nothing.
 - **The ground** comes straight from Terrain3D's height maps on the graphics card. There is no second camera, so it costs
   next to nothing, and it always fits the terrain.
 
@@ -60,14 +61,16 @@ found (`RailRoutePath.points()`).
 
 ## Icons
 
-The pictures are in `assets/icons/minimap/`. A place on the map has its icon where it is. A place outside sticks to the
+The pictures are in `assets/icons/minimap/`. They are badges with one simple sign each, because they are drawn at 24 pixels
+and smaller: round for places (stop sign, church, factory), square for depots (train, truck). A place on the map has its icon where it is. A place outside sticks to the
 edge and shows the way there, but only up to 500 m beyond the edge (`MinimapIcons.EDGE_REACH`); its icon gets smaller with
 the distance and fades out at the end. So on foot icons reach about 630 m from the player, at full speed about 1.15 km.
 
 A new kind of icon is a new function in `MinimapPlaces`, added to `all()`.
 
-Towns have their name below the icon (`MinimapPlace.label`). It is always upright. Icons at the edge have no name, a name
-that would run into the rim fades away, and of two names on top of each other only the first is written.
+Towns have their name below the icon (`MinimapPlace.label`). It is always upright. Icons at the edge have no name. A
+name that would run into the rim moves towards the middle, or fades away if that is not enough. Of two names on top of each
+other only the first is written.
 
 ## Vehicles
 
@@ -85,7 +88,7 @@ map; beyond `view.radius()` it is outside.
 
 For each pixel the shader works out its place in the world, reads the height there and at four points around it, and gets:
 
-1. **Paper**, lighter on slopes facing north-west and darker on those facing away. Printed maps are always lit from there;
+1. **Green land**, lighter on slopes facing north-west and darker on those facing away. Printed maps are always lit from there;
    with light from below, hills look like valleys.
 2. **Contour lines** every 5 m of height (`contour_step`). They fade out on flat ground, where a line would become a blot,
    and on slopes so steep that they would touch.

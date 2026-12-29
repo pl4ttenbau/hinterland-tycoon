@@ -30,6 +30,7 @@ func run(tree: SceneTree) -> int:
 	_test_route(tree, map)
 	_test_labels(tree)
 	_test_vehicles(tree, map)
+	_test_key(map)
 	for part: Node in [map] + map.find_children("*", "Control", true, false):
 		check((part as Control).mouse_filter == Control.MOUSE_FILTER_IGNORE, "Clicks go through %s into the world" % part.name)
 	map.free()
@@ -280,6 +281,13 @@ func _test_labels(tree: SceneTree) -> void:
 		last = strength
 	check(last == 0.0, "and never runs into the rim")
 	check(MinimapLabels.visibility(MinimapLabels.label_box(Vector2(-80, 0), Vector2(50, 16), 11.0), 100.0) == 0.0, "nor on the left")
+	for x: float in [-80.0, 80.0]:
+		var moved: Rect2 = MinimapLabels.moved_inside(MinimapLabels.label_box(Vector2(x, 0), Vector2(50, 16), 11.0), 100.0)
+		check(MinimapLabels.visibility(moved, 100.0) > 0.99, "Moved towards the middle it can be read: %s" % moved)
+		check(moved.position.x - 0.01 <= x and moved.end.x + 0.01 >= x, "and is still below its place")
+	check(MinimapLabels.moved_inside(box, 100.0) == box, "Names with enough room stay where they are")
+	var below: Rect2 = MinimapLabels.moved_inside(MinimapLabels.label_box(Vector2(0, 88), Vector2(50, 16), 11.0), 100.0)
+	check(MinimapLabels.visibility(below, 100.0) == 0.0, "At the bottom there is no room at all")
 
 
 ## The player's own vehicles, except the one they sit in; names only while zoomed in.
@@ -317,3 +325,24 @@ func _test_vehicles(tree: SceneTree, map: Minimap) -> void:
 	for vehicle: Node in vehicles:
 		vehicle.free()
 	check(layer.names().is_empty(), "Sold vehicles are gone")
+
+
+## G hides the map and shows it again; not in cinematic mode, where nothing of it can be seen.
+func _test_key(map: Minimap) -> void:
+	check(InputMap.has_action(&"toggle_minimap"), "There is a key for it")
+	var key := InputEventKey.new()
+	key.physical_keycode = KEY_G
+	key.pressed = true
+	var was_in_menu: bool = UiState.in_main_menu
+	var was_cinematic: bool = UiState.cinematic_mode
+	UiState.in_main_menu = false
+	UiState.cinematic_mode = false
+	map._unhandled_key_input(key)
+	check(not map.visible, "G hides the map")
+	map._unhandled_key_input(key)
+	check(map.visible, "and shows it again")
+	UiState.cinematic_mode = true
+	map._unhandled_key_input(key)
+	check(map.visible, "In cinematic mode it does nothing")
+	UiState.cinematic_mode = was_cinematic
+	UiState.in_main_menu = was_in_menu

@@ -21,7 +21,7 @@ shader = ExtResource("2_ground")
 resource_local_to_scene = true
 shader = ExtResource("7_line")
 shader_parameter/border_pixels = 1.0
-shader_parameter/colour = Color(0.42, 0.33, 0.24, 1)
+shader_parameter/colour = Color(0.3, 0.35, 0.21, 1)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_roads"]
 resource_local_to_scene = true
 shader = ExtResource("7_line")

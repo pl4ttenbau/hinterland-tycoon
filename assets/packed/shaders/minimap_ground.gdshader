@@ -1,4 +1,4 @@
-// The ground of the minimap, drawn like an old survey map: paper, soft hill shading, brown contour lines, blue water.
+// The ground of the minimap, drawn like a printed map: green land, soft hill shading, contour lines, blue water.
 //
 // There is no second camera. For every pixel of the round map this works out which spot of the world it shows, looks up
 // the ground's height there and decides on a colour. The heights are the ones Terrain3D has on the graphics card anyway,
@@ -23,9 +23,11 @@ uniform float heading = 0.0;
 // Width of the map on the screen in pixels: keeps lines equally thin at every zoom.
 uniform float pixels_across = 208.0;
 
-uniform vec3 paper : source_color = vec3(0.90, 0.85, 0.71);
-uniform vec3 outside : source_color = vec3(0.62, 0.59, 0.49);
-uniform vec3 contour : source_color = vec3(0.58, 0.39, 0.22);
+// Pale enough that roads, names and icons stand out on it.
+uniform vec3 land : source_color = vec3(0.64, 0.75, 0.48);
+// Where there is no terrain.
+uniform vec3 outside : source_color = vec3(0.42, 0.49, 0.34);
+uniform vec3 contour : source_color = vec3(0.31, 0.41, 0.19);
 uniform vec3 water : source_color = vec3(0.56, 0.73, 0.77);
 uniform vec3 shore : source_color = vec3(0.20, 0.38, 0.46);
 // Metres of height between two contour lines.
@@ -115,7 +117,7 @@ void fragment() {
 		vec3 normal = normalize(vec3(-slope.x * relief, 1.0, -slope.y * relief));
 		vec3 to_light = normalize(vec3(-1.0, 1.4, -1.0));
 		float shade = dot(normal, to_light) / to_light.y;
-		colour = paper * clamp(mix(1.0, shade, 0.6), 0.55, 1.12);
+		colour = land * clamp(mix(1.0, shade, 0.6), 0.55, 1.12);
 
 		// 4. How many pixels away the next contour line is. Where the ground is flat a line would become a blot, and where
 		// it is so steep that the lines would touch they would only make it brown: they fade out in both cases.

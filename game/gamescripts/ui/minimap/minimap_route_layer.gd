@@ -4,7 +4,7 @@
 class_name MinimapRouteLayer extends MinimapLineLayer
 
 ## For vehicles that run on a route of their own instead of a line.
-const OWN_ROUTE_COLOUR := Color("ff85c8")
+const OWN_ROUTE_COLOUR := Color("f0439b")
 
 ## What the mesh was made from: the vehicle's Curve3D or RailRoutePath. Vehicles get a new one for every section.
 var _way: RefCounted = null

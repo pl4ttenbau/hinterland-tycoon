@@ -1,4 +1,4 @@
-## The round map in the corner of the HUD: the land around the player like on an old survey map. It turns with the player,
+## The round map in the corner of the HUD: the land around the player like on a printed map. It turns with the player,
 ## so what lies ahead is always at the top, and it shows more of the world the faster the player travels.
 ##
 ## This class only brings the parts together, once per frame:
@@ -39,6 +39,17 @@ func _process(delta: float) -> void:
 	view.metres_across = zoom.metres_across
 	view.look_from(camera)
 	refresh()
+
+
+## The key works whether the map is shown or not, but not behind an open window or while the whole HUD is hidden, where
+## nobody would see what it does.
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not event.is_action_pressed(&"toggle_minimap") or event.is_echo():
+		return
+	if UiState.in_main_menu or UiState.current_diag != null or UiState.cinematic_mode:
+		return
+	visible = not visible
+	get_viewport().set_input_as_handled()
 
 
 ## The vehicle the player sits in, driving or riding along; null on foot.
