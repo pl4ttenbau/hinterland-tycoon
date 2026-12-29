@@ -29,6 +29,7 @@ func run(tree: SceneTree) -> int:
 	_test_line_layer(map)
 	_test_route(tree, map)
 	_test_labels(tree)
+	_test_vehicles(tree, map)
 	for part: Node in [map] + map.find_children("*", "Control", true, false):
 		check((part as Control).mouse_filter == Control.MOUSE_FILTER_IGNORE, "Clicks go through %s into the world" % part.name)
 	map.free()
@@ -269,13 +270,50 @@ func _test_labels(tree: SceneTree) -> void:
 	var towns: Array[MinimapPlace] = MinimapPlaces.towns([centre])
 	check(towns.size() == 1 and towns[0].label == "Elend" and towns[0].place == Vector2(30, 40), "A town has its name, where its centre stands")
 	centre.free()
-	var box: Rect2 = MinimapLabels.label_box(Vector2(10, 0), Vector2(50, 16))
+	var box: Rect2 = MinimapLabels.label_box(Vector2(10, 0), Vector2(50, 16), 11.0)
 	check(is_equal_approx(box.get_center().x, 10.0) and box.position.y > 0.0, "The name is centred below the icon: %s" % box)
 	check(MinimapLabels.visibility(box, 100.0) == 1.0, "In the middle of the map it can be read")
 	var last: float = 1.0
 	for x: float in [60.0, 65.0, 70.0, 75.0, 80.0]:
-		var strength: float = MinimapLabels.visibility(MinimapLabels.label_box(Vector2(x, 0), Vector2(50, 16)), 100.0)
+		var strength: float = MinimapLabels.visibility(MinimapLabels.label_box(Vector2(x, 0), Vector2(50, 16), 11.0), 100.0)
 		check(strength <= last, "It fades towards the edge")
 		last = strength
 	check(last == 0.0, "and never runs into the rim")
-	check(MinimapLabels.visibility(MinimapLabels.label_box(Vector2(-80, 0), Vector2(50, 16)), 100.0) == 0.0, "nor on the left")
+	check(MinimapLabels.visibility(MinimapLabels.label_box(Vector2(-80, 0), Vector2(50, 16), 11.0), 100.0) == 0.0, "nor on the left")
+
+
+## The player's own vehicles, except the one they sit in; names only while zoomed in.
+func _test_vehicles(tree: SceneTree, map: Minimap) -> void:
+	var layer: MinimapVehicles = map.get_node("%Vehicles")
+	var vehicles: Array[Node] = []
+	for kind: StringName in [EnumOwnerKind.PLAYER, EnumOwnerKind.PLAYER, EnumOwnerKind.INDUSTRY]:
+		var bus := RoadVehicle3D.new()
+		bus.freeze = true
+		bus.name = "Bus%d" % vehicles.size()
+		bus.vehicle_obj = VehicleData.new()
+		bus.owned_by = OwnerData.of(kind, "Somebody", 0.0)
+		# Nothing of the world is there for them to drive in.
+		bus.process_mode = Node.PROCESS_MODE_DISABLED
+		tree.root.add_child(bus)
+		bus.global_position = Vector3(20.0 * vehicles.size(), 0, 0)
+		vehicles.append(bus)
+	map.view.centre = Vector2.ZERO
+	map.view.heading = 0.0
+	map.view.metres_across = MinimapZoom.METRES_ON_FOOT
+	layer.take(vehicles)
+	layer.follow(null)
+	map.refresh()
+	check(layer.names().size() == 2, "The player's two buses, not the industry's truck: %d" % layer.names().size())
+	layer.follow(vehicles[0] as Node3D)
+	check(layer.names().size() == 1 and layer.names()[0].label == "Bus1" and layer.names()[0].place == Vector2(20, 0), "Not the one they sit in")
+	(vehicles[1] as Node3D).global_position = Vector3(5000, 0, 0)
+	check(layer.names().is_empty(), "nor one that is far away")
+	(vehicles[1] as Node3D).global_position = Vector3(20, 0, 0)
+	map.view.metres_across = MinimapZoom.METRES_FAST
+	map.refresh()
+	check(layer.names().is_empty(), "At speed there are no names")
+	map.view.metres_across = MinimapZoom.METRES_ON_FOOT
+	map.refresh()
+	for vehicle: Node in vehicles:
+		vehicle.free()
+	check(layer.names().is_empty(), "Sold vehicles are gone")

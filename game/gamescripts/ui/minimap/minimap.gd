@@ -7,7 +7,8 @@
 ##   MinimapGround  draws the land
 ##   MinimapLines   draws roads and tracks, and the way ahead of the player's vehicle
 ##   MinimapIcons   draws stations, towns, industries and depots (MinimapPlaces finds them)
-##   MinimapLabels  writes the names of towns below their icons
+##   MinimapVehicles draws the player's other vehicles
+##   MinimapLabels  writes the names of towns and vehicles
 ##   MinimapRim     draws the rim with N, E, S and W
 ## All drawing parts get the same view, so they always fit together. doc/minimap.md has the overview.
 class_name Minimap extends Control
@@ -18,6 +19,7 @@ var zoom := MinimapZoom.new()
 @onready var _ground: MinimapGround = %Ground
 @onready var _lines: MinimapLines = %Lines
 @onready var _icons: MinimapIcons = %Icons
+@onready var _vehicles: MinimapVehicles = %Vehicles
 @onready var _labels: MinimapLabels = %Labels
 @onready var _rim: MinimapRim = %Rim
 
@@ -33,6 +35,7 @@ func _process(delta: float) -> void:
 	var vehicle: Node3D = player_vehicle()
 	zoom.follow(MinimapZoom.speed_kmh_of(vehicle), delta)
 	_lines.follow(vehicle)
+	_vehicles.follow(vehicle)
 	view.metres_across = zoom.metres_across
 	view.look_from(camera)
 	refresh()
@@ -52,6 +55,10 @@ func refresh() -> void:
 	_ground.show_view(view)
 	_lines.show_view(view)
 	_icons.show_view(view)
-	_labels.places = _icons.places
+	_vehicles.show_view(view)
+	# Towns first: they get their name where a vehicle's would be in the way.
+	var named: Array[MinimapPlace] = _icons.places.duplicate()
+	named.append_array(_vehicles.names())
+	_labels.places = named
 	_labels.show_view(view)
 	_rim.show_view(view)

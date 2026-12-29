@@ -36,6 +36,11 @@ func radius() -> float:
 	return pixels_across / 2.0
 
 
+## A position in the world as a place on the map: x and z.
+static func seen_from_above(world_position: Vector3) -> Vector2:
+	return Vector2(world_position.x, world_position.z)
+
+
 ## A distance in the world (x, z) as seen on a map with `towards` at the top: x to the right, y down, still in metres.
 ## minimap_ground.gdshader does the same the other way round.
 static func turned(offset: Vector2, towards: float) -> Vector2:

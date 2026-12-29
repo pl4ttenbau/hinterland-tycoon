@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://game/gamescripts/ui/minimap/minimap_line_layer.gd" id="9_layer"]
 [ext_resource type="Script" path="res://game/gamescripts/ui/minimap/minimap_route_layer.gd" id="10_route"]
 [ext_resource type="Script" path="res://game/gamescripts/ui/minimap/minimap_labels.gd" id="11_labels"]
+[ext_resource type="Script" path="res://game/gamescripts/ui/minimap/minimap_vehicles.gd" id="12_vehicles"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ground"]
 resource_local_to_scene = true
@@ -106,6 +107,17 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("6_icons")
+
+[node name="Vehicles" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("12_vehicles")
 
 [node name="Labels" type="Control" parent="."]
 unique_name_in_owner = true

@@ -1,4 +1,4 @@
-## Names below the icons on the minimap, written like on a printed map: dark brown letters with a rim of paper colour, so
+## Names of towns and vehicles on the minimap, written like on a printed map: dark brown letters with a rim of paper colour, so
 ## they can be read on roads and water too. Always upright, whichever way the map is turned.
 ##
 ## Only places on the map get their name, those at the edge have no room for it. A name that would run into the rim fades
@@ -12,7 +12,7 @@ const PAPER_WIDTH: int = 5
 ## Pixels before the edge of the map over which a name fades away.
 const FADE_PIXELS: float = 10.0
 
-## What to label: the places MinimapIcons shows.
+## What to label, the most important first: where two names collide, the first one is written.
 var places: Array[MinimapPlace] = []
 var _view := MinimapView.new()
 
@@ -29,7 +29,7 @@ func _draw() -> void:
 		if shown.label.is_empty() or MinimapIcons.metres_beyond(_view, shown.place) > 0.0:
 			continue
 		var text_size: Vector2 = font.get_string_size(shown.label, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE)
-		var box: Rect2 = label_box(_view.to_map(shown.place), text_size)
+		var box: Rect2 = label_box(_view.to_map(shown.place), text_size, shown.label_gap)
 		var strength: float = visibility(box, _view.radius())
 		if strength <= 0.0 or written.any(func(other: Rect2) -> bool: return other.intersects(box)):
 			continue
@@ -39,9 +39,9 @@ func _draw() -> void:
 		draw_string(font, start, shown.label, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color(INK, strength))
 
 
-## Where a name goes, below an icon whose middle is at `icon`: in pixels from the middle of the map.
-static func label_box(icon: Vector2, text_size: Vector2) -> Rect2:
-	return Rect2(icon + Vector2(-text_size.x / 2.0, MinimapIcons.ICON_SIZE / 2.0 - 1.0), text_size)
+## Where a name goes, `gap` below what is drawn at `middle`: in pixels from the middle of the map.
+static func label_box(middle: Vector2, text_size: Vector2, gap: float) -> Rect2:
+	return Rect2(middle + Vector2(-text_size.x / 2.0, gap), text_size)
 
 
 ## 1 for a name well inside the round map, 0 as soon as one of its corners would be outside.

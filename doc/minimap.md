@@ -24,7 +24,8 @@ The scripts are in `game/gamescripts/ui/minimap/`, the scene is `scenes/ui/ingam
 | `MinimapRouteLayer` | The way ahead of the vehicle the player sits in |
 | `MinimapRibbon` | One road or track as triangles for `minimap_line.gdshader` |
 | `MinimapIcons` | Draws the icons, on the map or at its edge |
-| `MinimapLabels` | Writes the names of towns below their icons |
+| `MinimapVehicles` | The player's other vehicles as dots |
+| `MinimapLabels` | Writes the names of towns and vehicles |
 | `MinimapPlaces`, `MinimapPlace` | Finds what gets an icon: stations, town centres, industries, depots |
 | `MinimapRim` | The rim with the letters |
 | `WaterPlanes` | Finds lakes, rivers and sea for shaders (`nodes/world/water_planes.gd`), also used by the grass |
@@ -68,11 +69,17 @@ A new kind of icon is a new function in `MinimapPlaces`, added to `all()`.
 Towns have their name below the icon (`MinimapPlace.label`). It is always upright. Icons at the edge have no name, a name
 that would run into the rim fades away, and of two names on top of each other only the first is written.
 
+## Vehicles
+
+The player's vehicles are dots in the colour of their line, pink without one. The vehicle the player sits in is the arrow,
+and the trucks of industries are not shown. While the map is at most 450 m across (on foot and up to nearly 20 km/h), the
+dots have names. Town names come first where two would collide.
+
 ## Putting something new on the map
 
 Make it a control of its own in `minimap.tscn` between `Ground` and `Player` (the arrow stays on top), with a `show_view(view: MinimapView)` like the
 others have, and call that in `Minimap.refresh()`. `view.to_map(place)` gives the place in pixels from the middle of the
-map; beyond `view.radius()` it is outside. Planned that way: vehicles.
+map; beyond `view.radius()` it is outside.
 
 ## How the ground is drawn
 
