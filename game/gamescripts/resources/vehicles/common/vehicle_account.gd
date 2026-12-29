@@ -1,12 +1,14 @@
-## What a vehicle has earned for the company and what its cargo cost, in the last 7 game days and in total: fares and sold
-## goods on one side, goods bought for loading on the other. One per vehicle or train (`account`); not saved.
+## What a vehicle has earned for the company, what its cargo cost and how much it carried, in the last 7 game days and in
+## total. Earned are fares and goods sold when unloading, spent is what the goods cost when loading. One per vehicle or
+## train (`account`); not saved.
 ##
 ## Always the last 7 days, not the week on the calendar: a new week would start with nothing. And not the last day either
 ## (user 2026-12-29): with a day of 12 real minutes and long trips it jumps too much to say anything.
 ##
 ## What it can't know: goods that lie at a stop until someone buys them are paid to the company then, and nobody knows any
 ## more who brought them. And cargo one vehicle puts down and another takes on costs the first, but pays the second.
-## There are no running costs yet.
+## A fare goes to the last vehicle of the trip, on purpose (user 2026-12-29): feeders are worth something without earning,
+## as in real life; TransportSums.passengers_changed shows it. There are no running costs yet.
 class_name VehicleAccount extends RefCounted
 
 const DAYS: int = 7
@@ -15,19 +17,15 @@ const WEEK_MINUTES: float = DAYS * GameClock.MINUTES_PER_DAY
 const MINUTES_KEPT_TOGETHER: float = 60.0
 
 ## What was booked in one game hour.
-class Hour extends RefCounted:
+class Hour extends TransportSums:
 	## The hour on the game clock, counted from Day 1, 00:00.
 	var number: int
-	## In DM.
-	var income: float = 0.0
-	var cost: float = 0.0
 
 	func _init(hour_number: int) -> void:
 		number = hour_number
 
-## In DM, since the vehicle was bought.
-var total_income: float = 0.0
-var total_cost: float = 0.0
+## Since the vehicle was bought. Only to be read; booked are both this and the hour.
+var total := TransportSums.new()
 ## The last 7 days, oldest first; hours without a booking are left out.
 var _hours: Array[Hour] = []
 
@@ -44,49 +42,57 @@ static func of(endpoint: InventoryEndpoint) -> VehicleAccount:
 func earn(money: float, now: float) -> void:
 	if money <= 0.0:
 		return
-	total_income += money
-	_hour_at(now).income += money
+	var sums := TransportSums.new()
+	sums.income = money
+	_book(sums, now)
 
 
 ## The company paid `money` DM for the vehicle's cargo at minute `now`.
 func spend(money: float, now: float) -> void:
 	if money <= 0.0:
 		return
-	total_cost += money
-	_hour_at(now).cost += money
+	var sums := TransportSums.new()
+	sums.cost = money
+	_book(sums, now)
 
 
-func total_profit() -> float:
-	return total_income - total_cost
+## The vehicle brought `count` passengers to a stop: `arrived` where they wanted to go, else to change there.
+func carried_passengers(count: int, arrived: bool, now: float) -> void:
+	if count <= 0:
+		return
+	var sums := TransportSums.new()
+	if arrived:
+		sums.passengers_arrived = count
+	else:
+		sums.passengers_changed = count
+	_book(sums, now)
 
 
-## Earned in the 7 days before minute `now`, exact to an hour.
-func week_income(now: float) -> float:
+## The vehicle brought `units` of cargo somewhere.
+func carried_cargo(units: float, now: float) -> void:
+	if units <= GoodsOwners.NOTHING:
+		return
+	var sums := TransportSums.new()
+	sums.cargo = units
+	_book(sums, now)
+
+
+## The 7 days before minute `now`, exact to an hour.
+func week(now: float) -> TransportSums:
 	_forget_old(now)
-	var sum: float = 0.0
+	var sums := TransportSums.new()
 	for hour: Hour in _hours:
-		sum += hour.income
-	return sum
+		sums.add(hour)
+	return sums
 
 
-func week_cost(now: float) -> float:
-	_forget_old(now)
-	var sum: float = 0.0
-	for hour: Hour in _hours:
-		sum += hour.cost
-	return sum
-
-
-func week_profit(now: float) -> float:
-	return week_income(now) - week_cost(now)
-
-
-func _hour_at(now: float) -> Hour:
+func _book(sums: TransportSums, now: float) -> void:
 	_forget_old(now)
 	var number: int = floori(now / MINUTES_KEPT_TOGETHER)
 	if _hours.is_empty() or _hours[-1].number != number:
 		_hours.append(Hour.new(number))
-	return _hours[-1]
+	_hours[-1].add(sums)
+	total.add(sums)
 
 
 func _forget_old(now: float) -> void:

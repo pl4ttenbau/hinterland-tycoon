@@ -337,6 +337,7 @@ func test_vehicles_dialog() -> bool:
 	await tree.process_frame
 	check(table.get_root().get_child(0).get_text(VehicleList.Column.LOAD).contains(", ") and is_equal_approx(table.get_column_width(VehicleList.Column.LOAD), narrow), "More on board makes the table no wider")
 	check(DataTable.first_line("IFA H6B\nBus") == "IFA H6B" and DataTable.two_lines("Bus", "") == "Bus", "Sorting looks at the first line; an empty second one is left out")
+	_check_details(dialog, list, on_line)
 	own.set_player_driving(false)
 	own.free()
 	list.refresh()
@@ -344,6 +345,25 @@ func test_vehicles_dialog() -> bool:
 	viewport.free()
 	on_line.free()
 	return true
+
+## Below the table: what the selected vehicle earned and carried, kept up to date by the table's redraws.
+func _check_details(dialog: VehiclesDialog, list: VehicleList, car: RoadVehicle3D) -> void:
+	var details: VehicleDetails = dialog.get_node("%VehicleDetails")
+	var rows: Control = details.get_node("%VehicleRows")
+	var title: Label = details.get_node("%VehicleTitle")
+	check(not rows.visible and title.text == VehicleDetails.NOTHING_SELECTED, "Nothing selected, no numbers")
+	list.select_vehicle(car)
+	check(rows.visible and title.text == StopEraser.vehicle_name(car), "The selected vehicle's numbers are shown")
+	check(not (details.get_node("%CostLabel") as Label).visible and not (details.get_node("%ProfitLabel") as Label).visible, "Without bought cargo there is only what it earned")
+	car.account.earn(340.0, GoodsWaiting.now_minutes())
+	car.account.carried_passengers(32, true, GoodsWaiting.now_minutes())
+	car.account.carried_passengers(180, false, GoodsWaiting.now_minutes())
+	list.refresh()
+	check((details.get_node("%IncomeWeek") as Label).text == "340 DM" and (details.get_node("%IncomeTotal") as Label).text == "340 DM", "They follow the vehicle")
+	check((details.get_node("%PassengersWeek") as Label).text == "212 (180 changed)" and (details.get_node("%PassengersLabel") as Label).visible, "A feeder shows whom it brought to other vehicles")
+	car.account.spend(100.0, GoodsWaiting.now_minutes())
+	list.refresh()
+	check((details.get_node("%ProfitWeek") as Label).text == "240 DM" and (details.get_node("%ProfitLabel") as Label).visible, "With bought cargo there is a profit")
 
 ## "4 / 10": the first line of a car's load.
 func _load_amounts(car: RoadVehicle3D, amount: String) -> String:

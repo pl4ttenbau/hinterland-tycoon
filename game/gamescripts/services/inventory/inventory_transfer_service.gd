@@ -78,9 +78,9 @@ static func _track_origins(source: InventoryEndpoint, target: InventoryEndpoint,
 ## stops keep them too, so a change of vehicles keeps the origin. Passengers without a record start
 ## their trip at the source; carriers hand on only what they recorded.
 ## Records of passengers who leave a stop without boarding (out of patience) stay behind; they only
-## shift which of the same group's origins later boarders get.
+## shift which of the same group's origins later boarders get. Returns where they first boarded, like _track_origins().
 static func _track_passenger_origins(source: InventoryEndpoint, target: InventoryEndpoint, key: StringName,
-		destination: int, amount: float) -> void:
+		destination: int, amount: float) -> Dictionary:
 	var origin_key: StringName = PassengerFares.origin_key(key, destination)
 	var parts: Dictionary = source.inventory().origins.take(origin_key, amount)
 	if not InventoryRoles.is_carrier(source.entity_type):
@@ -91,6 +91,21 @@ static func _track_passenger_origins(source: InventoryEndpoint, target: Inventor
 			var source_id: int = source.inventory().get_instance_id()
 			parts[source_id] = float(parts.get(source_id, 0.0)) + amount - recorded
 	target.inventory().origins.add(origin_key, parts)
+	return parts
+
+## Count on the vehicle's account what it brought to a stop or an industry. `parts` says where that came from: what was
+## taken on right here is only put back. Passengers who arrive don't come through here, so these change vehicles.
+static func _count_carried(source: InventoryEndpoint, target: InventoryEndpoint, good: GoodsType, parts: Dictionary, amount: float) -> void:
+	if not InventoryRoles.counts_as_delivery(source.entity_type, target.entity_type):
+		return
+	var account: VehicleAccount = VehicleAccount.of(source)
+	if account == null:
+		return
+	var brought: float = amount - float(parts.get(target.inventory().get_instance_id(), 0.0))
+	if good.is_passenger():
+		account.carried_passengers(roundi(brought), false, GoodsWaiting.now_minutes())
+	else:
+		account.carried_cargo(brought, GoodsWaiting.now_minutes())
 
 ## Compare the actual shared stock so every access point at the destination
 ## completes the trip, regardless of which physical stop the vehicle reached.
@@ -162,6 +177,7 @@ static func transfer(source: InventoryEndpoint, target: InventoryEndpoint, stack
 				var account: VehicleAccount = VehicleAccount.of(source)
 				if account != null:
 					account.earn(fares, GoodsWaiting.now_minutes())
+					account.carried_passengers(roundi(amount), true, GoodsWaiting.now_minutes())
 		return "" if transaction.transact(pay_fare) else "Passenger stock changed before arrival."
 
 	var good: GoodsType = GameTypes.resource_types[key]
@@ -173,10 +189,12 @@ static func transfer(source: InventoryEndpoint, target: InventoryEndpoint, stack
 		transaction.change(from, key, destination, -amount).change(target.inventory(), key, destination, amount)
 	var bookkeeping := func() -> void:
 		if trade != null:
-			trade.book(_track_origins(source, target, key, amount))
+			var loaded_at: Dictionary = _track_origins(source, target, key, amount)
+			trade.book(loaded_at)
+			_count_carried(source, target, good, loaded_at, amount)
 		# Passengers taken on from a stop count as picked up for its town (lines 7c, TownSatisfaction).
 		if good.is_passenger() and destination >= 0:
-			_track_passenger_origins(source, target, key, destination, amount)
+			_count_carried(source, target, good, _track_passenger_origins(source, target, key, destination, amount), amount)
 		if good.is_passenger() and InventoryRoles.is_stop(source.entity_type) and InventoryRoles.is_carrier(target.entity_type):
 			SignalBus.passengers_boarded.emit(from, roundi(amount))
 	if transaction.transact(bookkeeping):
