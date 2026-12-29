@@ -11,8 +11,12 @@ track direction. Placement does not insert nodes or change authored geometry.
 
 ## Two dialogs
 
-The creator searches physical rail and road stops within **50 metres inclusive**
-of the captured player position, using world-space 3D distance.
+The creator searches physical rail and road stops within **25 metres inclusive**
+of the captured player position, using world-space 3D distance. A building for
+passengers extends that for its station, so that roads further away can be
+connected: a waiting hut to 40 m, a station house to 50 m. Only the best building
+counts (`StationReach.to_join()`, `join_reach` in `station_facilities.json`).
+Stops that have joined stay when the building is removed.
 
 - With nearby stops, **Add stop to station** shows the existing interchange name
   and town. If several interchanges qualify, a selector defaults to the one with
@@ -73,7 +77,7 @@ godot --headless --path . --fixed-fps 60 --script res://tests/station_creator_te
 ```
 
 Checks cover real road/rail collision picking, exact curve placement, registration,
-views and inventories, cross-mode joining, 50 m boundaries, multiple nearby
+views and inventories, cross-mode joining, join distances, multiple nearby
 stations, routing anchors, catchment refresh, validation, both dialogs, action
 dispatch, vehicle exclusion, cancellation and session cleanup.
 

@@ -53,7 +53,7 @@ Station creator checks:
 godot --headless --path . --fixed-fps 60 --script res://tests/station_creator_test.gd -- --no-mcp
 ```
 
-These exercise supporting-surface picking, runtime rail/road stops, 50 m joining,
+These exercise supporting-surface picking, runtime rail/road stops, joining within 25 m (50 m with a station house),
 route anchors, catchment updates, both dialogs and real player action dispatch.
 See `doc/station-creator.md` for behavior and optional rendered previews.
 

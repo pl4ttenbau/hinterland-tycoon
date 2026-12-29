@@ -26,7 +26,7 @@ Everything that places something on the map lives in the Build picker, not in
 this menu. Build is the one placement action here.
 
 Create stop (Build, Station tab) captures the player's position on a road or
-track. A physical stop within 50 m opens the add-to-station dialog; otherwise it opens the new-station
+track. A physical stop within 25 m (more with a waiting hut or station house) opens the add-to-station dialog; otherwise it opens the new-station
 dialog. See [Station creator](station-creator.md).
 
 Prospect opens a dialog for the player's current position. Select Prospect in

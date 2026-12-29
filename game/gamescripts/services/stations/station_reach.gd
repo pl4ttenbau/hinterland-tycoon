@@ -1,4 +1,5 @@
-## Which homes and industries a stop reaches, and which station they belong to. The one place for these rules; the
+## Which homes and industries a stop reaches, which station they belong to, and how near a new stop must be to join a
+## station. The one place for these rules; the
 ## connectors (StationResidencesConnector, StationIndustriesConnector) ask here and then do the connecting.
 ##
 ## - A platform reaches PLATFORM_METRES, a bus or tram stop as far as its kind does (RoadStopType, in
@@ -15,6 +16,10 @@ class_name StationReach extends RefCounted
 
 ## From a station at the edge of a town, such as Friedland's, this covers only the nearest houses.
 const PLATFORM_METRES: float = 90.0
+## A new stop joins a station when one of its stops is at most this far away. Enough for both sides of a street or a bus stop
+## at the platform; to connect roads further away the station needs a building for passengers (to_join()). 50 m until
+## 2026-12-29.
+const JOIN_METRES: float = 25.0
 
 
 ## How far `stop` reaches, in metres, with the buildings of its station.
@@ -30,6 +35,16 @@ static func extra_by_buildings(station: InterchangeData, cargo: bool) -> float:
 	for benefit: StationBenefit in station.benefits:
 		best = maxf(best, benefit.cargo_reach if cargo else benefit.passenger_reach)
 	return best
+
+
+## How near a new stop has to be to one of the stops of `station` to join it, in metres: with a waiting hut or a station house
+## people don't mind changing over a longer way. Only the best building counts. A stop that has joined stays, also when the
+## building is gone.
+static func to_join(station: InterchangeData) -> float:
+	var best: float = 0.0
+	for benefit: StationBenefit in station.benefits:
+		best = maxf(best, benefit.join_reach)
+	return JOIN_METRES + best
 
 
 ## The stops of `station` that reach a building at `position`, nearest first. Each stop counts from where it stands,

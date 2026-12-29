@@ -9,8 +9,6 @@
 @icon("res://assets/icons/icon_station_white.png")
 class_name StopBuilder extends RefCounted
 
-## A new stop joins a station when one of its stops is at most this far away, in metres.
-const JOIN_RADIUS: float = 50.0
 ## Two stops on the same road or track are at least this far apart, in metres.
 const MIN_STOP_DISTANCE: float = 2.0
 const PLATFORM_TYPES: Array[String] = ["STATION_PASS", "STATION_GOODS"]
@@ -38,7 +36,7 @@ static func line_of(placement: Dictionary) -> AbstractInfrLine:
 	return null
 
 
-## The stations a stop at `position` could join. One entry per station, sorted by its nearest stop, of any kind.
+## The stations a stop at `position` could join (StationReach.to_join()). One entry per station, sorted by its nearest stop, of any kind.
 static func nearby_interchanges(position: Vector3) -> Array[InterchangeData]:
 	var distances: Dictionary = {}
 	var result: Array[InterchangeData] = []
@@ -46,7 +44,7 @@ static func nearby_interchanges(position: Vector3) -> Array[InterchangeData]:
 		var nearest: float = INF
 		for stop: AbstractStation in interchange.stops:
 			nearest = minf(nearest, position.distance_squared_to(stop.position))
-		if nearest <= JOIN_RADIUS * JOIN_RADIUS:
+		if nearest <= StationReach.to_join(interchange) ** 2:
 			result.append(interchange)
 			distances[interchange.num] = nearest
 	result.sort_custom(func(a: InterchangeData, b: InterchangeData) -> bool:
@@ -94,8 +92,10 @@ static func _stop_error(placement: Dictionary, station_type: String, direction: 
 
 ## Why the stop can't join `station`, or "".
 static func _joining_error(placement: Dictionary, station: InterchangeData) -> String:
-	if station == null or station not in nearby_interchanges(placement.origin):
-		return "The selected station is no longer within %d m." % roundi(JOIN_RADIUS)
+	if station == null:
+		return "The selected station is no longer there."
+	if station not in nearby_interchanges(placement.origin):
+		return "The selected station is no longer within %d m." % roundi(StationReach.to_join(station))
 	if placement.domain == EnumInfrDomain.RAIL:
 		for stop: AbstractStation in station.stops:
 			if stop.is_on_line(EnumInfrDomain.RAIL, placement.infrastructure_num):
