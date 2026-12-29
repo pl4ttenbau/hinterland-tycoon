@@ -56,6 +56,7 @@ static func describe(stop: AbstractStation) -> String:
 		if is_instance_valid(Managers.roads):
 			road = Managers.roads.storage.find(stop.road_num)
 		parts.append("Road stop")
+		parts.append((stop as RoadStationData).stop_type().display_name)
 		match stop.direction:
 			Enums.RoadStopDirection.ROAD_NODES_INCREASE: parts.append("Toward road end")
 			Enums.RoadStopDirection.ROAD_NODES_DECREASE: parts.append("Toward road start")

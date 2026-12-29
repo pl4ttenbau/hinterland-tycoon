@@ -128,5 +128,64 @@
 		"mass_tonnes": 5.54,
 		"payload_tonnes": 4.5,
 		"motor_power_kw": 76.5
+	},
+	{
+		"key": "mercedes_l1000_covered",
+		"purchase_price": 10100,
+		"display_name": "Mercedes-Benz L 1000 Express (Covered)",
+		"model_scene_path": "res://assets/meshes/vehicles/road/mercedes_l1000_covered/vehicle_mercedes_l1000_covered.tscn",
+		"usable_infr": {},
+		"has_motor": true,
+		"motor_type": "UNKNOWN",
+		"max_speed_kmh": 65,
+		"capacity": {
+			"cat": "FREIGHT",
+			"amount": 4
+		},
+		"mass_tonnes": 1.6,
+		"payload_tonnes": 1.0,
+		"motor_power_kw": 37
+	},
+	{
+		"key": "mulecart_open",
+		"purchase_price": 2000,
+		"display_name": "Mulecart (Open)",
+		"model_scene_path": "res://assets/meshes/vehicles/road/mulecart/open/vehicle_mulecart_open.tscn",
+		"drive_animation": {
+			"name": "Walk",
+			"metres_per_loop": 3.52
+		},
+		"usable_infr": {},
+		"has_motor": true,
+		"motor_type": "ANIMAL",
+		"max_speed_kmh": 7,
+		"capacity": {
+			"cat": "FREIGHT",
+			"amount": 3
+		},
+		"mass_tonnes": 0.4,
+		"payload_tonnes": 0.4,
+		"motor_power_kw": 0.5
+	},
+	{
+		"key": "mulecart_covered",
+		"purchase_price": 2000,
+		"display_name": "Mulecart (Covered)",
+		"model_scene_path": "res://assets/meshes/vehicles/road/mulecart/covered/vehicle_mulecart_covered.tscn",
+		"drive_animation": {
+			"name": "Walk",
+			"metres_per_loop": 3.52
+		},
+		"usable_infr": {},
+		"has_motor": true,
+		"motor_type": "ANIMAL",
+		"max_speed_kmh": 7,
+		"capacity": {
+			"cat": "FREIGHT",
+			"amount": 3
+		},
+		"mass_tonnes": 0.4,
+		"payload_tonnes": 0.4,
+		"motor_power_kw": 0.5
 	}
 ]

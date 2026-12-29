@@ -2,6 +2,7 @@
 class_name CompanyData extends Resource
 
 const STARTING_CASH: float = 1_000_000.0
+## A rail platform. Road stops have their price in road_stop_types.json (StopBuilder.cost()).
 const STOP_COST: int = 5_000
 const TRACK_SEGMENT_COST: int = 500
 

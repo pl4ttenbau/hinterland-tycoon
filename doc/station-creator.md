@@ -22,7 +22,12 @@ of the captured player position, using world-space 3D distance.
   town is selected initially. Confirmation creates the interchange and its first
   stop together; cancellation publishes neither.
 
-Road stops offer **Left**, **Right**, or **Both sides**, relative to the direction
+Road stops come in three kinds, listed with price and reach in
+`game/jsondata/road_stop_types.json`: **H sign**, **Shelter** (preselected) and
+**Cargo drop-off**. The dialog shows both for the selected kind. All three still
+look like the shelter; their own models follow.
+
+They also offer **Left**, **Right**, or **Both sides**, relative to the direction
 the player was facing when opening the dialog. The default follows the side of
 the road where the player stands. A green shelter preview updates with the
 selection. Both sides creates two shelters for one physical stop.

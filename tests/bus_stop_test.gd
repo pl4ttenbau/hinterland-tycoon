@@ -16,6 +16,7 @@ func _run() -> void:
 	self.check(self.test_json(), "Road stop JSON checks completed")
 	self.check(self.test_scene(), "Bus stop scene checks completed")
 	self.check(self.test_shelter_orientation(), "Shelter orientation checks completed")
+	self.check(self.test_kinds(), "Stop model checks completed")
 	self.check(self.test_editor_labels(), "Editor stop label checks completed")
 	self.stations.clear()
 	print("Bus stop tests: %d failures" % self.failures)
@@ -149,6 +150,37 @@ func test_shelter_orientation() -> bool:
 
 	# Free views before the shared station-resource cleanup in the runner.
 	parent.free()
+	return true
+
+## Each kind of stop has its own look; kinds without a model and older stops look like a shelter.
+func test_kinds() -> bool:
+	var packed: PackedScene = load("res://scenes/subscenes/infr/station/bus_stop_3d.tscn")
+	var record: Dictionary = {"num": 60, "roadNum": 4, "nodeIndex": 0, "roadStopDirection": "BOTH_DIRECTIONS"}
+	for key: String in ["H_SIGN", "SHELTER", "CARGO_DROP_OFF", "STATION_GOODS", ""]:
+		var stop: BusStop3D = packed.instantiate()
+		var data: RoadStationData = self.make_station(record)
+		data.station_type = key
+		data.position = Vector3(8, 2, 6)
+		stop.station = data
+		self.add_child(stop)
+		stop.configure_road_layout(Vector3.FORWARD, 4.0)
+		var models: Array[Node] = stop.get_node("Model").get_children()
+		self.check(models.size() == 2, "\"%s\" stands on both sides: %d" % [key, models.size()])
+		for model: Node in models:
+			self.check((model.get_node_or_null("Stop") != null) == (key == "H_SIGN"), "Only the H sign is a patch of gravel, not \"%s\"" % key)
+			var click := model.get_node_or_null("ShelterClick") as ClickableCollider
+			self.check(click != null and click.click_owner() == stop, "\"%s\" can be clicked on both sides" % key)
+		stop.free()
+
+	# The gravel lies along the road, and its sign on the side away from it.
+	var gravel: Node3D = RoadStopTypeCatalog.get_type("H_SIGN").model_scene().instantiate()
+	self.add_child(gravel)
+	var box := AABB()
+	for mesh: MeshInstance3D in gravel.get_node("Stop").find_children("*", "MeshInstance3D", true, false):
+		box = box.merge(mesh.global_transform * mesh.get_aabb()) if box.has_volume() else mesh.global_transform * mesh.get_aabb()
+	self.check(box.size.z > 4.0 and box.size.x < 2.0 and box.size.y > 2.0, "Its long side runs along the road: %s" % box.size)
+	self.check((gravel.get_node("Stop") as Node3D).global_basis.z.is_equal_approx(Vector3.LEFT), "Its straight edge is at the road")
+	gravel.free()
 	return true
 
 func test_editor_labels() -> bool:

@@ -35,7 +35,7 @@ func run(scene_tree: SceneTree) -> int:
 	tree = scene_tree
 	# Tests may switch the global driving mode; each one starts from the game default.
 	var default_follow: bool = RoadVehicle3D.follow_road_path
-	for test: StringName in [&"test_models", &"test_vaz_ground_clearance", &"test_routes", &"test_driving", &"test_corner_braking", &"test_fixed_path", &"test_depot_spawning", &"test_spawn_dialog"]:
+	for test: StringName in [&"test_models", &"test_drive_animation", &"test_vaz_ground_clearance", &"test_routes", &"test_driving", &"test_corner_braking", &"test_fixed_path", &"test_depot_spawning", &"test_spawn_dialog"]:
 		RoadVehicle3D.follow_road_path = default_follow
 		if await call(test) != true:
 			check(false, "%s aborted" % test)
@@ -51,8 +51,9 @@ func test_models() -> bool:
 		"ifa_w50_covered": Vector4(3.20, 0.45, 1.70, 1.78),
 		"vaz1201": Vector4(2.4535582, 0.00995, 1.38, 1.38),
 		"zis_155": Vector4(4.09, 0.615, 2.15, 2.15),
+		"mercedes_l1000_covered": Vector4(3.25, 0.0, 1.425, 1.425),
 	}
-	for key: String in ["oldtimer_car", "gaz_aa_truck", "trabant_601_green", "daimler_1911_bus", "ifa_w50_covered", "vaz1201", "zis_155"]:
+	for key: String in ["oldtimer_car", "gaz_aa_truck", "trabant_601_green", "daimler_1911_bus", "ifa_w50_covered", "vaz1201", "zis_155", "mercedes_l1000_covered"]:
 		var body := RoadVehicle3D.of(key)
 		check(body != null and body.vehicle_obj.veh_type.key == key, "Catalog vehicle spawns as a road body")
 		if body == null:
@@ -85,6 +86,55 @@ func test_models() -> bool:
 		body._physics_process(1.0 / 60.0)
 		check(body.brake > 0.0 and is_zero_approx(body.engine_force), "Unassigned vehicle parks safely")
 		body.free()
+	return true
+
+## The mule cart walks at the speed it drives, and every catalog entry names an animation its model really has.
+func test_drive_animation() -> bool:
+	for type: VehicleTypeData in GameTypes.vehicle_types:
+		if type is RoadVehicleTypeData and type.drive_animation != null:
+			var vehicle := RoadVehicle3D.of(type.key)
+			check(vehicle != null and vehicle.has_node("DriveAnimation"), "%s has the animation its catalog entry names" % type.key)
+			if vehicle != null:
+				vehicle.free()
+	var car := RoadVehicle3D.of("vaz1201")
+	check(not car.has_node("DriveAnimation"), "Vehicles without an entry play nothing")
+	car.free()
+
+	var cart := RoadVehicle3D.of("mulecart_open")
+	check(cart != null and is_equal_approx(cart.wheelbase, 2.54), "The cart spawns with its axle and the mule's")
+	if cart == null or not cart.has_node("DriveAnimation"):
+		return false
+	tree.root.add_child(cart)
+	cart.freeze = true
+	var animation: VehicleDriveAnimation = cart.get_node("DriveAnimation")
+	animation.set_process(false)
+	var player: AnimationPlayer = animation.player
+	var walk: Animation = player.get_animation(&"Walk")
+	check(walk.loop_mode == Animation.LOOP_LINEAR and absf(walk.length - 3.5) < 0.02, "The walk repeats, without a pause at its start: %f s" % walk.length)
+	animation.show_speed(0.0)
+	check(not player.is_playing(), "A standing mule doesn't walk")
+	animation.show_speed(3.52 / walk.length)
+	check(player.is_playing() and is_equal_approx(player.speed_scale, 1.0), "One loop takes the cart 3.52 m: %f" % player.speed_scale)
+	animation.show_speed(-2.0 * 3.52 / walk.length)
+	check(is_equal_approx(player.speed_scale, -2.0), "Twice as fast backwards")
+	var skeleton: Skeleton3D = cart.find_children("*", "Skeleton3D", true, false)[0]
+	# Godot may replace the dot of the glTF's "Wheel.L".
+	var wheel: int = -1
+	for bone: int in skeleton.get_bone_count():
+		if skeleton.get_bone_name(bone).begins_with("Wheel"):
+			wheel = bone
+	check(wheel >= 0, "The cart's wheels are bones")
+	if wheel >= 0:
+		player.seek(0.0, true)
+		var before: Quaternion = skeleton.get_bone_pose_rotation(wheel)
+		player.seek(walk.length * 0.25, true)
+		check(absf(before.angle_to(skeleton.get_bone_pose_rotation(wheel)) - PI * 0.5) < 0.05, "A quarter of the loop turns the wheels by a quarter")
+	animation.show_speed(0.0)
+	check(not player.is_playing(), "It stops with the cart")
+	cart.free()
+
+	for broken: Variant in [5, {}, {"name": "", "metres_per_loop": 1.0}, {"name": "Walk"}, {"name": "Walk", "metres_per_loop": 0}]:
+		check(not DriveAnimationData.validation_error(broken).is_empty(), "Broken entry is refused: %s" % [broken])
 	return true
 
 ## A body-sized collider must leave the tyres supporting the car, not the chassis.
@@ -360,8 +410,58 @@ func test_fixed_path() -> bool:
 	RoadVehicle3D.follow_road_path = true
 	var run_completed: bool = await _check_fixed_path_run(fixture)
 	var takeover_completed: bool = await _check_fixed_path_takeover(fixture)
+	var blocker_completed: bool = await _check_blocker_is_named(fixture)
+	var hump_completed: bool = await _check_road_never_blocks(fixture)
 	_free_driving_fixture(fixture)
-	return run_completed and takeover_completed
+	return run_completed and takeover_completed and blocker_completed and hump_completed
+
+## MPSB, 2026-12-27: a GAZ-AA stood for good on an empty street, "Blocked by RoadCrossing_…/PatchMesh/Body".
+## Part of a crossing that reaches up into the chassis must not stop a vehicle that follows the road, but a
+## wall behind it must.
+func _check_road_never_blocks(fixture: DrivingFixture) -> bool:
+	var crossing := RoadCrossing3D.new()
+	fixture.roads.add_child(crossing)
+	# The same box as the house, sunk until it reaches 1 m above the road: well into the chassis. It
+	# covers z = -26.5 to -33.5.
+	var hump: StaticBody3D = _add_corner_house(crossing)
+	hump.position = Vector3(0, -2, -30)
+	var wall: StaticBody3D = _add_corner_house(fixture.roads)
+	wall.position = Vector3(0, 3, -60)
+	var body: RoadVehicle3D = fixture.manager.spawn_road_vehicle("gaz_aa_truck", [9101])
+	if body == null:
+		return false
+	for frame: int in range(1800):
+		await tree.physics_frame
+		if not body._blocked_by.is_empty():
+			break
+	check(body.global_position.z < -40.0, "The truck drives over the crossing (%s, blocked by \"%s\")" % [body.global_position, body._blocked_by])
+	check(body._blocked_by == str(wall.get_path()), "The wall behind it still stops the truck (%s)" % body._blocked_by)
+	body.free()
+	wall.free()
+	crossing.free()
+	return true
+
+## A wall across the straight: the car waits in front of it and says what holds it up, and drives on
+## (and forgets the wall) once it is gone.
+func _check_blocker_is_named(fixture: DrivingFixture) -> bool:
+	var wall: StaticBody3D = _add_corner_house(fixture.roads)
+	wall.name = "Wall"
+	# The box is 7 m deep, so its near face is at z = -56.5; the car starts near z = 0.
+	wall.position = Vector3(0, 3, -60)
+	var body: RoadVehicle3D = fixture.manager.spawn_road_vehicle("trabant_601_green", [9101])
+	if body == null:
+		return false
+	for frame: int in range(1200):
+		await tree.physics_frame
+		if not body._blocked_by.is_empty():
+			break
+	check(body._blocked_by == str(wall.get_path()), "A blocked car knows what is in its way (%s)" % body._blocked_by)
+	check(body._blocker_label().ends_with("/Wall"), "The status line names the obstacle (%s)" % body._blocker_label())
+	wall.free()
+	await frames(30)
+	check(body._blocked_by.is_empty() and body.signed_speed_mps() > 0.1, "With the obstacle gone it drives on")
+	body.free()
+	return true
 
 func _check_fixed_path_run(fixture: DrivingFixture) -> bool:
 	var body: RoadVehicle3D = fixture.manager.spawn_road_vehicle("trabant_601_green", [9101])
@@ -371,6 +471,7 @@ func _check_fixed_path_run(fixture: DrivingFixture) -> bool:
 	body.route_finished.connect(func(): completions[0] += 1)
 	var started: bool = false
 	var worst: float = 0.0
+	var worst_height: float = 0.0
 	var samples: int = 0
 	for frame: int in range(2400):
 		await tree.physics_frame
@@ -380,12 +481,16 @@ func _check_fixed_path_run(fixture: DrivingFixture) -> bool:
 			if body.route.progress > body._path_entry_progress + RoadVehicle3D.PATH_BLEND_METRES:
 				var on_curve: Vector3 = body.route.curve.sample_baked(body.route.progress)
 				worst = maxf(worst, Vector2(body.global_position.x - on_curve.x, body.global_position.z - on_curve.z).length())
+				# The wheels must stand on the road: the body its ride height above the surface.
+				var surface: float = RoadVehicleRoute.road_surface_at(body.get_world_3d().direct_space_state, on_curve)
+				worst_height = maxf(worst_height, absf(body.global_position.y - surface - body.ride_height))
 				samples += 1
 		if completions[0] > 0:
 			break
 	check(started, "A settled vehicle switches to fixed-path following")
 	check(samples > 100, "Fixed path moves the vehicle past its entry blend (%d samples)" % samples)
 	check(worst < 0.05, "Fixed path stays on the centreline through the tight bend (%.3f m off)" % worst)
+	check(worst_height < 0.03, "The wheels stand on the road, neither in it nor above it (%.3f m off)" % worst_height)
 	check(completions[0] == 1 and body.freeze and absf(body.signed_speed_mps()) < 0.01,
 		"Fixed path stops once at the route end, held and stationary")
 	check(body.global_position.x > 40.0 and body.global_position.y > 0.0 and body.global_position.y < 1.5,

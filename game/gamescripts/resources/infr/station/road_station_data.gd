@@ -14,6 +14,10 @@ func _init(_num: int = -1, _name: String = "", _town_num: int = -1) -> void:
 	self.station_name = _name
 	self.town_num = _town_num
 
+## Its kind: price and reach. A stop without one, or with a type from older maps, is a shelter.
+func stop_type() -> RoadStopType:
+	return RoadStopTypeCatalog.get_type(station_type)
+
 func domain() -> StringName:
 	return EnumInfrDomain.ROAD
 

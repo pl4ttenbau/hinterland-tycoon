@@ -1,0 +1,94 @@
+{
+  "key": "soviet_torp_wagon",
+  "source_blend": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/rail/demikovo_peat_wagon/blend/soviet_torp_wagon_merged.blend",
+  "source_sha256": "7177f9ede0d8a86ee6e70d3d555916e7ad14d868f335a2aed0f7a1a9834d2099",
+  "source_modified": false,
+  "user_export_preserved": true,
+  "restored_gameplay_scene": "model_soviet_torp_wagon.tscn",
+  "preserved_scene_uid": "uid://cdfuhygw5roim",
+  "inherited_mesh_uid": "uid://cpbby1m438g5w",
+  "mesh_count": 1,
+  "material_surfaces": 1,
+  "triangles": 11924,
+  "atlas_uv": "TEXCOORD_0",
+  "gauge_mm": 750,
+  "runtime_transform": "identity; treads at Y=0, flanges extend below the rail plane",
+  "bounds_xyz_metres": [
+    [
+      -1.2615,
+      1.2615
+    ],
+    [
+      -0.025,
+      2.649
+    ],
+    [
+      -4.14,
+      4.14
+    ]
+  ],
+  "coupler_contact_centres": [
+    [
+      0,
+      0.455,
+      -4.14
+    ],
+    [
+      0,
+      0.455,
+      4.14
+    ]
+  ],
+  "catalog_length_metres": 8.28,
+  "previous_catalog_length_metres": 7.241,
+  "collider_size_xyz_metres": [
+    2.523,
+    2.649,
+    7.54
+  ],
+  "collider_centre_xyz_metres": [
+    0,
+    1.3245,
+    0
+  ],
+  "catalog_values_preserved": {
+    "display_name": "Soviet Kipper Wagon",
+    "capacity_category": "FREIGHT",
+    "capacity_game_units": 80,
+    "maximum_speed_kmh": 60,
+    "empty_mass_tonnes": 5.3,
+    "purchase_price_dm": 29300,
+    "has_motor": false
+  },
+  "capacity_note": "Existing gameplay balance retained. 80 game freight units is not a verified prototype payload in tonnes. The source assembly metadata belongs to another game and is not substituted into this catalog.",
+  "shader": "mesh/torp_atlas.gdshader",
+  "shader_notes": "Preserves albedo, green-channel roughness, coloured specular-to-scalar response and normals; source metallic factor is zero.",
+  "input_sha256": {
+    "mesh/soviet_torp_wagon_merged.gltf": "2810c9fa921e4672f1521a94d98bdd0422150a970987ad4a605011b3e2eb1c40",
+    "mesh/soviet_torp_wagon_merged.bin": "b68c7e7d5d6583e90a5c6138b2b6205893724067902332e7c795cb4945761953",
+    "mesh/tex/soviet_torp_specular.png": "5eb972409563212b6169d4418f77044a8ee1bd8bb29d26da72a70e1f134648f9",
+    "mesh/tex/soviet_torp_normal.png": "12d3238255173c9a0e3927d5da1c9f443c3501d31ee13e92e52db4757fbc90ea",
+    "mesh/tex/soviet_torp_basecolor.png": "9bcd22a024b9f52a5e13913626af212916d3cbe2b9f899c90e72e6916828bf88",
+    "mesh/tex/soviet_torp_roughness.png": "a261bd17ea1f0bfe3c2e6e95dc05ed328f1a9fc7dbb7b27e508e9f760ecc5d87"
+  },
+  "verification": {
+    "passed": true,
+    "checks": [
+      "catalog and price",
+      "exact 750 mm depot filter",
+      "single atlas and normal map",
+      "collider and no camera",
+      "gauge fit and tread plane",
+      "coupler spacing",
+      "TU6A factory consist",
+      "forward movement and braking"
+    ],
+    "scene_reference_issues": [],
+    "unrelated_project_reference_errors": 13,
+    "mode": "Focused headless integration check; Godot MCP transport unavailable",
+    "map_play_session": false,
+    "broad_test_suite": false
+  },
+  "preview": "User deleted old preview; no replacement generated.",
+  "animation": "Static merged wagon; no tipping, wheel-spin or peat load animation added."
+}

@@ -1,6 +1,6 @@
 # Idea: station buildings
 
-*Noted 2026-12-25, first mentioned 2026-12-01. The station house and the goods shed can be built.*
+*Noted 2026-12-25, first mentioned 2026-12-01. The waiting hut, the station house and the goods shed can be built.*
 
 The player places buildings near a station: a shelter, a waiting room, a station hall. Passengers there
 
@@ -19,7 +19,7 @@ The player places buildings near a station: a shelter, a waiting room, a station
   passengers, room for cargo. `InterchangeData.add_benefit()` adds it to a station and `remove_benefit()` takes it away
   again; several add up. How waiting works: [passenger-waiting.md](passenger-waiting.md).
 - **"Near a station"** has a precedent: a new stop joins an existing station within 50 m
-  (`StationCreator.JOIN_RADIUS`).
+  (`StopBuilder.JOIN_RADIUS`).
 - **Names.** In the code these buildings are *station facilities*, because `StationBuilding3D` and
   `station_buildings.json` already mean the platforms.
 - **Building one:** `FacilityPlacement` shows the preview, `StationFacilityBuilder` finds the station, charges the price
@@ -33,7 +33,7 @@ The player places buildings near a station: a shelter, a waiting room, a station
 1. A scene with a `StationFacility3D` root, a collision body and a `Constructable` child (example:
    `building_altefaehr_bahnhofsgebaeude.tscn`). A `preview.png` next to it shows up in the build menu.
 2. An entry in `game/jsondata/station_facilities.json` with its scenes, `cost`, and `benefit`: `patience_minutes`,
-   `passenger_room`, `cargo_room`.
+   `passenger_room`, `cargo_room`, `passenger_reach`, `cargo_reach` (metres).
 3. A button in `scenes/ui/dialogs/build/build_option_list.tscn` with that key.
 
 ## Decided (user, 2026-12-25)
@@ -44,7 +44,15 @@ The player places buildings near a station: a shelter, a waiting room, a station
 - **Goods get the same** with buildings of their own. Room for people and room for cargo become separate numbers.
 - **Shorter waiting without buildings, maybe:** once they exist, the general 12 minutes can come down again. A bare
   stop then loses more passengers, and a building earns that time back.
-- **Models:** the station house is from Altefähr, the goods shed from Gartz (12,000 DM, room for 60 more units of cargo).
+- **Models:** the station house is from Altefähr (15,000 DM, 6 minutes, 60 people), the goods shed from Gartz (12,000 DM,
+  room for 60 more units of cargo).
+- **Waiting hut** (user, 2026-12-27): a corrugated iron hut for small stops, with half the patience of the station house and
+  room for 15 people. 5,000 DM.
+
+- **Reach** (user, 2026-12-28): a bare platform reaches homes and industries within 90 m, a bus stop 60 m
+  (`StationReach`). The waiting hut reaches homes 5 m further away, the station house 10 m; the goods shed
+  reaches industries 10 m further away, not homes. Only the station's best building counts, and only for platforms;
+  otherwise a few cheap huts would cover a whole town again. Building or removing one connects homes and industries anew.
 
 ## Checking the site
 
@@ -58,7 +66,7 @@ missing: saying *what* is in the way.
 1. **How much** patience and room each building gives, and what it costs. With 12 minutes of patience, a train every
    20 minutes loses about half of its passengers. With 24 it would be about a third.
 2. **A limit.** Without one, enough waiting rooms make service unimportant. Does each further building add less?
-3. **How near** is near? A new stop joins a station within 50 m (`StationCreator.JOIN_RADIUS`).
+3. **How near** is near? A new stop joins a station within 50 m (`StopBuilder.JOIN_RADIUS`).
 4. **Saving.** Buildings the player places have to be saved with the game once there are savegames.
 
 ## Related

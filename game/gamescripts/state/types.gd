@@ -35,13 +35,13 @@ func ensure_initialized() -> Error:
 	var names: Array[StringName] = [&"goods", &"infrastructure", &"industries", &"residences", &"rail_vehicles", &"road_vehicles", &"tram_vehicles"]
 	for index: int in range(loaders.size()):
 		loaders[index].loading_finished.connect(self._on_type_loaded.bind(names[index]), CONNECT_ONE_SHOT)
-		var error: Error = loaders[index].load_types()
-		if error != OK:
-			var detail: String = loaders[index].failure if not loaders[index].failure.is_empty() else error_string(error)
-			return self._fail_initialization(error, "Loading the %s types failed: %s" % [names[index], detail])
-	var error: Error = self._validate_references()
-	if error != OK:
-		return self._fail_initialization(error, "The game types refer to each other wrongly (%s); see the log" % error_string(error))
+		var index_error: Error = loaders[index].load_types()
+		if index_error != OK:
+			var detail: String = loaders[index].failure if not loaders[index].failure.is_empty() else error_string(index_error)
+			return self._fail_initialization(index_error, "Loading the %s types failed: %s" % [names[index], detail])
+	var validation_error: Error = self._validate_references()
+	if validation_error != OK:
+		return self._fail_initialization(validation_error, "The game types refer to each other wrongly (%s); see the log" % error_string(validation_error))
 	self.is_initialized = true
 	self.is_initializing = false
 	SignalBus.res_bld_types_loaded.emit()

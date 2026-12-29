@@ -1,0 +1,332 @@
+{
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.0.21",
+		"version": "2.0"
+	},
+	"extensionsUsed": [
+		"KHR_materials_specular"
+	],
+	"scene": 0,
+	"scenes": [
+		{
+			"name": "Scene",
+			"nodes": [
+				0
+			]
+		}
+	],
+	"nodes": [
+		{
+			"mesh": 0,
+			"name": "Mercedes_L1000_Covered",
+			"rotation": [
+				0,
+				0.7071068286895752,
+				0,
+				0.7071068286895752
+			]
+		}
+	],
+	"materials": [
+		{
+			"name": "L1000 vehicle",
+			"doubleSided": true,
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 0
+				},
+				"metallicFactor": 0,
+				"roughnessFactor": 0.82
+			},
+			"extensions": {
+				"KHR_materials_specular": {
+					"specularFactor": 0.5
+				}
+			},
+			"normalTexture": {
+				"index": 1,
+				"scale": 0.85
+			}
+		},
+		{
+			"name": "L1000 bright trim",
+			"doubleSided": true,
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 0
+				},
+				"metallicFactor": 0.06,
+				"roughnessFactor": 0.62
+			},
+			"extensions": {
+				"KHR_materials_specular": {
+					"specularFactor": 0.5
+				}
+			}
+		},
+		{
+			"name": "L1000 glass",
+			"doubleSided": true,
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 0
+				},
+				"metallicFactor": 0,
+				"roughnessFactor": 0.42
+			},
+			"extensions": {
+				"KHR_materials_specular": {
+					"specularFactor": 0.5
+				}
+			}
+		}
+	],
+	"meshes": [
+		{
+			"name": "Mercedes_L1000_Covered",
+			"primitives": [
+				{
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2
+					},
+					"indices": 3,
+					"material": 0
+				},
+				{
+					"attributes": {
+						"POSITION": 4,
+						"NORMAL": 5,
+						"TEXCOORD_0": 6
+					},
+					"indices": 7,
+					"material": 1
+				},
+				{
+					"attributes": {
+						"POSITION": 8,
+						"NORMAL": 9,
+						"TEXCOORD_0": 10
+					},
+					"indices": 11,
+					"material": 2
+				}
+			]
+		}
+	],
+	"textures": [
+		{
+			"sampler": 0,
+			"source": 0
+		},
+		{
+			"sampler": 0,
+			"source": 1
+		}
+	],
+	"images": [
+		{
+			"mimeType": "image/png",
+			"name": "Mercedes_L1000_W37_v09_albedo",
+			"uri": "tex/Mercedes_L1000_W37_v09_albedo.png"
+		},
+		{
+			"mimeType": "image/png",
+			"name": "Mercedes_L1000_W37_v09_normal_2k",
+			"uri": "tex/Mercedes_L1000_W37_v09_normal_2k.png"
+		}
+	],
+	"accessors": [
+		{
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 5532,
+			"type": "VEC3",
+			"min": [
+				-2.065000057220459,
+				0.0,
+				-0.8589999675750732
+			],
+			"max": [
+				2.684999942779541,
+				1.9700000286102295,
+				0.8589999675750732
+			]
+		},
+		{
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 5532,
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 5532,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 3,
+			"componentType": 5123,
+			"count": 13917,
+			"type": "SCALAR"
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5126,
+			"count": 555,
+			"type": "VEC3",
+			"min": [
+				-1.6979999542236328,
+				0.3270000219345093,
+				-0.8219999670982361
+			],
+			"max": [
+				1.6979999542236328,
+				1.3480000495910645,
+				0.8219999670982361
+			]
+		},
+		{
+			"bufferView": 5,
+			"componentType": 5126,
+			"count": 555,
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 6,
+			"componentType": 5126,
+			"count": 555,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 7,
+			"componentType": 5123,
+			"count": 1107,
+			"type": "SCALAR"
+		},
+		{
+			"bufferView": 8,
+			"componentType": 5126,
+			"count": 204,
+			"type": "VEC3",
+			"min": [
+				-1.7915000915527344,
+				0.9580000042915344,
+				-0.6010000109672546
+			],
+			"max": [
+				0.35899999737739563,
+				1.7339999675750732,
+				0.6010000109672546
+			]
+		},
+		{
+			"bufferView": 9,
+			"componentType": 5126,
+			"count": 204,
+			"type": "VEC3"
+		},
+		{
+			"bufferView": 10,
+			"componentType": 5126,
+			"count": 204,
+			"type": "VEC2"
+		},
+		{
+			"bufferView": 11,
+			"componentType": 5123,
+			"count": 378,
+			"type": "SCALAR"
+		}
+	],
+	"bufferViews": [
+		{
+			"buffer": 0,
+			"byteOffset": 0,
+			"byteLength": 66384,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 66384,
+			"byteLength": 66384,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 132768,
+			"byteLength": 44256,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 177024,
+			"byteLength": 27834,
+			"target": 34963
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 204860,
+			"byteLength": 6660,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 211520,
+			"byteLength": 6660,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 218180,
+			"byteLength": 4440,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 222620,
+			"byteLength": 2214,
+			"target": 34963
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 224836,
+			"byteLength": 2448,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 227284,
+			"byteLength": 2448,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 229732,
+			"byteLength": 1632,
+			"target": 34962
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 231364,
+			"byteLength": 756,
+			"target": 34963
+		}
+	],
+	"samplers": [
+		{
+			"magFilter": 9729,
+			"minFilter": 9987,
+			"wrapS": 33071,
+			"wrapT": 33071
+		}
+	],
+	"buffers": [
+		{
+			"byteLength": 232120,
+			"uri": "mercedes_l1000_covered.bin"
+		}
+	]
+}

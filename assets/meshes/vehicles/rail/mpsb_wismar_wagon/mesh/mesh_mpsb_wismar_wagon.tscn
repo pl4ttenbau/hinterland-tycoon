@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://b1c3e3exekvth"]
+
+[ext_resource type="PackedScene" uid="uid://c58srjcfaca6j" path="res://assets/meshes/vehicles/rail/mpsb_wismar_wagon/mesh/mpsb_wismar_wagon.gltf" id="1_36cx1"]
+
+[node name="MeshMpsbWismarWagon" unique_id=1137093896 instance=ExtResource("1_36cx1")]
+
+[node name="body" parent="." index="0" unique_id=967373501]
+layers = 64
+visibility_range_end = 220.0
+visibility_range_end_margin = 22.0

@@ -36,7 +36,7 @@ func refresh() -> void:
 		return
 	title_text = StopEraser.vehicle_name(vehicle)
 	%VehicleOwner.text = owner_text(vehicle.owned_by)
-	%Load.text = load_text(vehicle.get_inventory())
+	%Load.text = InventoryPresentationHelper.load_text(vehicle.get_inventory())
 	var run: IndustryTruckRun = IndustryTruckRun.of_truck(vehicle)
 	%Heading.visible = run != null
 	%HeadingLabel.visible = run != null
@@ -46,19 +46,3 @@ func refresh() -> void:
 
 static func owner_text(whose: OwnerData) -> String:
 	return whose.owner_name if whose != null else "Nobody"
-
-
-## "12 Boards, 3 Passengers", or "Nothing".
-static func load_text(inventory: GoodsInventory) -> String:
-	if inventory == null:
-		return "Nothing"
-	# Added up per good: passengers have a stack for each destination.
-	var amounts: Dictionary[StringName, float] = {}
-	for stack: InventoryStack in inventory.stacks(false) + inventory.stacks(true):
-		amounts[stack.good_key] = amounts.get(stack.good_key, 0.0) + stack.amount
-	var parts: PackedStringArray = []
-	for key: StringName in amounts:
-		if amounts[key] > 0.0:
-			var good: GoodsType = GameTypes.resource_types.get(key)
-			parts.append("%s %s" % [InventoryPresentationHelper.quantity(amounts[key]), good.get_display_text() if good != null else String(key)])
-	return ", ".join(parts) if not parts.is_empty() else "Nothing"

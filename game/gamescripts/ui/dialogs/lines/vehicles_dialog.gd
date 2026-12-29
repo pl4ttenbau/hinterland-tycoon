@@ -1,5 +1,6 @@
 ## Every vehicle of the company in one list (VehicleList). Opened with V, or with "Show vehicles" in
-## the Company tab of the WorldDialog, on top of it.
+## the Company tab of the WorldDialog, on top of it. Below the list: what the selected vehicle earned and carried
+## (VehicleDetails).
 ##
 ## "Scrap vehicle" scraps the selected vehicle (VehicleScrapper) with a confirming second press, like
 ## "Remove this stop" in the station dialog: the first press says what is lost and asks again.
@@ -13,6 +14,7 @@ const CONFIRM_TEXT := "Confirm scrapping"
 var _confirming_id: int = 0
 
 @onready var _list: VehicleList = %VehicleList
+@onready var _details: VehicleDetails = %VehicleDetails
 @onready var _scrap: Button = %ScrapVehicle
 
 
@@ -22,6 +24,7 @@ static func create() -> VehiclesDialog:
 
 func _ready() -> void:
 	_list.vehicle_selected.connect(_on_vehicle_selected)
+	_list.refreshed.connect(func() -> void: _details.show_vehicle(_list.selected_vehicle()))
 	_scrap.pressed.connect(_on_scrap_pressed)
 	_on_vehicle_selected(null)
 	%CancelButton.grab_focus()
@@ -32,6 +35,7 @@ func _on_vehicle_selected(vehicle: Node) -> void:
 	_confirming_id = 0
 	_scrap.text = SCRAP_TEXT
 	_scrap.disabled = vehicle == null
+	_details.show_vehicle(vehicle)
 	clear_status()
 
 

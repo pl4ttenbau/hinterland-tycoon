@@ -3,7 +3,8 @@ class_name WorldServicesCoordinator extends Node
 
 signal services_initialized()
 signal initialization_failed(error: int)
-signal map_loading_failed(error: int)
+## A map could not be started; `reason` says why in words the player can act on (GameSession shows it).
+signal map_loading_failed(map_data: MapData, reason: String)
 
 var is_initialized: bool = false
 var _registered_services: Dictionary = {}
@@ -212,6 +213,12 @@ func _wire_depots() -> void:
 	self._listen(SignalBus.roads_spawned, self.depots._on_roads_spawned)
 #endregion
 
+## Hand homes and industries out again among the stations. After a stop or a station building was built or removed.
+func reconnect_catchments() -> void:
+	self.residence_connector.reassign_all_buildings_to_stations()
+	self.industry_connector.has_connected = false
+	self.industry_connector.connect_industries()
+
 #region Ordered map loading
 func load_map_data(map_key: String) -> Error:
 	if not self.is_initialized:
@@ -255,10 +262,13 @@ func _on_map_selected(map_data: MapData) -> void:
 		var reason: String = InterchangesLoader.last_problem
 		push_error("Map \"%s\" can't start, loading stopped before spawning (%s)%s" % [map_data.key, error_string(error),
 			": " + reason if not reason.is_empty() else "; see the error above"])
-		self.map_loading_failed.emit(error)
+		self.map_loading_failed.emit(map_data, reason if not reason.is_empty() \
+			else "%s. The game's log says more." % error_string(error))
 		return
 	# Stage 4: only validated data may trigger terrain/world-view spawning.
-	self.map_spawner.spawn_map(map_data)
+	var problem: String = self.map_spawner.spawn_map(map_data)
+	if not problem.is_empty():
+		self.map_loading_failed.emit(map_data, problem)
 #endregion
 
 #region Listener ownership and cleanup

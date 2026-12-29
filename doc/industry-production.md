@@ -55,11 +55,17 @@ A successful batch drains the same fraction of each cell's remaining reserve.
 Mines that overlap share those cells for the same resource. Mines about 200 m
 apart can work separate ground. Rebuilding reuses any worked-out cells.
 
+On ground with **50% richness** a mine makes as much per day as the coal mine,
+iron mine or quarry in `industries.json`, at the same pace of one batch per game
+hour: 96 coal, 144 ore, or 60 stone or gravel. Few places are richer; output
+follows the richness up and down (`MinePlacement.recipe_for()`). Tools speed
+these mines up too, and draw the deposit down faster.
+
 Tune **Depletion Factor** on the **Prospecting** node in the World Services scene.
 It defaults to **1.0**, so each cargo unit uses one reserve unit. Doubling the
-factor halves the amount a deposit can deliver. At full richness across the
-whole area, one mine has roughly **200 hours** of uninterrupted production at
-the current pace of one batch per game hour. Time spent waiting for storage to clear
+factor halves the amount a deposit can deliver. When the whole area is as rich
+as the site, one coal mine has roughly **100 hours** of uninterrupted
+production, an iron mine 70, a stone or gravel mine 160. Time spent waiting for storage to clear
 doesn't use reserves. The final batch ships whatever is left, and the industry
 dialog shows remaining reserves or **Deposit worked out**.
 

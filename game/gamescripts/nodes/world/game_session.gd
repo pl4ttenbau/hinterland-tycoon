@@ -22,6 +22,7 @@ func _ready() -> void:
 	if player != null:
 		player.control.camera_changed.connect(_on_player_camera_changed)
 		SignalBus.map_spawned.connect(_on_map_spawned)
+	world_services.map_loading_failed.connect(_on_map_loading_failed)
 	if GameTypes.is_initialized:
 		self._on_types_initialized()
 		return
@@ -32,6 +33,23 @@ func _ready() -> void:
 	if error != OK:
 		SignalBus.all_types_initialized.disconnect(self._on_types_initialized)
 		push_error("Game session cannot start: type initialization failed (%s)" % error_string(error))
+
+## A map that can't start leaves the player in the empty placeholder world, floating or falling, which
+## looks like a terrain bug. So say what is wrong, on screen and not only in the log.
+func _on_map_loading_failed(map_data: MapData, reason: String) -> void:
+	# push_error() alone lands in the editor's Errors tab; this line is in the normal output.
+	Loggie.error("Map \"%s\" can't start: %s" % [map_data.key, reason])
+	# The start menu is closing right now and captures the mouse at the end of this frame. Opened
+	# before that, the dialog would have no mouse pointer.
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if not is_inside_tree():
+		return
+	var quit := func() -> String:
+		get_tree().quit()
+		return ""
+	get_tree().root.add_child(MessageConfirmDialog.create("%s can't start" % map_data.name, reason, "Quit game", quit))
+
 
 func _on_map_spawned(world: WorldMapScene) -> void:
 	if world != world_services.map_spawner.terrain_container:

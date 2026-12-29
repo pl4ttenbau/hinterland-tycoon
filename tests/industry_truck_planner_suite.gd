@@ -1,4 +1,6 @@
 extends RefCounted
+
+const FixedPrices = preload("res://tests/fixed_prices.gd")
 ## IndustryTruckPlanner: which trip an industry would make with a rented truck of its own, and what keeps it from sending
 ## one. No map: one straight road, with the test industries standing at its nodes.
 
@@ -23,6 +25,7 @@ func check(condition: bool, message: String) -> void:
 
 func run(tree: SceneTree) -> int:
 	GameTypes.ensure_initialized()
+	FixedPrices.apply()
 	var old_industries: IndustrySpawner = Managers.industries
 	spawner = IndustrySpawner.new()
 	tree.root.add_child(spawner)

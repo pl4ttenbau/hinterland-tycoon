@@ -69,10 +69,10 @@ They need their complete recipe and run once per game hour.
 
 | Industry | Uses per day |
 |---|---|
-| Coal Plant | 96 coal |
-| Builders' Yard | 48 bricks, 48 boards, 48 concrete |
-| Printing House | 72 paper |
-| Barracks | 72 alcohol, 48 meat, 24 weapons |
+| Coal Plant | 48 coal |
+| Builders' Yard | 18 bricks, 18 boards, 18 concrete |
+| Printing House | 24 paper |
+| Barracks | 12 alcohol, 12 meat, 6 weapons |
 
 ## Factories
 
@@ -82,35 +82,39 @@ upper limits. Ranches are the exception: they run every 5 real seconds with smal
 | Industry | Uses per day, at most | Makes |
 |---|---|---|
 | Ranch | 13 grains | 13 livestock, 8.6 milk |
-| Fishery | 48 lumber, 24 grains | 120 fish |
-| Charcoal Burner | 72 lumber | 48 coal |
-| Sugar Mill | 144 beets | 72 sugar |
-| Brewery | 144 grains, 48 sugar | 72 alcohol |
-| Bakery | 120 grains, 24 sugar, 24 milk | 48 bread |
-| Butcher | 72 livestock | 72 meat |
-| Smelter | 72 ore, 72 coal | 72 ingots |
-| Sawmill | 216 lumber | 72 boards |
-| Brickworks | 120 gravel | 48 bricks |
-| Cement Works | 96 stone, 48 gravel | 72 concrete |
-| Paper Mill | 144 lumber, 48 chemicals | 48 paper |
-| Fertilizer Factory | 48 chemicals, 120 beets | 48 fertilizer |
-| Smithy | 48 ingots, 24 coal, 48 lumber | 48 tools, 24 rail_tracks |
-| Workshop | 72 ingots, 48 coal | 24 weapons, 24 machines |
-| Refinery | 144 oil | 96 chemicals |
+| Fishery | 6 lumber, 6 grains | 24 fish |
+| Charcoal Burner | 18 lumber | 24 coal |
+| Sugar Mill | 24 beets | 24 sugar |
+| Brewery | 36 grains, 12 sugar | 36 alcohol |
+| Bakery | 30 grains, 6 sugar, 6 milk | 30 bread |
+| Butcher | 24 livestock | 24 meat |
+| Smelter | 48 ore, 24 coal | 60 ingots |
+| Sawmill | 48 lumber | 42 boards |
+| Brickworks | 24 gravel | 24 bricks |
+| Cement Works | 36 stone, 12 gravel | 42 concrete |
+| Paper Mill | 24 lumber, 12 chemicals | 36 paper |
+| Fertilizer Factory | 12 chemicals, 12 beets | 30 fertilizer |
+| Smithy | 24 ingots, 12 coal, 12 lumber | 24 tools, 12 rail_tracks |
+| Workshop | 24 ingots, 12 coal | 12 weapons, 12 machines |
+| Refinery | 48 oil | 42 chemicals |
 
 ## Farms and mines
 
 They need nothing. Fertilizer and tools are optional and only raise the output, which is given without them here. Mines,
 forests and oil wells run once per game hour; farms run every 5 real seconds with small amounts.
 
+Farms are slow on purpose: a bakery needs about two. Tools are what mechanizes them (user, 2026-12-28). They double the
+harvest, while fertilizer adds half and mines get a quarter more. `python3 tools/economy/balance.py` calculates all of
+these amounts, and what they are worth.
+
 | Industry | Optional, per day | Makes |
 |---|---|---|
-| Farm | 4.3 fertilizer, 4.3 tools | 17.3 grains, 8.6 beets |
-| Coal Mine | 24 tools | 96 coal |
-| Iron Mine | 24 tools | 144 ore |
-| Quarry | 24 tools | 192 stone, 72 gravel |
-| Forest | – | 240 lumber |
-| Oil Well | – | 216 oil |
+| Farm | 4.3 fertilizer, 1.4 tools | 17.3 grains, 8.6 beets |
+| Coal Mine | 2.4 tools | 96 coal |
+| Iron Mine | 2.4 tools | 144 ore |
+| Quarry | 2.4 tools | 36 stone, 24 gravel |
+| Forest | – | 48 lumber |
+| Oil Well | – | 48 oil |
 
 ## Who gets paid
 
@@ -132,7 +136,8 @@ share. A big store sells six goods, so each gets 10 units.
   is used up. The others come in up to their share even when the station is full, so it can hold more than its room for
   a while.
 - **Goods nobody there needs** still wait for free room.
-- **Fisheries and ranches** make more than they use, so their products get a share too.
+- **Some make more than they use,** such as fisheries, ranches, charcoal burners and fertilizer factories. Their products
+  get a share too.
 - **Vehicles** keep what doesn't fit and drive on. Industries' own trucks ignore the shares, as they only unload complete
   loads.
 

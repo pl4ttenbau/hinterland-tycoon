@@ -3,6 +3,8 @@
 ## godot --headless --path . --script res://tests/station_benefit_test.gd -- --no-mcp
 extends Node
 
+const FixedPrices = preload("res://tests/fixed_prices.gd")
+
 const TARGET: int = 7
 
 var failures: int = 0
@@ -20,12 +22,13 @@ func check(ok: bool, message: String) -> void:
 func _run() -> void:
 	get_tree().create_timer(30.0).timeout.connect(func() -> void: get_tree().quit(1))
 	check(GameTypes.ensure_initialized() == OK, "Goods are known")
+	FixedPrices.apply()
 	# New industries register with the spawner's store (IndustryData._autoregister()).
 	var old_spawner: IndustrySpawner = Managers.industries
 	var old_industries: Array[IndustryData] = GlobalState.industries.duplicate()
 	var spawner := IndustrySpawner.new()
 	Managers.industries = spawner
-	for method: String in ["test_adding_up", "test_room", "test_production_uses_the_room", "test_patience",
+	for method: String in ["test_adding_up", "test_reach", "test_road_stop_types", "test_room", "test_production_uses_the_room", "test_patience",
 			"test_sharing_default", "test_shares", "test_sharing_a_full_station", "test_fishery_keeps_going", "test_stock_view"]:
 		check(call(method) == true, method + " completes without a runtime error")
 	Managers.industries = old_spawner
@@ -56,6 +59,47 @@ func test_adding_up() -> bool:
 	station.remove_benefit(hall)
 	check(station.patience_seconds() == normal + 60.0 and station.inventory.capacity(true) == 70.0 and station.inventory.capacity(false) == 160.0,
 		"A building that goes takes only its own share along")
+	return true
+
+## Of the reach only the best building counts, and only platforms gain by it. Homes and industries apart.
+func test_reach() -> bool:
+	var station: InterchangeData = _station()
+	var platform := RailStationData.new(1)
+	var bus_stop := RoadStationData.new(2)
+	platform.interchange = station
+	bus_stop.interchange = station
+	for cargo: bool in [false, true]:
+		check(StationReach.of_stop(platform, cargo) == 90.0 and StationReach.of_stop(bus_stop, cargo) == 60.0, "Without buildings: 90 m and 60 m")
+	var house: StationBenefit = StationBenefit.of(0.0, 0.0, 0.0, 10.0)
+	station.add_benefit(StationBenefit.of(0.0, 0.0, 0.0, 5.0))
+	station.add_benefit(StationBenefit.of(0.0, 0.0, 0.0, 5.0))
+	check(StationReach.of_stop(platform, false) == 95.0, "Two huts reach no further than one: %f" % StationReach.of_stop(platform, false))
+	station.add_benefit(house)
+	check(StationReach.of_stop(platform, false) == 100.0 and StationReach.of_stop(bus_stop, false) == 60.0, "The station house counts instead, and not for the bus stop")
+	check(StationReach.of_stop(platform, true) == 90.0, "None of them reaches further for industries")
+	station.remove_benefit(house)
+	check(StationReach.of_stop(platform, false) == 95.0, "Without it the huts count again")
+	station.add_benefit(StationBenefit.of(0.0, 0.0, 0.0, 0.0, 10.0))
+	check(StationReach.of_stop(platform, true) == 100.0 and StationReach.of_stop(platform, false) == 95.0 and StationReach.of_stop(bus_stop, true) == 60.0, "A goods shed is for industries only")
+	check(StationReach.of_stop(RailStationData.new(3), false) == 90.0, "A platform without a station reaches 90 m")
+	return true
+
+## The kinds of road stops differ in price and reach; everything older is a shelter.
+func test_road_stop_types() -> bool:
+	var keys: Array = RoadStopTypeCatalog.all().map(func(type: RoadStopType) -> String: return type.key)
+	check(keys == ["H_SIGN", "SHELTER", "CARGO_DROP_OFF"], "Three kinds, in the order of the file: %s" % [keys])
+	var expected: Dictionary = {"H_SIGN": [2_000, 40.0, 40.0], "SHELTER": [5_000, 60.0, 60.0], "CARGO_DROP_OFF": [8_000, 40.0, 80.0],
+		"": [5_000, 60.0, 60.0], "STATION_GOODS": [5_000, 60.0, 60.0]}
+	for key: String in expected:
+		var stop := RoadStationData.new(2)
+		stop.station_type = key
+		var found: Array = [StopBuilder.cost(EnumInfrDomain.ROAD, key), StationReach.of_stop(stop, false), StationReach.of_stop(stop, true)]
+		check(found == expected[key], "Price and reach of \"%s\": %s" % [key, found])
+	check(StopBuilder.cost(EnumInfrDomain.RAIL, "STATION_GOODS") == CompanyData.STOP_COST, "Platforms keep their price")
+	var good: Dictionary = {"key": "A", "display_name": "A", "cost": 1, "passenger_reach": 2, "cargo_reach": 3}
+	var problems: Array[String] = []
+	var types: Dictionary[String, RoadStopType] = RoadStopTypeCatalog.read_types([good, good, {"key": "B"}, 5], problems)
+	check(types.keys() == ["A"] and problems.size() == 3, "Duplicate and broken entries are left out and reported: %s" % [problems])
 	return true
 
 func test_room() -> bool:
@@ -165,7 +209,7 @@ func test_fishery_keeps_going() -> bool:
 	station.share_room(true)
 	check(station.inventory.shares.size() == 3 and station.inventory.shares[&"fish"] == 20.0, "Lumber, grain and fish get 20 each")
 	station.inventory.add(&"grains", 20)
-	for batch: int in 4:
+	for batch: int in 20:
 		check(IndustryProduction.run_batch(fishery, station.inventory) == IndustryProduction.BatchResult.COMPLETED, "Batch %d finds room" % batch)
 	check(IndustryProduction.run_batch(fishery, station.inventory) == IndustryProduction.BatchResult.STORAGE_FULL, "20 fish are enough")
 	return true
@@ -183,10 +227,10 @@ func test_stock_view() -> bool:
 	var box: CheckBox = view.get_node("%ShareRoom")
 	var list: ItemList = view.get_node("%InventoryList")
 	check(box.visible and box.button_pressed, "The box is ticked at a shop")
-	check(list.item_count == 7 and _texts(list).has("Bread · 4 / 10 · pays 415 DM") and _texts(list).has("Meat · 0 / 10 · pays 513 DM"),
+	check(list.item_count == 7 and _texts(list).has("Bread · 4 / 10 · pays 415 DM (+19 %)") and _texts(list).has("Meat · 0 / 10 · pays 513 DM (+47 %)"),
 		"Each share is shown, with the price: %s" % [_texts(list)])
 	box.button_pressed = false
-	check(not station.shares_room() and list.item_count == 7 and _texts(list).has("Bread · 4 · pays 415 DM") and _texts(list).has("5 × Ore"),
+	check(not station.shares_room() and list.item_count == 7 and _texts(list).has("Bread · 4 · pays 415 DM (+19 %)") and _texts(list).has("5 × Ore"),
 		"Unticked without shares; nobody here buys the ore: %s" % [_texts(list)])
 	view.free()
 	return true

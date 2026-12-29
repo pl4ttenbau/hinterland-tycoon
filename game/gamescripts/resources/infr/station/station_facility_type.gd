@@ -17,6 +17,10 @@ func describe() -> String:
 		lines.append("Room for %s more passengers" % InventoryPresentationHelper.quantity(benefit.passenger_room))
 	if benefit.cargo_room > 0.0:
 		lines.append("Room for %s more units of cargo" % InventoryPresentationHelper.quantity(benefit.cargo_room))
+	if benefit.passenger_reach > 0.0:
+		lines.append("Platforms reach homes %s m further away" % InventoryPresentationHelper.quantity(benefit.passenger_reach))
+	if benefit.cargo_reach > 0.0:
+		lines.append("Platforms reach industries %s m further away" % InventoryPresentationHelper.quantity(benefit.cargo_reach))
 	return "\n".join(lines)
 
 
@@ -29,4 +33,8 @@ func summary() -> String:
 		parts.append("+%s people" % InventoryPresentationHelper.quantity(benefit.passenger_room))
 	if benefit.cargo_room > 0.0:
 		parts.append("+%s cargo" % InventoryPresentationHelper.quantity(benefit.cargo_room))
+	if benefit.passenger_reach > 0.0:
+		parts.append("+%s m to homes" % InventoryPresentationHelper.quantity(benefit.passenger_reach))
+	if benefit.cargo_reach > 0.0:
+		parts.append("+%s m to industries" % InventoryPresentationHelper.quantity(benefit.cargo_reach))
 	return " · ".join(parts)

@@ -33,8 +33,8 @@ func _on_share_room_toggled(on: bool) -> void:
 	_refresh()
 
 ## The goods needed here come first, also those that are missing, with what the industries pay for one more unit:
-## "Bread · 4 / 10 · pays 420 DM" (of a share of the room), or "Bread · 4 · pays 420 DM". Then the rest of the stock; what
-## is made here with what it costs: "5 × Boards · wants 210 DM".
+## "Bread · 4 / 10 · pays 420 DM (+20 %)" (of a share of the room), or "Bread · 4 · pays 420 DM (+20 %)". Then the rest of
+## the stock; what is made here with what it costs: "5 × Boards · wants 210 DM (−16 %)". Good prices are green, bad ones red.
 ## Passenger batches show the city and station of their destination interchange.
 func _refresh() -> void:
 	_list.clear()
@@ -57,7 +57,8 @@ func _refresh() -> void:
 		var amount: String = InventoryPresentationHelper.quantity(_inventory.get_amount(key))
 		if _inventory.shares.has(key):
 			amount += " / %s" % InventoryPresentationHelper.quantity(_inventory.shares[key])
-		_list.add_item("%s · %s%s" % [String(key).capitalize(), amount, _price_note(key)], InventoryPresentationHelper.icon(key), false)
+		var index: int = _list.add_item("%s · %s%s" % [String(key).capitalize(), amount, _price_note(key)], InventoryPresentationHelper.icon(key), false)
+		_tint_price(index, key)
 	for passengers: bool in [false, true]:
 		for stack: InventoryStack in _inventory.stacks(passengers):
 			if needed.has(stack.good_key):
@@ -67,7 +68,9 @@ func _refresh() -> void:
 				label += " · %s" % InventoryPresentationHelper.destination(stack.destination_interchange)
 			else:
 				label += _price_note(stack.good_key)
-			_list.add_item(label, InventoryPresentationHelper.icon(stack.good_key), false)
+			var index: int = _list.add_item(label, InventoryPresentationHelper.icon(stack.good_key), false)
+			if not passengers:
+				_tint_price(index, stack.good_key)
 	if _list.item_count == 0:
 		_list.add_item("Empty", null, false)
 
@@ -78,11 +81,20 @@ func _price_note(good: StringName) -> String:
 	var note: String = ""
 	var paid: float = IndustryPrices.paid_at(_stop.interchange.connections, _inventory, good)
 	if paid >= 0.0:
-		note += " · pays %s" % DecimalStringHelper.money(paid)
+		note += " · pays %s" % InventoryPresentationHelper.price_text(good, paid)
 	var wanted: float = IndustryPrices.wanted_at(_stop.interchange.connections, _inventory, good)
 	if wanted >= 0.0:
-		note += " · wants %s" % DecimalStringHelper.money(wanted)
+		note += " · wants %s" % InventoryPresentationHelper.price_text(good, wanted)
 	return note
+
+## With both prices in one line, a colour could mean either, so it stays as it is.
+func _tint_price(index: int, good: StringName) -> void:
+	if _stop.interchange == null:
+		return
+	var paid: float = IndustryPrices.paid_at(_stop.interchange.connections, _inventory, good)
+	var wanted: float = IndustryPrices.wanted_at(_stop.interchange.connections, _inventory, good)
+	if (paid >= 0.0) != (wanted >= 0.0):
+		InventoryPresentationHelper.tint_price(_list, index, good, maxf(paid, wanted), paid >= 0.0)
 
 func _disconnect_inventory() -> void:
 	if _inventory != null and _inventory.goods_change.is_connected(_refresh):

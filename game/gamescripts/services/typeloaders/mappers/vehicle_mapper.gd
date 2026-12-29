@@ -85,6 +85,12 @@ static func road_type_dict_to_class(data: Dictionary) -> RoadVehicleTypeData:
 			push_error("Road vehicle %s has an invalid %s" % [road_data["key"], field])
 			return null
 		definition.set(field, float(value))
+	if road_data.has("drive_animation"):
+		var problem: String = DriveAnimationData.validation_error(road_data["drive_animation"])
+		if not problem.is_empty():
+			push_error("Road vehicle %s: %s" % [road_data["key"], problem])
+			return null
+		definition.drive_animation = DriveAnimationData.of_dict(road_data["drive_animation"])
 	_apply_fields(definition, road_data)
 	return definition
 

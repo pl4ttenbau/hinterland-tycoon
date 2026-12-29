@@ -24,7 +24,7 @@ func run(scene_tree: SceneTree) -> int:
 		push_error("Game catalogs failed to load")
 		return 1
 	var previous: TramTracksLoader = Managers.tram_tracks
-	for test: Callable in [test_stop_points, test_route_path, test_stop_target, test_plan_validation, test_plan_executor, test_route_dialog, test_corner_drive]:
+	for test: Callable in [test_stop_points, test_route_path, test_stop_target, test_plan_validation, test_plan_executor, test_plan_from_depot, test_route_dialog, test_corner_drive]:
 		check(test.call() == true, "%s completed without runtime errors" % test.get_method())
 	Managers.tram_tracks = previous
 	if is_instance_valid(Managers.interchanges) and Managers.interchanges != _previous_interchanges:
@@ -292,6 +292,39 @@ func test_plan_executor() -> bool:
 	executor.stop(tram)
 	tram.free()
 	loader.free()
+	return true
+
+## A plan started while a new tram is still rolling out of its depot, on a depot road as short as the one
+## in Stralsund: the tram's nose reaches the T's switch at once, and the switch leads the wrong way.
+## The tram must get to its first stop anyway. The Königsberg tram stands just short of the switch and
+## can still set it; the longer ET50 stands on it, so it goes the way the switch is set and turns round.
+## Before 2026-12-28 the end of the rollout stopped both for good, and the ET50 waited for itself.
+func test_plan_from_depot() -> bool:
+	for key: String in [KEY, "et50"]:
+		var loader: TramTracksLoader = loader_of([
+			[196, 21, [Vector3.ZERO, Vector3(50, 0, 0)]],
+			[197, 22, [Vector3(50, 0, 0), Vector3(100, 0, 0)]],
+			[198, 23, [Vector3(50, 0, 17.5), Vector3(50, 0, 0)]],
+		])
+		var network: TramTrackNetwork = loader.network
+		var catalog := InterchangesLoader.new()
+		catalog.stops_by_num[30] = road_stop(30, 196, 0, 25.0, Enums.RoadStopDirection.BOTH_DIRECTIONS)
+		catalog.stops_by_num[31] = road_stop(31, 197, 0, 25.0, Enums.RoadStopDirection.BOTH_DIRECTIONS)
+		if is_instance_valid(Managers.interchanges) and Managers.interchanges != _previous_interchanges:
+			Managers.interchanges.free()
+		Managers.interchanges = catalog
+		var tram: Train3D = Train3D.of(key, VehicleStartPos.of_track(network.right_track(23), 0, Enums.PathDirection.TRACK_NODES_INCREASE))
+		tree.root.add_child(tram)
+		tram.movement.start_rollout(tram.length_in_m() + 10.0)
+		# The first stop lies on the arm the switch is not set to.
+		tram.route_plan.points = [stop_point(31), stop_point(30)]
+		var executor: TramPlanExecutor = tram.plan_execution as TramPlanExecutor
+		check(executor.start(tram), "%s: the plan starts during the rollout: %s" % [key, executor.status])
+		check(drive_plan(tram, func() -> bool: return executor.current_point == 1), "%s: the tram gets from the depot to its first stop: %s" % [key, executor.status])
+		check(not tram.movement.derailed, "%s: it did not derail at the depot's switch" % key)
+		executor.stop(tram)
+		tram.free()
+		loader.free()
 	return true
 
 ## The route dialog opened for a tram: titled for trams, stops only, and only stops on tram track.

@@ -92,6 +92,13 @@ printf '%s\n' 'Refreshing script class cache...'
 if ! $limit_prefix "$godot_bin" --headless --path . --import >"$logs/_import.log" 2>&1; then
     printf '%s\n' "Class cache refresh reported errors, see $logs/_import.log" >&2
 fi
+# The scan reads every script, so it also finds a broken one that none of the selected tests load. Only a warning:
+# right after a new class_name was added, the scan can complain about it and still get it right for the tests.
+import_errors=$(grep -c 'SCRIPT ERROR:' "$logs/_import.log" || true)
+if [ "$import_errors" -gt 0 ]; then
+    printf 'WARNING  %s script error(s) while scanning all scripts (tmp/_import.log), the first:\n' "$import_errors"
+    grep -m 1 -A 1 'SCRIPT ERROR:' "$logs/_import.log" | sed 's/^ */         /'
+fi
 
 for test in tests/*_test.gd tests/*_test.tscn; do
     [ -f "$test" ] || continue

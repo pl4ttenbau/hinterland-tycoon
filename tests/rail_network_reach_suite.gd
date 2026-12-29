@@ -21,8 +21,8 @@ const MAPS: Array[String] = ["franzburger", "harzmountains", "mpsb", "sachalin"]
 ## be. Change these when a map's network is changed on purpose.
 const EXPECTED_ISLANDS: Dictionary = {
 	"franzburger": [
-		[4, 5, 7, 9],  # standard gauge: Stralsund HBF and Hafen, Altefähr
-		[2],  # 1000 mm: Stralsund HBF
+		[4, 5, 7, 9, 17],  # standard gauge: Stralsund HBF and Hafen, Altefähr, Samtens
+		[2, 13, 14, 15, 16],  # 1000 mm: Stralsund HBF, Altenpleen, Klausdorf, Gr. Kordshagen, Barth
 		[10],  # 750 mm: Altefähr
 	],
 	"harzmountains": [
@@ -34,8 +34,10 @@ const EXPECTED_ISLANDS: Dictionary = {
 		[6, 13, 20, 21, 22, 26],  # Rübelandbahn: Rübeland, Elbingerode, Königshütte
 	],
 	"mpsb": [
-		# 750 mm around Anklam, and around Züssow and Gützkow; Jarmen has a harbour stop on each (8, 33).
-		[2, 3, 4, 5, 6, 8, 11, 12, 13, 14, 15, 16, 23, 24],
+		# Jarmen has a harbour stop on each narrow-gauge network (8, 33).
+		# 600 mm MPSB from Friedland through Wegezin-Dennin to Jarmen and Anklam.
+		[1, 2, 3, 4, 5, 6, 8, 11, 12, 13, 14, 15, 16, 23, 24],
+		# 750 mm DKBO and GJK, through Jarmen to Gützkow and Züssow.
 		[7, 9, 10, 17, 18, 19, 20, 21, 22, 33],
 		[25, 26],  # standard gauge at Anklam HBF
 	],
@@ -84,6 +86,8 @@ func test_map(map: String) -> bool:
 
 	_check_near_misses(map, tracks)
 	_check_islands(map, graph, _rail_stops(map))
+	if map == "mpsb":
+		_check_mpsb_harbours(graph, tracks)
 
 	# Junctions and arms point at each other, arms and their nodes too: break both so nothing leaks.
 	for junction: RailJunctionData in junctions.values():
@@ -94,6 +98,25 @@ func test_map(map: String) -> bool:
 				node.fork.railNode = null
 				node.fork = null
 	return true
+
+func _check_mpsb_harbours(graph: RailNetworkGraph, tracks: Array[RailTrackData]) -> void:
+	var by_num: Dictionary[int, RailTrackData] = {}
+	for track: RailTrackData in tracks:
+		by_num[track.num] = track
+	for harbour_tracks: Array in [[15, 103, "DKBO"], [73, 74, "ALKB"]]:
+		var mpsb: RailTrackData = by_num.get(harbour_tracks[0])
+		var other: RailTrackData = by_num.get(harbour_tracks[1])
+		check(mpsb != null and mpsb.tag == "MPSB" and mpsb.infr_type_key == "600_MM",
+			"Track %d is a 600 mm MPSB harbour track" % harbour_tracks[0])
+		check(other != null and other.tag == harbour_tracks[2] and other.infr_type_key == "750_MM",
+			"Track %d is a 750 mm %s harbour track" % [harbour_tracks[1], harbour_tracks[2]])
+		check(not _reaches(graph, harbour_tracks[0], harbour_tracks[1]) and not _reaches(graph, harbour_tracks[1], harbour_tracks[0]),
+			"Harbour tracks %d and %d are on separate rail networks" % [harbour_tracks[0], harbour_tracks[1]])
+	check(not by_num.has(16), "Jarmen has one MPSB harbour siding")
+	check(_reaches(graph, 50, 73) and _reaches(graph, 74, 75), "Anklam's harbour sidings connect to their respective approaches")
+	check(by_num[73].last_node().fork == null and by_num[74].first_node().fork == null,
+		"Anklam's separate harbour sidings have no turnout at their buffer ends")
+	check(by_num[32].tag == "GJK" and _reaches(graph, 103, 32), "Jarmen's 750 mm harbour track can reach the GJK")
 
 ## Rail stop number -> {"track": int, "name": String} from the map's interchanges.json.
 func _rail_stops(map: String) -> Dictionary:

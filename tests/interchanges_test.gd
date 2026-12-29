@@ -196,14 +196,14 @@ func test_shared_stock(rail_view: RailStation3D, bus: BusStop3D) -> bool:
 	add_child(delivery)
 	delivery.global_position = bus.global_position
 	var cargo: InventoryEndpoint = InventoryEndpoint.from_node(delivery)
-	cargo.inventory().add("lumber", 9)
-	var lumber := InventoryStack.new(&"lumber", 9)
-	check(InventoryTransferService.transfer(cargo, road_access, lumber, 9).is_empty(), "Road access accepts a delivery of sawmill input")
+	cargo.inventory().add("lumber", 2)
+	var lumber := InventoryStack.new(&"lumber", 2)
+	check(InventoryTransferService.transfer(cargo, road_access, lumber, 2).is_empty(), "Road access accepts a delivery of sawmill input")
 
 	var production: IndustryProduction = industry.get_node("Production")
 	check(test_live_industry_recipe(collider, production), "Industry dialog test completed")
 	check(rail_access.inventory().get_amount("lumber") == 0, "Sawmill consumes its batch from the interchange")
-	check(rail_access.inventory().get_amount("boards") == 3, "The rail stop can load the sawmill's output")
+	check(rail_access.inventory().get_amount("boards") == 1.75, "The rail stop can load the sawmill's output")
 
 	# Keep this fixture out of the catchment checks that follow.
 	interchange.connections.clear_industries()
@@ -259,7 +259,7 @@ func test_live_industry_recipe(collider: ClickableCollider, production: Industry
 		return false
 	var inputs: ItemList = dialog.get_node("%IndustryConsumption").get_node("%GoodsTable")
 	var outputs: ItemList = dialog.get_node("%IndustryProduction").get_node("%GoodsTable")
-	check(inputs.get_item_text(0).contains("9 in stock"), "Industry dialog sees the delivery before the batch")
+	check(inputs.get_item_text(0).contains("2 in stock"), "Industry dialog sees the delivery before the batch")
 	var industry: IndustryData = dialog.industry_view.industry
 	var headline: Label = dialog.get_node("%Headline")
 	check(headline.text == (industry.ind_name if industry.ind_name != "" else industry.ind_type.name) and headline.uppercase,
@@ -270,10 +270,10 @@ func test_live_industry_recipe(collider: ClickableCollider, production: Industry
 	var made_before: float = industry.produced_total
 	timer.timeout.emit()
 	check(inputs.get_item_text(0).contains("0 in stock"), "The input table refreshes after consumption")
-	check(outputs.get_item_text(0).contains("3 in stock"), "The output table refreshes after production")
-	check(is_equal_approx(industry.produced_total - made_before, 3.0), "The batch counts into the sawmill's total: %.1f" % industry.produced_total)
+	check(outputs.get_item_text(0).contains("1.8 in stock"), "The output table refreshes after production")
+	check(is_equal_approx(industry.produced_total - made_before, 1.75), "The batch counts into the sawmill's total: %.2f" % industry.produced_total)
 	timer.timeout.emit()
-	check(is_equal_approx(industry.produced_total - made_before, 3.0), "Without lumber nothing is made or counted")
+	check(is_equal_approx(industry.produced_total - made_before, 1.75), "Without lumber nothing is made or counted")
 
 	dialog.get_node("%CancelButton").pressed.emit()
 	check(dialog.is_queued_for_deletion(), "The frame's Close button dismisses the industry dialog")
@@ -333,8 +333,12 @@ func test_station_dialogs(rail_link: RailStop3D, bus: BusStop3D) -> bool:
 
 func test_catchments(rail: RailStationData, road: RoadStationData, town: TownData) -> void:
 	var catalog: InterchangesLoader = coordinator.interchanges
-	self.check(catalog.find_access(Vector3(210, 2, 20)).stops == [rail], "Catchment includes exactly 200 metres and excludes stops outside the radius")
-	self.check(catalog.find_access(Vector3(210.01, 2, 20)).is_empty(), "Buildings beyond every stop's catchment remain disconnected")
+	# The platform stands at x = 10. It reaches 90 m, a bus stop 60 m.
+	self.check(StationReach.stops_for(catalog.interchanges, Vector3(100, 2, 20), false) == [rail], "A platform reaches exactly 90 m, and the bus stop not that far")
+	self.check(StationReach.stops_for(catalog.interchanges, Vector3(100.01, 2, 20), false).is_empty(), "Buildings beyond every stop's reach remain disconnected")
+	var beside: Vector3 = road.position + Vector3(0, 0, 60)
+	self.check(StationReach.stops_reaching(road.interchange, beside, false).has(road), "A bus stop reaches exactly 60 m")
+	self.check(not StationReach.stops_reaching(road.interchange, beside + Vector3(0, 0, 0.01), false).has(road), "but no further")
 	var house := Residence3D.new()
 	house.res_bld_obj = ResidenceBuildingData.new(3, null)
 	self.add_child(house)
@@ -351,6 +355,15 @@ func test_catchments(rail: RailStationData, road: RoadStationData, town: TownDat
 	coordinator.industry_connector.has_connected = false
 	coordinator.industry_connector.connect_industries()
 	self.check(industry.station_connection != null and industry.station_connection.interchange == road.interchange and industry.station_connection.station == road, "Industries connect to road-only interchange access")
+	# The platform is away at x = 1000: industries have the same 90 m as homes.
+	industry.pos = Vector3(1090, 2, 20)
+	coordinator.industry_connector.has_connected = false
+	coordinator.industry_connector.connect_industries()
+	self.check(industry.station_connection != null and industry.station_connection.station == rail, "A platform reaches an industry exactly 90 m away")
+	industry.pos = Vector3(1090.01, 2, 20)
+	coordinator.industry_connector.has_connected = false
+	coordinator.industry_connector.connect_industries()
+	self.check(industry.station_connection == null, "but not further")
 	industry.pos = Vector3(3000, 0, 0)
 	coordinator.industry_connector.has_connected = false
 	coordinator.industry_connector.connect_industries()

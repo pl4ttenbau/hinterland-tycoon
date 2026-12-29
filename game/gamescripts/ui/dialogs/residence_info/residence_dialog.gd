@@ -84,7 +84,7 @@ func refresh_station() -> void:
 	_stops.clear()
 	if station != null:
 		_station.text = station.display_name()
-		# Already sorted, nearest first (InterchangeData.reachable_stops()).
+		# Already sorted, nearest first (StationReach.stops_reaching()).
 		for stop: AbstractStation in residence.reachable_stops:
 			if stop != null:
 				var row: int = _stops.add_item(StationStopsList.describe(stop), StationStopsList.icon_of(stop))

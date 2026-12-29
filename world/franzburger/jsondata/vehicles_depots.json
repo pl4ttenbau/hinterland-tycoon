@@ -33,15 +33,21 @@
 	],
 	"roadDepots": [
 		{
-			"num": 1,
+			"num": 6,
 			"name": "Stralsund NVA Depot",
 			"roadNum": 363,
+			"roadPos": "END"
+		},
+		{
+			"num": 7,
+			"name": "Barth Bus Depot",
+			"roadNum": 544,
 			"roadPos": "END"
 		}
 	],
 	"tramDepots": [
 		{
-			"num": 1,
+			"num": 8,
 			"name": "Stralsund Tram Depot",
 			"tramTrackNum": 8,
 			"trackPos": "START"

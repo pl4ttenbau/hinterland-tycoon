@@ -3,6 +3,8 @@
 class_name BusStop3D extends InventoryEntity3D
 
 const SIGN_SCENE_PATH: String = "res://scenes/subscenes/infr/station/sign/station_sign_3d.tscn"
+## What a stop looks like unless its kind has a model of its own (RoadStopType.model_scene()); bus_stop_3d.tscn starts
+## with it. Whatever the model, its nodes are called Shelter and OppositeShelter.
 const SHELTER_SCENE := preload("res://assets/meshes/infr/road/bus_stop_1/mesh_bus_top_1.tscn")
 
 signal station_assigned(station_obj: RoadStationData)
@@ -12,6 +14,8 @@ var _road_heading: Vector3 = Vector3.FORWARD
 var _roadside_offset: float = 0.0
 var _has_road_layout: bool = false
 var _sign: StationSign3D
+## The model shown now.
+var _model_scene: PackedScene = SHELTER_SCENE
 
 ## The Resource owns station identity and position, as with rail stations.
 @export var station: RoadStationData:
@@ -63,6 +67,7 @@ func _disconnect_station() -> void:
 		self.station.positioned.disconnect(self._on_station_positioned)
 
 func _apply_station() -> void:
+	self._apply_model()
 	if self.station != null:
 		self._on_station_positioned(self.station.position)
 	var model := self.get_node_or_null("Model") as Node3D
@@ -70,6 +75,19 @@ func _apply_station() -> void:
 		model.visible = self.station == null or not self.station.hide_building
 	if is_instance_valid(self._sign):
 		self._sign.bind_station(self.station, self.get_inventory())
+
+## Show the model of the station's kind of stop, on one side for now: _layout_shelters() adds the other.
+func _apply_model() -> void:
+	var holder: Node = self.get_node_or_null("Model")
+	var scene: PackedScene = self.station.stop_type().model_scene() if self.station != null else SHELTER_SCENE
+	if holder == null or scene == self._model_scene:
+		return
+	self._model_scene = scene
+	for old: Node in holder.get_children():
+		old.free()
+	var shelter: Node = scene.instantiate()
+	shelter.name = "Shelter"
+	holder.add_child(shelter)
 
 func _on_station_positioned(world_position: Vector3) -> void:
 	if self.is_inside_tree():

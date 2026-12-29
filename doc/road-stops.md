@@ -85,7 +85,13 @@ provides the road-specific one.
 ### Building catchments
 
 Residences and industries connect once to an interchange using the union of
-its physical stops' 200-metre 3D catchments. The interchange with the nearest
+its physical stops' 3D catchments: 90 metres around a platform; around a bus or tram
+stop it depends on its kind (`StationReach`, `game/jsondata/road_stop_types.json`):
+40 for a sign, 60 for a shelter, and for a cargo drop-off 40 to homes and 80 to
+industries. A stop without a `type`, or with one the file doesn't list, is a
+shelter. Until 2026-12-28 it was 200 for all. To reach further, build another stop that joins the station;
+a [station building](idea-station-buildings.md) adds up to 10 metres to platforms.
+The interchange with the nearest
 reachable stop wins; equal-distance ties use manual IDs. The connection retains
 all reachable stops within that interchange, ordered by distance. It does not
 make distant stops in the same interchange directly accessible to that building.
@@ -157,7 +163,10 @@ interchange expose its stock through their inventory component.
 `RoadStopsLoader` positions stops at their authored road nodes and samples the
 road curve's horizontal tangent to arrange the shelters. Each shelter's long edge
 is parallel to the road and its open side faces inward, including both shelters
-of a stop serving both directions. Its adjustable
+of a stop serving both directions. What a stop
+looks like depends on its kind: `model_scene_path` in `road_stop_types.json` names a scene that runs along Z, has the
+road at -X and brings its own `ClickableCollider` called `ShelterClick`. Today the H sign (gravel with a sign) and the
+shelter have one; the cargo drop-off still looks like a shelter. Its adjustable
 `roadside_offset_metres` defaults to 4 m because road widths are not currently
 part of the authored infrastructure definition. The offset may need adjusting
 for individual road widths.

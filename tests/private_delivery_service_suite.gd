@@ -1,4 +1,6 @@
 extends RefCounted
+
+const FixedPrices = preload("res://tests/fixed_prices.gd")
 ## PrivateDeliveryService: when the industries send a truck, and which one does. The drives themselves are tested in
 ## industry_truck_run; here the trucks only leave.
 
@@ -22,6 +24,7 @@ func check(condition: bool, message: String) -> void:
 
 func run(tree: SceneTree) -> int:
 	GameTypes.ensure_initialized()
+	FixedPrices.apply()
 	var old_roads: RoadsLoader = Managers.roads
 	var old_vehicles: VehiclePlacer = Managers.vehicles
 	var old_industries: IndustrySpawner = Managers.industries

@@ -54,6 +54,7 @@ func _test_sound_choice() -> bool:
 	check(VehicleHorn.sound_for(null, true) == null, "No type, no horn")
 	check(VehicleHorn.sound_for(_type(false, GameEnums.MotorType.UNKNOWN), true) == null, "Unpowered wagons have no horn")
 	check(VehicleHorn.sound_for(_type(false, GameEnums.MotorType.UNKNOWN), false) == null, "Unpowered road trailers have no horn")
+	check(VehicleHorn.sound_for(_type(true, GameEnums.MotorType.ANIMAL), false) == null, "A mule doesn't honk")
 	var steam: VehicleHorn.HornSound = VehicleHorn.sound_for(_type(true, GameEnums.MotorType.STEAM), true)
 	check(steam != null and steam.stream != null and steam.stream.resource_path == VehicleHorn.STEAM_WHISTLE_PATH,
 		"Steam locomotives whistle")

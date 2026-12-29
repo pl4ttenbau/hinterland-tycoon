@@ -80,7 +80,7 @@ metadata/_custom_type_script = "uid://8e0con4047ai"
 script = ExtResource("13_o2h5t")
 
 [node name="SpawnPassengersTimer" type="Timer" parent="Infr/Stations/StationGoodsSpawner" unique_id=700499437]
-wait_time = 3.0
+wait_time = 1.5
 
 [node name="Roads" type="Node" parent="Infr" unique_id=871922288]
 script = ExtResource("14_0dtnv")

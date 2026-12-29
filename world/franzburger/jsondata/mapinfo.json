@@ -9,8 +9,15 @@
 	
 	"sizeAndPos": {
 		"longLat": {
-		  "topLeft": [54.46057, 12.39480],
-		  "bottomRight": [54.07109, 13.32771]
+		  "topLeft": [54.4598418539, 12.3945248136],
+		  "bottomRight": [54.0699852859, 13.3364601670]
+		},
+		
+		"projectedBounds": {
+		  "crs": "EPSG:25832",
+		  "topLeft": [720008.381579, 6039991.617770],
+		  "bottomRight": [783691.618421, 6000008.382230],
+		  "pixelReference": "sampleCenters"
 		},
 		
 		"rasterSize": [3800, 2386],

@@ -2,7 +2,7 @@
 class_name StationFacilityBuilder extends RefCounted
 
 ## At most this far from a stop to its walls, in metres; the same distance at which a new stop joins a station.
-const STATION_RADIUS: float = StationCreator.JOIN_RADIUS
+const STATION_RADIUS: float = StopBuilder.JOIN_RADIUS
 
 
 ## The station a building at `site` would belong to: the one with the nearest stop, or null if none is near enough.
@@ -37,6 +37,7 @@ static func build(type: StationFacilityType, building: StationFacility3D, placem
 	Managers.interchanges.add_child(building)
 	building.global_transform = placement
 	building.open(type, station)
+	_update_catchments(type, station)
 	return ""
 
 
@@ -55,7 +56,19 @@ static func facilities_of(station: InterchangeData) -> Array[StationFacility3D]:
 ## Tear `facility` down. No refund, like a stop. People and goods that no longer find room stay
 ## (InterchangeData.remove_benefit()).
 static func remove(facility: StationFacility3D) -> void:
+	# It forgets its station when it leaves the tree.
+	var station: InterchangeData = facility.station
 	# Out of the tree at once, which ends its benefit; queue_free() alone would only do that after this frame.
 	if facility.get_parent() != null:
 		facility.get_parent().remove_child(facility)
 	facility.queue_free()
+	_update_catchments(facility.type, station)
+
+
+## Its platforms reach further now, or no longer: connect homes and industries again. Not for a station that has just
+## lost its last stop; StopEraser does that itself.
+static func _update_catchments(type: StationFacilityType, station: InterchangeData) -> void:
+	if station == null or station.stops.is_empty() or maxf(type.benefit.passenger_reach, type.benefit.cargo_reach) <= 0.0:
+		return
+	if is_instance_valid(Managers.world_services):
+		Managers.world_services.reconnect_catchments()

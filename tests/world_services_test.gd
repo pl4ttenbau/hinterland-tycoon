@@ -45,6 +45,8 @@ func _run() -> void:
 	self.check(self.test_all_residence_variants(), "All residence variants test finished")
 	self.test_world_input_wiring()
 	self.test_world_pause()
+	self.test_duplicate_stop_number()
+	await self.test_failed_map_start()
 	print("World services tests: %d failures" % self.failures)
 	get_tree().quit(1 if self.failures > 0 else 0)
 
@@ -60,6 +62,42 @@ func test_world_input_wiring() -> void:
 	check(picker.picked.is_connected(interaction._on_world_picked), "Session routes picks back to world interaction")
 	check(interaction.terrain_clicked.is_connected(session.world_services.rail_builder._on_terrain_click), "Session routes terrain clicks to the rail builder")
 	session.free()
+
+
+## Two stations with a stop 31, as in MPSB on 2026-12-27: the message must name both of them.
+func test_duplicate_stop_number() -> void:
+	var records: Array = []
+	for station: Array in [[11, "Ort", "Blesewitz"], [26, "Farm", "Rossin"]]:
+		records.append({"num": station[0], "name": station[1], "townNum": station[0], "townName": station[2],
+			"stops": [{"num": 31, "domain": "ROAD", "roadNum": 1, "nodeIndex": 0, "roadStopDirection": "BOTH_DIRECTIONS"}]})
+	check(InterchangesLoader.validate_definitions(records) != OK, "A stop number used twice is rejected")
+	var problem: String = InterchangesLoader.last_problem
+	check("31" in problem and "Blesewitz" in problem and "Rossin" in problem, "The error names the number and both stations: %s" % problem)
+	InterchangesLoader.last_problem = ""
+
+
+## A map that can't load must say so on screen, not leave the player in the placeholder world.
+func test_failed_map_start() -> void:
+	var previous_map: String = GlobalState.selected_map_name
+	var session: GameSession = load("res://scenes/game_session.tscn").instantiate()
+	add_child(session)
+	var reasons: Array[String] = []
+	session.world_services.map_loading_failed.connect(func(_map: MapData, reason: String): reasons.append(reason))
+	var map := MapData.new()
+	map.key = "__no_such_map"
+	map.name = "Nowhere"
+	session.world_services._on_map_selected(map)
+	check(reasons.size() == 1 and "__no_such_map" in reasons[0], "The failed start is announced once, with its reason: %s" % [reasons])
+	for frame: int in 5:
+		await get_tree().process_frame
+	var dialog := UiState.find_dialog(MessageConfirmDialog) as MessageConfirmDialog
+	check(dialog != null, "A dialog tells the player that the map can't start")
+	if dialog != null:
+		check(dialog.title_text == "Nowhere can't start" and dialog.get_node("%Message").text == reasons[0], "It names the map and the reason")
+		dialog.free()
+	session.free()
+	GlobalState.selected_map_name = previous_map
+	get_tree().root.process_mode = Node.PROCESS_MODE_INHERIT
 
 
 ## WorldPause: a session makes the root keep running; pausing pauses the tree and announces it once,
@@ -92,10 +130,21 @@ func test_road_depot() -> bool:
 	self.check(coordinator.initialize() == OK, "Depot fixture initializes its services")
 	GlobalState.selected_map_name = "franzburger"
 	coordinator.roads.load_roads()
-	self.check(coordinator.depots.road_depots.size() == 1, "Road-loaded signal loads the authored road depot")
+	# Found by its road, not by place or count: the map may get more depots at any time.
+	var depot: RoadDepotData = null
+	for candidate: RoadDepotData in coordinator.depots.road_depots:
+		if candidate.road_num == 363:
+			depot = candidate
+	self.check(depot != null, "Road-loaded signal loads the authored road depot")
+	if depot == null:
+		coordinator.free()
+		GlobalState.selected_map_name = previous_map
+		GlobalState.road_depots = previous_depots
+		return false
 	self.check(coordinator.depots.rail_depots.is_empty(), "Road loading does not reload rail depots")
-	var depot: RoadDepotData = coordinator.depots.road_depots[0]
-	self.check(depot.road_num == 363 and depot.road_pos == "END", "Road depot JSON uses road anchor fields")
+	self.check(depot.road_pos == "END", "Road depot JSON uses road anchor fields")
+	# Only this depot from here on, as only its road is spawned below.
+	coordinator.depots.road_depots.assign([depot])
 	depot.num = 73
 	coordinator.roads.spawn_road(depot.road)
 	var road: RoadWay3D = coordinator.roads.storage.get_container_by_num(depot.road_num)

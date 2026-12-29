@@ -215,7 +215,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2762.041, 12.121558, 1829.929
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2759.3079, 11.355581, 1753.6616)
 
 [node name="Cathedral" parent="Deco/AnklamCity" unique_id=2132434768 instance=ExtResource("28_6w6pc")]
-transform = Transform3D(0.2315102, 0, 0.9728326, 0, 1, 0, -0.9728326, 0, 0.2315102, 2697.5796, 13.479055, 1809.212)
+transform = Transform3D(0.27840537, 0, 0.96046376, 0, 1, 0, -0.96046376, 0, 0.27840537, 2696.0537, 13.479057, 1808.7261)
 
 [node name="WaterTowerBig" parent="Deco/AnklamCity" unique_id=1073500479 instance=ExtResource("7_jynyo")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2936.0698, 2.5098944, 1803.4937)
@@ -912,10 +912,37 @@ type_key = "RESTAURANT"
 ind_name = "Friedland Gasthof"
 metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
 
+[node name="CoalPlant_Friedland" type="Marker3D" parent="Industries" unique_id=1720450011]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2008.1312, 14.796055, 3283.6877)
+gizmo_extents = 10.0
+script = ExtResource("35_emjn5")
+num = 43
+type_key = "COAL_PLANT"
+ind_name = "Friedland Coal Plant"
+metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
+
+[node name="BuildersYard_Anklam" type="Marker3D" parent="Industries" unique_id=1720450012]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2933.3743, 12.250511, 1694.5402)
+gizmo_extents = 10.0
+script = ExtResource("35_emjn5")
+num = 44
+type_key = "BUILDERS_YARD"
+ind_name = "Anklam Builders' Yard"
+metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
+
+[node name="CementWorks_Jarmen" type="Marker3D" parent="Industries" unique_id=1720450013]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1166.7202, 12.583372, 1196.9231)
+gizmo_extents = 10.0
+script = ExtResource("35_emjn5")
+num = 45
+type_key = "CEMENT_WORKS"
+ind_name = "Jarmen Cement Works"
+metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
+
 [node name="DayEnvironment" parent="." unique_id=1951453717 instance=ExtResource("51_rrrix")]
 
 [node name="WorldCursor3D" type="Marker3D" parent="." unique_id=1938592493]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2761.1873, 12.043352, 1898.3765)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2902.1282, 12.051792, 1820.8661)
 script = ExtResource("67_ovu55")
 metadata/_custom_type_script = "uid://byq8dj7pajain"
 

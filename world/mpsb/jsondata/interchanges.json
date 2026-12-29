@@ -4,7 +4,22 @@
 		"name": "MPSB",
 		"townNum": 3,
 		"townName": "Friedland",
-		"stops": []
+		"stops": [
+			{
+				"num": 1,
+				"domain": "RAIL",
+				"trackNum": 2,
+				"nodeIndex": 4,
+				"type": "STATION_PASS"
+			},
+			{
+				"num": 35,
+				"domain": "ROAD",
+				"roadNum": 69,
+				"nodeIndex": 1,
+				"roadStopDirection": "BOTH_DIRECTIONS"
+			}
+		]
 	},
 	{
 		"num": 2,
@@ -421,6 +436,21 @@
 				"domain": "ROAD",
 				"roadNum": 67,
 				"nodeIndex": 4,
+				"roadStopDirection": "BOTH_DIRECTIONS"
+			}
+		]
+	},
+	{
+		"num": 26,
+		"name": "Farm",
+		"townNum": 23,
+		"townName": "Rossin",
+		"stops": [
+			{
+				"num": 34,
+				"domain": "ROAD",
+				"roadNum": 269,
+				"nodeIndex": 1,
 				"roadStopDirection": "BOTH_DIRECTIONS"
 			}
 		]

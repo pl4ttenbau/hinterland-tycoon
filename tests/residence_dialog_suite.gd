@@ -1,4 +1,6 @@
 extends RefCounted
+
+const FixedPrices = preload("res://tests/fixed_prices.gd")
 ## ResidenceDialog: clicking a house shows its kind, town, residents and its station with the stops in
 ## reach. The other way round, a station's Coverage tab shows how many people live in its homes. No map: a town, houses and a station are made here; GlobalState is put back afterwards.
 
@@ -16,6 +18,7 @@ func check(condition: bool, message: String) -> void:
 func run(context: SceneTree) -> int:
 	tree = context
 	GameTypes.ensure_initialized()
+	FixedPrices.apply()
 	var old_towns: Array[TownData] = GlobalState.towns
 	var old_mode: Enums.UiMode = UiState.ui_mode
 	# New industries register with the spawner and in GlobalState.

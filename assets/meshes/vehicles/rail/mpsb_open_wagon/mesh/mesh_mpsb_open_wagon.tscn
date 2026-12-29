@@ -1,27 +1,12 @@
-[gd_scene format=3 uid="uid://cxpy7d2icm4nx"]
+[gd_scene format=3 uid="uid://cshst0h7tsev6"]
 
-[ext_resource type="PackedScene" uid="uid://dfk3aocx2e8xn" path="res://assets/meshes/vehicles/rail/mpsb_open_wagon/mesh/mpsb_open_wagon.obj" id="1_7r1ln"]
-[ext_resource type="Texture2D" uid="uid://bab65vigd8yfa" path="res://assets/meshes/vehicles/rail/mpsb_open_wagon/mesh/tex_mpsb_open_wagon_d.png" id="2_kt4dp"]
-[ext_resource type="Script" uid="uid://bi0j5magigg3g" path="res://game/gamescripts/nodes/vehicle/vehicle_mesh_3d.gd" id="2_oapb8"]
-[ext_resource type="Texture2D" uid="uid://dmbt8ll1m7uym" path="res://assets/meshes/vehicles/rail/mpsb_open_wagon/mesh/tex_mpsb_open_wagon_n.png" id="3_oapb8"]
+[ext_resource type="PackedScene" uid="uid://ct6ndyci7jv7d" path="res://assets/meshes/vehicles/rail/mpsb_open_wagon/mesh/mpsb_open_wagon.gltf" id="1_uflp1"]
+[ext_resource type="Script" uid="uid://bi0j5magigg3g" path="res://game/gamescripts/nodes/vehicle/vehicle_mesh_3d.gd" id="2_1lmdw"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_p57mj"]
-cull_mode = 2
-albedo_texture = ExtResource("2_kt4dp")
-normal_enabled = true
-normal_texture = ExtResource("3_oapb8")
+[node name="MeshMpsbOpenWagon" unique_id=1179628583 instance=ExtResource("1_uflp1")]
+script = ExtResource("2_1lmdw")
 
-[node name="MeshMpsbOpenWagon" unique_id=756396751 instance=ExtResource("1_7r1ln")]
-script = ExtResource("2_oapb8")
-
-[node name="Bogeys" parent="." index="0" unique_id=1779866040]
+[node name="mpsb_open_wagon" parent="." index="0" unique_id=1420565991]
 layers = 64
-visibility_range_end = 200.0
-visibility_range_end_margin = 20.0
-surface_material_override/0 = SubResource("StandardMaterial3D_p57mj")
-
-[node name="Bottom" parent="." index="1" unique_id=320848512]
-layers = 64
-visibility_range_end = 200.0
-visibility_range_end_margin = 20.0
-surface_material_override/0 = SubResource("StandardMaterial3D_p57mj")
+visibility_range_end = 220.0
+visibility_range_end_margin = 22.0

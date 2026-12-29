@@ -102,10 +102,12 @@ func book(origins: Dictionary) -> void:
 		if buyer != null:
 			buyer.pay(income)
 			company.record_delivery(sold, 0, income, target.anchor())
+			TransportBooking.earn(source, income)
 	if bought > 0.0:
 		var storage_id: int = source.inventory().get_instance_id()
 		if company != null and cost > 0.0:
 			company.spend(cost)
+			TransportBooking.spend(target, cost)
 			TransportCredit.pay_makers(storage_id, key, cost)
 			SignalBus.goods_bought.emit(cost, target.anchor())
 		TransportCredit.note_fetched(storage_id, key)

@@ -12,6 +12,8 @@
 [ext_resource type="PackedScene" path="res://assets/meshes/structures/vitt_fischerhaus/editor_vitt_fischerhaus.tscn" id="14_xndjc"]
 [ext_resource type="PackedScene" path="res://assets/meshes/structures/city_house_4/editor_city_house_4.tscn" id="15_0h4wj"]
 [ext_resource type="PackedScene" path="res://assets/meshes/structures/polish_house_3/editor_polish_house_3.tscn" id="15_ta3th"]
+[ext_resource type="PackedScene" path="res://assets/meshes/structures/city_house_2/editor_city_house_2.tscn" id="22_0m2xj"]
+[ext_resource type="PackedScene" path="res://assets/meshes/structures/polish_house_4/editor_polish_house_4.tscn" id="23_6m2v5"]
 [ext_resource type="PackedScene" path="res://assets/meshes/structures/city_row_house_1/editor_city_row_house_1.tscn" id="30_ieus2"]
 [ext_resource type="PackedScene" path="res://assets/meshes/structures/half_timbered_barn/editor_half_timbered_barn.tscn" id="31_0h4wj"]
 [ext_resource type="PackedScene" path="res://assets/meshes/structures/thatched_house_1/editor_thatched_house_1.tscn" id="32_ldvym"]
@@ -685,6 +687,45 @@ road_connection = null
 
 [node name="20_Samtens" type="Node" parent="." unique_id=517049309]
 
+[node name="OldCityHouseSpeicher" parent="20_Samtens" unique_id=1593303642 instance=ExtResource("11_3fhe3")]
+transform = Transform3D(0.3215037, 0, -0.9469083, 0, 1, 0, 0.9469083, 0, 0.3215037, 1625.5472, 23.213285, -726.54407)
+placed_town_num = 20
+road_connection = null
+
+[node name="VillageHouse2" parent="20_Samtens" unique_id=1859937621 instance=ExtResource("9_18yoq")]
+transform = Transform3D(-0.3412163, 0, 0.93998486, 0, 1, 0, -0.93998486, 0, -0.3412163, 1631.5541, 23.327078, -760.9058)
+placed_town_num = 20
+road_connection = null
+
+[node name="VillageHouse3" parent="20_Samtens" unique_id=1615133038 instance=ExtResource("9_18yoq")]
+transform = Transform3D(-0.9628039, 0, -0.2702012, 0, 1, 0, 0.2702012, 0, -0.9628039, 1611.1483, 23.44225, -726.84564)
+placed_town_num = 20
+road_connection = null
+
+[node name="HalfTimberedBarn" parent="20_Samtens" unique_id=146295313 instance=ExtResource("31_0h4wj")]
+transform = Transform3D(0.9719328, 0, 0.23525862, 0, 1, 0, -0.23525862, 0, 0.9719328, 1598.4363, 23.548819, -770.16675)
+placed_town_num = 20
+road_connection = null
+
+[node name="PolishHouse1" parent="20_Samtens" unique_id=1957596263 instance=ExtResource("39_s3rfb")]
+transform = Transform3D(0.31367216, 0, -0.9495314, 0, 1, 0, 0.9495314, 0, 0.31367216, 1605.7007, 23.850126, -747.3823)
+placed_town_num = 20
+road_connection = null
+
+[node name="CityCornerHouse" parent="20_Samtens" unique_id=2131557019 instance=ExtResource("33_s3rfb")]
+transform = Transform3D(0.31809133, 0, -0.9480601, 0, 1, 0, 0.9480601, 0, 0.31809133, 1636.4824, 23.830704, -737.1669)
+placed_town_num = 20
+road_connection = null
+
+[node name="CityHouse2" parent="20_Samtens" unique_id=195293690 instance=ExtResource("22_0m2xj")]
+transform = Transform3D(-0.27807686, 0, 0.96055895, 0, 1, 0, -0.96055895, 0, -0.27807686, 1589.4468, 23.419724, -741.1756)
+placed_town_num = 20
+road_connection = null
+
+[node name="VillageHouse4" parent="20_Samtens" unique_id=113526645 instance=ExtResource("8_pf8m4")]
+transform = Transform3D(0.11598963, 0, -0.9932504, 0, 1, 0, 0.9932504, 0, 0.11598963, 1613.3849, 23.797262, -707.9965)
+placed_town_num = 20
+
 [node name="21_Gustow" type="Node" parent="." unique_id=1458465598]
 
 [node name="VillageHouse2" parent="21_Gustow" unique_id=1760927254 instance=ExtResource("9_18yoq")]
@@ -998,6 +1039,25 @@ placed_town_num = 34
 road_connection = null
 
 [node name="35_Dreschwitz" type="Node" parent="." unique_id=576667130]
+
+[node name="PolishHouse4" parent="35_Dreschwitz" unique_id=8940677 instance=ExtResource("23_6m2v5")]
+transform = Transform3D(0.99713683, 0, -0.07561836, 0, 1, 0, 0.07561836, 0, 0.99713683, 1677.0908, 24.211466, -1006.9732)
+placed_town_num = 35
+road_connection = null
+
+[node name="PolishHouse2" parent="35_Dreschwitz" unique_id=1627677173 instance=ExtResource("34_egst4")]
+transform = Transform3D(0.016109917, 0, -0.99987024, 0, 1, 0, 0.99987024, 0, 0.016109917, 1639.6396, 23.74156, -1016.0952)
+placed_town_num = 35
+road_connection = null
+
+[node name="VillageHouse3" parent="35_Dreschwitz" unique_id=2024589682 instance=ExtResource("8_pf8m4")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 1669.7103, 24.355938, -991.34595)
+placed_town_num = 35
+
+[node name="DdrEw65" parent="35_Dreschwitz" unique_id=1246540095 instance=ExtResource("58_1n2u2")]
+transform = Transform3D(0.18778557, 0, -0.98221004, 0, 1, 0, 0.98221004, 0, 0.18778557, 1627.5149, 23.906483, -1032.9172)
+placed_town_num = 35
+road_connection = null
 
 [node name="36_Spoldershagen-Martensdorf" type="Node" parent="." unique_id=1623800153]
 

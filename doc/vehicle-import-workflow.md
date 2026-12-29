@@ -818,3 +818,115 @@ forward movement and braking. Wrapper loads in the connected editor. No map
 session or broad test suite. Reference checker has no findings for this vehicle;
 existing unrelated addon issues remain. Hashes and measurements are saved in
 `import_report.json`. The user supplies `preview.png`; none generated.
+
+
+## Soviet torp wagon — replacement merged mesh, 2026-12-27
+
+Rebuilt `rail/soviet_torp_wagon/model_soviet_torp_wagon.tscn` around the user's
+new inherited `mesh/mesh_soviet_torp_wagon.tscn`, preserving the old gameplay
+scene UID `uid://cdfuhygw5roim`, root name and existing catalog key. Uses the
+external `soviet_torp_wagon_merged.gltf`, one mesh/material, 11,924 triangles and
+UV0. The source Blender file, imported mesh node, glTF/binary and atlas images
+are unchanged; inherited scene keeps its UID, Vehicles layer and 220/22 m range.
+The deleted legacy OBJ/textures/preview are not restored.
+
+Gauge remains **750 mm**, explicitly confirmed by the user. No mesh scaling or
+old vertical offset: the new source's tyre tread plane is Y=0 and flanges extend
+to −.025 m. Mesh bounds are X=±1.2615, Y=−.025..2.649, Z=±4.14. Source drawgear
+contact centres are (0, .455, ±4.14), so catalog length changes from the obsolete
+7.241 m to **8.28 m**. The clickable collider is 2.523 × 2.649 × 7.54 m at
+(0, 1.3245, 0), fitted to the hopper/underframe and excluding projecting drawgear.
+Unpowered wagon: no driving camera, lamp controller, load or tipping animation.
+
+Existing balance retained: `Soviet Kipper Wagon`, 80 FREIGHT game units, 60 km/h,
+5.3 t, DM 29,300. The price still matches the rail formula. Game capacity is
+not a verified historical payload; do not silently replace it with capacity from
+the other game's source metadata during a visual replacement.
+
+A single atlas shader restores the coloured specular texture response that
+Godot's glTF importer loses, alongside albedo, green-channel roughness and normal
+maps; metallic remains zero as authored. The original source connects colour
+to Blender's scalar specular input, so the shader uses a luminance conversion.
+Textures remain 2048 × 1024, retaining both original atlas tiles and the different
+tyre roughness produced by the merge.
+
+Focused headless integration checks passed: catalog/price, exact 750 mm depot
+filter, atlas textures/shader, collider/no camera, tread plane, coupling contact
+spacing, factory spawning behind TU6A, forward movement and braking. Reference
+checker has no findings for this vehicle; unrelated addon issues remain. Godot
+MCP transport was unavailable, so no editor or player session was changed. No
+broad suite or preview generation. See `import_report.json` for hashes and results.
+
+
+## MPSB covered wagon DR 96-01-43 — integration, 2026-12-28
+
+Key `mpsb_covered_wagon`, display name `MPSB Covered Wagon`. Added
+`model_mpsb_covered_wagon.tscn` with `RailVehicle3D`, the existing inherited mesh
+and a fitted clickable collider. **600 mm**, explicitly chosen by the user to
+match this new mesh. Existing MPSB vehicles using 750 mm remain unchanged.
+
+One mesh/material, 9,720 triangles, UV0 and three 4096² albedo/normal/packed
+roughness-metallic maps. The user's inherited scene UID, `DR 96-01-43` imported
+node, Vehicles layer, 220/22 m visibility and all glTF/binary/texture resources
+are unchanged. Identity mesh transform; tyre tread datum Y=0, flanges −.025 m.
+Width 2.15 m, height 2.589033 m; contact faces Z=±3.435, nominal buffer centre
+Y=.397, giving **6.87 m** coupling length. Collider is 2.15 × 2.589033 × 6.226 m
+at (0, 1.2945165, 0), excluding projecting buffers/couplers. No wagon camera.
+
+Capacity **20 FREIGHT game units**, below the German standard-gauge Boxcar's 50,
+as requested. Capacity is a balancing choice, not a 20 t historical payload.
+Empty mass 4.48 t follows the source's 4480 kg inscription, whose reference notes
+attribute the weights to the DME 1/1993 article. Speed **35 km/h is provisional**,
+matching existing MPSB wagon balancing. The source notes identify the 1958 wagon
+as unbraked, so `braked_mass_tonnes = 0`. Formula price **DM 7,800**.
+Source/attribution: asset-library `mpsb_96_01_43/MAKER.md` and `insp/REFERENCE-NOTES.md`;
+original model and textures, based on the article drawings and period photographs.
+
+Focused checks passed: catalog/price, capacity below German Boxcar, unbraked data,
+exact 600 mm depot filter, imported material/textures, collider/no camera,
+tread plane and coupling spacing, factory spawn behind MKD-35, movement and
+braking. Wrapper loads in the connected editor. No map play session or broad suite.
+Reference checker has no findings for this vehicle; existing addon issues remain.
+Source/export hashes and measurements are in `import_report.json`. No door/bogie
+animation added; source door groups retained. The user supplies `preview.png`.
+
+## Mulecart (Open), first animated vehicle, 2026-12-28
+
+`assets/meshes/vehicles/road/mulecart/open`: the user's glTF, one skinned mesh and one
+material, 4,440 triangles, 53 bones, one animation `Walk`. Mule **and** wheels are bones
+of the same rig, so one animation moves both.
+
+- The catalog names the animation: `"drive_animation": {"name": "Walk", "metres_per_loop": 3.52}`.
+  `VehicleDriveAnimation` plays it at the real speed, backwards in reverse, paused at rest.
+- `metres_per_loop` is measured: the wheels (radius .5605 m) turn exactly once per loop.
+  The hooves on the ground move at about the same speed (.9 to 1.4 m/s, wheels 1.0).
+- The keys start at frame 1, not 0. `animation/trimming=true` in the `.import` file cuts
+  the empty first frame, which would show as a hitch in every loop. Keep it when exporting again.
+- A road vehicle needs two axles: `CartAxle` has the measured wheel hubs, `MuleAxle` stands
+  between the mule's legs and only steers. Mule and cart turn as one piece.
+- 7 km/h and 3 FREIGHT units (user), 0.5 kW and DM 2,000 are balance choices. `motor_type` `ANIMAL`: no horn.
+- `mulecart_covered` started as a full copy of the open one, with its own files under
+  `mulecart/covered`. Replace `mesh/mulecart_covered.gltf`, `.bin` and `tex/` with the covered
+  model, keep the `.import` file, then fit the chassis box to the cover's height.
+- An export with `export_vehicle.py` would drop the animation; the script doesn't export any yet.
+
+## Mercedes-Benz L 1000 Express (Covered), 2026-12-29
+
+Key `mercedes_l1000_covered`, scene `road/mercedes_l1000_covered/vehicle_mercedes_l1000_covered.tscn`.
+One mesh, 5,134 triangles, three materials on one atlas: vehicle, bright trim, glass.
+
+- **The glTF was changed after the Blender export.** The export had 13 materials and four UV layers, with the
+  atlas on the second one. Godot reads these textures from the first layer only, so it would have shown them scrambled.
+  Now the atlas layer is the only one, and materials with equal values are one. The normal map is
+  flat outside the tyres and wheels, so it can apply to the whole vehicle material. Triangles, normals and atlas
+  UVs were compared with the export and are identical.
+- **Before exporting again:** in Blender, delete the other UV layers, merge the materials, and name the object
+  `Mercedes_L1000_Covered`, or the mesh scene loses its render layer and visibility range.
+- Measured: 1.718 x 1.97 x 4.75 m, wheelbase 3.25 m, wheel radius .4 m, track 1.425 m, +Z forward. The box is
+  .31 m behind the middle of the axles, as the body is, and starts at Y=.55 to keep the wheels free.
+- Data: 37 kW (50 hp), 1 t payload. Sources disagree on the top speed (60 or 65 km/h); 65 is used. 1.6 t is the gross
+  2.6 t minus the payload. Four FREIGHT units are a balance choice, formula price DM 10,100. `motor_type` stays
+  `UNKNOWN`, as there is no petrol value.
+  Sources: [Wikipedia](https://de.wikipedia.org/wiki/Mercedes-Benz_W_37),
+  [Mercedes-Benz archive](https://mercedes-benz-publicarchive.com/marsClassic/en/instance/ko/L-1000-Express.xhtml?oid=4219).
+- The user creates `preview.png`.

@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://vf22ceqh5vnq" path="res://assets/meshes/vehicles/road/mercedes_l1000_covered/mesh/mercedes_l1000_covered.gltf" id="1_model"]
+[ext_resource type="Script" uid="uid://bi0j5magigg3g" path="res://game/gamescripts/nodes/vehicle/vehicle_mesh_3d.gd" id="2_mesh"]
+
+[node name="MeshMercedesL1000Covered" instance=ExtResource("1_model")]
+script = ExtResource("2_mesh")
+
+[node name="Mercedes_L1000_Covered" parent="." index="0"]
+layers = 64
+visibility_range_end = 200.0
+visibility_range_end_margin = 20.0

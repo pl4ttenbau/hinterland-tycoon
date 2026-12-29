@@ -33,6 +33,8 @@ in the project, which each full run empties first. For each suite it prints
 PASS, FAIL, ERROR or TIMEOUT and the seconds taken.
 ERROR means the checks passed, but the log has script errors. The runner shows the
 first one. Plain `ERROR:` lines don't count, as some suites cause them on purpose.
+Script errors during the `--import` scan, which reads every script, only print a
+WARNING: right after a new `class_name` they can be gone by the time the suites run.
 Every Godot run gets a lower CPU priority (`nice`, `TEST_NICE`, default 10), so the
 desktop stays responsive while tests use idle CPU at full speed. For hard caps, set
 `TEST_CPU` (e.g. `200%` = two cores) and/or `TEST_MEMORY` (e.g. `4G`; a run above it

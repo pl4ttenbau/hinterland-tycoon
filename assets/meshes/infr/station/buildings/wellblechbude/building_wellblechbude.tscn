@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/meshes/infr/station/buildings/wellblechbude/mesh/mesh_wellblechbude.tscn" id="1_mesh"]
+[ext_resource type="Script" uid="uid://cua2yjqrf5bhm" path="res://game/gamescripts/resources/structures/constructable.gd" id="2_constructable"]
+[ext_resource type="Script" path="res://game/gamescripts/nodes/infr/station/building/station_facility_3d.gd" id="3_facility"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_room"]
+size = Vector3(2.63, 2.35, 2.56)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_back"]
+size = Vector3(2.31, 2.35, 0.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_side"]
+size = Vector3(0.1, 2.35, 2.56)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_front"]
+size = Vector3(0.52, 2.35, 0.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_roof"]
+size = Vector3(5.15, 0.32, 2.86)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_placement"]
+size = Vector3(5.2, 2.7, 2.9)
+
+[node name="BuildingWellblechbude" type="Node3D"]
+script = ExtResource("3_facility")
+
+[node name="MeshWellblechbude" parent="." instance=ExtResource("1_mesh")]
+
+[node name="Constructable3D" type="Node" parent="." node_paths=PackedStringArray("visual_model", "placement_collision_shape")]
+script = ExtResource("2_constructable")
+visual_model = NodePath("../MeshWellblechbude")
+placement_collision_shape = NodePath("../StaticBody3D/PlacementShape")
+max_height_difference = 0.6
+
+[node name="StaticBody3D" type="StaticBody3D" parent="."]
+
+[node name="Room" type="CollisionShape3D" parent="StaticBody3D"]
+editor_description = "The closed room on the left. The waiting area to its right is open in front, so its walls are separate and one can walk in."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.155, 1.175, 0)
+shape = SubResource("BoxShape3D_room")
+
+[node name="BackWall" type="CollisionShape3D" parent="StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.315, 1.175, -1.23)
+shape = SubResource("BoxShape3D_back")
+
+[node name="SideWall" type="CollisionShape3D" parent="StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.42, 1.175, 0)
+shape = SubResource("BoxShape3D_side")
+
+[node name="FrontWall" type="CollisionShape3D" parent="StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.21, 1.175, 1.23)
+shape = SubResource("BoxShape3D_front")
+
+[node name="Roof" type="CollisionShape3D" parent="StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.46, 0)
+shape = SubResource("BoxShape3D_roof")
+
+[node name="PlacementShape" type="CollisionShape3D" parent="StaticBody3D"]
+editor_description = "Only for choosing a site: the whole building with its roof edges. Disabled, so that one can walk into the waiting area."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0)
+shape = SubResource("BoxShape3D_placement")
+disabled = true

@@ -131,4 +131,86 @@
 			}
 		]
 	},
+	{
+		"num": 7,
+		"name": "Bahnhof",
+		"townNum": 9,
+		"townName": "Altenpleen",
+		"stops": [
+			{
+				"num": 13,
+				"domain": "RAIL",
+				"trackNum": 6,
+				"nodeIndex": 3,
+				"type": "STATION_PASS"
+			}
+		]
+	},
+	{
+		"num": 8,
+		"name": "Bahnhof",
+		"townNum": 6,
+		"townName": "Klausdorf",
+		"stops": [
+			{
+				"num": 14,
+				"domain": "RAIL",
+				"trackNum": 14,
+				"nodeIndex": 2,
+				"type": "STATION_PASS"
+			}
+		]
+	},
+	{
+		"num": 9,
+		"name": "Bahnhof",
+		"townNum": 10,
+		"townName": "Gr. Kordshagen",
+		"stops": [
+			{
+				"num": 15,
+				"domain": "RAIL",
+				"trackNum": 41,
+				"nodeIndex": 3,
+				"type": "STATION_PASS"
+			}
+		]
+	},
+	{
+		"num": 10,
+		"name": "Bahnhof",
+		"townNum": 1,
+		"townName": "Barth",
+		"stops": [
+			{
+				"num": 16,
+				"domain": "RAIL",
+				"trackNum": 34,
+				"nodeIndex": 2,
+				"type": "STATION_PASS"
+			}
+		]
+	},
+	{
+		"num": 11,
+		"name": "Bahnhof",
+		"townNum": 20,
+		"townName": "Samtens",
+		"stops": [
+			{
+				"num": 17,
+				"domain": "RAIL",
+				"trackNum": 142,
+				"nodeIndex": 4,
+				"type": "STATION_PASS"
+			},
+			{
+				"num": 18,
+				"domain": "ROAD",
+				"roadNum": 50,
+				"nodeIndex": 1,
+				"roadStopDirection": "BOTH_DIRECTIONS"
+			}
+		]
+	}
 ]

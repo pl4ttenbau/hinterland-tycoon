@@ -1,0 +1,161 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/gamescripts/ui/dialogs/lines/vehicle_details.gd" id="1_script"]
+
+[node name="VehicleDetails" type="VBoxContainer"]
+theme_override_constants/separation = 8
+script = ExtResource("1_script")
+
+[node name="VehicleTitle" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+
+[node name="VehicleRows" type="GridContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+columns = 3
+theme_override_constants/h_separation = 24
+theme_override_constants/v_separation = 6
+
+[node name="HeadLabel" type="Label" parent="VehicleRows"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = ""
+
+[node name="HeadWeek" type="Label" parent="VehicleRows"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(190, 0)
+mouse_filter = 0
+theme_type_variation = &"MutedLabel"
+text = "Last 7 days"
+horizontal_alignment = 2
+
+[node name="HeadTotal" type="Label" parent="VehicleRows"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(190, 0)
+mouse_filter = 0
+theme_type_variation = &"MutedLabel"
+text = "Total"
+horizontal_alignment = 2
+
+[node name="IncomeLabel" type="Label" parent="VehicleRows"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 0
+tooltip_text = "Fares, and goods sold when unloading. Goods sold later count for the company only."
+text = "Earned"
+
+[node name="IncomeWeek" type="Label" parent="VehicleRows"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(190, 0)
+mouse_filter = 0
+text = "0"
+horizontal_alignment = 2
+
+[node name="IncomeTotal" type="Label" parent="VehicleRows"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(190, 0)
+mouse_filter = 0
+text = "0"
+horizontal_alignment = 2
+
+[node name="CostLabel" type="Label" parent="VehicleRows"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 0
+tooltip_text = "What the goods cost when loading."
+text = "Cargo bought"
+
+[node name="CostWeek" type="Label" parent="VehicleRows"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(190, 0)
+mouse_filter = 0
+text = "0"
+horizontal_alignment = 2
+
+[node name="CostTotal" type="Label" parent="VehicleRows"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(190, 0)
+mouse_filter = 0
+text = "0"
+horizontal_alignment = 2
+
+[node name="ProfitLabel" type="Label" parent="VehicleRows"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Profit"
+
+[node name="ProfitWeek" type="Label" parent="VehicleRows"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(190, 0)
+mouse_filter = 0
+text = "0"
+horizontal_alignment = 2
+
+[node name="ProfitTotal" type="Label" parent="VehicleRows"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(190, 0)
+mouse_filter = 0
+text = "0"
+horizontal_alignment = 2
+
+[node name="PassengersLabel" type="Label" parent="VehicleRows"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 0
+tooltip_text = "Changed: brought to a stop where they go on with another vehicle, which gets the fare."
+text = "Passengers"
+
+[node name="PassengersWeek" type="Label" parent="VehicleRows"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(190, 0)
+mouse_filter = 0
+text = "0"
+horizontal_alignment = 2
+
+[node name="PassengersTotal" type="Label" parent="VehicleRows"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(190, 0)
+mouse_filter = 0
+text = "0"
+horizontal_alignment = 2
+
+[node name="CargoLabel" type="Label" parent="VehicleRows"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 0
+tooltip_text = "Brought somewhere else, sold there or not."
+text = "Cargo units"
+
+[node name="CargoWeek" type="Label" parent="VehicleRows"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(190, 0)
+mouse_filter = 0
+text = "0"
+horizontal_alignment = 2
+
+[node name="CargoTotal" type="Label" parent="VehicleRows"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(190, 0)
+mouse_filter = 0
+text = "0"
+horizontal_alignment = 2

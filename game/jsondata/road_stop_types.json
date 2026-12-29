@@ -1,0 +1,25 @@
+[
+	{
+		"key": "H_SIGN",
+		"display_name": "H sign",
+		"cost": 2000,
+		"passenger_reach": 40,
+		"cargo_reach": 40,
+		"model_scene_path": "res://assets/meshes/infr/road/bus_stop_gravel/mesh_bus_stop_gravel.tscn"
+	},
+	{
+		"key": "SHELTER",
+		"display_name": "Shelter",
+		"cost": 5000,
+		"passenger_reach": 60,
+		"cargo_reach": 60,
+		"model_scene_path": "res://assets/meshes/infr/road/bus_stop_1/mesh_bus_top_1.tscn"
+	},
+	{
+		"key": "CARGO_DROP_OFF",
+		"display_name": "Cargo drop-off",
+		"cost": 8000,
+		"passenger_reach": 40,
+		"cargo_reach": 80
+	}
+]

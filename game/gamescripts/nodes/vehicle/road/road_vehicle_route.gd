@@ -292,26 +292,32 @@ static func _probe_lane(space: PhysicsDirectSpaceState3D, point: Vector3, right:
 		push_warning("RoadVehicleRoute: no road under the lane at %s, keeping closer to the centre" % point)
 	return shift * 0.5 if is_road_under(space, point + right * shift * 0.5) else 0.0
 
-## True when a downward ray through `point` (a point on a road's curve) finds a road surface within
-## ROAD_SURFACE_BAND of it: a road, a rounded corner piece or a crossing patch (a collider below a
-## RoadWay3D, RoadCorner3D or RoadCrossing3D). Other things the ray meets first are looked past (tram
-## rails set into the road, a tram standing there, a bridge overhead), up to PROBE_HITS of them.
-## Terrain beside the road, another road far below an embankment, or nothing count as no road.
+## Whether there is a road surface at `point`, a point on a road's curve: see road_surface_at().
 static func is_road_under(space: PhysicsDirectSpaceState3D, point: Vector3) -> bool:
+	return not is_nan(road_surface_at(space, point))
+
+## Height (world y) of the road surface that a downward ray through `point` (a point on a road's curve)
+## finds within ROAD_SURFACE_BAND of it, or NAN: a road, a rounded corner piece or a crossing patch (a
+## collider below a RoadWay3D, RoadCorner3D or RoadCrossing3D). Other things the ray meets first are
+## looked past (tram rails set into the road, a tram standing there, a bridge overhead), up to
+## PROBE_HITS of them. Terrain beside the road, another road far below an embankment, or nothing count
+## as no road.
+static func road_surface_at(space: PhysicsDirectSpaceState3D, point: Vector3) -> float:
 	var query := PhysicsRayQueryParameters3D.create(point + Vector3.UP * PROBE_REACH, point - Vector3.UP * PROBE_REACH, CollisionLayers.WORLD)
 	var skipped: Array[RID] = []
 	for attempt: int in PROBE_HITS:
 		var hit: Dictionary = space.intersect_ray(query)
 		if hit.is_empty():
-			return false
-		if absf((hit.position as Vector3).y - point.y) <= ROAD_SURFACE_BAND and _is_road_view(hit.get("collider") as Node):
-			return true
+			return NAN
+		var height: float = (hit.position as Vector3).y
+		if absf(height - point.y) <= ROAD_SURFACE_BAND and is_road_view(hit.get("collider") as Node):
+			return height
 		skipped.append(hit.rid)
 		query.exclude = skipped
-	return false
+	return NAN
 
 ## True for a node inside a road view: a road, a rounded corner piece or a crossing patch.
-static func _is_road_view(node: Node) -> bool:
+static func is_road_view(node: Node) -> bool:
 	while node != null:
 		if node is RoadWay3D or node is RoadCorner3D or node is RoadCrossing3D:
 			return true

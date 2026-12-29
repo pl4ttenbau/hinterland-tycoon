@@ -123,10 +123,13 @@ func set_rotation_target(mouse_motion : Vector2):
 	
 func rotate_player(delta):
 	if MOUSE_ACCEL:
+		# Hinterland change (2026-12-29): never more than the whole way. Without the limit a frame longer than 1/50 s
+		# turned past the target, and below 25 fps each frame farther than the last: the view shook wildly by itself.
+		var part: float = minf(1.0, KEY_BIND_MOUSE_ACCEL * delta)
 		# Shperical lerp between player rotation and target
-		quaternion = quaternion.slerp(Quaternion(Vector3.UP, rotation_target_player), KEY_BIND_MOUSE_ACCEL * delta)
+		quaternion = quaternion.slerp(Quaternion(Vector3.UP, rotation_target_player), part)
 		# Same again for head
-		$Head.quaternion = $Head.quaternion.slerp(Quaternion(Vector3.RIGHT, rotation_target_head), KEY_BIND_MOUSE_ACCEL * delta)
+		$Head.quaternion = $Head.quaternion.slerp(Quaternion(Vector3.RIGHT, rotation_target_head), part)
 	else:
 		# If mouse accel is turned off, simply set to target
 		quaternion = Quaternion(Vector3.UP, rotation_target_player)
