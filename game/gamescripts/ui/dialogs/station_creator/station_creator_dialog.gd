@@ -80,7 +80,7 @@ func _ready() -> void:
 ## OK is wired by ConfirmDialog, %CancelButton by GameDialog.
 func _connect_signals() -> void:
 	_new_station.submitted.connect(confirm)
-	_road_options.stop_type_changed.connect(func(_type: RoadStopType) -> void: _show_cost())
+	_road_options.stop_type_changed.connect(_on_stop_type_changed)
 	_road_options.direction_changed.connect(_update_road_preview)
 	_rail_options.platform_type_changed.connect(_change_platform_model)
 	_rail_options.layout_changed.connect(_update_platform_preview)
@@ -92,6 +92,10 @@ func _show_cost() -> void:
 		action = "Create station" if nearby.is_empty() else "Add stop"
 	_confirm_button.text = "%s · %s" % [action, DecimalStringHelper.money(StopBuilder.cost(placement.domain, _station_type()))]
 
+func _on_stop_type_changed(type: RoadStopType) -> void:
+	_show_cost()
+	_change_road_model(type)
+
 ## What StopBuilder.build() takes as station_type: the kind of road stop or of platform.
 func _station_type() -> String:
 	return _road_options.station_type() if placement.domain == EnumInfrDomain.ROAD else _rail_options.station_type()
@@ -101,6 +105,17 @@ func _station_type() -> String:
 func _update_road_preview(direction: Enums.RoadStopDirection) -> void:
 	_preview.get_node("ForwardShelter").visible = direction != Enums.RoadStopDirection.ROAD_NODES_DECREASE
 	_preview.get_node("ReverseShelter").visible = direction != Enums.RoadStopDirection.ROAD_NODES_INCREASE
+
+## Shows the chosen kind of stop instead. Without the tool or its road the old preview stays; building then says why.
+func _change_road_model(type: RoadStopType) -> void:
+	var changed: Node3D = tool.make_road_preview(placement, type.key) if is_instance_valid(tool) else null
+	if changed == null:
+		return
+	remove_child(_preview)
+	_preview.queue_free()
+	_preview = changed
+	add_child(_preview)
+	_update_road_preview(_road_options.direction())
 
 ## Swaps the preview's platform model for the chosen type (passenger or cargo).
 func _change_platform_model(station_type: String) -> void:

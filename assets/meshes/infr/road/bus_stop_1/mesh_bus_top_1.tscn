@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://b4gf4jqaxlbqy" path="res://assets/meshes/infr/road/bus_stop_1/mesh/bus_stop_1.obj" id="1_qcy8j"]
 [ext_resource type="Texture2D" path="res://assets/textures/terrain_new/packed/pavement/pavement_dh_1024.png" id="2_paving"]
 [ext_resource type="Texture2D" path="res://assets/textures/terrain_new/packed/pavement/pavement_nr.png" id="3_paving_normal_roughness"]
+[ext_resource type="Script" path="res://game/gamescripts/nodes/common/clickable_collider.gd" id="4_click"]
 
 [sub_resource type="StandardMaterial3D" id="Material_foundation"]
 albedo_color = Color(0.48, 0.47, 0.44, 1)
@@ -26,6 +27,9 @@ uv1_triplanar = true
 material = SubResource("Material_paving")
 size = Vector3(2.1, 0.08, 4.4)
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_click"]
+size = Vector3(1.46, 2.62, 3.42)
+
 [node name="MeshBusTop1" type="Node3D" unique_id=1484963525]
 
 [node name="bus_stop_1" parent="." unique_id=509502484 instance=ExtResource("1_qcy8j")]
@@ -39,3 +43,12 @@ mesh = SubResource("BoxMesh_foundation")
 [node name="Platform" type="MeshInstance3D" parent="."]
 position = Vector3(0.15, 0.22, 0)
 mesh = SubResource("BoxMesh_platform")
+
+[node name="ShelterClick" type="StaticBody3D" parent="."]
+position = Vector3(0.3, 1.57, 0)
+collision_layer = 524288
+collision_mask = 0
+script = ExtResource("4_click")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ShelterClick"]
+shape = SubResource("BoxShape3D_click")

@@ -41,8 +41,8 @@ func open_placement_dialog() -> bool:
 	add_child(dialog)
 	return true
 
-## Instance the shelter art only. The actual stop owns collision, signs and inventory.
-func make_road_preview(placement: Dictionary) -> Node3D:
+## Instance the art only, that of a kind of stop (a key of RoadStopTypeCatalog). The actual stop owns signs and inventory.
+func make_road_preview(placement: Dictionary, stop_type: String = RoadStopTypeCatalog.DEFAULT_KEY) -> Node3D:
 	var road := StopBuilder.line_of(placement) as RoadData
 	if road == null:
 		return null
@@ -50,9 +50,10 @@ func make_road_preview(placement: Dictionary) -> Node3D:
 	preview.name = "RoadPlacementPreview"
 	preview.position = placement.position
 	var heading: Vector3 = RoadStopsLoader.road_heading(road, placement.offset)
+	var scene: PackedScene = RoadStopTypeCatalog.get_type(stop_type).model_scene()
 	# Keep both sides ready so switching options only changes visibility.
 	for sign: float in [1.0, -1.0]:
-		var shelter := BusStop3D.SHELTER_SCENE.instantiate() as Node3D
+		var shelter := scene.instantiate() as Node3D
 		shelter.name = "ForwardShelter" if sign > 0.0 else "ReverseShelter"
 		shelter.transform = BusStop3D.shelter_transform(heading, Managers.road_stops.roadside_offset_metres, sign)
 		BuildPreview.tint_model(shelter)

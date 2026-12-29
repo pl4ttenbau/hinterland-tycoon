@@ -69,10 +69,13 @@ static func _read(row: Dictionary) -> RoadStopType:
 		var number: Variant = row.get(field)
 		if not (number is float or number is int) or number < 0:
 			return null
+	if not row.get("model_scene_path", "") is String:
+		return null
 	var type := RoadStopType.new()
 	type.key = row.key
 	type.display_name = row.display_name
 	type.cost = int(row.cost)
 	type.passenger_reach = row.passenger_reach
 	type.cargo_reach = row.cargo_reach
+	type.model_scene_path = row.get("model_scene_path", "")
 	return type

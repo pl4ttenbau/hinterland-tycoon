@@ -183,6 +183,12 @@ func test_dialogs() -> bool:
 	var reach: Label = dialog.get_node("%RoadOptions/%StopReach")
 	check(kinds.item_count == 3 and kinds.get_item_text(kinds.selected) == "Shelter · 5,000 DM"
 		and reach.text == "Reaches homes and industries within 60 m", "The shelter is the usual choice, with its price and reach")
+	var shelter_preview: Node = dialog.get_node("RoadPlacementPreview")
+	kinds.select(0)
+	kinds.item_selected.emit(0)
+	var gravel_preview: Node3D = dialog.get_node("RoadPlacementPreview")
+	check(gravel_preview != shelter_preview and gravel_preview.get_node_or_null("ReverseShelter/Stop") != null, "The H sign is previewed with its own model")
+	check(gravel_preview.get_node("ReverseShelter").visible and not gravel_preview.get_node("ForwardShelter").visible, "on the same side as before")
 	kinds.select(2)
 	kinds.item_selected.emit(2)
 	check(dialog.get_node("%OkButton").text == "Create station · 8,000 DM"
