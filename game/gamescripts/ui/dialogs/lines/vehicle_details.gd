@@ -1,5 +1,5 @@
 ## What the selected vehicle earned and carried, below the table of the VehiclesDialog: the last 7 days beside the total
-## (VehicleAccount). Rows that say nothing about this vehicle are left out, such as passengers for a truck.
+## (TransportAccount). Rows that say nothing about this vehicle are left out, such as passengers for a truck.
 ##
 ## Low numbers are no warning: a feeder bus earns little, but its passengers go on by train. So the passengers row says how
 ## many changed, and nothing is coloured (user 2026-12-29).
@@ -13,7 +13,7 @@ const NOTHING_SELECTED: String = "Select a vehicle to see what it earned and car
 
 ## Show `vehicle` (null: none). Called again whenever the table redraws, so the numbers stay up to date.
 func show_vehicle(vehicle: Node) -> void:
-	var account: VehicleAccount = vehicle.get(&"account") as VehicleAccount if is_instance_valid(vehicle) else null
+	var account: TransportAccount = vehicle.get(&"account") as TransportAccount if is_instance_valid(vehicle) else null
 	_rows.visible = account != null
 	if account == null:
 		_title.text = NOTHING_SELECTED

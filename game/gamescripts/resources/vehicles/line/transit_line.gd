@@ -22,6 +22,9 @@ class_name TransitLine extends Resource
 ## vehicles get their own copy when they start (step 3).
 @export var plan: RoutePlan = RoutePlan.new()
 
+## What its vehicles earned and carried while they ran on it. Runtime only, like the lines themselves.
+var account := TransportAccount.new()
+
 ## Spacing log (LineSpacing), runtime only and never saved: point index → when the line's last vehicle
 ## left that point, in LineSpacing.now() seconds.
 var departures: Dictionary = {}

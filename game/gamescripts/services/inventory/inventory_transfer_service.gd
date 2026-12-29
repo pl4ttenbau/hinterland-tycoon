@@ -93,19 +93,16 @@ static func _track_passenger_origins(source: InventoryEndpoint, target: Inventor
 	target.inventory().origins.add(origin_key, parts)
 	return parts
 
-## Count on the vehicle's account what it brought to a stop or an industry. `parts` says where that came from: what was
+## Count on the accounts of the vehicle and its line what it brought to a stop or an industry. `parts` says where that came from: what was
 ## taken on right here is only put back. Passengers who arrive don't come through here, so these change vehicles.
 static func _count_carried(source: InventoryEndpoint, target: InventoryEndpoint, good: GoodsType, parts: Dictionary, amount: float) -> void:
 	if not InventoryRoles.counts_as_delivery(source.entity_type, target.entity_type):
 		return
-	var account: VehicleAccount = VehicleAccount.of(source)
-	if account == null:
-		return
 	var brought: float = amount - float(parts.get(target.inventory().get_instance_id(), 0.0))
 	if good.is_passenger():
-		account.carried_passengers(roundi(brought), false, GoodsWaiting.now_minutes())
+		TransportBooking.carried_passengers(source, roundi(brought), false)
 	else:
-		account.carried_cargo(brought, GoodsWaiting.now_minutes())
+		TransportBooking.carried_cargo(source, brought)
 
 ## Compare the actual shared stock so every access point at the destination
 ## completes the trip, regardless of which physical stop the vehicle reached.
@@ -174,10 +171,8 @@ static func transfer(source: InventoryEndpoint, target: InventoryEndpoint, stack
 			if company != null and InventoryRoles.is_deliverer(source.entity_type):
 				var fares: float = PassengerFares.total(origins, amount, Managers.interchanges.by_num.get(destination))
 				company.record_delivery(0.0, roundi(amount), fares, source.anchor())
-				var account: VehicleAccount = VehicleAccount.of(source)
-				if account != null:
-					account.earn(fares, GoodsWaiting.now_minutes())
-					account.carried_passengers(roundi(amount), true, GoodsWaiting.now_minutes())
+				TransportBooking.earn(source, fares)
+				TransportBooking.carried_passengers(source, roundi(amount), true)
 		return "" if transaction.transact(pay_fare) else "Passenger stock changed before arrival."
 
 	var good: GoodsType = GameTypes.resource_types[key]

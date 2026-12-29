@@ -5,7 +5,7 @@ const FixedPrices = preload("res://tests/fixed_prices.gd")
 ## Stands in for a vehicle: has an account like RoadVehicle3D and Train3D. Stops and bags here have one too, but
 ## nothing is ever booked on theirs.
 class AccountNode extends Node3D:
-	var account := VehicleAccount.new()
+	var account := TransportAccount.new()
 
 var tree: SceneTree
 var passed: int = 0
@@ -384,9 +384,9 @@ func test_passenger_fares_by_distance() -> bool:
 		+ (PassengerFares.BASE_FARE + 0.5 * PassengerFares.FARE_PER_KM)
 	check(is_equal_approx(player.company.transport_income, expected) and player.company.passengers_delivered == 4,
 		"Three pay for 1 km, one for 0.5 km: %.2f, expected %.2f" % [player.company.transport_income, expected])
-	check(is_equal_approx(VehicleAccount.of(bus_b).total.income, expected) and VehicleAccount.of(bus_a).total.income == 0.0,
-		"The fare is on the account of the bus that brings them there: %.2f" % VehicleAccount.of(bus_b).total.income)
-	check(VehicleAccount.of(bus_a).total.passengers_changed == 3 and VehicleAccount.of(bus_b).total.passengers_arrived == 4 and VehicleAccount.of(bus_b).total.passengers_changed == 0,
+	check(is_equal_approx(TransportAccount.of(bus_b).total.income, expected) and TransportAccount.of(bus_a).total.income == 0.0,
+		"The fare is on the account of the bus that brings them there: %.2f" % TransportAccount.of(bus_b).total.income)
+	check(TransportAccount.of(bus_a).total.passengers_changed == 3 and TransportAccount.of(bus_b).total.passengers_arrived == 4 and TransportAccount.of(bus_b).total.passengers_changed == 0,
 		"The first bus brought 3 to change, the second 4 to where they wanted to go")
 	check(bus_b.inventory().origins.amount_from(origin_key, stops[0].inventory().get_instance_id()) == 0.0,
 		"The arrived passengers' origins are gone")
@@ -443,19 +443,19 @@ func test_putting_back_is_no_delivery() -> bool:
 	# 6 of 20 units in stock, 4 taken, two days of waiting: 102 % of 150 DM on average.
 	check(is_equal_approx(company.spending, 612.0) and is_equal_approx(company.cash, CompanyData.STARTING_CASH - 612.0), "It pays for them: %.2f" % company.spending)
 	check(is_equal_approx(mine.wealth, IndustryData.STARTING_WEALTH + 612.0), "and the mine gets the money: %.2f" % mine.wealth)
-	check(is_equal_approx(VehicleAccount.of(truck).total.cost, 612.0) and VehicleAccount.of(mine_stop).total.cost == 0.0, "It is on the truck's account, not on the stop's")
+	check(is_equal_approx(TransportAccount.of(truck).total.cost, 612.0) and TransportAccount.of(mine_stop).total.cost == 0.0, "It is on the truck's account, not on the stop's")
 	check(is_equal_approx(truck.inventory().origins.amount_from(&"coal", mine_id), 4.0), "The truck remembers where it loaded")
 	InventoryTransferService.transfer(truck, mine_stop, coal.call(2), 2)
 	check(company.transport_income == 0.0 and _companys_coal(mine_stop.inventory()) == 2.0,
 		"Unloading at the same stop is no delivery; the coal stays the company's")
 	InventoryTransferService.transfer(mine_stop, truck, coal.call(2), 2)
 	InventoryTransferService.transfer(truck, mine_stop, coal.call(2), 2)
-	check(is_equal_approx(company.spending, 612.0) and is_equal_approx(VehicleAccount.of(truck).total.cost, 612.0), "so loading it again costs nothing")
-	check(VehicleAccount.of(truck).total.cargo == 0.0, "What is only put back wasn't carried anywhere")
+	check(is_equal_approx(company.spending, 612.0) and is_equal_approx(TransportAccount.of(truck).total.cost, 612.0), "so loading it again costs nothing")
+	check(TransportAccount.of(truck).total.cargo == 0.0, "What is only put back wasn't carried anywhere")
 	check(mine.transported_total == 0.0, "Neither loading nor putting back counts as transported")
 	InventoryTransferService.transfer(truck, plant_stop, coal.call(2), 2)
 	check(is_equal_approx(_companys_coal(plant_stop.inventory()), 2.0), "Unloading at another stop is a delivery")
-	check(is_equal_approx(VehicleAccount.of(truck).total.cargo, 2.0), "and counts as carried, sold or not")
+	check(is_equal_approx(TransportAccount.of(truck).total.cargo, 2.0), "and counts as carried, sold or not")
 	check(is_equal_approx(mine.transported_share(), 0.2), "2 of the mine's 10 coal were transported: %.2f" % mine.transported_share())
 	check(is_equal_approx(mine.wealth, IndustryData.STARTING_WEALTH + 612.0), "and the mine isn't paid a second time")
 	check(is_equal_approx(IndustryPrices.paid_for_leftover(mine_stop.inventory(), &"coal", 2.0), 120.0)
@@ -536,7 +536,7 @@ func test_selling() -> bool:
 	InventoryTransferService.transfer(truck, stop, InventoryStack.new(&"coal", 4), 4)
 	check(is_equal_approx(company.transport_income, 1987.5) and is_equal_approx(announced, 1987.5),
 		"Two loads bring as much as one, and what the window says: %.2f, %.2f" % [company.transport_income, announced])
-	check(is_equal_approx(VehicleAccount.of(truck).total.income, 1987.5) and VehicleAccount.of(stop).total.income == 0.0, "It is on the truck's account")
+	check(is_equal_approx(TransportAccount.of(truck).total.income, 1987.5) and TransportAccount.of(stop).total.income == 0.0, "It is on the truck's account")
 	check(company.cargo_delivered == 10.0 and heard.size() == 2 and heard[0][1] == stop.anchor(), "Paid at once, at the stop")
 	SignalBus.income_earned.disconnect(listener)
 	InventoryTransferService.transfer(truck, stop, InventoryStack.new(&"ore", 2), 2)
@@ -735,7 +735,7 @@ func test_shop_sales() -> bool:
 ## A vehicle's money in the last 7 game days and in total.
 func test_vehicle_account() -> bool:
 	var day: float = GameClock.MINUTES_PER_DAY
-	var account := VehicleAccount.new()
+	var account := TransportAccount.new()
 	check(account.week(0.0).profit() == 0.0 and account.total.profit() == 0.0, "A new vehicle has earned nothing")
 	account.spend(100.0, 0.0)
 	account.earn(300.0, 30.0)
@@ -758,11 +758,11 @@ func test_vehicle_account() -> bool:
 	account.spend(1000.0, 20.0 * day)
 	check(account.week(20.0 * day).profit() < 0.0, "Cargo bought and not sold yet is a loss")
 
-	check(VehicleAccount.of(null) == null, "Without an endpoint there is no account")
+	check(TransportAccount.of(null) == null, "Without an endpoint there is no account")
 	var crate := Node3D.new()
 	crate.add_child(InventoryContainer.new())
 	host.add_child(crate)
-	check(VehicleAccount.of(InventoryEndpoint.from_node(crate)) == null, "What is no vehicle has none")
+	check(TransportAccount.of(InventoryEndpoint.from_node(crate)) == null, "What is no vehicle has none")
 	crate.free()
 	var car := RoadVehicle3D.new()
 	var train := Train3D.new()

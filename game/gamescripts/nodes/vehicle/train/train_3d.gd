@@ -42,7 +42,7 @@ var _plan_execution: AbstractRailPlanExecutor = null
 ## LineAssignment only, which also gives the vehicle a copy of the line's plan.
 @export var line_num: int = 0
 ## What it earned and what its cargo cost.
-var account := VehicleAccount.new()
+var account := TransportAccount.new()
 ## The player sits in the train and drives it by hand (PlayerControl). Automatic route driving pauses
 ## meanwhile and resumes from wherever the player leaves the train.
 var player_driving: bool = false:

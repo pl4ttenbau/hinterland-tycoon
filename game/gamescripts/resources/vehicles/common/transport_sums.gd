@@ -1,4 +1,4 @@
-## What was earned, spent and carried in some time: an hour, a week, or since a vehicle was bought (VehicleAccount).
+## What was earned, spent and carried in some time: an hour, a week, or since a vehicle was bought (TransportAccount).
 class_name TransportSums extends RefCounted
 
 ## In DM.

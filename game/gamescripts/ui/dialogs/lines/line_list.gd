@@ -3,18 +3,26 @@
 ## like the VehicleList, so the stations fit in without making the table wide.
 ## Shown by the LinesDialog, which renames and removes the selected line (selected_line()).
 ##
-## Reads Managers.lines and LineAssignment, nothing else, and redraws when a line is added or
-## removed while it is shown. Vehicle counts are taken when the table is drawn: a vehicle can't
-## join a line from another dialog while the modal LinesDialog is open.
+## The Line Manager also shows what each line brings in (show_money): the profit of the last 7 days and in total, and below
+## it how much was carried, as a feeder line is worth something without earning much.
+##
+## Reads Managers.lines and LineAssignment, nothing else. Redraws at once when a line is added, removed or
+## changed, and every few seconds, as its vehicles go on earning.
 class_name LineList extends DataTable
 
 ## Another line was selected, or the selection was lost (null). Not emitted by a redraw that keeps
 ## the same line selected.
 signal line_selected(line: TransitLine)
 
-enum Column { NAME, VEHICLES, FREQUENCY }
+## WEEK and TOTAL only with show_money.
+enum Column { NAME, VEHICLES, FREQUENCY, WEEK, TOTAL }
 
 const TITLES: Array[String] = ["Line", "Running", "Comes"]
+const MONEY_TITLES: Array[String] = ["Last 7 days", "Total"]
+
+## Whether to show what the lines bring in. Not where the player only wants to know which line goes where: at a station,
+## and when choosing one for a vehicle.
+@export var show_money: bool = false
 
 ## The store this page shows (Managers.lines unless a test gives another).
 var lines: LineStore
@@ -44,19 +52,23 @@ func select_line(line: TransitLine) -> void:
 
 
 func _titles() -> Array[String]:
-	return TITLES
+	var titles: Array[String] = TITLES.duplicate()
+	if show_money:
+		titles.append_array(MONEY_TITLES)
+	return titles
 
 
 func _column_width(column: int) -> int:
 	match column:
-		Column.NAME: return 280
+		Column.NAME: return 240
 		Column.FREQUENCY: return 130
+		Column.WEEK, Column.TOTAL: return 150
 		_: return 90
 
 
 ## The stations of a long line don't fit; the mouse over the cell shows all of them.
 func _cuts_off(column: int) -> bool:
-	return column == Column.NAME
+	return column in [Column.NAME, Column.WEEK, Column.TOTAL]
 
 
 func _entries() -> Array:
@@ -65,12 +77,20 @@ func _entries() -> Array:
 
 
 func _cells(line: Variant) -> PackedStringArray:
-	return row(line, LineAssignment.vehicles_of(line).size(), frequency_of(line))
+	var cells: PackedStringArray = row(line, LineAssignment.vehicles_of(line).size(), frequency_of(line))
+	if show_money:
+		cells.append(money_text(line.account.week(GoodsWaiting.now_minutes())))
+		cells.append(money_text(line.account.total))
+	return cells
 
 
 ## "every 90 s" and "every 3 min" sort by the seconds behind them. No vehicle at all counts as the longest
 ## wait, so those lines come first: they are the ones that need the player.
 func _sort_value(line: Variant, column: int, text: String) -> Variant:
+	if column == Column.WEEK:
+		return line.account.week(GoodsWaiting.now_minutes()).profit()
+	if column == Column.TOTAL:
+		return line.account.total.profit()
 	if column != Column.FREQUENCY:
 		return super(line, column, text)
 	var route: TransitRoute = _route_of(line)
@@ -113,6 +133,16 @@ static func _route_of(line: TransitLine) -> TransitRoute:
 static func row(line: TransitLine, vehicle_count: int, frequency: String = "—") -> PackedStringArray:
 	var stops: Dictionary = Managers.interchanges.stops_by_num if is_instance_valid(Managers.interchanges) else {}
 	return PackedStringArray([two_lines(line.display_name(), route_text(line, stops)), str(vehicle_count), frequency])
+
+
+## The profit above what was carried: "340 DM" and "212 passengers", "35 cargo units", or both for a mixed train.
+static func money_text(sums: TransportSums) -> String:
+	var carried: PackedStringArray = []
+	if sums.passengers() > 0:
+		carried.append("%s %s" % [DecimalStringHelper.fixed(sums.passengers(), 0), "passenger" if sums.passengers() == 1 else "passengers"])
+	if sums.cargo > 0.0:
+		carried.append("%s cargo units" % InventoryPresentationHelper.quantity(sums.cargo))
+	return two_lines(DecimalStringHelper.money(sums.profit()), ", ".join(carried))
 
 
 ## "Road · 3 stops · Barth, Velgast, Franzburg": the kind of line (or "Tram", "Rail") and where it stops, in the order of

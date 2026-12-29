@@ -27,7 +27,7 @@ func run(scene_tree: SceneTree) -> int:
 	var old_vehicles: VehiclePlacer = Managers.vehicles
 	var old_lines: LineStore = Managers.lines
 	await _setup()
-	for test: StringName in [&"test_assign", &"test_refused", &"test_release", &"test_remove_line", &"test_freed_vehicle", &"test_route_dialog", &"test_lines_dialog", &"test_station_lines", &"test_vehicles_dialog", &"test_scrap", &"test_scrap_confirmation", &"test_scrap_from_list", &"test_line_actions", &"test_line_route_update", &"test_line_route_dialog", &"test_new_line", &"test_line_vehicles", &"test_line_color", &"test_line_picker"]:
+	for test: StringName in [&"test_assign", &"test_refused", &"test_release", &"test_remove_line", &"test_freed_vehicle", &"test_route_dialog", &"test_lines_dialog", &"test_line_account", &"test_station_lines", &"test_vehicles_dialog", &"test_scrap", &"test_scrap_confirmation", &"test_scrap_from_list", &"test_line_actions", &"test_line_route_update", &"test_line_route_dialog", &"test_new_line", &"test_line_vehicles", &"test_line_color", &"test_line_picker"]:
 		if await call(test) != true:
 			check(false, "%s aborted" % test)
 	manager.free()
@@ -233,6 +233,50 @@ func test_lines_dialog() -> bool:
 	_check_route_text(store)
 	viewport.free()
 	car.free()
+	return true
+
+## A line keeps what its vehicles earn while they run on it, also when they leave or are scrapped.
+func test_line_account() -> bool:
+	lines = LineStore.new()
+	Managers.lines = lines
+	var ring: TransitLine = _road_line("Ring")
+	var coast: TransitLine = _road_line("Coast")
+	var car: RoadVehicle3D = _car()
+	var car_end: InventoryEndpoint = InventoryEndpoint.from_node(car)
+	TransportBooking.earn(car_end, 100.0)
+	check(car.account.total.income == 100.0 and ring.account.total.income == 0.0, "On its own route only the car earns")
+	LineAssignment.assign(car, ring)
+	TransportBooking.earn(car_end, 340.0)
+	TransportBooking.spend(car_end, 40.0)
+	TransportBooking.carried_passengers(car_end, 5, true)
+	TransportBooking.carried_passengers(car_end, 207, false)
+	check(ring.account.total.profit() == 300.0 and ring.account.total.passengers() == 212 and car.account.total.profit() == 400.0,
+		"On the line both do, and the line doesn't get what the car earned before")
+	LineAssignment.assign(car, coast)
+	TransportBooking.earn(car_end, 50.0)
+	TransportBooking.carried_cargo(car_end, 2.5)
+	check(ring.account.total.income == 340.0 and coast.account.total.income == 50.0, "On another line it earns for that one")
+	check(TransportBooking.accounts_of(null).is_empty(), "No vehicle, nothing to book on")
+
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(1280, 720)
+	tree.root.add_child(viewport)
+	var dialog := LinesDialog.create()
+	viewport.add_child(dialog)
+	var list: LineList = dialog.get_node("%LineList")
+	var table: Tree = list.get_node("%LinesTable")
+	car.free()
+	list.refresh()
+	var row: TreeItem = table.get_root().get_child(0)
+	check(row.get_text(LineList.Column.WEEK) == "300 DM\n212 passengers" and row.get_text(LineList.Column.TOTAL) == "300 DM\n212 passengers",
+		"The Line Manager shows it, also without the car: %s" % row.get_text(LineList.Column.WEEK))
+	check(table.get_root().get_child(1).get_text(LineList.Column.TOTAL) == "50 DM\n2.5 cargo units", "Cargo in units: %s" % table.get_root().get_child(1).get_text(LineList.Column.TOTAL))
+	table.column_title_clicked.emit(LineList.Column.WEEK, MOUSE_BUTTON_LEFT)
+	check(table.get_root().get_child(0).get_text(LineList.Column.NAME).begins_with("Ring"), "Sorted by money, the best line comes first")
+	table.column_title_clicked.emit(LineList.Column.WEEK, MOUSE_BUTTON_LEFT)
+	check(table.get_root().get_child(0).get_text(LineList.Column.NAME).begins_with("Coast"), "and turned around, the poorest")
+	viewport.free()
+	check(LineList.money_text(TransportSums.new()) == "0 DM", "Nothing carried, nothing to add")
 	return true
 
 ## Below a line's name: its kind and its stations in order, each once, without those it only drives through.
@@ -720,6 +764,7 @@ func test_line_picker() -> bool:
 	var list: LineList = picker.get_node("%PickerList")
 	var rows: int = (list.get_node("%LinesTable") as Tree).get_root().get_child_count()
 	check(rows == 2, "The picker lists the two road lines, not the tram line: %d" % rows)
+	check((list.get_node("%LinesTable") as Tree).columns == 3, "It leaves out the money")
 	check(not (picker.get_node("%LeaveButton") as Button).visible, "A car on no line has nothing to take off")
 	check((picker.get_node("%OkButton") as Button).disabled, "Nothing picked, nothing to join")
 	list.select_line(ring)
