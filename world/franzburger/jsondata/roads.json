@@ -10,7 +10,7 @@
 				"handleIn": [0.0, 0.0, 0.0],
 				"handleOut": [-0.499, -0.003, 3.25],
 				"cross": {
-					"autoConnectiveRoads": [3, 268]
+					"autoConnectiveRoads": [3, 268, 542]
 				}
 			},
 			{
@@ -130,7 +130,7 @@
 				"handleIn": [0.0, 0.0, 0.0],
 				"handleOut": [0.76, 0.033, -4.048],
 				"cross": {
-					"autoConnectiveRoads": [1, 268]
+					"autoConnectiveRoads": [1, 268, 542]
 				}
 			},
 			{
@@ -13215,7 +13215,7 @@
 				"handleIn": [0.0, 0.0, 0.0],
 				"handleOut": [-3.67, 0.011, -2.94],
 				"cross": {
-					"autoConnectiveRoads": [1, 3]
+					"autoConnectiveRoads": [1, 3, 542]
 				}
 			},
 			{
@@ -24103,7 +24103,7 @@
 		]
 	},
 	{
-		"num": 516,
+		"num": 516.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -24162,7 +24162,7 @@
 		]
 	},
 	{
-		"num": 517,
+		"num": 517.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -24216,7 +24216,7 @@
 		]
 	},
 	{
-		"num": 518,
+		"num": 518.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -24270,7 +24270,7 @@
 		]
 	},
 	{
-		"num": 519,
+		"num": 519.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -24309,7 +24309,7 @@
 		]
 	},
 	{
-		"num": 520,
+		"num": 520.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -24368,7 +24368,7 @@
 		]
 	},
 	{
-		"num": 521,
+		"num": 521.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -24432,7 +24432,7 @@
 		]
 	},
 	{
-		"num": 522,
+		"num": 522.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -24486,7 +24486,7 @@
 		]
 	},
 	{
-		"num": 523,
+		"num": 523.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -24540,7 +24540,7 @@
 		]
 	},
 	{
-		"num": 524,
+		"num": 524.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -24609,7 +24609,7 @@
 		]
 	},
 	{
-		"num": 525,
+		"num": 525.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -24673,7 +24673,7 @@
 		]
 	},
 	{
-		"num": 526,
+		"num": 526.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -24714,7 +24714,7 @@
 		]
 	},
 	{
-		"num": 527,
+		"num": 527.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -24773,7 +24773,7 @@
 		]
 	},
 	{
-		"num": 528,
+		"num": 528.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -24822,7 +24822,7 @@
 		]
 	},
 	{
-		"num": 529,
+		"num": 529.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -24886,7 +24886,7 @@
 		]
 	},
 	{
-		"num": 530,
+		"num": 530.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -24930,7 +24930,7 @@
 		]
 	},
 	{
-		"num": 531,
+		"num": 531.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -24981,7 +24981,7 @@
 		]
 	},
 	{
-		"num": 532,
+		"num": 532.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -25015,7 +25015,7 @@
 		]
 	},
 	{
-		"num": 533,
+		"num": 533.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -25064,7 +25064,7 @@
 		]
 	},
 	{
-		"num": 534,
+		"num": 534.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -25095,7 +25095,7 @@
 		]
 	},
 	{
-		"num": 535,
+		"num": 535.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -25149,7 +25149,7 @@
 		]
 	},
 	{
-		"num": 536,
+		"num": 536.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -25200,7 +25200,7 @@
 		]
 	},
 	{
-		"num": 537,
+		"num": 537.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -25239,7 +25239,7 @@
 		]
 	},
 	{
-		"num": 538,
+		"num": 538.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -25268,7 +25268,7 @@
 		]
 	},
 	{
-		"num": 539,
+		"num": 539.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -25309,7 +25309,7 @@
 		]
 	},
 	{
-		"num": 540,
+		"num": 540.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -25340,7 +25340,7 @@
 		]
 	},
 	{
-		"num": 541,
+		"num": 541.0,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -25376,6 +25376,105 @@
 			{
 				"pos": [805.09, 26.57, 453.61],
 				"handleIn": [-1.763, -0.005, 3.913],
+				"handleOut": [0.0, 0.0, 0.0]
+			}
+		]
+	},
+	{
+		"num": 542,
+		"name": "Drawn road",
+		"type": "rural_road",
+		"autosmooth": true,
+		"points": [
+			{
+				"pos": [-591.78, 23.91, -512.43],
+				"handleIn": [0.0, 0.0, 0.0],
+				"handleOut": [3.195, 0.003, 1.59],
+				"cross": {
+					"autoConnectiveRoads": [1, 3, 268]
+				}
+			},
+			{
+				"pos": [-582.20, 23.92, -507.66],
+				"handleIn": [-3.195, -0.003, -1.59],
+				"handleOut": [0.0, 0.0, 0.0],
+				"cross": {
+					"autoConnectiveRoads": [543]
+				}
+			}
+		]
+	},
+	{
+		"num": 543,
+		"name": "Drawn road",
+		"type": "rural_road",
+		"autosmooth": true,
+		"points": [
+			{
+				"pos": [-582.20, 23.92, -507.66],
+				"handleIn": [0.0, 0.0, 0.0],
+				"handleOut": [2.03, 0.058, 0.978],
+				"cross": {
+					"autoConnectiveRoads": [542]
+				}
+			},
+			{
+				"pos": [-576.11, 24.09, -504.73],
+				"handleIn": [-1.867, -0.045, -1.32],
+				"handleOut": [1.977, 0.048, 1.398]
+			},
+			{
+				"pos": [-570.72, 24.19, -499.38],
+				"handleIn": [-1.506, -0.025, -2.279],
+				"handleOut": [1.854, 0.03, 2.806]
+			},
+			{
+				"pos": [-566.47, 24.24, -488.70],
+				"handleIn": [-1.391, -0.043, -3.913],
+				"handleOut": [1.649, 0.051, 4.637]
+			},
+			{
+				"pos": [-561.64, 24.51, -473.30],
+				"handleIn": [-1.611, -0.088, -5.133],
+				"handleOut": [0.0, 0.0, 0.0],
+				"cross": {
+					"autoConnectiveRoads": [544]
+				}
+			}
+		]
+	},
+	{
+		"num": 544,
+		"name": "Drawn road",
+		"type": "rural_road",
+		"autosmooth": true,
+		"points": [
+			{
+				"pos": [-561.64, 24.51, -473.30],
+				"handleIn": [0.0, 0.0, 0.0],
+				"handleOut": [0.947, 0.018, 2.829],
+				"cross": {
+					"autoConnectiveRoads": [543]
+				}
+			},
+			{
+				"pos": [-558.79, 24.56, -464.82],
+				"handleIn": [-0.902, -0.012, -2.533],
+				"handleOut": [0.74, 0.01, 2.079]
+			},
+			{
+				"pos": [-556.67, 24.58, -459.17],
+				"handleIn": [-0.153, -0.019, -2.021],
+				"handleOut": [0.169, 0.021, 2.236]
+			},
+			{
+				"pos": [-558.20, 24.69, -451.95],
+				"handleIn": [0.984, 0.028, -1.962],
+				"handleOut": [-0.842, -0.024, 1.678]
+			},
+			{
+				"pos": [-561.76, 24.48, -447.89],
+				"handleIn": [1.187, 0.071, -1.352],
 				"handleOut": [0.0, 0.0, 0.0]
 			}
 		]

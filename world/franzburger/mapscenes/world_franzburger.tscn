@@ -269,7 +269,7 @@ ind_name = "Richtenberg Metalls"
 metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
 
 [node name="Stralsund_Kaufhalle" type="Marker3D" parent="Industries" unique_id=411359344]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 788.6472, 24.13768, -447.2288)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 793.53455, 24.143654, -445.559)
 gizmo_extents = 10.0
 script = ExtResource("6_xms7c")
 num = 23
