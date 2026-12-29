@@ -20,6 +20,8 @@ The scripts are in `game/gamescripts/ui/minimap/`, the scene is `scenes/ui/ingam
 | `MinimapView` | Which piece of the world is shown (place, heading, metres across), and where a place lies on the map |
 | `MinimapZoom` | How many metres across, by the player's speed; all zoom numbers are constants here |
 | `MinimapGround` | The land: hands terrain, water and view to `assets/packed/shaders/minimap_ground.gdshader` |
+| `MinimapLines`, `MinimapLineLayer` | Roads, railway and tram tracks; one layer each |
+| `MinimapRibbon` | One road or track as triangles for `minimap_line.gdshader` |
 | `MinimapIcons` | Draws the icons, on the map or at its edge |
 | `MinimapPlaces`, `MinimapPlace` | Finds what gets an icon: stations, town centres, industries, depots |
 | `MinimapRim` | The rim with the letters |
@@ -31,9 +33,20 @@ One frame:
 player's camera ──> MinimapView <── MinimapZoom <── speed of the player's vehicle
                         │
                         ├──> MinimapGround
+                        ├──> MinimapLines <── roads and tracks (once a second)
                         ├──> MinimapIcons <── MinimapPlaces (once a second)
                         └──> MinimapRim
 ```
+
+## Roads and tracks
+
+All roads of a map are one mesh in world metres, and so are all railway and all tram tracks. It is made once and again only
+when something is built or removed. When the player moves, only its position, rotation and scale change.
+
+`minimap_line.gdshader` gives the lines their width on the graphics card: as wide as in reality, but never thinner than a
+few pixels, so they stay visible when zoomed out. It also cuts them off at the round edge and draws the white dashes of the
+railways. The dark edges of the roads are the same mesh once more, a little wider, below all roads: that way no edge runs
+across a junction. Colours and widths are in the materials in `minimap.tscn`.
 
 ## Icons
 
@@ -47,7 +60,7 @@ A new kind of icon is a new function in `MinimapPlaces`, added to `all()`.
 
 Make it a control of its own in `minimap.tscn` between `Ground` and `Player` (the arrow stays on top), with a `show_view(view: MinimapView)` like the
 others have, and call that in `Minimap.refresh()`. `view.to_map(place)` gives the place in pixels from the middle of the
-map; beyond `view.radius()` it is outside. Planned that way: roads and tracks, the route, vehicles.
+map; beyond `view.radius()` it is outside. Planned that way: the route, vehicles.
 
 ## How the ground is drawn
 

@@ -26,6 +26,11 @@ func to_map(place: Vector2) -> Vector2:
 	return turned(place - centre, heading) * pixels_across / metres_across
 
 
+## to_map() for something that is drawn in world metres as a whole.
+func world_to_map() -> Transform2D:
+	return Transform2D(heading, Vector2.ONE * pixels_across / metres_across, 0.0, to_map(Vector2.ZERO))
+
+
 ## From the middle of the map to its edge, in pixels. What to_map() puts farther away is not on the map.
 func radius() -> float:
 	return pixels_across / 2.0

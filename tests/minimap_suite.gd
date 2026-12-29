@@ -25,6 +25,8 @@ func run(tree: SceneTree) -> int:
 	_test_ground(tree, map)
 	_test_icon_places()
 	_test_places_found(tree)
+	_test_ribbon()
+	_test_line_layer(map)
 	for part: Node in [map] + map.find_children("*", "Control", true, false):
 		check((part as Control).mouse_filter == Control.MOUSE_FILTER_IGNORE, "Clicks go through %s into the world" % part.name)
 	map.free()
@@ -176,3 +178,48 @@ func _test_places_found(tree: SceneTree) -> void:
 	var depots: Array[MinimapPlace] = MinimapPlaces.views(nodes, MinimapPlaces.ROAD_DEPOT)
 	check(depots.size() == 1 and depots[0].place == Vector2(7, 8), "A depot is where it stands, a removed one nowhere")
 	depot.free()
+
+
+## A line becomes two triangles per piece, with the direction across it packed into the UVs.
+func _test_ribbon() -> void:
+	# 10 m east, twice the same point, then 5 m south.
+	var ribbon := MinimapRibbon.of_points([Vector2(0, 0), Vector2(10, 0), Vector2(10, 0), Vector2(10, 5)])
+	check(ribbon.corners.size() == 12 and ribbon.uvs.size() == 12, "Two pieces, four triangles: %d corners" % ribbon.corners.size())
+	var across := Vector2.from_angle(absf(ribbon.uvs[0].y) - 1.0)
+	check(is_zero_approx(across.x) and is_equal_approx(absf(across.y), 1.0), "Across an eastward line is north or south: %s" % across)
+	check(signf(ribbon.uvs[0].y) == -signf(ribbon.uvs[1].y), "Both edges are there")
+	check(ribbon.uvs[2].x == 10.0 and is_equal_approx(ribbon.uvs[10].x, 15.0), "Metres along the line: %f, %f" % [ribbon.uvs[2].x, ribbon.uvs[10].x])
+	check(is_equal_approx(ribbon.uvs[2].y, ribbon.uvs[6].y), "In the bend both pieces have the same edge")
+	check(MinimapRibbon.of_points([Vector2.ONE, Vector2.ONE]).corners.is_empty(), "A line without length is nothing")
+
+
+## The mesh follows what is built, and lies on the map where to_map() says.
+func _test_line_layer(map: Minimap) -> void:
+	var layer: MinimapLineLayer = map.get_node("%Lines/Roads")
+	var edges: MinimapLineLayer = map.get_node("%Lines/RoadEdges")
+	var lines: MinimapLines = map.get_node("%Lines")
+	var roads: Array[RoadData] = [_road(1, Vector3(0, 3, 0), Vector3(100, 3, 0)), _road(2, Vector3(100, 3, 0), Vector3(100, 3, 80))]
+	lines.take_roads(roads)
+	check(layer.mesh != null and edges.mesh == layer.mesh, "Roads and their edges are the same mesh")
+	var before: Mesh = layer.mesh
+	check(not layer.take(roads) and layer.mesh == before, "Nothing new, nothing made")
+	roads.append(_road(3, Vector3(0, 3, 0), Vector3(0, 3, 50)))
+	check(layer.take(roads) and layer.mesh != before, "A new road is noticed")
+	roads.clear()
+	check(layer.take(roads) and layer.mesh == null, "and so are removed ones")
+	map.view.centre = Vector2(300, -500)
+	map.view.heading = 0.7
+	map.view.metres_across = 600.0
+	map.refresh()
+	var place := Vector2(420, -460)
+	check((layer.transform * place).distance_to(map.view.to_map(place)) < 0.01, "Lines and icons agree on where a place is: %s, %s" % [
+		layer.transform * place, map.view.to_map(place)])
+	check(lines.position.is_equal_approx(map.size / 2.0), "Lines start from the middle of the map")
+
+
+func _road(num: int, from: Vector3, to: Vector3) -> RoadData:
+	var road := RoadData.of(num, "rural_road")
+	road.curve = Curve3D.new()
+	road.curve.add_point(from)
+	road.curve.add_point(to)
+	return road
