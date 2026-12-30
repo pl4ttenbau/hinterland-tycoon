@@ -20,6 +20,7 @@ size_flags_vertical = 8
 mouse_filter = 2
 
 [node name="PosLabelPanel" type="PanelContainer" parent="ButtomBarLaybout" unique_id=442692798]
+custom_minimum_size = Vector2(240, 0)
 layout_mode = 2
 
 [node name="MarginContainer" type="MarginContainer" parent="ButtomBarLaybout/PosLabelPanel" unique_id=1439258725]
@@ -29,7 +30,7 @@ theme_override_constants/margin_right = 8
 
 [node name="PosLabel" type="Label" parent="ButtomBarLaybout/PosLabelPanel/MarginContainer" unique_id=893076513]
 layout_mode = 2
-size_flags_horizontal = 0
+size_flags_horizontal = 4
 text = "43.4 4335.1 0.00"
 horizontal_alignment = 1
 script = ExtResource("1_qnjfh")

@@ -1,0 +1,39 @@
+[gd_scene format=3 uid="uid://7ysy2h3212rl"]
+
+[ext_resource type="PackedScene" uid="uid://cgnfpkadwrp8l" path="res://assets/meshes/vehicles/road/kaiserliche_postkutsche/mesh/kaiserliche_postkutsche.gltf" id="1_model"]
+[ext_resource type="Script" uid="uid://bi0j5magigg3g" path="res://game/gamescripts/nodes/vehicle/vehicle_mesh_3d.gd" id="2_mesh"]
+
+[sub_resource type="StandardMaterial3D" id="Material_glass"]
+resource_name = "Postkutsche transparent glazing"
+transparency = 1
+cull_mode = 2
+albedo_color = Color(0.82, 0.9, 0.95, 0.16)
+roughness = 0.12
+
+[node name="MeshKaiserlichePostkutsche" unique_id=687292135 instance=ExtResource("1_model")]
+script = ExtResource("2_mesh")
+
+[node name="Kaiserliche Postkutsche • coach" parent="Kaiserliche Postkutsche • team rig/Skeleton3D" parent_id_path=PackedInt32Array(1003130237) index="0" unique_id=307433195]
+layers = 64
+extra_cull_margin = 0.5
+visibility_range_end = 200.0
+visibility_range_end_margin = 20.0
+surface_material_override/1 = SubResource("Material_glass")
+
+[node name="Left • Bay horse • skinned mesh" parent="Kaiserliche Postkutsche • team rig/Skeleton3D" parent_id_path=PackedInt32Array(1003130237) index="1" unique_id=1493373825]
+layers = 64
+extra_cull_margin = 0.5
+visibility_range_end = 200.0
+visibility_range_end_margin = 20.0
+
+[node name="Pair hitch • static standing assembly" parent="Kaiserliche Postkutsche • team rig/Skeleton3D" parent_id_path=PackedInt32Array(1003130237) index="2" unique_id=1401953064]
+layers = 64
+extra_cull_margin = 0.5
+visibility_range_end = 200.0
+visibility_range_end_margin = 20.0
+
+[node name="Right • Bay horse • skinned mesh" parent="Kaiserliche Postkutsche • team rig/Skeleton3D" parent_id_path=PackedInt32Array(1003130237) index="3" unique_id=683745965]
+layers = 64
+extra_cull_margin = 0.5
+visibility_range_end = 200.0
+visibility_range_end_margin = 20.0

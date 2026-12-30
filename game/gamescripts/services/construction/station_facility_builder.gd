@@ -1,8 +1,9 @@
 ## Building a facility at a station and tearing it down: which station it belongs to, paying for it and putting it up.
 class_name StationFacilityBuilder extends RefCounted
 
-## At most this far from a stop to its walls, in metres; the same distance at which a new stop joins a station.
-const STATION_RADIUS: float = StopBuilder.JOIN_RADIUS
+## At most this far from a stop to its walls, in metres. More than a new stop may be away to join (StationReach.JOIN_METRES),
+## because a station house needs space that is seldom right at the platform.
+const STATION_RADIUS: float = 50.0
 
 
 ## The station a building at `site` would belong to: the one with the nearest stop, or null if none is near enough.

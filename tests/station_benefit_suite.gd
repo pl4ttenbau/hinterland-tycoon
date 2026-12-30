@@ -28,7 +28,7 @@ func _run() -> void:
 	var old_industries: Array[IndustryData] = GlobalState.industries.duplicate()
 	var spawner := IndustrySpawner.new()
 	Managers.industries = spawner
-	for method: String in ["test_adding_up", "test_reach", "test_road_stop_types", "test_room", "test_production_uses_the_room", "test_patience",
+	for method: String in ["test_adding_up", "test_reach", "test_joining", "test_road_stop_types", "test_room", "test_production_uses_the_room", "test_patience",
 			"test_sharing_default", "test_shares", "test_sharing_a_full_station", "test_fishery_keeps_going", "test_stock_view"]:
 		check(call(method) == true, method + " completes without a runtime error")
 	Managers.industries = old_spawner
@@ -82,6 +82,22 @@ func test_reach() -> bool:
 	station.add_benefit(StationBenefit.of(0.0, 0.0, 0.0, 0.0, 10.0))
 	check(StationReach.of_stop(platform, true) == 100.0 and StationReach.of_stop(platform, false) == 95.0 and StationReach.of_stop(bus_stop, true) == 60.0, "A goods shed is for industries only")
 	check(StationReach.of_stop(RailStationData.new(3), false) == 90.0, "A platform without a station reaches 90 m")
+	return true
+
+## New stops join from further away with a building; again only the best one counts.
+func test_joining() -> bool:
+	var station: InterchangeData = _station()
+	check(StationReach.to_join(station) == 25.0, "Without buildings: 25 m")
+	var hut: StationBenefit = StationFacilityCatalog.find("wellblechbude").benefit
+	var house: StationBenefit = StationFacilityCatalog.find("altefaehr_station_house").benefit
+	station.add_benefit(hut)
+	station.add_benefit(hut)
+	check(StationReach.to_join(station) == 40.0, "Two waiting huts: 40 m, like one: %f" % StationReach.to_join(station))
+	station.add_benefit(house)
+	check(StationReach.to_join(station) == 50.0, "A station house: 50 m: %f" % StationReach.to_join(station))
+	var goods: InterchangeData = _station()
+	goods.add_benefit(StationFacilityCatalog.find("gartz_goods_shed").benefit)
+	check(StationReach.to_join(goods) == 25.0, "A goods shed changes nothing")
 	return true
 
 ## The kinds of road stops differ in price and reach; everything older is a shelter.

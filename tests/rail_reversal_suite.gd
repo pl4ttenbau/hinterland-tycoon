@@ -125,6 +125,15 @@ func test_into_siding() -> bool:
 		and path.reversals[0].direction == INC, "It turns at the siding's far end")
 	check(path.switch_settings.size() == 1 and path.switch_settings[0].movable_track_num == siding.num,
 		"Only the switch into the siding is set, the turn sets none")
+	var line: PackedVector3Array = path.points()
+	check(line[0].distance_to(Vector3(50, 0, 0)) < TOLERANCE and line[-1].distance_to(to.world_position()) < TOLERANCE,
+		"As a line it runs from start to target: %s … %s" % [line[0], line[-1]])
+	var drawn: float = 0.0
+	for index: int in range(1, line.size()):
+		drawn += line[index].distance_to(line[index - 1])
+	check(absf(drawn - path.length) < 0.5, "and is as long as the path, there and back: %.1f of %.1f" % [drawn, path.length])
+	var short: RailRoutePath = RailRoutePath.find(plain_graph(), TrackStopPoint.of(main_in, 80.0, DEC), TrackStopPoint.of(main_in, 20.0, DEC))
+	check(short.points()[0].x > 79.0 and short.points()[-1].x < 21.0, "Also on a single track, against its nodes")
 	return true
 
 # From the main line beyond the switch into the siding: back through the switch, turn at main_in's buffer,

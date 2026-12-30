@@ -8,7 +8,6 @@ const PLACEMENT: Shader = preload("res://assets/packed/grass_particles.gdshader"
 const GrassAreas = preload("res://game/gamescripts/resources/terrain/grass_area_definition.gd")
 const ClearanceMap = preload("res://game/gamescripts/resources/terrain/vegetation_clearance_map.gd")
 const CELL_SIZE: float = ClearanceMap.CELL_SIZE
-const MAX_WATER_PLANES: int = 32
 
 @export var terrain: Terrain3D
 ## Leave empty for the six-triangle crossed cards; accepts a replacement mesh.
@@ -148,7 +147,7 @@ func rebuild() -> void:
 		_process_material.set_shader_parameter(param, params[param])
 	_bind_terrain_maps(_process_material)
 	_set_grass_area_mask()
-	_set_water_masks()
+	WaterPlanes.bind(_process_material, terrain)
 	_draw_material = grass_material.duplicate() as ShaderMaterial
 	var distance_limit: float = clampf(draw_distance, 4.0, CELL_SIZE * 2.0)
 	_tile_radius = ceili(distance_limit / CELL_SIZE)
@@ -327,30 +326,6 @@ func _make_tile() -> GPUParticles3D:
 		Vector3(CELL_SIZE + 2.0, maxf(heights.y - heights.x + 3.0, 3.0), CELL_SIZE + 2.0))
 	add_child(tile)
 	return tile
-
-func _set_water_masks() -> void:
-	var inverses: Array[Transform3D] = []
-	var limits: PackedVector4Array = []
-	# Current maps represent water surfaces with horizontal PlaneMesh nodes.
-	for node: Node in terrain.find_children("*", "MeshInstance3D", true, false):
-		var surface := node as MeshInstance3D
-		if not surface.mesh is PlaneMesh:
-			continue
-		if absf(surface.global_basis.y.normalized().dot(Vector3.UP)) < 0.99:
-			continue
-		if inverses.size() == MAX_WATER_PLANES:
-			push_warning("Grass: water plane mask limit reached")
-			break
-		var size: Vector2 = (surface.mesh as PlaneMesh).size * 0.5
-		inverses.append(surface.global_transform.affine_inverse())
-		limits.append(Vector4(size.x, size.y, surface.global_position.y + 0.15, 0.0))
-	_process_material.set_shader_parameter("water_count", inverses.size())
-	# Shader uniform arrays have a fixed size, including on maps without water.
-	while inverses.size() < MAX_WATER_PLANES:
-		inverses.append(Transform3D.IDENTITY)
-		limits.append(Vector4.ZERO)
-	_process_material.set_shader_parameter("water_inverse", inverses)
-	_process_material.set_shader_parameter("water_limits", limits)
 
 func _clear_tiles() -> void:
 	for tile: GPUParticles3D in _tiles.values():

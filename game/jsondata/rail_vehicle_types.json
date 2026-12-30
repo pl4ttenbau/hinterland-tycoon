@@ -617,5 +617,24 @@
 		"motor_power_kw": null,
 		"mass_tonnes": 4.48,
 		"braked_mass_tonnes": 0.0
+	},
+	{
+		"key": "dr_zas_tank_wagon",
+		"purchase_price": 15200,
+		"display_name": "DR Zas-w (Dok. 8105)",
+		"model_scene_path": "res://assets/meshes/vehicles/rail/dr_zas_tank_wagon/model_dr_zas_tank_wagon.tscn",
+		"max_speed_kmh": 100,
+		"usable_infr": {
+			"subtype": "NORMAL_GAUGE"
+		},
+		"has_motor": false,
+		"motor_type": "UNKNOWN",
+		"capacity": {
+			"cat": "LIQUID",
+			"amount": 30
+		},
+		"length_metres": 16.31,
+		"motor_power_kw": null,
+		"mass_tonnes": 22.74
 	}
 ]

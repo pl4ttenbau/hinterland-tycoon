@@ -930,3 +930,89 @@ One mesh, 5,134 triangles, three materials on one atlas: vehicle, bright trim, g
   Sources: [Wikipedia](https://de.wikipedia.org/wiki/Mercedes-Benz_W_37),
   [Mercedes-Benz archive](https://mercedes-benz-publicarchive.com/marsClassic/en/instance/ko/L-1000-Express.xhtml?oid=4219).
 - The user creates `preview.png`.
+
+
+## Kaiserliche Postkutsche — animated passenger vehicle, 2026-12-29
+
+Key `kaiserliche_postkutsche`, display name `Kaiserliche Postkutsche`, road scene
+`road/kaiserliche_postkutsche/vehicle_kaiserliche_postkutsche.tscn`. The user chose
+passenger transport. Nine places follow the source coach description; WIP balance
+uses 7 km/h, 1.8 t for coach/team, 1.5 kW animal power and formula price DM 6,100.
+These speed/mass/power values are estimates, not verified historical specifications.
+`motor_type = ANIMAL` follows mulecart, including its existing no-horn behaviour.
+
+The initial user export omitted the coach. The saved source was re-exported via
+`tools/vehicles/export_vehicle.py` animated_scene mode and
+`tools/vehicles/configs/kaiserliche_postkutsche.json`. Complete separate glTF/binary
+with six textures in `mesh/tex/`: four skinned meshes, one rig, three materials,
+15,324 triangles, UV0 and tangents. Blender source and the finished export are
+unchanged by gameplay deployment. Source MAKER.md credits the original coach,
+hitch and artwork; horse meshes/rig/donor gait derive from Quaternius CC0 assets.
+
+Catalog `drive_animation` is `Walk`, **13.485442 metres per full loop**, exactly as
+provided by the user. Imported duration is about 12.833333 seconds, already starts
+at zero; no trimming adjustment needed. Existing `VehicleDriveAnimation` sets a
+loop, scales by signed speed, reverses in reverse, and pauses below the standing
+threshold. No new animation controller or changes to shared gameplay were needed.
+
+The inherited visual sets Vehicles layer and 200/20 m range on all four meshes,
+retaining the complete skeleton hierarchy. Coach glass surface 1 uses a transparent
+material because its Blender shader exported no useful glTF glass parameters.
+The outer mesh instance shifts Z by −1.727535129 to centre the full team envelope;
++Z remains forward and the tread plane stays Y=0. Chassis box is
+2.174 × 2.922941 × 8.285658 m centred at (0, 1.8114705, 0), .35 m above ground.
+Rear coach axle is (0, .7239216, −3.292633129), front coach axle
+(0, .5301961, −.692633129), tracks 1.796/1.750 m. A virtual horse steering support
+at (0, .3, 2.972464871), track 1 m/radius .3, follows the existing mulecart setup.
+The factory creates six invisible physics wheels, rear traction, horse-front
+steering, inventory and the standard external driving camera. This is one rigid
+vehicle; no separate horse steering, forecarriage articulation or rein controls.
+
+The saved earlier export backup initially shared live resource UIDs, making Godot
+resolve the obsolete three-mesh export. `tmp/postkutsche_export/.gdignore` now
+excludes those backup resources; the inherited visual explicitly loads the live
+resource path. Keep backups ignored if retaining their copied `.import` files.
+
+Focused checks passed: passenger catalog/animal type/price, complete four-mesh
+skin and textures, clear glass, axles/virtual steering support, factory camera and
+inventory, user loop calibration, forward/double-speed/reverse animation, moving
+wheel and horse bones, rest pause, loop wrap and safe parking. Headless loading
+passed; the editor disconnected before the final scene read. Reference checker
+has no postkutsche issues; 13 unrelated addon errors remain. No interactive map driving or broad suite. User supplies preview.png.
+
+
+## DR Zas-w tank wagon, Dok. 8105 — integration
+
+Key `dr_zas_tank_wagon`, display name `DR Zas-w (Dok. 8105)`. Added
+`model_dr_zas_tank_wagon.tscn` with `RailVehicle3D`, the existing inherited mesh
+and a fitted clickable collider. Unpowered **NORMAL_GAUGE / LIQUID**, explicitly
+requested by the user. Capacity **30 game liquid units**, reduced from the first
+57-unit proposal and approved by the user. Game units are distinct from prototype
+volume and mass. No camera, animated unloading or gameplay-system changes.
+
+One mesh/material, 14,576 triangles, UV0 and the provided 4096² painted base-colour
+atlas. Preserve the inherited UID, imported `DR Zas-w 8105` node, Vehicles layer,
+220/22 m visibility, glTF/binary/texture and original Blender source. The export
+contains no roughness/normal maps; source procedural finish was not rebaked as
+part of this deployment. Hashes and source attribution are in `import_report.json`.
+
+Mesh placement is identity: treads Y=0, flanges −.03. Bounds X=±1.5225,
+Y=−.03..4.27, Z=±8.155. Use **16.31 m** catalog length, with buffer centres at
+X=±.875, Y=1.06 and contact faces Z=±8.155. Collider is 3.045 × 4.27 × 15.45 m
+at (0, 2.135, 0), excluding projecting buffers and coupling gear.
+
+The [Dok.8105 reference](https://www.schweriner-hauptbahnhof.de/pageID_4048105.html)
+records 22.74 t tare, 57.2 t physical payload and 85,150 l tank volume, with
+100 km/h loaded and 120 km/h empty. Catalog uses **22.74 t / 100 km/h**; its single
+speed limit also applies empty. The [GATX type1085 operator sheet](https://www.gatx.eu/wp-content/uploads/sites/5/2021/11/Zas_GATX-type-1085_EN.pdf)
+corroborates 16.31 m length, approximately 85 m³ capacity and approximately 23 t
+mass for the later operator example. **30-unit game capacity** gives formula
+price **DM 15,200**, independent of physical tank volume or maximum payload.
+
+Focused checks passed: LIQUID category and approved capacity, catalog/price,
+normal-gauge-only depot filtering, original atlas/layers, collider/no camera,
+tread plane, adjacent buffer alignment, factory spawning behind V100, forward
+movement and braking. Wrapper loads in the connected editor. No map driving
+session or broad suite. Reference checker has no findings for this vehicle;
+13 unrelated addon issues remain. V100 fixture retains a pre-existing scene-UID
+warning and loads by path. The user supplies preview.png; none generated.

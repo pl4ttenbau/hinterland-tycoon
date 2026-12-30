@@ -88,8 +88,13 @@ func test_create_and_join() -> bool:
 	check(anchor is RoadRouteAnchor and anchor.position.is_equal_approx(stop.position), "Routing targets the actual stop instead of its nearest node")
 	check((anchor as RoadRouteAnchor).arrival_direction == 0, "BOTH permits either approach")
 	check(house.res_bld_obj.connected_interchange == stop.interchange and industry.station_connection != null, "Runtime placement refreshes residence and industry catchments")
-	check(StopBuilder.nearby_interchanges(stop.position + Vector3(50, 0, 0)) == [stop.interchange], "Exactly 50 m joins the existing interchange")
-	check(StopBuilder.nearby_interchanges(stop.position + Vector3(50.01, 0, 0)).is_empty(), "Beyond 50 m creates a new interchange")
+	check(StopBuilder.nearby_interchanges(stop.position + Vector3(25, 0, 0)) == [stop.interchange], "Exactly 25 m joins the existing interchange")
+	check(StopBuilder.nearby_interchanges(stop.position + Vector3(25.01, 0, 0)).is_empty(), "Beyond 25 m creates a new interchange")
+	var too_far: Dictionary = StopBuilder.build(tool.placement_on(rail, Vector3(170, 5, 130)), stop.interchange_num, "", -1, "STATION_GOODS", Enums.RoadStopDirection.ROAD_NODES_INCREASE)
+	check(too_far.has("error") and too_far.error.contains("within 25 m"), "The platform is 36 m away and can't join: %s" % too_far.get("error"))
+	_give_stations_a_house()
+	check(StopBuilder.nearby_interchanges(stop.position + Vector3(50, 0, 0)) == [stop.interchange], "With a station house 50 m will do")
+	check(StopBuilder.nearby_interchanges(stop.position + Vector3(50.01, 0, 0)).is_empty(), "but no more")
 	var rail_placement: Dictionary = tool.placement_on(rail, Vector3(170, 5, 130))
 	var joined: Dictionary = StopBuilder.build(rail_placement, stop.interchange_num, "Ignored", -1, "STATION_GOODS", Enums.RoadStopDirection.ROAD_NODES_INCREASE)
 	check(joined.has("stop"), "Rail stop can join a nearby road interchange")
@@ -125,6 +130,11 @@ func test_create_and_join() -> bool:
 	town.res_bld_containers.erase(house)
 	house.free()
 	return true
+
+## Every station there is lets stops join from 50 m, as with a station house: road and rail are 30 m apart here.
+func _give_stations_a_house() -> void:
+	for station: InterchangeData in services.interchanges.interchanges:
+		station.add_benefit(StationBenefit.of(0.0, 0.0, 0.0, 0.0, 0.0, 25.0))
 
 func _build_facility(benefit: StationBenefit, station: InterchangeData) -> StationFacility3D:
 	var type := StationFacilityType.new()
@@ -348,9 +358,10 @@ func _free_placement_player(player: PlayerAvatar, handler: ActionHandler) -> voi
 func test_multiple_stations() -> bool:
 	var placement: Dictionary = tool.placement_on(road, Vector3(250, 5, 100))
 	var created: Dictionary = StopBuilder.build(placement, -1, "Another station", town.num, "", Enums.RoadStopDirection.ROAD_NODES_DECREASE)
-	check(created.has("stop"), "A separate station can be created beyond every existing stop's 50 m radius")
+	check(created.has("stop"), "A separate station can be created beyond every existing station's radius")
 	if not created.has("stop"):
 		return false
+	_give_stations_a_house()
 	placement = tool.placement_on(road, Vector3(210, 5, 100))
 	var nearby: Array[InterchangeData] = StopBuilder.nearby_interchanges(placement.origin)
 	check(nearby.size() == 2 and nearby[0] == created.stop.interchange, "Nearby stations are deduplicated and ordered by closest stop")

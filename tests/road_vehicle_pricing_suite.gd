@@ -67,7 +67,7 @@ func test_catalog_and_dialog() -> bool:
 		"oldtimer_car": 12300, "gaz_aa_truck": 10200, "trabant_601_green": 9600,
 		"daimler_1911_bus": 12000, "ifa_w50_covered": 23900, "vaz1201": 15700,
 		"zis_155": 40500, "zil_157_covered_truck": 18100, "mercedes_l1000_covered": 10100,
-		"mulecart_open": 2000, "mulecart_covered": 2000,
+		"mulecart_open": 2000, "mulecart_covered": 2000, "kaiserliche_postkutsche": 6100,
 	}
 	for key: String in expected:
 		check(GameTypes.get_veh_type(key).get_purchase_price() == expected[key], "%s gets its catalog price" % key)

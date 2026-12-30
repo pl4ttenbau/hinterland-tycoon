@@ -516,6 +516,12 @@ func _test_survey_marker(handler: ActionHandler, prospecting: ProspectingManager
 	company.spend(10_000)
 	check(cash.text.contains("990K DM"), "The HUD updates immediately after a purchase")
 	await get_tree().process_frame
+	# The minimap stands on the plate with the player's position (gauge_frame.svg has a foot for it).
+	var minimap: Rect2 = (hud.get_node("Minimap") as Control).get_global_rect()
+	var plate: Rect2 = (hud.get_node("OuterBottomBar/ButtomBarLaybout/PosLabelPanel") as Control).get_global_rect()
+	check(absf(minimap.get_center().x - plate.get_center().x) < 1.0 and absf(minimap.size.x - plate.size.x) < 1.0,
+		"Minimap and position plate are equally wide and in line: %s, %s" % [minimap, plate])
+	check(absf(minimap.end.y - plate.position.y - 5.0) < 1.0, "and they touch: %s, %s" % [minimap, plate])
 	get_viewport().push_input(press, true)
 	get_viewport().push_input(release, true)
 	check(UiState.current_diag == null, "A HUD button gets first chance at the click")

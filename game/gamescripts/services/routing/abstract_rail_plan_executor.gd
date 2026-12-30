@@ -110,6 +110,16 @@ func _park(vehicle: Node) -> void:
 	train.movement.speed.target = 0.0
 #endregion
 
+#region Way being driven
+## The way to the current point, or null while there is none (standing at a point, not running).
+func current_way() -> RailRoutePath:
+	return _route
+
+## Metres `train` has gone along current_way().
+func metres_driven(train: Train3D) -> float:
+	return clampf(train.movement.get_front_distance() - _route_origin, 0.0, _route.length) if _route != null else 0.0
+#endregion
+
 #region Rail driving
 ## Whether a train with its centre at `front` stands at `place`: same track and direction, and close.
 static func _is_at(front: TrackStopPoint, place: TrackStopPoint) -> bool:

@@ -187,5 +187,26 @@
 		"mass_tonnes": 0.4,
 		"payload_tonnes": 0.4,
 		"motor_power_kw": 0.5
+	},
+	{
+		"key": "kaiserliche_postkutsche",
+		"purchase_price": 6100,
+		"display_name": "Kaiserliche Postkutsche",
+		"model_scene_path": "res://assets/meshes/vehicles/road/kaiserliche_postkutsche/vehicle_kaiserliche_postkutsche.tscn",
+		"drive_animation": {
+			"name": "Walk",
+			"metres_per_loop": 13.485442
+		},
+		"usable_infr": {},
+		"has_motor": true,
+		"motor_type": "ANIMAL",
+		"max_speed_kmh": 7,
+		"capacity": {
+			"cat": "PASSENGER",
+			"amount": 9
+		},
+		"mass_tonnes": 1.8,
+		"payload_tonnes": null,
+		"motor_power_kw": 1.5
 	}
 ]

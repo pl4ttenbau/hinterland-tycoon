@@ -1,0 +1,105 @@
+{
+  "key": "dr_zas_tank_wagon",
+  "display_name": "DR Zas-w (Dok. 8105)",
+  "source_blend": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/rail/dr_zas_w_8105/dr_zas_w_8105_merged.blend",
+  "source_sha256": "88f16039653acdd631ab1df04b3bd56d7fe893ab24e9fe4608d24566a076ae1b",
+  "source_modified": false,
+  "user_mesh_and_export_preserved": true,
+  "meshes": 1,
+  "materials": 1,
+  "triangles": 14576,
+  "atlas_uv": "TEXCOORD_0",
+  "gauge": "NORMAL_GAUGE",
+  "gauge_mm": 1435,
+  "runtime_transform": "identity; treads at Y=0, flanges extend to -.03",
+  "bounds_xyz_metres": [
+    [
+      -1.5225,
+      1.5225
+    ],
+    [
+      -0.03,
+      4.27
+    ],
+    [
+      -8.155,
+      8.155
+    ]
+  ],
+  "length_over_buffers_metres": 16.31,
+  "buffer_contact_z_metres": [
+    -8.155,
+    8.155
+  ],
+  "buffer_centres_x_metres": [
+    -0.875,
+    0.875
+  ],
+  "buffer_height_y_metres": 1.06,
+  "collider_size_xyz_metres": [
+    3.045,
+    4.27,
+    15.45
+  ],
+  "collider_centre_xyz_metres": [
+    0,
+    2.135,
+    0
+  ],
+  "operating_specs": {
+    "empty_mass_tonnes": 22.74,
+    "maximum_speed_kmh": 100,
+    "speed_basis": "Loaded wagon maximum; fixed catalog limit also applies when empty",
+    "game_capacity": {
+      "category": "LIQUID",
+      "amount": 30,
+      "basis": "User-approved game balance; reduced from initially proposed 57; not cubic metres or tonnes"
+    },
+    "physical_reference_capacity_m3": 85.15,
+    "physical_reference_payload_tonnes": 57.2,
+    "purchase_price_dm": 15200
+  },
+  "sources": [
+    {
+      "url": "https://www.schweriner-hauptbahnhof.de/pageID_4048105.html",
+      "supports": "Dok.8105: 22.74 t tare, 57.2 t load, 85,150 litres, 100 km/h loaded / 120 empty; 16.31 m buffers"
+    },
+    {
+      "url": "https://www.gatx.eu/wp-content/uploads/sites/5/2021/11/Zas_GATX-type-1085_EN.pdf",
+      "supports": "Operator GATX type1085 fact sheet: 85 m3, approx23 t tare, 80 t gross, 16.31 m buffers; later operator example rather than exact historical DR unit"
+    }
+  ],
+  "provenance": {
+    "maker_record": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/rail/dr_zas_w_8105/MAKER.md",
+    "geometry_and_atlas": "Original authored model and procedural painted atlas, no imported photo pixels",
+    "references": "GATX dimensioned drawing and credited Grossmann photographs; stencil glyphs rendered from DejaVu Sans Mono Bold"
+  },
+  "material_notes": "Preserved supplied single base-color material; no texture rebaking or new roughness/normal maps. Procedural source Blender bump/roughness is not present in the glTF.",
+  "input_sha256": {
+    "mesh/dr_zas_tank_wagon.gltf": "28f96dd3d81eb73e5ee99f5744ceddde2f30e25f4511b78d8c0845d3c2642cf0",
+    "mesh/dr_zas_tank_wagon.bin": "ce2c36f2d9426f95f33c4ad455ef0166d76889c7351c9e05da936e0bbf76e449",
+    "mesh/tex/DR_Zas-w_8105_Painted_BaseColor.png": "516e284848255ed70ad3118ffaeac1162c05bd71d7e70d15c90aa192a6ca9900",
+    "mesh/mesh_dr_zas_tank_wagon.tscn": "8096a0f091d61a5a8c27a67aa245098769a184577b03441816b9305c119bb5f7"
+  },
+  "verification": {
+    "passed": true,
+    "checks": [
+      "LIQUID catalog with 30 units",
+      "formula price",
+      "normal-gauge depot filter",
+      "inherited painted atlas and layers",
+      "collider and no camera",
+      "tread placement",
+      "adjacent buffer alignment",
+      "V100 factory consist",
+      "forward movement and braking"
+    ],
+    "scene_reference_issues": [],
+    "unrelated_project_reference_errors": 13,
+    "scene_loaded_in_connected_editor": true,
+    "map_play_session": false,
+    "broad_test_suite": false,
+    "baseline_warning": "V100 fixture has an existing invalid scene UID; Godot resolves it by path."
+  },
+  "preview": "User creates preview.png; none generated."
+}

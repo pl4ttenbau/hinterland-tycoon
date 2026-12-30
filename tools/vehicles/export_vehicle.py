@@ -1,9 +1,10 @@
-"""Reusable static vehicle exporter, generalized from export_harz_99_23_24.py.
+"""Reusable vehicle exporter, generalized from export_harz_99_23_24.py.
 
 blender -b --python tools/vehicles/export_vehicle.py -- --config CONFIG.json
 Sources are appended, never saved. Component meshes/materials stay separate.
 Assembly uses Blender XYZ. Rail exports use measured coupler and tread placement.
 Road exports merge the approved mesh parts at an explicit model-space origin and scale.
+animated_scene configs preserve explicitly named skinned meshes and their active rig action.
 """
 import argparse
 import hashlib
@@ -128,9 +129,99 @@ def merged_road_mesh(objects,name,placement):
     return carrier,difference
 
 
-def export(config_path):
+def export_animated(config_path,cfg,dest):
+    source=Path(cfg['source']);source_hash=digest(source)
+    bpy.ops.wm.open_mainfile(filepath=str(source),use_scripts=False)
+    scene=bpy.context.scene
+    scene.render.threads_mode='FIXED';scene.render.threads=2
+    spec=cfg['animated_scene']
+    rig=bpy.data.objects[spec['armature']]
+    assert rig.type=='ARMATURE' and rig.animation_data and rig.animation_data.action
+    assert rig.animation_data.action.name==spec['animation']
+    meshes=[bpy.data.objects[name] for name in spec['meshes']]
+    assert len(set(meshes))==len(meshes)
+    components=[]
+    for obj in meshes:
+        assert obj.type=='MESH'
+        assert any(m.type=='ARMATURE' and m.object==rig for m in obj.modifiers)
+        obj.data.calc_loop_triangles()
+        components.append({'object':obj.name,'triangles':len(obj.data.loop_triangles)})
+        assert spec['atlas_uv'] in obj.data.uv_layers
+        for layer in list(obj.data.uv_layers):
+            if layer.name!=spec['atlas_uv']:obj.data.uv_layers.remove(layer)
+        obj.data.uv_layers.active_index=0;obj.data.uv_layers[0].active_render=True
+        triangulate=obj.modifiers.new('Export triangulation','TRIANGULATE')
+        if hasattr(triangulate,'keep_custom_normals'):triangulate.keep_custom_normals=True
+        obj.modifiers.move(len(obj.modifiers)-1,0)
+        for material in obj.data.materials:
+            for node in material.node_tree.nodes:
+                if node.type=='UVMAP':assert node.uv_map==spec['atlas_uv']
+    scene.frame_start=spec['frame_range'][0];scene.frame_end=spec['frame_range'][1]
+    scene.frame_set(scene.frame_start)
+    bpy.context.view_layer.update()
+    depsgraph=bpy.context.evaluated_depsgraph_get()
+    points=[]
+    for obj in meshes:
+        evaluated=obj.evaluated_get(depsgraph);mesh=evaluated.to_mesh()
+        points.extend(evaluated.matrix_world@v.co for v in mesh.vertices)
+        evaluated.to_mesh_clear()
+    assembly_bounds=[[min(v[i] for v in points),max(v[i] for v in points)] for i in range(3)]
+    for collection in bpy.data.collections:collection.hide_viewport=False
+    def unexclude(layer):
+        layer.exclude=False;layer.hide_viewport=False
+        for child in layer.children:unexclude(child)
+    unexclude(bpy.context.view_layer.layer_collection)
+    bpy.ops.object.select_all(action='DESELECT')
+    for obj in [rig,*meshes]:
+        obj.hide_viewport=False;obj.hide_render=False;obj.hide_set(False);obj.select_set(True)
+    bpy.context.view_layer.objects.active=rig
+    target=dest/(cfg['key']+'.gltf')
+    kwargs=dict(filepath=str(target),export_format='GLTF_SEPARATE',use_selection=True,
+        export_texture_dir=cfg.get('texture_directory','tex'),export_yup=True,
+        export_materials='EXPORT',export_texcoords=True,export_normals=True,export_tangents=True,
+        export_animations=True,export_skins=True,export_morph=False,
+        export_cameras=False,export_lights=False,export_frame_range=True,
+        export_force_sampling=True,export_apply=True,export_copyright=cfg.get('copyright',''))
+    properties=bpy.ops.export_scene.gltf.get_rna_type().properties
+    if 'export_animation_mode' in properties:
+        kwargs['export_animation_mode']='ACTIVE_ACTIONS'
+    if 'export_anim_slide_to_zero' in properties:kwargs['export_anim_slide_to_zero']=True
+    bpy.ops.export_scene.gltf(**kwargs)
+    doc=json.loads(target.read_text())
+    # ACTIVE_ACTIONS merges the selected rig into one clip named Animation.
+    # This config exports exactly one active action, so retain its source name.
+    if len(doc.get('animations',[]))==1:
+        doc['animations'][0]['name']=spec['animation']
+        target.write_text(json.dumps(doc,indent=2)+'\n')
+    assert len(doc['meshes'])==len(meshes)
+    assert len([n for n in doc['nodes'] if 'mesh' in n and 'skin' in n])==len(meshes)
+    assert {a['name'] for a in doc.get('animations',[])}=={spec['animation']}
+    assert len(doc['materials'])==cfg['material_count']
+    triangles=sum(doc['accessors'][p['indices']]['count']//3 for m in doc['meshes'] for p in m['primitives'])
+    original_triangles=sum(c['triangles'] for c in components)
+    assert 0<=original_triangles-triangles<=spec.get('allow_degenerate_triangle_removal',0)
+    for mesh in doc['meshes']:
+        for primitive in mesh['primitives']:
+            assert 'TEXCOORD_0' in primitive['attributes'] and 'TEXCOORD_1' not in primitive['attributes']
+    for resource in doc.get('buffers',[])+doc.get('images',[]):
+        if 'uri' in resource:assert (dest/unquote(resource['uri'])).is_file()
+    assert digest(source)==source_hash
+    report={'config':str(config_path),'source':str(source),'source_sha256':source_hash,
+        'sources_preserved':True,'meshes':len(meshes),'materials':len(doc['materials']),
+        'triangles':triangles,'source_triangles':original_triangles,'components':components,
+        'assembly_bounds_xyz':assembly_bounds,'animation':spec['animation'],
+        'metres_per_loop':spec['metres_per_loop'],'atlas_uv_only':True,
+        'gltf':str(target),'textures':[i.get('uri') for i in doc.get('images',[])],
+        'notes':cfg.get('notes',[])}
+    (dest.parent/'import_report.json').write_text(json.dumps(report,indent=2)+'\n')
+    print('VEHICLE_ANIMATED_EXPORT_OK '+json.dumps(report),flush=True)
+
+
+def export(config_path,destination_override=None):
     cfg=json.loads(config_path.read_text())
+    if destination_override is not None:cfg['destination']=str(destination_override)
     dest=ROOT/cfg['destination'];dest.mkdir(parents=True,exist_ok=True)
+    if cfg.get('animated_scene'):return export_animated(config_path,cfg,dest)
     scene=reset_scene()
     scene.unit_settings.system='METRIC';scene.unit_settings.scale_length=1
     configured=[dict(c,source=c.get('source',cfg.get('source'))) for c in cfg['components']]
@@ -238,4 +329,5 @@ def export(config_path):
 
 if __name__=='__main__':
     ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--config',required=True,type=Path)
-    args=ap.parse_args(sys.argv[sys.argv.index('--')+1:]);export(args.config.resolve())
+    ap.add_argument('--destination',type=Path,help='Override destination, for staging an export safely.')
+    args=ap.parse_args(sys.argv[sys.argv.index('--')+1:]);export(args.config.resolve(),args.destination)
