@@ -22,6 +22,7 @@ var zoom := MinimapZoom.new()
 @onready var _vehicles: MinimapVehicles = %Vehicles
 @onready var _labels: MinimapLabels = %Labels
 @onready var _rim: MinimapRim = %Rim
+@onready var _player: TextureRect = $Player
 
 
 func _process(delta: float) -> void:
@@ -71,5 +72,8 @@ func refresh() -> void:
 	var named: Array[MinimapPlace] = _icons.places.duplicate()
 	named.append_array(_vehicles.names())
 	_labels.places = named
+	_labels.keep_clear = _icons.icon_boxes(view)
+	# The arrow of the player is always in the middle.
+	_labels.keep_clear.append(Rect2(_player.position - size / 2.0, _player.size))
 	_labels.show_view(view)
 	_rim.show_view(view)

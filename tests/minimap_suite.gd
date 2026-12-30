@@ -289,6 +289,20 @@ func _test_labels(tree: SceneTree) -> void:
 	check(MinimapLabels.moved_inside(box, 100.0) == box, "Names with enough room stay where they are")
 	var below: Rect2 = MinimapLabels.moved_inside(MinimapLabels.label_box(Vector2(0, 88), Vector2(50, 16), 11.0), 100.0)
 	check(MinimapLabels.visibility(below, 100.0) == 0.0, "At the bottom there is no room at all")
+	# Above or below the icon: wherever less is in the way.
+	var above: Rect2 = MinimapLabels.label_box_above(Vector2(10, 0), Vector2(50, 16), 11.0)
+	check(above == Rect2(-15, -27, 50, 16), "Above the icon, as far away as below: %s" % above)
+	var icons: Array[Rect2] = [Rect2(-15, 11, 25, 16)]
+	check(is_equal_approx(MinimapLabels.covered(box, icons), 0.5), "An icon under half the name: %f" % MinimapLabels.covered(box, icons))
+	check(MinimapLabels.covered(above, icons) == 0.0, "and nothing above")
+	check(MinimapLabels.goes_above(0.5, 0.0, false), "So the name goes up")
+	check(not MinimapLabels.goes_above(0.0, 0.5, true), "and comes down when it is the other way round")
+	check(not MinimapLabels.goes_above(0.1, 0.0, false) and MinimapLabels.goes_above(0.0, 0.1, true), "For a little it stays where it is")
+	check(not MinimapLabels.goes_above(0.0, 0.0, false), "Without anything in the way it is below")
+	var view := MinimapView.new()
+	view.pixels_across = 200.0
+	view.metres_across = 400.0
+	check(MinimapIcons.icon_box(view, Vector2(50, 0)).is_equal_approx(Rect2(13, -12, 24, 24)), "Names know where the icons are: %s" % MinimapIcons.icon_box(view, Vector2(50, 0)))
 
 
 ## The player's own vehicles, except the one they sit in; names only while zoomed in.

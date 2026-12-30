@@ -63,13 +63,15 @@ found (`RailRoutePath.points()`).
 ## Icons
 
 The pictures are in `assets/icons/minimap/`. They are badges with one simple sign each, because they are drawn at 24 pixels
-and smaller: round for places (stop sign, church, factory), square for depots (train, truck). A place on the map has its icon where it is. A place outside sticks to the
-edge and shows the way there, but only up to 500 m beyond the edge (`MinimapIcons.EDGE_REACH`); its icon gets smaller with
-the distance and fades out at the end. So on foot icons reach about 630 m from the player, at full speed about 1.15 km.
+and smaller: round for places (stop sign, church, factory), square for depots (train, truck).
+
+A place on the map has its icon where it is. A place outside sticks to the edge and shows the way there, but only up to 300 m beyond the edge (`MinimapIcons.EDGE_REACH`); its icon gets smaller with
+the distance and fades out at the end. So on foot icons reach about 430 m from the player, at full speed about 950 m.
 
 A new kind of icon is a new function in `MinimapPlaces`, added to `all()`.
 
-Towns have their name below the icon (`MinimapPlace.label`). It is always upright. Icons at the edge have no name. A
+Towns have their name below the icon (`MinimapPlace.label`), or above it if it covers clearly less of the other icons and
+the player's arrow there (`MinimapLabels.goes_above()`). It is always upright. Icons at the edge have no name. A
 name that would run into the rim moves towards the middle, or fades away if that is not enough. Of two names on top of each
 other only the first is written.
 

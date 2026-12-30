@@ -6,7 +6,7 @@ class_name MinimapIcons extends Control
 ## Width of an icon on the map, in pixels.
 const ICON_SIZE: float = 24.0
 ## How far beyond the edge of the map a place may be to get an icon there, in metres.
-const EDGE_REACH: float = 500.0
+const EDGE_REACH: float = 300.0
 ## Size of an icon at the edge whose place is EDGE_REACH away, compared to ICON_SIZE.
 const FARTHEST_SCALE: float = 0.55
 ## From this share of EDGE_REACH on the icon fades away, so it doesn't vanish all at once.
@@ -40,10 +40,26 @@ func _draw() -> void:
 			if beyond >= EDGE_REACH or (beyond > 0.0) != at_edge:
 				continue
 			var far: float = beyond / EDGE_REACH
-			var icon_size: Vector2 = Vector2.ONE * ICON_SIZE * lerpf(1.0, FARTHEST_SCALE, far)
 			var see_through: float = 1.0 - smoothstep(FADE_FROM, 1.0, far)
-			var middle: Vector2 = size / 2.0 + icon_place(_view, shown.place)
-			draw_texture_rect(shown.icon, Rect2(middle - icon_size / 2.0, icon_size), false, Color(1, 1, 1, see_through))
+			var box: Rect2 = icon_box(_view, shown.place)
+			box.position += size / 2.0
+			draw_texture_rect(shown.icon, box, false, Color(1, 1, 1, see_through))
+
+
+## Where there are icons now, in pixels from the middle of the map, so that names can keep clear of them.
+func icon_boxes(view: MinimapView) -> Array[Rect2]:
+	var result: Array[Rect2] = []
+	for shown: MinimapPlace in places:
+		if metres_beyond(view, shown.place) < EDGE_REACH:
+			result.append(icon_box(view, shown.place))
+	return result
+
+
+## The square the icon for `place` fills, in pixels from the middle of the map.
+static func icon_box(view: MinimapView, place: Vector2) -> Rect2:
+	var far: float = minf(1.0, metres_beyond(view, place) / EDGE_REACH)
+	var icon_size: Vector2 = Vector2.ONE * ICON_SIZE * lerpf(1.0, FARTHEST_SCALE, far)
+	return Rect2(icon_place(view, place) - icon_size / 2.0, icon_size)
 
 
 ## Where the icon for `place` goes, in pixels from the middle of the map: at the place itself, or at the edge in its
