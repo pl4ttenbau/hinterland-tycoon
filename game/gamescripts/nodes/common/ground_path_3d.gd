@@ -71,7 +71,11 @@ func _update() -> void:
 	var ground: Terrain3DData = _find_ground()
 	_watch_ground(ground)
 	# Without ground to follow, the points in between are made all the same, at the drawn heights.
-	ground_curve = GroundCurve.follow(_smoothed_curve() if smooth else curve, _ground_height_at.bind(ground if follow_ground else null))
+	var height_at: Callable = _ground_height_at.bind(ground if follow_ground else null)
+	if _is_level() and curve != null and curve.point_count > 0:
+		var level_height: float = curve.get_point_position(0).y
+		height_at = func(_point: Vector3) -> float: return level_height
+	ground_curve = GroundCurve.follow(_smoothed_curve() if smooth else curve, height_at)
 	_on_ground_curve_updated()
 	ground_curve_changed.emit()
 
@@ -82,13 +86,18 @@ func _smoothed_curve() -> Curve3D:
 	var smoothed: Curve3D = curve.duplicate()
 	# The size of a bend depends on the distances between the points. On the ground the drawn heights must not
 	# count there, or Place On Ground would change where the line runs. So they are left out meanwhile.
-	if follow_ground:
+	if follow_ground or _is_level():
 		for index: int in range(curve.point_count):
 			smoothed.set_point_position(index, curve.get_point_position(index) * Vector3(1, 0, 1))
 	InfrUtils.smooth_curve3d(smoothed, true)
 	for index: int in range(curve.point_count):
 		smoothed.set_point_position(index, curve.get_point_position(index))
 	return smoothed
+
+## For subclasses: true keeps the whole line at the height of its first drawn point, whatever the ground and
+## the other points do. Goes before Follow Ground.
+func _is_level() -> bool:
+	return false
 
 ## For subclasses: rebuild what is shown along `ground_curve`.
 func _on_ground_curve_updated() -> void:

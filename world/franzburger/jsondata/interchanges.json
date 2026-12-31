@@ -212,5 +212,90 @@
 				"roadStopDirection": "BOTH_DIRECTIONS"
 			}
 		]
+	},
+	{
+		"num": 12,
+		"name": "Bahnhof",
+		"townNum": 43,
+		"townName": "Putbus-Lauterbach",
+		"stops": [
+			{
+				"num": 19,
+				"domain": "RAIL",
+				"trackNum": 154,
+				"nodeIndex": 1,
+				"type": "STATION_PASS",
+				"hideBuilding": true,
+				"platformSide": "LEFT"
+			},
+			{
+				"num": 20,
+				"domain": "RAIL",
+				"trackNum": 152,
+				"nodeIndex": 1,
+				"type": "STATION_PASS",
+				"hideBuilding": true,
+				"platformSide": "LEFT"
+			},
+			{
+				"num": 21,
+				"domain": "RAIL",
+				"trackNum": 153,
+				"nodeIndex": 2,
+				"type": "STATION_PASS",
+				"hideBuilding": true,
+				"platformSide": "RIGHT"
+			}
+		]
+	},
+	{
+		"num": 13,
+		"name": "Haltepunkt",
+		"townNum": 45,
+		"townName": "Puddemin",
+		"stops": [
+			{
+				"num": 22,
+				"domain": "RAIL",
+				"trackNum": 161,
+				"nodeIndex": 1,
+				"type": "STATION_PASS",
+				"hideBuilding": true,
+				"platformSide": "LEFT"
+			}
+		]
+	},
+	{
+		"num": 14,
+		"name": "Haltepunkt",
+		"townNum": 22,
+		"townName": "Poseritz",
+		"stops": [
+			{
+				"num": 23,
+				"domain": "RAIL",
+				"trackNum": 81,
+				"nodeIndex": 4,
+				"type": "STATION_PASS",
+				"hideBuilding": true,
+				"platformSide": "LEFT"
+			}
+		]
+	},
+	{
+		"num": 15,
+		"name": "Kreidehafen",
+		"townNum": 45,
+		"townName": "Puddemin",
+		"stops": [
+			{
+				"num": 24,
+				"domain": "RAIL",
+				"trackNum": 165,
+				"nodeIndex": 3,
+				"type": "STATION_GOODS",
+				"hideBuilding": true
+			}
+		]
 	}
 ]

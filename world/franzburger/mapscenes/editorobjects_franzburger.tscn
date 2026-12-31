@@ -3817,6 +3817,55 @@ _data = {
 }
 point_count = 5
 
+[sub_resource type="Curve3D" id="Curve3D_putbus_road_545"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, -2.962, 0.119, 2.667, 0, 0, 0, 3.947, -0.257, -0.555, -3.947, 0.257, 0.555, -10.6, 0.57, 4.94, 3.582, -0.307, 1.747, -3.582, 0.307, -1.747, -22.15, 1.44, 3.11, 1.993, -0.252, 3.451, 0, 0, 0, -30.7, 2.3, -4.86),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
+[sub_resource type="Curve3D" id="Curve3D_putbus_road_546"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, -1.993, 0.252, -3.451, 0, 0, 0, -0.278, -0.111, 3.976, 0.278, 0.111, -3.976, -2.63, 0.55, -11.4, -2.454, 0.068, 3.141, 0, 0, 0, 1.56, 0.62, -22.32),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="Curve3D_putbus_road_547"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 3.452, -0.096, -4.419, 0, 0, 0, -5.59, 0.375, 0.44, 5.59, -0.375, -0.44, 14.19, -0.74, -7.62, -4.101, 0.411, -3.824, 4.101, -0.411, 3.824, 29.4, -1.98, -2.31, 0.049, 0.18, -5.607, -0.049, -0.18, 5.607, 35.76, -2.9, 12.49, 4.167, -0.168, -3.752, 0, 0, 0, 29.14, -2.92, 27.18),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
+}
+point_count = 5
+
+[sub_resource type="Curve3D" id="Curve3D_putbus_road_548"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 7.333, 0.149, -1.9, 0, 0, 0, -7.247, -0.134, 2.206, 8.28, 0.153, -2.521, 22, 0.45, -5.7, -8.267, -0.14, 2.563, 0, 0, 0, 46.5, 0.87, -14.3),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="Curve3D_putbus_road_549"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 5.48, 0.326, -1.699, 0, 0, 0, -5.437, 0, 1.834, 4.728, 0, -1.595, 16.5, 0.98, -4.9, -4.82, 0, 1.291, 4.452, 0, -1.192, 30.5, 0.08, -10.2, -3.992, -0.093, 2.305, 0, 0, 0, 44.15, 0.36, -12.42),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
+[sub_resource type="Curve3D" id="Curve3D_putbus_road_550"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, -1.007, 0.357, -5.035, 0, 0, 0, -0.639, -0.028, 5.095, 0.724, 0.032, -5.776, -2.5, 1.07, -15.2, -3.532, 0, 4.628, 3.379, 0, -4.428, 4.5, 1.12, -31.2, -5.197, 0.152, 2.005, 4.361, -0.128, -1.683, 17.5, 0.66, -41.7, -4.56, 0, -1.027, 5.265, 0, 1.186, 31.5, 0.28, -42.5, -4.253, -0.232, -3.323, 0, 0, 0, 45.71, 0.98, -34.74),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0)
+}
+point_count = 6
+
+[sub_resource type="Curve3D" id="Curve3D_putbus_road_551"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 2.36, -0.313, 2.621, 0, 0, 0, -0.831, 0.25, -3.428, 0.88, -0.265, 3.633, 5.3, -0.94, 9.16, 0.657, 0.122, -3.68, -0.86, -0.159, 4.815, 4.75, -1.6, 20.36, 1.154, 0.139, -4.754, -0.598, -0.072, 2.466, 0.35, -1.93, 34.36, -0.581, 0.059, -2.47, 0.606, -0.062, 2.577, -0.95, -2.23, 41.86, -2.647, 0.045, 0, 0, 0, 0, 3.75, -2.36, 48.26),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0)
+}
+point_count = 6
+
 [sub_resource type="Curve3D" id="Curve3D_rph8o"]
 _data = {
 "points": PackedVector3Array(0, 0, 0, -1.7966715, -0.06333288, -2.619995, 0, 0, 0, 2.09, 0.04, 3.41, -2.09, -0.04, -3.41, -5.3900146, -0.18999863, -7.8599854, 1.37, 0.02, 2.58, -1.37, -0.02, -2.58, -11.640015, -0.3199997, -18.660004, 1.22, -0.01, 2.2, -1.22, 0.01, -2.2, -17.220032, -0.26999855, -29.169983, 2.19, -0.01, 2.89, -2.19, 0.01, -2.89, -22.830017, -0.21999931, -38.25998, 2.4299927, -0.03666687, 3.193339, 0, 0, 0, -30.119995, -0.1099987, -47.839996),
@@ -4365,31 +4414,31 @@ point_count = 12
 
 [sub_resource type="Curve3D" id="Curve3D_tqwp6"]
 _data = {
-"points": PackedVector3Array(0, 0, 0, 7.320028, 0.030000051, -1.5766653, 0, 0, 0, -7.44, -0.01, 4.67, 7.44, 0.01, -4.67, 21.960083, 0.09000015, -4.7299957, -7.81, 0, 1.75, 7.81, 0, -1.75, 44.27002, 0.13000107, -14.470001, -4.44, 0.03, 0.03, 4.44, -0.03, -0.03, 67.8501, -0.18999863, -15.7400055, -4.32, 0.05, 0.05, 4.32, -0.05, -0.05, 80.619995, -0.51999855, -15.569992, -5.91, -0.07, 2.65, 5.91, 0.07, -2.65, 98.04004, 0.10000038, -20.509995, -3.15, -0.02, 4.11, 3.15, 0.02, -4.11, 110.56006, 0.30000114, -32.380005, -1.9266764, -0.03666687, 4.106664, 0, 0, 0, 116.34009, 0.41000175, -44.699997),
-"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0)
+"points": PackedVector3Array(0, 0, 0, 7.32003, 0.03, -1.57667, 0, 0, 0, -7.44, -0.01, 4.67, 8.44666, 0.01135, -5.30187, 21.96, 0.09, -4.73, -8.44666, 0.0337, 4.17105, 6.66667, -0.0266, -3.29207, 47.3, 0.0093, -16.39, -6.66667, -0.06307, 7.17997, 2.33333, 0.02208, -2.51299, 67.3, 0.0299, -31.39, -2.33333, -0.05065, 3.22818, 0, 0, 0, 74.3, 0.1351, -39.969),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
 }
-point_count = 8
+point_count = 5
 
 [sub_resource type="Curve3D" id="Curve3D_pcjpy"]
 _data = {
-"points": PackedVector3Array(0, 0, 0, 0.6033122, 0.013333003, -2.8966675, 0, 0, 0, -0.26, -0.01, 3.66, 0.26, 0.01, -3.66, 1.8099365, 0.03999901, -8.690002, -1.13, 0, 3.63, 1.13, 0, -3.63, 4.0999756, 0.049999237, -19.65001, -1.46, 0, 3.16, 1.46, 0, -3.16, 8.539917, 0.049999237, -30.979996, -1.76, 0, 2.49, 1.76, 0, -2.49, 12.469971, 0.069999695, -37.78, -2.3333333, -0.14000003, 3.2133381, 0, 0, 0, 19.46997, 0.48999977, -47.420013),
+"points": PackedVector3Array(0, 0, 0, 2.33333, 0.05065, -3.22818, 0, 0, 0, -2.33333, -0.08323, 4.07427, 3.66667, 0.13079, -6.40243, 7, 0.2082, -10.921, -3.66667, -0.04146, 7.06967, 3.66667, 0.04146, -7.06967, 18, 0.4929, -31.921, -3.66667, -0.02199, 5.0189, 4, 0.02399, -5.47517, 29, 0.5671, -50.621, -4, -0.00663, 2.24491, 3, 0.00497, -1.68368, 41, 0.615, -61.921, -3, -0.00354, 0.57912, 0, 0, 0, 50, 0.6251, -65.1165),
 "tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0)
 }
 point_count = 6
 
 [sub_resource type="Curve3D" id="Curve3D_rgvqd"]
 _data = {
-"points": PackedVector3Array(0, 0, 0, 2.043335, 0.016666412, -3.350001, 0, 0, 0, -2.23, -0.01, 4.16, 2.23, 0.01, -4.16, 6.130005, 0.049999237, -10.050003, -1.47, 0, 3.77, 1.47, 0, -3.77, 11.73999, 0.049999237, -24.229996, -1.25, -0.01, 3.79, 1.25, 0.01, -3.79, 15.959961, 0.11999893, -37.430008, -1.1700033, -0.12333361, 3.3300018, 0, 0, 0, 19.46997, 0.48999977, -47.420013),
-"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
+"points": PackedVector3Array(0, 0, 0, 2.06504, 0.04483, -2.85699, 0, 0, 0, -1.18884, -0.06216, 3.37501, 1.18884, 0.06216, -3.37501, 5.0401, 0.1656, -9.2922, -0.81559, -0.05251, 3.51277, 0.81559, 0.05251, -3.51277, 7.6984, 0.3448, -19.7794, -1.50477, -0.02661, 3.20225, 1.50477, 0.02661, -3.20225, 11.0906, 0.4616, -29.8765, -1.70803, -0.01238, 3.16135, 1.70803, 0.01238, -3.16135, 16.0046, 0.5169, -39.3815, -2.06682, -0.01085, 3.06869, 2.06682, 0.01085, -3.06869, 21.5004, 0.5486, -48.8197, -3.20132, -0.01211, 2.24648, 3.20132, 0.01211, -2.24648, 29.4469, 0.585, -56.9626, -3.47579, -0.00577, 1.29127, 3.47579, 0.00577, -1.29127, 39.6988, 0.6135, -62.1689, -3.46127, -0.00409, 0.66816, 0, 0, 0, 50, 0.6251, -65.1165),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0)
 }
-point_count = 5
+point_count = 9
 
 [sub_resource type="Curve3D" id="Curve3D_t8mpr"]
 _data = {
-"points": PackedVector3Array(0, 0, 0, 2.6499836, -0.10333379, -3.6299946, 0, 0, 0, -3.13, 0.05, 4.19, 3.13, -0.05, -4.19, 7.949951, -0.31000137, -10.889984, -3.35, -0.06, 3.29, 3.35, 0.06, -3.29, 19.910034, 0.19999886, -24.720001, -4.7, 0.07, 1.25, 4.7, -0.07, -1.25, 33.609985, -0.37000084, -33.72998, -4.31, 0.02, 0.33, 4.31, -0.02, -0.33, 49.069946, -0.48999977, -36.440002, -3.62, -0.07, -0.08, 3.62, 0.07, 0.08, 67.56995, 0.18999863, -36.629974, -4.71, -0.07, 0.2, 4.71, 0.07, -0.2, 82.670044, 0.69999886, -36.70999, -2, 0.05, 0.04, 2, -0.05, -0.04, 110.54004, -0.050001144, -37.47, -4, 0.03, -0.05, 4, -0.03, 0.05, 124.51001, -0.25, -37.639984, -5.07, -0.13, -0.19, 5.07, 0.13, 0.19, 137.28003, 0.5699997, -37.139984, -5.42, -0.01, -0.11, 5.42, 0.01, 0.11, 156.52002, 0.6799984, -36.609985, -8.340007, 0.053333282, -0.40666708, 0, 0, 0, 181.54004, 0.51999855, -35.389984),
-"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+"points": PackedVector3Array(0, 0, 0, 2, 0.00236, -0.38608, 0, 0, 0, -2, -0.00743, 0.18947, 6.33333, 0.02352, -0.59999, 6, 0.0132, -0.8045, -6.33333, -0.10683, 0.69551, 9, 0.15181, -0.98835, 25, 0.2108, -2.3045, -9, -0.14397, 0.83175, 11.92271, 0.19072, -1.10186, 52, 0.7207, -6.1045, -11.92271, 0.05544, -5.62379, 0, 0, 0, 87.7681, 1.212, -0.6695),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
 }
-point_count = 12
+point_count = 5
 
 [sub_resource type="Curve3D" id="Curve3D_0haro"]
 _data = {
@@ -4839,6 +4888,103 @@ _data = {
 }
 point_count = 8
 
+[sub_resource type="Curve3D" id="Curve3D_bwrdn"]
+_data = {
+"points": PackedVector3Array(-4.462, 0.103, -3.889, 4.462, -0.103, 3.889, 0, 0, 0, -2.584, 0.072, -2.705, 2.584, -0.072, 2.705, 9.290039, -0.20000076, 8.580017, -3.867, 0.102, -4.108, 3.867, -0.102, 4.108, 18.04004, -0.30999947, 17.809998),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="Curve3D_auaib"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.261, -0.076, -3.174, 0, 0, 0, -0.314, -0.032, 3.244, 0.329, 0.034, -3.403, 0.7800293, -0.22999954, -9.52002, -0.386, -0.094, 3.319, 0.352, 0.086, -3.025, 1.9499512, 0.22999954, -19.960022, -0.35, -0.037, 2.891, 0, 0, 0, 3, 0.34000015, -28.630005),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
+[sub_resource type="Curve3D" id="Curve3D_67awu"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.605, -0.158, 0.723, 0, 0, 0, -0.518, 0.137, -1.011, 0.826, -0.218, 1.611, 1.8100586, -0.47000122, 2.1599731, -0.434, 0.167, -2.206, 0.377, -0.145, 1.92, 3.630127, -0.9700012, 9.200012, 0.016, 0.174, -1.777, -0.015, -0.168, 1.713, 4.370117, -1.4099998, 14.640015, 0.315, 0.213, -1.672, -0.317, -0.214, 1.685, 3.590088, -1.9900017, 19.669983, 0.373, 0.234, -1.679, 0, 0, 0, 2.4699707, -2.6900005, 24.710022),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0)
+}
+point_count = 6
+
+[sub_resource type="Curve3D" id="Curve3D_yvd2a"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.794, 0.227, -1.652, 0, 0, 0, -1.16, -0.073, 1.694, 1.505, 0.095, -2.2, 2.3901367, 0.6800003, -4.960022, -2.335, 0.063, 1.861, 2.202, -0.06, -1.755, 8.75, 0.19000053, -11.77002, -2.372, 0.08, 1.066, 2.132, -0.072, -0.958, 15.920166, 0.2800007, -15.940002, -2.117, 0.16, 0.695, 0, 0, 0, 22.28003, -0.20000076, -18.03003),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
+}
+point_count = 5
+
+[sub_resource type="Curve3D" id="Curve3D_kbq70"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, -1.193, -0.34, 5.369, 0, 0, 0, -0.2, 0, -3.995, 0, 0, 0, -0.23999023, -0.34000015, 12.039978),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="Curve3D" id="Curve3D_tmytk"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.682, 0, 13.65, 0, 0, 0, -0.682, 0, -13.65, 0.366, 0, 7.324, 2.0500488, 0, 41, -0.366, 0, -7.324, 0, 0, 0, 3.1501465, 0, 63),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="Curve3D_i34ri"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.449, 0, 8.989, 0, 0, 0, -0.449, 0, -8.989, 0.3, 0, 5.993, 8.660156, 0, 23, -0.3, 0, -5.993, 0.366, 0, 7.324, 9.560059, 0, 41, -0.366, 0, -7.324, 0, 0, 0, 10.660156, 0, 63),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
+[sub_resource type="Curve3D" id="Curve3D_cy5qy"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, -1.229, 0.14, 14.95, 0, 0, 0, -0.749, 0, -14.981, 0.733, 0, 14.647, 1.079834, 0.13999939, 44.21997, -0.733, 0, -14.652, 0, 0, 0, 3.2800293, 0.13999939, 88.21997),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="Curve3D_ht3f4"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.572, 0.029, 1.733, 0, 0, 0, -0.962, -0.003, -1.508, 0.984, 0.003, 1.543, 1.7199707, 0, 5.200012, -1.754, 0.091, -1.32, 2.409, -0.125, 1.813, 5.8901367, -0.10000038, 9.119995, -2.306, 0.042, -1.91, 1.678, -0.031, 1.39, 15.160156, -0.8299999, 14.630005, -0.957, -0.1, -1.687, 1.036, 0.108, 1.825, 18.949951, -0.6100006, 18.919983, -0.497, -0.026, -2.465, 0.65, 0.034, 3.222, 20.98999, -0.20999908, 25.289978, -0.277, 0.162, -4.08, 0.32, -0.187, 4.713, 22.01001, -0.6100006, 36.700012, -0.236, 0.212, -5.086, 0, 0, 0, 22.28003, -1.1299992, 45.609985),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 8
+
+[sub_resource type="Curve3D" id="Curve3D_garz_156"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 3.683, -0.02, -1.561, 0, 0, 0, -3.683, 0.048, 1.561, 0, 0, 0, 11.05, -0.09, -4.69),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="Curve3D" id="Curve3D_garz_157"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 7.672, -0.1, -3.252, 0, 0, 0, -7.672, 0, 3.252, 5.217, 0, -2.212, 23.02, -0.37, -9.76, -5.217, 0, 2.212, 5.217, 0, -2.212, 38.67, -0.37, -16.39, -5.217, 0, 2.212, 7.672, 0, -3.252, 54.32, -0.37, -23.02, -7.672, 0, 3.252, 0, 0, 0, 77.34, 0.24, -32.78),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
+}
+point_count = 5
+
+[sub_resource type="Curve3D" id="Curve3D_garz_158"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 7.826, -0.102, -3.317, 0, 0, 0, -7.826, 0, 3.317, 5.217, 0, -2.212, 20.09, -0.37, -16.66, -5.217, 0, 2.212, 5.217, 0, -2.212, 35.74, -0.37, -23.3, -5.217, 0, 2.212, 7.826, 0, -3.317, 51.39, -0.37, -29.93, -7.826, 0, 3.317, 0, 0, 0, 77.34, 0.24, -32.78),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
+}
+point_count = 5
+
+[sub_resource type="Curve3D" id="Curve3D_garz_159"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 3.683, 0, -1.561, 0, 0, 0, -3.683, 0.1, 1.561, 0, 0, 0, 11.05, -0.35, -4.69),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="ViewportTexture" id="ViewportTexture_rph8o"]
+viewport_path = NodePath("SubViewport")
+
+[sub_resource type="ViewportTexture" id="ViewportTexture_sfi3o"]
+viewport_path = NodePath("SubViewport")
+
 [sub_resource type="ViewportTexture" id="ViewportTexture_nt5iv"]
 viewport_path = NodePath("SubViewport")
 
@@ -4892,6 +5038,75 @@ viewport_path = NodePath("SubViewport")
 
 [sub_resource type="ViewportTexture" id="ViewportTexture_tivli"]
 viewport_path = NodePath("SubViewport")
+
+[sub_resource type="ViewportTexture" id="ViewportTexture_me8pm"]
+viewport_path = NodePath("SubViewport")
+
+[sub_resource type="Curve3D" id="Curve3D_puddemin_halt"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 2.91659, -0.00718, -1.35696, 0, 0, 0, -2.91688, 0, 1.35696, 4.08, 0, -1.898, 8.75, -0.012, -4.0709, -4.08, 0, 1.898, 4.533, 0, -2.109, 20.99, -0.012, -9.7609, -4.769, -0.139, 1.504, 4.76849, 0.13899, -1.50384, 34.83, 0.368, -15.4909, -4.76849, 0.0099, 1.50384, 5.40429, -0.01122, -1.70435, 49.1355, 0.438, -20.0024, -5.40429, -0.16925, 1.70435, 4.76849, 0.14934, -1.50384, 65.3483, 0.648, -25.1155, -4.76849, 0, 1.50384, 0, 0, 0, 79.6538, 1.038, -29.627),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 7
+
+[sub_resource type="ViewportTexture" id="ViewportTexture_puddemin_22"]
+viewport_path = NodePath("SubViewport")
+
+[sub_resource type="Curve3D" id="Curve3D_garz_putbus_160"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 8.167, -0.222, -3.462, 0, 0, 0, -6.873, -0.212, 4.529, 9.847, 0.304, -6.488, 22.39, 0.53, -11.07, -6.077, -0.003, 10.469, 10.389, 0.004, -17.898, 47.18, 0.47, -37.48, 2.465, -0.511, 22.936, -1.617, 0.335, -15.043, 57.35, 2.06, -99.19, -1.017, 0.156, 14.804, 0, 0, 0, 53.11, 2.33, -144.97),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
+}
+point_count = 5
+
+[sub_resource type="Curve3D" id="Curve3D_garz_putbus_162"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 2.252, -0.346, -32.771, 0, 0, 0, -30.117, 0.046, 9.204, 10.507, -0.016, -3.211, 57.46, -1.95, -69.21, -10.058, -0.225, 3.389, 23.737, 0.532, -7.998, 89.14, -1.57, -76.83, -23.649, -0.613, 9.21, 12.905, 0.334, -5.026, 154.36, 0.42, -115.25, -13.314, -0.241, 4.26, 6.276, 0.114, -2.008, 195.22, 1.26, -125.99, -6.056, -0.099, 2.822, 0, 0, 0, 213.53, 1.58, -133.45),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0)
+}
+point_count = 6
+
+[sub_resource type="Curve3D" id="Curve3D_garz_putbus_163"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 16.07, 0.263, -7.489, 0, 0, 0, -16.369, -0.164, 7.358, 15.659, 0.157, -7.039, 48.19, 0.61, -23.28, -16.546, -0.104, 1.978, 12.702, 0.08, -1.519, 96.61, 1.01, -38.35, -12.174, -0.086, -3.665, 9.121, 0.064, 2.746, 134.38, 1.23, -35.32, -7.871, 0.106, -5.63, 4.521, -0.061, 3.234, 160.09, 1.27, -22.64, -4.214, 0.097, -3.672, 0, 0, 0, 173.07, 0.99, -12.06),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0)
+}
+point_count = 6
+
+[sub_resource type="Curve3D" id="Curve3D_warksow_puddemin_164"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.41063, -0.00191, 0.19369, 0, 0, 0, -0.41063, 0.00356, -0.2085, 8.33333, -0.07222, 4.23124, 1.2319, -0.0081, 0.6031, -8.33333, 0.34946, -6.58267, 8, -0.33548, 6.31936, 26.2319, -0.9308, 18.7825, -8, 0.13587, -9.39049, 8, -0.13587, 9.39049, 50.2319, -1.578, 40.0902, -8, 0.12974, -8.30299, 6.33333, -0.10271, 6.5732, 74.2319, -1.9259, 70.9668, -6.33333, 0.10969, -1.72189, 4.33333, -0.07505, 1.17813, 93.2319, -2.2519, 82.7765, -4.33333, 0.06496, 0.40773, 4, -0.05996, -0.37637, 106.2319, -2.4672, 83.8858, -4, 0.00984, 1.86103, 0, 0, 0, 118.2319, -2.5902, 80.6359),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 8
+
+[sub_resource type="Curve3D" id="Curve3D_puddemin_165"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, -14.2596, 0, 4.49705, 0, 0, 0, 8.9373, 0.36486, -12.06204, -4.67073, -0.19068, 6.30376, -36.6538, -0.58, 25.8561, 4.12126, 0.07775, -6.63729, -2.08654, -0.03936, 3.36037, -48.8821, -1.08, 45.8561, 2.04351, 0.0007, -3.38734, -2.32622, -0.0008, 3.85595, -55.2743, -1.12, 55.8561, 1.83806, 0.02741, -4.1131, -0.83043, -0.01238, 1.85828, -61.4815, -1.15, 67.8561, 0.80952, 0, -1.86667, 0, 0, 0, -63.9101, -1.18, 73.4561),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0)
+}
+point_count = 6
+
+[sub_resource type="Curve3D" id="Curve3D_puddemin_166"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 2.54319, 0, -0.80205, 0, 0, 0, -1.89159, -0.01736, 0.89233, 2.60093, 0.02386, -1.22696, 6.1519, 0.0268, -2.2359, -2.66033, -0.04445, 2.73676, 3.14402, 0.05253, -3.23435, 14.3439, 0.134, -8.0898, -1.48693, -0.06625, 4.6431, 0.91266, 0.04067, -2.84989, 21.7412, 0.3131, -20.384, -0.07537, -0.04191, 2.92428, 0, 0, 0, 23.1599, 0.4385, -29.0934),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
+}
+point_count = 5
+
+[sub_resource type="Curve3D" id="Curve3D_puddemin_garz_167"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.08521, 0.04739, -3.30595, 0, 0, 0, 0.63976, -0.04025, 3.13924, -1.56027, 0.09816, -7.65608, -0.9234, 0.1338, -9.7372, 4.3646, -0.00013, 5.79736, -8.33243, 0.00025, -11.0677, -10.0199, 0.2952, -29.9379, 10.0032, 0.27813, 9.69768, -10.95588, -0.30461, -10.62127, -41.036, -0.2121, -58.3092, 9.04311, 0.1059, 12.50185, 0, 0, 0, -68.7794, -0.9856, -94.5627),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
+}
+point_count = 5
+
+[sub_resource type="Curve3D" id="Curve3D_puddemin_garz_168"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, -7.66699, -0.08978, -10.59939, 0, 0, 0, 10.28505, -0.15448, 7.58079, -8.70273, 0.13071, -6.41452, -26.5525, 0.1598, -28.3278, 6.37207, -0.24756, 11.13825, -3.08949, 0.12003, -5.40036, -51.5361, 0.7113, -50.4573, -0.05903, -0.08389, 6.54989, 0.05903, 0.08389, -6.54989, -56.8246, 1.0527, -69.3503, -3.09717, 0.00279, 4.39961, 2.51645, -0.00227, -3.57468, -51.2923, 1.1641, -86.4568, -2.53373, 0.02418, 1.58517, 2.04013, -0.01947, -1.27636, -43.2497, 1.1135, -94.0312, -3.21251, 0.01745, 1.36159, 0, 0, 0, -36.2543, 1.0571, -97.4078),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 7
 
 [node name="EditorObjects" type="Node3D" unique_id=498932354]
 script = ExtResource("1_enohd")
@@ -9778,11 +9993,67 @@ infr_name = "Drawn road"
 infr_domain = &"ROAD"
 autosmooth = true
 
+[node name="RoadWay_545" type="Path3D" parent="EditorInfr/EditorRoads" unique_id=1302392043]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2332.35, 27.64, -712.36)
+curve = SubResource("Curve3D_putbus_road_545")
+script = ExtResource("5_enohd")
+num = 545
+infr_name = "Circus"
+infr_domain = &"ROAD"
+
+[node name="RoadWay_546" type="Path3D" parent="EditorInfr/EditorRoads" unique_id=1255050483]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2301.65, 29.94, -717.22)
+curve = SubResource("Curve3D_putbus_road_546")
+script = ExtResource("5_enohd")
+num = 546
+infr_name = "Circus"
+infr_domain = &"ROAD"
+
+[node name="RoadWay_547" type="Path3D" parent="EditorInfr/EditorRoads" unique_id=879818763]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2303.21, 30.56, -739.54)
+curve = SubResource("Curve3D_putbus_road_547")
+script = ExtResource("5_enohd")
+num = 547
+infr_name = "Circus"
+infr_domain = &"ROAD"
+
+[node name="RoadWay_548" type="Path3D" parent="EditorInfr/EditorRoads" unique_id=1617729756]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2211, 28.71, -690.5)
+curve = SubResource("Curve3D_putbus_road_548")
+script = ExtResource("5_enohd")
+num = 548
+infr_name = "Alleestraße"
+infr_domain = &"ROAD"
+
+[node name="RoadWay_549" type="Path3D" parent="EditorInfr/EditorRoads" unique_id=2086367144]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2257.5, 29.58, -704.8)
+curve = SubResource("Curve3D_putbus_road_549")
+script = ExtResource("5_enohd")
+num = 549
+infr_name = "Alleestraße"
+infr_domain = &"ROAD"
+
+[node name="RoadWay_550" type="Path3D" parent="EditorInfr/EditorRoads" unique_id=1174001215]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2257.5, 29.58, -704.8)
+curve = SubResource("Curve3D_putbus_road_550")
+script = ExtResource("5_enohd")
+num = 550
+infr_name = "Markt – Theater"
+infr_domain = &"ROAD"
+
+[node name="RoadWay_551" type="Path3D" parent="EditorInfr/EditorRoads" unique_id=2112982491]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2332.35, 27.64, -712.36)
+curve = SubResource("Curve3D_putbus_road_551")
+script = ExtResource("5_enohd")
+num = 551
+infr_name = "Bahnhofstraße"
+infr_domain = &"ROAD"
+
 [node name="EditorRails" type="Node3D" parent="EditorInfr" unique_id=450637173]
 script = ExtResource("4_sfi3o")
 metadata/_custom_type_script = "uid://dvf4vwgtk252x"
 
-[node name="RailTrack_1" type="Path3D" parent="EditorInfr/EditorRails" unique_id=2005216696]
+[node name="RailTrack_1" type="Path3D" parent="EditorInfr/EditorRails" unique_id=309655616]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 838.2, 23.81, -285.1)
 curve = SubResource("Curve3D_rph8o")
 script = ExtResource("5_enohd")
@@ -9791,7 +10062,7 @@ infr_name = "Stralsund-Ost Bhf Track 1"
 rail_gauge = "1000_MM"
 autosmooth = true
 
-[node name="RailTrack_2" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1540982042]
+[node name="RailTrack_2" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1389949754]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 838.2, 23.81, -285.1)
 curve = SubResource("Curve3D_sfi3o")
 script = ExtResource("5_enohd")
@@ -9800,7 +10071,7 @@ infr_name = "Stralsund-Ost Bhf Track 2"
 rail_gauge = "1000_MM"
 autosmooth = true
 
-[node name="RailTrack_3" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1631056740]
+[node name="RailTrack_3" type="Path3D" parent="EditorInfr/EditorRails" unique_id=480758282]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 808.08, 23.7, -332.94)
 curve = SubResource("Curve3D_taast")
 script = ExtResource("5_enohd")
@@ -9809,7 +10080,7 @@ infr_name = "Stralsund-Ost <> Stadtwald."
 rail_gauge = "1000_MM"
 autosmooth = true
 
-[node name="RailTrack_4" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1344488050]
+[node name="RailTrack_4" type="Path3D" parent="EditorInfr/EditorRails" unique_id=222005238]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 610.3, 24.29, -384.44)
 curve = SubResource("Curve3D_fbt3w")
 script = ExtResource("5_enohd")
@@ -9818,7 +10089,7 @@ infr_name = "Stralsund-Stadtwald <> Krönnewitz"
 rail_gauge = "1000_MM"
 autosmooth = true
 
-[node name="RailTrack_5" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1843827621]
+[node name="RailTrack_5" type="Path3D" parent="EditorInfr/EditorRails" unique_id=941643337]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 440.4, 24, -477.83)
 curve = SubResource("Curve3D_mtk5t")
 script = ExtResource("5_enohd")
@@ -9827,7 +10098,7 @@ infr_name = "Krönnewitz <> Altenpleen Station"
 rail_gauge = "1000_MM"
 autosmooth = true
 
-[node name="RailTrack_6" type="Path3D" parent="EditorInfr/EditorRails" unique_id=532802368]
+[node name="RailTrack_6" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1891254679]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 344.8, 23.3, -582.68)
 curve = SubResource("Curve3D_i5qu5")
 script = ExtResource("5_enohd")
@@ -9836,7 +10107,7 @@ infr_name = "Altenpleen Station Track 1"
 rail_gauge = "1000_MM"
 autosmooth = true
 
-[node name="RailTrack_7" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1511185952]
+[node name="RailTrack_7" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1634660893]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 344.8, 23.3, -582.68)
 curve = SubResource("Curve3D_lhppn")
 script = ExtResource("5_enohd")
@@ -9845,7 +10116,7 @@ infr_name = "Altenpleen Station Track 2"
 rail_gauge = "1000_MM"
 autosmooth = true
 
-[node name="RailTrack_8" type="Path3D" parent="EditorInfr/EditorRails" unique_id=377141132]
+[node name="RailTrack_8" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1219513998]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 266.21, 23.28, -578.02)
 curve = SubResource("Curve3D_5ewuj")
 script = ExtResource("5_enohd")
@@ -9854,7 +10125,7 @@ infr_name = "Altenpleen Station <> Fork"
 rail_gauge = "1000_MM"
 autosmooth = true
 
-[node name="RailTrack_9" type="Path3D" parent="EditorInfr/EditorRails" unique_id=2046470005]
+[node name="RailTrack_9" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1943176213]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 233.75, 23.45, -580.1)
 curve = SubResource("Curve3D_qffe7")
 script = ExtResource("5_enohd")
@@ -9863,7 +10134,7 @@ infr_name = "Altenpleen Fork Barth Klausdorf Direction"
 rail_gauge = "1000_MM"
 autosmooth = true
 
-[node name="RailTrack_10" type="Path3D" parent="EditorInfr/EditorRails" unique_id=314207181]
+[node name="RailTrack_10" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1176959029]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 233.75, 23.45, -580.1)
 curve = SubResource("Curve3D_f26l5")
 script = ExtResource("5_enohd")
@@ -9872,7 +10143,7 @@ infr_name = "Altenpleen Fork Barth Barth Direction"
 rail_gauge = "1000_MM"
 autosmooth = true
 
-[node name="RailTrack_11" type="Path3D" parent="EditorInfr/EditorRails" unique_id=858699822]
+[node name="RailTrack_11" type="Path3D" parent="EditorInfr/EditorRails" unique_id=159751155]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 204.43, 24, -713.11)
 curve = SubResource("Curve3D_okf64")
 script = ExtResource("5_enohd")
@@ -9881,7 +10152,7 @@ infr_name = "Muuks Stretch"
 rail_gauge = "1000_MM"
 autosmooth = true
 
-[node name="RailTrack_12" type="Path3D" parent="EditorInfr/EditorRails" unique_id=853199217]
+[node name="RailTrack_12" type="Path3D" parent="EditorInfr/EditorRails" unique_id=8704146]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 339.32, 24.16, -798.95)
 curve = SubResource("Curve3D_ilfkg")
 script = ExtResource("5_enohd")
@@ -9890,7 +10161,7 @@ infr_name = "Muuks <> Klausdorf Fork"
 rail_gauge = "1000_MM"
 autosmooth = true
 
-[node name="RailTrack_13" type="Path3D" parent="EditorInfr/EditorRails" unique_id=101693286]
+[node name="RailTrack_13" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1970132183]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 483.24, 23.54, -895.29)
 curve = SubResource("Curve3D_rjvla")
 script = ExtResource("5_enohd")
@@ -9899,7 +10170,7 @@ infr_name = "Klausdorf Fork <> Station"
 rail_gauge = "1000_MM"
 autosmooth = true
 
-[node name="RailTrack_14" type="Path3D" parent="EditorInfr/EditorRails" unique_id=981873887]
+[node name="RailTrack_14" type="Path3D" parent="EditorInfr/EditorRails" unique_id=610916117]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 494.76, 23.76, -919.73)
 curve = SubResource("Curve3D_bs6dt")
 script = ExtResource("5_enohd")
@@ -9908,7 +10179,7 @@ infr_name = "Klausdorf Station Track 1"
 rail_gauge = "1000_MM"
 autosmooth = true
 
-[node name="RailTrack_15" type="Path3D" parent="EditorInfr/EditorRails" unique_id=652625384]
+[node name="RailTrack_15" type="Path3D" parent="EditorInfr/EditorRails" unique_id=360291813]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 494.76, 23.76, -919.73)
 curve = SubResource("Curve3D_3mtwb")
 script = ExtResource("5_enohd")
@@ -9917,7 +10188,7 @@ infr_name = "Klausdorf Station Track 2"
 rail_gauge = "1000_MM"
 autosmooth = true
 
-[node name="RailTrack_16" type="Path3D" parent="EditorInfr/EditorRails" unique_id=770266742]
+[node name="RailTrack_16" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1223060875]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 483.24, 23.54, -895.29)
 curve = SubResource("Curve3D_tgel6")
 script = ExtResource("5_enohd")
@@ -9926,7 +10197,7 @@ infr_name = "Klausdorf Depot Branch"
 rail_gauge = "1000_MM"
 autosmooth = true
 
-[node name="RailTrack_17" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1958721995]
+[node name="RailTrack_17" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1908937695]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1382.57, 24.24, 116.66)
 curve = SubResource("Curve3D_wfyir")
 script = ExtResource("5_enohd")
@@ -9935,7 +10206,7 @@ infr_name = "Damgarten FKB Station Track 1"
 rail_gauge = "1000_MM"
 autosmooth = true
 
-[node name="RailTrack_18" type="Path3D" parent="EditorInfr/EditorRails" unique_id=504282414]
+[node name="RailTrack_18" type="Path3D" parent="EditorInfr/EditorRails" unique_id=633199232]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1382.57, 24.24, 116.66)
 curve = SubResource("Curve3D_vjtep")
 script = ExtResource("5_enohd")
@@ -9944,7 +10215,7 @@ infr_name = "Damgarten FKB Station Track 2"
 rail_gauge = "1000_MM"
 autosmooth = true
 
-[node name="RailTrack_19" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1224993260]
+[node name="RailTrack_19" type="Path3D" parent="EditorInfr/EditorRails" unique_id=344573128]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1382.57, 24.24, 116.66)
 curve = SubResource("Curve3D_1m4pb")
 script = ExtResource("5_enohd")
@@ -9953,7 +10224,7 @@ infr_name = "Damgarten FKB Station Depot"
 rail_gauge = "1000_MM"
 autosmooth = true
 
-[node name="RailTrack_20" type="Path3D" parent="EditorInfr/EditorRails" unique_id=109091759]
+[node name="RailTrack_20" type="Path3D" parent="EditorInfr/EditorRails" unique_id=2129329453]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1450.61, 24.29, 137.46)
 curve = SubResource("Curve3D_ixffc")
 script = ExtResource("5_enohd")
@@ -9962,7 +10233,7 @@ infr_name = "Damgarten FKB Bend"
 rail_gauge = "1000_MM"
 autosmooth = true
 
-[node name="RailTrack_21" type="Path3D" parent="EditorInfr/EditorRails" unique_id=200993190]
+[node name="RailTrack_21" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1495144545]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1567.97, 23.9, 125.61)
 curve = SubResource("Curve3D_iuc3x")
 script = ExtResource("5_enohd")
@@ -9971,7 +10242,7 @@ infr_name = "Damgarten FKB Stretch"
 rail_gauge = "1000_MM"
 autosmooth = true
 
-[node name="RailTrack_22" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1390705463]
+[node name="RailTrack_22" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1703530015]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1507.94, 23.54, -68.97)
 curve = SubResource("Curve3D_mke4n")
 script = ExtResource("5_enohd")
@@ -9980,7 +10251,7 @@ infr_name = "Damgarten <> Saal"
 rail_gauge = "1000_MM"
 autosmooth = true
 
-[node name="RailTrack_23" type="Path3D" parent="EditorInfr/EditorRails" unique_id=68680883]
+[node name="RailTrack_23" type="Path3D" parent="EditorInfr/EditorRails" unique_id=534359494]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1393.64, 23.35, -191.74)
 curve = SubResource("Curve3D_jlvfv")
 script = ExtResource("5_enohd")
@@ -9989,7 +10260,7 @@ infr_name = "Saal Track 1"
 rail_gauge = "1000_MM"
 autosmooth = true
 
-[node name="RailTrack_24" type="Path3D" parent="EditorInfr/EditorRails" unique_id=422735807]
+[node name="RailTrack_24" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1045274083]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1393.64, 23.35, -191.74)
 curve = SubResource("Curve3D_u6lam")
 script = ExtResource("5_enohd")
@@ -9998,7 +10269,7 @@ infr_name = "Saal Track 2"
 rail_gauge = "1000_MM"
 autosmooth = true
 
-[node name="RailTrack_25" type="Path3D" parent="EditorInfr/EditorRails" unique_id=353542500]
+[node name="RailTrack_25" type="Path3D" parent="EditorInfr/EditorRails" unique_id=532472136]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1355.81, 24, -236.47)
 curve = SubResource("Curve3D_arcxg")
 script = ExtResource("5_enohd")
@@ -10007,7 +10278,7 @@ infr_name = "Saal <> Herrmanshof"
 rail_gauge = "1000_MM"
 autosmooth = true
 
-[node name="RailTrack_26" type="Path3D" parent="EditorInfr/EditorRails" unique_id=463526099]
+[node name="RailTrack_26" type="Path3D" parent="EditorInfr/EditorRails" unique_id=441706131]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1123.59, 25.02, -217.38)
 curve = SubResource("Curve3D_ofp20")
 script = ExtResource("5_enohd")
@@ -10016,7 +10287,7 @@ infr_name = "Herrmannshof <> Lüdershagen"
 rail_gauge = "1000_MM"
 autosmooth = true
 
-[node name="RailTrack_27" type="Path3D" parent="EditorInfr/EditorRails" unique_id=2032162232]
+[node name="RailTrack_27" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1580439271]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -903, 25.02, -210.55)
 curve = SubResource("Curve3D_b0p0u")
 script = ExtResource("5_enohd")
@@ -10025,7 +10296,7 @@ infr_name = "Lüdershagen <> Spoldershagen"
 rail_gauge = "1000_MM"
 autosmooth = true
 
-[node name="RailTrack_28" type="Path3D" parent="EditorInfr/EditorRails" unique_id=989627535]
+[node name="RailTrack_28" type="Path3D" parent="EditorInfr/EditorRails" unique_id=262965854]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -733.55, 23.9, -285.36)
 curve = SubResource("Curve3D_ffi3b")
 script = ExtResource("5_enohd")
@@ -10034,7 +10305,7 @@ infr_name = "Spoldershagen Track 1"
 rail_gauge = "1000_MM"
 autosmooth = true
 
-[node name="RailTrack_29" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1759726427]
+[node name="RailTrack_29" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1104947915]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -733.55, 23.9, -285.36)
 curve = SubResource("Curve3D_rd3nb")
 script = ExtResource("5_enohd")
@@ -10043,7 +10314,7 @@ infr_name = "Spoldershagen Track 2"
 rail_gauge = "1000_MM"
 autosmooth = true
 
-[node name="RailTrack_30" type="Path3D" parent="EditorInfr/EditorRails" unique_id=917511030]
+[node name="RailTrack_30" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1156510899]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -703.24, 23.63, -331.9)
 curve = SubResource("Curve3D_rb505")
 script = ExtResource("5_enohd")
@@ -10052,7 +10323,7 @@ infr_name = "Spoldershagen <> Barth Airport"
 rail_gauge = "1000_MM"
 autosmooth = true
 
-[node name="RailTrack_31" type="Path3D" parent="EditorInfr/EditorRails" unique_id=186368060]
+[node name="RailTrack_31" type="Path3D" parent="EditorInfr/EditorRails" unique_id=2127751897]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -559.07, 24.1, -398.85)
 curve = SubResource("Curve3D_d50ma")
 script = ExtResource("5_enohd")
@@ -10061,7 +10332,7 @@ infr_name = "Barth Airport <> Barth Station Fork"
 rail_gauge = "1000_MM"
 autosmooth = true
 
-[node name="RailTrack_32" type="Path3D" parent="EditorInfr/EditorRails" unique_id=61029076]
+[node name="RailTrack_32" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1898380574]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -537.11, 25.73, -484.83)
 curve = SubResource("Curve3D_d54ce")
 script = ExtResource("5_enohd")
@@ -10070,7 +10341,7 @@ infr_name = "Barth Station Ribnitz Exit <> Barth Station Track 1"
 rail_gauge = "1000_MM"
 autosmooth = true
 
-[node name="RailTrack_33" type="Path3D" parent="EditorInfr/EditorRails" unique_id=2104918552]
+[node name="RailTrack_33" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1228936023]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -537.11, 25.73, -484.83)
 curve = SubResource("Curve3D_lpgud")
 script = ExtResource("5_enohd")
@@ -10079,7 +10350,7 @@ infr_name = "Barth Station Ribnitz Exit <> Barth Station Track 2"
 rail_gauge = "1000_MM"
 autosmooth = true
 
-[node name="RailTrack_34" type="Path3D" parent="EditorInfr/EditorRails" unique_id=689630363]
+[node name="RailTrack_34" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1386875744]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -541.16, 25.29, -496.18)
 curve = SubResource("Curve3D_8bmyi")
 script = ExtResource("5_enohd")
@@ -10088,7 +10359,7 @@ infr_name = "Barth Station Track 1"
 rail_gauge = "1000_MM"
 autosmooth = true
 
-[node name="RailTrack_35" type="Path3D" parent="EditorInfr/EditorRails" unique_id=464307202]
+[node name="RailTrack_35" type="Path3D" parent="EditorInfr/EditorRails" unique_id=901723894]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -536.9, 25.35, -497.38)
 curve = SubResource("Curve3D_1afpk")
 script = ExtResource("5_enohd")
@@ -10097,7 +10368,7 @@ infr_name = "Barth Station Track 2"
 rail_gauge = "1000_MM"
 autosmooth = true
 
-[node name="RailTrack_36" type="Path3D" parent="EditorInfr/EditorRails" unique_id=38611901]
+[node name="RailTrack_36" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1749392590]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -536.9, 25.35, -497.38)
 curve = SubResource("Curve3D_w5xvj")
 script = ExtResource("5_enohd")
@@ -10106,7 +10377,7 @@ infr_name = "Barth Station Stralsund Exit <> Barth Station Track 2"
 rail_gauge = "1000_MM"
 autosmooth = true
 
-[node name="RailTrack_37" type="Path3D" parent="EditorInfr/EditorRails" unique_id=619078488]
+[node name="RailTrack_37" type="Path3D" parent="EditorInfr/EditorRails" unique_id=889284851]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -541.16, 25.29, -496.18)
 curve = SubResource("Curve3D_7yaq3")
 script = ExtResource("5_enohd")
@@ -10115,7 +10386,7 @@ infr_name = "Barth Station Stralsund Exit <> Barth Station Track 1"
 rail_gauge = "1000_MM"
 autosmooth = true
 
-[node name="RailTrack_38" type="Path3D" parent="EditorInfr/EditorRails" unique_id=963065328]
+[node name="RailTrack_38" type="Path3D" parent="EditorInfr/EditorRails" unique_id=989962448]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -528.95, 26.39, -479.97)
 curve = SubResource("Curve3D_hj2cb")
 script = ExtResource("5_enohd")
@@ -10124,7 +10395,7 @@ infr_name = "Barth Station Stralsund Exit <> Barth Harbour Fork"
 rail_gauge = "1000_MM"
 autosmooth = true
 
-[node name="RailTrack_39" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1538835354]
+[node name="RailTrack_39" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1037582535]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -488.66, 27.17, -474.28)
 curve = SubResource("Curve3D_lr56e")
 script = ExtResource("5_enohd")
@@ -10133,7 +10404,7 @@ infr_name = "Barth Harbour Fork <> Zipke"
 rail_gauge = "1000_MM"
 autosmooth = true
 
-[node name="RailTrack_40" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1894340465]
+[node name="RailTrack_40" type="Path3D" parent="EditorInfr/EditorRails" unique_id=637771989]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -264.06, 23.28, -476.59)
 curve = SubResource("Curve3D_nw0cf")
 script = ExtResource("5_enohd")
@@ -10142,7 +10413,7 @@ infr_name = "Zipke <> Gr. Kordshagen"
 rail_gauge = "1000_MM"
 autosmooth = true
 
-[node name="RailTrack_41" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1036468989]
+[node name="RailTrack_41" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1123416492]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -106.11, 23.63, -458.26)
 curve = SubResource("Curve3D_u5j3j")
 script = ExtResource("5_enohd")
@@ -10151,7 +10422,7 @@ infr_name = "Gr. Kordshagen Track 1"
 rail_gauge = "1000_MM"
 autosmooth = true
 
-[node name="RailTrack_42" type="Path3D" parent="EditorInfr/EditorRails" unique_id=986834425]
+[node name="RailTrack_42" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1709018250]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -106.11, 23.63, -458.26)
 curve = SubResource("Curve3D_lvjbu")
 script = ExtResource("5_enohd")
@@ -10160,7 +10431,7 @@ infr_name = "Gr. Kordshagen Track 2"
 rail_gauge = "1000_MM"
 autosmooth = true
 
-[node name="RailTrack_43" type="Path3D" parent="EditorInfr/EditorRails" unique_id=140050394]
+[node name="RailTrack_43" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1882428298]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -52.77, 23.63, -454.38)
 curve = SubResource("Curve3D_h86j2")
 script = ExtResource("5_enohd")
@@ -10169,7 +10440,7 @@ infr_name = "Gr. Kordshagen <> Altenpleen Fork"
 rail_gauge = "1000_MM"
 autosmooth = true
 
-[node name="RailTrack_44" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1973545071]
+[node name="RailTrack_44" type="Path3D" parent="EditorInfr/EditorRails" unique_id=944935530]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 828.73, 24.35, -228.85)
 curve = SubResource("Curve3D_vtghl")
 script = ExtResource("5_enohd")
@@ -10178,7 +10449,7 @@ infr_name = "Stralsund HBF Track 2"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_45" type="Path3D" parent="EditorInfr/EditorRails" unique_id=327988885]
+[node name="RailTrack_45" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1037759798]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 825.08, 24.34, -227.28)
 curve = SubResource("Curve3D_wy8pr")
 script = ExtResource("5_enohd")
@@ -10187,7 +10458,7 @@ infr_name = "Stralsund HBF Track 3"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_46" type="Path3D" parent="EditorInfr/EditorRails" unique_id=450195855]
+[node name="RailTrack_46" type="Path3D" parent="EditorInfr/EditorRails" unique_id=441827234]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 824.55, 24.21, -244.99)
 curve = SubResource("Curve3D_aeton")
 script = ExtResource("5_enohd")
@@ -10196,7 +10467,7 @@ infr_name = "Stralsund HBF Track 1"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_47" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1863951427]
+[node name="RailTrack_47" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1127183897]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 781.24, 24.01, -308.01)
 curve = SubResource("Curve3D_3cdxo")
 script = ExtResource("5_enohd")
@@ -10205,7 +10476,7 @@ infr_name = "Stralsund HBF Rostock Exit F"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_48" type="Path3D" parent="EditorInfr/EditorRails" unique_id=386339381]
+[node name="RailTrack_48" type="Path3D" parent="EditorInfr/EditorRails" unique_id=31698318]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 779.23, 24.01, -302.88)
 curve = SubResource("Curve3D_fk7st")
 script = ExtResource("5_enohd")
@@ -10214,7 +10485,7 @@ infr_name = "Stralsund HBF Rostock Exit B"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_49" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1142318493]
+[node name="RailTrack_49" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1245737734]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 774.95, 23.94, -314.81)
 curve = SubResource("Curve3D_lqfiw")
 script = ExtResource("5_enohd")
@@ -10223,7 +10494,7 @@ infr_name = "Stralsund HBF Rostock Exit Cross B"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_50" type="Path3D" parent="EditorInfr/EditorRails" unique_id=527724315]
+[node name="RailTrack_50" type="Path3D" parent="EditorInfr/EditorRails" unique_id=202517015]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 779.23, 24.01, -302.88)
 curve = SubResource("Curve3D_r2xjk")
 script = ExtResource("5_enohd")
@@ -10232,7 +10503,7 @@ infr_name = "Stralsund HBF Rostock Exit Cross B"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_51" type="Path3D" parent="EditorInfr/EditorRails" unique_id=655397376]
+[node name="RailTrack_51" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1661933442]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 762.66, 23.75, -321.39)
 curve = SubResource("Curve3D_cxpjk")
 script = ExtResource("5_enohd")
@@ -10241,7 +10512,7 @@ infr_name = "Stralsund HBF Rostocker Chaussee F"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_52" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1476688386]
+[node name="RailTrack_52" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1662340300]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 761.4, 23.81, -318.1)
 curve = SubResource("Curve3D_bh7jw")
 script = ExtResource("5_enohd")
@@ -10250,7 +10521,7 @@ infr_name = "Stralsund Rostocker Chaussee B"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_53" type="Path3D" parent="EditorInfr/EditorRails" unique_id=458217585]
+[node name="RailTrack_53" type="Path3D" parent="EditorInfr/EditorRails" unique_id=303438755]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 590.27, 26.27, -306.01)
 curve = SubResource("Curve3D_ettbw")
 script = ExtResource("5_enohd")
@@ -10259,7 +10530,7 @@ infr_name = "Langendorf F"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_54" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1058229264]
+[node name="RailTrack_54" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1725389256]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 590.76, 26.33, -301.9)
 curve = SubResource("Curve3D_6gq8q")
 script = ExtResource("5_enohd")
@@ -10268,7 +10539,7 @@ infr_name = "Langendorf B"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_55" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1361356623]
+[node name="RailTrack_55" type="Path3D" parent="EditorInfr/EditorRails" unique_id=931761602]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 404.54, 26.32, -279.62)
 curve = SubResource("Curve3D_u2fet")
 script = ExtResource("5_enohd")
@@ -10277,7 +10548,7 @@ infr_name = "Pantelitz F"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_56" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1846352249]
+[node name="RailTrack_56" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1530416510]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 405.37, 26.32, -275.62)
 curve = SubResource("Curve3D_dxqon")
 script = ExtResource("5_enohd")
@@ -10286,7 +10557,7 @@ infr_name = "Pantelitz B"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_57" type="Path3D" parent="EditorInfr/EditorRails" unique_id=332150615]
+[node name="RailTrack_57" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1375192356]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 275.96, 26.82, -258.97)
 curve = SubResource("Curve3D_cl7g1")
 script = ExtResource("5_enohd")
@@ -10295,7 +10566,7 @@ infr_name = "Martenshagen Station Stralsund Exit F"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_58" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1938511194]
+[node name="RailTrack_58" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1914884818]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 276.04, 26.8, -255)
 curve = SubResource("Curve3D_rxo7v")
 script = ExtResource("5_enohd")
@@ -10304,7 +10575,7 @@ infr_name = "Martenshagen Station Stralsund Exit B"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_59" type="Path3D" parent="EditorInfr/EditorRails" unique_id=698751599]
+[node name="RailTrack_59" type="Path3D" parent="EditorInfr/EditorRails" unique_id=894274716]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 257.7, 27.35, -254.24)
 curve = SubResource("Curve3D_bpycj")
 script = ExtResource("5_enohd")
@@ -10313,7 +10584,7 @@ infr_name = "Martenshagen Station Stralsund Cross F"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_60" type="Path3D" parent="EditorInfr/EditorRails" unique_id=2024119325]
+[node name="RailTrack_60" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1556025378]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 258.04, 27.37, -258.21)
 curve = SubResource("Curve3D_dbngi")
 script = ExtResource("5_enohd")
@@ -10322,7 +10593,7 @@ infr_name = "Martenshagen Station Stralsund Cross B"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_61" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1574133029]
+[node name="RailTrack_61" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1327362744]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 258.04, 27.37, -258.21)
 curve = SubResource("Curve3D_v1sdu")
 script = ExtResource("5_enohd")
@@ -10331,7 +10602,7 @@ infr_name = "Martenshagen Station Track 1"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_62" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1534594]
+[node name="RailTrack_62" type="Path3D" parent="EditorInfr/EditorRails" unique_id=484460162]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 257.7, 27.35, -254.24)
 curve = SubResource("Curve3D_8meak")
 script = ExtResource("5_enohd")
@@ -10340,7 +10611,7 @@ infr_name = "Martenshagen Station Track 2"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_63" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1911830579]
+[node name="RailTrack_63" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1200480337]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 197.66, 26.61, -251.81)
 curve = SubResource("Curve3D_g0w8e")
 script = ExtResource("5_enohd")
@@ -10349,7 +10620,7 @@ infr_name = "Martenshagen Kivitzbarg"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_64" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1129049843]
+[node name="RailTrack_64" type="Path3D" parent="EditorInfr/EditorRails" unique_id=443522161]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45.04, 24.7, -180.87)
 curve = SubResource("Curve3D_in81l")
 script = ExtResource("5_enohd")
@@ -10358,7 +10629,7 @@ infr_name = "Bussin Stretch"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_65" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1668688665]
+[node name="RailTrack_65" type="Path3D" parent="EditorInfr/EditorRails" unique_id=823156450]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -233.71, 24.84, -71.69)
 curve = SubResource("Curve3D_spt44")
 script = ExtResource("5_enohd")
@@ -10367,7 +10638,7 @@ infr_name = "Velgast Station Track 1"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_66" type="Path3D" parent="EditorInfr/EditorRails" unique_id=2048061007]
+[node name="RailTrack_66" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1303745522]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -233.71, 24.84, -71.69)
 curve = SubResource("Curve3D_5jh2f")
 script = ExtResource("5_enohd")
@@ -10376,7 +10647,7 @@ infr_name = "Velgast Station Track 2"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_67" type="Path3D" parent="EditorInfr/EditorRails" unique_id=482653167]
+[node name="RailTrack_67" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1524578474]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -288.14, 24.98, -58.81)
 curve = SubResource("Curve3D_yjw4f")
 script = ExtResource("5_enohd")
@@ -10385,7 +10656,7 @@ infr_name = "Velgast Station Track 1 Rostock Fork"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_68" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1728275219]
+[node name="RailTrack_68" type="Path3D" parent="EditorInfr/EditorRails" unique_id=298841389]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -293.92, 25.02, -52.79)
 curve = SubResource("Curve3D_au574")
 script = ExtResource("5_enohd")
@@ -10394,7 +10665,7 @@ infr_name = "Velgast Station Track 2 Rostock Fork"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_69" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1053053053]
+[node name="RailTrack_69" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1238773523]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -313.73, 25.24, -53.1)
 curve = SubResource("Curve3D_mepfq")
 script = ExtResource("5_enohd")
@@ -10403,7 +10674,7 @@ infr_name = "Velgast <> Buchenhorst"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_70" type="Path3D" parent="EditorInfr/EditorRails" unique_id=257106037]
+[node name="RailTrack_70" type="Path3D" parent="EditorInfr/EditorRails" unique_id=53556279]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -584.45, 24.49, 10.33)
 curve = SubResource("Curve3D_18k1q")
 script = ExtResource("5_enohd")
@@ -10412,7 +10683,7 @@ infr_name = "Buchenhorst Track 1"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_71" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1675371989]
+[node name="RailTrack_71" type="Path3D" parent="EditorInfr/EditorRails" unique_id=2111370906]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -584.45, 24.49, 10.33)
 curve = SubResource("Curve3D_tiotv")
 script = ExtResource("5_enohd")
@@ -10421,7 +10692,7 @@ infr_name = "Buchenhorst Track 2"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_72" type="Path3D" parent="EditorInfr/EditorRails" unique_id=852961250]
+[node name="RailTrack_72" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1161472054]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -652.28, 24.9, 21.32)
 curve = SubResource("Curve3D_ng6kq")
 script = ExtResource("5_enohd")
@@ -10430,7 +10701,7 @@ infr_name = "Buchenhorst <> Langenhanshagen"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_73" type="Path3D" parent="EditorInfr/EditorRails" unique_id=593042622]
+[node name="RailTrack_73" type="Path3D" parent="EditorInfr/EditorRails" unique_id=81223176]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1058.3, 24.07, -443.64)
 curve = SubResource("Curve3D_wibro")
 script = ExtResource("5_enohd")
@@ -10439,7 +10710,7 @@ infr_name = "Altefähr RüKB Station Track 1"
 rail_gauge = "750_MM"
 autosmooth = true
 
-[node name="RailTrack_74" type="Path3D" parent="EditorInfr/EditorRails" unique_id=744152502]
+[node name="RailTrack_74" type="Path3D" parent="EditorInfr/EditorRails" unique_id=18267734]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1061.5, 24.06, -440.9)
 curve = SubResource("Curve3D_k2bw0")
 script = ExtResource("5_enohd")
@@ -10448,7 +10719,7 @@ infr_name = "Altefähr RüKB Station Track 2"
 rail_gauge = "750_MM"
 autosmooth = true
 
-[node name="RailTrack_75" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1683146875]
+[node name="RailTrack_75" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1163925670]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1087.94, 23.53, -463.9)
 curve = SubResource("Curve3D_6cuk2")
 script = ExtResource("5_enohd")
@@ -10457,7 +10728,7 @@ infr_name = "Altefähr <> Gustow"
 rail_gauge = "750_MM"
 autosmooth = true
 
-[node name="RailTrack_76" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1904465801]
+[node name="RailTrack_76" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1512437924]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1259.11, 23.57, -341.27)
 curve = SubResource("Curve3D_v3i3q")
 script = ExtResource("5_enohd")
@@ -10466,7 +10737,7 @@ infr_name = "Gustow Station Track 2"
 rail_gauge = "750_MM"
 autosmooth = true
 
-[node name="RailTrack_77" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1235451693]
+[node name="RailTrack_77" type="Path3D" parent="EditorInfr/EditorRails" unique_id=645574843]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1259.11, 23.57, -341.27)
 curve = SubResource("Curve3D_sxdb2")
 script = ExtResource("5_enohd")
@@ -10475,7 +10746,7 @@ infr_name = "Gustow Station Track 2"
 rail_gauge = "750_MM"
 autosmooth = true
 
-[node name="RailTrack_78" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1918634672]
+[node name="RailTrack_78" type="Path3D" parent="EditorInfr/EditorRails" unique_id=68769733]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1288.8, 23.31, -308.71)
 curve = SubResource("Curve3D_fv07w")
 script = ExtResource("5_enohd")
@@ -10484,43 +10755,39 @@ infr_name = "Gustow <> Poseritz W"
 rail_gauge = "750_MM"
 autosmooth = true
 
-[node name="RailTrack_79" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1742827863]
+[node name="RailTrack_79" type="Path3D" parent="EditorInfr/EditorRails" unique_id=355538889]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1471.7, 23.88, -170.11)
 curve = SubResource("Curve3D_tqwp6")
 script = ExtResource("5_enohd")
 num = 79
-infr_name = "Gustow <> Poseritz E"
+infr_name = "Gustow <> Poseritz"
 rail_gauge = "750_MM"
-autosmooth = true
 
-[node name="RailTrack_80" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1543099537]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1588.04, 24.29, -214.81)
+[node name="RailTrack_80" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1934027733]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1546, 24.0151, -210.079)
 curve = SubResource("Curve3D_pcjpy")
 script = ExtResource("5_enohd")
 num = 80
 infr_name = "Poseritz Station Track 1"
 rail_gauge = "750_MM"
-autosmooth = true
 
-[node name="RailTrack_81" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1807173657]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1588.04, 24.29, -214.81)
+[node name="RailTrack_81" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1099655359]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1546, 24.0151, -210.079)
 curve = SubResource("Curve3D_rgvqd")
 script = ExtResource("5_enohd")
 num = 81
 infr_name = "Poseritz Station Track 2"
 rail_gauge = "750_MM"
-autosmooth = true
 
-[node name="RailTrack_82" type="Path3D" parent="EditorInfr/EditorRails" unique_id=738570140]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1607.51, 24.78, -262.23)
+[node name="RailTrack_82" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1561941405]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1596, 24.6402, -275.1955)
 curve = SubResource("Curve3D_t8mpr")
 script = ExtResource("5_enohd")
 num = 82
 infr_name = "Poseritz <> Warksow"
 rail_gauge = "750_MM"
-autosmooth = true
 
-[node name="RailTrack_83" type="Path3D" parent="EditorInfr/EditorRails" unique_id=623304611]
+[node name="RailTrack_83" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1248882371]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1087.94, 23.53, -463.9)
 curve = SubResource("Curve3D_0haro")
 script = ExtResource("5_enohd")
@@ -10529,7 +10796,7 @@ infr_name = "Altefähr RüKB Depot"
 rail_gauge = "750_MM"
 autosmooth = true
 
-[node name="RailTrack_84" type="Path3D" parent="EditorInfr/EditorRails" unique_id=193254499]
+[node name="RailTrack_84" type="Path3D" parent="EditorInfr/EditorRails" unique_id=233991593]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 838.2, 23.81, -285.1)
 curve = SubResource("Curve3D_4disb")
 script = ExtResource("5_enohd")
@@ -10538,7 +10805,7 @@ infr_name = "Stralsund FKB-N Depot"
 rail_gauge = "1000_MM"
 autosmooth = true
 
-[node name="RailTrack_85" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1971048254]
+[node name="RailTrack_85" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1202837684]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -886.67, 24.64, 59.35)
 curve = SubResource("Curve3D_pkxcc")
 script = ExtResource("5_enohd")
@@ -10547,7 +10814,7 @@ infr_name = "Langenmannshagen <> Altenwillershagen"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_86" type="Path3D" parent="EditorInfr/EditorRails" unique_id=191513985]
+[node name="RailTrack_86" type="Path3D" parent="EditorInfr/EditorRails" unique_id=2107226950]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1056.5, 24.8, 88.72)
 curve = SubResource("Curve3D_m0qbq")
 script = ExtResource("5_enohd")
@@ -10556,7 +10823,7 @@ infr_name = "Altenwillershagen Station Track 1"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_87" type="Path3D" parent="EditorInfr/EditorRails" unique_id=635783099]
+[node name="RailTrack_87" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1325863582]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1056.5, 24.8, 88.72)
 curve = SubResource("Curve3D_f2u0s")
 script = ExtResource("5_enohd")
@@ -10565,7 +10832,7 @@ infr_name = "Altenwillershagen Station Track 2"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_88" type="Path3D" parent="EditorInfr/EditorRails" unique_id=355044268]
+[node name="RailTrack_88" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1038400806]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1119.01, 25.1, 96.77)
 curve = SubResource("Curve3D_75i27")
 script = ExtResource("5_enohd")
@@ -10574,7 +10841,7 @@ infr_name = "Altenwillershagen <> Damgarten"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_89" type="Path3D" parent="EditorInfr/EditorRails" unique_id=310293847]
+[node name="RailTrack_89" type="Path3D" parent="EditorInfr/EditorRails" unique_id=161721323]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1351.79, 24.59, 137.98)
 curve = SubResource("Curve3D_0esy3")
 script = ExtResource("5_enohd")
@@ -10583,7 +10850,7 @@ infr_name = "Damgarten DR Station Track 1"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_90" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1316532483]
+[node name="RailTrack_90" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1706506229]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1351.79, 24.59, 137.98)
 curve = SubResource("Curve3D_lj2ud")
 script = ExtResource("5_enohd")
@@ -10592,7 +10859,7 @@ infr_name = "Damgarten DR Station Track 2"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_91" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1220422731]
+[node name="RailTrack_91" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1431009161]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1435.33, 24.54, 163.3)
 curve = SubResource("Curve3D_j74m4")
 script = ExtResource("5_enohd")
@@ -10601,7 +10868,7 @@ infr_name = "Damgarten Station <> Bridge"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_92" type="Path3D" parent="EditorInfr/EditorRails" unique_id=280237739]
+[node name="RailTrack_92" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1553460690]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1538.82, 23.37, 198.99)
 curve = SubResource("Curve3D_50ail")
 script = ExtResource("5_enohd")
@@ -10610,7 +10877,7 @@ infr_name = "Ribnitz-Damgarten Bridge"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_93" type="Path3D" parent="EditorInfr/EditorRails" unique_id=320406687]
+[node name="RailTrack_93" type="Path3D" parent="EditorInfr/EditorRails" unique_id=676962492]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1557.29, 23.53, 215.89)
 curve = SubResource("Curve3D_tdmfb")
 script = ExtResource("5_enohd")
@@ -10619,7 +10886,7 @@ infr_name = "Ribnitz Bridge <> Station"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_94" type="Path3D" parent="EditorInfr/EditorRails" unique_id=473071094]
+[node name="RailTrack_94" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1841920253]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1618.77, 23.96, 251.8)
 curve = SubResource("Curve3D_k4qpr")
 script = ExtResource("5_enohd")
@@ -10628,7 +10895,7 @@ infr_name = "Ribnitz Station Track 1"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_95" type="Path3D" parent="EditorInfr/EditorRails" unique_id=946386404]
+[node name="RailTrack_95" type="Path3D" parent="EditorInfr/EditorRails" unique_id=301596024]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1618.77, 23.96, 251.8)
 curve = SubResource("Curve3D_vtocp")
 script = ExtResource("5_enohd")
@@ -10637,7 +10904,7 @@ infr_name = "Ribnitz Station Track 2"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_96" type="Path3D" parent="EditorInfr/EditorRails" unique_id=2089690576]
+[node name="RailTrack_96" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1304630294]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1618.77, 23.96, 251.8)
 curve = SubResource("Curve3D_c5a35")
 script = ExtResource("5_enohd")
@@ -10646,7 +10913,7 @@ infr_name = "Ribnitz Station Track 3"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_97" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1143494065]
+[node name="RailTrack_97" type="Path3D" parent="EditorInfr/EditorRails" unique_id=650707144]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1688.55, 24.14, 266.08)
 curve = SubResource("Curve3D_vgas5")
 script = ExtResource("5_enohd")
@@ -10655,7 +10922,7 @@ infr_name = "Ribnitz Station <> Fork"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_98" type="Path3D" parent="EditorInfr/EditorRails" unique_id=2107463738]
+[node name="RailTrack_98" type="Path3D" parent="EditorInfr/EditorRails" unique_id=761194293]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1711.78, 24.67, 271.23)
 curve = SubResource("Curve3D_qtjih")
 script = ExtResource("5_enohd")
@@ -10664,7 +10931,7 @@ infr_name = "Ribnitz Fork <> Exit"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_99" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1590682306]
+[node name="RailTrack_99" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1095661881]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1711.78, 24.67, 271.23)
 curve = SubResource("Curve3D_ru6th")
 script = ExtResource("5_enohd")
@@ -10673,7 +10940,7 @@ infr_name = "Ribnitz Fork <> Industry"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_100" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1493819575]
+[node name="RailTrack_100" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1792533372]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 828.73, 24.35, -228.85)
 curve = SubResource("Curve3D_gy57m")
 script = ExtResource("5_enohd")
@@ -10682,7 +10949,7 @@ infr_name = "Stralsund Station Exit 1&2"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_101" type="Path3D" parent="EditorInfr/EditorRails" unique_id=676862306]
+[node name="RailTrack_101" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1233770266]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 825.08, 24.34, -227.28)
 curve = SubResource("Curve3D_k806a")
 script = ExtResource("5_enohd")
@@ -10691,7 +10958,7 @@ infr_name = "Stralsund Station Exit 3"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_102" type="Path3D" parent="EditorInfr/EditorRails" unique_id=2042060049]
+[node name="RailTrack_102" type="Path3D" parent="EditorInfr/EditorRails" unique_id=905038955]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 855.82, 25.18, -187.36)
 curve = SubResource("Curve3D_mb4mh")
 script = ExtResource("5_enohd")
@@ -10700,7 +10967,7 @@ infr_name = "Stralsund South <> Harbour Fork"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_103" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1737907631]
+[node name="RailTrack_103" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1168115930]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 825.08, 24.34, -227.28)
 curve = SubResource("Curve3D_6tm4f")
 script = ExtResource("5_enohd")
@@ -10709,7 +10976,7 @@ infr_name = "Stralsund HBF Southern Diagonale"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_104" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1386175623]
+[node name="RailTrack_104" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1632281039]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 841.12, 24.72, -209.36)
 curve = SubResource("Curve3D_xtuhq")
 script = ExtResource("5_enohd")
@@ -10718,7 +10985,7 @@ infr_name = "Stralsund Triangle Mainline F"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_105" type="Path3D" parent="EditorInfr/EditorRails" unique_id=868807121]
+[node name="RailTrack_105" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1406529711]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 837.73, 24.72, -207.31)
 curve = SubResource("Curve3D_23ipk")
 script = ExtResource("5_enohd")
@@ -10727,7 +10994,7 @@ infr_name = "Stralsund Triangle Mainline B"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_106" type="Path3D" parent="EditorInfr/EditorRails" unique_id=2135080024]
+[node name="RailTrack_106" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1435562296]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 761.4, 23.81, -318.1)
 curve = SubResource("Curve3D_4wwcn")
 script = ExtResource("5_enohd")
@@ -10736,7 +11003,7 @@ infr_name = "Stralsund Triangle Mainline B"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_107" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1162747708]
+[node name="RailTrack_107" type="Path3D" parent="EditorInfr/EditorRails" unique_id=669298045]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 859.32, 25.12, -176.61)
 curve = SubResource("Curve3D_cfkvp")
 script = ExtResource("5_enohd")
@@ -10745,7 +11012,7 @@ infr_name = "Stralsund Triangle <> Depot B"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_108" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1117072176]
+[node name="RailTrack_108" type="Path3D" parent="EditorInfr/EditorRails" unique_id=605771254]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 877.95, 24.92, -149.91)
 curve = SubResource("Curve3D_t3tsm")
 script = ExtResource("5_enohd")
@@ -10754,7 +11021,7 @@ infr_name = "Stralsund South F"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_109" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1367737964]
+[node name="RailTrack_109" type="Path3D" parent="EditorInfr/EditorRails" unique_id=704549281]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 892.07, 25.14, -94.85)
 curve = SubResource("Curve3D_7v1u5")
 script = ExtResource("5_enohd")
@@ -10763,7 +11030,7 @@ infr_name = "Stralsund DR Depot"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_110" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1436106701]
+[node name="RailTrack_110" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1603833742]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -716.4, 24.97, -316.61)
 curve = SubResource("Curve3D_egcno")
 script = ExtResource("5_enohd")
@@ -10772,7 +11039,7 @@ infr_name = "Feldbahn Spoldershagen Loading"
 rail_gauge = "600_MM"
 autosmooth = true
 
-[node name="RailTrack_111" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1441541204]
+[node name="RailTrack_111" type="Path3D" parent="EditorInfr/EditorRails" unique_id=274284212]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -724.13, 24.48, -236.78)
 curve = SubResource("Curve3D_ubi7i")
 script = ExtResource("5_enohd")
@@ -10781,7 +11048,7 @@ infr_name = "Feldbahn Spoldershagen <> Martenshagen"
 rail_gauge = "600_MM"
 autosmooth = true
 
-[node name="RailTrack_112" type="Path3D" parent="EditorInfr/EditorRails" unique_id=562292990]
+[node name="RailTrack_112" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1641467275]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -734.66, 25.51, -161.96)
 curve = SubResource("Curve3D_aawjy")
 script = ExtResource("5_enohd")
@@ -10790,7 +11057,7 @@ infr_name = "Feldbahn Martenshagen Fork <> Farm"
 rail_gauge = "600_MM"
 autosmooth = true
 
-[node name="RailTrack_113" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1888855856]
+[node name="RailTrack_113" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1866973223]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -734.66, 25.51, -161.96)
 curve = SubResource("Curve3D_f7ej8")
 script = ExtResource("5_enohd")
@@ -10799,7 +11066,7 @@ infr_name = "Feldbahn Martenshagen Fork <> Depot"
 rail_gauge = "600_MM"
 autosmooth = true
 
-[node name="RailTrack_114" type="Path3D" parent="EditorInfr/EditorRails" unique_id=302496082]
+[node name="RailTrack_114" type="Path3D" parent="EditorInfr/EditorRails" unique_id=663052145]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 825.08, 24.34, -227.28)
 curve = SubResource("Curve3D_vx77d")
 script = ExtResource("5_enohd")
@@ -10808,7 +11075,7 @@ infr_name = "Stralsund HBF Track 3 <> Harbour Curve"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_115" type="Path3D" parent="EditorInfr/EditorRails" unique_id=555235082]
+[node name="RailTrack_115" type="Path3D" parent="EditorInfr/EditorRails" unique_id=655795039]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 828.73, 24.35, -228.85)
 curve = SubResource("Curve3D_knfid")
 script = ExtResource("5_enohd")
@@ -10817,7 +11084,7 @@ infr_name = "Stralsund HBF Track 1&2 <> Harbour Curve"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_116" type="Path3D" parent="EditorInfr/EditorRails" unique_id=231590343]
+[node name="RailTrack_116" type="Path3D" parent="EditorInfr/EditorRails" unique_id=125048159]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 843.83, 24.6, -223.55)
 curve = SubResource("Curve3D_1kich")
 script = ExtResource("5_enohd")
@@ -10826,7 +11093,7 @@ infr_name = "Stralsund Harbour Curve <> Harbour Fork"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_117" type="Path3D" parent="EditorInfr/EditorRails" unique_id=75301976]
+[node name="RailTrack_117" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1413700265]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 864.95, 24.26, -234.64)
 curve = SubResource("Curve3D_x8dmu")
 script = ExtResource("5_enohd")
@@ -10835,7 +11102,7 @@ infr_name = "Stralsund City Stretch"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_118" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1388612630]
+[node name="RailTrack_118" type="Path3D" parent="EditorInfr/EditorRails" unique_id=190967494]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 904.48, 23.48, -304.83)
 curve = SubResource("Curve3D_g1drk")
 script = ExtResource("5_enohd")
@@ -10844,7 +11111,7 @@ infr_name = "Stralsund Harbour Track"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_119" type="Path3D" parent="EditorInfr/EditorRails" unique_id=339374839]
+[node name="RailTrack_119" type="Path3D" parent="EditorInfr/EditorRails" unique_id=778492164]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 904.48, 23.48, -304.83)
 curve = SubResource("Curve3D_26706")
 script = ExtResource("5_enohd")
@@ -10853,7 +11120,7 @@ infr_name = "Stralsund Rügendamm Entry S"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_120" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1153305833]
+[node name="RailTrack_120" type="Path3D" parent="EditorInfr/EditorRails" unique_id=719103915]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 921.45, 23.7, -321.55)
 curve = SubResource("Curve3D_h3ri6")
 script = ExtResource("5_enohd")
@@ -10862,7 +11129,7 @@ infr_name = "Stralsund Rügendamm Bridge S"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_121" type="Path3D" parent="EditorInfr/EditorRails" unique_id=935415953]
+[node name="RailTrack_121" type="Path3D" parent="EditorInfr/EditorRails" unique_id=223608621]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 939.21, 23.76, -338.82)
 curve = SubResource("Curve3D_w3cgs")
 script = ExtResource("5_enohd")
@@ -10871,7 +11138,7 @@ infr_name = "Stralsund Rügendamm Dänholm"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_122" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1183962181]
+[node name="RailTrack_122" type="Path3D" parent="EditorInfr/EditorRails" unique_id=650245271]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 971.72, 23.7, -369.6)
 curve = SubResource("Curve3D_bxrwr")
 script = ExtResource("5_enohd")
@@ -10880,7 +11147,7 @@ infr_name = "Stralsund Rügendamm Bridge N"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_123" type="Path3D" parent="EditorInfr/EditorRails" unique_id=922174850]
+[node name="RailTrack_123" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1638479800]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1022.28, 23.6, -425.12)
 curve = SubResource("Curve3D_mfejw")
 script = ExtResource("5_enohd")
@@ -10889,7 +11156,7 @@ infr_name = "Altefähr DR Station Track 1"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_124" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1338913508]
+[node name="RailTrack_124" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1079433427]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1022.28, 23.6, -425.12)
 curve = SubResource("Curve3D_s2q7b")
 script = ExtResource("5_enohd")
@@ -10898,7 +11165,7 @@ infr_name = "Altefähr DR Station Track 2"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_125" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1735994046]
+[node name="RailTrack_125" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1677593241]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1083.78, 23.54, -485.97)
 curve = SubResource("Curve3D_pep3s")
 script = ExtResource("5_enohd")
@@ -10907,7 +11174,7 @@ infr_name = "Altefähr <> Rambin Entry"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_126" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1912022871]
+[node name="RailTrack_126" type="Path3D" parent="EditorInfr/EditorRails" unique_id=520818897]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1211.55, 24.48, -623.94)
 curve = SubResource("Curve3D_vhnsq")
 script = ExtResource("5_enohd")
@@ -10916,7 +11183,7 @@ infr_name = "Rambin Station"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_127" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1994165280]
+[node name="RailTrack_127" type="Path3D" parent="EditorInfr/EditorRails" unique_id=446154796]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 877.95, 24.92, -149.91)
 curve = SubResource("Curve3D_krjl4")
 script = ExtResource("5_enohd")
@@ -10925,7 +11192,7 @@ infr_name = "Stralsund South Thing"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_128" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1015298349]
+[node name="RailTrack_128" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1511125367]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 888.52, 24.82, -134.88)
 curve = SubResource("Curve3D_cjqq6")
 script = ExtResource("5_enohd")
@@ -10934,7 +11201,7 @@ infr_name = "Stralsund South Thing"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_129" type="Path3D" parent="EditorInfr/EditorRails" unique_id=362886872]
+[node name="RailTrack_129" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1620119478]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 888.52, 24.82, -134.88)
 curve = SubResource("Curve3D_phcsq")
 script = ExtResource("5_enohd")
@@ -10943,7 +11210,7 @@ infr_name = "Stralsund South Thing"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_130" type="Path3D" parent="EditorInfr/EditorRails" unique_id=512457457]
+[node name="RailTrack_130" type="Path3D" parent="EditorInfr/EditorRails" unique_id=943993086]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 892.07, 25.14, -94.85)
 curve = SubResource("Curve3D_daj1c")
 script = ExtResource("5_enohd")
@@ -10952,7 +11219,7 @@ infr_name = "Stralsund <> Voigdehagen"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_131" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1438098932]
+[node name="RailTrack_131" type="Path3D" parent="EditorInfr/EditorRails" unique_id=395758600]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -293.92, 25.02, -52.79)
 curve = SubResource("Curve3D_ie78j")
 script = ExtResource("5_enohd")
@@ -10961,7 +11228,7 @@ infr_name = "Velgast Sternhagen Curve"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_132" type="Path3D" parent="EditorInfr/EditorRails" unique_id=836418052]
+[node name="RailTrack_132" type="Path3D" parent="EditorInfr/EditorRails" unique_id=807385568]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -288.14, 24.98, -58.81)
 curve = SubResource("Curve3D_ul7kk")
 script = ExtResource("5_enohd")
@@ -10970,7 +11237,7 @@ infr_name = "Velgast <> Saatel Curve"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_133" type="Path3D" parent="EditorInfr/EditorRails" unique_id=434812895]
+[node name="RailTrack_133" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1155652597]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -370.64, 23.63, -227.36)
 curve = SubResource("Curve3D_ry4jd")
 script = ExtResource("5_enohd")
@@ -10979,7 +11246,7 @@ infr_name = "Saatel <> Kenz"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_134" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1859505945]
+[node name="RailTrack_134" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1151193017]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -493.05, 24.81, -357.6)
 curve = SubResource("Curve3D_8id34")
 script = ExtResource("5_enohd")
@@ -10988,7 +11255,7 @@ infr_name = "Kenz <> Barth Stationm Fork"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_135" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1297339452]
+[node name="RailTrack_135" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1670206456]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -539.41, 25.14, -444.6)
 curve = SubResource("Curve3D_ilm8h")
 script = ExtResource("5_enohd")
@@ -10997,7 +11264,7 @@ infr_name = "Barth DR Station Track 1"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_136" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1322131913]
+[node name="RailTrack_136" type="Path3D" parent="EditorInfr/EditorRails" unique_id=224926020]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -539.41, 25.14, -444.6)
 curve = SubResource("Curve3D_d1r2d")
 script = ExtResource("5_enohd")
@@ -11006,7 +11273,7 @@ infr_name = "Barth DR Station Track 2"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_137" type="Path3D" parent="EditorInfr/EditorRails" unique_id=101827185]
+[node name="RailTrack_137" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1291991127]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -577.56, 23.91, -541.01)
 curve = SubResource("Curve3D_o2xqk")
 script = ExtResource("5_enohd")
@@ -11015,7 +11282,7 @@ infr_name = "Barth Station <> Settlement"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_138" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1602338273]
+[node name="RailTrack_138" type="Path3D" parent="EditorInfr/EditorRails" unique_id=596673507]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1331.71, 23.7, -665.77)
 curve = SubResource("Curve3D_ff5oe")
 script = ExtResource("5_enohd")
@@ -11024,7 +11291,7 @@ infr_name = "Drawn rail"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_139" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1031263653]
+[node name="RailTrack_139" type="Path3D" parent="EditorInfr/EditorRails" unique_id=698184601]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1441.91, 24.63, -673.85)
 curve = SubResource("Curve3D_8cagt")
 script = ExtResource("5_enohd")
@@ -11033,7 +11300,7 @@ infr_name = "Drawn rail"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_140" type="Path3D" parent="EditorInfr/EditorRails" unique_id=2005906481]
+[node name="RailTrack_140" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1640895486]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1560.17, 23.77, -687.75)
 curve = SubResource("Curve3D_idqx7")
 script = ExtResource("5_enohd")
@@ -11042,7 +11309,7 @@ infr_name = "Drawn rail"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_141" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1085563703]
+[node name="RailTrack_141" type="Path3D" parent="EditorInfr/EditorRails" unique_id=567269251]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1578.25, 23.82, -689.35)
 curve = SubResource("Curve3D_176de")
 script = ExtResource("5_enohd")
@@ -11051,7 +11318,7 @@ infr_name = "Drawn rail"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_142" type="Path3D" parent="EditorInfr/EditorRails" unique_id=437339132]
+[node name="RailTrack_142" type="Path3D" parent="EditorInfr/EditorRails" unique_id=333744144]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1578.25, 23.82, -689.35)
 curve = SubResource("Curve3D_8ewd4")
 script = ExtResource("5_enohd")
@@ -11060,7 +11327,7 @@ infr_name = "Drawn rail"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_143" type="Path3D" parent="EditorInfr/EditorRails" unique_id=858382330]
+[node name="RailTrack_143" type="Path3D" parent="EditorInfr/EditorRails" unique_id=120588140]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1560.17, 23.77, -687.75)
 curve = SubResource("Curve3D_7lby4")
 script = ExtResource("5_enohd")
@@ -11069,7 +11336,7 @@ infr_name = "Drawn rail"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_144" type="Path3D" parent="EditorInfr/EditorRails" unique_id=912524804]
+[node name="RailTrack_144" type="Path3D" parent="EditorInfr/EditorRails" unique_id=448303851]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1638.23, 24.01, -702.42)
 curve = SubResource("Curve3D_s7ft1")
 script = ExtResource("5_enohd")
@@ -11078,7 +11345,7 @@ infr_name = "Drawn rail"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_145" type="Path3D" parent="EditorInfr/EditorRails" unique_id=149053645]
+[node name="RailTrack_145" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1619222125]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1723.99, 23.93, -753.91)
 curve = SubResource("Curve3D_4qqci")
 script = ExtResource("5_enohd")
@@ -11087,7 +11354,7 @@ infr_name = "Drawn rail"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
-[node name="RailTrack_146" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1792204458]
+[node name="RailTrack_146" type="Path3D" parent="EditorInfr/EditorRails" unique_id=193359276]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -233.71, 24.84, -71.69)
 curve = SubResource("Curve3D_ao8yl")
 script = ExtResource("5_enohd")
@@ -11096,11 +11363,196 @@ infr_name = "Drawn rail"
 rail_gauge = "NORMAL_GAUGE"
 autosmooth = true
 
+[node name="RailTrack_147" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1620184163]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2338.93, 29.51, -778.56)
+curve = SubResource("Curve3D_bwrdn")
+script = ExtResource("5_enohd")
+num = 147
+infr_name = "Drawn rail"
+rail_gauge = "750_MM"
+autosmooth = true
+
+[node name="RailTrack_148" type="Path3D" parent="EditorInfr/EditorRails" unique_id=335557072]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2345.8, 25.92, -760.22)
+curve = SubResource("Curve3D_auaib")
+script = ExtResource("5_enohd")
+num = 148
+infr_name = "Drawn rail"
+rail_gauge = "NORMAL_GAUGE"
+autosmooth = true
+
+[node name="RailTrack_149" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1423968337]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2356.97, 29.2, -760.75)
+curve = SubResource("Curve3D_67awu")
+script = ExtResource("5_enohd")
+num = 149
+infr_name = "Drawn rail"
+rail_gauge = "750_MM"
+autosmooth = true
+
+[node name="RailTrack_150" type="Path3D" parent="EditorInfr/EditorRails" unique_id=680459249]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2359.44, 26.51, -736.04)
+curve = SubResource("Curve3D_yvd2a")
+script = ExtResource("5_enohd")
+num = 150
+infr_name = "Drawn rail"
+rail_gauge = "750_MM"
+autosmooth = true
+
+[node name="RailTrack_151" type="Path3D" parent="EditorInfr/EditorRails" unique_id=43052009]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2359.44, 26.51, -736.04)
+curve = SubResource("Curve3D_kbq70")
+script = ExtResource("5_enohd")
+num = 151
+infr_name = "Putbus Schmalspur – Einfahrt"
+rail_gauge = "750_MM"
+autosmooth = true
+
+[node name="RailTrack_152" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1241925526]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2359.2, 26.17, -724)
+curve = SubResource("Curve3D_tmytk")
+script = ExtResource("5_enohd")
+num = 152
+infr_name = "Putbus Schmalspur – Gleis 1"
+rail_gauge = "750_MM"
+autosmooth = true
+
+[node name="RailTrack_153" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1617116052]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2359.2, 26.17, -724)
+curve = SubResource("Curve3D_i34ri")
+script = ExtResource("5_enohd")
+num = 153
+infr_name = "Putbus Schmalspur – Gleis 2"
+rail_gauge = "750_MM"
+autosmooth = true
+
+[node name="RailTrack_154" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1054354861]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2345.8, 25.92, -760.22)
+curve = SubResource("Curve3D_cy5qy")
+script = ExtResource("5_enohd")
+num = 154
+infr_name = "Putbus Normalspur – Bahnhof"
+rail_gauge = "NORMAL_GAUGE"
+autosmooth = true
+
+[node name="RailTrack_155" type="Path3D" parent="EditorInfr/EditorRails" unique_id=190090016]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2359.2, 26.25, -724)
+curve = SubResource("Curve3D_ht3f4")
+script = ExtResource("5_enohd")
+num = 155
+infr_name = "Drawn rail"
+rail_gauge = "NORMAL_GAUGE"
+autosmooth = true
+
+[node name="RailTrack_156" type="Path3D" parent="EditorInfr/EditorRails" unique_id=562024548]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1799.78, 24.81, -445.92)
+curve = SubResource("Curve3D_garz_156")
+script = ExtResource("5_enohd")
+num = 156
+infr_name = "Garz – Richtung Garz West"
+rail_gauge = "750_MM"
+
+[node name="RailTrack_157" type="Path3D" parent="EditorInfr/EditorRails" unique_id=1737657751]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1810.83, 24.72, -450.61)
+curve = SubResource("Curve3D_garz_157")
+script = ExtResource("5_enohd")
+num = 157
+infr_name = "Garz – Bahnsteiggleis"
+rail_gauge = "750_MM"
+
+[node name="RailTrack_158" type="Path3D" parent="EditorInfr/EditorRails" unique_id=117344660]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1810.83, 24.72, -450.61)
+curve = SubResource("Curve3D_garz_158")
+script = ExtResource("5_enohd")
+num = 158
+infr_name = "Garz – Ausweichgleis"
+rail_gauge = "750_MM"
+
+[node name="RailTrack_159" type="Path3D" parent="EditorInfr/EditorRails" unique_id=2049247177]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1888.17, 24.96, -483.39)
+curve = SubResource("Curve3D_garz_159")
+script = ExtResource("5_enohd")
+num = 159
+infr_name = "Garz – Richtung Putbus"
+rail_gauge = "750_MM"
+
+[node name="RailTrack_164" type="Path3D" parent="EditorInfr/EditorRails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1683.7681, 25.8522, -275.865)
+curve = SubResource("Curve3D_warksow_puddemin_164")
+script = ExtResource("5_enohd")
+num = 164
+infr_name = "Warksow <> Puddemin"
+rail_gauge = "750_MM"
+
+[node name="RailTrack_165" type="Path3D" parent="EditorInfr/EditorRails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1881.6538, 24.3, -224.8561)
+curve = SubResource("Curve3D_puddemin_165")
+script = ExtResource("5_enohd")
+num = 165
+infr_name = "Puddemin – Kreidebollwerk"
+rail_gauge = "750_MM"
+
+[node name="RailTrack_167" type="Path3D" parent="EditorInfr/EditorRails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1904.8137, 24.7385, -253.9495)
+curve = SubResource("Curve3D_puddemin_garz_167")
+script = ExtResource("5_enohd")
+num = 167
+infr_name = "Puddemin <> Garz – 1"
+rail_gauge = "750_MM"
+
+[node name="RailTrack_168" type="Path3D" parent="EditorInfr/EditorRails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1836.0343, 23.7529, -348.5122)
+curve = SubResource("Curve3D_puddemin_garz_168")
+script = ExtResource("5_enohd")
+num = 168
+infr_name = "Puddemin <> Garz – 2"
+rail_gauge = "750_MM"
+
+[node name="RailTrack_166" type="Path3D" parent="EditorInfr/EditorRails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1881.6538, 24.3, -224.8561)
+curve = SubResource("Curve3D_puddemin_166")
+script = ExtResource("5_enohd")
+num = 166
+infr_name = "Puddemin – Richtung Garz"
+rail_gauge = "750_MM"
+
+[node name="RailTrack_161" type="Path3D" parent="EditorInfr/EditorRails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1802, 23.262, -195.2291)
+curve = SubResource("Curve3D_puddemin_halt")
+script = ExtResource("5_enohd")
+num = 161
+infr_name = "Puddemin – Haltepunkt"
+rail_gauge = "750_MM"
+
+[node name="RailTrack_160" type="Path3D" parent="EditorInfr/EditorRails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1899.22, 24.61, -488.08)
+curve = SubResource("Curve3D_garz_putbus_160")
+script = ExtResource("5_enohd")
+num = 160
+infr_name = "Garz <> Putbus – 1"
+rail_gauge = "750_MM"
+
+[node name="RailTrack_162" type="Path3D" parent="EditorInfr/EditorRails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1952.33, 26.94, -633.05)
+curve = SubResource("Curve3D_garz_putbus_162")
+script = ExtResource("5_enohd")
+num = 162
+infr_name = "Garz <> Putbus – 2"
+rail_gauge = "750_MM"
+
+[node name="RailTrack_163" type="Path3D" parent="EditorInfr/EditorRails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2165.86, 28.52, -766.5)
+curve = SubResource("Curve3D_garz_putbus_163")
+script = ExtResource("5_enohd")
+num = 163
+infr_name = "Garz <> Putbus – 3"
+rail_gauge = "750_MM"
+
 [node name="EditorStops" type="Node3D" parent="." unique_id=247676361]
 
 [node name="RoadStop_1" parent="EditorStops" unique_id=703079687 instance=ExtResource("8_sfi3o")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 873.01, 38.760002, -347.27)
-texture = SubResource("ViewportTexture_nt5iv")
+texture = SubResource("ViewportTexture_rph8o")
 station_name = "Hafen"
 metadata/stop_num = 1
 metadata/interchange_num = 1
@@ -11109,7 +11561,7 @@ metadata/node_index = 3
 
 [node name="RailStop_7" parent="EditorStops" unique_id=116938041 instance=ExtResource("8_sfi3o")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 878.14, 38.22, -359.23)
-texture = SubResource("ViewportTexture_7kf6w")
+texture = SubResource("ViewportTexture_sfi3o")
 station_name = "Hafen"
 metadata/stop_num = 7
 metadata/interchange_num = 1
@@ -11118,7 +11570,7 @@ metadata/node_index = 5
 
 [node name="RailStop_2" parent="EditorStops" unique_id=984232499 instance=ExtResource("8_sfi3o")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 822.71, 38.45, -301.96)
-texture = SubResource("ViewportTexture_l762k")
+texture = SubResource("ViewportTexture_nt5iv")
 station_name = "HBF"
 metadata/stop_num = 2
 metadata/interchange_num = 2
@@ -11127,7 +11579,7 @@ metadata/node_index = 2
 
 [node name="RoadStop_3" parent="EditorStops" unique_id=416308588 instance=ExtResource("8_sfi3o")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 817.12, 38.92, -297.81)
-texture = SubResource("ViewportTexture_xumf5")
+texture = SubResource("ViewportTexture_7kf6w")
 station_name = "HBF"
 metadata/stop_num = 3
 metadata/interchange_num = 2
@@ -11136,7 +11588,7 @@ metadata/node_index = 4
 
 [node name="RailStop_4" parent="EditorStops" unique_id=1005758035 instance=ExtResource("8_sfi3o")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 802.39, 39.09, -273.86)
-texture = SubResource("ViewportTexture_niftr")
+texture = SubResource("ViewportTexture_l762k")
 station_name = "HBF"
 metadata/stop_num = 4
 metadata/interchange_num = 2
@@ -11145,7 +11597,7 @@ metadata/node_index = 3
 
 [node name="RailStop_5" parent="EditorStops" unique_id=1979405483 instance=ExtResource("8_sfi3o")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 809.13, 39.14, -249.51)
-texture = SubResource("ViewportTexture_jkgqr")
+texture = SubResource("ViewportTexture_xumf5")
 station_name = "HBF"
 metadata/stop_num = 5
 metadata/interchange_num = 2
@@ -11154,7 +11606,7 @@ metadata/node_index = 2
 
 [node name="RoadStop_6" parent="EditorStops" unique_id=529675938 instance=ExtResource("8_sfi3o")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 708.03, 40.379997, -237.02)
-texture = SubResource("ViewportTexture_p7ms7")
+texture = SubResource("ViewportTexture_niftr")
 station_name = "Tribseer"
 metadata/stop_num = 6
 metadata/interchange_num = 3
@@ -11163,7 +11615,7 @@ metadata/node_index = 1
 
 [node name="RoadStop_8" parent="EditorStops" unique_id=849891466 instance=ExtResource("8_sfi3o")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 721.92, 39.95, -464.36)
-texture = SubResource("ViewportTexture_fiqdi")
+texture = SubResource("ViewportTexture_jkgqr")
 station_name = "Knieper"
 metadata/stop_num = 8
 metadata/interchange_num = 4
@@ -11172,7 +11624,7 @@ metadata/node_index = 3
 
 [node name="RailStop_9" parent="EditorStops" unique_id=567062717 instance=ExtResource("8_sfi3o")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1052.73, 38.760002, -452.28)
-texture = SubResource("ViewportTexture_p6d4u")
+texture = SubResource("ViewportTexture_p7ms7")
 station_name = "Bahnhof"
 metadata/stop_num = 9
 metadata/interchange_num = 5
@@ -11181,7 +11633,7 @@ metadata/node_index = 3
 
 [node name="RailStop_10" parent="EditorStops" unique_id=1318105758 instance=ExtResource("8_sfi3o")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1069.15, 38.71, -454.2)
-texture = SubResource("ViewportTexture_dgnsf")
+texture = SubResource("ViewportTexture_fiqdi")
 station_name = "Bahnhof"
 metadata/stop_num = 10
 metadata/interchange_num = 5
@@ -11190,7 +11642,7 @@ metadata/node_index = 2
 
 [node name="RoadStop_11" parent="EditorStops" unique_id=873315311 instance=ExtResource("8_sfi3o")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1056.11, 39.21, -426.06)
-texture = SubResource("ViewportTexture_ye7e6")
+texture = SubResource("ViewportTexture_p6d4u")
 station_name = "Bahnhof"
 metadata/stop_num = 11
 metadata/interchange_num = 5
@@ -11199,7 +11651,7 @@ metadata/node_index = 5
 
 [node name="RoadStop_12" parent="EditorStops" unique_id=167770681 instance=ExtResource("8_sfi3o")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 979.48, 38.83, -549.85)
-texture = SubResource("ViewportTexture_3ylik")
+texture = SubResource("ViewportTexture_dgnsf")
 station_name = "Ort"
 metadata/stop_num = 12
 metadata/interchange_num = 6
@@ -11208,7 +11660,7 @@ metadata/node_index = 1
 
 [node name="RailStop_13" parent="EditorStops" unique_id=308492962 instance=ExtResource("8_sfi3o")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 303.37, 38.32, -579.5)
-texture = SubResource("ViewportTexture_lt1u6")
+texture = SubResource("ViewportTexture_ye7e6")
 station_name = "Bahnhof"
 metadata/stop_num = 13
 metadata/interchange_num = 7
@@ -11217,7 +11669,7 @@ metadata/node_index = 3
 
 [node name="RailStop_14" parent="EditorStops" unique_id=1783349690 instance=ExtResource("8_sfi3o")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 496.67, 38.72, -941.49)
-texture = SubResource("ViewportTexture_amhe7")
+texture = SubResource("ViewportTexture_3ylik")
 station_name = "Bahnhof"
 metadata/stop_num = 14
 metadata/interchange_num = 8
@@ -11226,7 +11678,7 @@ metadata/node_index = 2
 
 [node name="RailStop_15" parent="EditorStops" unique_id=1903852113 instance=ExtResource("8_sfi3o")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -76.77, 38.809998, -460.89)
-texture = SubResource("ViewportTexture_6mnlt")
+texture = SubResource("ViewportTexture_lt1u6")
 station_name = "Bahnhof"
 metadata/stop_num = 15
 metadata/interchange_num = 9
@@ -11235,7 +11687,7 @@ metadata/node_index = 3
 
 [node name="RailStop_16" parent="EditorStops" unique_id=1145517674 instance=ExtResource("8_sfi3o")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -550.07, 39.32, -520.97)
-texture = SubResource("ViewportTexture_okd4o")
+texture = SubResource("ViewportTexture_amhe7")
 station_name = "Bahnhof"
 metadata/stop_num = 16
 metadata/interchange_num = 10
@@ -11244,7 +11696,7 @@ metadata/node_index = 2
 
 [node name="RailStop_17" parent="EditorStops" unique_id=704748854 instance=ExtResource("8_sfi3o")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1610.53, 38.870003, -698.23)
-texture = SubResource("ViewportTexture_ctukc")
+texture = SubResource("ViewportTexture_6mnlt")
 station_name = "Bahnhof"
 metadata/stop_num = 17
 metadata/interchange_num = 11
@@ -11253,9 +11705,64 @@ metadata/node_index = 4
 
 [node name="RoadStop_18" parent="EditorStops" unique_id=1434995734 instance=ExtResource("8_sfi3o")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1619.19, 38.47, -716.14)
-texture = SubResource("ViewportTexture_tivli")
+texture = SubResource("ViewportTexture_okd4o")
 station_name = "Bahnhof"
 metadata/stop_num = 18
 metadata/interchange_num = 11
 metadata/domain = "ROAD"
+metadata/node_index = 1
+
+[node name="RailStop_19" parent="EditorStops" unique_id=2012576076 instance=ExtResource("8_sfi3o")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2346.88, 41.06, -716)
+texture = SubResource("ViewportTexture_ctukc")
+station_name = "Bahnhof"
+metadata/stop_num = 19
+metadata/interchange_num = 12
+metadata/domain = "RAIL"
+metadata/node_index = 1
+
+[node name="RailStop_20" parent="EditorStops" unique_id=495754421 instance=ExtResource("8_sfi3o")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2361.25, 41.17, -683)
+texture = SubResource("ViewportTexture_tivli")
+station_name = "Bahnhof"
+metadata/stop_num = 20
+metadata/interchange_num = 12
+metadata/domain = "RAIL"
+metadata/node_index = 1
+
+[node name="RailStop_21" parent="EditorStops" unique_id=2031976012 instance=ExtResource("8_sfi3o")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2368.76, 41.17, -683)
+texture = SubResource("ViewportTexture_me8pm")
+station_name = "Bahnhof"
+metadata/stop_num = 21
+metadata/interchange_num = 12
+metadata/domain = "RAIL"
+metadata/node_index = 2
+
+[node name="EditorGuides" type="Node3D" parent="." unique_id=2042736737]
+
+[node name="Lauterbach_Road_Join" type="Marker3D" parent="EditorGuides" unique_id=1504549308]
+editor_description = "Snap the first node of the Lauterbach road here. This is the last node of Bahnhofstraße (road 551, index 5). Continue east onto the painted road."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2336.1, 25.28, -664.1)
+gizmo_extents = 2.5
+metadata/road_num = 551
+metadata/node_index = 5
+
+[node name="Caption" type="Label3D" parent="EditorGuides/Lauterbach_Road_Join" unique_id=626052798]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+visibility_range_end = 145.0
+pixel_size = 0.02
+billboard = 1
+no_depth_test = true
+modulate = Color(0.65, 0.97, 1, 1)
+text = "Lauterbach road join"
+font_size = 42
+
+[node name="RailStop_22" parent="EditorStops" instance=ExtResource("8_sfi3o")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1810.75, 38.25, -199.3)
+texture = SubResource("ViewportTexture_puddemin_22")
+station_name = "Haltepunkt"
+metadata/stop_num = 22
+metadata/interchange_num = 13
+metadata/domain = "RAIL"
 metadata/node_index = 1

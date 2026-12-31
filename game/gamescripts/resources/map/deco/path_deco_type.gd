@@ -1,4 +1,4 @@
-## One kind of decoration that repeats along a path: a fence or a wall. Read from
+## One kind of decoration that repeats along a path: a fence, a wall or a quay. Read from
 ## game/jsondata/path_deco_types.json by PathDecoTypeCatalog.
 ## @tool, because the editor shows path deco too and needs real instances of this class.
 @tool
@@ -24,8 +24,12 @@ var far_from_metres: float
 var end_piece: PackedScene
 var end_piece_at: StringName = AT_START
 var view_distance_metres: float
-## From the ground to the top. Sizes the preview in the editor; the mesh itself is not scaled by it.
+## From the ground to the top; for a level type from its foot to its top. Sizes the preview in the editor; the
+## mesh itself is not scaled by it.
 var height_metres: float
+## For quay walls: the line is the TOP edge and the mesh hangs down from it. The whole line stays at the height
+## of its first point, because a quay is level while the bank below it is not.
+var level: bool = false
 
 ## How much of a line one tile takes, as PathMesh3D measures it: from the mesh's origin, even if its geometry
 ## starts later.

@@ -21,6 +21,7 @@
 [ext_resource type="Script" uid="uid://bg2vjcvo5b3ar" path="res://game/gamescripts/nodes/world/collections/world_deco.gd" id="29_dmvyx"]
 [ext_resource type="Script" uid="uid://exijcktehofk" path="res://game/gamescripts/nodes/deco/path_deco_3d.gd" id="30_7dcng"]
 [ext_resource type="PackedScene" uid="uid://csvwuyf7fewuy" path="res://assets/meshes/deco/bauwagen/bauwagen.tscn" id="35_lqwhp"]
+[ext_resource type="PackedScene" uid="uid://im3qmv7naoyb" path="res://assets/meshes/infr/bridge/truss_bridge/truss_bridge.tscn" id="37_ieus2"]
 [ext_resource type="PackedScene" uid="uid://du7j51h025uyf" path="res://assets/meshes/deco/statue_1/statue_1.tscn" id="38_ldvym"]
 [ext_resource type="PackedScene" uid="uid://hpd8av52bwn" path="res://assets/meshes/industry/warehouse_1/warehouse_1_static.tscn" id="39_ldvym"]
 [ext_resource type="PackedScene" uid="uid://bd5moia5feqpk" path="res://assets/meshes/vehicles/road/trabant_601/mesh/mesh_trabant_601_green.tscn" id="40_egst4"]
@@ -35,6 +36,7 @@
 [ext_resource type="PackedScene" uid="uid://dp0oadsidi1u0" path="res://world/franzburger/mapscenes/editorobjects_franzburger.tscn" id="54_xndjc"]
 [ext_resource type="PackedScene" uid="uid://bek8pierb4jsv" path="res://assets/meshes/deco/gantry_crane_long/gantry_crane_long.tscn" id="55_pe6wt"]
 [ext_resource type="Script" uid="uid://b3731raomqh8x" path="res://addons/hinterland_tools/editor_cache.gd" id="59_03nvo"]
+[ext_resource type="Texture2D" uid="uid://c1h6hgx0mrx23" path="res://assets/textures/terrain_new/packed/gravel/gravel_dh_1024.png" id="gravel_puddemin"]
 [ext_resource type="PackedScene" uid="uid://dwoghaaavp6rv" path="res://world/franzburger/mapscenes/residences_franzburger.tscn" id="residences_franzburger"]
 
 [sub_resource type="Curve3D" id="Curve3D_0r5pq"]
@@ -50,6 +52,60 @@ _data = {
 "tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0)
 }
 point_count = 6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_putbus_platform"]
+albedo_color = Color(0.56, 0.52, 0.43, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_putbus_Narrow_Gauge_Island"]
+material = SubResource("StandardMaterial3D_putbus_platform")
+size = Vector3(4.2, 0.54, 32.039974)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_putbus_Narrow_Gauge_Island"]
+size = Vector3(4.2, 0.54, 32.039974)
+
+[sub_resource type="BoxMesh" id="BoxMesh_putbus_Standard_Gauge_Platform"]
+material = SubResource("StandardMaterial3D_putbus_platform")
+size = Vector3(2.7, 0.54, 40.04997)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_putbus_Standard_Gauge_Platform"]
+size = Vector3(2.7, 0.54, 40.04997)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_puddemin_gravel"]
+albedo_color = Color(0.76, 0.72, 0.64, 1)
+albedo_texture = ExtResource("gravel_puddemin")
+uv1_scale = Vector3(1, 7, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_puddemin_platform"]
+material = SubResource("StandardMaterial3D_puddemin_gravel")
+size = Vector3(2.6, 0.47, 22)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_puddemin_platform"]
+size = Vector3(2.6, 0.47, 22)
+
+[sub_resource type="Curve3D" id="Curve3D_puddemin_bollwerk_west"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, -0.152928, 0, 0.688994, 1.012207, 0, -0.19006348, 0.5371867, 8.010864e-05, -0.7942393, -0.5371867, -8.010864e-05, 0.7942393, -0.458785, 0, 2.066982, 0.513848, 0, -0.698701, -0.297178, 0, 0.404086, -1.9180908, -1.9073486e-05, 4.063431, 0.306093, 0, -0.397375, -0.713905, 0, 0.926802, -2.891378, 0, 5.374685, 0.720848, 0, -0.921412, -0.783788, 0, 1.001864, -5.02835, 0, 8.158738, 0.788963, 0, -0.997794, -1.24513, 0, 1.574705, -7.405112, 0, 11.144286, 1.232327, 0, -1.584745, -0.779519, 0, 1.002444, -11.130609, 0, 15.876207, 0.2820568, -0.004360199, -0.42235756, -0.2820568, 0.004360199, 0.42235756, -13.440477, 0, 18.90563, 0.51708984, 0.004989624, -0.67022705, -0.51708984, -0.004989624, 0.67022705, -14.7126465, 0, 20.618088),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 9
+
+[sub_resource type="Curve3D" id="Curve3D_puddemin_bollwerk_head"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, -5.248458, 0, -3.442417, 0, 0, 0, 5.248458, 0, 3.442417, 0, 0, 0, -15.745373, 0, -10.327252),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="Curve3D" id="Curve3D_puddemin_bollwerk_east"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.10174, 0, -0.61095, 0, 0, 0, -0.257362, 0, 0.563361, 0.861116, 0, -1.884967, 0.30522, 0, -1.83285, -0.987077, 0, 1.822169, 1.036537, 0, -1.913473, 3.320945, 0, -7.269486, -1.011912, 0, 1.926609, 1.199435, 0, -2.28364, 6.375775, 0, -13.039244, -1.207286, 0, 2.279499, 1.284222, 0, -2.424765, 9.954952, 0, -19.900175, -1.365235, 0, 2.380093, 0.859226, 0, -1.497938, 13.850162, 0, -27.15178, -0.924686, 0, 1.458439, 0, 0, 0, 16.624222, 0, -31.527096),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 7
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_puddemin_goods_deck"]
+albedo_color = Color(0.52, 0.48, 0.39, 1)
+roughness = 0.94
 
 [node name="WorldContainer" type="Node" unique_id=1670658413 node_paths=PackedStringArray("terrain")]
 script = ExtResource("1_hp62h")
@@ -131,15 +187,6 @@ script = ExtResource("6_xms7c")
 num = 7
 type_key = "BUTCHER"
 ind_name = "Gr. Kordshagen Butcher"
-metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
-
-[node name="Jahnkendorf_Quarry" type="Marker3D" parent="Industries" unique_id=1861819779]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1155.364, 23.166206, 581.89703)
-gizmo_extents = 10.0
-script = ExtResource("6_xms7c")
-num = 8
-type_key = "QUARRY"
-ind_name = "Jahnkendorf Quarry"
 metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
 
 [node name="Trinwillershagen_Ranch" type="Marker3D" parent="Industries" unique_id=1182012307]
@@ -717,8 +764,6 @@ transform = Transform3D(0.858468, 0, -0.5128672, 0, 1, 0, 0.5128672, 0, 0.858468
 [node name="StaticGazAaTruck" parent="Deco/36_Spoldershagen-Martensdorf" unique_id=772686342 instance=ExtResource("4_vuf61")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -635.10516, 24.043808, -7.2230816)
 
-[node name="37_Gresenhorst" type="Node" parent="Deco" unique_id=1102547169]
-
 [node name="38_Stralsund-Tribseer" type="Node" parent="Deco" unique_id=154605725]
 
 [node name="Church1" parent="Deco/38_Stralsund-Tribseer" unique_id=411466818 instance=ExtResource("13_73pql")]
@@ -758,6 +803,100 @@ editor_description = "Planning reference only: proposed central plaza in a moder
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 805, 26, -305)
 gizmo_extents = 8.0
 metadata/proposal_only = true
+
+[node name="Putbus_Overpass_Guides" type="Node3D" parent="Deco" unique_id=1896345721]
+editor_description = "Putbus bridge fitting guides. Marker origins represent trial rail levels with a 3-unit vertical separation and a 12.2-unit upper span. The local X axes follow their respective tracks. Check the bridge underside against the vehicles intended for the lower line."
+
+[node name="Lower_Standard_Gauge" type="Marker3D" parent="Deco/Putbus_Overpass_Guides" unique_id=1896345722]
+editor_description = "Standard-gauge centreline directly under the bridge, at trial rail height. The local X axis points along the line toward Putbus."
+transform = Transform3D(-0.09950372, 0, -0.9950372, 0, 1, 0, 0.9950372, 0, -0.09950372, 2346, 25.5, -770)
+gizmo_extents = 2.0
+metadata/proposal_only = true
+
+[node name="Upper_RueKB_Garz_End" type="Marker3D" parent="Deco/Putbus_Overpass_Guides" unique_id=1896345723]
+editor_description = "Garz-side end of the upper 750 mm span at trial rail height. The local X axis points toward the Putbus-side guide."
+transform = Transform3D(0.98893636, 0, -0.14834045, 0, 1, 0, 0.14834045, 0, 0.98893636, 2339.9675, 28.5, -770.9049)
+gizmo_extents = 2.0
+metadata/proposal_only = true
+
+[node name="Upper_RueKB_Putbus_End" type="Marker3D" parent="Deco/Putbus_Overpass_Guides" unique_id=1896345724]
+editor_description = "Putbus-side end of the upper 750 mm span at trial rail height. The local X axis points toward the station approach."
+transform = Transform3D(0.98893636, 0, -0.14834045, 0, 1, 0, 0.14834045, 0, 0.98893636, 2352.0325, 28.5, -769.0951)
+gizmo_extents = 2.0
+metadata/proposal_only = true
+
+[node name="41_Garz" type="Node" parent="Deco" unique_id=1368504332]
+
+[node name="42_Lauterbach" type="Node" parent="Deco" unique_id=614044073]
+
+[node name="42_Putbus" type="Node" parent="Deco" unique_id=774284944]
+
+[node name="Putbus_Rail_Bridge" type="Node" parent="Deco/42_Putbus" unique_id=2053888911]
+
+[node name="TrussBridge" parent="Deco/42_Putbus/Putbus_Rail_Bridge" unique_id=284419941 instance=ExtResource("37_ieus2")]
+transform = Transform3D(0.7379923, 0, -0.67480934, 0, 1, 0, 0.67480934, 0, 0.7379923, 2343.4702, 29.029942, -774.3076)
+
+[node name="TrussBridge2" parent="Deco/42_Putbus/Putbus_Rail_Bridge" unique_id=1923450685 instance=ExtResource("37_ieus2")]
+transform = Transform3D(0.68983984, 0, -0.7239622, 0, 1, 0, 0.7239622, 0, 0.68983984, 2351.9685, 29.029942, -765.9087)
+
+[node name="Putbus_Station_Platforms" type="Node3D" parent="Deco/42_Putbus" unique_id=972567775]
+
+[node name="Narrow_Gauge_Island" type="MeshInstance3D" parent="Deco/42_Putbus/Putbus_Station_Platforms" unique_id=470541653]
+transform = Transform3D(0.99881786, 0, 0.048608486, 0, 1, 0, -0.048608486, 0, 0.99881786, 2364.6846, 26.27, -688.5071)
+mesh = SubResource("BoxMesh_putbus_Narrow_Gauge_Island")
+
+[node name="PlatformBody" type="StaticBody3D" parent="Deco/42_Putbus/Putbus_Station_Platforms/Narrow_Gauge_Island" unique_id=1292136957]
+
+[node name="PlatformShape" type="CollisionShape3D" parent="Deco/42_Putbus/Putbus_Station_Platforms/Narrow_Gauge_Island/PlatformBody" unique_id=1038640867]
+shape = SubResource("BoxShape3D_putbus_Narrow_Gauge_Island")
+
+[node name="Standard_Gauge_Platform" type="MeshInstance3D" parent="Deco/42_Putbus/Putbus_Station_Platforms" unique_id=706326691]
+transform = Transform3D(0.9985244, 0, 0.05430409, 0, 1, 0, -0.05430409, 0, 0.9985244, 2350.1382, 26.16, -715)
+mesh = SubResource("BoxMesh_putbus_Standard_Gauge_Platform")
+
+[node name="PlatformBody" type="StaticBody3D" parent="Deco/42_Putbus/Putbus_Station_Platforms/Standard_Gauge_Platform" unique_id=1549963072]
+
+[node name="PlatformShape" type="CollisionShape3D" parent="Deco/42_Putbus/Putbus_Station_Platforms/Standard_Gauge_Platform/PlatformBody" unique_id=90799322]
+shape = SubResource("BoxShape3D_putbus_Standard_Gauge_Platform")
+
+[node name="45_Puddemin" type="Node" parent="Deco" unique_id=48613092]
+
+[node name="Puddemin_Platform" type="MeshInstance3D" parent="Deco/45_Puddemin" unique_id=869370573]
+transform = Transform3D(0.4206723, 0, -0.90721273, 0, 1, 0, 0.90721273, 0, 0.4206723, 1809.5477, 23.325, -201.884)
+mesh = SubResource("BoxMesh_puddemin_platform")
+
+[node name="PlatformBody" type="StaticBody3D" parent="Deco/45_Puddemin/Puddemin_Platform" unique_id=450008146]
+
+[node name="PlatformShape" type="CollisionShape3D" parent="Deco/45_Puddemin/Puddemin_Platform/PlatformBody" unique_id=1408802003]
+shape = SubResource("BoxShape3D_puddemin_platform")
+
+[node name="Bollwerk_West" type="Path3D" parent="Deco/45_Puddemin" unique_id=915865143]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1815.0289, 23, -192.90753)
+curve = SubResource("Curve3D_puddemin_bollwerk_west")
+script = ExtResource("30_7dcng")
+type_key = &"bollwerk"
+follow_ground = false
+
+[node name="Bollwerk_Head" type="Path3D" parent="Deco/45_Puddemin" unique_id=1295195995]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1831.3849, 23, -182.14261)
+curve = SubResource("Curve3D_puddemin_bollwerk_head")
+script = ExtResource("30_7dcng")
+type_key = &"bollwerk"
+follow_ground = false
+
+[node name="Bollwerk_East" type="Path3D" parent="Deco/45_Puddemin" unique_id=1216980064]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1814.1501, 23, -151.05318)
+curve = SubResource("Curve3D_puddemin_bollwerk_east")
+script = ExtResource("30_7dcng")
+type_key = &"bollwerk"
+follow_ground = false
+
+[node name="Puddemin_Goods_Platform" type="CSGPolygon3D" parent="Deco/45_Puddemin"]
+transform = Transform3D(-0.51656, -0.856251, 0, 0, 0, -1, 0.856251, -0.51656, 0, 1826.3795, 22.66, -169)
+use_collision = true
+material = SubResource("StandardMaterial3D_puddemin_goods_deck")
+polygon = PackedVector2Array(-10, 1.22, 10, 1.22, 10, 2.152384, 5, 2.454978, 0, 2.76827, -5, 3.057944, -10, 3.210762)
+depth = 1.10
 
 [node name="EditorObjects" parent="." unique_id=498932354 instance=ExtResource("54_xndjc")]
 

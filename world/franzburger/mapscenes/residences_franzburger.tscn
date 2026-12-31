@@ -926,8 +926,6 @@ transform = Transform3D(-0.8752282, 0, 0.4837102, 0, 1, 0, -0.4837102, 0, -0.875
 placed_town_num = 29
 road_connection = null
 
-[node name="30_Marlow" type="Node" parent="." unique_id=2060764085]
-
 [node name="31_Herrmannshagen" type="Node" parent="." unique_id=331112294]
 
 [node name="PolishHouse2" parent="31_Herrmannshagen" unique_id=730581294 instance=ExtResource("34_egst4")]
@@ -1090,8 +1088,6 @@ transform = Transform3D(0.92984074, 0, 0.36796227, 0, 1, 0, -0.36796227, 0, 0.92
 placed_town_num = 36
 road_connection = null
 
-[node name="37_Gresenhorst" type="Node" parent="." unique_id=2089760245]
-
 [node name="38_Stralsund-Tribseer" type="Node" parent="." unique_id=1192353598]
 
 [node name="CityHouse8" parent="38_Stralsund-Tribseer" unique_id=1313090550 instance=ExtResource("30_ieus2")]
@@ -1243,3 +1239,11 @@ placed_town_num = 39
 road_connection = null
 
 [node name="40_Sundhagen-Miltzow" type="Node" parent="." unique_id=2031284406]
+
+[node name="41_Garz" type="Node" parent="." unique_id=759456846]
+
+[node name="43_Putbus-Lauterbach" type="Node" parent="." unique_id=1502974173]
+
+[node name="44_Kasnevitz" type="Node" parent="."]
+
+[node name="45_Puddemin" type="Node" parent="."]

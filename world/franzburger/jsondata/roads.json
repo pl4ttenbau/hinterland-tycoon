@@ -25478,5 +25478,252 @@
 				"handleOut": [0.0, 0.0, 0.0]
 			}
 		]
+	},
+	{
+		"num": 545,
+		"name": "Circus",
+		"type": "cobblestone_road",
+		"autosmooth": false,
+		"points": [
+			{
+				"pos": [2332.35, 27.64, -712.36],
+				"handleIn": [0.0, 0.0, 0.0],
+				"handleOut": [-2.962, 0.119, 2.667],
+				"cross": {
+					"autoConnectiveRoads": [547, 551]
+				}
+			},
+			{
+				"pos": [2321.75, 28.21, -707.42],
+				"handleIn": [3.947, -0.257, -0.555],
+				"handleOut": [-3.947, 0.257, 0.555]
+			},
+			{
+				"pos": [2310.2, 29.08, -709.25],
+				"handleIn": [3.582, -0.307, 1.747],
+				"handleOut": [-3.582, 0.307, -1.747]
+			},
+			{
+				"pos": [2301.65, 29.94, -717.22],
+				"handleIn": [1.993, -0.252, 3.451],
+				"handleOut": [0.0, 0.0, 0.0],
+				"cross": {
+					"autoConnectiveRoads": [546, 549]
+				}
+			}
+		]
+	},
+	{
+		"num": 546,
+		"name": "Circus",
+		"type": "cobblestone_road",
+		"autosmooth": false,
+		"points": [
+			{
+				"pos": [2301.65, 29.94, -717.22],
+				"handleIn": [0.0, 0.0, 0.0],
+				"handleOut": [-1.993, 0.252, -3.451],
+				"cross": {
+					"autoConnectiveRoads": [545, 549]
+				}
+			},
+			{
+				"pos": [2299.02, 30.49, -728.62],
+				"handleIn": [-0.278, -0.111, 3.976],
+				"handleOut": [0.278, 0.111, -3.976]
+			},
+			{
+				"pos": [2303.21, 30.56, -739.54],
+				"handleIn": [-2.454, 0.068, 3.141],
+				"handleOut": [0.0, 0.0, 0.0],
+				"cross": {
+					"autoConnectiveRoads": [547, 550]
+				}
+			}
+		]
+	},
+	{
+		"num": 547,
+		"name": "Circus",
+		"type": "cobblestone_road",
+		"autosmooth": false,
+		"points": [
+			{
+				"pos": [2303.21, 30.56, -739.54],
+				"handleIn": [0.0, 0.0, 0.0],
+				"handleOut": [3.452, -0.096, -4.419],
+				"cross": {
+					"autoConnectiveRoads": [546, 550]
+				}
+			},
+			{
+				"pos": [2317.4, 29.82, -747.16],
+				"handleIn": [-5.59, 0.375, 0.44],
+				"handleOut": [5.59, -0.375, -0.44]
+			},
+			{
+				"pos": [2332.61, 28.58, -741.85],
+				"handleIn": [-4.101, 0.411, -3.824],
+				"handleOut": [4.101, -0.411, 3.824]
+			},
+			{
+				"pos": [2338.97, 27.66, -727.05],
+				"handleIn": [0.049, 0.18, -5.607],
+				"handleOut": [-0.049, -0.18, 5.607]
+			},
+			{
+				"pos": [2332.35, 27.64, -712.36],
+				"handleIn": [4.167, -0.168, -3.752],
+				"handleOut": [0.0, 0.0, 0.0],
+				"cross": {
+					"autoConnectiveRoads": [545, 551]
+				}
+			}
+		]
+	},
+	{
+		"num": 548,
+		"name": "Alleestraße",
+		"type": "cobblestone_road",
+		"autosmooth": false,
+		"points": [
+			{
+				"pos": [2211.0, 28.71, -690.5],
+				"handleIn": [0.0, 0.0, 0.0],
+				"handleOut": [7.333, 0.149, -1.9]
+			},
+			{
+				"pos": [2233.0, 29.16, -696.2],
+				"handleIn": [-7.247, -0.134, 2.206],
+				"handleOut": [8.28, 0.153, -2.521]
+			},
+			{
+				"pos": [2257.5, 29.58, -704.8],
+				"handleIn": [-8.267, -0.14, 2.563],
+				"handleOut": [0.0, 0.0, 0.0],
+				"cross": {
+					"autoConnectiveRoads": [549, 550]
+				}
+			}
+		]
+	},
+	{
+		"num": 549,
+		"name": "Alleestraße",
+		"type": "cobblestone_road",
+		"autosmooth": false,
+		"points": [
+			{
+				"pos": [2257.5, 29.58, -704.8],
+				"handleIn": [0.0, 0.0, 0.0],
+				"handleOut": [5.48, 0.326, -1.699],
+				"cross": {
+					"autoConnectiveRoads": [548, 550]
+				}
+			},
+			{
+				"pos": [2274.0, 30.56, -709.7],
+				"handleIn": [-5.437, 0.0, 1.834],
+				"handleOut": [4.728, 0.0, -1.595]
+			},
+			{
+				"pos": [2288.0, 29.66, -715.0],
+				"handleIn": [-4.82, 0.0, 1.291],
+				"handleOut": [4.452, 0.0, -1.192]
+			},
+			{
+				"pos": [2301.65, 29.94, -717.22],
+				"handleIn": [-3.992, -0.093, 2.305],
+				"handleOut": [0.0, 0.0, 0.0],
+				"cross": {
+					"autoConnectiveRoads": [545, 546]
+				}
+			}
+		]
+	},
+	{
+		"num": 550,
+		"name": "Markt – Theater",
+		"type": "cobblestone_road",
+		"autosmooth": false,
+		"points": [
+			{
+				"pos": [2257.5, 29.58, -704.8],
+				"handleIn": [0.0, 0.0, 0.0],
+				"handleOut": [-1.007, 0.357, -5.035],
+				"cross": {
+					"autoConnectiveRoads": [548, 549]
+				}
+			},
+			{
+				"pos": [2255.0, 30.65, -720.0],
+				"handleIn": [-0.639, -0.028, 5.095],
+				"handleOut": [0.724, 0.032, -5.776]
+			},
+			{
+				"pos": [2262.0, 30.7, -736.0],
+				"handleIn": [-3.532, 0.0, 4.628],
+				"handleOut": [3.379, 0.0, -4.428]
+			},
+			{
+				"pos": [2275.0, 30.24, -746.5],
+				"handleIn": [-5.197, 0.152, 2.005],
+				"handleOut": [4.361, -0.128, -1.683]
+			},
+			{
+				"pos": [2289.0, 29.86, -747.3],
+				"handleIn": [-4.56, 0.0, -1.027],
+				"handleOut": [5.265, 0.0, 1.186]
+			},
+			{
+				"pos": [2303.21, 30.56, -739.54],
+				"handleIn": [-4.253, -0.232, -3.323],
+				"handleOut": [0.0, 0.0, 0.0],
+				"cross": {
+					"autoConnectiveRoads": [546, 547]
+				}
+			}
+		]
+	},
+	{
+		"num": 551,
+		"name": "Bahnhofstraße",
+		"type": "cobblestone_road",
+		"autosmooth": false,
+		"points": [
+			{
+				"pos": [2332.35, 27.64, -712.36],
+				"handleIn": [0.0, 0.0, 0.0],
+				"handleOut": [2.36, -0.313, 2.621],
+				"cross": {
+					"autoConnectiveRoads": [545, 547]
+				}
+			},
+			{
+				"pos": [2337.65, 26.7, -703.2],
+				"handleIn": [-0.831, 0.25, -3.428],
+				"handleOut": [0.88, -0.265, 3.633]
+			},
+			{
+				"pos": [2337.1, 26.04, -692.0],
+				"handleIn": [0.657, 0.122, -3.68],
+				"handleOut": [-0.86, -0.159, 4.815]
+			},
+			{
+				"pos": [2332.7, 25.71, -678.0],
+				"handleIn": [1.154, 0.139, -4.754],
+				"handleOut": [-0.598, -0.072, 2.466]
+			},
+			{
+				"pos": [2331.4, 25.41, -670.5],
+				"handleIn": [-0.581, 0.059, -2.47],
+				"handleOut": [0.606, -0.062, 2.577]
+			},
+			{
+				"pos": [2336.1, 25.28, -664.1],
+				"handleIn": [-2.647, 0.045, 0.0],
+				"handleOut": [0.0, 0.0, 0.0]
+			}
+		]
 	}
 ]

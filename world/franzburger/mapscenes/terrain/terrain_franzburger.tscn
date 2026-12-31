@@ -9,7 +9,7 @@
 [ext_resource type="Resource" path="res://world/franzburger/vegetation/wheat_areas.tres" id="23_wheat_areas"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_w7ts7"]
-size = Vector2(3800, 2600)
+size = Vector2(4460, 2600)
 
 [node name="WorldTerrain" type="Terrain3D" unique_id=1285850563]
 data_directory = "res://world/franzburger/heightdata"
@@ -24,7 +24,7 @@ metadata/_edit_lock_ = true
 [node name="Water" type="Node" parent="." unique_id=655026043]
 
 [node name="Ostsee" type="MeshInstance3D" parent="Water" unique_id=66271528]
-transform = Transform3D(1, 0, 0, 0, 12.5, 0, 0, 0, 1, 0, 22, -102.33)
+transform = Transform3D(1, 0, 0, 0, 12.5, 0, 0, 0, 1, 330, 22, -102.33)
 material_override = ExtResource("3_cpcyg")
 mesh = SubResource("PlaneMesh_w7ts7")
 

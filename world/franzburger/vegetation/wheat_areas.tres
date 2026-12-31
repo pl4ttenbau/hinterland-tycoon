@@ -9,6 +9,6 @@ script = ExtResource("1_areas")
 description = "franzburger: wheat only on the yellow field texture; meadow and plowed fields excluded."
 terrain_texture_ids = PackedInt32Array(4)
 coverage_mask = ExtResource("2_coverage")
-mask_bounds = Rect2(-1792, -1280, 3584, 3584)
+mask_bounds = Rect2(-1792, -1280, 4352.25, 3584)
 coverage_includes_terrain = true
 coverage_is_empty = false
