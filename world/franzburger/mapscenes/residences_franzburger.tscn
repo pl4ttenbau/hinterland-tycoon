@@ -1242,8 +1242,39 @@ road_connection = null
 
 [node name="41_Garz" type="Node" parent="." unique_id=759456846]
 
+[node name="WoodenShack" parent="41_Garz" unique_id=947731762 instance=ExtResource("8_18yoq")]
+transform = Transform3D(0.59112585, 0, 0.80657935, 0, 1, 0, -0.80657935, 0, 0.59112585, 1877.2734, 24.18177, -463.06387)
+placed_town_num = 41
+road_connection = null
+
+[node name="HalfTimberedBarn" parent="41_Garz" unique_id=1573848277 instance=ExtResource("31_0h4wj")]
+transform = Transform3D(0.25026628, 0, -0.968177, 0, 1, 0, 0.968177, 0, 0.25026628, 1868.4625, 24.17423, -443.28128)
+placed_town_num = 41
+road_connection = null
+
+[node name="VillageHouse2" parent="41_Garz" unique_id=244988740 instance=ExtResource("9_18yoq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1862.5314, 24.495508, -476.9687)
+placed_town_num = 41
+road_connection = null
+
+[node name="PolishHouse2" parent="41_Garz" unique_id=16866275 instance=ExtResource("34_egst4")]
+transform = Transform3D(-0.46600252, 0, 0.8847834, 0, 1, 0, -0.8847834, 0, -0.46600252, 1835.5391, 24.233583, -442.76614)
+placed_town_num = 41
+road_connection = null
+
+[node name="VillageHouse3" parent="41_Garz" unique_id=2024421005 instance=ExtResource("8_pf8m4")]
+transform = Transform3D(-0.0872709, 0, 0.99618465, 0, 1, 0, -0.99618465, 0, -0.0872709, 1870.0251, 24.434597, -498.9822)
+placed_town_num = 41
+
+[node name="NorthernGermanHouse" parent="41_Garz" unique_id=1160335370 instance=ExtResource("7_816kf")]
+transform = Transform3D(-0.28350776, 0, -0.95896995, 0, 1, 0, 0.95896995, 0, -0.28350776, 1817.2212, 24.31494, -456.0392)
+placed_town_num = 41
+road_connection = null
+
 [node name="43_Putbus-Lauterbach" type="Node" parent="." unique_id=1502974173]
 
-[node name="44_Kasnevitz" type="Node" parent="."]
+[node name="44_Kasnevitz" type="Node" parent="." unique_id=449873365]
 
-[node name="45_Puddemin" type="Node" parent="."]
+[node name="45_Puddemin" type="Node" parent="." unique_id=940064321]
+
+[node name="46_Bergen-Süd" type="Node" parent="." unique_id=264031800]

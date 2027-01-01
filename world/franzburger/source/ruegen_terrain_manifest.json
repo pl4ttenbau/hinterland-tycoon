@@ -40,5 +40,13 @@
     "water": "Retain the original Y=22 water plane. Sea-connected near-zero DGM cells use a submerged render surface around Y=20.25 with a short shoreline transition. These values do not encode measured bathymetry.",
     "vilm": "The island land component is omitted inside region (9,-3) as requested.",
     "seam": "Blend the original EXR into the DGM across columns 37 to 107 of the new east strip. Taper correction from the saved terrain edge over the first 48 new columns. Retained regions keep their original sample data."
+  },
+  "northern_extension": {
+    "retrieved_on": "2027-01-01",
+    "requested_bounds": [391000, 6026000, 406300, 6034700],
+    "added_regions_xz": [[7, -5], [8, -5], [9, -5]],
+    "height_range_game_units": [17.6, 34.0],
+    "processing": "Same source, resampling, height formula and water rule as above (rms 0.07 against the saved terrain south of z -1024). Land ends at the straight cut of the older tiles of this row (waterline z -1177, shelf at 20.3, 18.5 from z -1226): the real land goes on. The Rugard hill gets a longer flank there. Seams follow the saved terrain and fade out over 24 rows (south) and 48 columns (west).",
+    "ground": "Texture 0 on land, texture 8 below the water line, blended along the shore."
   }
 }

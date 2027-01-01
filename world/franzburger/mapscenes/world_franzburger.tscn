@@ -107,6 +107,12 @@ point_count = 7
 albedo_color = Color(0.52, 0.48, 0.39, 1)
 roughness = 0.94
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ketel_quay"]
+albedo_color = Color(0.58, 0.49, 0.39, 1)
+albedo_texture = ExtResource("gravel_puddemin")
+roughness = 0.94
+uv1_scale = Vector3(2, 6, 1)
+
 [node name="WorldContainer" type="Node" unique_id=1670658413 node_paths=PackedStringArray("terrain")]
 script = ExtResource("1_hp62h")
 map_key = "franzburger"
@@ -396,22 +402,22 @@ type_key = "ESTATE"
 ind_name = "Groß Kordshagen Estate"
 metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
 
-[node name="Hessenburg_Estate" type="Marker3D" parent="Industries" unique_id=1705465326]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1325, 23.893, -226)
+[node name="Garz_Estate" type="Marker3D" parent="Industries" unique_id=1705465326]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1916, 24.4, -482)
 gizmo_extents = 10.0
 script = ExtResource("6_xms7c")
 num = 32
 type_key = "ESTATE"
-ind_name = "Hessenburg Estate"
+ind_name = "Garz Estate"
 metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
 
-[node name="Restaurant_Barth" type="Marker3D" parent="Industries" unique_id=1765720086]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -595.1, 23.67, -661.9)
+[node name="Kurhaus_Putbus" type="Marker3D" parent="Industries" unique_id=1765720086]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2284, 29.85, -734)
 gizmo_extents = 10.0
 script = ExtResource("6_xms7c")
 num = 33
 type_key = "RESTAURANT"
-ind_name = "Barth Gasthof"
+ind_name = "Kurhaus Putbus"
 metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
 
 [node name="CharcoalBurner_Barth" type="Marker3D" parent="Industries" unique_id=1720450021]
@@ -476,6 +482,33 @@ script = ExtResource("6_xms7c")
 num = 40
 type_key = "QUARRY"
 ind_name = "Klein Stubben Quarry"
+
+[node name="Ziegelei_Ketelshagen" type="Marker3D" parent="Industries" unique_id=270335208]
+editor_description = "Brickworks yard near the former Ketelshagen works. 600 mm unloading, 750 mm goods transfer and road freight share one interchange."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2093.1, 27.28, -765.7)
+gizmo_extents = 10.0
+script = ExtResource("6_xms7c")
+num = 41
+type_key = "BRICKWORKS"
+ind_name = "Ziegelei Ketelshagen"
+
+[node name="Tongrube_Ketelshagen" type="Marker3D" parent="Industries" unique_id=2034985071]
+editor_description = "Worked clay field southeast of Ketelshagen. The existing aggregate commodity supplies the brickworks."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2147.5, 24.15, -708.5)
+gizmo_extents = 10.0
+script = ExtResource("6_xms7c")
+num = 42
+type_key = "CLAY_PIT"
+ind_name = "Tongrube Ketelshagen"
+
+[node name="Lauterbach_Fishery" type="Marker3D" parent="Industries" unique_id=1480263977]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2440, 22.95, -682)
+gizmo_extents = 10.0
+script = ExtResource("6_xms7c")
+num = 43
+type_key = "FISHERY"
+ind_name = "Lauterbacher Fisch"
+metadata/_custom_type_script = "uid://cwdk4vg6bs21l"
 
 [node name="Deco" type="Node" parent="." unique_id=1694033365]
 script = ExtResource("29_dmvyx")
@@ -891,12 +924,20 @@ script = ExtResource("30_7dcng")
 type_key = &"bollwerk"
 follow_ground = false
 
-[node name="Puddemin_Goods_Platform" type="CSGPolygon3D" parent="Deco/45_Puddemin"]
+[node name="Puddemin_Goods_Platform" type="CSGPolygon3D" parent="Deco/45_Puddemin" unique_id=366777169]
 transform = Transform3D(-0.51656, -0.856251, 0, 0, 0, -1, 0.856251, -0.51656, 0, 1826.3795, 22.66, -169)
 use_collision = true
-material = SubResource("StandardMaterial3D_puddemin_goods_deck")
 polygon = PackedVector2Array(-10, 1.22, 10, 1.22, 10, 2.152384, 5, 2.454978, 0, 2.76827, -5, 3.057944, -10, 3.210762)
-depth = 1.10
+depth = 1.1
+material = SubResource("StandardMaterial3D_puddemin_goods_deck")
+
+[node name="Ketelshagen_Brickworks" type="Node" parent="Deco" unique_id=1636238652]
+
+[node name="Tongrube_Ladebuehne" type="CSGBox3D" parent="Deco/Ketelshagen_Brickworks" unique_id=422793072]
+transform = Transform3D(-0.081226915, 0, -0.99669224, 0, 1, 0, 0.99669224, 0, -0.081226915, 2148.4849, 26.44, -721.07104)
+use_collision = true
+size = Vector3(2, 0.46, 18)
+material = SubResource("StandardMaterial3D_ketel_quay")
 
 [node name="EditorObjects" parent="." unique_id=498932354 instance=ExtResource("54_xndjc")]
 

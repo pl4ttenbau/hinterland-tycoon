@@ -309,6 +309,14 @@ is_minor = true
 num = 45
 type = 8
 
+[sub_resource type="Resource" id="Resource_bergen"]
+script = ExtResource("5_st74w")
+town_name = "Bergen-Süd"
+pos_xz = Vector2(2118.0, -1070.0)
+is_minor = true
+num = 46
+type = 8
+
 [node name="Towns" type="Node" unique_id=1994240704]
 script = ExtResource("1_suhj4")
 metadata/_custom_type_script = "uid://xsl6bgbfr5xs"
@@ -480,3 +488,7 @@ town = SubResource("Resource_kasnevitz")
 [node name="Town3D_Puddemin" parent="." instance=ExtResource("2_w5vf4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1807.44412, 23.08080, -203.21375)
 town = SubResource("Resource_puddemin")
+
+[node name="Town3D_Bergen-Süd" parent="." instance=ExtResource("2_w5vf4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2118.0, 27.568, -1070.0)
+town = SubResource("Resource_bergen")

@@ -21,9 +21,12 @@ const MAPS: Array[String] = ["franzburger", "harzmountains", "mpsb", "sachalin"]
 ## be. Change these when a map's network is changed on purpose.
 const EXPECTED_ISLANDS: Dictionary = {
 	"franzburger": [
-		[4, 5, 7, 9, 17],  # standard gauge: Stralsund HBF and Hafen, Altefähr, Samtens
+		# Standard gauge: Stralsund HBF and Hafen, Altefähr, Samtens, Bergen-Süd, Putbus
+		[4, 5, 7, 9, 17, 19, 34, 36],
 		[2, 13, 14, 15, 16],  # 1000 mm: Stralsund HBF, Altenpleen, Klausdorf, Gr. Kordshagen, Barth
-		[10],  # 750 mm: Altefähr
+		# 750 mm RüKB: Altefähr, Gustow, Poseritz, Puddemin with its chalk harbour, Garz, Ketelshagen, Putbus
+		[10, 20, 21, 22, 23, 24, 26, 30, 32],
+		[25, 28],  # 600 mm: Ketelshagen brickworks and clay pit
 	],
 	"harzmountains": [
 		# HSB (1000 mm): Wernigerode to Drei Annen Hohne, Elend, Schierke and the Brocken.

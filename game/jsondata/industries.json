@@ -65,6 +65,15 @@
 		"produces": [{"good": "stone", "amount": 1.5}, {"good": "gravel", "amount": 1}]
 	},
 	{
+		"key": "CLAY_PIT",
+		"display_name": "Clay Pit",
+		"building_key": "wooden_storehouse",
+		"workers": 6,
+		"batch_seconds": 30,
+		"requires": [{"good": "tools", "amount": 0.1, "boost": 0.25}],
+		"produces": [{"good": "gravel", "amount": 1.25}]
+	},
+	{
 		"key": "FOREST",
 		"display_name": "Forest",
 		"building_key": "sawmill",
