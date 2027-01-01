@@ -428,8 +428,8 @@
 			{
 				"num": 35,
 				"domain": "ROAD",
-				"roadNum": 592,
-				"nodeIndex": 5,
+				"roadNum": 616,
+				"nodeIndex": 2,
 				"type": "SHELTER",
 				"roadStopDirection": "BOTH_DIRECTIONS"
 			}

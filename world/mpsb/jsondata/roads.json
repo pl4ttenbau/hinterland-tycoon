@@ -322,7 +322,7 @@
 		"name": "Jarmen Bleichwiesenweg",
 		"points": [
 			{
-				"pos": [1093.60, 12.23, 1361.40],
+				"pos": [1093.60, 12.30, 1361.40],
 				"cross": {
 					"connectiveRoads": [14, 160]
 				}
@@ -373,7 +373,7 @@
 				"pos": [1093.60, 12.30, 1361.40],
 				"cross": {
 					"connectiveRoads": [159],
-					"autoConnectiveRoads": [160]
+					"autoConnectiveRoads": [13, 160]
 				}
 			}
 		]
@@ -3224,7 +3224,7 @@
 				"pos": [2673.70, 12.40, 2355.30],
 				"cross": {
 					"connectiveRoads": [111, 168],
-					"autoConnectiveRoads": [106, 110]
+					"autoConnectiveRoads": [106, 110, 268]
 				}
 			}
 		]
@@ -3237,7 +3237,7 @@
 				"pos": [2673.70, 12.40, 2355.30],
 				"cross": {
 					"connectiveRoads": [111, 168],
-					"autoConnectiveRoads": [105, 110]
+					"autoConnectiveRoads": [105, 110, 268]
 				}
 			},
 			{
@@ -3464,7 +3464,7 @@
 				"pos": [2673.70, 12.40, 2355.30],
 				"cross": {
 					"connectiveRoads": [168],
-					"autoConnectiveRoads": [105, 106]
+					"autoConnectiveRoads": [105, 106, 268]
 				}
 			}
 		]
@@ -4781,9 +4781,6 @@
 				"pos": [2203.60, 17.90, 1161.30]
 			},
 			{
-				"pos": [2203.60, 17.90, 1161.30]
-			},
-			{
 				"pos": [2218.60, 18.10, 1161.30],
 				"cross": {
 					"connectiveRoads": [146],
@@ -5105,9 +5102,6 @@
 				"pos": [2667.50, 12.60, 1817.00]
 			},
 			{
-				"pos": [2667.50, 12.60, 1817.00]
-			},
-			{
 				"pos": [2663.90, 12.30, 1829.70],
 				"cross": {
 					"connectiveRoads": [153],
@@ -5297,7 +5291,7 @@
 				"pos": [1093.60, 12.30, 1361.40],
 				"cross": {
 					"connectiveRoads": [159],
-					"autoConnectiveRoads": [14]
+					"autoConnectiveRoads": [13, 14]
 				}
 			}
 		]
@@ -7030,9 +7024,6 @@
 			},
 			{
 				"pos": [767.60, 24.50, 2582.30]
-			},
-			{
-				"pos": [779.80, 24.50, 2582.60]
 			},
 			{
 				"pos": [779.80, 24.50, 2582.60]
@@ -8861,7 +8852,7 @@
 		"name": "Hohenmoekcer Road N",
 		"points": [
 			{
-				"pos": [318.90, 10.89, 1937.80],
+				"pos": [318.90, 11.00, 1937.80],
 				"cross": {
 					"connectiveRoads": [265]
 				}
@@ -9005,9 +8996,10 @@
 		"name": "Wusseken Lake-Rossin",
 		"points": [
 			{
-				"pos": [2673.70, 12.37, 2355.30],
+				"pos": [2673.70, 12.40, 2355.30],
 				"cross": {
-					"connectiveRoads": [105, 106, 111]
+					"connectiveRoads": [105, 106, 111],
+					"autoConnectiveRoads": [110]
 				}
 			},
 			{

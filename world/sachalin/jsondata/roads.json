@@ -303,7 +303,7 @@
 		"name": "JS Communist Alley E",
 		"points": [
 			{
-				"pos": [598.60, 31.57, 139.70],
+				"pos": [598.60, 31.60, 139.70],
 				"cross": {
 					"connectiveRoads": [12, 14, 15]
 				},
@@ -3655,9 +3655,6 @@
 				"pos": [762.50, 31.50, 1448.10]
 			},
 			{
-				"pos": [762.50, 31.50, 1448.10]
-			},
-			{
 				"pos": [778.50, 31.90, 1453.10],
 				"cross": {
 					"connectiveRoads": [105, 106, 114]
@@ -4186,7 +4183,7 @@
 		"name": "J-S Eastern Bridge",
 		"points": [
 			{
-				"pos": [436.50, 31.30, 96.50],
+				"pos": [436.50, 31.50, 96.50],
 				"cross": {
 					"connectiveRoads": [125]
 				}
@@ -4352,7 +4349,7 @@
 		"name": "Highway Uspenskoje-Petropavlovskoe Bridge",
 		"points": [
 			{
-				"pos": [38.28, 31.94, 642.70],
+				"pos": [38.28, 32.01, 642.70],
 				"cross": {
 					"connectiveRoads": [128]
 				}

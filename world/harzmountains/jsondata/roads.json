@@ -457,7 +457,10 @@
 		"name": "Darlingerode Tal-Plessenburg",
 		"points": [
 			{
-				"pos": [2133.30, 24.70, 1692.00]
+				"pos": [2133.30, 24.60, 1692.00],
+				"cross": {
+					"autoConnectiveRoads": [15, 283]
+				}
 			},
 			{
 				"pos": [2111.30, 25.99, 1694.20],
@@ -516,7 +519,7 @@
 				"pos": [2133.30, 24.60, 1692.00],
 				"cross": {
 					"connectiveRoads": [13],
-					"autoConnectiveRoads": [283]
+					"autoConnectiveRoads": [14, 283]
 				}
 			},
 			{
@@ -675,9 +678,6 @@
 			},
 			{
 				"pos": [1776.50, 6.90, 891.50]
-			},
-			{
-				"pos": [1781.90, 6.80, 875.40]
 			},
 			{
 				"pos": [1781.90, 6.80, 875.40]
@@ -1599,9 +1599,6 @@
 			},
 			{
 				"pos": [3065.40, 6.30, 1528.80]
-			},
-			{
-				"pos": [3051.30, 6.40, 1555.70]
 			},
 			{
 				"pos": [3051.30, 6.40, 1555.70],
@@ -5988,7 +5985,7 @@
 			{
 				"pos": [1966.10, 41.60, 3406.60],
 				"cross": {
-					"autoConnectiveRoads": [172]
+					"autoConnectiveRoads": [171, 172]
 				}
 			}
 		]
@@ -5998,7 +5995,7 @@
 		"name": "Elend Bahnhofstr.",
 		"points": [
 			{
-				"pos": [1966.10, 41.55, 3406.60],
+				"pos": [1966.10, 41.60, 3406.60],
 				"cross": {
 					"connectiveRoads": [170, 172]
 				}
@@ -6031,7 +6028,7 @@
 			{
 				"pos": [1966.10, 41.60, 3406.60],
 				"cross": {
-					"autoConnectiveRoads": [170]
+					"autoConnectiveRoads": [170, 171]
 				}
 			},
 			{
@@ -11715,7 +11712,7 @@
 				"handleIn": [2.536, -0.238, -3.08],
 				"handleOut": [0.0, 0.0, 0.0],
 				"cross": {
-					"autoConnectiveRoads": [15]
+					"autoConnectiveRoads": [14, 15]
 				}
 			}
 		]
