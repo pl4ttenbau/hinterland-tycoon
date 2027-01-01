@@ -337,13 +337,12 @@ func test_planned_stop() -> bool:
 	check(reasons.size() == 1 and UiState.build_plan == blocked and services.interchanges.stops_by_num.size() == before,
 		"A plan that can't be built says why and stays: %s" % [reasons])
 
-	# Track building takes over.
-	UiState.ui_mode = Enums.UiMode.BUILD_INFR
-	SignalBus.ui_mode_switched.emit(Enums.UiMode.BUILD_INFR)
+	# Another mode takes over, e.g. the player gets into a vehicle.
+	UiState.ui_mode = Enums.UiMode.DRIVING
+	SignalBus.ui_mode_switched.emit(Enums.UiMode.DRIVING)
 	await get_tree().process_frame
-	check(not is_instance_valid(blocked) and UiState.build_plan == null and UiState.ui_mode == Enums.UiMode.BUILD_INFR, "Track building replaces the plan")
-	check(icon.visible and icon.get_node("BuildDetails/TrackCost").text.ends_with("per track segment")
-		and icon.get_node("BuildDetails/BuildHint").text.begins_with("Click terrain"), "and the icon shows its own texts again")
+	check(not is_instance_valid(blocked) and UiState.build_plan == null and UiState.ui_mode == Enums.UiMode.DRIVING, "Another mode replaces the plan")
+	check(not icon.visible, "and the icon goes away")
 	UiState.ui_mode = Enums.UiMode.WALKING
 	SignalBus.ui_mode_switched.emit(Enums.UiMode.WALKING)
 	icon.free()

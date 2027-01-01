@@ -12,7 +12,6 @@
 [ext_resource type="Script" uid="uid://cebmcnxlern8g" path="res://game/gamescripts/services/importexport/infr/connectors/station_industries_connector.gd" id="11_5swda"]
 [ext_resource type="Script" uid="uid://8e0con4047ai" path="res://game/gamescripts/services/importexport/infr/connectors/station_residences_connector.gd" id="12_7yd2d"]
 [ext_resource type="Script" uid="uid://c2m2e8o027sgu" path="res://game/gamescripts/services/importexport/infr/station/station_goods_spawner.gd" id="13_o2h5t"]
-[ext_resource type="Script" uid="uid://qqx8i6ggh8v7" path="res://game/gamescripts/services/importexport/infr/rail/new_rail_builder.gd" id="13_qsvwm"]
 [ext_resource type="Script" uid="uid://b3m0rqikwycfr" path="res://game/gamescripts/services/importexport/infr/road/road_loader.gd" id="14_0dtnv"]
 [ext_resource type="Script" uid="uid://5fhring754pq" path="res://game/gamescripts/services/importexport/infr/connectors/road_industry_exit_connector.gd" id="15_11abr"]
 [ext_resource type="Script" uid="uid://cawuxg68afvj6" path="res://game/gamescripts/services/importexport/vehicles/vehicle_placer.gd" id="15_g3fbs"]
@@ -59,10 +58,6 @@ script = ExtResource("8_pcopj")
 [node name="RailJunctionLoader" type="Node" parent="Infr/Rails" unique_id=968754972]
 script = ExtResource("9_t6nuv")
 metadata/_custom_type_script = "uid://bpdu211yk5uj2"
-
-[node name="NewRailBuilder" type="Node" parent="Infr/Rails" unique_id=2032657844]
-script = ExtResource("13_qsvwm")
-metadata/_custom_type_script = "uid://qqx8i6ggh8v7"
 
 [node name="Stations" type="Node" parent="Infr" unique_id=1725096012]
 unique_name_in_owner = true

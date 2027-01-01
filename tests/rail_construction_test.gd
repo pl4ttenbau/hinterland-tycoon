@@ -85,12 +85,15 @@ func _test_construction() -> bool:
 	var active_path := ActiveRailVehiclePath.of_segment(null, approach_segment)
 	add_child(active_path)
 
-	var builder: NewRailBuilder = services.rail_builder
-	_begin_build(fork)
+	var plan: PlannedTrack = _begin_build(services, fork)
+	check(UiState.build_plan == plan and UiState.ui_mode == Enums.UiMode.BUILD_STRUCTURE, "Drawing a track is a building plan")
+	_press_key(KEY_ENTER)
+	check(UiState.build_plan == plan and not plan.placed and plan.details().begins_with("Click the terrain"),
+		"Enter without a point says what to do first")
 	var first_click := Vector3(22, 0, 10)
 	var second_click := Vector3(31, 0, 17)
-	builder._on_terrain_click(first_click)
-	var preview := builder.get_node_or_null("RailConstructionPreview") as RailTrack3D
+	plan.on_terrain_clicked(first_click)
+	var preview := plan.get_node_or_null("RailConstructionPreview") as RailTrack3D
 	if preview == null:
 		return false
 	var bedding: PathMesh3D = preview.get_bed_mesh()
@@ -98,7 +101,7 @@ func _test_construction() -> bool:
 	check(tint != null and tint.albedo_color.g > tint.albedo_color.r, "Draft ballast has a green material")
 	check(bedding.collision_mode == PathMesh3D.COLLISION_MODE_NONE, "Draft ballast has no collision")
 	var junction_handle: Vector3 = preview.curve.get_point_out(0)
-	builder._on_terrain_click(second_click)
+	plan.on_terrain_clicked(second_click)
 	check(preview.curve.point_count == 3 and preview.curve.get_point_out(1) != Vector3.ZERO,
 		"The second click smooths the former endpoint into an interior bend")
 	check(preview.curve.get_point_position(0) == junction.position
@@ -112,52 +115,36 @@ func _test_construction() -> bool:
 	check(grass._rail_clearance.get_cell(Vector2i.ZERO) == null and wheat._rail_clearance.get_cell(Vector2i.ZERO) == null,
 		"Planning leaves grass and wheat coverage untouched")
 
-	# Enter opens a review of exactly the geometry on screen. Back retains every
-	# point, and clicks arriving while the modal is open cannot change the quote.
-	var enter := InputEventKey.new()
-	enter.keycode = KEY_ENTER
-	enter.physical_keycode = KEY_ENTER
-	enter.pressed = true
-	get_viewport().push_input(enter)
-	var dialog := UiState.current_diag as RailConstructionDialog
-	check(dialog != null, "Enter opens the rail confirmation")
-	if dialog == null:
-		return false
+	# The first Enter places the track: nothing is paid, the player can walk, and clicks change nothing any more.
 	var accepted_curve: Curve3D = preview.curve
-	check(UiState.movement_blocked and player.walking_body.process_mode == Node.PROCESS_MODE_DISABLED
-		and dialog.quote.gauge_mm == 1000
-		and is_equal_approx(dialog.quote.length_metres, accepted_curve.get_baked_length())
-		and dialog.quote.price == 2 * CompanyData.TRACK_SEGMENT_COST,
-		"Review quotes the smoothed length, inherited gauge, and price of both spans")
-	check(dialog.get_node("%LengthValue").text == "%.1f m" % dialog.quote.length_metres
-		and dialog.get_node("%GaugeValue").text == "1000 mm"
-		and dialog.get_node("%PriceValue").text == DecimalStringHelper.money(dialog.quote.price),
-		"The quote is visible in the review")
-	builder._on_terrain_click(Vector3(40, 0, 23))
-	dialog.get_node("%CancelButton").pressed.emit()
-	await get_tree().process_frame
-	check(UiState.current_diag == null and not UiState.movement_blocked
-		and player.walking_body.process_mode == Node.PROCESS_MODE_INHERIT and preview.curve == accepted_curve,
-		"Back restores editing with the original curve")
+	_press_key(KEY_ENTER)
+	check(plan.placed and not plan.wants_clicks() and UiState.current_diag == null and not UiState.movement_blocked
+		and player.company.spending == 0, "The first Enter places the track without a dialog and without paying")
+	plan.on_terrain_clicked(Vector3(40, 0, 23))
+	check(preview.curve == accepted_curve and accepted_curve.point_count == 3, "Clicks leave a placed track alone")
+	check(plan.caption() == "Track, 1000 mm · %s m · %s" % [DecimalStringHelper.fixed(accepted_curve.get_baked_length(), 1),
+		DecimalStringHelper.money(2 * CompanyData.TRACK_SEGMENT_COST)], "The texts name gauge, length and price: %s" % plan.caption())
 
-	# Change the cash after review to verify that acceptance rechecks funds.
-	# A rejected acceptance keeps the draft and never stamps a vegetation mask.
-	builder.review_plan()
-	dialog = UiState.current_diag as RailConstructionDialog
-	if dialog == null:
-		return false
-	player.company.cash = dialog.quote.price - 1
-	dialog.get_node("%OkButton").pressed.emit()
-	check(UiState.current_diag == dialog and dialog.get_node("%Status").visible
+	# Esc goes back to drawing with everything still there.
+	_press_key(KEY_ESCAPE)
+	check(UiState.build_plan == plan and not plan.placed and plan.wants_clicks() and preview.curve == accepted_curve,
+		"Esc takes back the placing, not the track")
+	_press_key(KEY_ENTER)
+
+	# Without enough money it stays placed, and no vegetation is cleared.
+	player.company.cash = plan.price() - 1
+	_press_key(KEY_ENTER)
+	check(UiState.build_plan == plan and plan.placed and plan.details().begins_with("Insufficient funds")
 		and services.rails.track_storage.get_all().size() == 1 and player.company.spending == 0
 		and grass._rail_clearance.get_cell(Vector2i.ZERO) == null,
-		"An unaffordable confirmation leaves cash, track, and coverage unchanged")
-	player.company.cash = dialog.quote.price
-	dialog.get_node("%OkButton").pressed.emit()
-	dialog.get_node("%OkButton").pressed.emit()
+		"A track the company can't afford leaves cash, tracks and vegetation alone")
+	player.company.cash = plan.price()
+	_press_key(KEY_ENTER)
+	_press_key(KEY_ENTER)
+	await get_tree().process_frame
 	check(player.company.cash == 0 and player.company.spending == 2 * CompanyData.TRACK_SEGMENT_COST,
-		"Accepting charges once for the full section")
-	check(not is_instance_valid(preview) and UiState.ui_mode == Enums.UiMode.WALKING,
+		"The second Enter charges once for the full section")
+	check(not is_instance_valid(preview) and UiState.build_plan == null and UiState.ui_mode == Enums.UiMode.WALKING,
 		"Acceptance replaces the draft and exits build mode")
 
 	# The approach was already planned before construction. Its next lookahead
@@ -195,29 +182,21 @@ func _test_construction() -> bool:
 		layer._update_tiles(Vector2i(5, 5))
 		check(layer._tiles[Vector2i(5, 5)].process_material == layer._process_material,
 			"Recycled %s emitters use the coverage at their new location" % layer.get_vegetation_layer())
-	await get_tree().process_frame
-	check(UiState.current_diag == null and not UiState.movement_blocked, "Accept closes the modal and releases input")
-
 	# A second accepted branch must keep the live switch selection and allocate
 	# an unused track ID. An abandoned plan consumes neither money nor an ID.
-	_begin_build(fork)
-	builder._on_terrain_click(Vector3(24, 0, 5))
-	var escape := InputEventKey.new()
-	escape.keycode = KEY_ESCAPE
-	escape.pressed = true
-	get_viewport().push_input(escape)
-	check(builder.get_node_or_null("RailConstructionPreview") == null
+	plan = _begin_build(services, fork)
+	plan.on_terrain_clicked(Vector3(24, 0, 5))
+	_press_key(KEY_ESCAPE)
+	await get_tree().process_frame
+	check(not is_instance_valid(plan) and UiState.build_plan == null
 		and services.rails.track_storage._max_num == track.num and player.company.cash == 0,
 		"Escape discards the plan without allocating an ID or spending money")
-	_begin_build(fork)
+	plan = _begin_build(services, fork)
 	player.company.cash = CompanyData.TRACK_SEGMENT_COST
-	builder._on_terrain_click(Vector3(24, 0, 5))
-	builder.review_plan()
-	dialog = UiState.current_diag as RailConstructionDialog
-	if dialog == null:
-		return false
+	plan.on_terrain_clicked(Vector3(24, 0, 5))
 	var setting: CurrentJunctionSetting = fork.setting.current
-	dialog.get_node("%OkButton").pressed.emit()
+	_press_key(KEY_ENTER)
+	_press_key(KEY_ENTER)
 	var second: RailTrackData = RailTrackData.get_by_num(27)
 	check(second != null and fork.setting.current == setting and setting.connected == track.num
 		and fork_view.fork_mesh.visible and player.company.cash == 0,
@@ -254,7 +233,15 @@ func _test_construction() -> bool:
 	return true
 
 
-func _begin_build(fork: RailJunctionData) -> void:
-	UiState.build_infr_mode = UiModeBuildInfr.from_fork(fork)
-	UiState.ui_mode = Enums.UiMode.BUILD_INFR
-	SignalBus.ui_mode_switched.emit(Enums.UiMode.BUILD_INFR)
+func _begin_build(services: WorldServicesCoordinator, fork: RailJunctionData) -> PlannedTrack:
+	var plan: PlannedTrack = PlannedTrack.at(fork)
+	services.rails.add_child(plan)
+	return plan
+
+
+func _press_key(key: Key) -> void:
+	var event := InputEventKey.new()
+	event.keycode = key
+	event.physical_keycode = key
+	event.pressed = true
+	get_viewport().push_input(event)

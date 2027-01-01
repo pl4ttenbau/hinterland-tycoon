@@ -1,8 +1,6 @@
-## Marks the rail junction nearest to the player and switches to infrastructure
-## build mode from there. Started from the build picker.
+## Starts drawing a new track (PlannedTrack) at the rail junction nearest to the player. Started from the build picker.
 class_name ConnectTracksTool extends RefCounted
 
-const MARKER_SCENE = "res://assets/meshes/markers/infr_end/selected_node.tscn"
 ## How far from the player a track may be to count as near (to its bounds, see AbstractInfrLine.is_near).
 const NEAR_DISTANCE: float = 100.0
 
@@ -20,9 +18,12 @@ static func start() -> bool:
 		return true
 	var nearest_track_name: String = nearest_fork.node_forks[0].track.line_name
 	Loggie.info("Nearest fork: Node %d of Track \"%s\"" % [nearest_fork.num, nearest_track_name])
-	_enable_building_mode(nearest_fork)
-	var marker: SelectedNodeMarker3D = load(MARKER_SCENE).instantiate()
-	nearest_fork.fork3d.add_child(marker)
+	var plan: PlannedTrack = PlannedTrack.at(nearest_fork)
+	if plan == null:
+		Loggie.warn("No track can be connected at node %d" % nearest_fork.num)
+		return true
+	# Being in the tree starts building mode.
+	Managers.rails.add_child(plan)
 	return true
 
 
@@ -44,9 +45,3 @@ static func nearest_fork(pos: Vector3, near_tracks: Array[RailTrackData]) -> Rai
 				nearest_dist = fork_dist
 				nearest = node_fork.junction
 	return nearest
-
-
-static func _enable_building_mode(fork: RailJunctionData) -> void:
-	UiState.build_infr_mode = UiModeBuildInfr.from_fork(fork)
-	UiState.ui_mode = Enums.UiMode.BUILD_INFR
-	SignalBus.ui_mode_switched.emit(Enums.UiMode.BUILD_INFR)

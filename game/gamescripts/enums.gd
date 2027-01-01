@@ -57,7 +57,6 @@ enum RoadStopDirection {
 
 enum UiMode {
 	WALKING,
-	BUILD_INFR,
 	BUILD_STRUCTURE,
 	DRIVING
 }

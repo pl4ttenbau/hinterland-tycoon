@@ -77,6 +77,10 @@ There is one plan at a time. Placing another stop or starting to build tracks re
 `BuildPlan` is the general part (keys, `UiState.build_plan`, mode `BUILD_STRUCTURE`, icon). Anything else that should be
 placed first and built later can extend it.
 
+Tracks work the same way (`PlannedTrack`): clicks on the terrain add points, the first **Enter** places the track, the second
+builds it. **Esc** goes back from placed to drawing, and from drawing it discards the plan. Length, gauge and price are in the
+icon. `PlannedLine` holds what every drawn line has in common.
+
 ## Runtime integration
 
 The creator is a session-owned child of `InterchangesLoader`. Both stop loaders

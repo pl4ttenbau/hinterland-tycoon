@@ -186,14 +186,13 @@ func _test_click() -> bool:
 	var handler := BaseEntityClickHandler.new()
 	tree.root.add_child(handler)
 
-	UiState.ui_mode = Enums.UiMode.BUILD_INFR
+	var drawing := PlannedTrack.new()
+	UiState.build_plan = drawing
 	handler.handle_click(body)
-	check(UiState.current_diag == null, "No dialog while building")
+	check(UiState.current_diag == null, "No dialog while drawing a track")
+	UiState.build_plan = null
+	drawing.free()
 
-	for mode: Enums.UiMode in Enums.UiMode.values():
-		if mode != Enums.UiMode.BUILD_INFR:
-			UiState.ui_mode = mode
-			break
 	check(handler.handle_click(body), "The click is handled")
 	var dialog := UiState.current_diag as ResidenceDialog
 	check(dialog != null and dialog.residence == view.res_bld_obj, "It opens the dialog of that house")

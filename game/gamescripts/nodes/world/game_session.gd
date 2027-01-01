@@ -86,6 +86,12 @@ func _on_types_initialized() -> void:
 
 func _on_services_initialized() -> void:
 	if world_interaction != null:
-		world_interaction.terrain_clicked.connect(world_services.rail_builder._on_terrain_click)
+		world_interaction.terrain_clicked.connect(_on_terrain_clicked)
 	self.scene_root_ready.emit()
 	SignalBus.scene_root_ready.emit()
+
+
+## A click on the ground belongs to what the player is building; without a plan it means nothing.
+func _on_terrain_clicked(position: Vector3) -> void:
+	if UiState.build_plan != null:
+		UiState.build_plan.on_terrain_clicked(position)

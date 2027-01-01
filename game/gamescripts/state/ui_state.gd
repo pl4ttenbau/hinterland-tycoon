@@ -16,7 +16,6 @@ var current_diag: GameDialog:
 	get: return _open_dialogs.back() if not _open_dialogs.is_empty() else null
 
 @export var ui_mode: Enums.UiMode = Enums.UiMode.WALKING
-@export_storage var build_infr_mode: UiModeBuildInfr
 ## What the player has placed but not built yet, in mode BUILD_STRUCTURE; null if nothing. Set by the plan itself.
 var build_plan: BuildPlan
 

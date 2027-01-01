@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://j2h5rs86mkrj" path="res://scenes/ui/ingame/vehicle_control/vehicle_control_outer.tscn" id="6_ao8ui"]
 [ext_resource type="PackedScene" uid="uid://ct04jq8arx0hn" path="res://scenes/ui/ingame/bottom_bar.tscn" id="7_a3llv"]
 [ext_resource type="Script" uid="uid://fnhu4tgr3y86" path="res://game/gamescripts/ui/etc/building_mode_icon.gd" id="7_fjjva"]
-[ext_resource type="Texture2D" uid="uid://bp3o3csdxx07v" path="res://assets/ui/baustelle.png" id="7_ki5ow"]
+[ext_resource type="Texture2D" path="res://assets/ui/baustelle.svg" id="7_ki5ow"]
 [ext_resource type="PackedScene" uid="uid://cpu7v0c5kunqc" path="res://scenes/ui/radial_menu/radial_action_menu.tscn" id="9_fjjva"]
 [ext_resource type="Script" path="res://game/gamescripts/ui/etc/route_status_label.gd" id="10_route"]
 [ext_resource type="PackedScene" path="res://scenes/ui/ingame/minimap.tscn" id="11_minimap"]
@@ -78,7 +78,7 @@ horizontal_alignment = 1
 
 [node name="BuildHint" type="Label" parent="BuildingModeIcon/BuildDetails"]
 layout_mode = 2
-text = "Click terrain to add points · Enter to review · Esc to discard"
+text = "Enter to build · Esc to discard"
 horizontal_alignment = 1
 
 [node name="BuildingModeIconImage" type="TextureRect" parent="BuildingModeIcon/BuildDetails" unique_id=821246702]
@@ -86,7 +86,7 @@ layout_mode = 2
 mouse_filter = 2
 size_flags_vertical = 8
 texture = ExtResource("7_ki5ow")
-custom_minimum_size = Vector2(54, 54)
+custom_minimum_size = Vector2(120, 106)
 size_flags_horizontal = 4
 expand_mode = 1
 stretch_mode = 5

@@ -11,9 +11,6 @@ const BUFFER_PATH = "res://assets/meshes/infr/rail/rail_buffer_750mm/rail_buffer
 ## Rail waypoints placed in this session (train routing step 2).
 @export var markers: RailMarkerStore = RailMarkerStore.new()
 
-@export var builder: NewRailBuilder:
-	get(): return $NewRailBuilder as NewRailBuilder
-
 ## Built on first use after any track is added or the network is edited.
 var _network_graph: RailNetworkGraph
 

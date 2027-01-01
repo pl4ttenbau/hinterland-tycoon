@@ -35,7 +35,7 @@ func _on_local_initialized(coordinator: WorldServicesCoordinator) -> void:
 	for node: Node in [coordinator.vehicles, coordinator.industries, coordinator.passenger_spawner,
 			coordinator.passenger_transit, coordinator.world_timer, Managers.clock]:
 		self.check(node != null and node.process_mode == Node.PROCESS_MODE_PAUSABLE, "%s stops while the world is paused" % node)
-	for node: Node in [coordinator.construction, coordinator.eraser, coordinator.rail_builder, coordinator.roads]:
+	for node: Node in [coordinator.construction, coordinator.eraser, coordinator.rails, coordinator.roads]:
 		self.check(node.process_mode == Node.PROCESS_MODE_INHERIT, "%s keeps the session's mode (runs while paused)" % node)
 
 func _run() -> void:
@@ -60,7 +60,7 @@ func test_world_input_wiring() -> void:
 	check(menu.action_requested.is_connected(actions._on_action_triggered), "Session routes menu selections to its action handler")
 	check(interaction.pick_requested.is_connected(picker.pick), "Session routes click requests to the picker")
 	check(picker.picked.is_connected(interaction._on_world_picked), "Session routes picks back to world interaction")
-	check(interaction.terrain_clicked.is_connected(session.world_services.rail_builder._on_terrain_click), "Session routes terrain clicks to the rail builder")
+	check(interaction.terrain_clicked.is_connected(session._on_terrain_clicked), "Session routes terrain clicks to what is being built")
 	session.free()
 
 

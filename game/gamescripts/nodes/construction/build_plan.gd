@@ -5,7 +5,7 @@
 ## There is only one plan at a time: adding another one replaces it, and so does any other building mode.
 ##
 ## To plan something new: extend this, override caption(), turn() and build(), and add the preview as a child. Nothing is paid or
-## registered before build(). Used by StopAim and PlannedStop; track building (NewRailBuilder) still has a mode of its own.
+## registered before build(). Used by StopAim and PlannedStop, and by PlannedTrack through PlannedLine.
 @icon("res://assets/icons/nodes_3d/icon_deco.svg")
 class_name BuildPlan extends Node3D
 
@@ -20,9 +20,8 @@ func _enter_tree() -> void:
 	if is_instance_valid(UiState.build_plan) and UiState.build_plan != self:
 		UiState.build_plan.discard()
 	UiState.build_plan = self
-	UiState.build_infr_mode = null
 	UiState.ui_mode = Enums.UiMode.BUILD_STRUCTURE
-	# Told before this plan listens itself. Track building throws its draft away on this signal.
+	# Told before this plan listens itself.
 	SignalBus.ui_mode_switched.emit(Enums.UiMode.BUILD_STRUCTURE)
 	SignalBus.ui_mode_switched.connect(_on_ui_mode_switched)
 
@@ -43,7 +42,7 @@ func _input(event: InputEvent) -> void:
 		confirm()
 	elif event.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
-		discard()
+		cancel()
 	elif event.is_action_pressed(&"turn_building"):
 		get_viewport().set_input_as_handled()
 		turn(1)
@@ -67,6 +66,16 @@ func hint() -> String:
 	return "Enter to build · R or mouse wheel to turn · Esc to discard"
 
 
+## Override: whether clicks in the world belong to this plan. Then houses and other buttons don't react to them.
+func wants_clicks() -> bool:
+	return false
+
+
+## Override: the player clicked the terrain there.
+func on_terrain_clicked(_clicked: Vector3) -> void:
+	pass
+
+
 ## Override: turn it by one step, +1 or -1. What a step is depends on the plan.
 func turn(_step: int) -> void:
 	pass
@@ -84,6 +93,11 @@ func confirm() -> void:
 		discard()
 	else:
 		rejected.emit(problem)
+
+
+## Esc. Override to take back a single step first.
+func cancel() -> void:
+	discard()
 
 
 ## Removes the plan and leaves building mode. What build() has built stays.

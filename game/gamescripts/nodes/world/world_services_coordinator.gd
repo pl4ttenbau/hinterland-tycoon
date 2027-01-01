@@ -27,7 +27,6 @@ var _connections: Array[Dictionary] = []
 @onready var town_buildings: TownBuildingHolder = $Towns/WorldTownBldPlacer
 @onready var rails: RailsLoader = $Infr/Rails
 @onready var forks: RailJunctionLoader = $Infr/Rails/RailJunctionLoader
-@onready var rail_builder: NewRailBuilder = $Infr/Rails/NewRailBuilder
 @onready var stations: StationsHolder = $Infr/Stations
 @onready var interchanges: InterchangesLoader = $Infr/Interchanges
 @onready var road_stops: RoadStopsLoader = $Infr/RoadStops
@@ -83,7 +82,7 @@ func _collect_services() -> void:
 
 func _has_required_services() -> bool:
 	var required: Array = self._registered_services.values() + [
-		self.rail_builder, self.industry_connector, self.residence_connector,
+		self.industry_connector, self.residence_connector,
 		self.passenger_spawner, self.road_exit_connector,
 		self.world_timer, self.passenger_timer
 	]
@@ -180,7 +179,6 @@ func _wire_towns() -> void:
 func _wire_rails() -> void:
 	self._listen(self.rails.track_storage.line_added, self.forks._on_track_loaded)
 	self._listen(SignalBus.rails_spawned, self.forks._on_rails_spawned)
-	self._listen(SignalBus.ui_mode_switched, self.rail_builder._on_ui_mode_changed)
 	self._listen(SignalBus.rails_spawned, self.residence_connector._on_rails_spawned)
 	self._listen(SignalBus.rails_spawned, self.vehicles._on_rails_rails_spawned)
 
