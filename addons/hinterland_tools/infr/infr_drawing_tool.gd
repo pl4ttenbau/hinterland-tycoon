@@ -74,9 +74,9 @@ func refresh_endpoints() -> void:
 	endpoints.clear()
 	if not is_instance_valid(world):
 		return
-	for node: Node in world.find_children("*", "", true, false):
-		if node is EditorInfrLine3D and node.infr_domain == domain and node.is_visible_in_tree():
-			endpoints.append(node)
+	for line: EditorInfrLine3D in EditorInfrLine3D.get_infr(world, domain):
+		if line.is_visible_in_tree():
+			endpoints.append(line)
 
 func hide_pointer() -> void:
 	placement_valid = false
@@ -192,9 +192,8 @@ func _next_line_number() -> int:
 	var next_num: int = InfrJsonStore.next_number(world, domain)
 	if next_num < 0:
 		return -1
-	for node: Node in world.find_children("*", "", true, false):
-		if node is EditorInfrLine3D and node.infr_domain == domain:
-			next_num = maxi(next_num, node.num + 1)
+	for line: EditorInfrLine3D in EditorInfrLine3D.get_infr(world, domain):
+		next_num = maxi(next_num, line.num + 1)
 	return next_num
 
 func _create_drawn_line(parent: Node3D, number: int) -> EditorInfrLine3D:

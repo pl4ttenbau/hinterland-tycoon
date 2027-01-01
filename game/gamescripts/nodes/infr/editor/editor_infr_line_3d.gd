@@ -172,6 +172,17 @@ static func ofRoad(_num: int, _name: String = "unnamed", _autosmooth: bool = fal
 
 static func ofRail(_num: int, _name: String = "unnamed") -> EditorInfrLine3D:
 	return EditorInfrLine3D.of(EnumInfrDomain.RAIL, _num, _name, true)
+
+## All roads or rails (`domain`) anywhere below `root`, in the order of the tree. The one way to find them: in
+## EditorRoads and EditorRails they sit in groups, so get_children() misses them. Below a whole map this includes the
+## lines being edited in the EditorCache. Only the saved ones: GeneratedRoadWays.get_roads() and
+## GeneratedRailLines.get_rail_tracks().
+static func get_infr(root: Node, domain: StringName) -> Array[EditorInfrLine3D]:
+	var found: Array[EditorInfrLine3D] = []
+	for node: Node in root.find_children("*", "", true, false):
+		if node is EditorInfrLine3D and node.infr_domain == domain:
+			found.append(node)
+	return found
 	
 func _enter_tree():
 	super()

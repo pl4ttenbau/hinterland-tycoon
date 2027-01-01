@@ -2,6 +2,8 @@
 class_name InfrJsonStore extends RefCounted
 
 const JSON_LINE_WIDTH: int = 120
+## How many line numbers share one group below EditorRoads/EditorRails: 0__49, 50__99, ...
+const GROUP_SIZE: int = 50
 
 # JSON is the saved source of truth. Only unsaved cached lines are merged into it;
 # removing an edit from the cache discards that edit, not the saved road.
@@ -64,8 +66,8 @@ static func describe_save(path: String, lines: Array[EditorInfrLine3D], domain: 
 		selected_ids.append(line.num)
 	var skipped: Array = []
 	if world != null:
-		for node: Node in world.find_children("*", "", true, false):
-			if node is EditorInfrLine3D and node.infr_domain == domain and node not in lines:
+		for node: EditorInfrLine3D in EditorInfrLine3D.get_infr(world, domain):
+			if node not in lines:
 				var entry: Dictionary = describe_line(node)
 				var cache: Node = EditorCache.find(world)
 				entry["reason"] = "unselected_cache" if cache != null and cache.is_ancestor_of(node) else "reference"
@@ -292,15 +294,36 @@ func load_world(world: Node, domain: StringName, history: Object = null) -> Edit
 	var container: Node3D = reference_container_for(world, domain)
 	if container == null:
 		return failure("The open world has no matching EditorObjects infrastructure container.")
-	var roots: Array[Node] = []
+	var lines: Array[EditorInfrLine3D] = []
 	var inverse: Transform3D = container.global_transform.affine_inverse()
 	for record: Dictionary in source.records:
-		roots.append(_create_line_from_record(record, domain, inverse))
+		lines.append(_create_line_from_record(record, domain, inverse))
 	var previous: EditorSceneSnapshot = EditorSceneSnapshot.capture(container, world, domain)
 	var owner: Node = world if world is WorldEditorObjects else container.owner
-	var state: EditorSceneSnapshot = EditorSceneSnapshot.for_nodes(roots, owner, world, domain)
+	var state: EditorSceneSnapshot = EditorSceneSnapshot.for_nodes(_group_by_number(lines), owner, world, domain)
+	# The groups are the roots; without an owner of their own the lines in them would not be saved.
+	for line: EditorInfrLine3D in lines:
+		state.owners[line] = owner
 	_commit_references(container, state, previous, history)
-	return EditorActionResult.success(roots.size())
+	return EditorActionResult.success(lines.size())
+
+## Puts the lines into plain nodes by their number, 50 in each, so that one of 600 roads is quickly found in the
+## Scene dock. Returns the groups in order. Only for the reader: whatever looks for lines searches the whole
+## tree. Godot allows no dots in node names, hence 0__49.
+static func _group_by_number(lines: Array[EditorInfrLine3D]) -> Array[Node]:
+	lines.sort_custom(func(a: EditorInfrLine3D, b: EditorInfrLine3D) -> bool: return a.num < b.num)
+	var groups: Array[Node] = []
+	var last_start: int = -1
+	for line: EditorInfrLine3D in lines:
+		@warning_ignore("integer_division")
+		var start: int = line.num / GROUP_SIZE * GROUP_SIZE
+		if start != last_start:
+			var group := Node3D.new()
+			group.name = "%d__%d" % [start, start + GROUP_SIZE - 1]
+			groups.append(group)
+			last_start = start
+		groups[-1].add_child(line)
+	return groups
 
 func _create_line_from_record(record: Dictionary, domain: StringName, inverse: Transform3D) -> EditorInfrLine3D:
 	var line: EditorInfrLine3D = EditorInfrLine3D.of(domain, int(record.num), record.get("name", "unnamed"), record.get("autosmooth", true))

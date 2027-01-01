@@ -75,11 +75,7 @@ func _prepare_existing() -> void:
 	if not is_inside_tree() or not get_parent() is WorldMapScene:
 		return
 	for domain: StringName in [EnumInfrDomain.ROAD, EnumInfrDomain.RAIL]:
-		var present: bool = has_meta(_domain_key(domain))
-		for node: Node in find_children("*", "", true, false):
-			if node is EditorInfrLine3D and node.infr_domain == domain:
-				present = true
-		if present:
+		if has_meta(_domain_key(domain)) or not EditorInfrLine3D.get_infr(self, domain).is_empty():
 			_prepare_domain(get_parent(), self, domain)
 
 static func _domain_key(domain: StringName) -> String:
@@ -117,11 +113,7 @@ static func _prepare_domain(world: WorldMapScene, cache: Node3D, domain: StringN
 
 static func _flatten_cached_lines(world: WorldMapScene, cache: Node3D, domain: StringName) -> void:
 	# Only cache geometry is flattened; source-scene objects stay in place.
-	var cached_lines: Array[Node] = []
-	for node: Node in cache.find_children("*", "", true, false):
-		if node is EditorInfrLine3D and node.infr_domain == domain:
-			cached_lines.append(node)
-	for line: Node3D in cached_lines:
+	for line: EditorInfrLine3D in EditorInfrLine3D.get_infr(cache, domain):
 		if line.get_parent() != cache:
 			line.reparent(cache, true)
 		line.owner = world
@@ -142,8 +134,8 @@ static func refresh_source_visibility(world: Node, domain: StringName) -> void:
 	for line: Node in cache.get_children():
 		if line is EditorInfrLine3D and line.infr_domain == domain:
 			ids[line.num] = true
-	for line: Node in world.find_children("*", "", true, false):
-		if not line is EditorInfrLine3D or cache.is_ancestor_of(line) or line.infr_domain != domain:
+	for line: EditorInfrLine3D in EditorInfrLine3D.get_infr(world, domain):
+		if cache.is_ancestor_of(line):
 			continue
 		# Hide only duplicate source IDs while their editable cached copy exists.
 		# Remember our own hides, so flushing restores them without unhiding roads

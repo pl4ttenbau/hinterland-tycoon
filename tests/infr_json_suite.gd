@@ -16,7 +16,7 @@ func write_text(path: String, text: String) -> void:
 	file.close()
 
 func run(tree: SceneTree) -> int:
-	for test: String in ["test_save_selection_diagnostics", "test_save", "test_rail_forks_on_save", "test_stops_follow_point_changes", "test_stops_on_road_saves", "test_stop_catalog_problems", "test_stop_anchors", "test_interchanges_text", "test_formatting", "test_load", "test_edit_in_cache_button", "test_standalone_editorobjects", "test_cache_upgrade", "test_runtime_cache", "test_project_json"]:
+	for test: String in ["test_save_selection_diagnostics", "test_save", "test_rail_forks_on_save", "test_stops_follow_point_changes", "test_stops_on_road_saves", "test_stop_catalog_problems", "test_stop_anchors", "test_interchanges_text", "test_formatting", "test_load", "test_number_groups", "test_edit_in_cache_button", "test_standalone_editorobjects", "test_cache_upgrade", "test_runtime_cache", "test_project_json"]:
 		check(call(test, tree) == true, test + " completed")
 	print("Infrastructure JSON tests: %d checks, %d failures" % [checks, failures])
 	return 1 if failures else 0
@@ -406,6 +406,41 @@ func test_formatting(_tree: SceneTree) -> bool:
 	check(is_equal_approx(data[0].points[0].pos[0], 2.39), "Crossing generation uses the rounded saved coordinates")
 	return true
 
+## Loaded lines sit in groups of 50 by number, in order, whatever the order in the file. Roads and rails alike.
+func test_number_groups(tree: SceneTree) -> bool:
+	var world := WorldMapScene.new()
+	world.map_key = "__infr_groups_%d" % OS.get_process_id()
+	MapPaths.use_test_root()
+	var directory: String = MapPaths.json_dir(world.map_key)
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(directory))
+	tree.root.add_child(world)
+	for domain: StringName in [EnumInfrDomain.ROAD, EnumInfrDomain.RAIL]:
+		var records: Array = []
+		for num: int in [622, 50, 3, 49, 99]:
+			records.append({"num": num, "name": "Saved", "points": [{"pos": [num, 0, 0]}, {"pos": [num, 0, 5]}]})
+		write_text(InfrJsonStore.path_for(world, domain), JSON.stringify(records))
+		var container: Node3D = GeneratedRoadWays.new() if domain == EnumInfrDomain.ROAD else GeneratedRailLines.new()
+		world.add_child(container)
+		container.owner = world
+		var loaded: EditorActionResult = InfrJsonStore.new().load_world(world, domain)
+		check(loaded.ok and loaded.count == 5, "The result counts the lines, not the groups")
+		var found: Dictionary = {}
+		for group: Node in container.get_children():
+			found[str(group.name)] = group.get_children().map(func(line: Node) -> int: return line.num)
+			check(group.owner == world and group.get_children().all(func(line: Node) -> bool: return line.owner == world), "Groups and lines are saved with the scene")
+		# A group must not shift its lines: the place in the world is what is saved and compared.
+		var listed: Array[EditorInfrLine3D] = (container as GeneratedRoadWays).get_roads() if domain == EnumInfrDomain.ROAD \
+			else (container as GeneratedRailLines).get_rail_tracks()
+		check(listed.map(func(line: EditorInfrLine3D) -> int: return line.num) == [3, 49, 50, 99, 622], "All lines are found through the groups, in order")
+		for line: EditorInfrLine3D in listed:
+			check(line.to_global(line.curve.get_point_position(1)).is_equal_approx(Vector3(line.num, 0, 5)), "Line %d is where the JSON says" % line.num)
+		check(found == {"0__49": [3, 49], "50__99": [50, 99], "600__649": [622]} and found.keys() == ["0__49", "50__99", "600__649"],
+			"%s are grouped by number: %s" % [domain, found])
+	world.free()
+	remove_directory(directory)
+	MapPaths.use_default_root()
+	return true
+
 func test_load(tree: SceneTree) -> bool:
 	var world := WorldMapScene.new()
 	world.map_key = "__infr_json_test_%d" % OS.get_process_id()
@@ -443,9 +478,9 @@ func test_load(tree: SceneTree) -> bool:
 	var service: Node = RoadEndpointConnection.ensure(world)
 	service.edit_history = history
 	check(store.load_world(world, EnumInfrDomain.ROAD).ok, "Load generates saved reference roads")
-	check(roads.has_node("RoadWay_51") and not cache.has_node("RoadWay_51"), "Load puts saved roads in EditorObjects, not cache")
+	check(roads.has_node("50__99/RoadWay_51") and not cache.has_node("RoadWay_51"), "Load puts saved roads in EditorObjects, not cache")
 	check(unsaved.get_parent() == cache, "Loading preserves unsaved cache contents")
-	var source: EditorInfrLine3D = roads.get_node("RoadWay_51")
+	var source: EditorInfrLine3D = roads.get_node("50__99/RoadWay_51")
 	check(source.owner == references, "Generated reference geometry belongs to the source subscene")
 	var copy: EditorInfrLine3D = service.edit_in_cache(source)
 	check(copy.get_parent() == cache and copy.owner == world and copy.num == source.num, "Edit In Cache creates a map-owned copy with the same ID")
@@ -458,7 +493,7 @@ func test_load(tree: SceneTree) -> bool:
 	history.undo.redo()
 	check(copy.get_parent() == cache and not source.visible, "Redo restores the working copy")
 	check(store.load_world(world, EnumInfrDomain.ROAD).ok and copy.get_parent() == cache, "Reloading references leaves edited copies untouched")
-	check(roads.get_child_count() == 1, "Repeated Load does not duplicate references")
+	check(roads.get_roads().size() == 1, "Repeated Load does not duplicate references")
 	copy.hide()
 	var saved: EditorActionResult = store.save_world(world, EnumInfrDomain.ROAD)
 	check(saved.ok and saved.count == 2, "Save merges hidden cached edits and new roads")
@@ -468,14 +503,14 @@ func test_load(tree: SceneTree) -> bool:
 	check(store.load_world(world, EnumInfrDomain.ROAD).ok, "Successful Save can refresh the reference view")
 	store.flush_saved(world, EnumInfrDomain.ROAD, history)
 	check(InfrJsonStore.domain_roots(cache, EnumInfrDomain.ROAD).is_empty(), "Only unsaved working copies are flushed")
-	check(roads.get_child_count() == 2 and roads.get_node("RoadWay_51").visible, "Saved roads remain visible in EditorObjects after flushing")
+	check(roads.get_roads().size() == 2 and roads.get_node("50__99/RoadWay_51").visible, "Saved roads remain visible in EditorObjects after flushing")
 	check(store.save_world(world, EnumInfrDomain.ROAD).ok and InfrJsonStore.read_records(road_path).records.size() == 2, "Saving an empty cache preserves saved roads")
 	# An external JSON deletion must not be resurrected from stale reference nodes.
 	write_text(road_path, JSON.stringify([data[0]]))
 	check(store.save_world(world, EnumInfrDomain.ROAD).ok and InfrJsonStore.read_records(road_path).records.size() == 1, "Reference geometry cannot write back an externally deleted road")
-	check(store.load_world(world, EnumInfrDomain.ROAD).ok and roads.get_child_count() == 1, "Load reflects external deletions in EditorObjects")
-	check(store.load_world(world, EnumInfrDomain.RAIL).ok and rails.get_child_count() == 2, "Rail JSON also loads into EditorObjects")
-	var rail: EditorInfrLine3D = rails.get_node("RailTrack_7")
+	check(store.load_world(world, EnumInfrDomain.ROAD).ok and roads.get_roads().size() == 1, "Load reflects external deletions in EditorObjects")
+	check(store.load_world(world, EnumInfrDomain.RAIL).ok and rails.get_rail_tracks().size() == 2, "Rail JSON also loads into EditorObjects")
+	var rail: EditorInfrLine3D = rails.get_node("0__49/RailTrack_7")
 	var expected: Vector3 = rail.to_global(rail.curve.get_point_position(0))
 	check(expected.is_equal_approx(Vector3(1, 2, 3)), "Reference load respects transformed containers")
 	var rail_edit: EditorInfrLine3D = service.edit_in_cache(rail)
@@ -483,7 +518,7 @@ func test_load(tree: SceneTree) -> bool:
 	check(rail_edit.to_global(rail_edit.curve.get_point_position(1)).is_equal_approx(rail.to_global(rail.curve.get_point_position(1))), "Editing copy also preserves the far endpoint under scale")
 	check((rail_edit.global_basis * rail_edit.curve.get_point_out(0)).is_equal_approx(rail.global_basis * rail.curve.get_point_out(0)), "Editing copy preserves world-space curve handles")
 	write_text(rail_path, "{}")
-	check(not store.load_world(world, EnumInfrDomain.RAIL).ok and rail_edit.get_parent() == cache and rail.get_parent() == rails, "Malformed Load preserves both references and unsaved edits")
+	check(not store.load_world(world, EnumInfrDomain.RAIL).ok and rail_edit.get_parent() == cache and rails.is_ancestor_of(rail), "Malformed Load preserves both references and unsaved edits")
 	check(not store.save_world(world, EnumInfrDomain.RAIL).ok and rail_edit.get_parent() == cache, "Failed Save retains unsaved cache")
 	history.undo.clear_history()
 	history.undo.free()
@@ -583,21 +618,21 @@ func test_standalone_editorobjects(tree: SceneTree) -> bool:
 	var store := InfrJsonStore.new()
 	var history := History.new()
 	check(store.load_world(source, EnumInfrDomain.ROAD, history).ok, "JSON loads with EditorObjects as the edited scene root")
-	var loaded: EditorInfrLine3D = roads.get_node("RoadWay_15")
+	var loaded: EditorInfrLine3D = roads.get_node("0__49/RoadWay_15")
 	check(loaded.owner == source and not source.has_node("EditorCache"), "Standalone load creates source-owned selectable nodes and no cache")
 	var packed := PackedScene.new()
 	check(packed.pack(source) == OK, "Generated source view can be saved as a scene")
 	var paths: Array[String] = []
 	for idx: int in range(packed.get_state().get_node_count()):
 		paths.append(str(packed.get_state().get_node_path(idx)).trim_prefix("./"))
-	check("EditorInfr/EditorRoads/RoadWay_15" in paths, "Ctrl+S persists the generated line in EditorObjects")
+	check("EditorInfr/EditorRoads/0__49/RoadWay_15" in paths, "Ctrl+S persists the generated line in EditorObjects")
 	history.undo.undo()
-	check(old.get_parent() == roads and old.owner == source and loaded.get_parent() == null, "Undo restores the previous source view with its ownership")
+	check(old.get_parent() == roads and old.owner == source and not loaded.is_inside_tree(), "Undo restores the previous source view with its ownership")
 	history.undo.redo()
-	check(loaded.get_parent() == roads and loaded.owner == source, "Redo restores source-owned JSON lines")
-	check(store.load_world(source, EnumInfrDomain.ROAD, history).ok and roads.get_child_count() == 1, "Repeated Inspector loading replaces source lines without duplicates")
+	check(roads.is_ancestor_of(loaded) and loaded.owner == source, "Redo restores source-owned JSON lines")
+	check(store.load_world(source, EnumInfrDomain.ROAD, history).ok and roads.get_roads().size() == 1, "Repeated Inspector loading replaces source lines without duplicates")
 	history.undo.undo()
-	check(loaded.get_parent() == roads and loaded.owner == source, "Undo of repeated load restores lines after their renderer children rebuild")
+	check(roads.is_ancestor_of(loaded) and loaded.owner == source, "Undo of repeated load restores lines after their renderer children rebuild")
 	# The load buttons sit on the two containers, each for its own kind.
 	var rails := GeneratedRailLines.new()
 	check(roads.get("load_roads_json") is Callable and rails.get("load_rails_json") is Callable, "EditorRoads and EditorRails have their load button")

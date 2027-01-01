@@ -5,8 +5,8 @@
 ##
 ## Works like GeneratedRailLines: "Load Roads JSON" fills it (WorldEditorObjects → InfrJsonStore.load_world),
 ## and InfrJsonStore.reference_container_for finds it.
-## Older scenes still hold their roads in "0__49"-style group nodes from the former generator; loading
-## the JSON again replaces those with a flat list.
+## The roads sit in plain group nodes by number, 50 in each (0__49, 50__99, ...). get_roads() finds
+## them all.
 ##
 ## "Load Tram Tracks JSON" is here because tram tracks lie on roads. Their preview has a node of its own next to
 ## EditorInfr (EditorTramTracksStore), so loading the roads again leaves it alone.
@@ -22,3 +22,9 @@ func do_load_roads_json() -> void:
 
 func do_load_tram_tracks_json() -> void:
 	WorldEditorObjects.load_tram_tracks_from(self)
+
+## The loaded roads, in order of their numbers. Use this instead of get_children(): they sit in groups of 50.
+func get_roads() -> Array[EditorInfrLine3D]:
+	var found: Array[EditorInfrLine3D] = EditorInfrLine3D.get_infr(self, EnumInfrDomain.ROAD)
+	found.sort_custom(func(a: EditorInfrLine3D, b: EditorInfrLine3D) -> bool: return a.num < b.num)
+	return found
