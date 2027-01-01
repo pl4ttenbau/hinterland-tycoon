@@ -138,12 +138,13 @@ platform or road shelter to open the station information dialog. Hiding a statio
 building leaves its sign visible. Road stops serving both directions have one sign.
 
 To preview stops while authoring a map, open `editorobjects_<map>.tscn` separately,
-select the `WorldEditorObjects` root, and click **Load Stop Labels JSON**. This
+select `EditorStops`, and click **Load Stop Labels JSON**. The node is added by itself when a map's scene lacks it. This
 reads `interchanges.json` and resolves its `trackNum`/`roadNum` plus `nodeIndex`
 and `nodeOffset`
 against `tracks.json` / `roads.json`. It creates only billboard labels under
 `EditorStops`, 15 metres above each anchor, without platforms, shelters or
-simulation station data. Labels have no editor distance cutoff.
+simulation station data. Labels have no editor distance cutoff. Their nodes are named with the town and the stop's
+number, such as `Stralsund-HBF (Rail 2)`; the signs themselves show the plain station name, as in the game.
 
 Reloading replaces the generated labels, supports undo/redo, and preserves the
 previous preview if validation fails. Ctrl+S saves the labels into EditorObjects,

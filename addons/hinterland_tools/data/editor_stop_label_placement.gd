@@ -6,7 +6,10 @@ var stop_num: int
 var interchange_num: int
 var domain: StringName
 var node_index: int
+## What the sign shows: the plain name, like a real sign on the platform.
 var station_name: String
+## With the town ("Stralsund-HBF"), for the Scene dock. The plain name until the store sets it.
+var full_name: String
 var position: Vector3
 
 ## JSON conversion and placement validation happen together at the boundary.
@@ -22,5 +25,11 @@ static func from_definition(stop: Dictionary, name: String, world_position: Vect
 	placement.node_index = int(stop["nodeIndex"])
 	placement.domain = EnumInfrDomain.from_key(stop["domain"])
 	placement.station_name = name
+	placement.full_name = name
 	placement.position = world_position
 	return placement
+
+## What the label is called in the Scene dock: "Stralsund-HBF (Rail 2)". The number is the stop's own, as a station can
+## have several. Godot allows no dots and a few other signs in node names; a dot is left out ("Bhf."), the others become "_".
+func node_name() -> String:
+	return ("%s (%s %d)" % [full_name, EnumInfrDomain.title(domain), stop_num]).replace(".", "").validate_node_name()

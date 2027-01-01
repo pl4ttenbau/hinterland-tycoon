@@ -9,10 +9,6 @@ var _json_store: InfrJsonStore
 var _stop_labels_store: EditorStopLabelsStore
 var _tram_tracks_store: EditorTramTracksStore
 
-@export_group("Infrastructure JSON")
-@export_tool_button("Load Stop Labels JSON")
-var load_stop_labels_json = Callable(self, "do_load_stop_labels_json")
-
 ## For the "Load … JSON" buttons on EditorRails and EditorRoads: load the lines of `domain` into `container`, one of
 ## those two. The work is done by the root they belong to, which knows the map and the undo history.
 static func load_lines_into(container: Node, domain: StringName) -> void:
@@ -31,9 +27,17 @@ static func load_tram_tracks_from(container: Node) -> void:
 		return
 	objects._load_tram_tracks_json()
 
-func do_load_stop_labels_json() -> void:
+## For the "Load Stop Labels JSON" button on EditorStops.
+static func load_stop_labels_from(container: Node) -> void:
+	var objects := WorldUtils.owning_map(container) as WorldEditorObjects
+	if objects == null:
+		push_warning("Open the EditorObjects scene separately to load stop labels from JSON.")
+		return
+	objects._load_stop_labels_json()
+
+func _load_stop_labels_json() -> void:
 	if not Engine.is_editor_hint() or EditorInterface.get_edited_scene_root() != self:
-		push_warning("Open the EditorObjects scene separately and select its root to load stop labels.")
+		push_warning("Open the EditorObjects scene separately to load stop labels from JSON.")
 		return
 	if _stop_labels_store == null:
 		_stop_labels_store = EditorStopLabelsStore.new()
@@ -82,13 +86,19 @@ func _ready():
 		self._editor_ready()
 
 func _editor_ready():
-	pass
+	_prepare_stops.call_deferred()
+
+## EditorStops carries the button to load the stops, so it must be there before there are any. Only when this scene is
+## opened on its own: inside a world map it is a locked instance. Deferred, as the editor only then knows what it opened.
+func _prepare_stops() -> void:
+	if is_inside_tree() and EditorInterface.get_edited_scene_root() == self:
+		EditorStops.ensure(self)
 	
 func _ingame_ready():
 	self.visible = false
 	# Saved label and tram track previews are authoring-only. Runtime stops and tram tracks create
 	# their own views after the simulation data has been loaded.
-	for preview_name: String in ["EditorStops", EditorTramTracksStore.CONTAINER_NAME]:
+	for preview_name: String in [EditorStops.NODE_NAME, EditorTramTracksStore.CONTAINER_NAME]:
 		var preview: Node = self.get_node_or_null(preview_name)
 		if preview != null:
 			self.remove_child(preview)

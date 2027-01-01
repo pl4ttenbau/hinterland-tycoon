@@ -18,7 +18,10 @@ func load_world(world: WorldEditorObjects, history: Object = null) -> EditorActi
 	catalog.free()
 	if not result.ok:
 		return result
-	var container: Node3D = get_or_create_stops_container(world)
+	var container: Node3D = EditorStops.ensure(world)
+	# By name, so that the stops of a town stand together in the Scene dock.
+	placements.sort_custom(func(a: EditorStopLabelPlacement, b: EditorStopLabelPlacement) -> bool:
+		return a.node_name().naturalnocasecmp_to(b.node_name()) < 0)
 	var labels: Array[Node] = []
 	for placement: EditorStopLabelPlacement in placements:
 		labels.append(_create_stop_label(placement, container))
@@ -64,12 +67,13 @@ func _collect_stop_placement(world: WorldEditorObjects, stop: Dictionary, catalo
 	var placement: EditorStopLabelPlacement = EditorStopLabelPlacement.from_definition(stop, interchange.interchange_name, position)
 	if placement == null:
 		return EditorActionResult.failure("Invalid stop label placement.")
+	placement.full_name = StationNames.full(interchange.town_name, interchange.interchange_name)
 	placements.append(placement)
 	return EditorActionResult.success()
 
 func _create_stop_label(placement: EditorStopLabelPlacement, container: Node3D) -> StationSign3D:
 	var label: StationSign3D = load(SIGN_SCENE_PATH).instantiate()
-	label.name = "%sStop_%d" % [EnumInfrDomain.title(placement.domain), placement.stop_num]
+	label.name = placement.node_name()
 	label.station_name = placement.station_name
 	label.position = container.to_local(placement.position + Vector3.UP * LABEL_HEIGHT)
 	label.visibility_range_end = 0.0
@@ -102,12 +106,3 @@ func replace_labels(container: Node3D, state: EditorSceneSnapshot) -> void:
 	for label: Node in state.roots:
 		container.add_child(label)
 	state.restore_owners()
-
-func get_or_create_stops_container(world: WorldEditorObjects) -> Node3D:
-	var container := world.get_node_or_null("EditorStops") as Node3D
-	if container == null:
-		container = Node3D.new()
-		container.name = "EditorStops"
-		world.add_child(container)
-		container.owner = world
-	return container

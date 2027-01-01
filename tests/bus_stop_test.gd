@@ -204,7 +204,7 @@ func test_editor_labels() -> bool:
 	var folder: String = MapPaths.json_dir(key)
 	DirAccess.make_dir_recursive_absolute(folder)
 	var fixtures: Dictionary = {
-		"interchanges.json": [{"num": 7, "name": "Shared interchange", "townNum": 3, "stops": [
+		"interchanges.json": [{"num": 7, "name": "Shared interchange", "townNum": 3, "townName": "Gr. Testow", "stops": [
 			{"num": 12, "domain": "RAIL", "trackNum": 4, "nodeIndex": 0},
 			{"num": 13, "domain": "ROAD", "roadNum": 42, "nodeIndex": 1, "roadStopDirection": "BOTH_DIRECTIONS"}
 		]}],
@@ -225,8 +225,10 @@ func test_editor_labels() -> bool:
 	var result: EditorActionResult = store.load_world(world, history)
 	self.check(result.ok and result.count == 2, "Editor JSON action creates both rail and road labels")
 	var container: Node3D = world.get_node("EditorStops")
-	var rail: StationSign3D = container.get_node("RailStop_12")
-	var road: StationSign3D = container.get_node("RoadStop_13")
+	self.check(container is EditorStops and container.get("load_stop_labels_json") is Callable and world.get("load_stop_labels_json") == null, "The load button sits on EditorStops, not on the root")
+	self.check(container.get_children().map(func(node: Node) -> String: return str(node.name)) == ["Gr Testow-Shared interchange (Rail 12)", "Gr Testow-Shared interchange (Road 13)"], "Labels are named after town, station and stop, sorted")
+	var rail: StationSign3D = container.get_node("Gr Testow-Shared interchange (Rail 12)")
+	var road: StationSign3D = container.get_node("Gr Testow-Shared interchange (Road 13)")
 	self.check(rail.station_name == "Shared interchange" and road.station_name == rail.station_name, "Both stop labels show the interchange name")
 	self.check(rail.parent_station == null and road.parent_station == null, "Editor labels contain no simulation station data")
 	self.check(rail.global_position.is_equal_approx(Vector3(10, 17, 20)) and road.global_position.is_equal_approx(Vector3(30, 17, 25)), "Labels resolve exact JSON anchors under a transformed editor root")
@@ -240,10 +242,20 @@ func test_editor_labels() -> bool:
 	var packed := PackedScene.new()
 	self.check(packed.pack(world) == OK, "Generated label previews can be packed with EditorObjects")
 	var restored: WorldEditorObjects = packed.instantiate()
-	self.check(restored.get_node("EditorStops/RailStop_12").station_name == "Shared interchange", "Saved editor previews retain station names")
+	self.check(restored.get_node("EditorStops/Gr Testow-Shared interchange (Rail 12)").station_name == "Shared interchange", "Saved editor previews retain station names")
 	self.add_child(restored)
 	self.check(not restored.has_node("EditorStops"), "Runtime drops saved editor signs before creating live station views")
 	restored.free()
+	# Scenes from before have a plain node there.
+	var older := Node3D.new()
+	var plain := Node3D.new()
+	plain.name = "EditorStops"
+	older.add_child(plain)
+	var sign := Node3D.new()
+	plain.add_child(sign)
+	var upgraded: EditorStops = EditorStops.ensure(older)
+	self.check(upgraded == plain and sign.get_parent() == upgraded and older.get_child_count() == 1, "An older plain node becomes EditorStops and keeps its signs")
+	older.free()
 	var old_label: Node = container.get_child(0)
 	fixtures["interchanges.json"][0]["stops"][0]["nodeIndex"] = 99
 	var broken := FileAccess.open(folder.path_join("interchanges.json"), FileAccess.WRITE)
