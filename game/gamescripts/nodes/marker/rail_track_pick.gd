@@ -15,7 +15,8 @@ const MAX_HEIGHT_DIFFERENCE: float = 3.0
 static func nearest(rails: RailsLoader, position: Vector3, max_distance: float) -> Dictionary:
 	var best: Dictionary = {}
 	var best_distance: float = max_distance
-	for track: RailTrackData in rails.track_storage.get_all():
+	for line: AbstractInfrLine in rails.track_storage.near(position, max_distance):
+		var track := line as RailTrackData
 		if track.curve == null or track.curve.point_count < 2:
 			continue
 		var local: Vector3 = to_track_local(rails, track, position)

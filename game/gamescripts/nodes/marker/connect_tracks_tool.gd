@@ -28,9 +28,9 @@ static func start() -> bool:
 
 static func tracks_near(pos: Vector3) -> Array[RailTrackData]:
 	var result: Array[RailTrackData] = []
-	for track_data in Managers.rails.track_storage.get_all():
-		if track_data.is_near(pos, NEAR_DISTANCE):
-			result.append(track_data)
+	for line: AbstractInfrLine in Managers.rails.track_storage.near(pos, NEAR_DISTANCE):
+		if line.is_near(pos, NEAR_DISTANCE):
+			result.append(line as RailTrackData)
 	return result
 
 

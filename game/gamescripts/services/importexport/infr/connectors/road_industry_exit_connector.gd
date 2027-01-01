@@ -28,11 +28,10 @@ func find_close_roads(industry: IndustryData) -> Array[RoadData]:
 	var close_roads: Array[RoadData] = []
 	if Managers.roads == null:
 		return close_roads
-	# Only roads whose bounds come within node distance can have a node close enough: a single box test
-	# skips all other roads before their nodes are looked at.
-	for road: RoadData in Managers.roads.storage.get_all():
-		if road.is_near(industry.pos, MAX_IND_NODE_DIST):
-			close_roads.append(road)
+	# The map grid gives the roads around, and a box test drops those a bit too far away, before any nodes are looked at.
+	for line: AbstractInfrLine in Managers.roads.storage.near(industry.pos, MAX_IND_NODE_DIST):
+		if line.is_near(industry.pos, MAX_IND_NODE_DIST):
+			close_roads.append(line as RoadData)
 	return close_roads
 	
 func find_closest_road_node(industry: IndustryData) -> RoadNode:
