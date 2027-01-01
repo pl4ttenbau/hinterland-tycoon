@@ -1,21 +1,18 @@
-## A crossing of roads, covered by one flat patch: three or more road ends at one node, or roads
-## passing through where others end (a T at another road's middle, or an X).
+## A crossing of roads, covered by one flat patch: three or more road ends at one node.
 ##
 ## Without it, every road strip runs to the node and they all overlap there: textures flicker and
 ## don't line up, and the strips' square ends stick out across each other. With it:
 ## - every road END stops where its strip, shoulders included, no longer overlaps another road's
 ##   drivable strip (end_trim(), stored as RoadData.start_corner_trim/end_corner_trim, the same
 ##   mechanism as the rounded corners; RoadWay3D draws the shortened mesh);
-## - roads PASSING THROUGH stay whole: cutting a hole into the middle of a mesh would need two mesh
-##   sections, and the patch can simply lie on top of them;
-## - a patch covers the middle: the convex hull of each shortened end's two edge points and of edge
-##   points along the passing roads (outline()), drawn by RoadCrossing3D;
+## - a patch covers the middle: the convex hull of each shortened end's two edge points
+##   (outline()), drawn by RoadCrossing3D;
 ## - a shoulder ring runs round the patch wherever no road continues beyond its edge
 ##   (shoulder_runs()), so the patch does not end in a bare edge above the terrain.
 ##
 ## Every outline point carries the road surface height where it lies, so the patch follows a crossing
 ## on a slope instead of floating above or sinking into the roads at its edges. Everything is lifted
-## by LIFT so it covers the passing roads without flickering.
+## by LIFT so it covers the road ends without flickering.
 ##
 ## Runtime data only, rebuilt from the roads and never saved.
 class_name RoadCrossing extends RefCounted
@@ -29,7 +26,7 @@ const TRIM_STEP: float = 0.25
 ## some overlap past this rather than losing most of a short road.
 const MAX_TRIM: float = 15.0
 const MAX_ROAD_SHARE: float = 0.4
-## Height of the patch above the road surface, in metres: enough to win over the passing roads'
+## Height of the patch above the road surface, in metres: enough to win over the roads'
 ## surface without flickering, too little to see as a step or feel as a bump.
 const LIFT: float = 0.02
 ## Default surface height above the road curve, when a road type is unknown (see TramTrackData).
@@ -49,7 +46,7 @@ static func of(crossing_meeting: RoadMeeting) -> RoadCrossing:
 #region Trims
 ## How far the road at `end` must stop short of the crossing: the first distance (in TRIM_STEP steps)
 ## at which its whole cross-section, shoulders included, lies outside every other road's drivable
-## strip. Other ends count as strips from the node outwards (rays), passing roads as whole lines.
+## strip, which runs from the node outwards.
 ## Measured on straight lines along each road's direction at the node, which is close enough within
 ## the few metres a crossing spans.
 func end_trim(end: RoadEnd) -> float:
@@ -75,31 +72,28 @@ func end_trim(end: RoadEnd) -> float:
 		distance += TRIM_STEP
 	return limit
 
-## The drivable strips of every road at the crossing except `skip`'s: {"dir", "half", "ray"}.
+## The drivable strips of every road at the crossing except `skip`'s: {"dir", "half"}.
 func _other_strips(skip: RoadEnd) -> Array[Dictionary]:
 	var strips: Array[Dictionary] = []
 	for other: RoadEnd in self.meeting.ends:
 		if other.is_end_of(skip.road.num, skip.at_last):
 			continue
-		strips.append({"dir": _flat(other.away()).normalized(), "half": RoadJoints.half_width(other.road), "ray": true})
-	for node: RoadNode in self.meeting.through:
-		strips.append({"dir": _flat(passing_direction(node)), "half": RoadJoints.half_width(node.parent_line as RoadData), "ray": false})
+		strips.append({"dir": _flat(other.away()).normalized(), "half": RoadJoints.half_width(other.road)})
 	return strips
 
-## Whether `point` lies on a strip through `centre`: within its half width of its centreline and, for
-## a ray, not behind the node.
+## Whether `point` lies on a strip starting at `centre`: within its half width of its centreline and
+## not behind the node.
 static func _inside(point: Vector2, centre: Vector2, strip: Dictionary) -> bool:
 	var offset: Vector2 = point - centre
 	var dir: Vector2 = strip.dir
 	if absf(offset.cross(dir)) > float(strip.half):
 		return false
-	return not strip.ray or offset.dot(dir) >= 0.0
+	return offset.dot(dir) >= 0.0
 #endregion
 
 #region Outline
 ## The patch outline: the convex hull (in plan view) of each end's two edge points where it stops,
-## and of edge points along each passing road as far out as the furthest end stops, each at the road
-## surface height there plus LIFT. In counter-clockwise order seen from above, i.e. around +Y.
+## at the road surface height there plus LIFT. In counter-clockwise order seen from above, i.e. around +Y.
 ## Uses the trims stored on the roads, so call it after RoadJoints.align().
 func outline() -> Array[Vector3]:
 	var points: Array[Vector3] = []
@@ -108,8 +102,8 @@ func outline() -> Array[Vector3]:
 	return convex_hull(points)
 
 ## The stretches of the outline that need a shoulder (RoadMeshBuilder.ring()): every run of outline
-## edges with no road just outside it. Edges across a road's mouth, or along a passing road (whose own
-## shoulder lies there), are left out. Each run: {"points": Array[Vector3] in outline order, "start_side"
+## edges with no road just outside it. Edges across a road's mouth are left out.
+## Each run: {"points": Array[Vector3] in outline order, "start_side"
 ## and "end_side": the outward side direction of the road its first and last point lie on (horizontal
 ## unit vectors, ZERO when unknown)}, so the ring can turn to meet that road's shoulder face to face.
 ## A crossing with no road beside any edge gives one closed run (first point repeated at the end).
@@ -142,8 +136,8 @@ func shoulder_runs() -> Array[Dictionary]:
 		runs.append(_run(current, sources))
 	return runs
 
-## The outline edges with a road just outside them (the road mouths and the cuts across passing
-## roads), each as [from, to] in outline order. The patch lies LIFT above those roads, so along these
+## The outline edges with a road just outside them (the road mouths), each as
+## [from, to] in outline order. The patch lies LIFT above those roads, so along these
 ## edges it hangs a skirt down to them (RoadCrossing3D.build_mesh()); without it the 2 cm step shows
 ## as a dark slit when seen from the lower road. The other edges get the shoulder ring instead.
 func skirt_edges() -> Array[Array]:
@@ -190,20 +184,14 @@ func _road_outside(a: Vector3, b: Vector3) -> bool:
 		var reach: float = RoadJoints.half_width(end.road) + RoadMeshBuilder.SHOULDER_WIDTH
 		if absf(offset.cross(dir)) <= reach and offset.dot(dir) >= end.road.corner_trim(end.at_last):
 			return true
-	for node: RoadNode in self.meeting.through:
-		var reach: float = RoadJoints.half_width(node.parent_line as RoadData) + RoadMeshBuilder.SHOULDER_WIDTH
-		if absf(offset.cross(_flat(passing_direction(node)))) <= reach:
-			return true
 	return false
 
 ## The points outline() takes the hull of, each with the outward side of its road:
 ## {"point": Vector3, "side": Vector3 (horizontal unit vector away from the road's centreline)}.
 func _outline_points() -> Array[Dictionary]:
 	var points: Array[Dictionary] = []
-	var reach_out: float = 0.0
 	for end: RoadEnd in self.meeting.ends:
 		var trim: float = end.road.corner_trim(end.at_last)
-		reach_out = maxf(reach_out, trim)
 		var curve: Curve3D = end.road.ensure_curve()
 		var length: float = curve.get_baked_length()
 		var at: float = clampf(length - trim if end.at_last else trim, 0.0, length)
@@ -215,19 +203,6 @@ func _outline_points() -> Array[Dictionary]:
 		var side: Vector3 = _square_side(curve, at, Vector3.UP.cross(end.away()))
 		points.append({"point": stop + side * RoadJoints.half_width(end.road), "side": side})
 		points.append({"point": stop - side * RoadJoints.half_width(end.road), "side": -side})
-	for node: RoadNode in self.meeting.through:
-		var road: RoadData = node.parent_line as RoadData
-		var curve: Curve3D = road.ensure_curve()
-		var length: float = curve.get_baked_length()
-		var reach: float = maxf(reach_out, RoadJoints.half_width(road) * 2.0)
-		var rough: Vector3 = Vector3.UP.cross(passing_direction(node))
-		for direction: float in [-1.0, 1.0]:
-			var at: float = clampf(node.offset() + direction * reach, 0.0, length)
-			var pos: Vector3 = curve.sample_baked(at, true) + Vector3.UP * (surface_height(road) + LIFT)
-			# The road's own edge there, also where it curves away from the node.
-			var side: Vector3 = _square_side(curve, at, rough)
-			points.append({"point": pos + side * RoadJoints.half_width(road), "side": side})
-			points.append({"point": pos - side * RoadJoints.half_width(road), "side": -side})
 	return points
 
 ## Horizontal unit vector square to `curve` at `at`, as the road mesh's cross-section there
@@ -245,8 +220,6 @@ func centre() -> Vector3:
 	var height: float = 0.0
 	for end: RoadEnd in self.meeting.ends:
 		height = maxf(height, surface_height(end.road))
-	for node: RoadNode in self.meeting.through:
-		height = maxf(height, surface_height(node.parent_line as RoadData))
 	return self.meeting.position + Vector3.UP * (height + LIFT)
 
 ## Where the patch's texture comes from: the widest road's own texture, continued over the crossing
@@ -255,9 +228,6 @@ func centre() -> Vector3:
 ## (how far along the road's curve the origin is)}. Empty if the widest road is not found.
 func texture_frame() -> Dictionary:
 	var road: RoadData = self.widest_road()
-	for node: RoadNode in self.meeting.through:
-		if node.parent_line == road:
-			return {"road": road, "origin": self.meeting.position, "forward": passing_direction(node), "distance": node.offset()}
 	for end: RoadEnd in self.meeting.ends:
 		if end.road == road:
 			# away() points into the road: along the curve at its first node, against it at its last.
@@ -270,28 +240,13 @@ func texture_frame() -> Dictionary:
 ## The road whose look the patch takes: the widest one at the crossing (the main road, usually).
 func widest_road() -> RoadData:
 	var widest: RoadData = null
-	var roads: Array[RoadData] = []
 	for end: RoadEnd in self.meeting.ends:
-		roads.append(end.road)
-	for node: RoadNode in self.meeting.through:
-		roads.append(node.parent_line as RoadData)
-	for road: RoadData in roads:
-		if widest == null or RoadJoints.half_width(road) > RoadJoints.half_width(widest):
-			widest = road
+		if widest == null or RoadJoints.half_width(end.road) > RoadJoints.half_width(widest):
+			widest = end.road
 	return widest
 #endregion
 
 #region Helpers
-## Horizontal unit direction of a passing road at its node, in node order.
-static func passing_direction(node: RoadNode) -> Vector3:
-	var road: RoadData = node.parent_line as RoadData
-	var curve: Curve3D = road.ensure_curve()
-	var length: float = curve.get_baked_length()
-	var at: float = node.offset()
-	var along: Vector3 = curve.sample_baked(minf(at + 0.5, length), true) - curve.sample_baked(maxf(at - 0.5, 0.0), true)
-	along.y = 0.0
-	return along.normalized() if not along.is_zero_approx() else Vector3.FORWARD
-
 ## Height of the road's surface above its curve (the road type's mesh height).
 static func surface_height(road: RoadData) -> float:
 	var definition: RoadType = road.get_road_type()

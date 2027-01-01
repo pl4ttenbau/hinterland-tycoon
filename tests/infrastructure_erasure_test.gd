@@ -96,14 +96,14 @@ func _test_roads(roads: RoadsLoader, eraser: EraserManager) -> bool:
 	_check(roads.erase_node(long_road, 2) == OK and removed.parent_line == null, "Erased road node is detached")
 	_check(long_road.nodes.size() == 2 and roads.storage.get_by_num(41).nodes.size() == 2, "Node erasure leaves a gap on both sides")
 	var junction := Vector3(100, 0, 100)
-	var junction_road := _road(roads, 42, [junction - Vector3.RIGHT, junction, junction + Vector3.RIGHT])
+	var junction_road := _road(roads, 42, [junction, junction + Vector3.RIGHT])
 	var discarded := _road(roads, 43, [junction, junction + Vector3.FORWARD])
 	var incoming := _road(roads, 44, [junction, junction + Vector3.BACK])
-	_cross(junction_road.nodes[1], [discarded.num])
+	_cross(junction_road.nodes[0], [discarded.num])
 	_cross(incoming.nodes[0], [junction_road.num])
 	_check(roads.erase_segment(discarded, 0) == OK, "The third leg of a road junction can be erased")
 	graph.build(roads.storage.get_all())
-	_check(not graph.find_path(incoming.nodes.back(), junction_road.nodes.back()).is_empty(), "An unrelated one-way link to an interior anchor survives")
+	_check(not graph.find_path(incoming.nodes.back(), junction_road.nodes.back()).is_empty(), "An unrelated one-way link survives")
 	for remaining: RoadData in roads.storage.get_all().duplicate():
 		roads.erase_span(remaining, 0, remaining.nodes.size() - 1)
 	return true

@@ -9,7 +9,7 @@
 ## Why: today a crossing is one patch (RoadCrossing3D), a fan of triangles over the convex hull of the
 ## road ends, with one region of the road texture squeezed over all of it. Which crossings suffer from
 ## that, and how badly, is hard to see by flying around. Per crossing the report gives:
-## - where it is, and which roads meet there (end or passing through, with their type);
+## - where it is, and which roads meet there (with their type);
 ## - arms: how many road directions leave it, and the smallest angle between two neighbouring arms;
 ## - step: how far apart in height the roads' nodes are at the crossing. The patch has one centre
 ##   height, so roads arriving at different heights leave edges and gaps;
@@ -108,7 +108,17 @@ func run(args: PackedStringArray) -> int:
 	for row: Dictionary in rows:
 		print(format(row))
 	print(summary(rows))
+	var note: String = connection_note(InfrJsonStore.read_records(MapPaths.json(map_key, "roads")).records)
+	if not note.is_empty():
+		print("%s\n    Details: tools/roads/roads.sh repair --map %s" % [note, map_key])
 	return 0
+
+## The report above only knows roads that are connected. This tells of those that merely look like it: a road ending on
+## another one's middle, ends that just miss each other, touching ends that don't name each other. "" when all is well.
+## RoadRepair finds them; nothing is changed here.
+static func connection_note(records: Array) -> String:
+	var result: Dictionary = RoadRepair.repair(records)
+	return "WARNING: these roads need a repair. " + str(result.report[-1]) if result.changed else ""
 
 ## The roads of `map_key` as the game loads them, unaligned. Empty when the file is missing or broken.
 static func load_roads(map_key: String) -> Array[RoadData]:
@@ -138,13 +148,6 @@ static func measure(crossing: RoadCrossing) -> Dictionary:
 		heights.append(end.position().y)
 		if is_capped(end):
 			capped.append(str(end.road.num))
-	for node: RoadNode in meeting.through:
-		var road: RoadData = node.parent_line as RoadData
-		members.append("%d %s through" % [road.num, type_label(road)])
-		var along: Vector3 = RoadCrossing.passing_direction(node)
-		directions.append(Vector2(along.x, along.z))
-		directions.append(Vector2(-along.x, -along.z))
-		heights.append(node.position.y)
 	var outline: Array[Vector3] = crossing.outline()
 	var bounds := AABB(outline[0], Vector3.ZERO) if not outline.is_empty() else AABB()
 	for point: Vector3 in outline:

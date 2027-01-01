@@ -22,8 +22,8 @@
 ## corners are rounded on the inside instead: both roads stop short (RoadData.start_corner_trim/
 ## end_corner_trim) and a RoadCorner bridges the gap, see there. A corner whose rounded line would turn
 ## tighter than the road is wide (a hairpin, or roads too short for the clearance) keeps its seam.
-## Crossings of three or more roads (or roads passing through) get a patch instead: their road ends
-## stop where they clear the other roads and RoadCrossing3D covers the middle, see RoadCrossing.
+## Crossings of three or more roads get a patch instead: their ends stop where they
+## clear the other roads and RoadCrossing3D covers the middle, see RoadCrossing.
 ##
 ## Side effect on trams: tram tracks copy the road curve (TramTrackData.build_curve()), so they make
 ## the same small swing; their corner pieces start at 3° (TramTrackNetwork.CORNER_MIN_BEND_DEGREES)

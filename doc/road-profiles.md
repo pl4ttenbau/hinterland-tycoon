@@ -43,7 +43,7 @@ Three surfaces, three textures, all from `game/jsondata/road_types.json`:
 
 | Surface      | Road type key | Today                                     |
 |--------------|---------------|-------------------------------------------|
-| roadway      | `texture`     | rural asphalt, cobbles, mud, dirt path    |
+| roadway      | `texture`     | rural asphalt, cobbles, mud               |
 | shoulder top | `shoulder`    | grassy gravel (rural), concrete (city)    |
 | slope        | `slope`       | grass everywhere, so it blends in         |
 
@@ -87,13 +87,13 @@ jump at every joint.
 Where three or more roads meet, the road ends stop short and a flat patch covers the middle
 (`RoadCrossing`, `RoadCrossing3D`): the convex hull of the road ends, which leaves room to turn.
 
-- The patch continues the widest road's texture as if that road ran straight on through, so on a
-  road passing through, the patch shows exactly the texture beneath it. Beyond that road's edges a
+- The patch continues the widest road's texture as if that road ran straight on through, so
+  the wheel ruts and edge lines carry on across the junction. Beyond that road's edges a
   directional texture is mirrored instead of repeated.
 - A shoulder ring runs around the patch wherever no road continues beyond its edge, with the same
   shoulder top and slope as the roads.
-- The patch lies 2 cm (`RoadCrossing.LIFT`) above the roads so it never flickers against a road
-  passing beneath. Where its edge meets a road, a skirt hangs 8 cm down, lit and textured like the
+- The patch lies 2 cm (`RoadCrossing.LIFT`) above the roads so it never flickers against the road
+  ends beneath. Where its edge meets a road, a skirt hangs 8 cm down, lit and textured like the
   patch, so the step does not show as a dark slit from the road side. The collision leaves the
   skirt out.
 - Side roads still meet the patch with a visible seam.

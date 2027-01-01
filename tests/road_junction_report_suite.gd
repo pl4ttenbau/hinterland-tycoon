@@ -15,7 +15,7 @@ func check(condition: bool, message: String) -> void:
 func run(_scene_tree: SceneTree) -> int:
 	GameTypes.ensure_initialized()
 	for test: Callable in [test_clean_t, test_step, test_slope, test_acute, test_min_angle, test_order,
-			test_joints, test_arguments]:
+			test_joints, test_connection_note, test_arguments]:
 		check(test.call() == true, "%s completed without runtime errors" % test.get_method())
 	print("Road junction report tests: %d failures" % failures)
 	return 1 if failures > 0 else 0
@@ -133,6 +133,17 @@ func test_joints() -> bool:
 	check(not corner.is_empty() and corner.outcome == "seam" and (corner.flags as Array).has("seam"),
 		"A right angle of 3 m roads keeps its seam, flagged: %s" % [corner])
 	check(RoadJunctionReport.format(corner).contains("joint  bend 90°  seam"), "Joint line: %s" % RoadJunctionReport.format(corner))
+	return true
+
+## Roads that only look connected: a side road ending on a main road's middle needs a repair, three linked ends don't.
+func test_connection_note() -> bool:
+	var loose: Array = [
+		{"num": 1, "type": "rural_road", "points": [{"pos": [0, 0, 0]}, {"pos": [30, 0, 0]}, {"pos": [60, 0, 0]}]},
+		{"num": 2, "type": "rural_road", "points": [{"pos": [30, 0, 0]}, {"pos": [30, 0, 30]}]}]
+	var note: String = RoadJunctionReport.connection_note(loose)
+	check(note.contains("1 road(s) cut"), "An end on a road's middle is told: '%s'" % note)
+	check(loose[0].points.size() == 3, "and nothing is changed")
+	check(RoadJunctionReport.connection_note(RoadRepair.repair(loose).records).is_empty(), "Once repaired there is nothing to tell")
 	return true
 
 ## Bad arguments are refused with exit code 2 before anything is read.

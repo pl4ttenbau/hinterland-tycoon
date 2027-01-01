@@ -1,13 +1,13 @@
 ## Road routing through editor-style, auto-connected 3-way junctions.
 ##
-## The fixture is a small town: two stations joined by three road segments that meet at two
+## The fixture is a small town: two stations joined by road segments that meet at two
 ## 3-way junctions. Everything is built from the same JSON shape the editor saves
 ## ("cross": {"autoConnectiveRoads": [...]}), so the mapper, the graph, the U-turn planner and
 ## the vehicle all see what a real map gives them.
 ##
-##     z = -160        o  road 3 end (dead end)
+##     z = -160        o  road 6 end (dead end)
 ##                     |
-##     z = -120   o    B  station B: road 3, node 2
+##     z = -120   o    B  station B: road 6, node 1
 ##                |    |
 ##     z =  -80   J1---J2  road 2 runs east from J1 to J2
 ##                |    |
@@ -17,9 +17,8 @@
 ##              x = 0  x = 80
 ##
 ## Road 1 runs north from the depot through station A to J1. Road 4 is a short dead-end spur
-## north of J1, which makes J1 a real 3-way junction of three road ends. J2 is a T: road 2 ends
-## on road 3's middle node, so road 3 carries the cross on an interior node. Both junction kinds
-## occur in the shipped maps.
+## north of J1, which makes J1 a 3-way junction. J2 is one too: road 2 from the west, road 3 from the
+## south and road 6 to the north. Roads are only connected at their ends, so all three end there.
 ##
 ## Roads run north (towards -z) or east, so "increasing node order" is northbound/eastbound.
 ## Vector3.FORWARD (-z) is a northbound heading.
@@ -69,9 +68,10 @@ func run(scene_tree: SceneTree) -> int:
 func _town() -> Array[Dictionary]:
 	return [
 		_road(1, [[0, 0, 0], [0, 0, -40], {"pos": [0, 0, -80], "auto": [2, 4]}]),
-		_road(2, [{"pos": [0, 0, -80], "auto": [1, 4]}, [40, 0, -80], {"pos": [80, 0, -80], "auto": [3]}]),
-		_road(3, [[80, 0, -40], {"pos": [80, 0, -80], "auto": [2]}, [80, 0, -120], [80, 0, -160]]),
+		_road(2, [{"pos": [0, 0, -80], "auto": [1, 4]}, [40, 0, -80], {"pos": [80, 0, -80], "auto": [3, 6]}]),
+		_road(3, [[80, 0, -40], {"pos": [80, 0, -80], "auto": [2, 6]}]),
 		_road(4, [{"pos": [0, 0, -80], "auto": [1, 2]}, [0, 0, -120]]),
+		_road(6, [{"pos": [80, 0, -80], "auto": [2, 3]}, [80, 0, -120], [80, 0, -160]]),
 	]
 
 ## Points are either a plain position or {"pos", "auto"} for a junction node.
@@ -144,30 +144,29 @@ func _near_dead_end(position: Vector3) -> bool:
 #endregion
 
 #region Graph
-## autoConnectiveRoads must reach RoadCross, and the interior junction node must become a
-## graph node. Plain curve-shape nodes stay out of the graph.
+## autoConnectiveRoads must reach RoadCross at both ends of a road. Plain curve-shape nodes stay out of the graph.
 func test_auto_crosses_are_read() -> bool:
 	var west: RoadCross = roads.find(1).nodes[2].cross
 	check(west != null and west.connecting_roads.size() == 2 and 2 in west.connecting_roads and 4 in west.connecting_roads,
 		"The mapper keeps autoConnectiveRoads on a road end")
 	var east: RoadCross = roads.find(3).nodes[1].cross
-	check(east != null and east.connecting_roads == [2], "The mapper keeps autoConnectiveRoads on an interior node")
+	check(east != null and east.connecting_roads == [2, 6], "The mapper keeps autoConnectiveRoads on a last node too")
 	check(roads.find(1).nodes[1].cross == null, "Ordinary nodes get no cross")
-	# Two ends for each of the four roads, plus road 3's interior junction node.
-	check(network.graph_node_count() == 9, "Graph holds road ends and junction nodes only (got %d)" % network.graph_node_count())
+	# Two ends for each of the five roads.
+	check(network.graph_node_count() == 10, "Graph holds road ends only (got %d)" % network.graph_node_count())
 	return true
 
 ## The basic job: A to B passes J1, all of road 2 and J2, then the same way back.
 func test_route_through_both_junctions() -> bool:
 	var a: RoadNode = roads.find(1).nodes[1]
-	var b: RoadNode = roads.find(3).nodes[2]
+	var b: RoadNode = roads.find(6).nodes[1]
 	var there: Array[RoadNode] = network.find_path(a, b)
-	check(_roads_along(there) == [1, 2, 3], "A to B drives roads 1, 2, 3 (got %s)" % [_roads_along(there)])
+	check(_roads_along(there) == [1, 2, 6], "A to B drives roads 1, 2, 6 (got %s)" % [_roads_along(there)])
 	check(is_equal_approx(network.path_length(there), 160.0), "A to B is 40 + 80 + 40 m (got %.1f)" % network.path_length(there))
 	check(not there.is_empty() and there.front() == a and there.back() == b, "The path starts and ends at the requested nodes")
 	check(_reversals(there).is_empty(), "A to B never turns back")
 	var back: Array[RoadNode] = network.find_path(b, a)
-	check(_roads_along(back) == [3, 2, 1], "B to A uses the same junctions in reverse (got %s)" % [_roads_along(back)])
+	check(_roads_along(back) == [6, 2, 1], "B to A uses the same junctions in reverse (got %s)" % [_roads_along(back)])
 	check(is_equal_approx(network.path_length(back), 160.0), "B to A has the same length")
 	return true
 
@@ -177,8 +176,8 @@ func test_dead_end_spur() -> bool:
 	var from_a: Array[RoadNode] = network.find_path(roads.find(1).nodes[1], spur_end)
 	check(_roads_along(from_a) == [1, 4] and is_equal_approx(network.path_length(from_a), 80.0),
 		"A reaches the spur end straight through J1")
-	var from_b: Array[RoadNode] = network.find_path(roads.find(3).nodes[2], spur_end)
-	check(_roads_along(from_b) == [3, 2, 4] and is_equal_approx(network.path_length(from_b), 160.0),
+	var from_b: Array[RoadNode] = network.find_path(roads.find(6).nodes[1], spur_end)
+	check(_roads_along(from_b) == [6, 2, 4] and is_equal_approx(network.path_length(from_b), 160.0),
 		"B reaches the spur by turning from road 2 into road 4 at J1")
 	return true
 
@@ -197,20 +196,20 @@ func test_overlap_without_cross() -> bool:
 	return true
 
 ## One-sided stops (new stops default to ROAD_NODES_INCREASE) decide where a route must reverse.
-## Serving B from the wrong side has to go past it to road 3's dead end, turn, and come back.
+## Serving B from the wrong side has to go past it to road 6's dead end, turn, and come back.
 func test_one_way_stop_approach() -> bool:
 	var a: RoadNode = roads.find(1).nodes[1]
-	var northbound := _stop(901, 3, 2, Enums.RoadStopDirection.ROAD_NODES_INCREASE)
+	var northbound := _stop(901, 6, 1, Enums.RoadStopDirection.ROAD_NODES_INCREASE)
 	var path: Array[RoadNode] = network.find_path(a, northbound.route_anchor(roads))
 	check(is_equal_approx(network.path_length(path), 160.0) and _reversals(path).is_empty(),
 		"A northbound stop is served directly when arriving northbound")
-	var southbound := _stop(902, 3, 2, Enums.RoadStopDirection.ROAD_NODES_DECREASE)
+	var southbound := _stop(902, 6, 1, Enums.RoadStopDirection.ROAD_NODES_DECREASE)
 	path = network.find_path(a, southbound.route_anchor(roads))
-	# 40 to J1, 80 along road 2, 80 from J2 up to road 3's end, 40 back down to B.
-	check(is_equal_approx(network.path_length(path), 240.0), "A southbound stop is served after turning at road 3's end (got %.1f)" % network.path_length(path))
+	# 40 to J1, 80 along road 2, 80 from J2 up to road 6's end, 40 back down to B.
+	check(is_equal_approx(network.path_length(path), 240.0), "A southbound stop is served after turning at road 6's end (got %.1f)" % network.path_length(path))
 	var turns: Array[Vector3] = _reversals(path)
 	check(turns.size() == 1 and turns[0].is_equal_approx(Vector3(80, 0, -160)),
-		"The only reversal is at road 3's dead end (got %s)" % [turns])
+		"The only reversal is at road 6's dead end (got %s)" % [turns])
 	return true
 
 ## Regression for "reaches the right crossing, turns, then turns back".
@@ -234,7 +233,7 @@ func test_reversal_avoids_junctions() -> bool:
 ## dead end, turning there, and coming back. Without a heading the shorter way is fine.
 func test_heading() -> bool:
 	var road_1: RoadData = roads.find(1)
-	var b: RoadNode = roads.find(3).nodes[2]
+	var b: RoadNode = roads.find(6).nodes[1]
 	# Southbound on road 1 at 60 m, B lies behind (north, through J1).
 	var start := RoadRouteAnchor.at(road_1, 60.0)
 	var path: Array[RoadNode] = network.find_path(start, b, -1)
@@ -250,10 +249,11 @@ func test_heading() -> bool:
 	check(is_equal_approx(network.path_length(path), 140.0), "Without a heading the shortest way is taken")
 
 	# A ring lets a vehicle come round instead of reversing. Road 5 closes J1 - spur - road 5 -
-	# road 3 - J2 - road 2, and road 3 loses its southern stub, so the only dead end left is
+	# road 3 - J2 - road 2. Road 3 runs north here instead of road 6, so the only dead end left is
 	# road 1's start, behind the vehicle.
 	var store := RoadStore.new()
 	var town: Array[Dictionary] = _town()
+	town.pop_back()
 	town[2] = _road(3, [{"pos": [80, 0, -80], "auto": [2]}, [80, 0, -120], {"pos": [80, 0, -160], "auto": [5]}])
 	town[3] = _road(4, [{"pos": [0, 0, -80], "auto": [1, 2]}, {"pos": [0, 0, -120], "auto": [5]}])
 	town.append(_road(5, [{"pos": [0, 0, -120], "auto": [4]}, {"pos": [80, 0, -160], "auto": [3]}]))
@@ -292,7 +292,7 @@ func test_vehicle_sections() -> bool:
 		Managers.roads.storage.add_container(view)
 	# Default stop direction, like stops placed in the game.
 	var station_a := _stop(911, 1, 1, Enums.RoadStopDirection.ROAD_NODES_INCREASE)
-	var station_b := _stop(912, 3, 2, Enums.RoadStopDirection.ROAD_NODES_INCREASE)
+	var station_b := _stop(912, 6, 1, Enums.RoadStopDirection.ROAD_NODES_INCREASE)
 	Managers.interchanges.stops_by_num[911] = station_a
 	Managers.interchanges.stops_by_num[912] = station_b
 	for frame: int in range(4):
@@ -314,10 +314,10 @@ func _check_leg_planning(station_a: RoadStationData, station_b: RoadStationData)
 	graph.build(storage.get_all())
 	var executor := RoadPlanExecutor.new()
 	var road_1: Path3D = storage.get_container_by_num(1).get_path_3d()
-	var road_3: Path3D = storage.get_container_by_num(3).get_path_3d()
+	var road_6: Path3D = storage.get_container_by_num(6).get_path_3d()
 
 	# The executor derives the heading from the vehicle; northbound is +1 on both roads.
-	check(executor._heading_along(road_1, 40.0, Vector3.FORWARD) == 1 and executor._heading_along(road_3, 80.0, Vector3.BACK) == -1
+	check(executor._heading_along(road_1, 40.0, Vector3.FORWARD) == 1 and executor._heading_along(road_6, 40.0, Vector3.BACK) == -1
 		and executor._heading_along(road_1, 40.0, Vector3.RIGHT) == 0, "Heading follows the vehicle's facing along the road")
 
 	# Leaving A northbound towards B: two ordinary turns, no reversal at all.
@@ -326,10 +326,10 @@ func _check_leg_planning(station_a: RoadStationData, station_b: RoadStationData)
 	check(not segments.is_empty(), "Executor builds segments from A to B")
 	check(RoadUTurnPlanner.prepare(segments, Vector3.FORWARD) == null, "A northbound bus at A drives to B without a U-turn")
 
-	# Leaving B northbound with A behind: the path itself carries on to road 3's dead end and
+	# Leaving B northbound with A behind: the path itself carries on to road 6's dead end and
 	# reverses there; the planner splits it at that reversal. Never at J2.
-	start = RoadRouteAnchor.at(storage.find(3), 80.0)
-	segments = executor._make_segments(road_3, 80.0, graph.find_path(start, station_a.route_anchor(storage), 1))
+	start = RoadRouteAnchor.at(storage.find(6), 40.0)
+	segments = executor._make_segments(road_6, 40.0, graph.find_path(start, station_a.route_anchor(storage), 1))
 	var turn: RoadUTurnPlanner.Approach = RoadUTurnPlanner.prepare(segments, Vector3.FORWARD)
 	check(turn != null, "With A behind it, the bus at B plans a U-turn")
 	if turn != null:
@@ -337,7 +337,7 @@ func _check_leg_planning(station_a: RoadStationData, station_b: RoadStationData)
 		check(_near_dead_end(at) and not _near_junction(at), "The U-turn from B is at a dead end (got %s)" % at)
 
 ## Two stations, looping on. Record every visit and every U-turn the bus starts.
-## A correct run visits A, B, A, B and only ever turns at dead ends: road 3's end after B,
+## A correct run visits A, B, A, B and only ever turns at dead ends: road 6's end after B,
 ## road 1's start before serving the northbound stop A again.
 func _check_looping_bus() -> void:
 	var depot := RoadDepotData.new()

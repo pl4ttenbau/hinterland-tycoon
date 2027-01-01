@@ -1,14 +1,14 @@
 ## Direction-aware road graph.
 ##
-## Only road ends and junction nodes take part in routing; curve-shape nodes stay inside their
-## road's curve. Each of those graph nodes gets four search states: "arrived travelling towards
+## Only road ends take part in routing, and roads are only connected at their ends; the nodes between
+## stay inside their road's curve. Each end gets four search states: "arrived travelling towards
 ## increasing offsets", "arrived travelling towards decreasing offsets", and the same two for
 ## leaving. Splitting arrival from departure is what lets the search tell a turn from a reversal:
 ## - arrive → leave in the same direction: drive straight on (free),
 ## - arrive at one node → leave from a coincident partner on another road: turn at a junction
 ##   (free, any direction on the new road),
 ## - arrive → leave in the opposite direction on the same road: a U-turn. That costs extra and is
-##   only offered at road ends, which is where RoadUTurnPlanner can perform it. Dead ends are the
+##   which RoadUTurnPlanner can perform at any road end. Dead ends are the
 ##   normal place; a junction mouth is a last resort with a high cost.
 ## Without this, every junction looked like a free place to reverse, and one-sided stops sent
 ## vehicles into a junction only to turn round there.
@@ -39,14 +39,13 @@ class Graph extends AStar3D:
 	func _compute_cost(from_id: int, to_id: int) -> float:
 		return costs[Vector2i(from_id, to_id)]
 
-## A graph node: a road end or a junction node, i.e. a place where routing can change.
+## A graph node: a road end, i.e. a place where routing can change.
 class Arm extends RefCounted:
 	var node: RoadNode
 	## Distance along the road's curve, cached because node_offset() projects onto the curve.
 	var offset: float
 	## Index of the junction this arm belongs to; every arm is in exactly one, alone or shared.
 	var junction: int
-	var is_end: bool
 
 var _graph := Graph.new()
 var _arms: Array[Arm] = []
@@ -74,50 +73,48 @@ func build(roads: Array[RoadData], allowed_subtype: String = "") -> void:
 			road.build_curve()
 		included[road.num] = road
 	var links: Array = _find_links(included)
-	_create_arms(included, links)
+	_create_arms(included)
 	_join_junctions(links)
 	_connect_roads()
 	_connect_arms()
 
 ## Find the junction partners of every cross. A cross names roads, not nodes, so look for nodes
 ## at the same point on just those roads: a direct lookup by number instead of a scan over the
-## whole network. The partner is accepted even if only one side lists the link, and even if it
-## is an interior node without its own cross; both happen in saved maps.
+## whole network. The partner is accepted even if only one side lists the link, which happens in
+## saved maps. Links on nodes between the ends don't count.
 ## Returns [node, partner] pairs.
 func _find_links(included: Dictionary) -> Array:
 	var links: Array = []
 	for road: RoadData in included.values():
-		for node: RoadNode in road.nodes:
+		for node: RoadNode in _ends_of(road):
 			if node.cross == null:
 				continue
 			for num: int in node.cross.connecting_roads:
 				var other: RoadData = included.get(num)
 				if other == null:
 					continue
-				for partner: RoadNode in other.nodes:
+				for partner: RoadNode in _ends_of(other):
 					# A road passing over another names it too; height keeps them apart.
 					if partner != node and node.position.distance_to(partner.position) <= JOIN_TOLERANCE:
 						links.append([node, partner])
 	return links
 
-## Road ends always route. Interior nodes route when they carry a cross (kept even without
-## partners, for legacy data) or when another road links to them.
-func _create_arms(included: Dictionary, links: Array) -> void:
-	var linked: Dictionary = {}
-	for link: Array in links:
-		linked[link[0]] = true
-		linked[link[1]] = true
+## The two places of a road where routing can change.
+static func _ends_of(road: RoadData) -> Array[RoadNode]:
+	var ends: Array[RoadNode] = []
+	if not road.nodes.is_empty():
+		ends.append(road.nodes.front())
+		if road.nodes.size() > 1:
+			ends.append(road.nodes.back())
+	return ends
+
+func _create_arms(included: Dictionary) -> void:
 	for road: RoadData in included.values():
 		var arms: Array = []
-		var last: int = road.nodes.size() - 1
-		for node: RoadNode in road.nodes:
-			var is_end: bool = node.index == 0 or node.index == last
-			if not is_end and node.cross == null and not linked.has(node):
-				continue
+		for node: RoadNode in _ends_of(road):
 			var arm := Arm.new()
 			arm.node = node
 			arm.offset = node.offset()
-			arm.is_end = is_end
 			arm.junction = _arms.size()
 			_arm_index[node] = _arms.size()
 			_arms.append(arm)
@@ -163,16 +160,15 @@ func _connect_roads() -> void:
 			_connect(_state(to, LEAVE + DEC), _state(from, ARRIVE + DEC), length)
 
 ## What a vehicle may do on arriving at an arm: carry on, turn onto another arm of the same
-## junction, or turn round where RoadUTurnPlanner can do it (road ends only).
+## junction, or turn round.
 func _connect_arms() -> void:
 	for index: int in range(_arms.size()):
 		var arm: Arm = _arms[index]
 		var partners: Array = _junctions[arm.junction]
 		for direction: int in [INC, DEC]:
 			_connect(_state(index, ARRIVE + direction), _state(index, LEAVE + direction), 0.0)
-			if arm.is_end:
-				var cost: float = DEAD_END_U_TURN_COST if partners.size() == 1 else JUNCTION_U_TURN_COST
-				_connect(_state(index, ARRIVE + direction), _state(index, LEAVE + _opposite(direction)), cost)
+			var cost: float = DEAD_END_U_TURN_COST if partners.size() == 1 else JUNCTION_U_TURN_COST
+			_connect(_state(index, ARRIVE + direction), _state(index, LEAVE + _opposite(direction)), cost)
 			for partner: int in partners:
 				if partner == index:
 					continue
@@ -338,7 +334,7 @@ func _distance(from: RoadNode, to: RoadNode) -> float:
 		return absf(to.offset() - from.offset())
 	return from.position.distance_to(to.position)
 
-## Number of arms (road ends and junction nodes). Search states and temporary query points are
+## Number of arms (road ends). Search states and temporary query points are
 ## not counted, so this stays a measure of the network itself.
 func graph_node_count() -> int:
 	return _arms.size()

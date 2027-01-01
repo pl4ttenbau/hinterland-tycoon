@@ -25,7 +25,7 @@ func run(tree: SceneTree) -> int:
 	UiState.in_main_menu = false
 	player = PlayerAvatar.new()
 	GlobalState.player = player
-	for test: String in ["test_free_road", "test_undo_and_discard", "test_joining", "test_road_in_use", "test_clicks_on_roads"]:
+	for test: String in ["test_free_road", "test_undo_and_discard", "test_joining", "test_joining_anywhere", "test_road_in_use", "test_clicks_on_roads"]:
 		check(await call(test, tree) == true, test + " completed")
 	UiState.in_main_menu = in_menu
 	GlobalState.player = null
@@ -184,6 +184,45 @@ func test_joining(tree: SceneTree) -> bool:
 	return true
 
 
+## Away from its points a road can be joined as well. This one has only its two ends, 100 m apart.
+func test_joining_anywhere(tree: SceneTree) -> bool:
+	var main: RoadData = _build([Vector3(1000, 0, 300), Vector3(1100, 0, 300)])
+	var main_end: RoadNode = main.nodes[1]
+	var side: RoadData = _build([Vector3(1041, 0, 302), Vector3(1041, 0, 360)])
+	var joint := Vector3(1041, InfrUtils.GROUND_CLEARANCE, 300)
+	check(side.nodes[0].position.distance_to(joint) < 0.05, "The new road starts on the other one's middle line: %s" % side.nodes[0].position)
+	check(main.node_count() == 2 and main_end.parent_line != main and absf(main.length() - 41.0) < 0.1, "The older road is cut in two there")
+	check(_can_drive(side.nodes[1], main.nodes[0]) and _can_drive(side.nodes[1], main_end) and _can_drive(main.nodes[0], main_end),
+		"Vehicles can turn off both ways and drive straight on")
+
+	# One new road that joins the same piece twice, like a bypass.
+	var rest := main_end.parent_line as RoadData
+	var bypass: RoadData = _build([Vector3(1055, 0, 300), Vector3(1070, 0, 270), Vector3(1085, 0, 300)])
+	check(rest.node_count() == 2 and absf(rest.length() - 14.0) < 0.1 and main_end.parent_line != rest, "It can be joined twice at once")
+	check(_can_drive(bypass.nodes[1], main.nodes[0]) and _can_drive(bypass.nodes[1], main_end), "The bypass leads on both ways")
+
+	var plan: PlannedRoad = _begin()
+	check(plan.nearest_joint(Vector3(1006, 0, 300)) == main.nodes[0].position, "Close to a road's end the click goes to the end")
+	check(not plan.nearest_joint(Vector3(1020, 0, 306)).is_finite(), "6 m beside a road is not on it")
+	check(not plan.nearest_joint(Vector3(1020, 9, 300)).is_finite(), "9 m above it neither")
+	plan.discard()
+	await tree.process_frame
+
+	# Something on the road is in the way here too.
+	var marker := RoadMarkerData.new()
+	marker.road_num = main.num
+	services.roads.markers.markers.append(marker)
+	plan = _begin()
+	plan.on_terrain_clicked(Vector3(1020, 0, 340))
+	plan.on_terrain_clicked(Vector3(1020, 0, 300))
+	player.company.cash = plan.price()
+	check(plan.details().contains("road marker"), "Drawing says what is in the way: %s" % plan.details())
+	services.roads.markers.markers.clear()
+	plan.discard()
+	await tree.process_frame
+	return true
+
+
 ## A road with something on it can't be cut yet. The player has to hear that before paying.
 func test_road_in_use(tree: SceneTree) -> bool:
 	var main: RoadData = _build([Vector3(700, 0, 500), Vector3(750, 0, 500), Vector3(800, 0, 500)])
@@ -222,7 +261,9 @@ func test_clicks_on_roads(tree: SceneTree) -> bool:
 	interaction._on_world_picked(body, Vector3(850, 0.4, 300))
 	var plan: PlannedRoad = _begin()
 	interaction._on_world_picked(body, Vector3(850, 0.4, 300))
-	check(plan.line == null and plan.details().contains("green points"), "A click on a road away from its points says where to join it")
+	check(plan.line != null and plan.line.first_node().position.distance_to(Vector3(850, InfrUtils.GROUND_CLEARANCE, 300)) < 0.05,
+		"A click on a road starts there")
+	plan.undo()
 	interaction._on_world_picked(body, Vector3(899, 0.4, 301))
 	check(plan.line != null and plan.line.first_node().position == main.nodes[1].position and plan.details().is_empty(),
 		"A click on a road near its end starts there")

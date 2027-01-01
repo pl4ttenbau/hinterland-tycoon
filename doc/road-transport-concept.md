@@ -39,11 +39,14 @@ are supported, but game-save integration is not implemented.
 
 ## Pathfinding
 
-`RoadPathfinder` routes between road ends and junction nodes. Ordinary shape nodes
-stay in road curves, so normal road-to-road travel searches whole road segments.
-A junction node is any node with a cross (`connectiveRoads` or `autoConnectiveRoads`)
-and any node another road's cross points at, even if only one side lists the link.
-Linked nodes within 0.1 metres (XYZ) form one junction. Visual overlaps and
+`RoadPathfinder` routes between road ends; the nodes between stay in road curves, so
+road-to-road travel searches whole road segments. **Roads are only connected at their
+ends.** Two ends are joined when they lie within 0.1 metres (XYZ) and at least one names
+the other road in its cross (`connectiveRoads` or `autoConnectiveRoads`). Where a road
+should join another one's middle, that road is cut in two: the game does so when the
+player builds there (`RoadSplitter`), and for maps drawn in the editor it's
+`tools/roads/roads.sh repair --map <map> --write`. `roads.sh junctions` warns about
+roads that need it. Visual overlaps and
 height-separated roads never create connections by themselves.
 
 The graph is direction-aware: every graph node has arrive and leave states for both

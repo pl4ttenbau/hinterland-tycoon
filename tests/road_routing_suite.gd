@@ -30,12 +30,13 @@ func run(scene_tree: SceneTree) -> int:
 	print("Road routing tests: %d passed, %d failed" % [passed, failed])
 	return 0 if failed == 0 else 1
 
-## A shared intermediate junction joins two roads; a raised road remains separate.
+## Three road ends share a junction; a raised road above it remains separate.
 func _setup_network() -> void:
-	_add_road(10, [[0, 0, 0], [30, 0, 0], [60, 0, 0]])
+	_add_road(10, [[0, 0, 0], [30, 0, 0]])
+	_add_road(15, [[30, 0, 0], [60, 0, 0]])
 	_add_road(20, [[30, 0, 0], [30, 0, -30], [30, 0, -60]])
 	_add_road(30, [[30, 5, 0], [30, 5, -30]])
-	RoadCross.of(roads.find(10).nodes[1], [20, 30])
+	RoadCross.of(roads.find(10).nodes[1], [15, 20, 30])
 	var stop := RoadStationData.new(201, "Destination")
 	stop_interchanges.append(InterchangeData.new())
 	stop.interchange = stop_interchanges.back()
@@ -46,35 +47,48 @@ func _setup_network() -> void:
 	stops[201] = stop
 	var depot := RoadDepotData.new()
 	depot.num = 301
-	depot.road_num = 10
+	depot.road_num = 15
 	depot.road_pos = "END"
 	depots.append(depot)
 	network.build(roads.get_all())
 
 func _add_road(id: int, positions: Array) -> void:
+	var road: RoadData = _make_road(id, positions)
+	# Keep this fixture local rather than registering its roads in GlobalState.
+	roads._list.append(road)
+	roads._by_id[id] = road
+
+func _make_road(id: int, positions: Array) -> RoadData:
 	var definition := {"num": id, "type": "rural_road", "autosmooth": false, "points": []}
 	for position: Array in positions:
 		definition.points.append({"pos": position})
 	var road: RoadData = RoadMapper.road_from_data_json(definition)
 	road.build_curve()
-	# Keep this fixture local rather than registering its roads in GlobalState.
-	roads._list.append(road)
-	roads._by_id[id] = road
+	return road
 
-## Route from intermediate nodes, reverse along roads and cross only authored junctions.
+## Route from the middle of a road, reverse along roads and cross only authored junctions.
 func test_pathfinding() -> bool:
-	var path: Array[RoadNode] = network.find_path(roads.find(10).nodes[2], roads.find(20).nodes[1])
-	check(path.size() == 4, "Intermediate-node junction produces a connected four-node path")
+	var path: Array[RoadNode] = network.find_path(roads.find(15).nodes[1], roads.find(20).nodes[1])
+	check(path.size() == 4, "A junction produces a connected four-node path")
 	check(is_equal_approx(network.path_length(path), 60.0), "Graph measures road distance")
-	check(network.find_path(roads.find(20).nodes[1], roads.find(10).nodes[2]).size() == 4, "Road travel supports both directions")
+	check(network.find_path(roads.find(20).nodes[1], roads.find(15).nodes[1]).size() == 4, "Road travel supports both directions")
 	check(network.find_path(roads.find(10).nodes[1], roads.find(30).nodes[0]).is_empty(), "Height-separated crossing cannot join despite its road reference")
 
 	# Rebuilding must clear old topology rather than leaving stale paths.
 	RoadCross.of(roads.find(10).nodes[1], [])
 	network.build(roads.get_all())
 	check(network.find_path(roads.find(10).nodes[0], roads.find(20).nodes[2]).is_empty(), "Missing authored connection is unreachable")
-	RoadCross.of(roads.find(10).nodes[1], [20])
+	RoadCross.of(roads.find(10).nodes[1], [15, 20])
 	network.build(roads.get_all())
+
+	# Roads are only connected at their ends: an end on another road's middle leads nowhere, even if both name each other.
+	var main: RoadData = _make_road(50, [[500, 0, 0], [530, 0, 0], [560, 0, 0]])
+	var side: RoadData = _make_road(51, [[530, 0, 0], [530, 0, 30]])
+	RoadCross.of(main.nodes[1], [51])
+	RoadCross.of(side.nodes[0], [50])
+	var apart := RoadPathfinder.new()
+	apart.build([main, side])
+	check(apart.graph_node_count() == 4 and apart.find_path(main.nodes[0], side.nodes[1]).is_empty(), "A road's middle is no junction")
 	return true
 
 func _node_point(road: int, index: int) -> RoutePoint:
@@ -139,7 +153,7 @@ func test_route_data() -> bool:
 	depot.kind = RoutePoint.Kind.DEPOT
 	depot.target_num = 301
 	plan.points.append(depot)
-	check(depot.resolve(roads, stops, depots) == roads.find(10).nodes[2], "END depot resolves to its road endpoint")
+	check(depot.resolve(roads, stops, depots) == roads.find(15).nodes[1], "END depot resolves to its road endpoint")
 	var action := RouteAction.new()
 	action.goods.append(&"passenger")
 	stop.actions.append(action)

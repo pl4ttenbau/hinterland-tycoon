@@ -12,7 +12,7 @@ extends RefCounted
 const SEED: int = 20270101
 const LATTICE: int = 6
 const LATTICE_SPACING: float = 80.0
-const TYPES: Array[String] = ["rural_road", "dirt_path", "cobblestone_road", "mud_road"]
+const TYPES: Array[String] = ["rural_road", "cobblestone_road", "mud_road"]
 
 var failures: int = 0
 var checks: int = 0
@@ -45,7 +45,7 @@ func run(tree: SceneTree) -> int:
 	services.roads.road_splitted.connect(_on_road_splitted)
 	# Houses only look for roads once the map's roads are there. This map has none.
 	services.town_buildings._on_roads_spawned()
-	for test: String in ["test_town", "test_split", "test_random_network"]:
+	for test: String in ["test_town", "test_split", "test_split_between_points", "test_random_network"]:
 		check(await call(test, tree) == true, test + " completed")
 		_clear_map()
 		await tree.process_frame
@@ -104,7 +104,7 @@ func test_town(_tree: SceneTree) -> bool:
 	_check_step("a sharp corner", 1, 0, {"west": "west_lane"})
 	check(roads.main_west.start_corner_trim > 0.0 and roads.west_lane.start_corner_trim > 0.0, "Both roads stop short of a sharp corner")
 
-	_build("mid_lane", "dirt_path", [Vector3(100, 0, 0), Vector3(100, 0, 90)])
+	_build("mid_lane", "mud_road", [Vector3(100, 0, 0), Vector3(100, 0, 90)])
 	_check_step("a T in the middle of a road", 1, 1, {"inside": "mid_lane", "with_door": "main_west_rest"})
 	check(roads.main_west.node_count() == 2 and roads.main_west_rest.node_count() == 2, "The main road is cut in two at the T")
 	check(roads.mid_lane.start_corner_trim > 0.0, "The side road stops short of the T")
@@ -112,7 +112,7 @@ func test_town(_tree: SceneTree) -> bool:
 	_build("south_lane", "mud_road", [Vector3(0, 0, 100), Vector3(100, 0, 90)])
 	_check_step("a road that closes a block", 3, 1, {})
 
-	_build("hill", "dirt_path", [Vector3(1000, 0, 1000), Vector3(1100, 8, 1000)])
+	_build("hill", "mud_road", [Vector3(1000, 0, 1000), Vector3(1100, 8, 1000)])
 	_check_step("a road far away", 3, 1, {"on_hill": "hill"})
 
 	_build("north", "rural_road", [Vector3(400, 0, -252), Vector3(400, 0, -152)])
@@ -130,7 +130,7 @@ func test_town(_tree: SceneTree) -> bool:
 	_build("bridge", "rural_road", [Vector3(50, 6, -40), Vector3(50, 6, 40)])
 	_check_step("a bridge, joined to nothing", 3, 2, {"under_bridge": "bridge"})
 
-	_build("ring", "dirt_path", [Vector3(600, 0, 0), Vector3(640, 0, 40), Vector3(600, 0, 80), Vector3(560, 0, 40), Vector3(600, 0, 0)])
+	_build("ring", "mud_road", [Vector3(600, 0, 0), Vector3(640, 0, 40), Vector3(600, 0, 80), Vector3(560, 0, 40), Vector3(600, 0, 0)])
 	_check_step("a road that ends where it starts", 3, 2, {"in_ring": "ring"})
 
 	# Nothing fits round a hairpin: both roads just run to the point.
@@ -241,7 +241,7 @@ func _check_step(step: String, corners: int, crossings: int, changes: Dictionary
 #region Splitting
 ## A bent road over a hill, cut where another road joins in the middle. Nothing but the new turning may look different.
 func test_split(_tree: SceneTree) -> bool:
-	_build("lane", "dirt_path", [Vector3(2000, 0, 0), Vector3(2060, 3, 20), Vector3(2100, 5, 90), Vector3(2180, 1, 100), Vector3(2240, 0, 40)])
+	_build("lane", "mud_road", [Vector3(2000, 0, 0), Vector3(2060, 3, 20), Vector3(2100, 5, 90), Vector3(2180, 1, 100), Vector3(2240, 0, 40)])
 	_build("before", "rural_road", [Vector3(1950, 0, 0), Vector3(2000, 0, 0)])
 	_build("after", "rural_road", [Vector3(2240, 0, 40), Vector3(2300, 0, 40)])
 	var lane: RoadData = roads.lane
@@ -267,7 +267,7 @@ func test_split(_tree: SceneTree) -> bool:
 		return false
 	var split: RoadSplit = splits[0]
 	check(split.first == lane and lane.num == old_num and lane.node_count() == 3, "The first part is still the same road")
-	check(split.second.num != old_num and split.second.node_count() == 3 and split.second.infr_type_key == "dirt_path", "The rest is a new road of the same kind")
+	check(split.second.num != old_num and split.second.node_count() == 3 and split.second.infr_type_key == "mud_road", "The rest is a new road of the same kind")
 	check(absf(split.cut - cut) < 0.3 and absf(split.first.length() + split.second.length() - length) < 0.1, "No metre is lost")
 	var furthest: float = 0.0
 	for tenth: int in 21:
@@ -275,8 +275,8 @@ func test_split(_tree: SceneTree) -> bool:
 		furthest = maxf(furthest, split.road_at(place).position_at(split.distance_on(place)).distance_to(shape[tenth]))
 	check(furthest < 0.15, "Every place on the road is still where it was, at most %.2f m off" % furthest)
 	check(_can_drive("before", "after") and _can_drive("side", "before") and _can_drive("side", "after"), "One can drive through and turn off both ways")
-	for meeting: RoadMeeting in RoadMeeting.find_all(services.roads.storage.get_all()):
-		check(meeting.through.is_empty(), "No road runs through a meeting any more")
+	check(split.first.nodes.back().cross != null and split.second.nodes.front().cross != null and roads.side.nodes.front().cross != null,
+		"Three road ends meet at the cut, each linked")
 	_check_joints("a cut")
 	_check_textures("a cut")
 	_check_views("a cut")
@@ -286,6 +286,46 @@ func test_split(_tree: SceneTree) -> bool:
 	check(not _can_drive("side", "after") and roads.after.nodes[0].cross == null, "and then nothing leads on")
 
 	check(RoadSplitter.split(services.roads, roads.side, 0) == null, "A road can't be cut at its end")
+	return true
+
+
+## Cut where the road has no point, in each of its parts. Both of its ends were turned towards a neighbour: near them it may
+## move a little, since that turn is worked out anew. Between its inner points it must not move at all.
+func test_split_between_points(_tree: SceneTree) -> bool:
+	for segment: int in 4:
+		var z: float = 1000.0 + segment * 400.0
+		var at := Vector3(2000, 0, z)
+		var lane_name: String = "lane_%d" % segment
+		_build(lane_name, "mud_road", [at, at + Vector3(60, 3, 20), at + Vector3(100, 5, 90), at + Vector3(180, 1, 100), at + Vector3(240, 0, 40)])
+		_build("before_%d" % segment, "rural_road", [at + Vector3(-50, 0, 0), at])
+		_build("after_%d" % segment, "rural_road", [at + Vector3(240, 0, 40), at + Vector3(300, 0, 10)])
+		var lane: RoadData = roads[lane_name]
+		check(lane.start_heading != Vector3.ZERO and lane.end_heading != Vector3.ZERO, "Both ends are turned towards a neighbour")
+		var length: float = lane.length()
+		var shape: Array[Vector3] = []
+		for step: int in 101:
+			shape.append(lane.position_at(length * step / 100.0))
+		var cut: float = lerpf(lane.node_offset(segment), lane.node_offset(segment + 1), 0.4)
+		var place: Vector3 = lane.position_at(cut)
+		_build("side_%d" % segment, "rural_road", [place, place + Vector3(10, 0, -60)])
+
+		var rest: RoadData = roads.get(lane_name + "_rest")
+		check(rest != null and lane.node_count() == segment + 2 and rest.node_count() == 5 - segment, "Part %d: cut between two points" % segment)
+		if rest == null:
+			return false
+		check(lane.last_node().position == place and rest.first_node().position == place, "Part %d: both halves end exactly there" % segment)
+		var furthest: float = 0.0
+		for point: Vector3 in shape:
+			furthest = maxf(furthest, minf(lane.ensure_curve().get_closest_point(point).distance_to(point),
+				rest.ensure_curve().get_closest_point(point).distance_to(point)))
+		var allowed: float = 0.35 if segment in [0, 3] else 0.05
+		check(furthest < allowed, "Part %d: the road keeps its shape, at most %.3f m off" % [segment, furthest])
+		print("Cut in part %d: the road moved by %.3f m at most" % [segment, furthest])
+		check(_can_drive("before_%d" % segment, "after_%d" % segment) and _can_drive("side_%d" % segment, "before_%d" % segment)
+			and _can_drive("side_%d" % segment, "after_%d" % segment), "Part %d: one can drive through and turn off" % segment)
+		_check_joints(lane_name)
+	_check_textures("cuts between points")
+	_check_views("cuts between points")
 	return true
 #endregion
 

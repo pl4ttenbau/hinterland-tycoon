@@ -98,11 +98,15 @@ func spawn_road(road: RoadData):
 ## Puts a road the player has built into the world. It gets its number here, joins the roads its points touch, and vehicles,
 ## houses and industries can use it at once. Ask join_problem() first.
 ##
-## Roads are only connected at their ends. So where a middle point is touched, of an older road or of the new one, that road is
-## cut in two there (RoadSplitter).
+## Roads are only connected at their ends. So where an older road is touched anywhere between its ends, or the new one at a
+## middle point, that road is cut in two there (RoadSplitter).
 func build_road(road: RoadData) -> void:
 	road.num = self.storage.next_num()
 	road.line_name = "New Road %d" % road.num
+	# An older road that is touched between two of its points gets one there.
+	for node: RoadNode in road.nodes:
+		for other: RoadData in _roads_passing(node.position):
+			RoadSplitter.add_point(other, node.position)
 	var joined: Array[RoadNode] = []
 	var touched: Array[RoadNode] = []
 	for node: RoadNode in road.nodes:
@@ -130,6 +134,10 @@ func join_problem(road: RoadData) -> String:
 			var problem: String = RoadSplitter.problem(self, other.parent_line)
 			if not problem.is_empty():
 				return problem
+		for other: RoadData in _roads_passing(node.position):
+			var problem: String = RoadSplitter.problem(self, other)
+			if not problem.is_empty():
+				return problem
 	return ""
 
 
@@ -140,6 +148,17 @@ func nodes_at(place: Vector3) -> Array[RoadNode]:
 		for node: RoadNode in road.nodes:
 			if node.position.distance_to(place) <= RoadPathfinder.JOIN_TOLERANCE:
 				found.append(node)
+	return found
+
+
+## The roads that run through `place` without having a point there.
+func _roads_passing(place: Vector3) -> Array[RoadData]:
+	var found: Array[RoadData] = []
+	for road: RoadData in self.storage.near(place, RoadPathfinder.JOIN_TOLERANCE):
+		if road.nodes.any(func(node: RoadNode) -> bool: return node.position.distance_to(place) <= RoadPathfinder.JOIN_TOLERANCE):
+			continue
+		if road.ensure_curve().get_closest_point(place).distance_to(place) <= RoadPathfinder.JOIN_TOLERANCE:
+			found.append(road)
 	return found
 
 
@@ -264,23 +283,7 @@ func _retarget_crosses(old_num: int, anchors: Array[RoadNode], surviving: Dictio
 
 func _prune_empty_crosses(anchors: Array[RoadNode]) -> void:
 	for anchor: RoadNode in anchors:
-		var road: RoadData = anchor.parent_line
-		# Endpoints remain routable without a cross resource. Interior anchors
-		# still need one while another road names them as a junction.
-		var is_endpoint: bool = anchor.index == 0 or anchor.index == road.nodes.size() - 1
-		if is_endpoint or not _has_incoming_cross(anchor):
-			_clear_cross(anchor)
-
-
-func _has_incoming_cross(anchor: RoadNode) -> bool:
-	for road: RoadData in storage.get_all():
-		if road == anchor.parent_line:
-			continue
-		for node: RoadNode in road.nodes:
-			if node.cross != null and anchor.parent_line.num in node.cross.connecting_roads \
-					and node.position.distance_to(anchor.position) <= RoadPathfinder.JOIN_TOLERANCE:
-				return true
-	return false
+		_clear_cross(anchor)
 
 
 func _clear_cross(node: RoadNode) -> void:

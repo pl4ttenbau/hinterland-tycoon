@@ -1,14 +1,17 @@
 ## A road the player is drawing, see PlannedLine. It starts and ends wherever the player clicks: it needs no other road and can be
 ## connected later.
 ##
-## Green balls show the points of the roads around. A click close to one puts the new road's point exactly there, and building
-## joins the two roads (RoadsLoader.build_road()).
+## A click on another road puts the new road's point exactly on its middle line, and building joins the two there
+## (RoadsLoader.build_road()). Green balls show the points of the roads around: a click close to one catches on to it.
 @icon("res://assets/icons/nodes_3d/icon_deco.svg")
 class_name PlannedRoad extends PlannedLine
 
 const MARKER_SCENE = "res://assets/meshes/markers/infr_end/selected_node.tscn"
-## How close to another road's point a click has to be to catch on to it, in metres.
+## How close to another road or one of its points a click has to be to catch on to it, in metres.
 const SNAP_DISTANCE: float = 4.0
+## A road is not joined closer to its end than this, in metres, but at the end itself. In a shorter piece between two turnings
+## there would be no room for both.
+const SHORTEST_PIECE: float = 8.0
 ## Points this close to the camera are shown, in metres.
 const SHOW_DISTANCE: float = 80.0
 ## They are looked up again after the camera has moved this far, in metres.
@@ -43,21 +46,42 @@ func _process(_delta: float) -> void:
 
 
 #region Drawing
-## Exactly on another road's point if one is close. Otherwise as high above the ground as the roads drawn in the editor.
+## Exactly on another road if one is close. Otherwise as high above the ground as the roads drawn in the editor.
 func _point_for(clicked: Vector3) -> Vector3:
-	var node: RoadNode = nearest_node(clicked)
-	if node != null:
-		return node.position
-	return clicked + Vector3.UP * InfrUtils.GROUND_CLEARANCE
+	var joint: Vector3 = nearest_joint(clicked)
+	return joint if joint.is_finite() else clicked + Vector3.UP * InfrUtils.GROUND_CLEARANCE
 
 
-## A click on a road away from its points would put the new road on top of it without joining.
+## Out on a wide junction the roads themselves can be too far away to catch on to.
 func on_road_clicked(clicked: Vector3) -> bool:
-	if nearest_node(clicked) == null:
-		rejected.emit("A road can only be joined at its green points.")
+	if not nearest_joint(clicked).is_finite():
+		rejected.emit("Click closer to the middle of the road to join it.")
 	else:
 		on_terrain_clicked(clicked)
 	return true
+
+
+## Where a click at `clicked` joins another road: at one of its points if one is close, else anywhere on its middle line.
+## Vector3.INF if there is no road close enough.
+func nearest_joint(clicked: Vector3) -> Vector3:
+	var node: RoadNode = nearest_node(clicked)
+	if node != null:
+		return node.position
+	var nearest := Vector3.INF
+	var best: float = SNAP_DISTANCE
+	for road: RoadData in Managers.roads.storage.near(clicked, SNAP_DISTANCE):
+		var curve: Curve3D = road.ensure_curve()
+		var place: Vector3 = curve.get_closest_point(clicked)
+		var distance: float = place.distance_to(clicked)
+		if distance > best:
+			continue
+		best = distance
+		nearest = place
+		var along: float = curve.get_closest_offset(clicked)
+		var rest: float = road.length() - along
+		if minf(along, rest) < SHORTEST_PIECE:
+			nearest = road.first_node().position if along <= rest else road.last_node().position
+	return nearest
 
 
 ## The point of another road that a click at `clicked` catches on to, or null. Measured in all three directions, so a road on
@@ -154,7 +178,7 @@ func details() -> String:
 func hint() -> String:
 	if placed or _points_shown == 0:
 		return super()
-	return super() + "\nClick a green point to join that road"
+	return super() + "\nClick another road to join it · green points catch the click"
 
 
 #region Building

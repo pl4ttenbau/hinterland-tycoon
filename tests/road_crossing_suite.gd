@@ -16,7 +16,7 @@ func check(condition: bool, message: String) -> void:
 func run(scene_tree: SceneTree) -> int:
 	tree = scene_tree
 	GameTypes.ensure_initialized()
-	for test: Callable in [test_t_at_ends, test_t_through_middle, test_acute, test_outline, test_hull,
+	for test: Callable in [test_t_at_ends, test_acute, test_outline, test_hull,
 			test_patch_view, test_skirt, test_curved_mouth, test_shoulder_runs, test_shoulder_view, test_loader_spawns, test_turn_across]:
 		check(test.call() == true, "%s completed without runtime errors" % test.get_method())
 	print("Road crossing tests: %d failures" % failures)
@@ -49,18 +49,6 @@ func test_t_at_ends() -> bool:
 	check(is_equal_approx(roads[0].end_corner_trim, 3.0) and is_equal_approx(roads[1].start_corner_trim, 3.0),
 		"The main road ends stop 3 m out: %.2f / %.2f" % [roads[0].end_corner_trim, roads[1].start_corner_trim])
 	check(roads[0].start_corner_trim == 0.0 and roads[2].end_corner_trim == 0.0, "Free ends draw to the end")
-	return true
-
-## A side road ending at the middle of a main road: only the side road stops short; the main road
-## passes through whole and the patch lies on it.
-func test_t_through_middle() -> bool:
-	var main := road(1, [Vector3.ZERO, Vector3(30, 0, 0), Vector3(60, 0, 0)])
-	var side := road(2, [Vector3(30, 0, 0), Vector3(30, 0, 30)])
-	var roads: Array[RoadData] = [main, side]
-	RoadJoints.align(roads)
-	check(is_equal_approx(side.start_corner_trim, 3.0), "The side road stops at the main road's edge: %.2f" % side.start_corner_trim)
-	check(not main.has_corner_trims(), "The main road passes through whole")
-	check(RoadJoints.crossings(roads).size() == 1, "It is one crossing")
 	return true
 
 ## A third road leaving 30° off the main road: its strip overlaps the main road much further out, so
@@ -263,7 +251,6 @@ func test_curved_mouth() -> bool:
 
 ## The ring runs where no road continues: along the T's far side between the two main road ends, and
 ## the two small corner edges between the main road and the side road. Never across a road's mouth.
-## At a side road ending in the middle of a passing road, every edge has a road beyond it: no ring.
 func test_shoulder_runs() -> bool:
 	var roads := t_at_ends()
 	RoadJoints.align(roads)
@@ -280,11 +267,6 @@ func test_shoulder_runs() -> bool:
 		check(absf(ends[0] - 33.0) < 0.01 and absf(ends[1] - 27.0) < 0.01, "It runs from road 2's end to road 1's, counter-clockwise: %s" % [ends])
 		check((far.start_side as Vector3).is_equal_approx(Vector3.FORWARD) and (far.end_side as Vector3).is_equal_approx(Vector3.FORWARD),
 			"Both its ends meet a road's -z side: %s / %s" % [far.start_side, far.end_side])
-	var main := road(1, [Vector3.ZERO, Vector3(30, 0, 0), Vector3(60, 0, 0)])
-	var side := road(2, [Vector3(30, 0, 0), Vector3(30, 0, 30)])
-	var through: Array[RoadData] = [main, side]
-	RoadJoints.align(through)
-	check(RoadJoints.crossings(through)[0].shoulder_runs().is_empty(), "A T on a passing road needs no ring")
 	return true
 
 ## The view's ring: the shoulder texture, 1.5 m out and 0.65 m down beyond the far side, with
