@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" path="res://assets/meshes/structures/polish_house_3/editor_polish_house_3.tscn" id="15_ta3th"]
 [ext_resource type="PackedScene" path="res://assets/meshes/structures/city_house_2/editor_city_house_2.tscn" id="22_0m2xj"]
 [ext_resource type="PackedScene" path="res://assets/meshes/structures/polish_house_4/editor_polish_house_4.tscn" id="23_6m2v5"]
+[ext_resource type="PackedScene" path="res://assets/meshes/structures/city_manor/editor_city_manor.tscn" id="25_4jqfn"]
 [ext_resource type="PackedScene" uid="uid://de1384lyaej3j" path="res://assets/meshes/structures/ru_kruschovka_1/editor_ru_kruschovka_1.tscn" id="25_x7sjo"]
 [ext_resource type="PackedScene" path="res://assets/meshes/structures/city_row_house_1/editor_city_row_house_1.tscn" id="30_ieus2"]
 [ext_resource type="PackedScene" path="res://assets/meshes/structures/half_timbered_barn/editor_half_timbered_barn.tscn" id="31_0h4wj"]
@@ -1274,7 +1275,66 @@ road_connection = null
 
 [node name="43_Putbus-Lauterbach" type="Node" parent="." unique_id=1502974173]
 
+[node name="VittFischerhaus" parent="43_Putbus-Lauterbach" unique_id=1753874881 instance=ExtResource("14_xndjc")]
+transform = Transform3D(0.06470908, 0, -0.9979042, 0, 1, 0, 0.9979042, 0, 0.06470908, 2411.8357, 23.549892, -675.0323)
+placed_town_num = 43
+road_connection = null
+
+[node name="PolishHouse1" parent="43_Putbus-Lauterbach" unique_id=1249708408 instance=ExtResource("39_s3rfb")]
+transform = Transform3D(0.054413926, 0, -0.99851847, 0, 1, 0, 0.99851847, 0, 0.054413926, 2343.636, 25.757774, -679.4505)
+placed_town_num = 43
+road_connection = null
+
+[node name="CityHouse2" parent="43_Putbus-Lauterbach" unique_id=2124318821 instance=ExtResource("22_0m2xj")]
+transform = Transform3D(-0.1499996, 0, -0.98868614, 0, 1, 0, 0.98868614, 0, -0.1499996, 2327.0413, 28.83388, -754.47675)
+placed_town_num = 43
+road_connection = null
+
+[node name="VillageHouse3" parent="43_Putbus-Lauterbach" unique_id=929790533 instance=ExtResource("8_pf8m4")]
+transform = Transform3D(0.6366715, 0, -0.77113515, 0, 1, 0, 0.77113515, 0, 0.6366715, 2272.3672, 30.010286, -733.47314)
+placed_town_num = 43
+
+[node name="VillageHouse2" parent="43_Putbus-Lauterbach" unique_id=1176941946 instance=ExtResource("9_18yoq")]
+transform = Transform3D(-0.9831352, 0, -0.18288022, 0, 1, 0, 0.18288022, 0, -0.9831352, 2263.816, 30.00046, -716.9035)
+placed_town_num = 43
+road_connection = null
+
+[node name="PolishHouse2" parent="43_Putbus-Lauterbach" unique_id=1319829445 instance=ExtResource("34_egst4")]
+transform = Transform3D(0.08739922, 0, -0.9961735, 0, 1, 0, 0.9961735, 0, 0.08739922, 2407.7747, 23.676163, -655.345)
+placed_town_num = 43
+road_connection = null
+
+[node name="ThatchedHouse1" parent="43_Putbus-Lauterbach" unique_id=693944914 instance=ExtResource("32_ldvym")]
+transform = Transform3D(0.92350465, 0, -0.3835876, 0, 1, 0, 0.3835876, 0, 0.92350465, 2395.9858, 24.68661, -675.9805)
+placed_town_num = 43
+road_connection = null
+
+[node name="CityManor" parent="43_Putbus-Lauterbach" unique_id=77000858 instance=ExtResource("25_4jqfn")]
+transform = Transform3D(0.99579, 0, 0.09166377, 0, 1, 0, -0.09166377, 0, 0.99579, 2321.1597, 26.09499, -690.9466)
+placed_town_num = 43
+road_connection = null
+
 [node name="44_Kasnevitz" type="Node" parent="." unique_id=449873365]
+
+[node name="PolishHouse2" parent="44_Kasnevitz" unique_id=1255278052 instance=ExtResource("34_egst4")]
+transform = Transform3D(-0.67253166, 0, 0.7400684, 0, 1, 0, -0.7400684, 0, -0.67253166, 2126.173, 24.792505, -645.506)
+placed_town_num = 44
+road_connection = null
+
+[node name="WoodenShack" parent="44_Kasnevitz" unique_id=151845151 instance=ExtResource("8_18yoq")]
+transform = Transform3D(0.5767108, 0, -0.8169483, 0, 1, 0, 0.8169483, 0, 0.5767108, 2108.6323, 24.639996, -631.5548)
+placed_town_num = 44
+road_connection = null
+
+[node name="PolishHouse1" parent="44_Kasnevitz" unique_id=450160691 instance=ExtResource("39_s3rfb")]
+transform = Transform3D(0.83733076, 0, 0.54669654, 0, 1, 0, -0.54669654, 0, 0.83733076, 2089.6816, 24.20102, -615.45667)
+placed_town_num = 44
+road_connection = null
+
+[node name="NorthernGermanHouse" parent="44_Kasnevitz" unique_id=1751454092 instance=ExtResource("7_816kf")]
+transform = Transform3D(-0.99259084, 0, -0.12150478, 0, 1, 0, 0.12150478, 0, -0.99259084, 2119.1536, 24.796875, -610.03436)
+placed_town_num = 44
+road_connection = null
 
 [node name="45_Puddemin" type="Node" parent="." unique_id=940064321]
 
