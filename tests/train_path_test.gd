@@ -99,14 +99,36 @@ func _run() -> void:
 	self.check_markers(path, "Switched route markers")
 	train.movement.place_vehicles()
 	self.check(train.locomotive.global_transform.is_equal_approx(before), "Switching ahead preserves the train pose")
-	## A small movement on either side of the joined point should keep the same heading.
+	## The branch leaves at 45 degrees. The train must still run where its rails are drawn, by the branch's own curve.
 	var boundary: float = path.segment_end_distances[0]
-	var before_heading: Vector3 = path.get_transf_at_m_passed(boundary - 0.01).basis.z
-	var after_heading: Vector3 = path.get_transf_at_m_passed(boundary + 0.01).basis.z
-	self.check(before_heading.dot(after_heading) > 0.999, "Junction headings are continuous")
+	var off_rails: float = 0.0
+	for step: int in range(int(branch.length() * 2.0)):
+		var on_path: Vector3 = path.curve.sample_baked(boundary + step * 0.5)
+		off_rails = maxf(off_rails, branch.curve.get_closest_point(on_path).distance_to(on_path))
+	self.check(off_rails < 0.02, "The train follows the drawn rails behind a kinked joint (%.3f m off)" % off_rails)
+	## On the straight approach both ways of placing agree: same spot, same end in front.
+	var one_point: Transform3D = path.get_transf_at_m_passed(10.0)
+	var two_points: Transform3D = path.get_vehicle_transf(10.0, 2.0)
+	self.check(two_points.origin.distance_to(one_point.origin) < 0.01 and two_points.basis.z.dot(one_point.basis.z) > 0.999
+		and two_points.basis.y.dot(Vector3.UP) > 0.999, "A vehicle on two points faces the way the track runs")
+	## Resting on two points, a vehicle turns bit by bit across the kink, and never jumps.
+	var turned: float = 0.0
+	var sharpest: float = 0.0
+	var widest_step: float = 0.0
+	var last_pose: Transform3D = path.get_vehicle_transf(boundary - 3.0, 2.0)
+	for step: int in range(1, 121):
+		var next_pose: Transform3D = path.get_vehicle_transf(boundary - 3.0 + step * 0.05, 2.0)
+		var turn: float = rad_to_deg(last_pose.basis.z.angle_to(next_pose.basis.z))
+		turned += turn
+		sharpest = maxf(sharpest, turn)
+		widest_step = maxf(widest_step, last_pose.origin.distance_to(next_pose.origin))
+		last_pose = next_pose
+	self.check(turned > 35.0, "The vehicle turns into the branch (%.1f degrees)" % turned)
+	self.check(sharpest < 2.5, "Without a jerk: at most %.2f degrees per 5 cm" % sharpest)
+	self.check(widest_step < 0.08, "Nor does it jump sideways: at most %.3f m per 5 cm" % widest_step)
 	## Rotation must change between nodes, not only when crossing a rail node.
 	var heading_a: Vector3 = path.get_transf_at_m_passed(boundary + 1.0).basis.z
-	var heading_b: Vector3 = path.get_transf_at_m_passed(boundary + 3.0).basis.z
+	var heading_b: Vector3 = path.get_transf_at_m_passed(boundary + 12.0).basis.z
 	self.check(heading_a.dot(heading_b) < 0.999, "Rotation changes along the bend between rail nodes")
 	## A route that turns while it climbs must not bank the vehicles. The curve's transported up vectors
 	## drift on such routes; the pose rebuilt from world up keeps every vehicle's side axis level.
@@ -117,7 +139,7 @@ func _run() -> void:
 	var max_roll: float = 0.0
 	var climbs: bool = false
 	for step: int in range(int(spiral_path.curve.get_baked_length())):
-		var pose: Transform3D = spiral_path.get_transf_at_m_passed(float(step))
+		var pose: Transform3D = spiral_path.get_vehicle_transf(float(step), 1.4)
 		max_roll = maxf(max_roll, absf(pose.basis.x.dot(Vector3.UP)))
 		climbs = climbs or absf(pose.basis.z.dot(Vector3.UP)) > 0.05
 	self.check(max_roll < 0.001, "Vehicles do not bank on a climbing curve (max roll %.4f)" % max_roll)

@@ -251,7 +251,7 @@ static func _plan_placement(controller: TrainMovement, anchor: RailVehicle3D, or
 		var segment: VehiclePathSegment = route.segments[route.get_segment_index(distance)]
 		if not segment.same_track(vehicle.train3d.movement.get_vehicle_segment(vehicle)):
 			return null
-		if controller.get_rail_transform(distance).origin.distance_to(vehicle.global_position) > PLACEMENT_TOLERANCE_METRES:
+		if controller.get_rail_transform(distance, vehicle.vehicle_obj.veh_type.length_metres).origin.distance_to(vehicle.global_position) > PLACEMENT_TOLERANCE_METRES:
 			return null
 	var placement := Placement.new()
 	placement.source = route

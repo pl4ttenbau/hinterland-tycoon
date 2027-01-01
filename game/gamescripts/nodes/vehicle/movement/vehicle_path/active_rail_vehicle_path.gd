@@ -79,11 +79,13 @@ func _get_curve_in_travel_direction(segment: VehiclePathSegment) -> Curve3D:
 		return PathCurveUtils.reverse_curve3d(track.curve)
 	return track.curve
 
-## Shared endpoints become one curve point, while other points keep their rail handles.
+## Shared endpoints become one curve point. All handles stay those of the tracks, also where two tracks meet at an
+## angle: the rails are drawn with them, and the train has to stay on the rails. Vehicles still turn gradually there,
+## because they rest on two points, see get_vehicle_transf().
 func _append_track_curve(track_curve: Curve3D) -> void:
 	for point_i: int in range(track_curve.point_count):
 		if self._ends_at(track_curve.get_point_position(point_i)):
-			self._join_outgoing_handle(track_curve, point_i)
+			self.curve.set_point_out(self.curve.point_count - 1, track_curve.get_point_out(point_i))
 		else:
 			self.curve.add_point(track_curve.get_point_position(point_i), track_curve.get_point_in(point_i), track_curve.get_point_out(point_i))
 
@@ -92,32 +94,6 @@ func _ends_at(possible_end_position: Vector3) -> bool:
 	if self.curve.point_count <= 0: return false
 	var last_node_pos: Vector3 = self.curve.get_point_position(self.curve.point_count - 1)
 	return last_node_pos.is_equal_approx(possible_end_position)
-
-## Align only the outgoing span, leaving the existing approach geometry untouched.
-func _join_outgoing_handle(track_curve: Curve3D, point_i: int) -> void:
-	## Prefer the approach heading; the new track supplies a fallback for degenerate geometry.
-	var junction_tangent: Vector3 = self._get_approach_tangent()
-	if junction_tangent.is_zero_approx():
-		junction_tangent = track_curve.get_point_out(point_i).normalized()
-	self.curve.set_point_out(self.curve.point_count - 1, junction_tangent * self._get_outgoing_handle_length(track_curve, point_i))
-
-## The incoming handle points backwards, so negate it to obtain the travel direction.
-func _get_approach_tangent() -> Vector3:
-	## The shared junction is the last point already present in the active curve.
-	var last_i: int = self.curve.point_count - 1
-	## A zero handle still approaches from the previous span's final control point.
-	var tangent: Vector3 = -self.curve.get_point_in(last_i).normalized()
-	if tangent.is_zero_approx() and last_i > 0:
-		tangent = (self.curve.get_point_position(last_i) - self.curve.get_point_position(last_i - 1) - self.curve.get_point_out(last_i - 1)).normalized()
-	return tangent
-
-## Default endpoints need a handle length derived from the next span to support a smooth join.
-func _get_outgoing_handle_length(track_curve: Curve3D, point_i: int) -> float:
-	## Keep an authored handle length whenever the track provides one.
-	var handle_length: float = track_curve.get_point_out(point_i).length()
-	if is_zero_approx(handle_length) and point_i + 1 < track_curve.point_count:
-		return track_curve.get_point_position(point_i).distance_to(track_curve.get_point_position(point_i + 1)) / 3.0
-	return handle_length
 
 ## Extend before arrival so rotation already has geometry on both sides of the fork.
 func ensure_lookahead(front_distance: float) -> void:
@@ -300,6 +276,24 @@ func get_transf_at_m_passed(m_passed: float) -> Transform3D:
 	## looking_at points -z at its target, so aim at -heading to keep the sample's +z direction.
 	sample.basis = Basis.looking_at(-heading, Vector3.UP)
 	return sample
+
+## Where a vehicle with its middle at `m_passed` stands. It rests on the track at two points, `reach` metres before and
+## behind its middle, as on bogies. So both of them are on the rails in a bend, and where two tracks meet at an angle
+## the vehicle turns bit by bit while it rolls across, rather than all at once.
+func get_vehicle_transf(m_passed: float, reach: float) -> Transform3D:
+	var length: float = self.curve.get_baked_length()
+	var middle: float = clampf(m_passed, 0.0, length)
+	# At the ends of the path the points move together, as there is no track beyond.
+	var possible: float = minf(reach, minf(middle, length - middle))
+	if possible < 0.05:
+		return self.get_transf_at_m_passed(middle)
+	var rear: Vector3 = self.global_transform * self.curve.sample_baked(middle - possible)
+	var front: Vector3 = self.global_transform * self.curve.sample_baked(middle + possible)
+	var ahead: Vector3 = (front - rear).normalized()
+	if ahead.is_zero_approx() or absf(ahead.dot(Vector3.UP)) > 0.999:
+		return self.get_transf_at_m_passed(middle)
+	# Built from world up, so that vehicles never bank, see get_transf_at_m_passed().
+	return Transform3D(Basis.looking_at(ahead, Vector3.UP), (front + rear) / 2.0)
 
 ## Disconnect Resource signals explicitly because fork data can outlive the train.
 func _disconnect_forks() -> void:

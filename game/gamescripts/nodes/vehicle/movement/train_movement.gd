@@ -45,6 +45,11 @@ var _throttle: float = 0.0
 ## How far the brakes are applied (0..1). Builds up over TrainDynamics.BRAKE_BUILD_UP_SECONDS while
 ## braking and falls over BRAKE_RELEASE_SECONDS afterwards; power only returns once it reaches zero.
 var _brake_level: float = 0.0
+
+## How far before and behind its middle a vehicle rests on the track, as a share of its length. An estimate that fits
+## bogies as well as two axles. Later, markers in the vehicle models could give the real places.
+const BOGIE_REACH: float = 0.35
+
 ## Time to open the throttle from idle to full power. Real drivers notch up over several seconds to avoid
 ## wheel slip and coupling snatch; this is a large part of why trains feel heavy when starting.
 const NOTCH_UP_SECONDS: float = 8.0
@@ -434,20 +439,21 @@ func derail() -> void:
 	self.derailed = true
 	self.stop()
 
-## Place every vehicle at its own curve sample, so rotation changes along each bend.
+## Place every vehicle on its own piece of track, so rotation changes along each bend.
 func place_vehicles() -> void:
 	var path: ActiveRailVehiclePath = self.get_active_path()
 	if path == null or path.curve.point_count < 2:
 		return
 	for veh3d: RailVehicle3D in self.train.vehicles:
 		var distance: float = self.get_vehicle_distance(veh3d)
-		var target_transf: Transform3D = get_rail_transform(distance)
+		var target_transf: Transform3D = get_rail_transform(distance, veh3d.vehicle_obj.veh_type.length_metres)
 		if is_reversed != veh3d.faces_rear:
 			target_transf = target_transf.rotated_local(Vector3.UP, PI)
 		veh3d.global_transform = target_transf
 
-func get_rail_transform(distance: float) -> Transform3D:
-	var pose: Transform3D = active_path.get_transf_at_m_passed(distance)
+## Where a vehicle of `vehicle_length` metres stands on top of the rails, with its middle at `distance` along the path.
+func get_rail_transform(distance: float, vehicle_length: float) -> Transform3D:
+	var pose: Transform3D = active_path.get_vehicle_transf(distance, vehicle_length * BOGIE_REACH)
 	var segment: VehiclePathSegment = active_path.segments[active_path.get_segment_index(distance)]
 	pose.origin += pose.basis.y * segment.as_rail_track().get_rail_head_height()
 	return pose
