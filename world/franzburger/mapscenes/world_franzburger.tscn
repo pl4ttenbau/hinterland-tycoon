@@ -113,6 +113,13 @@ albedo_texture = ExtResource("gravel_puddemin")
 roughness = 0.94
 uv1_scale = Vector3(2, 6, 1)
 
+[sub_resource type="Curve3D" id="Curve3D_8s0no"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -0.4272461, 0.107982635, -4.0511475, 0, 0, 0, 0, 0, 0, 9.730469, -0.15760803, -5.8201904, 0, 0, 0, 0, 0, 0, 21.689697, -0.46217537, -8.825562, 0, 0, 0, 0, 0, 0, 28.552979, -0.65408325, -10.961914, 0, 0, 0, 0, 0, 0, 32.072754, -0.870203, -4.1990967, 0, 0, 0, 0, 0, 0, 34.59253, -1.0067863, 0.31500244, 0, 0, 0, 0, 0, 0, 36.03589, -1.0728073, 4.7891846, 0, 0, 0, 0, 0, 0, 36.580322, -1.2307758, 8.984619, 0, 0, 0, 0, 0, 0, 36.42163, -1.2918301, 10.953064, 0, 0, 0, 0, 0, 0, 30.191406, -1.1900787, 12.022156, 0, 0, 0, 0, 0, 0, 22.788574, -1.0536327, 13.226685, 0, 0, 0, 0, 0, 0, 14.266357, -0.9202194, 14.573914, 0, 0, 0, 0, 0, 0, 6.5300293, -0.8655987, 15.890625, 0, 0, 0, 0, 0, 0, 1.5397949, -0.80776405, 16.373901, 0, 0, 0, 0, 0, 0, 1.0739746, -0.14547157, 11.053406, 0, 0, 0, 0, 0, 0, 0.3635254, 0.00784111, 4.3496094),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 17
+
 [node name="WorldContainer" type="Node" unique_id=1670658413 node_paths=PackedStringArray("terrain")]
 script = ExtResource("1_hp62h")
 map_key = "franzburger"
@@ -938,6 +945,17 @@ transform = Transform3D(-0.081226915, 0, -0.99669224, 0, 1, 0, 0.99669224, 0, -0
 use_collision = true
 size = Vector3(2, 0.46, 18)
 material = SubResource("StandardMaterial3D_ketel_quay")
+
+[node name="46_Bergen-Süd" type="Node" parent="Deco" unique_id=1778365232]
+
+[node name="Statue1" parent="Deco/46_Bergen-Süd" unique_id=1154768264 instance=ExtResource("38_ldvym")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2089.181, 27.129023, -1062.8035)
+
+[node name="PathDeco" type="Path3D" parent="Deco/46_Bergen-Süd" unique_id=709396240]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2102.5225, 27.318678, -1021.42334)
+curve = SubResource("Curve3D_8s0no")
+script = ExtResource("30_7dcng")
+type_key = &"concrete_wall_1"
 
 [node name="EditorObjects" parent="." unique_id=498932354 instance=ExtResource("54_xndjc")]
 

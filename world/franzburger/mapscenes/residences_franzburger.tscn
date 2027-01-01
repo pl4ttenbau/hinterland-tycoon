@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" path="res://assets/meshes/structures/polish_house_3/editor_polish_house_3.tscn" id="15_ta3th"]
 [ext_resource type="PackedScene" path="res://assets/meshes/structures/city_house_2/editor_city_house_2.tscn" id="22_0m2xj"]
 [ext_resource type="PackedScene" path="res://assets/meshes/structures/polish_house_4/editor_polish_house_4.tscn" id="23_6m2v5"]
+[ext_resource type="PackedScene" uid="uid://de1384lyaej3j" path="res://assets/meshes/structures/ru_kruschovka_1/editor_ru_kruschovka_1.tscn" id="25_x7sjo"]
 [ext_resource type="PackedScene" path="res://assets/meshes/structures/city_row_house_1/editor_city_row_house_1.tscn" id="30_ieus2"]
 [ext_resource type="PackedScene" path="res://assets/meshes/structures/half_timbered_barn/editor_half_timbered_barn.tscn" id="31_0h4wj"]
 [ext_resource type="PackedScene" path="res://assets/meshes/structures/thatched_house_1/editor_thatched_house_1.tscn" id="32_ldvym"]
@@ -1278,3 +1279,82 @@ road_connection = null
 [node name="45_Puddemin" type="Node" parent="." unique_id=940064321]
 
 [node name="46_Bergen-Süd" type="Node" parent="." unique_id=264031800]
+
+[node name="CityHouse3" parent="46_Bergen-Süd" unique_id=1658400754 instance=ExtResource("30_ieus2")]
+transform = Transform3D(-0.23741382, 0, 0.9714086, 0, 1, 0, -0.9714086, 0, -0.23741382, 2075.7778, 26.225668, -1005.5086)
+placed_town_num = 46
+road_connection = null
+
+[node name="CityHouse5" parent="46_Bergen-Süd" unique_id=1627152559 instance=ExtResource("30_ieus2")]
+transform = Transform3D(-0.1681734, 0, 0.9857574, 0, 1, 0, -0.9857574, 0, -0.1681734, 2084.803, 26.225668, -1007.416)
+placed_town_num = 46
+road_connection = null
+
+[node name="OldCityHouseSpeicher" parent="46_Bergen-Süd" unique_id=1489489065 instance=ExtResource("11_3fhe3")]
+transform = Transform3D(-0.27795428, 0, -0.9605943, 0, 1, 0, 0.9605943, 0, -0.27795428, 2064.9697, 27.40701, -1044.5787)
+placed_town_num = 46
+road_connection = null
+
+[node name="CityCornerHouse" parent="46_Bergen-Süd" unique_id=1203568460 instance=ExtResource("33_s3rfb")]
+transform = Transform3D(0.99779576, 0, 0.066359386, 0, 1, 0, -0.066359386, 0, 0.99779576, 2117.054, 27.012445, -1058.1506)
+placed_town_num = 46
+road_connection = null
+
+[node name="CityCornerHouse2" parent="46_Bergen-Süd" unique_id=640764343 instance=ExtResource("33_s3rfb")]
+transform = Transform3D(-0.12188926, 0, 0.9925437, 0, 1, 0, -0.9925437, 0, -0.12188926, 2085.5208, 27.222376, -1039.017)
+placed_town_num = 46
+road_connection = null
+
+[node name="RuKruschovka1" parent="46_Bergen-Süd" unique_id=1114385619 instance=ExtResource("25_x7sjo")]
+transform = Transform3D(-0.9996233, 0, -0.02744418, 0, 1, 0, 0.02744418, 0, -0.9996233, 2137.349, 26.26099, -989.1613)
+placed_town_num = 46
+road_connection = null
+
+[node name="VillageHouse2" parent="46_Bergen-Süd" unique_id=1374826199 instance=ExtResource("9_18yoq")]
+transform = Transform3D(0.6278051, 0, 0.77837056, 0, 1, 0, -0.77837056, 0, 0.6278051, 2156.585, 25.270418, -988.6996)
+placed_town_num = 46
+road_connection = null
+
+[node name="PolishHouse3" parent="46_Bergen-Süd" unique_id=2093757130 instance=ExtResource("15_ta3th")]
+transform = Transform3D(0.32058004, 0, 0.9472215, 0, 1, 0, -0.9472215, 0, 0.32058004, 2176.0684, 24.549044, -977.66437)
+placed_town_num = 46
+road_connection = null
+
+[node name="OldCityGiebelhaus1" parent="46_Bergen-Süd" unique_id=1466423902 instance=ExtResource("49_kwchi")]
+transform = Transform3D(0.94372994, 0, 0.33071706, 0, 1, 0, -0.33071706, 0, 0.94372994, 2100.5168, 27.786419, -1076.4124)
+placed_town_num = 46
+road_connection = null
+
+[node name="CityHouse4" parent="46_Bergen-Süd" unique_id=939523890 instance=ExtResource("15_0h4wj")]
+transform = Transform3D(0.9986933, 0, 0.051104628, 0, 1, 0, -0.051104628, 0, 0.9986933, 2101.8691, 27.542267, -1059.7013)
+placed_town_num = 46
+road_connection = null
+
+[node name="VillageHouse3" parent="46_Bergen-Süd" unique_id=567546214 instance=ExtResource("8_pf8m4")]
+transform = Transform3D(0.9801, 0, 0.19850445, 0, 1, 0, -0.19850445, 0, 0.9801, 2101.1697, 27.299614, -1037.3813)
+placed_town_num = 46
+
+[node name="CityHouse1" parent="46_Bergen-Süd" unique_id=1305754777 instance=ExtResource("30_ieus2")]
+transform = Transform3D(0.12016782, 0, -0.9927537, 0, 1, 0, 0.9927537, 0, 0.12016782, 2112.027, 27.466833, -1040.8041)
+placed_town_num = 46
+road_connection = null
+
+[node name="CityHouse2" parent="46_Bergen-Süd" unique_id=1594773303 instance=ExtResource("30_ieus2")]
+transform = Transform3D(0.12016782, 0, -0.9927537, 0, 1, 0, 0.9927537, 0, 0.12016782, 2120.9187, 26.907389, -1041.8126)
+placed_town_num = 46
+road_connection = null
+
+[node name="OldCityHouse1" parent="46_Bergen-Süd" unique_id=1186917788 instance=ExtResource("5_7dcng")]
+transform = Transform3D(0.8353689, 0, -0.54968977, 0, 1, 0, 0.54968977, 0, 0.8353689, 2055.1013, 26.173204, -1043.6952)
+placed_town_num = 46
+road_connection = null
+
+[node name="OldCityHouseBakery" parent="46_Bergen-Süd" unique_id=1647097701 instance=ExtResource("56_dmvyx")]
+transform = Transform3D(0.7169765, 0, 0.6970973, 0, 1, 0, -0.6970973, 0, 0.7169765, 2050.214, 26.971312, -1048.005)
+placed_town_num = 46
+road_connection = null
+
+[node name="VillageHouse4" parent="46_Bergen-Süd" unique_id=628162118 instance=ExtResource("9_18yoq")]
+transform = Transform3D(0.9347457, 0, -0.35531738, 0, 1, 0, 0.35531738, 0, 0.9347457, 2070.8633, 27.383116, -1064.4382)
+placed_town_num = 46
+road_connection = null
