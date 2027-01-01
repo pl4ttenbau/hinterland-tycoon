@@ -6,7 +6,7 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 func _run() -> void:
-	var script: GDScript = load("res://tests/line_grid_suite.gd")
+	var script: GDScript = load("res://tests/infr_line_grid_suite.gd")
 	if script == null or not script.can_instantiate():
 		quit(1)
 		return

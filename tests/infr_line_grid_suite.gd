@@ -1,8 +1,8 @@
-## Tests the grid that finds roads and tracks by place (LineGrid, AbstractInfrLineStore.near()).
+## Tests the grid that finds roads and tracks by place (InfrLineGridStore, AbstractInfrLineStore.near()).
 ##
 ## The one thing that must never happen is a line missing from an answer: the game would then not see a road that is
 ## plainly there. So the main test compares with the plain search through all lines, at many places of a real map.
-class_name LineGridSuite extends RefCounted
+class_name InfrLineGridSuite extends RefCounted
 
 const MAP: String = "franzburger"
 const SPOTS: int = 1500
@@ -89,7 +89,7 @@ func test_real_map() -> bool:
 ## Every place along a line finds it, also far from its nodes, across zero, and with squares of any size.
 func test_long_line() -> bool:
 	for cell_size: float in [32.0, 100.0]:
-		var grid := LineGrid.new()
+		var grid := InfrLineGridStore.new()
 		grid.cell_size = cell_size
 		var line: RailTrackData = _track(1, Vector3(-700, 0, -300), Vector3(500, 0, 410))
 		grid.add(line)
@@ -104,7 +104,7 @@ func test_long_line() -> bool:
 
 
 func test_changes() -> bool:
-	var grid := LineGrid.new()
+	var grid := InfrLineGridStore.new()
 	var line: RailTrackData = _track(1, Vector3(0, 0, 0), Vector3(100, 0, 0))
 	var second: RailTrackData = _track(2, Vector3(0, 0, 5), Vector3(100, 0, 5))
 	grid.add(line)

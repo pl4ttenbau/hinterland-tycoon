@@ -10,7 +10,7 @@ signal line_changed()
 @warning_ignore("unused_signal")
 signal curve_built(curve3d: Curve3D)
 
-## The curve was replaced or edited. Sent for every single edit, so only note it and do the work later (LineGrid does).
+## The curve was replaced or edited. Sent for every single edit, so only note it and do the work later (InfrLineGridStore does).
 signal shape_changed(line: AbstractInfrLine)
 
 ## z.B. "Rübeländer Landstr." oder "MPSB Friedland Kurve"

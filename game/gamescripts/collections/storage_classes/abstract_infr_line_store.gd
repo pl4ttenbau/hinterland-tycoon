@@ -13,7 +13,7 @@ class_name AbstractInfrLineStore extends Resource
 signal line_added(line: AbstractInfrLine)
 
 ## Finds lines by place, see near(). Derived from the lines: never exported or saved.
-var _grid := LineGrid.new()
+var _grid := InfrLineGridStore.new()
 
 ## The subclass's typed line array.
 @abstract func _lines() -> Array

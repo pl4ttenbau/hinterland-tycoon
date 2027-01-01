@@ -7,7 +7,7 @@
 ##
 ## Lines are entered late, on the next search. While a map loads or a curve is drawn, lines change many times in a row,
 ## and entering them each time would be wasted work.
-class_name LineGrid extends RefCounted
+class_name InfrLineGridStore extends RefCounted
 
 ## A square is this fraction of a Terrain3D tile wide, so squares and tiles share their borders: 32 m on a normal map.
 const PARTS_PER_TILE: float = 8.0
