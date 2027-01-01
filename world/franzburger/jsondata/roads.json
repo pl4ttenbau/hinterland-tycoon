@@ -25743,7 +25743,7 @@
 	{
 		"num": 555,
 		"name": "Zum Haltepunkt Puddemin",
-		"type": "dirt_path",
+		"type": "mud_road",
 		"autosmooth": false,
 		"points": [
 			{
@@ -25767,7 +25767,7 @@
 	{
 		"num": 556,
 		"name": "Dorfweg Puddemin",
-		"type": "dirt_path",
+		"type": "mud_road",
 		"autosmooth": false,
 		"points": [
 			{
@@ -26014,7 +26014,7 @@
 	{
 		"num": 564,
 		"name": "Jahnstraße",
-		"type": "dirt_path",
+		"type": "mud_road",
 		"autosmooth": false,
 		"points": [
 			{
@@ -26147,7 +26147,7 @@
 	{
 		"num": 568,
 		"name": "Kasnevitz – Dorfstraße Süd",
-		"type": "dirt_path",
+		"type": "mud_road",
 		"autosmooth": false,
 		"points": [
 			{
@@ -26240,7 +26240,7 @@
 	{
 		"num": 570,
 		"name": "Puddemin – Westlicher Feldweg",
-		"type": "dirt_path",
+		"type": "mud_road",
 		"autosmooth": false,
 		"points": [
 			{
@@ -26456,7 +26456,7 @@
 	{
 		"num": 574,
 		"name": "Klein Stubben – Grubenzufahrt",
-		"type": "dirt_path",
+		"type": "mud_road",
 		"autosmooth": false,
 		"points": [
 			{

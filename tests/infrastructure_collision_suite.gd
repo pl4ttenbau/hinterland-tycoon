@@ -34,7 +34,7 @@ func run(scene_tree: SceneTree) -> int:
 func test_roads() -> bool:
 	if GameTypes.ensure_initialized() != OK:
 		return false
-	for key: String in ["rural_road", "dirt_path"]:
+	for key: String in ["rural_road", "mud_road"]:
 		var data := RoadData.of(1, key)
 		data.autosmooth = false
 		for pos: Vector3 in [Vector3(30, 20, 15), Vector3(40, 24, -15), Vector3(65, 26, -25)]:
@@ -66,8 +66,8 @@ func test_road_type_profile() -> bool:
 	if GameTypes.ensure_initialized() != OK:
 		return false
 	var rural := GameTypes.get_road_type("rural_road")
-	var dirt := GameTypes.get_road_type("dirt_path")
-	check(rural != null and dirt != null and rural != dirt, "Road catalog loads both existing road types")
+	var mud := GameTypes.get_road_type("mud_road")
+	check(rural != null and mud != null and rural != mud, "Road catalog loads different road types")
 	if rural == null:
 		return false
 	# Surfaces for generated roads, from game/jsondata/road_textures.json.
@@ -92,7 +92,7 @@ func test_road_type_profile() -> bool:
 			check(surface != null and surface.has_map(RoadTexture.ALBEDO) and surface.has_map(RoadTexture.NORMAL)
 				and surface.has_map(RoadTexture.ROUGHNESS), "%s: albedo, normal and roughness exist for %s" % [road_type.key, surface])
 	check(rural.texture.map_path(RoadTexture.ALBEDO) == "res://assets/textures/roads/rural_road/rural_road_d.png", "Map paths follow the cutter's naming")
-	check(rural.texture.has_map(RoadTexture.OCCLUSION) and not dirt.texture.has_map(RoadTexture.OCCLUSION), "AO only where the source had it")
+	check(rural.texture.has_map(RoadTexture.OCCLUSION) and not mud.texture.has_map(RoadTexture.OCCLUSION), "AO only where the source had it")
 	var data := RoadData.of(1, "legacy_road")
 	check(data.get_road_type() == rural, "Legacy road types fall back to the rural profile")
 	data.curve = Curve3D.new()

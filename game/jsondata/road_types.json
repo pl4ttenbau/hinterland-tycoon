@@ -9,15 +9,6 @@
     "edge": "edge_dirt"
   },
   {
-    "key": "dirt_path",
-    "drivable_width_metres": 3.34,
-    "mesh_height_metres": 0.18,
-    "texture": "dirt_path",
-    "shoulder": "shoulder_rural",
-    "slope": "slope_grass",
-    "edge": "edge_dirt"
-  },
-  {
     "key": "cobblestone_road",
     "drivable_width_metres": 4.8,
     "mesh_height_metres": 0.17,

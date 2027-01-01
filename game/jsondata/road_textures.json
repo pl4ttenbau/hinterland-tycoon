@@ -51,14 +51,6 @@
     "metres": [3.6, 12.0],
     "directional": true
   },
-  "dirt_path": {
-    "atlas": "res://assets/textures/roads/_source/dirt_path/",
-    "maps": {"d": "tex_dirt_path_d.png", "n": "tex_dirt_path_n.png", "r": "tex_dirt_path_r.png"},
-    "uv": [0.05, 0.971, 0.277, 0.738],
-    "rotate": true,
-    "metres": [3.34, 10.0],
-    "directional": true
-  },
   "shoulder_rural": {
     "atlas": "res://assets/textures/terrain_new/packed/grassy_gravel/",
     "maps": {"d": "grass_gravel_dh.png:rgb", "n": "grass_gravel_nr.png:rgb", "r": "grass_gravel_nr.png:a"},

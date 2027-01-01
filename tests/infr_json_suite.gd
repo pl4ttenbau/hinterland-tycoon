@@ -451,7 +451,7 @@ func test_load(tree: SceneTree) -> bool:
 	var rail_path: String = directory.path_join("tracks.json")
 	var road_path: String = directory.path_join("roads.json")
 	write_text(rail_path, JSON.stringify(fixture()))
-	write_text(road_path, JSON.stringify([{"num": 51, "name": "Road", "type": "dirt_path", "points": [{"pos": [0, 1, 0]}, {"pos": [7, 2, 3]}]}]))
+	write_text(road_path, JSON.stringify([{"num": 51, "name": "Road", "type": "mud_road", "points": [{"pos": [0, 1, 0]}, {"pos": [7, 2, 3]}]}]))
 	tree.root.add_child(world)
 	var references := Node3D.new()
 	references.name = "EditorObjects"
@@ -498,7 +498,7 @@ func test_load(tree: SceneTree) -> bool:
 	var saved: EditorActionResult = store.save_world(world, EnumInfrDomain.ROAD)
 	check(saved.ok and saved.count == 2, "Save merges hidden cached edits and new roads")
 	var data: Array = InfrJsonStore.read_records(road_path).records
-	check(data[0].type == "dirt_path", "Editing an existing road preserves its saved type")
+	check(data[0].type == "mud_road", "Editing an existing road preserves its saved type")
 	check(WorldUtils.vec3_from_float_arr(data[0].points[1].pos) == Vector3(8, 3, 4), "Saved JSON contains working-copy geometry")
 	check(store.load_world(world, EnumInfrDomain.ROAD).ok, "Successful Save can refresh the reference view")
 	store.flush_saved(world, EnumInfrDomain.ROAD, history)

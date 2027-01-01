@@ -512,7 +512,7 @@
 	},
 	{
 		"num": 15,
-		"type": "dirt_path",
+		"type": "mud_road",
 		"name": "Darlingerode Talstieg",
 		"points": [
 			{
