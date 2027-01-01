@@ -3,7 +3,7 @@
 ## in sync with them, and places the result as a PlannedStop: the preview stays
 ## in the world, the player looks around and builds it with Enter.
 ##
-## Opened by the Build picker's Create stop tool where the player stands: on a
+## Opened by StopAim when the player has chosen the place: on a
 ## road it adds a bus stop, on a track a rail platform. With an interchange
 ## nearby, the stop joins it (no name or town to choose); otherwise the form
 ## creates a new interchange.
@@ -37,7 +37,7 @@ static func create(source: StationCreator, location: Dictionary) -> StationCreat
 	frame.tool = source
 	frame.placement = location.duplicate(true)
 	frame.nearby = StopBuilder.nearby_interchanges(location.origin)
-	frame._preview = source.make_rail_preview(location) if location.domain == EnumInfrDomain.RAIL else source.make_road_preview(location)
+	frame._preview = source.make_preview(location)
 	if frame._preview == null:
 		frame.free()
 		return null

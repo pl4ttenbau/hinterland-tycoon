@@ -5,12 +5,15 @@
 ## There is only one plan at a time: adding another one replaces it, and so does any other building mode.
 ##
 ## To plan something new: extend this, override caption(), turn() and build(), and add the preview as a child. Nothing is paid or
-## registered before build(). Used by PlannedStop; track building (NewRailBuilder) still has a mode of its own.
+## registered before build(). Used by StopAim and PlannedStop; track building (NewRailBuilder) still has a mode of its own.
 @icon("res://assets/icons/nodes_3d/icon_deco.svg")
 class_name BuildPlan extends Node3D
 
 ## It could not be built, and why. The plan stays, so the player can try again or discard it.
 signal rejected(reason: String)
+## Its caption, details or hint are different now.
+@warning_ignore("unused_signal")
+signal changed
 
 
 func _enter_tree() -> void:

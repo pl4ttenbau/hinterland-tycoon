@@ -1,9 +1,15 @@
 # In-game station creator
 
-On foot, stand on a road or visible rail bedding and open the right-click action
-menu. Choose **Create stop** on a road or **Build platform** on rail. The creator captures the position before opening
-its waypoint-style modal. It detects the supporting road or track with a short
-downward ray, rather than selecting a nearby parallel road or a bridge overhead.
+On foot, open the action menu and choose **Create stop** (**Build platform** when
+standing on a track). A green stop appears and follows the view along roads and
+tracks, up to 80 m away (`StopAim`); where no road or track is in sight, it stands
+where the player does. What it reaches is tinted and counted meanwhile. **Enter**
+holds the place and opens the dialog, **Esc** cancels. Cancelling the dialog goes
+back to aiming.
+
+`LineFinder` finds the road or track by distance, with a height limit for bridges.
+Asking the physics what lies underfoot failed at junctions and corners, which are
+patches of their own on top of the roads.
 
 The stop anchors to the curve at the player's position, including between authored
 nodes. Road shelters sit beside the road as usual; rail platforms follow the local

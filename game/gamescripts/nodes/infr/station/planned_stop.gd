@@ -26,7 +26,8 @@ var _highlight := CoverageHighlight.new()
 
 func _enter_tree() -> void:
 	# Before super(), which shows the texts. Turning the stop doesn't change what it reaches.
-	_catchment = PlannedCatchment.of_plan(self)
+	_catchment = PlannedCatchment.of(placement, station_type,
+		Managers.interchanges.by_num.get(interchange_num) if is_instance_valid(Managers.interchanges) else null)
 	super()
 	# After super(), which removes an earlier plan and with it that plan's tint.
 	_highlight.show_planned(_catchment)

@@ -17,6 +17,9 @@ func check(condition: bool, message: String) -> void:
 func run() -> bool:
 	if DisplayServer.get_name() == "headless":
 		get_tree().root.size = Vector2i(1280, 720)
+	# Plans follow the view and take keys only in the world, not in the main menu.
+	var in_menu: bool = UiState.in_main_menu
+	UiState.in_main_menu = false
 	check(GameTypes.ensure_initialized() == OK, "Types initialize")
 	services = load("res://scenes/subscenes/world_services.tscn").instantiate()
 	add_child(services)
@@ -44,6 +47,7 @@ func run() -> bool:
 	check(Managers.interchanges == null and town.stations.is_empty(), "Runtime stops clean up with their session")
 	GlobalState.towns.erase(town)
 	GlobalState.station_objs.clear()
+	UiState.in_main_menu = in_menu
 	print("Station creator: %d checks, %d failures" % [checks, failures])
 	return true
 
@@ -58,6 +62,16 @@ func test_physical_placement() -> bool:
 	check(not road_placement.is_empty() and road_placement.domain == "ROAD", "Player's supporting road supplies the anchor")
 	var rail_placement: Dictionary = tool.placement_at(Vector3(170, 5.5, 130))
 	check(not rail_placement.is_empty() and rail_placement.domain == "RAIL", "Player's supporting rail bedding supplies the anchor")
+	# Junctions are patches of their own on top of the roads; standing on one is standing on a road.
+	var patch: MeshInstance3D = RoadWay3D.new_mesh_instance("JunctionPatch")
+	services.add_child(patch)
+	patch.global_position = Vector3(150, 5.3, 100)
+	(patch.get_node("Body/Shape") as CollisionShape3D).shape = BoxShape3D.new()
+	await get_tree().physics_frame
+	check(tool.placement_at(Vector3(150, 5.8, 100)).get("infrastructure_num") == road.num, "A junction patch doesn't hide the road")
+	patch.free()
+	check(tool.placement_at(Vector3(150, 5.5, 104)).get("domain") == "ROAD" and tool.placement_at(Vector3(150, 5.5, 106)).is_empty(),
+		"The shoulder counts as the road, the meadow beside it doesn't")
 	check(tool.placement_at(Vector3(150, 20, 100)).is_empty(), "A road far below the player cannot steal placement")
 	check(tool.placement_at(Vector3(150, 5.5, 300)).is_empty(), "Off-network placement is rejected")
 	return true
@@ -359,8 +373,12 @@ func test_rail_confirmation() -> bool:
 	var cash: int = player.company.cash
 	check(BuildTools.title(EnumBuildTool.CREATE_STOP) == "Build platform", "The Build picker says Build platform on the track")
 	var opened: bool = BuildTools.start(EnumBuildTool.CREATE_STOP)
+	var aim := UiState.build_plan as StopAim
+	check(aim != null and aim.placement.get("domain") == EnumInfrDomain.RAIL and aim.find_child("PlatformModel", true, false) != null,
+		"Create stop shows a platform where the player stands")
+	_press(&"ui_enter")
 	var dialog := UiState.current_diag as StationCreatorDialog
-	check(opened and dialog != null, "Create stop opens the rail confirmation while standing on the track")
+	check(opened and dialog != null, "Enter opens the rail confirmation")
 	if dialog == null:
 		_free_placement_player(player, handler)
 		return false
@@ -379,7 +397,8 @@ func test_rail_confirmation() -> bool:
 	await get_tree().process_frame
 	check(not is_instance_valid(preview) and services.interchanges.stops_by_num.size() == before
 		and player.company.cash == cash, "Cancel clears the preview without placing or charging for the stop")
-	BuildTools.start(EnumBuildTool.CREATE_STOP)
+	check(UiState.build_plan == aim, "and goes back to aiming")
+	_press(&"ui_enter")
 	dialog = UiState.current_diag as StationCreatorDialog
 	if dialog == null:
 		_free_placement_player(player, handler)
@@ -444,6 +463,7 @@ func test_rail_confirmation() -> bool:
 
 	player.walking_body.global_position = Vector3(485, 5.5, 130)
 	BuildTools.start(EnumBuildTool.CREATE_STOP)
+	_press(&"ui_enter")
 	dialog = UiState.current_diag as StationCreatorDialog
 	if dialog == null:
 		_free_placement_player(player, handler)
@@ -505,7 +525,25 @@ func test_action_dispatch() -> bool:
 	add_child(handler)
 	var before: int = services.interchanges.stops_by_num.size()
 	player.walking_camera.look_at(player.walking_camera.global_position + Vector3.LEFT)
-	check(BuildTools.start(EnumBuildTool.CREATE_STOP), "Create stop captures a real player's supporting road and opens the dialog")
+	check(BuildTools.start(EnumBuildTool.CREATE_STOP), "Create stop starts on a real player's road")
+	var aim := UiState.build_plan as StopAim
+	check(aim != null and UiState.current_diag == null and aim.visible and aim.placement.get("infrastructure_num") == road.num, "A stop shows at once, without a dialog")
+	check(aim.caption() == "Stop on a road" and aim.details().begins_with("Reaches"), "It says where it is and what it reaches: %s" % aim.details())
+	var place: Vector3 = aim.placement.position
+	# Looking at the road further on moves it there, wherever the player stands.
+	player.walking_camera.look_at(Vector3(318, 5, 101))
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	var looked_at: Dictionary = tool.aimed_placement()
+	check(aim.placement.position.is_equal_approx(looked_at.position) and not aim.placement.position.is_equal_approx(place),
+		"The stop follows the view: %s" % looked_at.position)
+	aim.follow({})
+	check(not aim.find_child("RoadPlacementPreview", true, false).visible and aim.caption() == "Look at a road or track", "Without a road in sight there is no stop")
+	_press(&"ui_enter")
+	check(UiState.current_diag == null and UiState.build_plan == aim, "and Enter places nothing")
+	player.walking_camera.look_at(player.walking_camera.global_position + Vector3.LEFT)
+	aim.follow(tool.aimed_placement())
+	_press(&"ui_enter")
 	check(UiState.current_diag != null and body.process_mode == Node.PROCESS_MODE_DISABLED, "Creator dialog suspends the walking player")
 	var road_side: OptionButton = UiState.current_diag.get_node("%RoadOptions/%RoadSide")
 	check(road_side.get_item_id(1) == Enums.RoadStopDirection.ROAD_NODES_DECREASE,
@@ -517,6 +555,8 @@ func test_action_dispatch() -> bool:
 	UiState.current_diag._input(escape)
 	await get_tree().process_frame
 	check(body.process_mode == Node.PROCESS_MODE_WHEN_PAUSED and services.interchanges.stops_by_num.size() == before, "Escape restores the exact player process mode without creating a stop")
+	_press(&"ui_cancel")
+	check(UiState.build_plan == null, "A second Escape ends building")
 	var placement: Dictionary = tool.placement_on(road, Vector3(300, 5, 100))
 	player.company.cash = 4_999
 	var rejected: Dictionary = StopBuilder.build(placement, 0, "", -1, "", Enums.RoadStopDirection.BOTH_DIRECTIONS)

@@ -10,20 +10,20 @@ var industries: Array[Node3D] = []
 var taken: Array[Node3D] = []
 
 
-## The catchment of `plan` among all buildings of the map.
-static func of_plan(plan: PlannedStop) -> PlannedCatchment:
+## What a stop of kind `station_type` at `placement` (StationCreator.placement_on()) gets among all buildings of the map.
+## `joined`: the station it becomes part of, null for a new one.
+static func of(placement: Dictionary, station_type: String, joined: InterchangeData) -> PlannedCatchment:
 	var result := PlannedCatchment.new()
 	if not is_instance_valid(Managers.interchanges):
 		return result
 	var stations: Array[InterchangeData] = Managers.interchanges.interchanges
-	var joined: InterchangeData = Managers.interchanges.by_num.get(plan.interchange_num)
-	var position: Vector3 = plan.placement.position
+	var position: Vector3 = placement.position
 	var houses: Array[Residence3D] = []
 	for town: TownData in GlobalState.towns:
 		houses.append_array(town.res_bld_containers)
-	var rail: bool = plan.placement.domain == EnumInfrDomain.RAIL
-	result.add_homes(houses, position, StationReach.of_kind(rail, plan.station_type, joined, false), joined, stations)
-	result.add_industries(GlobalState.ind_bld_containers, position, StationReach.of_kind(rail, plan.station_type, joined, true), joined, stations)
+	var rail: bool = placement.domain == EnumInfrDomain.RAIL
+	result.add_homes(houses, position, StationReach.of_kind(rail, station_type, joined, false), joined, stations)
+	result.add_industries(GlobalState.ind_bld_containers, position, StationReach.of_kind(rail, station_type, joined, true), joined, stations)
 	return result
 
 
