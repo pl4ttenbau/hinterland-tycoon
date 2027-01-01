@@ -317,7 +317,7 @@ func _on_tram_track_change_requested(line: Node3D, add: bool) -> void:
 	_report_file_status(message, false)
 	EditorInterface.get_resource_filesystem().scan()
 	# Keep an already loaded preview in step with the file.
-	if world is WorldEditorObjects and world.has_node(EditorTramTracksStore.CONTAINER_NAME):
+	if world is WorldEditorObjects and EditorTrams.find(world) != null:
 		var preview: EditorActionResult = EditorTramTracksStore.new().load_world(world)
 		if not preview.ok:
 			push_warning(preview.error)

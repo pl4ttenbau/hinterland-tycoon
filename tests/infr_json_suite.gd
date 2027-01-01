@@ -636,7 +636,9 @@ func test_standalone_editorobjects(tree: SceneTree) -> bool:
 	# The load buttons sit on the two containers, each for its own kind.
 	var rails := GeneratedRailLines.new()
 	check(roads.get("load_roads_json") is Callable and rails.get("load_rails_json") is Callable, "EditorRoads and EditorRails have their load button")
-	check(roads.get("load_tram_tracks_json") is Callable and source.get("load_tram_tracks_json") == null, "Tram tracks load from the roads")
+	var trams: EditorTrams = EditorTrams.ensure(source)
+	check(trams.get_parent() == infr and trams.owner == source and EditorTrams.ensure(source) == trams, "EditorTrams is created once, below EditorInfr")
+	check(trams.get("load_tram_tracks_json") is Callable and roads.get("load_tram_tracks_json") == null, "Tram tracks load from EditorTrams")
 	check(source.get("load_roads_json") == null and source.get("load_rails_json") == null, "The root has them no more")
 	rails.free()
 	history.undo.clear_history()

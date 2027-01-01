@@ -19,7 +19,7 @@ static func load_lines_into(container: Node, domain: StringName) -> void:
 		return
 	objects._load_json(domain)
 
-## For the "Load Tram Tracks JSON" button on EditorRoads, as tram tracks lie on roads.
+## For the "Load Tram Tracks JSON" button on EditorTrams.
 static func load_tram_tracks_from(container: Node) -> void:
 	var objects := WorldUtils.owning_map(container) as WorldEditorObjects
 	if objects == null:
@@ -86,21 +86,21 @@ func _ready():
 		self._editor_ready()
 
 func _editor_ready():
-	_prepare_stops.call_deferred()
+	_prepare_previews.call_deferred()
 
-## EditorStops carries the button to load the stops, so it must be there before there are any. Only when this scene is
+## EditorStops and EditorTrams carry their load buttons, so they must be there before there is anything in them. Only when this scene is
 ## opened on its own: inside a world map it is a locked instance. Deferred, as the editor only then knows what it opened.
-func _prepare_stops() -> void:
+func _prepare_previews() -> void:
 	if is_inside_tree() and EditorInterface.get_edited_scene_root() == self:
 		EditorStops.ensure(self)
+		EditorTrams.ensure(self)
 	
 func _ingame_ready():
 	self.visible = false
 	# Saved label and tram track previews are authoring-only. Runtime stops and tram tracks create
 	# their own views after the simulation data has been loaded.
-	for preview_name: String in [EditorStops.NODE_NAME, EditorTramTracksStore.CONTAINER_NAME]:
-		var preview: Node = self.get_node_or_null(preview_name)
+	for preview: Node in [self.get_node_or_null(EditorStops.NODE_NAME), EditorTrams.find(self)]:
 		if preview != null:
-			self.remove_child(preview)
+			preview.get_parent().remove_child(preview)
 			preview.queue_free()
 #endregion

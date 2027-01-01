@@ -527,26 +527,38 @@ func test_editor_preview() -> bool:
 	MapPaths.use_test_root()
 	var folder: String = MapPaths.json_dir(key)
 	DirAccess.make_dir_recursive_absolute(folder)
-	write(folder.path_join("roads.json"), [{"num": 3, "type": "rural_road", "autosmooth": false,
-		"points": [{"pos": [0, 0, 0]}, {"pos": [40, 0, 0]}]}])
+	var road_record: Dictionary = {"num": 3, "type": "rural_road", "points": [{"pos": [0, 0, 0]}, {"pos": [40, 2, 0]}, {"pos": [70, 2, 30]}]}
+	write(folder.path_join("roads.json"), [road_record])
 	write(folder.path_join("tram_tracks.json"), [{"num": 9, "roadNum": 3}])
 	var world := WorldEditorObjects.new()
 	world.map_key = key
 	tree.root.add_child(world)
+	var infr := GeneratedInfrContainer.new()
+	infr.name = "EditorInfr"
+	infr.position = Vector3(5, 0, 0)
+	world.add_child(infr)
 	var store := EditorTramTracksStore.new()
 	var result: EditorActionResult = store.load_world(world)
 	check(result.ok and result.count == 1, "The tram track preview loads")
-	var group: Node3D = world.get_node_or_null("EditorTrams/TramTrack_9")
-	check(group != null and group.get_child_count() == 2 and group.get_meta("road_num") == 3, "Each tram track shows as a group of two lines")
-	if group != null and group.get_child_count() == 2:
-		var left: Vector3 = (group.get_child(0) as LinePath3D).curve.get_point_position(1)
-		var right: Vector3 = (group.get_child(1) as LinePath3D).curve.get_point_position(1)
-		check(is_equal_approx(absf(left.z), EditorTramTracksStore.TRACK_OFFSET) and is_equal_approx(left.z, -right.z)
-			and is_equal_approx(left.y, EditorTramTracksStore.LIFT), "The lines run on both track centrelines, beside the road centre")
-		check(group.owner == world and group.get_child(0).owner == world, "The preview is saved with the EditorObjects scene")
+	var trams: EditorTrams = EditorTrams.find(world)
+	check(trams != null and trams.get_parent() == infr and store.load_world(world).ok and EditorTrams.find(world) == trams, "EditorTrams is added once, below EditorInfr")
+	var line := world.get_node_or_null("EditorInfr/EditorTrams/TramTrack_9") as LinePath3D
+	check(line != null and line.get_meta("road_num") == 3, "Each tram track is one path")
+	if line != null:
+		check(line.curve.point_count == 3 and line.owner == world and trams.owner == world, "It has the road's few points and is saved with the scene")
+		var road_curve: Curve3D = EditorStopAnchors.line_from_record(EnumInfrDomain.ROAD, road_record).ensure_curve()
+		var furthest: float = 0.0
+		for step: int in 11:
+			var share: float = step / 10.0
+			var place: Vector3 = line.to_global(line.curve.sample_baked(line.curve.get_baked_length() * share))
+			furthest = maxf(furthest, place.distance_to(road_curve.sample_baked(road_curve.get_baked_length() * share) + Vector3.UP * EditorTramTracksStore.LIFT))
+		check(furthest < 0.05, "It follows the road through the bend, a little above it: %.3f m off" % furthest)
+		var material := line.material as ShaderMaterial
+		check(material.get_shader_parameter("as_two_lines") == true
+			and is_equal_approx(material.get_shader_parameter("track_offset"), EditorTramTracksStore.TRACK_OFFSET), "The material draws two lines, on the middle of each track")
 	print("Checking a tram preview with a missing road; the following error is expected.")
 	write(folder.path_join("tram_tracks.json"), [{"num": 9, "roadNum": 3}, {"num": 10, "roadNum": 77}])
-	check(not store.load_world(world).ok and world.get_node_or_null("EditorTrams/TramTrack_9") == group,
+	check(not store.load_world(world).ok and world.get_node_or_null("EditorInfr/EditorTrams/TramTrack_9") == line,
 		"A bad tram_tracks.json keeps the earlier preview")
 	world.free()
 	remove(folder, key)

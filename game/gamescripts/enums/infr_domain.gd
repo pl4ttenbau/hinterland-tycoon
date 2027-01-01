@@ -60,7 +60,7 @@ const _ROWS: Dictionary = {
 		"line_material": "res://assets/packed/materials/line3d_roadway_mat.tres",
 	},
 	## No default_type: all tram track is 1000 mm for now. "tramNum" stays free for tram vehicles.
-	## line_material draws each of the two tracks thinly in the editor (EditorTramTracksStore).
+	## line_material draws one path as two thin lines, one per track (EditorTramTracksStore).
 	TRAM: {
 		"json_stem": "tram_tracks",
 		"singular": "tram track",

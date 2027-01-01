@@ -1,20 +1,17 @@
 @tool
-## Shows the map's tram tracks (tram_tracks.json) in the editor: per track two thin lines, one on each track
-## centreline (±1.2 m from the road centre, like TramTrack3D in the game), so they stay visible next to
-## the road's own centre line instead of hiding under it.
+## Shows the map's tram tracks (tram_tracks.json) in the editor: one path per track, along its road. The material draws it
+## as two thin lines, one on the middle of each track, like TramTrack3D in the game (editor_tram_lines.gdshader), so they
+## stay visible next to the road's own line instead of hiding under it.
 ##
-## Preview only, like the stop labels: plain LinePath3D nodes in the "EditorTrams" group of the
-## EditorObjects scene, not EditorInfrLine3D, so the road and rail tools never edit or save them. The
-## game drops the group at runtime and draws the real rails. Bad JSON leaves an earlier preview as it was.
+## Preview only, like the stop labels: plain LinePath3D nodes in EditorTrams, next to EditorRoads and EditorRails below
+## EditorInfr. They are not EditorInfrLine3D, so the road and rail tools never edit or save them. The game drops them and
+## draws the real rails. Bad JSON leaves an earlier preview as it was.
 class_name EditorTramTracksStore extends RefCounted
 
-const CONTAINER_NAME: String = "EditorTrams"
-## Distance of each track centreline from the road centre, as in the straight tile.
+## Distance of each track's middle from the road's, as in the straight tile. The material draws the lines there.
 const TRACK_OFFSET: float = 1.2
 ## Raised a little above the road line, so both stay visible.
 const LIFT: float = 0.3
-## Spacing of the preview points along the road.
-const POINT_SPACING: float = 2.0
 
 #region Authoring tram_tracks.json
 ## Lay a tram track on a saved road: a new record with the next free number in the map's tram_tracks.json
@@ -94,6 +91,9 @@ static func _write_tracks(map_key: String, tracks: Array[TramTrackData], changed
 func load_world(world: WorldEditorObjects, history: Object = null) -> EditorActionResult:
 	if world.map_key.is_empty() or world.map_key.get_file() != world.map_key or world.map_key in [".", ".."]:
 		return EditorActionResult.failure("The EditorObjects scene needs a valid map_key.")
+	var container: EditorTrams = EditorTrams.ensure(world)
+	if container == null:
+		return EditorActionResult.failure("The EditorObjects scene has no EditorInfr node.")
 	var tram_path: String = MapPaths.json(world.map_key, EnumInfrDomain.json_stem(EnumInfrDomain.TRAM))
 	if not FileAccess.file_exists(tram_path):
 		return EditorActionResult.failure("This map has no tram_tracks.json yet.")
@@ -108,7 +108,7 @@ func load_world(world: WorldEditorObjects, history: Object = null) -> EditorActi
 		road_records[int(record.num)] = record
 	# Resolve everything before touching the existing preview.
 	var tracks: Array[Node] = []
-	var inverse: Transform3D = world.global_transform.affine_inverse()
+	var inverse: Transform3D = container.global_transform.affine_inverse()
 	for record: Variant in trams:
 		var problem: String = TramMapper.validation_error(record)
 		if problem.is_empty() and not road_records.has(int(record.roadNum)):
@@ -118,50 +118,34 @@ func load_world(world: WorldEditorObjects, history: Object = null) -> EditorActi
 				built.free()
 			return EditorActionResult.failure(problem)
 		tracks.append(_create_track(record, road_records[int(record.roadNum)], inverse))
-	var container: Node3D = get_or_create_container(world)
 	_commit(container, tracks, world, history)
 	return EditorActionResult.success(tracks.size())
 
-## One group per track, named like the runtime node (TramTrack_7), holding the two track lines.
-func _create_track(record: Dictionary, road_record: Dictionary, inverse: Transform3D) -> Node3D:
+## One path per track, named like the runtime node (TramTrack_7).
+func _create_track(record: Dictionary, road_record: Dictionary, inverse: Transform3D) -> LinePath3D:
 	# The game's own road curve (handles, smoothing), so the preview matches the rails in the game.
 	var road: RoadData = RoadMapper.road_from_data_json(road_record)
 	road.build_curve()
-	var group := Node3D.new()
-	group.name = EnumInfrDomain.node_name(EnumInfrDomain.TRAM, int(record.num))
-	group.set_meta("tram_track_num", int(record.num))
-	group.set_meta("road_num", int(record.roadNum))
-	for side: float in [-1.0, 1.0]:
-		var line := LinePath3D.new()
-		line.name = "Left" if side < 0.0 else "Right"
-		line.curve = EditorTramTracksStore.track_curve(road.curve, side * TRACK_OFFSET, inverse)
-		line.material = EnumInfrDomain.line_material(EnumInfrDomain.TRAM)
-		group.add_child(line)
-	return group
+	var line := LinePath3D.new()
+	line.name = EnumInfrDomain.node_name(EnumInfrDomain.TRAM, int(record.num))
+	line.set_meta("tram_track_num", int(record.num))
+	line.set_meta("road_num", int(record.roadNum))
+	line.curve = EditorTramTracksStore.track_curve(road.curve, inverse)
+	line.material = EnumInfrDomain.line_material(EnumInfrDomain.TRAM)
+	return line
 
-## The curve `offset` metres beside `curve` (positive: right when looking along it), raised by LIFT and
-## moved into the EditorObjects' local space by `inverse`.
-static func track_curve(curve: Curve3D, offset: float, inverse: Transform3D) -> Curve3D:
-	var beside := Curve3D.new()
-	var length: float = curve.get_baked_length()
-	var steps: int = maxi(1, ceili(length / POINT_SPACING))
-	for step: int in steps + 1:
-		var at: float = length * step / steps
-		var ahead: Vector3 = curve.sample_baked(minf(length, at + 0.5), true)
-		var behind: Vector3 = curve.sample_baked(maxf(0.0, at - 0.5), true)
-		var right: Vector3 = (ahead - behind).cross(Vector3.UP)
-		right = right.normalized() if not right.is_zero_approx() else Vector3.RIGHT
-		var point: Vector3 = curve.sample_baked(at, true) + right * offset + Vector3.UP * LIFT
-		beside.add_point(inverse * point)
-	return beside
+## The road's `curve`, raised by LIFT and moved into the preview's local space by `inverse`.
+static func track_curve(curve: Curve3D, inverse: Transform3D) -> Curve3D:
+	var raised := Curve3D.new()
+	for index: int in curve.point_count:
+		# Handles are offsets, so only turned and scaled, not moved.
+		raised.add_point(inverse * (curve.get_point_position(index) + Vector3.UP * LIFT),
+			inverse.basis * curve.get_point_in(index), inverse.basis * curve.get_point_out(index))
+	return raised
 
 func _commit(container: Node3D, tracks: Array[Node], world: WorldEditorObjects, history: Object) -> void:
 	var previous: EditorSceneSnapshot = EditorSceneSnapshot.capture(container)
 	var state: EditorSceneSnapshot = EditorSceneSnapshot.for_nodes(tracks, world)
-	# The lines inside each group are saved with the scene too.
-	for track: Node in tracks:
-		for line: Node in track.get_children():
-			state.owners[line] = world
 	if history != null:
 		history.create_action("Load tram tracks JSON into EditorObjects", UndoRedo.MERGE_DISABLE, world)
 		history.add_do_method(self, "replace_tracks", container, state)
@@ -182,13 +166,4 @@ func replace_tracks(container: Node3D, state: EditorSceneSnapshot) -> void:
 	for track: Node in state.roots:
 		container.add_child(track)
 	state.restore_owners()
-
-func get_or_create_container(world: WorldEditorObjects) -> Node3D:
-	var container := world.get_node_or_null(CONTAINER_NAME) as Node3D
-	if container == null:
-		container = Node3D.new()
-		container.name = CONTAINER_NAME
-		world.add_child(container)
-		container.owner = world
-	return container
 #endregion

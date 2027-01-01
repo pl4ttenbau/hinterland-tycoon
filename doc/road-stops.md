@@ -152,6 +152,11 @@ making them visible in the containing world scene too. They refresh explicitly
 from JSON, just like infrastructure lines. Runtime removes saved label previews
 and creates its own station views, preventing duplicate signs.
 
+Tram tracks have a preview as well: **Load Tram Tracks JSON** on `EditorInfr/EditorTrams` fills it with one
+path per track, along its road's curve. The material (`editor_tram_lines.gdshader`) draws that one path as two lines: it
+pulls the line apart into a flat band as wide as both tracks, and cuts out the middle. With `as_two_lines` switched off
+in the material the whole band shows.
+
 Runtime rail stations spawn under `GameSession/WorldServices/Infr/Stations`,
 with platform/node views under their station. Bus stops spawn under
 `GameSession/WorldServices/Infr/RoadStops`. Interchanges remain data resources.
