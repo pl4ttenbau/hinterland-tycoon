@@ -1,6 +1,6 @@
 [
 	{
-		"num": 1.0,
+		"num": 1,
 		"name": "JS Zentralny",
 		"type": "1000_MM",
 		"points": [
@@ -21,7 +21,7 @@
 		]
 	},
 	{
-		"num": 2.0,
+		"num": 2,
 		"name": "JS Dalnee Branch",
 		"type": "1000_MM",
 		"points": [
@@ -80,7 +80,7 @@
 		]
 	},
 	{
-		"num": 3.0,
+		"num": 3,
 		"name": "JS Zentralny-Industry Fork",
 		"type": "1000_MM",
 		"points": [
@@ -112,7 +112,7 @@
 		]
 	},
 	{
-		"num": 4.0,
+		"num": 4,
 		"name": "JS Industry Fork-Novoalexandrovsk",
 		"type": "1000_MM",
 		"points": [
@@ -149,7 +149,7 @@
 		]
 	},
 	{
-		"num": 5.0,
+		"num": 5,
 		"name": "Cholmsk Zentralnij Platform 1",
 		"type": "1000_MM",
 		"points": [
@@ -190,7 +190,7 @@
 		]
 	},
 	{
-		"num": 6.0,
+		"num": 6,
 		"name": "Cholmsk Mountain Curve",
 		"type": "1000_MM",
 		"points": [
@@ -225,7 +225,7 @@
 		]
 	},
 	{
-		"num": 7.0,
+		"num": 7,
 		"name": "Cholmsk Zentralnij Platform 2",
 		"type": "1000_MM",
 		"points": [
@@ -257,7 +257,7 @@
 		]
 	},
 	{
-		"num": 9.0,
+		"num": 9,
 		"name": "Cholmsk Zentralnij Platform 2: Straight",
 		"type": "1000_MM",
 		"points": [
@@ -279,7 +279,7 @@
 		]
 	},
 	{
-		"num": 11.0,
+		"num": 11,
 		"name": "Cholmsk Zentralnij Bridge Crossing",
 		"type": "1000_MM",
 		"points": [
@@ -305,7 +305,7 @@
 		]
 	},
 	{
-		"num": 12.0,
+		"num": 12,
 		"name": "Cholmsk Zentralnij Bridge",
 		"type": "1000_MM",
 		"hideBed": true,
@@ -326,7 +326,7 @@
 		]
 	},
 	{
-		"num": 13.0,
+		"num": 13,
 		"name": "Cholmsk Jushni Stretch",
 		"type": "1000_MM",
 		"points": [
@@ -378,7 +378,7 @@
 		]
 	},
 	{
-		"num": 14.0,
+		"num": 14,
 		"name": "Pravda Magistral",
 		"type": "1000_MM",
 		"points": [
@@ -424,7 +424,7 @@
 		]
 	},
 	{
-		"num": 15.0,
+		"num": 15,
 		"name": "Cholmsk Northern Exit",
 		"type": "1000_MM",
 		"points": [
@@ -456,7 +456,7 @@
 		]
 	},
 	{
-		"num": 16.0,
+		"num": 16,
 		"name": "Cholmsk Lakeside Curve",
 		"type": "1000_MM",
 		"points": [
@@ -509,7 +509,7 @@
 		]
 	},
 	{
-		"num": 17.0,
+		"num": 17,
 		"name": "Devils Bridge Stretch",
 		"type": "1000_MM",
 		"points": [
@@ -573,7 +573,7 @@
 		]
 	},
 	{
-		"num": 22.0,
+		"num": 22,
 		"name": "Pjatrechnje Stretch ",
 		"type": "1000_MM",
 		"points": [
@@ -637,7 +637,7 @@
 		]
 	},
 	{
-		"num": 23.0,
+		"num": 23,
 		"name": "Chistovodnoje Stretch ",
 		"type": "1000_MM",
 		"points": [
@@ -704,7 +704,7 @@
 		]
 	},
 	{
-		"num": 24.0,
+		"num": 24,
 		"name": "Ozhidaevo Valley",
 		"type": "1000_MM",
 		"points": [
@@ -753,7 +753,7 @@
 		]
 	},
 	{
-		"num": 25.0,
+		"num": 25,
 		"name": "Pochtovaja Climb",
 		"type": "1000_MM",
 		"points": [
@@ -829,7 +829,7 @@
 		]
 	},
 	{
-		"num": 26.0,
+		"num": 26,
 		"name": "Stantsia Pereval Pass W",
 		"type": "1000_MM",
 		"points": [
@@ -873,7 +873,7 @@
 		]
 	},
 	{
-		"num": 27.0,
+		"num": 27,
 		"name": "Stantsia Pereval Pass W",
 		"type": "1000_MM",
 		"points": [
@@ -908,7 +908,7 @@
 		]
 	},
 	{
-		"num": 28.0,
+		"num": 28,
 		"name": "Zabroshenij Climb",
 		"type": "1000_MM",
 		"points": [
@@ -960,7 +960,7 @@
 		]
 	},
 	{
-		"num": 29.0,
+		"num": 29,
 		"name": "Elochki Valley",
 		"type": "1000_MM",
 		"points": [
@@ -1015,7 +1015,7 @@
 		]
 	},
 	{
-		"num": 30.0,
+		"num": 30,
 		"name": "Dalnee Bridge",
 		"type": "1000_MM",
 		"hideBed": true,
@@ -1035,7 +1035,7 @@
 		]
 	},
 	{
-		"num": 31.0,
+		"num": 31,
 		"name": "Cholmsk Northern Bridge",
 		"type": "1000_MM",
 		"hideBed": true,
@@ -1055,7 +1055,7 @@
 		]
 	},
 	{
-		"num": 32.0,
+		"num": 32,
 		"name": "Cholmsk Depot Curve",
 		"type": "1000_MM",
 		"points": [
@@ -1095,7 +1095,7 @@
 		]
 	},
 	{
-		"num": 33.0,
+		"num": 33,
 		"name": "Novoalexandr. Track 1",
 		"type": "1000_MM",
 		"points": [
@@ -1137,7 +1137,7 @@
 		]
 	},
 	{
-		"num": 34.0,
+		"num": 34,
 		"name": "Novoalexandr. Track 2",
 		"type": "1000_MM",
 		"points": [
@@ -1181,7 +1181,7 @@
 		]
 	},
 	{
-		"num": 35.0,
+		"num": 35,
 		"name": "Novoalexandr. Northern Stretch",
 		"type": "1000_MM",
 		"points": [
@@ -1210,7 +1210,7 @@
 		]
 	},
 	{
-		"num": 36.0,
+		"num": 36,
 		"name": "Novoalexandrovsk - Bereznyaki",
 		"type": "1000_MM",
 		"points": [
@@ -1269,7 +1269,7 @@
 		]
 	},
 	{
-		"num": 40.0,
+		"num": 40,
 		"name": "Bereznyaki northern bridge",
 		"type": "1000_MM",
 		"points": [
@@ -1289,7 +1289,7 @@
 		]
 	},
 	{
-		"num": 43.0,
+		"num": 43,
 		"name": "Dolinsk station main",
 		"type": "1000_MM",
 		"points": [
@@ -1322,7 +1322,7 @@
 		]
 	},
 	{
-		"num": 44.0,
+		"num": 44,
 		"name": "Dolinsk station loop south",
 		"type": "1000_MM",
 		"points": [
@@ -1360,7 +1360,7 @@
 		]
 	},
 	{
-		"num": 46.0,
+		"num": 46,
 		"name": "Dolinsk paper mill service siding (symbolic)",
 		"type": "1000_MM",
 		"points": [
@@ -1380,7 +1380,7 @@
 		]
 	},
 	{
-		"num": 48.0,
+		"num": 48,
 		"name": "J-S Station Track 2",
 		"type": "1000_MM",
 		"points": [
@@ -1416,7 +1416,7 @@
 		]
 	},
 	{
-		"num": 49.0,
+		"num": 49,
 		"name": "J-S Station Track 1",
 		"type": "1000_MM",
 		"points": [
@@ -1455,7 +1455,7 @@
 		]
 	},
 	{
-		"num": 50.0,
+		"num": 50,
 		"name": "J-S Station Track 3",
 		"type": "1000_MM",
 		"points": [
@@ -1494,7 +1494,7 @@
 		]
 	},
 	{
-		"num": 51.0,
+		"num": 51,
 		"name": "J-S Station-Depot Fork",
 		"type": "1000_MM",
 		"points": [
@@ -1542,7 +1542,7 @@
 		]
 	},
 	{
-		"num": 52.0,
+		"num": 52,
 		"name": "J-S Depot Fork-Depot",
 		"type": "1000_MM",
 		"points": [
@@ -1571,7 +1571,7 @@
 		]
 	},
 	{
-		"num": 53.0,
+		"num": 53,
 		"name": "J-S Depot Fork-Southern",
 		"type": "1000_MM",
 		"points": [
@@ -1630,7 +1630,7 @@
 		]
 	},
 	{
-		"num": 54.0,
+		"num": 54,
 		"name": "Listvenichnoe Rail Bridge",
 		"type": "1000_MM",
 		"hideBed": true,
@@ -1653,7 +1653,7 @@
 		]
 	},
 	{
-		"num": 55.0,
+		"num": 55,
 		"name": "Listvenichnoe-Dachnoe",
 		"type": "1000_MM",
 		"points": [
@@ -1705,7 +1705,7 @@
 		]
 	},
 	{
-		"num": 56.0,
+		"num": 56,
 		"name": "Dachnoe-Korsakov",
 		"type": "1000_MM",
 		"points": [
@@ -1766,7 +1766,7 @@
 		]
 	},
 	{
-		"num": 57.0,
+		"num": 57,
 		"name": "Korsakov Station Track 1",
 		"type": "1000_MM",
 		"points": [
@@ -1810,7 +1810,7 @@
 		]
 	},
 	{
-		"num": 58.0,
+		"num": 58,
 		"name": "Korsakov Station Track 2",
 		"type": "1000_MM",
 		"points": [
@@ -1851,7 +1851,7 @@
 		]
 	},
 	{
-		"num": 59.0,
+		"num": 59,
 		"name": "Korsakov Station-Bridge",
 		"type": "1000_MM",
 		"points": [
@@ -1878,7 +1878,7 @@
 		]
 	},
 	{
-		"num": 60.0,
+		"num": 60,
 		"name": "Korsakov Bridge",
 		"type": "1000_MM",
 		"hideBed": true,
@@ -1898,7 +1898,7 @@
 		]
 	},
 	{
-		"num": 61.0,
+		"num": 61,
 		"name": "Korsakov Bridge-Fork",
 		"type": "1000_MM",
 		"points": [
@@ -1925,7 +1925,7 @@
 		]
 	},
 	{
-		"num": 62.0,
+		"num": 62,
 		"name": "Korsakov Fork-Southern St.",
 		"type": "1000_MM",
 		"points": [
@@ -1952,7 +1952,7 @@
 		]
 	},
 	{
-		"num": 63.0,
+		"num": 63,
 		"name": "Korsakov Fork-Depot",
 		"type": "1000_MM",
 		"points": [
@@ -1984,7 +1984,7 @@
 		]
 	},
 	{
-		"num": 64.0,
+		"num": 64,
 		"name": "Pravda Southern Bridge",
 		"type": "1000_MM",
 		"hideBed": true,
@@ -2007,7 +2007,7 @@
 		]
 	},
 	{
-		"num": 65.0,
+		"num": 65,
 		"name": "Pravda Between Bridges",
 		"type": "1000_MM",
 		"points": [
@@ -2041,7 +2041,7 @@
 		]
 	},
 	{
-		"num": 66.0,
+		"num": 66,
 		"name": "Ljublino Bridge",
 		"type": "1000_MM",
 		"hideBed": true,
@@ -2064,7 +2064,7 @@
 		]
 	},
 	{
-		"num": 67.0,
+		"num": 67,
 		"name": "Mt. Repovka Stretch",
 		"type": "1000_MM",
 		"points": [
@@ -2133,7 +2133,7 @@
 		]
 	},
 	{
-		"num": 68.0,
+		"num": 68,
 		"name": "Kalinino Bridge",
 		"type": "1000_MM",
 		"hideBed": true,
@@ -2159,7 +2159,7 @@
 		]
 	},
 	{
-		"num": 69.0,
+		"num": 69,
 		"name": "Mt. Jablonova Stretch",
 		"type": "1000_MM",
 		"points": [
@@ -2234,7 +2234,7 @@
 		]
 	},
 	{
-		"num": 70.0,
+		"num": 70,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -2288,7 +2288,7 @@
 		]
 	},
 	{
-		"num": 71.0,
+		"num": 71,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -2339,7 +2339,7 @@
 		]
 	},
 	{
-		"num": 72.0,
+		"num": 72,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -2398,7 +2398,7 @@
 		]
 	},
 	{
-		"num": 73.0,
+		"num": 73,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -2463,7 +2463,7 @@
 		]
 	},
 	{
-		"num": 74.0,
+		"num": 74,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -2484,7 +2484,7 @@
 		]
 	},
 	{
-		"num": 75.0,
+		"num": 75,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -2558,7 +2558,7 @@
 		]
 	},
 	{
-		"num": 76.0,
+		"num": 76,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -2628,7 +2628,7 @@
 		]
 	},
 	{
-		"num": 77.0,
+		"num": 77,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -2684,7 +2684,7 @@
 		]
 	},
 	{
-		"num": 78.0,
+		"num": 78,
 		"name": "Sokol station main",
 		"type": "1000_MM",
 		"points": [
@@ -2737,7 +2737,7 @@
 		]
 	},
 	{
-		"num": 79.0,
+		"num": 79,
 		"name": "Sokol station loop south",
 		"type": "1000_MM",
 		"points": [
@@ -2785,7 +2785,7 @@
 		]
 	},
 	{
-		"num": 80.0,
+		"num": 80,
 		"name": "Sokol station loop north",
 		"type": "1000_MM",
 		"points": [
@@ -2808,7 +2808,7 @@
 		]
 	},
 	{
-		"num": 81.0,
+		"num": 81,
 		"name": "Sokol - Dolinsk approach",
 		"type": "1000_MM",
 		"points": [
@@ -2886,7 +2886,7 @@
 		]
 	},
 	{
-		"num": 82.0,
+		"num": 82,
 		"name": "Dolinsk station loop north",
 		"type": "1000_MM",
 		"points": [
@@ -2914,7 +2914,7 @@
 		]
 	},
 	{
-		"num": 83.0,
+		"num": 83,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -2948,7 +2948,7 @@
 		]
 	},
 	{
-		"num": 84.0,
+		"num": 84,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -2967,7 +2967,7 @@
 		]
 	},
 	{
-		"num": 85.0,
+		"num": 85,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -3012,7 +3012,7 @@
 		]
 	},
 	{
-		"num": 86.0,
+		"num": 86,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -3033,7 +3033,7 @@
 		]
 	},
 	{
-		"num": 87.0,
+		"num": 87,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -3097,7 +3097,7 @@
 		]
 	},
 	{
-		"num": 88.0,
+		"num": 88,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -3147,7 +3147,7 @@
 		]
 	},
 	{
-		"num": 89.0,
+		"num": 89,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -3166,7 +3166,7 @@
 		]
 	},
 	{
-		"num": 90.0,
+		"num": 90,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -3196,7 +3196,7 @@
 		]
 	},
 	{
-		"num": 91.0,
+		"num": 91,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -3255,7 +3255,7 @@
 		]
 	},
 	{
-		"num": 92.0,
+		"num": 92,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -3290,7 +3290,7 @@
 		]
 	},
 	{
-		"num": 93.0,
+		"num": 93,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -3330,7 +3330,7 @@
 		]
 	},
 	{
-		"num": 94.0,
+		"num": 94,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -3363,7 +3363,7 @@
 		]
 	},
 	{
-		"num": 95.0,
+		"num": 95,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -3441,7 +3441,7 @@
 		]
 	},
 	{
-		"num": 96.0,
+		"num": 96,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -3476,7 +3476,7 @@
 		]
 	},
 	{
-		"num": 97.0,
+		"num": 97,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -3531,7 +3531,7 @@
 		]
 	},
 	{
-		"num": 98.0,
+		"num": 98,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -3564,7 +3564,7 @@
 		]
 	},
 	{
-		"num": 99.0,
+		"num": 99,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -3587,7 +3587,7 @@
 		]
 	},
 	{
-		"num": 100.0,
+		"num": 100,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -3650,7 +3650,7 @@
 		]
 	},
 	{
-		"num": 101.0,
+		"num": 101,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -3708,7 +3708,7 @@
 		]
 	},
 	{
-		"num": 102.0,
+		"num": 102,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -3743,7 +3743,7 @@
 		]
 	},
 	{
-		"num": 103.0,
+		"num": 103,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -3786,7 +3786,7 @@
 		]
 	},
 	{
-		"num": 104.0,
+		"num": 104,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -3821,7 +3821,7 @@
 		]
 	},
 	{
-		"num": 105.0,
+		"num": 105,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -3861,7 +3861,7 @@
 		]
 	},
 	{
-		"num": 106.0,
+		"num": 106,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -3899,7 +3899,7 @@
 		]
 	},
 	{
-		"num": 107.0,
+		"num": 107,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -3922,7 +3922,7 @@
 		]
 	},
 	{
-		"num": 108.0,
+		"num": 108,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -3960,7 +3960,7 @@
 		]
 	},
 	{
-		"num": 109.0,
+		"num": 109,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -3983,7 +3983,7 @@
 		]
 	},
 	{
-		"num": 110.0,
+		"num": 110,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -4021,7 +4021,7 @@
 		]
 	},
 	{
-		"num": 111.0,
+		"num": 111,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -4044,7 +4044,7 @@
 		]
 	},
 	{
-		"num": 112.0,
+		"num": 112,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -4097,7 +4097,7 @@
 		]
 	},
 	{
-		"num": 113.0,
+		"num": 113,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -4165,7 +4165,7 @@
 		]
 	},
 	{
-		"num": 114.0,
+		"num": 114,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -4195,7 +4195,7 @@
 		]
 	},
 	{
-		"num": 115.0,
+		"num": 115,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -4218,7 +4218,7 @@
 		]
 	},
 	{
-		"num": 116.0,
+		"num": 116,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -4306,7 +4306,7 @@
 		]
 	},
 	{
-		"num": 117.0,
+		"num": 117,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -4326,7 +4326,7 @@
 		]
 	},
 	{
-		"num": 118.0,
+		"num": 118,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -4394,7 +4394,7 @@
 		]
 	},
 	{
-		"num": 119.0,
+		"num": 119,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -4447,7 +4447,7 @@
 		]
 	},
 	{
-		"num": 120.0,
+		"num": 120,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -4500,7 +4500,7 @@
 		]
 	},
 	{
-		"num": 121.0,
+		"num": 121,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -4543,7 +4543,7 @@
 		]
 	},
 	{
-		"num": 122.0,
+		"num": 122,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -4591,7 +4591,7 @@
 		]
 	},
 	{
-		"num": 123.0,
+		"num": 123,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -4649,7 +4649,7 @@
 		]
 	},
 	{
-		"num": 124.0,
+		"num": 124,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -4707,7 +4707,7 @@
 		]
 	},
 	{
-		"num": 125.0,
+		"num": 125,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -4775,7 +4775,7 @@
 		]
 	},
 	{
-		"num": 126.0,
+		"num": 126,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -4828,7 +4828,7 @@
 		]
 	},
 	{
-		"num": 127.0,
+		"num": 127,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -4886,7 +4886,7 @@
 		]
 	},
 	{
-		"num": 128.0,
+		"num": 128,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -4909,7 +4909,7 @@
 		]
 	},
 	{
-		"num": 129.0,
+		"num": 129,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -4962,7 +4962,7 @@
 		]
 	},
 	{
-		"num": 130.0,
+		"num": 130,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -5010,7 +5010,7 @@
 		]
 	},
 	{
-		"num": 131.0,
+		"num": 131,
 		"name": "Kostromskoje Station main",
 		"type": "1000_MM",
 		"points": [
@@ -5073,7 +5073,7 @@
 		]
 	},
 	{
-		"num": 132.0,
+		"num": 132,
 		"name": "Kostromskoje Station loop",
 		"type": "1000_MM",
 		"points": [
@@ -5126,7 +5126,7 @@
 		]
 	},
 	{
-		"num": 133.0,
+		"num": 133,
 		"name": "Kostromskoje Southern approach",
 		"type": "1000_MM",
 		"points": [
@@ -5159,7 +5159,7 @@
 		]
 	},
 	{
-		"num": 134.0,
+		"num": 134,
 		"name": "Kostromskoje Rail bridge",
 		"type": "1000_MM",
 		"points": [
@@ -5183,7 +5183,7 @@
 		"hideBed": true
 	},
 	{
-		"num": 135.0,
+		"num": 135,
 		"name": "Kostromskoje Towards Pionery",
 		"type": "1000_MM",
 		"points": [
@@ -5216,7 +5216,7 @@
 		]
 	},
 	{
-		"num": 136.0,
+		"num": 136,
 		"name": "Kostromskoje Towards Chekhov",
 		"type": "1000_MM",
 		"points": [
@@ -5261,7 +5261,7 @@
 		]
 	},
 	{
-		"num": 137.0,
+		"num": 137,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -5324,7 +5324,7 @@
 		]
 	},
 	{
-		"num": 138.0,
+		"num": 138,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -5382,7 +5382,7 @@
 		]
 	},
 	{
-		"num": 139.0,
+		"num": 139,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -5445,7 +5445,7 @@
 		]
 	},
 	{
-		"num": 140.0,
+		"num": 140,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -5483,7 +5483,7 @@
 		]
 	},
 	{
-		"num": 141.0,
+		"num": 141,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -5536,7 +5536,7 @@
 		]
 	},
 	{
-		"num": 142.0,
+		"num": 142,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -5589,7 +5589,7 @@
 		]
 	},
 	{
-		"num": 143.0,
+		"num": 143,
 		"name": "Drawn rail",
 		"type": "1000_MM",
 		"points": [
@@ -5622,7 +5622,7 @@
 		]
 	},
 	{
-		"num": 144.0,
+		"num": 144,
 		"name": "Drawn rail",
 		"type": "600_MM",
 		"points": [
@@ -5672,7 +5672,7 @@
 		]
 	},
 	{
-		"num": 145.0,
+		"num": 145,
 		"name": "Drawn rail",
 		"type": "600_MM",
 		"points": [
@@ -5725,7 +5725,7 @@
 		]
 	},
 	{
-		"num": 146.0,
+		"num": 146,
 		"name": "Drawn rail",
 		"type": "600_MM",
 		"points": [
@@ -5800,7 +5800,7 @@
 		]
 	},
 	{
-		"num": 147.0,
+		"num": 147,
 		"name": "Pionery Lumber Depot Track",
 		"type": "600_MM",
 		"points": [

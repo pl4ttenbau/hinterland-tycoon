@@ -1,6 +1,6 @@
 [
 	{
-		"num": 1.0,
+		"num": 1,
 		"name": "Wernigerode Umlade-HBF",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -35,7 +35,7 @@
 		]
 	},
 	{
-		"num": 2.0,
+		"num": 2,
 		"name": "Wernigerode-Darlingerode",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -98,7 +98,7 @@
 		]
 	},
 	{
-		"num": 3.0,
+		"num": 3,
 		"name": "Darlingerode Station-Ilsenburg East",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -182,7 +182,7 @@
 		]
 	},
 	{
-		"num": 4.0,
+		"num": 4,
 		"name": "Ilsenburg East-Gueterbhf Fork",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -209,7 +209,7 @@
 		]
 	},
 	{
-		"num": 5.0,
+		"num": 5,
 		"name": "Rübelandbahn Anschluss",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -233,7 +233,7 @@
 		]
 	},
 	{
-		"num": 6.0,
+		"num": 6,
 		"name": "Rübelandbahn Kleiner Stein",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -274,7 +274,7 @@
 		]
 	},
 	{
-		"num": 7.0,
+		"num": 7,
 		"name": "Rübelandbahn Mühlental",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -325,7 +325,7 @@
 		]
 	},
 	{
-		"num": 8.0,
+		"num": 8,
 		"name": "HSB Drei Annen",
 		"type": "1000_MM",
 		"points": [
@@ -387,7 +387,7 @@
 		]
 	},
 	{
-		"num": 9.0,
+		"num": 9,
 		"name": "HSB Hasselkopf",
 		"type": "1000_MM",
 		"points": [
@@ -453,7 +453,7 @@
 		]
 	},
 	{
-		"num": 10.0,
+		"num": 10,
 		"name": "HSB Drängetal Oben",
 		"type": "1000_MM",
 		"points": [
@@ -535,7 +535,7 @@
 		]
 	},
 	{
-		"num": 11.0,
+		"num": 11,
 		"name": "HSB Drängetal Unten",
 		"type": "1000_MM",
 		"points": [
@@ -596,7 +596,7 @@
 		]
 	},
 	{
-		"num": 12.0,
+		"num": 12,
 		"name": "HSB Hasserode",
 		"type": "1000_MM",
 		"points": [
@@ -642,7 +642,7 @@
 		]
 	},
 	{
-		"num": 13.0,
+		"num": 13,
 		"name": "HSB Wernigerode-Westerntor",
 		"type": "1000_MM",
 		"points": [
@@ -709,7 +709,7 @@
 		]
 	},
 	{
-		"num": 14.0,
+		"num": 14,
 		"name": "HSB Elend Bhf",
 		"type": "1000_MM",
 		"points": [
@@ -760,7 +760,7 @@
 		]
 	},
 	{
-		"num": 16.0,
+		"num": 16,
 		"name": "HSB Schwarzesteine Curve",
 		"type": "1000_MM",
 		"points": [
@@ -813,7 +813,7 @@
 		]
 	},
 	{
-		"num": 17.0,
+		"num": 17,
 		"name": "HSB Elend Südbahn",
 		"type": "1000_MM",
 		"points": [
@@ -870,7 +870,7 @@
 		]
 	},
 	{
-		"num": 18.0,
+		"num": 18,
 		"name": "HSB Elender Ende",
 		"type": "1000_MM",
 		"points": [
@@ -915,7 +915,7 @@
 		]
 	},
 	{
-		"num": 19.0,
+		"num": 19,
 		"name": "HSB Schierke Track 1",
 		"type": "1000_MM",
 		"points": [
@@ -951,7 +951,7 @@
 		]
 	},
 	{
-		"num": 20.0,
+		"num": 20,
 		"name": "HSB Regensteinkopf-Schierke",
 		"type": "1000_MM",
 		"points": [
@@ -1023,7 +1023,7 @@
 		]
 	},
 	{
-		"num": 21.0,
+		"num": 21,
 		"name": "HSB DAH Kirchsteig",
 		"type": "1000_MM",
 		"points": [
@@ -1075,7 +1075,7 @@
 		]
 	},
 	{
-		"num": 22.0,
+		"num": 22,
 		"name": "HSB Schierke Track 2",
 		"type": "1000_MM",
 		"points": [
@@ -1117,7 +1117,7 @@
 		]
 	},
 	{
-		"num": 23.0,
+		"num": 23,
 		"name": "HSB Werningerode Depot",
 		"type": "1000_MM",
 		"points": [
@@ -1146,7 +1146,7 @@
 		]
 	},
 	{
-		"num": 24.0,
+		"num": 24,
 		"name": "HSB Brockenstieg Unten",
 		"type": "1000_MM",
 		"points": [
@@ -1242,7 +1242,7 @@
 		]
 	},
 	{
-		"num": 25.0,
+		"num": 25,
 		"name": "HSB Brockenstieg Mitte",
 		"type": "1000_MM",
 		"points": [
@@ -1314,7 +1314,7 @@
 		]
 	},
 	{
-		"num": 26.0,
+		"num": 26,
 		"name": "HSB Brockenstieg Oben",
 		"type": "1000_MM",
 		"points": [
@@ -1356,7 +1356,7 @@
 		]
 	},
 	{
-		"num": 27.0,
+		"num": 27,
 		"name": "HSB Brockebahn Ganz Oben",
 		"type": "1000_MM",
 		"points": [
@@ -1422,7 +1422,7 @@
 		]
 	},
 	{
-		"num": 28.0,
+		"num": 28,
 		"name": "HSB Brockebahn Spitze",
 		"type": "1000_MM",
 		"points": [
@@ -1461,7 +1461,7 @@
 		]
 	},
 	{
-		"num": 29.0,
+		"num": 29,
 		"name": "HSB Brockebahn Goethemoor",
 		"type": "1000_MM",
 		"points": [
@@ -1512,7 +1512,7 @@
 		]
 	},
 	{
-		"num": 30.0,
+		"num": 30,
 		"name": "Werningerode HBF-Depot Fork",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -1542,7 +1542,7 @@
 		]
 	},
 	{
-		"num": 31.0,
+		"num": 31,
 		"name": "Werningerode HBF HSB Track 1",
 		"type": "1000_MM",
 		"points": [
@@ -1572,7 +1572,7 @@
 		]
 	},
 	{
-		"num": 32.0,
+		"num": 32,
 		"name": "Werningerode HBF HSB Track 2",
 		"type": "1000_MM",
 		"points": [
@@ -1601,7 +1601,7 @@
 		]
 	},
 	{
-		"num": 33.0,
+		"num": 33,
 		"name": "Rübelandbahn Große Graben",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -1655,7 +1655,7 @@
 		]
 	},
 	{
-		"num": 34.0,
+		"num": 34,
 		"name": "Rübelandbahn Kaltes Tal",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -1705,7 +1705,7 @@
 		]
 	},
 	{
-		"num": 35.0,
+		"num": 35,
 		"name": "Wernigerode-Reddeber Mainline",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -1783,7 +1783,7 @@
 		]
 	},
 	{
-		"num": 36.0,
+		"num": 36,
 		"name": "Reddeber-Heudeber End",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -1809,7 +1809,7 @@
 		]
 	},
 	{
-		"num": 37.0,
+		"num": 37,
 		"name": "Brocken Spitze Runter",
 		"type": "1000_MM",
 		"points": [
@@ -1842,7 +1842,7 @@
 		]
 	},
 	{
-		"num": 38.0,
+		"num": 38,
 		"name": "HSB Wernigerode Westerntor Fork-HBF Fork",
 		"type": "1000_MM",
 		"points": [
@@ -1870,7 +1870,7 @@
 		]
 	},
 	{
-		"num": 39.0,
+		"num": 39,
 		"name": "SHE Braunlage Bhf Main Track",
 		"type": "1000_MM",
 		"points": [
@@ -1890,7 +1890,7 @@
 		]
 	},
 	{
-		"num": 40.0,
+		"num": 40,
 		"name": "SHE Braunlage Bhf Outwards",
 		"type": "1000_MM",
 		"points": [
@@ -1915,7 +1915,7 @@
 		]
 	},
 	{
-		"num": 41.0,
+		"num": 41,
 		"name": "SHE Braunlage Bhf Bend",
 		"type": "1000_MM",
 		"points": [
@@ -1951,7 +1951,7 @@
 		]
 	},
 	{
-		"num": 42.0,
+		"num": 42,
 		"name": "SHE Braunlage West River",
 		"type": "1000_MM",
 		"points": [
@@ -1984,7 +1984,7 @@
 		]
 	},
 	{
-		"num": 43.0,
+		"num": 43,
 		"name": "SHE Braunlage Park Bridge",
 		"type": "1000_MM",
 		"points": [
@@ -2019,7 +2019,7 @@
 		]
 	},
 	{
-		"num": 44.0,
+		"num": 44,
 		"name": "SHE Braunlage Crossing Elbingeröder",
 		"type": "1000_MM",
 		"points": [
@@ -2055,7 +2055,7 @@
 		]
 	},
 	{
-		"num": 45.0,
+		"num": 45,
 		"name": "SHE Braunlage Hütteberg Bend",
 		"type": "1000_MM",
 		"points": [
@@ -2090,7 +2090,7 @@
 		]
 	},
 	{
-		"num": 46.0,
+		"num": 46,
 		"name": "SHE Braunlage Wurmberg Stretch",
 		"type": "1000_MM",
 		"points": [
@@ -2125,7 +2125,7 @@
 		]
 	},
 	{
-		"num": 47.0,
+		"num": 47,
 		"name": "SHE Braunlage Wurmberg End",
 		"type": "1000_MM",
 		"points": [
@@ -2161,7 +2161,7 @@
 		]
 	},
 	{
-		"num": 48.0,
+		"num": 48,
 		"name": "SHE Braunlage Bhf Depot",
 		"type": "1000_MM",
 		"points": [
@@ -2184,7 +2184,7 @@
 		]
 	},
 	{
-		"num": 50.0,
+		"num": 50,
 		"name": "Rübelandbahn Elbingerode-Eastern Fork",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -2232,7 +2232,7 @@
 		]
 	},
 	{
-		"num": 51.0,
+		"num": 51,
 		"name": "Rübelandbahn Elbingerode Eastern Fork-Kalkwerk",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -2267,7 +2267,7 @@
 		]
 	},
 	{
-		"num": 52.0,
+		"num": 52,
 		"name": "Rübelandbahn Kalkwerk Track 2",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -2299,7 +2299,7 @@
 		]
 	},
 	{
-		"num": 53.0,
+		"num": 53,
 		"name": "Rübelandbahn Kalkwerk Track 2",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -2335,7 +2335,7 @@
 		]
 	},
 	{
-		"num": 54.0,
+		"num": 54,
 		"name": "Rübelandbahn Map End",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -2368,7 +2368,7 @@
 		]
 	},
 	{
-		"num": 55.0,
+		"num": 55,
 		"name": "Rübelandbahn Depot Branch",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -2397,7 +2397,7 @@
 		]
 	},
 	{
-		"num": 56.0,
+		"num": 56,
 		"name": "HSB Drei-Annen-Hohne Track 1",
 		"type": "1000_MM",
 		"points": [
@@ -2441,7 +2441,7 @@
 		]
 	},
 	{
-		"num": 57.0,
+		"num": 57,
 		"name": "HSB Drei-Annen-Hohne Track 2",
 		"type": "1000_MM",
 		"points": [
@@ -2482,7 +2482,7 @@
 		]
 	},
 	{
-		"num": 58.0,
+		"num": 58,
 		"name": "HSB DAH Station-Fork",
 		"type": "1000_MM",
 		"points": [
@@ -2507,7 +2507,7 @@
 		]
 	},
 	{
-		"num": 59.0,
+		"num": 59,
 		"name": "HSB Elend Ütschenpfühle",
 		"type": "1000_MM",
 		"points": [
@@ -2560,7 +2560,7 @@
 		]
 	},
 	{
-		"num": 60.0,
+		"num": 60,
 		"name": "HSB Elend Wormketal",
 		"type": "1000_MM",
 		"points": [
@@ -2615,7 +2615,7 @@
 		]
 	},
 	{
-		"num": 61.0,
+		"num": 61,
 		"name": "HSB Steuerkopf-DAH Form",
 		"type": "1000_MM",
 		"points": [
@@ -2688,7 +2688,7 @@
 		]
 	},
 	{
-		"num": 62.0,
+		"num": 62,
 		"name": "HSB Regensteiner Köpfe",
 		"type": "1000_MM",
 		"points": [
@@ -2733,7 +2733,7 @@
 		]
 	},
 	{
-		"num": 63.0,
+		"num": 63,
 		"name": "HSB Knaupholz",
 		"type": "1000_MM",
 		"points": [
@@ -2796,7 +2796,7 @@
 		]
 	},
 	{
-		"num": 64.0,
+		"num": 64,
 		"name": "HSB Knaupholz Wormke Bridge",
 		"type": "1000_MM",
 		"hideBed": true,
@@ -2821,7 +2821,7 @@
 		]
 	},
 	{
-		"num": 65.0,
+		"num": 65,
 		"name": "HSB Schierke-Schlungsklippe",
 		"type": "1000_MM",
 		"points": [
@@ -2887,7 +2887,7 @@
 		]
 	},
 	{
-		"num": 67.0,
+		"num": 67,
 		"name": "HSB Schluftkopf Downwards",
 		"type": "1000_MM",
 		"points": [
@@ -2926,7 +2926,7 @@
 		]
 	},
 	{
-		"num": 68.0,
+		"num": 68,
 		"name": "HSB Schluftkopf Upwards",
 		"type": "1000_MM",
 		"points": [
@@ -2974,7 +2974,7 @@
 		]
 	},
 	{
-		"num": 69.0,
+		"num": 69,
 		"name": "HSB Hammerklippe",
 		"type": "1000_MM",
 		"points": [
@@ -3019,7 +3019,7 @@
 		]
 	},
 	{
-		"num": 70.0,
+		"num": 70,
 		"name": "HSB Kantorkopf",
 		"type": "1000_MM",
 		"points": [
@@ -3072,7 +3072,7 @@
 		]
 	},
 	{
-		"num": 71.0,
+		"num": 71,
 		"name": "HSB Steinerne Renne Track 1",
 		"type": "1000_MM",
 		"points": [
@@ -3109,7 +3109,7 @@
 		]
 	},
 	{
-		"num": 72.0,
+		"num": 72,
 		"name": "HSB Steinerne Renne Track 2",
 		"type": "1000_MM",
 		"points": [
@@ -3150,7 +3150,7 @@
 		]
 	},
 	{
-		"num": 73.0,
+		"num": 73,
 		"name": "HSB Steinerne Renne-Hasserode Fork",
 		"type": "1000_MM",
 		"points": [
@@ -3207,7 +3207,7 @@
 		]
 	},
 	{
-		"num": 74.0,
+		"num": 74,
 		"name": "HSB Hasserode Track 1 (Full)",
 		"type": "1000_MM",
 		"points": [
@@ -3240,7 +3240,7 @@
 		]
 	},
 	{
-		"num": 75.0,
+		"num": 75,
 		"name": "HSB Hasserode Track 1 (Outwards)",
 		"type": "1000_MM",
 		"points": [
@@ -3273,7 +3273,7 @@
 		]
 	},
 	{
-		"num": 76.0,
+		"num": 76,
 		"name": "HSB Hasserode Track 1 (Townwards)",
 		"type": "1000_MM",
 		"points": [
@@ -3302,7 +3302,7 @@
 		]
 	},
 	{
-		"num": 77.0,
+		"num": 77,
 		"name": "HSB Hasserode Track 3 (Sawmill)",
 		"type": "1000_MM",
 		"points": [
@@ -3328,7 +3328,7 @@
 		]
 	},
 	{
-		"num": 78.0,
+		"num": 78,
 		"name": "Wernigerode HBF DR Track 2 (Through)",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -3364,7 +3364,7 @@
 		]
 	},
 	{
-		"num": 79.0,
+		"num": 79,
 		"name": "Wernigerode HBF DR Track 3 (Through)",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -3406,7 +3406,7 @@
 		]
 	},
 	{
-		"num": 80.0,
+		"num": 80,
 		"name": "Wernigerode HBF DR Track 1 (Through)",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -3448,7 +3448,7 @@
 		]
 	},
 	{
-		"num": 81.0,
+		"num": 81,
 		"name": "Wernigerode Umladebhf. DR Track 1",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -3486,7 +3486,7 @@
 		]
 	},
 	{
-		"num": 82.0,
+		"num": 82,
 		"name": "Wernigerode Umladebhf. DR Track 2",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -3531,7 +3531,7 @@
 		]
 	},
 	{
-		"num": 83.0,
+		"num": 83,
 		"name": "Wernigerode Triangle Fork-HBF",
 		"type": "1000_MM",
 		"points": [
@@ -3559,7 +3559,7 @@
 		]
 	},
 	{
-		"num": 84.0,
+		"num": 84,
 		"name": "Wernigerode Triangle Fork-Umlade Fork",
 		"type": "1000_MM",
 		"points": [
@@ -3588,7 +3588,7 @@
 		]
 	},
 	{
-		"num": 85.0,
+		"num": 85,
 		"name": "Wernigerode Umlade Fork-Umladebhf.",
 		"type": "1000_MM",
 		"points": [
@@ -3612,7 +3612,7 @@
 		]
 	},
 	{
-		"num": 86.0,
+		"num": 86,
 		"name": "Wernigerode Umladebhf. HSB Track 1",
 		"type": "1000_MM",
 		"points": [
@@ -3639,7 +3639,7 @@
 		]
 	},
 	{
-		"num": 87.0,
+		"num": 87,
 		"name": "Wernigerode Umladebhf. HSB Track 2",
 		"type": "1000_MM",
 		"points": [
@@ -3669,7 +3669,7 @@
 		]
 	},
 	{
-		"num": 88.0,
+		"num": 88,
 		"name": "Wernigerode Depot Branch",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -3700,7 +3700,7 @@
 		]
 	},
 	{
-		"num": 89.0,
+		"num": 89,
 		"name": "Minsleben Erzlager Branch",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -3736,7 +3736,7 @@
 		]
 	},
 	{
-		"num": 90.0,
+		"num": 90,
 		"name": "Rübelandbahn Elbingerode East",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -3784,7 +3784,7 @@
 		]
 	},
 	{
-		"num": 91.0,
+		"num": 91,
 		"name": "Rübelandbahn Elbingerode East-Bridge",
 		"type": "NORMAL_GAUGE",
 		"hideBed": true,
@@ -3806,7 +3806,7 @@
 		]
 	},
 	{
-		"num": 92.0,
+		"num": 92,
 		"name": "Elbingerode Bhf Track 1",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -3843,7 +3843,7 @@
 		]
 	},
 	{
-		"num": 93.0,
+		"num": 93,
 		"name": "Elbingerode Bhf Track 2",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -3880,7 +3880,7 @@
 		]
 	},
 	{
-		"num": 94.0,
+		"num": 94,
 		"name": "Elbingerode Kalkwerk-Valley",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -3924,7 +3924,7 @@
 		]
 	},
 	{
-		"num": 95.0,
+		"num": 95,
 		"name": "Königshütte Curve",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -3960,7 +3960,7 @@
 		]
 	},
 	{
-		"num": 96.0,
+		"num": 96,
 		"name": "Königshütte Northern Entry",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -4038,7 +4038,7 @@
 		]
 	},
 	{
-		"num": 97.0,
+		"num": 97,
 		"name": "Königshütte Southern End",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -4077,7 +4077,7 @@
 		]
 	},
 	{
-		"num": 98.0,
+		"num": 98,
 		"name": "Rübeland Station Track 1",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -4114,7 +4114,7 @@
 		]
 	},
 	{
-		"num": 99.0,
+		"num": 99,
 		"name": "Rübeland Station Track 2",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -4147,7 +4147,7 @@
 		]
 	},
 	{
-		"num": 100.0,
+		"num": 100,
 		"name": "Rübeland Station-Fork",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -4171,7 +4171,7 @@
 		]
 	},
 	{
-		"num": 101.0,
+		"num": 101,
 		"name": "Darlingerode Station Track 1",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -4211,7 +4211,7 @@
 		]
 	},
 	{
-		"num": 102.0,
+		"num": 102,
 		"name": "Darlingerode Station Track 2",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -4251,7 +4251,7 @@
 		]
 	},
 	{
-		"num": 103.0,
+		"num": 103,
 		"name": "Ilsenburg Gueterbhf Fork-Ilsenburg Station",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -4275,7 +4275,7 @@
 		]
 	},
 	{
-		"num": 104.0,
+		"num": 104,
 		"name": "Rübelandbahn Elbingerode Eastern Fork-DAH Valley",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -4352,7 +4352,7 @@
 		]
 	},
 	{
-		"num": 105.0,
+		"num": 105,
 		"name": "Rübelandbahn Drei Annen Hohne",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -4421,7 +4421,7 @@
 		]
 	},
 	{
-		"num": 106.0,
+		"num": 106,
 		"name": "Drawn rail",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -4464,7 +4464,7 @@
 		]
 	},
 	{
-		"num": 107.0,
+		"num": 107,
 		"name": "Drawn rail",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -4517,7 +4517,7 @@
 		]
 	},
 	{
-		"num": 108.0,
+		"num": 108,
 		"name": "Drawn rail",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -4570,7 +4570,7 @@
 		]
 	},
 	{
-		"num": 109.0,
+		"num": 109,
 		"name": "Drawn rail",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -4635,7 +4635,7 @@
 		]
 	},
 	{
-		"num": 110.0,
+		"num": 110,
 		"name": "Drawn rail",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -4668,7 +4668,7 @@
 		]
 	},
 	{
-		"num": 111.0,
+		"num": 111,
 		"name": "Drawn rail",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -4716,7 +4716,7 @@
 		]
 	},
 	{
-		"num": 112.0,
+		"num": 112,
 		"name": "Drawn rail",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -4764,7 +4764,7 @@
 		]
 	},
 	{
-		"num": 113.0,
+		"num": 113,
 		"name": "Drawn rail",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -4802,7 +4802,7 @@
 		]
 	},
 	{
-		"num": 114.0,
+		"num": 114,
 		"name": "Drawn rail",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -4837,7 +4837,7 @@
 		]
 	},
 	{
-		"num": 115.0,
+		"num": 115,
 		"name": "SHE Braunlage Bhf Throat",
 		"type": "1000_MM",
 		"points": [

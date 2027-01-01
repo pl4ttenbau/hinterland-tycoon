@@ -10,6 +10,9 @@ const HANDLE_KEYS: Array[String] = ["handleIn", "handleOut"]
 ## every regenerated fork would show up as a diff. These are always written as integers.
 const ID_LIST_KEYS: Array[String] = ["connectiveTracks", "connectiveRoads", "autoConnectiveRoads"]
 
+## A line's own number. JSON reads it back as a float, so without this a save would turn 4 into 4.0.
+const ID_KEY: String = "num"
+
 static func format_json(value: Variant, depth: int = 0, prefix_width: int = 0, position: bool = false, handle: bool = false, ids: bool = false) -> String:
 	# Serialize structure, not text replacements: names or metadata containing
 	# JSON-looking strings must remain untouched. Only numeric arrays are compacted.
@@ -27,6 +30,9 @@ static func _format_object(value: Dictionary, depth: int) -> String:
 	var fields: PackedStringArray = []
 	for key: Variant in value:
 		var label: String = JSON.stringify(str(key)) + ": "
+		if str(key) == ID_KEY and value[key] is float and value[key] == floorf(value[key]):
+			fields.append(child_indent + label + str(int(value[key])))
+			continue
 		var width: int = (depth + 1) * 4 + label.length()
 		fields.append(child_indent + label + format_json(value[key], depth + 1, width, str(key) == "pos", HANDLE_KEYS.has(str(key)), ID_LIST_KEYS.has(str(key))))
 	return "{\n" + ",\n".join(fields) + "\n" + indent + "}"

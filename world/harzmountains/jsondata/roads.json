@@ -1,6 +1,6 @@
 [
 	{
-		"num": 1.0,
+		"num": 1,
 		"name": "Elbingerode Bahnhofsstr Übergang.",
 		"points": [
 			{
@@ -21,7 +21,7 @@
 		]
 	},
 	{
-		"num": 2.0,
+		"num": 2,
 		"name": "Elbingerode Wernigeröder Str. S",
 		"points": [
 			{
@@ -39,7 +39,7 @@
 		]
 	},
 	{
-		"num": 3.0,
+		"num": 3,
 		"name": "Elbingerode Königshütter Str",
 		"points": [
 			{
@@ -63,7 +63,7 @@
 		]
 	},
 	{
-		"num": 4.0,
+		"num": 4,
 		"name": "Nöschenrod Försterweg",
 		"points": [
 			{
@@ -90,7 +90,7 @@
 		]
 	},
 	{
-		"num": 5.0,
+		"num": 5,
 		"name": "Nöschenroder Landstr Nord",
 		"points": [
 			{
@@ -120,7 +120,7 @@
 		]
 	},
 	{
-		"num": 6.0,
+		"num": 6,
 		"name": "Drängetal Landstr Oben",
 		"points": [
 			{
@@ -169,7 +169,7 @@
 		]
 	},
 	{
-		"num": 7.0,
+		"num": 7,
 		"name": "DAH Station-Cross Outwards",
 		"points": [
 			{
@@ -226,7 +226,7 @@
 		]
 	},
 	{
-		"num": 8.0,
+		"num": 8,
 		"name": "Landstr. DAH-Elbingerode Zillierbachkurve",
 		"points": [
 			{
@@ -281,7 +281,7 @@
 		]
 	},
 	{
-		"num": 9.0,
+		"num": 9,
 		"name": "Darlingerode Bahnhofstr",
 		"points": [
 			{
@@ -308,7 +308,7 @@
 	},
 	{
 		"name": "Landstr. Darlingerode-Ilsenburg E",
-		"num": 10.0,
+		"num": 10,
 		"points": [
 			{
 				"pos": [2279.30, 8.70, 1122.60],
@@ -381,7 +381,7 @@
 		]
 	},
 	{
-		"num": 11.0,
+		"num": 11,
 		"name": "Darlingerode Ohrenfelder Str",
 		"points": [
 			{
@@ -426,7 +426,7 @@
 		]
 	},
 	{
-		"num": 12.0,
+		"num": 12,
 		"name": "Darlingerode Talstr Unten",
 		"points": [
 			{
@@ -453,7 +453,7 @@
 		]
 	},
 	{
-		"num": 14.0,
+		"num": 14,
 		"name": "Darlingerode Tal-Plessenburg",
 		"points": [
 			{
@@ -508,7 +508,7 @@
 		]
 	},
 	{
-		"num": 15.0,
+		"num": 15,
 		"type": "dirt_path",
 		"name": "Darlingerode Talstieg",
 		"points": [
@@ -540,7 +540,7 @@
 		]
 	},
 	{
-		"num": 16.0,
+		"num": 16,
 		"name": "Landstr. Darlingerode-Ilsenburg W",
 		"points": [
 			{
@@ -598,7 +598,7 @@
 		]
 	},
 	{
-		"num": 17.0,
+		"num": 17,
 		"name": "Ilsenburger Talstr Unten",
 		"points": [
 			{
@@ -625,7 +625,7 @@
 		]
 	},
 	{
-		"num": 18.0,
+		"num": 18,
 		"name": "Ilsenburger Talstr Oben",
 		"points": [
 			{
@@ -655,7 +655,7 @@
 		]
 	},
 	{
-		"num": 19.0,
+		"num": 19,
 		"name": "Ilsenburger Südstr.",
 		"points": [
 			{
@@ -694,7 +694,7 @@
 		]
 	},
 	{
-		"num": 20.0,
+		"num": 20,
 		"name": "Landstr. Ilsenburg - Veckenstedt",
 		"points": [
 			{
@@ -775,7 +775,7 @@
 	{
 		"autosmooth": false,
 		"name": "Veckenstedt Ilsenburger Str Süd",
-		"num": 21.0,
+		"num": 21,
 		"points": [
 			{
 				"handleIn": [0.0, -0.001, 0.0],
@@ -803,7 +803,7 @@
 	{
 		"autosmooth": false,
 		"name": "Veckenstedt Wasserlebener Str.",
-		"num": 22.0,
+		"num": 22,
 		"points": [
 			{
 				"handleIn": [0.0, 0.004, 0.0],
@@ -839,7 +839,7 @@
 		]
 	},
 	{
-		"num": 23.0,
+		"num": 23,
 		"name": "Darlingerode Wernigeroder Str",
 		"points": [
 			{
@@ -877,7 +877,7 @@
 		]
 	},
 	{
-		"num": 24.0,
+		"num": 24,
 		"name": "Landstr. Wernigerode-Darlingerode W",
 		"points": [
 			{
@@ -910,7 +910,7 @@
 		]
 	},
 	{
-		"num": 25.0,
+		"num": 25,
 		"name": "Wernigerode Johannisstraße West",
 		"points": [
 			{
@@ -934,7 +934,7 @@
 		]
 	},
 	{
-		"num": 26.0,
+		"num": 26,
 		"name": "Wernigerode Burgstraße",
 		"type": "cobblestone_road",
 		"autosmooth": false,
@@ -1047,7 +1047,7 @@
 		]
 	},
 	{
-		"num": 27.0,
+		"num": 27,
 		"name": "Darlingerode Kleiner Feldweg",
 		"points": [
 			{
@@ -1130,7 +1130,7 @@
 		]
 	},
 	{
-		"num": 28.0,
+		"num": 28,
 		"name": "Landstr. Wernigerode-Darlingerode E",
 		"points": [
 			{
@@ -1172,7 +1172,7 @@
 		]
 	},
 	{
-		"num": 29.0,
+		"num": 29,
 		"name": "Wernigerode Johannisstraße Ost",
 		"points": [
 			{
@@ -1193,7 +1193,7 @@
 		]
 	},
 	{
-		"num": 30.0,
+		"num": 30,
 		"name": "Wernigerode Große Bergstraße",
 		"type": "cobblestone_road",
 		"autosmooth": false,
@@ -1237,7 +1237,7 @@
 		]
 	},
 	{
-		"num": 31.0,
+		"num": 31,
 		"name": "Wernigerode Breite Straße Mitte",
 		"type": "cobblestone_road",
 		"autosmooth": false,
@@ -1293,7 +1293,7 @@
 		]
 	},
 	{
-		"num": 33.0,
+		"num": 33,
 		"name": "Wernigerode Marktstraße Nord",
 		"type": "cobblestone_road",
 		"autosmooth": false,
@@ -1346,7 +1346,7 @@
 		]
 	},
 	{
-		"num": 34.0,
+		"num": 34,
 		"name": "Hasserode Amtsfeldstr",
 		"points": [
 			{
@@ -1397,7 +1397,7 @@
 		]
 	},
 	{
-		"num": 35.0,
+		"num": 35,
 		"name": "Hasserode Langer Stieg",
 		"points": [
 			{
@@ -1439,7 +1439,7 @@
 		]
 	},
 	{
-		"num": 36.0,
+		"num": 36,
 		"name": "Hasserode Langer Stieg",
 		"points": [
 			{
@@ -1477,7 +1477,7 @@
 		]
 	},
 	{
-		"num": 37.0,
+		"num": 37,
 		"name": "Hasserode Humboldtweg",
 		"points": [
 			{
@@ -1522,7 +1522,7 @@
 		]
 	},
 	{
-		"num": 38.0,
+		"num": 38,
 		"name": "Hasserode Trift",
 		"points": [
 			{
@@ -1549,7 +1549,7 @@
 		]
 	},
 	{
-		"num": 39.0,
+		"num": 39,
 		"name": "Wernigerode Salzbergstraße Toranbindung",
 		"points": [
 			{
@@ -1567,7 +1567,7 @@
 		]
 	},
 	{
-		"num": 40.0,
+		"num": 40,
 		"name": "Wernigerode Salzbergstr Townwards",
 		"points": [
 			{
@@ -1588,7 +1588,7 @@
 		]
 	},
 	{
-		"num": 41.0,
+		"num": 41,
 		"name": "Wernigerode Saegemuehlengasse",
 		"points": [
 			{
@@ -1612,7 +1612,7 @@
 		]
 	},
 	{
-		"num": 42.0,
+		"num": 42,
 		"name": "Wernigerode J. S.Bachstr",
 		"points": [
 			{
@@ -1646,7 +1646,7 @@
 		]
 	},
 	{
-		"num": 43.0,
+		"num": 43,
 		"name": "Harterberg Süd",
 		"points": [
 			{
@@ -1691,7 +1691,7 @@
 		]
 	},
 	{
-		"num": 44.0,
+		"num": 44,
 		"name": "Hartenberg South-Mine Cross",
 		"points": [
 			{
@@ -1736,7 +1736,7 @@
 		]
 	},
 	{
-		"num": 45.0,
+		"num": 45,
 		"name": "Hartenberg Shaft Connection",
 		"points": [
 			{
@@ -1768,7 +1768,7 @@
 		]
 	},
 	{
-		"num": 46.0,
+		"num": 46,
 		"name": "Buechenberg Upper Climb",
 		"points": [
 			{
@@ -1835,7 +1835,7 @@
 		]
 	},
 	{
-		"num": 48.0,
+		"num": 48,
 		"name": "Buechenberg Lower Climb",
 		"points": [
 			{
@@ -1874,7 +1874,7 @@
 		]
 	},
 	{
-		"num": 49.0,
+		"num": 49,
 		"name": "Muehlental By Bolmke",
 		"points": [
 			{
@@ -1913,7 +1913,7 @@
 		]
 	},
 	{
-		"num": 50.0,
+		"num": 50,
 		"name": "Muehlental Sports Hotel",
 		"points": [
 			{
@@ -1952,7 +1952,7 @@
 		]
 	},
 	{
-		"num": 51.0,
+		"num": 51,
 		"name": "Braunlage Elbingeröder Str",
 		"points": [
 			{
@@ -1979,7 +1979,7 @@
 		]
 	},
 	{
-		"num": 52.0,
+		"num": 52,
 		"name": "Braunlage Harzburger Str Middle",
 		"points": [
 			{
@@ -2003,7 +2003,7 @@
 		]
 	},
 	{
-		"num": 53.0,
+		"num": 53,
 		"name": "Braunlage Bahnhofstr",
 		"points": [
 			{
@@ -2030,7 +2030,7 @@
 		]
 	},
 	{
-		"num": 54.0,
+		"num": 54,
 		"name": "Braunlage Tanner Str Townwards",
 		"points": [
 			{
@@ -2057,7 +2057,7 @@
 		]
 	},
 	{
-		"num": 55.0,
+		"num": 55,
 		"name": "Braunlage Lauterberger Str Townwards",
 		"points": [
 			{
@@ -2084,7 +2084,7 @@
 		]
 	},
 	{
-		"num": 56.0,
+		"num": 56,
 		"name": "Braunlage Duke Wilhelm Str South",
 		"points": [
 			{
@@ -2111,7 +2111,7 @@
 		]
 	},
 	{
-		"num": 57.0,
+		"num": 57,
 		"name": "Braunlage Duke Wilhelm Str North",
 		"points": [
 			{
@@ -2135,7 +2135,7 @@
 		]
 	},
 	{
-		"num": 58.0,
+		"num": 58,
 		"name": "Braunlage Bismarckstr Townwards",
 		"points": [
 			{
@@ -2156,7 +2156,7 @@
 		]
 	},
 	{
-		"num": 59.0,
+		"num": 59,
 		"name": "Braunlage Bismarchstr Outwards",
 		"points": [
 			{
@@ -2183,7 +2183,7 @@
 		]
 	},
 	{
-		"num": 60.0,
+		"num": 60,
 		"name": "Braunlage Harzburger Str South",
 		"points": [
 			{
@@ -2204,7 +2204,7 @@
 		]
 	},
 	{
-		"num": 61.0,
+		"num": 61,
 		"name": "Braunlage Duke Albrecht Str South",
 		"points": [
 			{
@@ -2225,7 +2225,7 @@
 		]
 	},
 	{
-		"num": 62.0,
+		"num": 62,
 		"name": "Braunlage Duke Albrecht Str Curve",
 		"points": [
 			{
@@ -2249,7 +2249,7 @@
 		]
 	},
 	{
-		"num": 63.0,
+		"num": 63,
 		"name": "Braunlage Duke Albrecht Str North",
 		"points": [
 			{
@@ -2273,7 +2273,7 @@
 		]
 	},
 	{
-		"num": 64.0,
+		"num": 64,
 		"name": "Braunlage Elbingeröder Str At Forester",
 		"points": [
 			{
@@ -2300,7 +2300,7 @@
 		]
 	},
 	{
-		"num": 65.0,
+		"num": 65,
 		"name": "Braunlage Elbingeröder Str Heinrichswinkel",
 		"points": [
 			{
@@ -2330,7 +2330,7 @@
 		]
 	},
 	{
-		"num": 66.0,
+		"num": 66,
 		"name": "Braunlage Elbingeröder Str Heinrichswinkel",
 		"points": [
 			{
@@ -2357,7 +2357,7 @@
 		]
 	},
 	{
-		"num": 67.0,
+		"num": 67,
 		"name": "Braunlage Harburger Str Climb Bottom",
 		"points": [
 			{
@@ -2384,7 +2384,7 @@
 		]
 	},
 	{
-		"num": 68.0,
+		"num": 68,
 		"name": "Braunlage Harburger Str Climb Top",
 		"points": [
 			{
@@ -2411,7 +2411,7 @@
 		]
 	},
 	{
-		"num": 69.0,
+		"num": 69,
 		"name": "Braunlage Harzburger At Ulrichswasser",
 		"points": [
 			{
@@ -2447,7 +2447,7 @@
 		]
 	},
 	{
-		"num": 70.0,
+		"num": 70,
 		"name": "Braunlage Harzburger Str To Koenigskrug",
 		"points": [
 			{
@@ -2483,7 +2483,7 @@
 		]
 	},
 	{
-		"num": 71.0,
+		"num": 71,
 		"name": "Koenigsweg",
 		"points": [
 			{
@@ -2513,7 +2513,7 @@
 		]
 	},
 	{
-		"num": 72.0,
+		"num": 72,
 		"name": "Koenigsweg South",
 		"points": [
 			{
@@ -2549,7 +2549,7 @@
 		]
 	},
 	{
-		"num": 73.0,
+		"num": 73,
 		"name": "Koenigsweg North",
 		"points": [
 			{
@@ -2585,7 +2585,7 @@
 		]
 	},
 	{
-		"num": 74.0,
+		"num": 74,
 		"name": "Koenigsweg Koenigskopf Curve",
 		"points": [
 			{
@@ -2624,7 +2624,7 @@
 		]
 	},
 	{
-		"num": 75.0,
+		"num": 75,
 		"name": "Koenigsweg Koenigskopf At Achtermannshöhe",
 		"points": [
 			{
@@ -2657,7 +2657,7 @@
 		]
 	},
 	{
-		"num": 76.0,
+		"num": 76,
 		"name": "Koenigsweg Koenigskopf To Oderbrück",
 		"points": [
 			{
@@ -2690,7 +2690,7 @@
 		]
 	},
 	{
-		"num": 77.0,
+		"num": 77,
 		"name": "Koenigsweg Koenigskopf In Oderbrück",
 		"points": [
 			{
@@ -2717,7 +2717,7 @@
 		]
 	},
 	{
-		"num": 78.0,
+		"num": 78,
 		"name": "B4 From Oderbrück",
 		"points": [
 			{
@@ -2753,7 +2753,7 @@
 		]
 	},
 	{
-		"num": 79.0,
+		"num": 79,
 		"name": "B4 From Oderbrück",
 		"points": [
 			{
@@ -2783,7 +2783,7 @@
 		]
 	},
 	{
-		"num": 80.0,
+		"num": 80,
 		"name": "B4 By Hopfensäcke",
 		"points": [
 			{
@@ -2819,7 +2819,7 @@
 		]
 	},
 	{
-		"num": 81.0,
+		"num": 81,
 		"name": "B4 By Magdbett",
 		"points": [
 			{
@@ -2858,7 +2858,7 @@
 		]
 	},
 	{
-		"num": 82.0,
+		"num": 82,
 		"name": "B4 Torfhaus",
 		"points": [
 			{
@@ -2900,7 +2900,7 @@
 		]
 	},
 	{
-		"num": 83.0,
+		"num": 83,
 		"name": "B4 Lerchenköpfe",
 		"points": [
 			{
@@ -2927,7 +2927,7 @@
 		]
 	},
 	{
-		"num": 84.0,
+		"num": 84,
 		"name": "B4 Dehnekopf",
 		"points": [
 			{
@@ -2966,7 +2966,7 @@
 		]
 	},
 	{
-		"num": 85.0,
+		"num": 85,
 		"name": "B4 Bastesiedlung",
 		"points": [
 			{
@@ -3014,7 +3014,7 @@
 		]
 	},
 	{
-		"num": 86.0,
+		"num": 86,
 		"name": "B4 Radauberg",
 		"points": [
 			{
@@ -3056,7 +3056,7 @@
 		]
 	},
 	{
-		"num": 87.0,
+		"num": 87,
 		"name": "B4 Tiefenbach",
 		"points": [
 			{
@@ -3092,7 +3092,7 @@
 		]
 	},
 	{
-		"num": 88.0,
+		"num": 88,
 		"name": "B4 Köhlerloch",
 		"points": [
 			{
@@ -3131,7 +3131,7 @@
 		]
 	},
 	{
-		"num": 89.0,
+		"num": 89,
 		"name": "B4 Kunstmanntal",
 		"points": [
 			{
@@ -3176,7 +3176,7 @@
 		]
 	},
 	{
-		"num": 90.0,
+		"num": 90,
 		"name": "B4 Schmalenberg",
 		"points": [
 			{
@@ -3215,7 +3215,7 @@
 		]
 	},
 	{
-		"num": 91.0,
+		"num": 91,
 		"name": "Harzburg Duke Julius Str North",
 		"points": [
 			{
@@ -3242,7 +3242,7 @@
 		]
 	},
 	{
-		"num": 92.0,
+		"num": 92,
 		"name": "Harzburg Duke Julius Str South",
 		"points": [
 			{
@@ -3260,7 +3260,7 @@
 		]
 	},
 	{
-		"num": 93.0,
+		"num": 93,
 		"name": "Harzburg Duke Julius Str South",
 		"points": [
 			{
@@ -3281,7 +3281,7 @@
 		]
 	},
 	{
-		"num": 94.0,
+		"num": 94,
 		"name": "Harzburg Ilsenburger Str Westernmost",
 		"points": [
 			{
@@ -3305,7 +3305,7 @@
 		]
 	},
 	{
-		"num": 95.0,
+		"num": 95,
 		"name": "Harzburg Ilsenburger Str Ostviertel",
 		"points": [
 			{
@@ -3329,7 +3329,7 @@
 		]
 	},
 	{
-		"num": 96.0,
+		"num": 96,
 		"name": "Harzburg Ilsenburger Str Butterberg",
 		"points": [
 			{
@@ -3353,7 +3353,7 @@
 		]
 	},
 	{
-		"num": 97.0,
+		"num": 97,
 		"name": "L551 Wolfstein",
 		"points": [
 			{
@@ -3395,7 +3395,7 @@
 		]
 	},
 	{
-		"num": 98.0,
+		"num": 98,
 		"name": "L551 Wartenberg",
 		"points": [
 			{
@@ -3431,7 +3431,7 @@
 		]
 	},
 	{
-		"num": 99.0,
+		"num": 99,
 		"name": "L551 Wanlefsrode",
 		"points": [
 			{
@@ -3476,7 +3476,7 @@
 		]
 	},
 	{
-		"num": 100.0,
+		"num": 100,
 		"name": "L551 Blaubach-Hasselburg",
 		"points": [
 			{
@@ -3521,7 +3521,7 @@
 		]
 	},
 	{
-		"num": 101.0,
+		"num": 101,
 		"name": "L551 Trompeterkopf",
 		"points": [
 			{
@@ -3547,7 +3547,7 @@
 	{
 		"autosmooth": false,
 		"name": "Stapelburg Ilsenburger Str",
-		"num": 102.0,
+		"num": 102,
 		"points": [
 			{
 				"handleIn": [0.0, 0.0, 0.0],
@@ -3575,7 +3575,7 @@
 	{
 		"autosmooth": false,
 		"name": "Stapelburg Faktoreistr",
-		"num": 103.0,
+		"num": 103,
 		"points": [
 			{
 				"handleIn": [0.0, 0.004, 0.0],
@@ -3608,7 +3608,7 @@
 	{
 		"autosmooth": false,
 		"name": "Stapelburg Beckerstr",
-		"num": 104.0,
+		"num": 104,
 		"points": [
 			{
 				"handleIn": [0.0, 0.0, 0.0],
@@ -3631,7 +3631,7 @@
 		]
 	},
 	{
-		"num": 105.0,
+		"num": 105,
 		"name": "Elbingerode Wasserstr",
 		"points": [
 			{
@@ -3658,7 +3658,7 @@
 		]
 	},
 	{
-		"num": 106.0,
+		"num": 106,
 		"name": "Elbingerode Altes Mühlental West",
 		"points": [
 			{
@@ -3685,7 +3685,7 @@
 		]
 	},
 	{
-		"num": 107.0,
+		"num": 107,
 		"name": "Elbingerode Brockenstr Outwards",
 		"points": [
 			{
@@ -3730,7 +3730,7 @@
 		]
 	},
 	{
-		"num": 108.0,
+		"num": 108,
 		"name": "Elbingerode Susenburger Str North",
 		"points": [
 			{
@@ -3754,7 +3754,7 @@
 		]
 	},
 	{
-		"num": 109.0,
+		"num": 109,
 		"name": "Elbingerode Susenburger Str South",
 		"points": [
 			{
@@ -3790,7 +3790,7 @@
 		]
 	},
 	{
-		"num": 110.0,
+		"num": 110,
 		"name": "Werksstr Elbingerode-Rübeland N",
 		"points": [
 			{
@@ -3838,7 +3838,7 @@
 		]
 	},
 	{
-		"num": 111.0,
+		"num": 111,
 		"name": "Koenigshuette Friedensstr Bockberg",
 		"points": [
 			{
@@ -3865,7 +3865,7 @@
 		]
 	},
 	{
-		"num": 112.0,
+		"num": 112,
 		"name": "Koenigshuette Friedensstr Central",
 		"points": [
 			{
@@ -3904,7 +3904,7 @@
 		]
 	},
 	{
-		"num": 113.0,
+		"num": 113,
 		"name": "Koenigshuette Tanner Str Steel Mill",
 		"points": [
 			{
@@ -3931,7 +3931,7 @@
 		]
 	},
 	{
-		"num": 114.0,
+		"num": 114,
 		"name": "Koenigshuette Tanner Str Mill Curve",
 		"points": [
 			{
@@ -3964,7 +3964,7 @@
 		]
 	},
 	{
-		"num": 115.0,
+		"num": 115,
 		"name": "Koenigshuette Tanner Str Spielbach S",
 		"points": [
 			{
@@ -4002,7 +4002,7 @@
 	{
 		"autosmooth": false,
 		"name": "Wernigerode Salzbergstr Outwards",
-		"num": 116.0,
+		"num": 116,
 		"points": [
 			{
 				"handleIn": [0.0, 0.0, 0.0],
@@ -4028,7 +4028,7 @@
 		]
 	},
 	{
-		"num": 117.0,
+		"num": 117,
 		"name": "Wernigerode Salzbergstr Outwards",
 		"points": [
 			{
@@ -4064,7 +4064,7 @@
 		]
 	},
 	{
-		"num": 118.0,
+		"num": 118,
 		"name": "Wernigerode Am Ziegenberg",
 		"points": [
 			{
@@ -4100,7 +4100,7 @@
 		]
 	},
 	{
-		"num": 119.0,
+		"num": 119,
 		"name": "Wernigerode Darlingeröder Str",
 		"points": [
 			{
@@ -4127,7 +4127,7 @@
 		]
 	},
 	{
-		"num": 120.0,
+		"num": 120,
 		"name": "Wernigerode Westerntor",
 		"points": [
 			{
@@ -4145,7 +4145,7 @@
 		]
 	},
 	{
-		"num": 121.0,
+		"num": 121,
 		"name": "Wernigerode Nikolaiplatz",
 		"points": [
 			{
@@ -4163,7 +4163,7 @@
 		]
 	},
 	{
-		"num": 122.0,
+		"num": 122,
 		"name": "Wernigerode Ringstr",
 		"points": [
 			{
@@ -4196,7 +4196,7 @@
 		]
 	},
 	{
-		"num": 123.0,
+		"num": 123,
 		"name": "Wernigerode Mittelstr.",
 		"points": [
 			{
@@ -4217,7 +4217,7 @@
 		]
 	},
 	{
-		"num": 124.0,
+		"num": 124,
 		"name": "Wernigerode Ringstraße Westgasse",
 		"points": [
 			{
@@ -4241,7 +4241,7 @@
 		]
 	},
 	{
-		"num": 125.0,
+		"num": 125,
 		"name": "Wernigerode Ringstraße Ostgasse",
 		"points": [
 			{
@@ -4262,7 +4262,7 @@
 		]
 	},
 	{
-		"num": 126.0,
+		"num": 126,
 		"name": "Wernigerode Unter Den Zindeln",
 		"points": [
 			{
@@ -4289,7 +4289,7 @@
 		]
 	},
 	{
-		"num": 127.0,
+		"num": 127,
 		"name": "Wernigerode Ilsenburger Str. Townwards",
 		"points": [
 			{
@@ -4316,7 +4316,7 @@
 		]
 	},
 	{
-		"num": 128.0,
+		"num": 128,
 		"name": "Wernigerode Ilsenburger Str. Middle",
 		"points": [
 			{
@@ -4343,7 +4343,7 @@
 		]
 	},
 	{
-		"num": 129.0,
+		"num": 129,
 		"name": "Wernigerode Ilsenburger Str. Outwards",
 		"points": [
 			{
@@ -4389,7 +4389,7 @@
 		]
 	},
 	{
-		"num": 130.0,
+		"num": 130,
 		"name": "Wernigerode Gießerweg",
 		"points": [
 			{
@@ -4413,7 +4413,7 @@
 		]
 	},
 	{
-		"num": 131.0,
+		"num": 131,
 		"name": "Wernigerode Dornbergweg Townwards",
 		"points": [
 			{
@@ -4440,7 +4440,7 @@
 		]
 	},
 	{
-		"num": 132.0,
+		"num": 132,
 		"name": "Wernigerode Dornbergweg Outwards",
 		"points": [
 			{
@@ -4464,7 +4464,7 @@
 		]
 	},
 	{
-		"num": 133.0,
+		"num": 133,
 		"name": "Wernigerode Ochsenteichstr. Outwards",
 		"points": [
 			{
@@ -4491,7 +4491,7 @@
 		]
 	},
 	{
-		"num": 134.0,
+		"num": 134,
 		"name": "Wernigerode Pfarrstr.",
 		"points": [
 			{
@@ -4524,7 +4524,7 @@
 		]
 	},
 	{
-		"num": 135.0,
+		"num": 135,
 		"name": "Wernigerode A.-Bartels-Str.",
 		"points": [
 			{
@@ -4551,7 +4551,7 @@
 		]
 	},
 	{
-		"num": 136.0,
+		"num": 136,
 		"name": "Wernigerode Bahnhofsstr.",
 		"points": [
 			{
@@ -4584,7 +4584,7 @@
 		]
 	},
 	{
-		"num": 137.0,
+		"num": 137,
 		"name": "Wernigerode Wallgasse",
 		"points": [
 			{
@@ -4608,7 +4608,7 @@
 		]
 	},
 	{
-		"num": 138.0,
+		"num": 138,
 		"name": "Wernigerode R.-Breitscheid-Str.",
 		"points": [
 			{
@@ -4629,7 +4629,7 @@
 		]
 	},
 	{
-		"num": 141.0,
+		"num": 141,
 		"name": "Wernigerode Schreiberstr.",
 		"points": [
 			{
@@ -4652,7 +4652,7 @@
 	{
 		"autosmooth": false,
 		"name": "Wernigerode Schmatzfelder Str. Townwards",
-		"num": 142.0,
+		"num": 142,
 		"points": [
 			{
 				"handleIn": [0.0, 0.0, 0.0],
@@ -4683,7 +4683,7 @@
 		]
 	},
 	{
-		"num": 143.0,
+		"num": 143,
 		"name": "Hasserode Steinbergstr.",
 		"points": [
 			{
@@ -4722,7 +4722,7 @@
 		]
 	},
 	{
-		"num": 144.0,
+		"num": 144,
 		"name": "Hasserode R.-Luxemburg-Str.",
 		"points": [
 			{
@@ -4761,7 +4761,7 @@
 		]
 	},
 	{
-		"num": 145.0,
+		"num": 145,
 		"name": "Drängetal Landstr Unten",
 		"points": [
 			{
@@ -4806,7 +4806,7 @@
 		]
 	},
 	{
-		"num": 146.0,
+		"num": 146,
 		"name": "Drängetal Landstr Abwärts",
 		"points": [
 			{
@@ -4851,7 +4851,7 @@
 		]
 	},
 	{
-		"num": 147.0,
+		"num": 147,
 		"name": "Drängetal Landstr Mitte",
 		"autosmooth": true,
 		"points": [
@@ -4897,7 +4897,7 @@
 		]
 	},
 	{
-		"num": 148.0,
+		"num": 148,
 		"name": "DAH Station-Cross Townwards",
 		"points": [
 			{
@@ -4939,7 +4939,7 @@
 		]
 	},
 	{
-		"num": 149.0,
+		"num": 149,
 		"name": "DAH Eschwegestraße",
 		"autosmooth": true,
 		"points": [
@@ -4991,7 +4991,7 @@
 		]
 	},
 	{
-		"num": 150.0,
+		"num": 150,
 		"name": "Brockenstr. DAH Station-Sellekebach",
 		"points": [
 			{
@@ -5055,7 +5055,7 @@
 		]
 	},
 	{
-		"num": 151.0,
+		"num": 151,
 		"name": "Brockenstr. Sellekebach-Wormketal",
 		"points": [
 			{
@@ -5130,7 +5130,7 @@
 		]
 	},
 	{
-		"num": 152.0,
+		"num": 152,
 		"name": "Brockenstr. Wormketal-Schierke Brockenblick",
 		"points": [
 			{
@@ -5193,7 +5193,7 @@
 		]
 	},
 	{
-		"num": 153.0,
+		"num": 153,
 		"name": "Schierke Hagenstr. Outwards",
 		"points": [
 			{
@@ -5232,7 +5232,7 @@
 		]
 	},
 	{
-		"num": 154.0,
+		"num": 154,
 		"name": "Schierke Hagenstr. Rathaus",
 		"points": [
 			{
@@ -5256,7 +5256,7 @@
 		]
 	},
 	{
-		"num": 155.0,
+		"num": 155,
 		"name": "Schierke Brockenstr. Fürstenhöhe",
 		"points": [
 			{
@@ -5280,7 +5280,7 @@
 		]
 	},
 	{
-		"num": 156.0,
+		"num": 156,
 		"name": "Schierke Brockenstr. Kesselklippe",
 		"points": [
 			{
@@ -5304,7 +5304,7 @@
 		]
 	},
 	{
-		"num": 157.0,
+		"num": 157,
 		"name": "Schierke Brockenstr. Feuerwehr",
 		"points": [
 			{
@@ -5349,7 +5349,7 @@
 		]
 	},
 	{
-		"num": 158.0,
+		"num": 158,
 		"name": "Schierke Brockenstr. Outwards",
 		"points": [
 			{
@@ -5367,7 +5367,7 @@
 		]
 	},
 	{
-		"num": 159.0,
+		"num": 159,
 		"name": "Schierke Bodeweg",
 		"points": [
 			{
@@ -5403,7 +5403,7 @@
 		]
 	},
 	{
-		"num": 160.0,
+		"num": 160,
 		"name": "Landstr. Elbingerode-Königshütte N",
 		"points": [
 			{
@@ -5451,7 +5451,7 @@
 		]
 	},
 	{
-		"num": 161.0,
+		"num": 161,
 		"name": "Landstr. Elbingerode-Königshütte N",
 		"points": [
 			{
@@ -5520,7 +5520,7 @@
 		]
 	},
 	{
-		"num": 162.0,
+		"num": 162,
 		"name": "Landstr. Elbingerode-Königshütte SW",
 		"points": [
 			{
@@ -5574,7 +5574,7 @@
 		]
 	},
 	{
-		"num": 163.0,
+		"num": 163,
 		"name": "Wernigerode Im Altenröder Felde",
 		"points": [
 			{
@@ -5622,7 +5622,7 @@
 		]
 	},
 	{
-		"num": 164.0,
+		"num": 164,
 		"name": "Wernigerode Feldstr. E",
 		"points": [
 			{
@@ -5676,7 +5676,7 @@
 		]
 	},
 	{
-		"num": 165.0,
+		"num": 165,
 		"name": "Wernigerode Feldstr. W",
 		"points": [
 			{
@@ -5719,7 +5719,7 @@
 		]
 	},
 	{
-		"num": 166.0,
+		"num": 166,
 		"name": "Königshütte Neue Hütte",
 		"points": [
 			{
@@ -5796,7 +5796,7 @@
 		]
 	},
 	{
-		"num": 167.0,
+		"num": 167,
 		"name": "Mandelholz Talstr.",
 		"points": [
 			{
@@ -5877,7 +5877,7 @@
 		]
 	},
 	{
-		"num": 168.0,
+		"num": 168,
 		"name": "Elend Boderandstr.",
 		"points": [
 			{
@@ -5952,7 +5952,7 @@
 		]
 	},
 	{
-		"num": 169.0,
+		"num": 169,
 		"name": "Elend Hauptstr. E",
 		"points": [
 			{
@@ -5973,7 +5973,7 @@
 		]
 	},
 	{
-		"num": 170.0,
+		"num": 170,
 		"name": "Elend Hauptstr. W",
 		"points": [
 			{
@@ -5994,7 +5994,7 @@
 		]
 	},
 	{
-		"num": 171.0,
+		"num": 171,
 		"name": "Elend Bahnhofstr.",
 		"points": [
 			{
@@ -6025,7 +6025,7 @@
 		]
 	},
 	{
-		"num": 172.0,
+		"num": 172,
 		"name": "Elend Denkmalspl.",
 		"points": [
 			{
@@ -6049,7 +6049,7 @@
 		]
 	},
 	{
-		"num": 173.0,
+		"num": 173,
 		"name": "Elend Braunlager Str. Townwards",
 		"points": [
 			{
@@ -6130,7 +6130,7 @@
 		]
 	},
 	{
-		"num": 174.0,
+		"num": 174,
 		"name": "Landstr. Elend-Braunlage Fahnenbach",
 		"points": [
 			{
@@ -6181,7 +6181,7 @@
 		]
 	},
 	{
-		"num": 175.0,
+		"num": 175,
 		"name": "Landstr. Elend-Braunlage Grenze",
 		"points": [
 			{
@@ -6241,7 +6241,7 @@
 		]
 	},
 	{
-		"num": 176.0,
+		"num": 176,
 		"name": "Landstr. DAH-Elbingerode Steinkopf",
 		"points": [
 			{
@@ -6304,7 +6304,7 @@
 		]
 	},
 	{
-		"num": 177.0,
+		"num": 177,
 		"name": "Landstr. DAH-Elbingerode Russenhay",
 		"points": [
 			{
@@ -6367,7 +6367,7 @@
 		]
 	},
 	{
-		"num": 178.0,
+		"num": 178,
 		"name": "Elbingerode Wernigeröder Str. N",
 		"points": [
 			{
@@ -6394,7 +6394,7 @@
 		]
 	},
 	{
-		"num": 179.0,
+		"num": 179,
 		"name": "Landstr. Hartenberg-Elbingerode N",
 		"points": [
 			{
@@ -6433,7 +6433,7 @@
 		]
 	},
 	{
-		"num": 180.0,
+		"num": 180,
 		"name": "Landstr. Hartenberg-Elbingerode S",
 		"points": [
 			{
@@ -6475,7 +6475,7 @@
 		]
 	},
 	{
-		"num": 181.0,
+		"num": 181,
 		"name": "Elbingerode Mozartstr.",
 		"points": [
 			{
@@ -6502,7 +6502,7 @@
 		]
 	},
 	{
-		"num": 182.0,
+		"num": 182,
 		"name": "Elbingerode Schützenring",
 		"points": [
 			{
@@ -6520,7 +6520,7 @@
 		]
 	},
 	{
-		"num": 183.0,
+		"num": 183,
 		"name": "Elbingerode Schützenring",
 		"points": [
 			{
@@ -6553,7 +6553,7 @@
 		]
 	},
 	{
-		"num": 184.0,
+		"num": 184,
 		"name": "Elbingerode Susenburger Str Quarry",
 		"points": [
 			{
@@ -6574,7 +6574,7 @@
 		]
 	},
 	{
-		"num": 185.0,
+		"num": 185,
 		"name": "Hornberg Quarry Entryway",
 		"points": [
 			{
@@ -6618,7 +6618,7 @@
 		]
 	},
 	{
-		"num": 186.0,
+		"num": 186,
 		"name": "Werksstr. Elbingerode-Rübeland S",
 		"points": [
 			{
@@ -6666,7 +6666,7 @@
 		]
 	},
 	{
-		"num": 187.0,
+		"num": 187,
 		"name": "Rübeland Kastanienallee",
 		"points": [
 			{
@@ -6702,7 +6702,7 @@
 		]
 	},
 	{
-		"num": 188.0,
+		"num": 188,
 		"name": "Rübeland Blankenburger Str. E",
 		"points": [
 			{
@@ -6744,7 +6744,7 @@
 		]
 	},
 	{
-		"num": 189.0,
+		"num": 189,
 		"name": "Rübeland Blankenburger Str. E",
 		"points": [
 			{
@@ -6768,7 +6768,7 @@
 		]
 	},
 	{
-		"num": 190.0,
+		"num": 190,
 		"name": "Rübeland Bode Bridge",
 		"points": [
 			{
@@ -6786,7 +6786,7 @@
 		]
 	},
 	{
-		"num": 191.0,
+		"num": 191,
 		"name": "Rübeland Susenburger Str.",
 		"points": [
 			{
@@ -6827,7 +6827,7 @@
 		]
 	},
 	{
-		"num": 192.0,
+		"num": 192,
 		"name": "Rübeland Bielstein Bridge",
 		"points": [
 			{
@@ -6845,7 +6845,7 @@
 		]
 	},
 	{
-		"num": 193.0,
+		"num": 193,
 		"name": "Landstr. Rübeland-Susenburg Schieferberg",
 		"points": [
 			{
@@ -6919,7 +6919,7 @@
 		]
 	},
 	{
-		"num": 194.0,
+		"num": 194,
 		"name": "Landstr. Rübeland-Susenburg Hahnenkopf",
 		"points": [
 			{
@@ -6977,7 +6977,7 @@
 		]
 	},
 	{
-		"num": 195.0,
+		"num": 195,
 		"name": "Landstr. Rübeland-Susenburg Valley Curve",
 		"points": [
 			{
@@ -7011,7 +7011,7 @@
 		]
 	},
 	{
-		"num": 196.0,
+		"num": 196,
 		"name": "Landstr. Rübeland-Susenburg Climb",
 		"points": [
 			{
@@ -7045,7 +7045,7 @@
 		]
 	},
 	{
-		"num": 197.0,
+		"num": 197,
 		"name": "Susenburg Circle N",
 		"points": [
 			{
@@ -7072,7 +7072,7 @@
 		]
 	},
 	{
-		"num": 198.0,
+		"num": 198,
 		"name": "Susenburg Circle S",
 		"points": [
 			{
@@ -7106,7 +7106,7 @@
 		]
 	},
 	{
-		"num": 199.0,
+		"num": 199,
 		"name": "Hornberg Steinbruchstr. Main",
 		"points": [
 			{
@@ -7162,7 +7162,7 @@
 		]
 	},
 	{
-		"num": 200.0,
+		"num": 200,
 		"name": "Hornberg Steinbruchstr. Upwards",
 		"points": [
 			{
@@ -7193,7 +7193,7 @@
 	},
 	{
 		"name": "Elbingerode Werkstadtstr.",
-		"num": 201.0,
+		"num": 201,
 		"points": [
 			{
 				"pos": [3404.80, 39.30, 2879.20],
@@ -7224,7 +7224,7 @@
 	},
 	{
 		"name": "Elbingerode Oberer Ortberg.",
-		"num": 202.0,
+		"num": 202,
 		"points": [
 			{
 				"pos": [3443.70, 37.20, 2727.60],
@@ -7252,7 +7252,7 @@
 	{
 		"autosmooth": false,
 		"name": "Stapelburg Breite Str.",
-		"num": 203.0,
+		"num": 203,
 		"points": [
 			{
 				"handleIn": [0.0, 0.0, 0.0],
@@ -7294,7 +7294,7 @@
 	},
 	{
 		"name": "Ilsenburg-Stapelburg Landstr. W",
-		"num": 204.0,
+		"num": 204,
 		"points": [
 			{
 				"pos": [1401.57, 9.82, 524.32]
@@ -7361,7 +7361,7 @@
 	},
 	{
 		"name": "Ilsenburg-Stapelburg Landstr. E",
-		"num": 205.0,
+		"num": 205,
 		"points": [
 			{
 				"pos": [1563.25, 12.48, 686.36],
@@ -7427,7 +7427,7 @@
 	},
 	{
 		"name": "Ilsenburg Harzburger Str.",
-		"num": 206.0,
+		"num": 206,
 		"points": [
 			{
 				"pos": [1704.05, 7.38, 898.78],
@@ -7454,7 +7454,7 @@
 	},
 	{
 		"name": "Ilsenburg Faktoreistr. W",
-		"num": 207.0,
+		"num": 207,
 		"points": [
 			{
 				"pos": [1710.30, 7.64, 936.30],
@@ -7480,7 +7480,7 @@
 	},
 	{
 		"name": "Ilsenburg Faktoreistr. E",
-		"num": 208.0,
+		"num": 208,
 		"points": [
 			{
 				"pos": [1719.99, 7.81, 963.30],
@@ -7506,7 +7506,7 @@
 	},
 	{
 		"name": "Ilsenburg Punierstr.",
-		"num": 209.0,
+		"num": 209,
 		"points": [
 			{
 				"pos": [1719.99, 7.81, 963.30],
@@ -7536,7 +7536,7 @@
 	},
 	{
 		"name": "Ilsenburg Bahnhofstr.",
-		"num": 210.0,
+		"num": 210,
 		"points": [
 			{
 				"pos": [1704.05, 7.38, 898.78],
@@ -7570,7 +7570,7 @@
 	},
 	{
 		"name": "Ilsenburg Schloßstr.",
-		"num": 211.0,
+		"num": 211,
 		"points": [
 			{
 				"pos": [1773.90, 8.90, 939.00],
@@ -7600,7 +7600,7 @@
 	},
 	{
 		"name": "Ilsenburg Mühlenstr.",
-		"num": 212.0,
+		"num": 212,
 		"points": [
 			{
 				"pos": [1754.85, 9.36, 990.73],
@@ -7638,7 +7638,7 @@
 	},
 	{
 		"name": "Ilsenburg Wiesenstr.",
-		"num": 213.0,
+		"num": 213,
 		"points": [
 			{
 				"pos": [1701.70, 8.80, 1033.30],
@@ -7668,7 +7668,7 @@
 	},
 	{
 		"name": "Ilsenburg Buchbergstr.",
-		"num": 214.0,
+		"num": 214,
 		"points": [
 			{
 				"pos": [1674.02, 8.48, 1009.60],
@@ -7694,7 +7694,7 @@
 	},
 	{
 		"name": "Ilsenburg Grüne Str.",
-		"num": 215.0,
+		"num": 215,
 		"points": [
 			{
 				"pos": [1667.80, 8.54, 975.42],
@@ -7728,7 +7728,7 @@
 	},
 	{
 		"name": "Ilsenburg Hüttenstr.",
-		"num": 216.0,
+		"num": 216,
 		"points": [
 			{
 				"pos": [1773.90, 8.90, 939.00],
@@ -7778,7 +7778,7 @@
 	},
 	{
 		"name": "Wernigerode Charlottenlust",
-		"num": 219.0,
+		"num": 219,
 		"points": [
 			{
 				"pos": [2816.60, 6.00, 1091.00],
@@ -7832,7 +7832,7 @@
 	},
 	{
 		"name": "Wernigerode Am Lustgarten",
-		"num": 220.0,
+		"num": 220,
 		"points": [
 			{
 				"pos": [3204.17, 6.25, 1460.90],
@@ -7898,7 +7898,7 @@
 	},
 	{
 		"name": "Wernigerode Am Ziegelberg",
-		"num": 221.0,
+		"num": 221,
 		"points": [
 			{
 				"pos": [3405.97, 5.45, 1364.94],
@@ -7945,7 +7945,7 @@
 	},
 	{
 		"name": "Wernigerode Am Schleifweg",
-		"num": 222.0,
+		"num": 222,
 		"points": [
 			{
 				"pos": [3405.97, 5.45, 1364.94],
@@ -7971,7 +7971,7 @@
 	},
 	{
 		"name": "Wernigerode Benzigeröder Chaussee E",
-		"num": 223.0,
+		"num": 223,
 		"points": [
 			{
 				"pos": [3188.40, 5.60, 1326.70],
@@ -8021,7 +8021,7 @@
 	},
 	{
 		"name": "Benzigeröder Chaussee M",
-		"num": 224.0,
+		"num": 224,
 		"points": [
 			{
 				"pos": [3413.24, 5.24, 1321.46],
@@ -8055,7 +8055,7 @@
 	},
 	{
 		"name": "Benzigeröder Chaussee Wolfsholz E",
-		"num": 225.0,
+		"num": 225,
 		"points": [
 			{
 				"pos": [3486.04, 5.79, 1324.77],
@@ -8137,7 +8137,7 @@
 	},
 	{
 		"name": "Landstr. Wolfsholz - Silstedt S",
-		"num": 226.0,
+		"num": 226,
 		"points": [
 			{
 				"pos": [3486.04, 5.79, 1324.77],
@@ -8227,7 +8227,7 @@
 	},
 	{
 		"name": "Landstr. Wolfsholz - Silstedt N",
-		"num": 227.0,
+		"num": 227,
 		"points": [
 			{
 				"pos": [3788.54, 4.21, 1122.53],
@@ -8285,7 +8285,7 @@
 	},
 	{
 		"name": "Silstedt Harzstr. E",
-		"num": 228.0,
+		"num": 228,
 		"points": [
 			{
 				"pos": [3956.94, 3.37, 902.86],
@@ -8319,7 +8319,7 @@
 	},
 	{
 		"name": "Silstedt Harzstr. W",
-		"num": 229.0,
+		"num": 229,
 		"points": [
 			{
 				"pos": [3894.79, 3.02, 878.00],
@@ -8361,7 +8361,7 @@
 	},
 	{
 		"name": "Landstr. Minsleben-Silstedt",
-		"num": 230.0,
+		"num": 230,
 		"points": [
 			{
 				"pos": [3824.98, 3.10, 814.59],
@@ -8403,7 +8403,7 @@
 	},
 	{
 		"name": "Minsleben Hauptstr.",
-		"num": 231.0,
+		"num": 231,
 		"points": [
 			{
 				"pos": [3717.28, 3.29, 794.48],
@@ -8449,7 +8449,7 @@
 	},
 	{
 		"name": "Landstr. Minsleben-Reddeber",
-		"num": 232.0,
+		"num": 232,
 		"points": [
 			{
 				"pos": [3604.30, 4.12, 750.63],
@@ -8499,7 +8499,7 @@
 	},
 	{
 		"name": "Reddeber Dorfstr. N",
-		"num": 233.0,
+		"num": 233,
 		"points": [
 			{
 				"pos": [3439.53, 4.31, 747.31],
@@ -8525,7 +8525,7 @@
 	},
 	{
 		"name": "Reddeber Dorfstr. M",
-		"num": 234.0,
+		"num": 234,
 		"points": [
 			{
 				"pos": [3424.44, 4.25, 773.09],
@@ -8559,7 +8559,7 @@
 	},
 	{
 		"name": "Reddeber Dorfstr. S",
-		"num": 235.0,
+		"num": 235,
 		"points": [
 			{
 				"pos": [3419.73, 3.90, 815.06],
@@ -8593,7 +8593,7 @@
 	},
 	{
 		"name": "Landstr. Reddeber-Wernigerode Teichmühle",
-		"num": 236.0,
+		"num": 236,
 		"points": [
 			{
 				"pos": [3373.47, 4.03, 809.58],
@@ -8655,7 +8655,7 @@
 	},
 	{
 		"name": "Wernigerode An Der Teichmühle",
-		"num": 237.0,
+		"num": 237,
 		"points": [
 			{
 				"pos": [3184.53, 5.13, 916.83],
@@ -8709,7 +8709,7 @@
 	},
 	{
 		"name": "B277 Teichmühle - Neue Warte",
-		"num": 238.0,
+		"num": 238,
 		"points": [
 			{
 				"pos": [3184.53, 5.13, 916.83],
@@ -8803,7 +8803,7 @@
 	},
 	{
 		"name": "Wernigerode Schmatzfelder Str. Outwards",
-		"num": 239.0,
+		"num": 239,
 		"points": [
 			{
 				"pos": [3258.10, 4.90, 1037.40],
@@ -8837,7 +8837,7 @@
 	},
 	{
 		"name": "Nöschenrode Mühlental",
-		"num": 242.0,
+		"num": 242,
 		"points": [
 			{
 				"pos": [3387.90, 8.10, 1670.10],
@@ -8879,7 +8879,7 @@
 	},
 	{
 		"name": "Nöschenrode Nöschenröder Str.",
-		"num": 243.0,
+		"num": 243,
 		"points": [
 			{
 				"pos": [3292.38, 7.36, 1625.29],
@@ -8921,7 +8921,7 @@
 	},
 	{
 		"name": "Nöschenrode Am Gr. Bleek",
-		"num": 244.0,
+		"num": 244,
 		"points": [
 			{
 				"pos": [3292.38, 7.36, 1625.29],
@@ -8959,7 +8959,7 @@
 	},
 	{
 		"name": "Nöschenrode Zwölfmorgental",
-		"num": 245.0,
+		"num": 245,
 		"points": [
 			{
 				"pos": [3209.62, 9.70, 1652.45],
@@ -9014,7 +9014,7 @@
 	},
 	{
 		"name": "Nöschenrode Salzbergstr.",
-		"num": 246.0,
+		"num": 246,
 		"points": [
 			{
 				"pos": [3209.62, 9.70, 1652.45],
@@ -9064,7 +9064,7 @@
 	},
 	{
 		"name": "Königshütte Forstweg",
-		"num": 247.0,
+		"num": 247,
 		"points": [
 			{
 				"pos": [2840.70, 30.40, 3326.80],
@@ -9123,7 +9123,7 @@
 	},
 	{
 		"name": "Landstr. Ilsenburg-Plessenburg",
-		"num": 248.0,
+		"num": 248,
 		"points": [
 			{
 				"pos": [1473.20, 17.50, 1297.00],
@@ -9229,7 +9229,7 @@
 	},
 	{
 		"name": "Plessenburg",
-		"num": 249.0,
+		"num": 249,
 		"points": [
 			{
 				"pos": [1861.18, 45.72, 1620.31],
@@ -9275,7 +9275,7 @@
 	},
 	{
 		"name": "Hasserode Die Winde",
-		"num": 250.0,
+		"num": 250,
 		"points": [
 			{
 				"pos": [3051.30, 6.40, 1555.70],
@@ -9302,7 +9302,7 @@
 	},
 	{
 		"name": "Hasserode Papental",
-		"num": 251.0,
+		"num": 251,
 		"points": [
 			{
 				"pos": [2888.65, 7.66, 1666.57],
@@ -9333,7 +9333,7 @@
 	},
 	{
 		"name": "Schierke Bahnhofsstr. Unten",
-		"num": 252.0,
+		"num": 252,
 		"points": [
 			{
 				"pos": [1602.80, 73.70, 2979.90],
@@ -9367,7 +9367,7 @@
 	},
 	{
 		"name": "Schierke Bahnhofsstr. Bridge",
-		"num": 253.0,
+		"num": 253,
 		"points": [
 			{
 				"pos": [1614.75, 78.93, 2953.33],
@@ -9385,7 +9385,7 @@
 	},
 	{
 		"name": "Schierke Bahnhofsstr. Oben",
-		"num": 254.0,
+		"num": 254,
 		"points": [
 			{
 				"pos": [1627.00, 79.10, 2949.91],
@@ -9456,7 +9456,7 @@
 	},
 	{
 		"name": "Schierke Brennereiweg",
-		"num": 255.0,
+		"num": 255,
 		"points": [
 			{
 				"pos": [1556.30, 74.30, 2970.10],
@@ -9482,7 +9482,7 @@
 		]
 	},
 	{
-		"num": 256.0,
+		"num": 256,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -9521,7 +9521,7 @@
 		]
 	},
 	{
-		"num": 257.0,
+		"num": 257,
 		"name": "Wernigerode Busbahnhof direkte Ostzufahrt",
 		"type": "cobblestone_road",
 		"autosmooth": false,
@@ -9649,7 +9649,7 @@
 		]
 	},
 	{
-		"num": 258.0,
+		"num": 258,
 		"name": "Wernigerode Busbahnhof Nordseite",
 		"type": "cobblestone_road",
 		"autosmooth": false,
@@ -9771,7 +9771,7 @@
 		]
 	},
 	{
-		"num": 259.0,
+		"num": 259,
 		"name": "Wernigerode Busbahnhof Südwestseite",
 		"type": "cobblestone_road",
 		"autosmooth": false,
@@ -9836,7 +9836,7 @@
 		]
 	},
 	{
-		"num": 262.0,
+		"num": 262,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -9867,7 +9867,7 @@
 		]
 	},
 	{
-		"num": 263.0,
+		"num": 263,
 		"name": "Wernigerode Westernstraße",
 		"type": "cobblestone_road",
 		"autosmooth": false,
@@ -9911,7 +9911,7 @@
 		]
 	},
 	{
-		"num": 264.0,
+		"num": 264,
 		"name": "Wernigerode Breite Straße Ost",
 		"type": "cobblestone_road",
 		"autosmooth": false,
@@ -9997,7 +9997,7 @@
 		]
 	},
 	{
-		"num": 265.0,
+		"num": 265,
 		"name": "Wernigerode Marktstraße und Klint",
 		"type": "cobblestone_road",
 		"autosmooth": false,
@@ -10068,7 +10068,7 @@
 		]
 	},
 	{
-		"num": 266.0,
+		"num": 266,
 		"name": "Wernigerode Johann-Sebastian-Bach-Straße West",
 		"type": "cobblestone_road",
 		"autosmooth": false,
@@ -10175,7 +10175,7 @@
 		]
 	},
 	{
-		"num": 267.0,
+		"num": 267,
 		"name": "Wernigerode Leninstraße",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -10567,7 +10567,7 @@
 		]
 	},
 	{
-		"num": 268.0,
+		"num": 268,
 		"name": "Wernigerode Eisenberg",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -10731,7 +10731,7 @@
 		]
 	},
 	{
-		"num": 269.0,
+		"num": 269,
 		"name": "Wernigerode Eisenberg Querstraße",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -10880,7 +10880,7 @@
 		]
 	},
 	{
-		"num": 270.0,
+		"num": 270,
 		"name": "Wernigerode Salzbergstr Townwards",
 		"points": [
 			{
@@ -10901,7 +10901,7 @@
 		]
 	},
 	{
-		"num": 271.0,
+		"num": 271,
 		"name": "Wernigerode Am Ziegenberg",
 		"points": [
 			{
@@ -10928,7 +10928,7 @@
 		]
 	},
 	{
-		"num": 272.0,
+		"num": 272,
 		"name": "Wernigerode Johann-Sebastian-Bach-Straße West",
 		"type": "cobblestone_road",
 		"autosmooth": false,
@@ -11017,7 +11017,7 @@
 		]
 	},
 	{
-		"num": 273.0,
+		"num": 273,
 		"name": "Wernigerode Leninstraße",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -11130,7 +11130,7 @@
 		]
 	},
 	{
-		"num": 274.0,
+		"num": 274,
 		"name": "Wernigerode Leninstraße",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -11228,7 +11228,7 @@
 		]
 	},
 	{
-		"num": 275.0,
+		"num": 275,
 		"name": "Wernigerode Eisenberg",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -11359,7 +11359,7 @@
 		]
 	},
 	{
-		"num": 276.0,
+		"num": 276,
 		"name": "Wernigerode Busbahnhof Stadtzufahrt",
 		"type": "cobblestone_road",
 		"autosmooth": false,
@@ -11439,7 +11439,7 @@
 		]
 	},
 	{
-		"num": 277.0,
+		"num": 277,
 		"name": "Wernigerode Schreiberstraße Ost",
 		"points": [
 			{
@@ -11463,7 +11463,7 @@
 		]
 	},
 	{
-		"num": 278.0,
+		"num": 278,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -11502,7 +11502,7 @@
 		]
 	},
 	{
-		"num": 279.0,
+		"num": 279,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -11528,7 +11528,7 @@
 		]
 	},
 	{
-		"num": 280.0,
+		"num": 280,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -11572,7 +11572,7 @@
 		]
 	},
 	{
-		"num": 281.0,
+		"num": 281,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -11608,7 +11608,7 @@
 		]
 	},
 	{
-		"num": 282.0,
+		"num": 282,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -11672,7 +11672,7 @@
 		]
 	},
 	{
-		"num": 283.0,
+		"num": 283,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -11721,7 +11721,7 @@
 		]
 	},
 	{
-		"num": 284.0,
+		"num": 284,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -11752,7 +11752,7 @@
 		]
 	},
 	{
-		"num": 285.0,
+		"num": 285,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -11788,7 +11788,7 @@
 		]
 	},
 	{
-		"num": 286.0,
+		"num": 286,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -11847,7 +11847,7 @@
 		]
 	},
 	{
-		"num": 287.0,
+		"num": 287,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -11883,7 +11883,7 @@
 		]
 	},
 	{
-		"num": 288.0,
+		"num": 288,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -11957,7 +11957,7 @@
 		]
 	},
 	{
-		"num": 289.0,
+		"num": 289,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -11986,7 +11986,7 @@
 		]
 	},
 	{
-		"num": 290.0,
+		"num": 290,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12030,7 +12030,7 @@
 		]
 	},
 	{
-		"num": 291.0,
+		"num": 291,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12069,7 +12069,7 @@
 		]
 	},
 	{
-		"num": 292.0,
+		"num": 292,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12115,7 +12115,7 @@
 		]
 	},
 	{
-		"num": 293.0,
+		"num": 293,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12146,7 +12146,7 @@
 		]
 	},
 	{
-		"num": 294.0,
+		"num": 294,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12190,7 +12190,7 @@
 		]
 	},
 	{
-		"num": 295.0,
+		"num": 295,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12239,7 +12239,7 @@
 		]
 	},
 	{
-		"num": 296.0,
+		"num": 296,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12308,7 +12308,7 @@
 		]
 	},
 	{
-		"num": 297.0,
+		"num": 297,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12357,7 +12357,7 @@
 		]
 	},
 	{
-		"num": 298.0,
+		"num": 298,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12411,7 +12411,7 @@
 		]
 	},
 	{
-		"num": 299.0,
+		"num": 299,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12457,7 +12457,7 @@
 		]
 	},
 	{
-		"num": 300.0,
+		"num": 300,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12521,7 +12521,7 @@
 		]
 	},
 	{
-		"num": 301.0,
+		"num": 301,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12580,7 +12580,7 @@
 		]
 	},
 	{
-		"num": 302.0,
+		"num": 302,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12604,7 +12604,7 @@
 		]
 	},
 	{
-		"num": 303.0,
+		"num": 303,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12648,7 +12648,7 @@
 		]
 	},
 	{
-		"num": 304.0,
+		"num": 304,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12702,7 +12702,7 @@
 		]
 	},
 	{
-		"num": 305.0,
+		"num": 305,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12748,7 +12748,7 @@
 		]
 	},
 	{
-		"num": 306.0,
+		"num": 306,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12779,7 +12779,7 @@
 		]
 	},
 	{
-		"num": 307.0,
+		"num": 307,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12810,7 +12810,7 @@
 		]
 	},
 	{
-		"num": 308.0,
+		"num": 308,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12874,7 +12874,7 @@
 		]
 	},
 	{
-		"num": 309.0,
+		"num": 309,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12938,7 +12938,7 @@
 		]
 	},
 	{
-		"num": 310.0,
+		"num": 310,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12982,7 +12982,7 @@
 		]
 	},
 	{
-		"num": 311.0,
+		"num": 311,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -13046,7 +13046,7 @@
 		]
 	},
 	{
-		"num": 312.0,
+		"num": 312,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -13097,7 +13097,7 @@
 		]
 	},
 	{
-		"num": 313.0,
+		"num": 313,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -13146,7 +13146,7 @@
 		]
 	},
 	{
-		"num": 314.0,
+		"num": 314,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -13204,7 +13204,7 @@
 	{
 		"autosmooth": false,
 		"name": "Drawn road",
-		"num": 315.0,
+		"num": 315,
 		"points": [
 			{
 				"handleIn": [0.0, -0.001, 0.0],
@@ -13243,7 +13243,7 @@
 	{
 		"autosmooth": false,
 		"name": "Drawn road",
-		"num": 316.0,
+		"num": 316,
 		"points": [
 			{
 				"handleIn": [0.0, -0.003, 0.0],
@@ -13287,7 +13287,7 @@
 	{
 		"autosmooth": false,
 		"name": "Drawn road",
-		"num": 317.0,
+		"num": 317,
 		"points": [
 			{
 				"handleIn": [0.0, 0.0, 0.0],
@@ -13331,7 +13331,7 @@
 	{
 		"autosmooth": false,
 		"name": "Drawn road",
-		"num": 318.0,
+		"num": 318,
 		"points": [
 			{
 				"handleIn": [0.0, 0.004, 0.0],
@@ -13380,7 +13380,7 @@
 	{
 		"autosmooth": false,
 		"name": "Drawn road",
-		"num": 319.0,
+		"num": 319,
 		"points": [
 			{
 				"handleIn": [0.0, 0.004, 0.0],
@@ -13414,7 +13414,7 @@
 		"type": "rural_road"
 	},
 	{
-		"num": 320.0,
+		"num": 320,
 		"name": "Wernigerode Westernstraße",
 		"type": "cobblestone_road",
 		"autosmooth": false,
@@ -13476,7 +13476,7 @@
 		]
 	},
 	{
-		"num": 321.0,
+		"num": 321,
 		"name": "Wernigerode Marktstraße und Klint",
 		"type": "cobblestone_road",
 		"autosmooth": false,
@@ -13514,7 +13514,7 @@
 		]
 	},
 	{
-		"num": 322.0,
+		"num": 322,
 		"name": "Wernigerode Marktstraße und Klint",
 		"type": "cobblestone_road",
 		"autosmooth": false,
@@ -13579,7 +13579,7 @@
 		]
 	},
 	{
-		"num": 323.0,
+		"num": 323,
 		"name": "Wernigerode Burgstraße",
 		"type": "cobblestone_road",
 		"autosmooth": false,
@@ -13643,7 +13643,7 @@
 	{
 		"autosmooth": false,
 		"name": "Wernigerode Salzbergstr Outwards",
-		"num": 324.0,
+		"num": 324,
 		"points": [
 			{
 				"handleIn": [-1.189, -0.075, -4.903],
@@ -13674,7 +13674,7 @@
 		]
 	},
 	{
-		"num": 325.0,
+		"num": 325,
 		"name": "Wernigerode Kirchstraße und Klint",
 		"type": "cobblestone_road",
 		"autosmooth": false,
@@ -13814,7 +13814,7 @@
 		]
 	},
 	{
-		"num": 326.0,
+		"num": 326,
 		"name": "Wernigerode Oberengengasse",
 		"type": "cobblestone_road",
 		"autosmooth": false,
@@ -13930,7 +13930,7 @@
 		]
 	},
 	{
-		"num": 327.0,
+		"num": 327,
 		"name": "Wernigerode Dammstraße",
 		"type": "cobblestone_road",
 		"autosmooth": false,
@@ -14010,7 +14010,7 @@
 		]
 	},
 	{
-		"num": 328.0,
+		"num": 328,
 		"name": "Wernigerode Forckestraße",
 		"type": "cobblestone_road",
 		"autosmooth": false,
@@ -14093,7 +14093,7 @@
 		]
 	},
 	{
-		"num": 329.0,
+		"num": 329,
 		"name": "Wernigerode Lindenbergstraße",
 		"type": "cobblestone_road",
 		"autosmooth": false,
@@ -14212,7 +14212,7 @@
 		]
 	},
 	{
-		"num": 330.0,
+		"num": 330,
 		"name": "Stapelburg Dorfverbindung Nord",
 		"type": "cobblestone_road",
 		"autosmooth": false,
@@ -14262,7 +14262,7 @@
 		]
 	},
 	{
-		"num": 331.0,
+		"num": 331,
 		"name": "Stapelburg Dorfverbindung Ost",
 		"type": "cobblestone_road",
 		"autosmooth": false,
@@ -14435,7 +14435,7 @@
 		]
 	},
 	{
-		"num": 332.0,
+		"num": 332,
 		"name": "Stapelburg Kirchzugang",
 		"type": "cobblestone_road",
 		"autosmooth": false,
@@ -14494,7 +14494,7 @@
 		]
 	},
 	{
-		"num": 333.0,
+		"num": 333,
 		"name": "Wernigerode Busbahnhof Südostseite",
 		"type": "cobblestone_road",
 		"autosmooth": false,
@@ -14570,7 +14570,7 @@
 	{
 		"autosmooth": false,
 		"name": "Wernigerode Schmatzfelder Straße Bahnhofsknoten Nord",
-		"num": 334.0,
+		"num": 334,
 		"points": [
 			{
 				"handleIn": [-2.283, 0.017, 3.681],

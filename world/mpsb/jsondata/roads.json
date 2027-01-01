@@ -1,6 +1,6 @@
 [
 	{
-		"num": 2.0,
+		"num": 2,
 		"name": "Krien-Medow Eastern",
 		"points": [
 			{
@@ -46,7 +46,7 @@
 		]
 	},
 	{
-		"num": 6.0,
+		"num": 6,
 		"name": "Neetzow Bridge",
 		"hide": true,
 		"points": [
@@ -65,7 +65,7 @@
 		]
 	},
 	{
-		"num": 7.0,
+		"num": 7,
 		"name": "Krusenkrien-Neetzow",
 		"points": [
 			{
@@ -101,7 +101,7 @@
 		]
 	},
 	{
-		"num": 8.0,
+		"num": 8,
 		"name": "Neetzow Southern Street",
 		"points": [
 			{
@@ -135,7 +135,7 @@
 		]
 	},
 	{
-		"num": 9.0,
+		"num": 9,
 		"name": "Neetzow B110 Liepen",
 		"points": [
 			{
@@ -187,7 +187,7 @@
 		]
 	},
 	{
-		"num": 10.0,
+		"num": 10,
 		"name": "Neetzow Cross-Bridge",
 		"points": [
 			{
@@ -214,7 +214,7 @@
 		]
 	},
 	{
-		"num": 11.0,
+		"num": 11,
 		"name": "Neetzow Bridge-Peene",
 		"points": [
 			{
@@ -276,7 +276,7 @@
 		]
 	},
 	{
-		"num": 12.0,
+		"num": 12,
 		"name": "B110 Jarmen East",
 		"points": [
 			{
@@ -318,7 +318,7 @@
 		]
 	},
 	{
-		"num": 13.0,
+		"num": 13,
 		"name": "Jarmen Bleichwiesenweg",
 		"points": [
 			{
@@ -360,7 +360,7 @@
 		]
 	},
 	{
-		"num": 14.0,
+		"num": 14,
 		"name": "Jarmen Klinkenberg",
 		"points": [
 			{
@@ -379,7 +379,7 @@
 		]
 	},
 	{
-		"num": 15.0,
+		"num": 15,
 		"name": "Stolpe Peenestr Ferry",
 		"points": [
 			{
@@ -400,7 +400,7 @@
 		]
 	},
 	{
-		"num": 16.0,
+		"num": 16,
 		"name": "Stolpe Peenestr South",
 		"points": [
 			{
@@ -427,7 +427,7 @@
 		]
 	},
 	{
-		"num": 17.0,
+		"num": 17,
 		"name": "Meedow Stolper Str. S",
 		"points": [
 			{
@@ -469,7 +469,7 @@
 		]
 	},
 	{
-		"num": 18.0,
+		"num": 18,
 		"name": "Medow Stolper Str. N",
 		"points": [
 			{
@@ -509,7 +509,7 @@
 		]
 	},
 	{
-		"num": 19.0,
+		"num": 19,
 		"name": "Medow Hauptstr West",
 		"points": [
 			{
@@ -551,7 +551,7 @@
 		]
 	},
 	{
-		"num": 20.0,
+		"num": 20,
 		"name": "Medow Hauptstr Southeast",
 		"points": [
 			{
@@ -575,7 +575,7 @@
 		]
 	},
 	{
-		"num": 21.0,
+		"num": 21,
 		"name": "Medow B199 East",
 		"points": [
 			{
@@ -621,7 +621,7 @@
 		]
 	},
 	{
-		"num": 22.0,
+		"num": 22,
 		"name": "Medow B199 West",
 		"points": [
 			{
@@ -654,7 +654,7 @@
 		]
 	},
 	{
-		"num": 23.0,
+		"num": 23,
 		"name": "Bridge Nerdin-Thurow",
 		"points": [
 			{
@@ -688,7 +688,7 @@
 		]
 	},
 	{
-		"num": 24.0,
+		"num": 24,
 		"name": "Thurow Field Str",
 		"points": [
 			{
@@ -734,7 +734,7 @@
 		]
 	},
 	{
-		"num": 25.0,
+		"num": 25,
 		"name": "Thurow-Wegezin East",
 		"points": [
 			{
@@ -770,7 +770,7 @@
 		]
 	},
 	{
-		"num": 26.0,
+		"num": 26,
 		"name": "Thurow-Wegezin West",
 		"points": [
 			{
@@ -803,7 +803,7 @@
 		]
 	},
 	{
-		"num": 27.0,
+		"num": 27,
 		"name": "Wegezin Dorfstr Bend",
 		"points": [
 			{
@@ -830,7 +830,7 @@
 		]
 	},
 	{
-		"num": 28.0,
+		"num": 28,
 		"name": "Wegezin Dorfstr Dennin",
 		"points": [
 			{
@@ -857,7 +857,7 @@
 		]
 	},
 	{
-		"num": 29.0,
+		"num": 29,
 		"name": "Dennin Wegenziner Str",
 		"points": [
 			{
@@ -881,7 +881,7 @@
 		]
 	},
 	{
-		"num": 30.0,
+		"num": 30,
 		"name": "Dennin Unterdorf",
 		"points": [
 			{
@@ -909,7 +909,7 @@
 		]
 	},
 	{
-		"num": 31.0,
+		"num": 31,
 		"name": "Dennin Neue Dorfstr.",
 		"points": [
 			{
@@ -940,7 +940,7 @@
 		]
 	},
 	{
-		"num": 32.0,
+		"num": 32,
 		"name": "L31 Dennin-Spantekow South",
 		"points": [
 			{
@@ -988,7 +988,7 @@
 		]
 	},
 	{
-		"num": 33.0,
+		"num": 33,
 		"name": "Friedland Schwanbeker Chausee Bridge",
 		"points": [
 			{
@@ -1017,7 +1017,7 @@
 		]
 	},
 	{
-		"num": 34.0,
+		"num": 34,
 		"name": "Friedland Riemannstr Gate",
 		"points": [
 			{
@@ -1047,7 +1047,7 @@
 		]
 	},
 	{
-		"num": 35.0,
+		"num": 35,
 		"name": "Friedland Riemannstr Church",
 		"points": [
 			{
@@ -1065,7 +1065,7 @@
 		]
 	},
 	{
-		"num": 36.0,
+		"num": 36,
 		"name": "Friedland Riemannstr Church Cross",
 		"points": [
 			{
@@ -1083,7 +1083,7 @@
 		]
 	},
 	{
-		"num": 37.0,
+		"num": 37,
 		"name": "Friedland Ringstr South",
 		"points": [
 			{
@@ -1121,7 +1121,7 @@
 		]
 	},
 	{
-		"num": 38.0,
+		"num": 38,
 		"name": "Friedland Ringstr North",
 		"points": [
 			{
@@ -1151,7 +1151,7 @@
 		]
 	},
 	{
-		"num": 39.0,
+		"num": 39,
 		"name": "L199 At Tramstow",
 		"points": [
 			{
@@ -1185,7 +1185,7 @@
 		]
 	},
 	{
-		"num": 40.0,
+		"num": 40,
 		"name": "Spantekow Burgstr North",
 		"points": [
 			{
@@ -1231,7 +1231,7 @@
 		]
 	},
 	{
-		"num": 41.0,
+		"num": 41,
 		"name": "Spantekow Castle Pathway",
 		"points": [
 			{
@@ -1262,7 +1262,7 @@
 		]
 	},
 	{
-		"num": 42.0,
+		"num": 42,
 		"name": "Spantekow Burgstr South",
 		"points": [
 			{
@@ -1292,7 +1292,7 @@
 		]
 	},
 	{
-		"num": 43.0,
+		"num": 43,
 		"name": "Spantekow Hauptstr",
 		"points": [
 			{
@@ -1319,7 +1319,7 @@
 		]
 	},
 	{
-		"num": 44.0,
+		"num": 44,
 		"name": "Spantekow Hauptstr South",
 		"points": [
 			{
@@ -1337,7 +1337,7 @@
 		]
 	},
 	{
-		"num": 45.0,
+		"num": 45,
 		"name": "Spantekow Ringstr South Main",
 		"points": [
 			{
@@ -1367,7 +1367,7 @@
 		]
 	},
 	{
-		"num": 46.0,
+		"num": 46,
 		"name": "Spantekow Ringstr Main",
 		"points": [
 			{
@@ -1400,7 +1400,7 @@
 		]
 	},
 	{
-		"num": 47.0,
+		"num": 47,
 		"name": "Gützkow Fährstr South",
 		"points": [
 			{
@@ -1421,7 +1421,7 @@
 		]
 	},
 	{
-		"num": 48.0,
+		"num": 48,
 		"name": "Gützkow Fährstr North",
 		"points": [
 			{
@@ -1448,7 +1448,7 @@
 		]
 	},
 	{
-		"num": 49.0,
+		"num": 49,
 		"name": "Gützkow Zum Kosenowsee Townwards",
 		"points": [
 			{
@@ -1486,7 +1486,7 @@
 		]
 	},
 	{
-		"num": 50.0,
+		"num": 50,
 		"name": "Gützkow Pommersche Str",
 		"points": [
 			{
@@ -1520,7 +1520,7 @@
 		]
 	},
 	{
-		"num": 51.0,
+		"num": 51,
 		"name": "Gützkow Teichstr",
 		"points": [
 			{
@@ -1550,7 +1550,7 @@
 		]
 	},
 	{
-		"num": 52.0,
+		"num": 52,
 		"name": "Anklam Keilstr",
 		"points": [
 			{
@@ -1574,7 +1574,7 @@
 		]
 	},
 	{
-		"num": 53.0,
+		"num": 53,
 		"name": "Anklam Steinstr",
 		"points": [
 			{
@@ -1604,7 +1604,7 @@
 		]
 	},
 	{
-		"num": 54.0,
+		"num": 54,
 		"name": "Anklam Gr Wall",
 		"points": [
 			{
@@ -1622,7 +1622,7 @@
 		]
 	},
 	{
-		"num": 55.0,
+		"num": 55,
 		"name": "Anklam Schulstr",
 		"points": [
 			{
@@ -1646,7 +1646,7 @@
 		]
 	},
 	{
-		"num": 56.0,
+		"num": 56,
 		"name": "Anklam Friedländer Str Townwards",
 		"points": [
 			{
@@ -1670,7 +1670,7 @@
 		]
 	},
 	{
-		"num": 57.0,
+		"num": 57,
 		"name": "Anklam Friedländer Str Outwards",
 		"points": [
 			{
@@ -1720,7 +1720,7 @@
 		]
 	},
 	{
-		"num": 58.0,
+		"num": 58,
 		"name": "Anklam Hohe Str N",
 		"points": [
 			{
@@ -1741,7 +1741,7 @@
 		]
 	},
 	{
-		"num": 59.0,
+		"num": 59,
 		"name": "Anklam Hohe Str S",
 		"points": [
 			{
@@ -1762,7 +1762,7 @@
 		]
 	},
 	{
-		"num": 60.0,
+		"num": 60,
 		"name": "Anklam Mauerstr",
 		"points": [
 			{
@@ -1780,7 +1780,7 @@
 		]
 	},
 	{
-		"num": 61.0,
+		"num": 61,
 		"name": "Anklam Markt",
 		"points": [
 			{
@@ -1801,7 +1801,7 @@
 		]
 	},
 	{
-		"num": 62.0,
+		"num": 62,
 		"name": "Anklam Wollweberstr",
 		"points": [
 			{
@@ -1819,7 +1819,7 @@
 		]
 	},
 	{
-		"num": 63.0,
+		"num": 63,
 		"name": "Anklam Burgstr",
 		"points": [
 			{
@@ -1840,7 +1840,7 @@
 		]
 	},
 	{
-		"num": 64.0,
+		"num": 64,
 		"name": "Anklam Mägdestr",
 		"points": [
 			{
@@ -1864,7 +1864,7 @@
 		]
 	},
 	{
-		"num": 65.0,
+		"num": 65,
 		"name": "Anklam Leipziger Allee M",
 		"points": [
 			{
@@ -1882,7 +1882,7 @@
 		]
 	},
 	{
-		"num": 66.0,
+		"num": 66,
 		"name": "Anklam Leipziger Allee E",
 		"points": [
 			{
@@ -1906,7 +1906,7 @@
 		]
 	},
 	{
-		"num": 67.0,
+		"num": 67,
 		"name": "Anklam Am Hafen",
 		"points": [
 			{
@@ -1948,7 +1948,7 @@
 		]
 	},
 	{
-		"num": 68.0,
+		"num": 68,
 		"name": "Anklam Peene Bridge",
 		"points": [
 			{
@@ -1977,7 +1977,7 @@
 		]
 	},
 	{
-		"num": 69.0,
+		"num": 69,
 		"name": "Friedland Schwanbecker Str Kleinbahn",
 		"points": [
 			{
@@ -2007,7 +2007,7 @@
 		]
 	},
 	{
-		"num": 70.0,
+		"num": 70,
 		"name": "Friedland Schwanbecker Str Uphill",
 		"points": [
 			{
@@ -2045,7 +2045,7 @@
 		]
 	},
 	{
-		"num": 71.0,
+		"num": 71,
 		"name": "Dishley Hauptstr",
 		"points": [
 			{
@@ -2091,7 +2091,7 @@
 		]
 	},
 	{
-		"num": 72.0,
+		"num": 72,
 		"name": "Dishley-Ramelow Waldstr",
 		"points": [
 			{
@@ -2135,7 +2135,7 @@
 		]
 	},
 	{
-		"num": 73.0,
+		"num": 73,
 		"name": "Ramelow F.-Bachert Str Central",
 		"points": [
 			{
@@ -2162,7 +2162,7 @@
 		]
 	},
 	{
-		"num": 74.0,
+		"num": 74,
 		"name": "Ramelow F.-Bachert Str Eastwards",
 		"points": [
 			{
@@ -2186,7 +2186,7 @@
 		]
 	},
 	{
-		"num": 75.0,
+		"num": 75,
 		"name": "Jarmen Harbourside",
 		"points": [
 			{
@@ -2220,7 +2220,7 @@
 		]
 	},
 	{
-		"num": 76.0,
+		"num": 76,
 		"name": "Jarmen Neuer Markt N",
 		"points": [
 			{
@@ -2238,7 +2238,7 @@
 		]
 	},
 	{
-		"num": 77.0,
+		"num": 77,
 		"name": "Jarmen Fabrikstr",
 		"points": [
 			{
@@ -2262,7 +2262,7 @@
 		]
 	},
 	{
-		"num": 78.0,
+		"num": 78,
 		"name": "Jarmen Neuer Markt S",
 		"points": [
 			{
@@ -2283,7 +2283,7 @@
 		]
 	},
 	{
-		"num": 79.0,
+		"num": 79,
 		"name": "Jarmen Peenestr",
 		"points": [
 			{
@@ -2301,7 +2301,7 @@
 		]
 	},
 	{
-		"num": 80.0,
+		"num": 80,
 		"name": "Jarmen Peenestr",
 		"points": [
 			{
@@ -2325,7 +2325,7 @@
 		]
 	},
 	{
-		"num": 81.0,
+		"num": 81,
 		"name": "Jarmen Demminer Str East",
 		"points": [
 			{
@@ -2344,7 +2344,7 @@
 		]
 	},
 	{
-		"num": 82.0,
+		"num": 82,
 		"name": "Jarmen Scheunenstr",
 		"points": [
 			{
@@ -2371,7 +2371,7 @@
 		]
 	},
 	{
-		"num": 83.0,
+		"num": 83,
 		"name": "Jarmen Demminer Str East",
 		"points": [
 			{
@@ -2395,7 +2395,7 @@
 		]
 	},
 	{
-		"num": 84.0,
+		"num": 84,
 		"name": "Jarmen Müssentiner Weg N",
 		"points": [
 			{
@@ -2422,7 +2422,7 @@
 		]
 	},
 	{
-		"num": 85.0,
+		"num": 85,
 		"name": "Jarmen Müssentiner Weg S",
 		"points": [
 			{
@@ -2464,7 +2464,7 @@
 		]
 	},
 	{
-		"num": 86.0,
+		"num": 86,
 		"name": "Jarmen Wietsollweg",
 		"points": [
 			{
@@ -2493,7 +2493,7 @@
 		]
 	},
 	{
-		"num": 87.0,
+		"num": 87,
 		"name": "Jarmen Peene-Bridge",
 		"points": [
 			{
@@ -2535,7 +2535,7 @@
 		]
 	},
 	{
-		"num": 88.0,
+		"num": 88,
 		"name": "Jarmen-Gützkow Chaussee S",
 		"points": [
 			{
@@ -2573,7 +2573,7 @@
 		]
 	},
 	{
-		"num": 89.0,
+		"num": 89,
 		"name": "Jarmen-Gützkow Chaussee S",
 		"points": [
 			{
@@ -2619,7 +2619,7 @@
 		]
 	},
 	{
-		"num": 90.0,
+		"num": 90,
 		"name": "Spantekow Rebelower Damm",
 		"points": [
 			{
@@ -2673,7 +2673,7 @@
 		]
 	},
 	{
-		"num": 91.0,
+		"num": 91,
 		"name": "Rebelow Waldstr",
 		"points": [
 			{
@@ -2720,7 +2720,7 @@
 		]
 	},
 	{
-		"num": 92.0,
+		"num": 92,
 		"name": "Jarmen-Zarrenthin",
 		"points": [
 			{
@@ -2741,7 +2741,7 @@
 		]
 	},
 	{
-		"num": 93.0,
+		"num": 93,
 		"name": "Zarrenthin-Bentzin E",
 		"points": [
 			{
@@ -2768,7 +2768,7 @@
 		]
 	},
 	{
-		"num": 94.0,
+		"num": 94,
 		"name": "Zarrenthin-Bentzin W",
 		"points": [
 			{
@@ -2796,7 +2796,7 @@
 		]
 	},
 	{
-		"num": 95.0,
+		"num": 95,
 		"name": "Bentzin Dorfstr",
 		"points": [
 			{
@@ -2820,7 +2820,7 @@
 		]
 	},
 	{
-		"num": 96.0,
+		"num": 96,
 		"name": "Nerdin Ausbau",
 		"points": [
 			{
@@ -2865,7 +2865,7 @@
 		]
 	},
 	{
-		"num": 97.0,
+		"num": 97,
 		"name": "Blesewitz Dorfstr Southwards",
 		"points": [
 			{
@@ -2904,7 +2904,7 @@
 		]
 	},
 	{
-		"num": 98.0,
+		"num": 98,
 		"name": "Blesewitz Dorfstr Northwards",
 		"points": [
 			{
@@ -2949,7 +2949,7 @@
 		]
 	},
 	{
-		"num": 99.0,
+		"num": 99,
 		"name": "Friedland Anklamer Str Townwards",
 		"points": [
 			{
@@ -2985,7 +2985,7 @@
 		]
 	},
 	{
-		"num": 100.0,
+		"num": 100,
 		"name": "Boldekow Friedländer Str Southwards",
 		"points": [
 			{
@@ -3047,7 +3047,7 @@
 		]
 	},
 	{
-		"num": 101.0,
+		"num": 101,
 		"name": "Boldekow Friedländer Str Central",
 		"points": [
 			{
@@ -3071,7 +3071,7 @@
 		]
 	},
 	{
-		"num": 102.0,
+		"num": 102,
 		"name": "Friedländer Str Boldekow-Sarnow Cross",
 		"points": [
 			{
@@ -3116,7 +3116,7 @@
 		]
 	},
 	{
-		"num": 103.0,
+		"num": 103,
 		"name": "Sarnow Anklamer Str. Townwards",
 		"points": [
 			{
@@ -3154,7 +3154,7 @@
 		]
 	},
 	{
-		"num": 104.0,
+		"num": 104,
 		"name": "Sarnow Anklamer Str. Outwards",
 		"points": [
 			{
@@ -3184,7 +3184,7 @@
 		]
 	},
 	{
-		"num": 105.0,
+		"num": 105,
 		"name": "Anklamer Str. Wusseken Lakeside",
 		"points": [
 			{
@@ -3230,7 +3230,7 @@
 		]
 	},
 	{
-		"num": 106.0,
+		"num": 106,
 		"name": "Anklamer Str. Stretense",
 		"points": [
 			{
@@ -3273,7 +3273,7 @@
 		]
 	},
 	{
-		"num": 107.0,
+		"num": 107,
 		"name": "Anklamer Str. Pelsin",
 		"points": [
 			{
@@ -3335,7 +3335,7 @@
 		]
 	},
 	{
-		"num": 108.0,
+		"num": 108,
 		"name": "Spantekow-Neuenkirchen",
 		"points": [
 			{
@@ -3376,7 +3376,7 @@
 		]
 	},
 	{
-		"num": 109.0,
+		"num": 109,
 		"name": "Neuenkirchen-Müggenburg",
 		"points": [
 			{
@@ -3415,7 +3415,7 @@
 		]
 	},
 	{
-		"num": 110.0,
+		"num": 110,
 		"name": "Müggenburg-Stretense",
 		"points": [
 			{
@@ -3470,7 +3470,7 @@
 		]
 	},
 	{
-		"num": 111.0,
+		"num": 111,
 		"name": "Müggenburg Gleisstr",
 		"points": [
 			{
@@ -3503,7 +3503,7 @@
 		]
 	},
 	{
-		"num": 112.0,
+		"num": 112,
 		"name": "Neuenkirchen-Blesewitz",
 		"points": [
 			{
@@ -3539,7 +3539,7 @@
 		]
 	},
 	{
-		"num": 113.0,
+		"num": 113,
 		"name": "Blesewitz Feldweg Townwards",
 		"points": [
 			{
@@ -3572,7 +3572,7 @@
 		]
 	},
 	{
-		"num": 114.0,
+		"num": 114,
 		"name": "Vargatz Gützkower Str",
 		"points": [
 			{
@@ -3611,7 +3611,7 @@
 		]
 	},
 	{
-		"num": 115.0,
+		"num": 115,
 		"name": "Dargezin Hauptstr Westwards",
 		"points": [
 			{
@@ -3633,7 +3633,7 @@
 		]
 	},
 	{
-		"num": 116.0,
+		"num": 116,
 		"name": "Dargezin Hauptstr Eastwards",
 		"points": [
 			{
@@ -3657,7 +3657,7 @@
 		]
 	},
 	{
-		"num": 117.0,
+		"num": 117,
 		"name": "Kölzin Hauptstr.",
 		"points": [
 			{
@@ -3711,7 +3711,7 @@
 		]
 	},
 	{
-		"num": 118.0,
+		"num": 118,
 		"name": "Dennin-Iwener Landweg",
 		"points": [
 			{
@@ -3753,7 +3753,7 @@
 		]
 	},
 	{
-		"num": 119.0,
+		"num": 119,
 		"name": "Iwen Dorfstr.",
 		"points": [
 			{
@@ -3780,7 +3780,7 @@
 		]
 	},
 	{
-		"num": 120.0,
+		"num": 120,
 		"name": "Völschow Str. nach Jarmen",
 		"points": [
 			{
@@ -3822,7 +3822,7 @@
 		]
 	},
 	{
-		"num": 121.0,
+		"num": 121,
 		"name": "Völschow Dorfstr. NW",
 		"points": [
 			{
@@ -3855,7 +3855,7 @@
 		]
 	},
 	{
-		"num": 122.0,
+		"num": 122,
 		"name": "Völschow Dorfstr. NE",
 		"points": [
 			{
@@ -3894,7 +3894,7 @@
 		]
 	},
 	{
-		"num": 123.0,
+		"num": 123,
 		"name": "Völschow Daberkower Weg",
 		"points": [
 			{
@@ -3924,7 +3924,7 @@
 		]
 	},
 	{
-		"num": 124.0,
+		"num": 124,
 		"name": "Daberkow Völschower Str.",
 		"points": [
 			{
@@ -3966,7 +3966,7 @@
 		]
 	},
 	{
-		"num": 125.0,
+		"num": 125,
 		"name": "Daberkow Pritzenower Str..",
 		"points": [
 			{
@@ -4005,7 +4005,7 @@
 		]
 	},
 	{
-		"num": 126.0,
+		"num": 126,
 		"name": "Torfberger Str.",
 		"points": [
 			{
@@ -4055,7 +4055,7 @@
 		]
 	},
 	{
-		"num": 127.0,
+		"num": 127,
 		"name": "Janow Neuendorfer Str.",
 		"points": [
 			{
@@ -4117,7 +4117,7 @@
 		]
 	},
 	{
-		"num": 128.0,
+		"num": 128,
 		"name": "Janow Neuendorfer Str.",
 		"points": [
 			{
@@ -4153,7 +4153,7 @@
 		]
 	},
 	{
-		"num": 129.0,
+		"num": 129,
 		"name": "Iven Dorfring W",
 		"points": [
 			{
@@ -4191,7 +4191,7 @@
 		]
 	},
 	{
-		"num": 130.0,
+		"num": 130,
 		"name": "Iven Dorfring E",
 		"points": [
 			{
@@ -4225,7 +4225,7 @@
 		]
 	},
 	{
-		"num": 131.0,
+		"num": 131,
 		"name": "Bentzin Tutower Str.",
 		"points": [
 			{
@@ -4270,7 +4270,7 @@
 		]
 	},
 	{
-		"num": 132.0,
+		"num": 132,
 		"name": "Zemmin Hauptstr.",
 		"points": [
 			{
@@ -4309,7 +4309,7 @@
 		]
 	},
 	{
-		"num": 133.0,
+		"num": 133,
 		"name": "Spantekow Schulstr.",
 		"points": [
 			{
@@ -4347,7 +4347,7 @@
 		]
 	},
 	{
-		"num": 134.0,
+		"num": 134,
 		"name": "Landstr. Spantekow-Sarnow Fasanenhof",
 		"points": [
 			{
@@ -4393,7 +4393,7 @@
 		]
 	},
 	{
-		"num": 135.0,
+		"num": 135,
 		"name": "Landstr. Spantekow-Sarnow Drewelow",
 		"points": [
 			{
@@ -4426,7 +4426,7 @@
 		]
 	},
 	{
-		"num": 136.0,
+		"num": 136,
 		"name": "Landstr. Spantekow-Sarnow Amt",
 		"points": [
 			{
@@ -4484,7 +4484,7 @@
 		]
 	},
 	{
-		"num": 137.0,
+		"num": 137,
 		"name": "Gützkow Zum Kosenowsee Eastwards",
 		"points": [
 			{
@@ -4530,7 +4530,7 @@
 		]
 	},
 	{
-		"num": 138.0,
+		"num": 138,
 		"name": "Landstr. Nordpeene Penthin",
 		"points": [
 			{
@@ -4587,7 +4587,7 @@
 		]
 	},
 	{
-		"num": 139.0,
+		"num": 139,
 		"name": "Landstr. Nordpeene Lüssow",
 		"points": [
 			{
@@ -4644,7 +4644,7 @@
 		]
 	},
 	{
-		"num": 140.0,
+		"num": 140,
 		"name": "Landstr. Nordpeene Vitense",
 		"points": [
 			{
@@ -4665,7 +4665,7 @@
 		]
 	},
 	{
-		"num": 141.0,
+		"num": 141,
 		"name": "Landstr. Vitense-Schmatzin",
 		"points": [
 			{
@@ -4710,7 +4710,7 @@
 		]
 	},
 	{
-		"num": 142.0,
+		"num": 142,
 		"name": "Schmatzin Dorfstr. W",
 		"points": [
 			{
@@ -4734,7 +4734,7 @@
 		]
 	},
 	{
-		"num": 143.0,
+		"num": 143,
 		"name": "Schmatzin Dorfstr. S",
 		"points": [
 			{
@@ -4765,7 +4765,7 @@
 		]
 	},
 	{
-		"num": 144.0,
+		"num": 144,
 		"name": "Schmatzin Dorfstr. N",
 		"points": [
 			{
@@ -4793,7 +4793,7 @@
 		]
 	},
 	{
-		"num": 145.0,
+		"num": 145,
 		"name": "Landstr. Schmatzin-Ranzin S",
 		"points": [
 			{
@@ -4844,7 +4844,7 @@
 		]
 	},
 	{
-		"num": 146.0,
+		"num": 146,
 		"name": "Landstr. Schmatzin-Ranzin Middle",
 		"points": [
 			{
@@ -4889,7 +4889,7 @@
 		]
 	},
 	{
-		"num": 147.0,
+		"num": 147,
 		"name": "Landstr. Schmatzin-Ranzin North",
 		"points": [
 			{
@@ -4931,7 +4931,7 @@
 		]
 	},
 	{
-		"num": 148.0,
+		"num": 148,
 		"name": "Dambeck Chaussestr.",
 		"points": [
 			{
@@ -4967,7 +4967,7 @@
 		]
 	},
 	{
-		"num": 149.0,
+		"num": 149,
 		"name": "Thurow Chaussestr.",
 		"points": [
 			{
@@ -5006,7 +5006,7 @@
 		]
 	},
 	{
-		"num": 150.0,
+		"num": 150,
 		"name": "Anklam Leipziger Str. W",
 		"points": [
 			{
@@ -5028,7 +5028,7 @@
 		]
 	},
 	{
-		"num": 151.0,
+		"num": 151,
 		"name": "Anklam A.-Bebel-Str.",
 		"points": [
 			{
@@ -5053,7 +5053,7 @@
 		]
 	},
 	{
-		"num": 152.0,
+		"num": 152,
 		"name": "Anklam Priesterstr.",
 		"points": [
 			{
@@ -5077,7 +5077,7 @@
 		]
 	},
 	{
-		"num": 153.0,
+		"num": 153,
 		"name": "Anklam Priesterstr.",
 		"points": [
 			{
@@ -5117,7 +5117,7 @@
 		]
 	},
 	{
-		"num": 154.0,
+		"num": 154,
 		"name": "Anklam Demminer Landstr.",
 		"points": [
 			{
@@ -5154,7 +5154,7 @@
 		]
 	},
 	{
-		"num": 155.0,
+		"num": 155,
 		"name": "L199 Görke",
 		"points": [
 			{
@@ -5182,7 +5182,7 @@
 		]
 	},
 	{
-		"num": 156.0,
+		"num": 156,
 		"name": "Züssow Chausseestr. Outwards",
 		"points": [
 			{
@@ -5228,7 +5228,7 @@
 		]
 	},
 	{
-		"num": 157.0,
+		"num": 157,
 		"name": "Züssow Chausseestr. In Town",
 		"points": [
 			{
@@ -5254,7 +5254,7 @@
 		]
 	},
 	{
-		"num": 158.0,
+		"num": 158,
 		"name": "Züssow Schulstr S",
 		"points": [
 			{
@@ -5278,7 +5278,7 @@
 		]
 	},
 	{
-		"num": 160.0,
+		"num": 160,
 		"name": "Jarmen Dr.-Kohnert-Str.",
 		"points": [
 			{
@@ -5303,7 +5303,7 @@
 		]
 	},
 	{
-		"num": 161.0,
+		"num": 161,
 		"name": "Anklam Greifswalder Str.",
 		"points": [
 			{
@@ -5357,7 +5357,7 @@
 		]
 	},
 	{
-		"num": 162.0,
+		"num": 162,
 		"name": "Ziethen Dorfstr. Eastwards",
 		"points": [
 			{
@@ -5390,7 +5390,7 @@
 		]
 	},
 	{
-		"num": 163.0,
+		"num": 163,
 		"name": "Relzow Hauptstr. Westwards",
 		"points": [
 			{
@@ -5429,7 +5429,7 @@
 		]
 	},
 	{
-		"num": 164.0,
+		"num": 164,
 		"name": "Landstr. Schlatkow-Bünzow Westwards",
 		"points": [
 			{
@@ -5468,7 +5468,7 @@
 		]
 	},
 	{
-		"num": 165.0,
+		"num": 165,
 		"name": "Landstr. Schlatkow-Bünzow Bhf.",
 		"points": [
 			{
@@ -5504,7 +5504,7 @@
 		]
 	},
 	{
-		"num": 166.0,
+		"num": 166,
 		"name": "Landstr. Schlatkow-Bünzow Eastwards.",
 		"points": [
 			{
@@ -5537,7 +5537,7 @@
 		]
 	},
 	{
-		"num": 167.0,
+		"num": 167,
 		"name": "Landstr. Bünzow-Karlsburg S",
 		"points": [
 			{
@@ -5573,7 +5573,7 @@
 		]
 	},
 	{
-		"num": 168.0,
+		"num": 168,
 		"name": "Landstr. Bünzow-Karlsburg N",
 		"points": [
 			{
@@ -5609,7 +5609,7 @@
 		]
 	},
 	{
-		"num": 169.0,
+		"num": 169,
 		"name": "Karlsburg Schloßstr.",
 		"points": [
 			{
@@ -5633,7 +5633,7 @@
 		]
 	},
 	{
-		"num": 170.0,
+		"num": 170,
 		"name": "Karlsburg Schulstr.",
 		"points": [
 			{
@@ -5657,7 +5657,7 @@
 		]
 	},
 	{
-		"num": 171.0,
+		"num": 171,
 		"name": "Anklam Hospitalstr.",
 		"points": [
 			{
@@ -5694,7 +5694,7 @@
 		]
 	},
 	{
-		"num": 172.0,
+		"num": 172,
 		"name": "Anklam Pasewalker Str.",
 		"points": [
 			{
@@ -5744,7 +5744,7 @@
 		]
 	},
 	{
-		"num": 173.0,
+		"num": 173,
 		"name": "Anklam Pasewalker Allee Townwards",
 		"points": [
 			{
@@ -5775,7 +5775,7 @@
 		]
 	},
 	{
-		"num": 174.0,
+		"num": 174,
 		"name": "Anklam Pasewalker Allee Outwards",
 		"points": [
 			{
@@ -5796,7 +5796,7 @@
 		]
 	},
 	{
-		"num": 175.0,
+		"num": 175,
 		"name": "Ziethen Dorfstr. Chausseehaus",
 		"points": [
 			{
@@ -5826,7 +5826,7 @@
 		]
 	},
 	{
-		"num": 176.0,
+		"num": 176,
 		"name": "Landstr. Ziethen-Bünzow",
 		"points": [
 			{
@@ -5874,7 +5874,7 @@
 		]
 	},
 	{
-		"num": 177.0,
+		"num": 177,
 		"name": "Landstr. Kartlow-Schmarsow N",
 		"points": [
 			{
@@ -5913,7 +5913,7 @@
 		]
 	},
 	{
-		"num": 178.0,
+		"num": 178,
 		"name": "Landstr. Kartlow-Schmarsow S",
 		"points": [
 			{
@@ -5949,7 +5949,7 @@
 		]
 	},
 	{
-		"num": 179.0,
+		"num": 179,
 		"name": "Boldekow Alte Dorfstr. N",
 		"points": [
 			{
@@ -5985,7 +5985,7 @@
 		]
 	},
 	{
-		"num": 180.0,
+		"num": 180,
 		"name": "Boldekow Alte Dorfstr. S",
 		"points": [
 			{
@@ -6012,7 +6012,7 @@
 		]
 	},
 	{
-		"num": 181.0,
+		"num": 181,
 		"name": "Karlsburg Nepziner Weg",
 		"points": [
 			{
@@ -6057,7 +6057,7 @@
 		]
 	},
 	{
-		"num": 182.0,
+		"num": 182,
 		"name": "Züssow Waldstr.",
 		"points": [
 			{
@@ -6114,7 +6114,7 @@
 		]
 	},
 	{
-		"num": 183.0,
+		"num": 183,
 		"name": "Züssow Schulstr. N",
 		"points": [
 			{
@@ -6144,7 +6144,7 @@
 		]
 	},
 	{
-		"num": 184.0,
+		"num": 184,
 		"name": "Dennin Schlachthofstr.",
 		"points": [
 			{
@@ -6171,7 +6171,7 @@
 		]
 	},
 	{
-		"num": 185.0,
+		"num": 185,
 		"name": "Landstr. Dennin-Rebelow",
 		"points": [
 			{
@@ -6225,7 +6225,7 @@
 		]
 	},
 	{
-		"num": 186.0,
+		"num": 186,
 		"name": "Japenzin Feldweg",
 		"points": [
 			{
@@ -6252,7 +6252,7 @@
 		]
 	},
 	{
-		"num": 187.0,
+		"num": 187,
 		"name": "Japenzin Landgrabenstr.",
 		"points": [
 			{
@@ -6282,7 +6282,7 @@
 		]
 	},
 	{
-		"num": 188.0,
+		"num": 188,
 		"name": "Landstr. Vitense-Relzow Westwards",
 		"points": [
 			{
@@ -6333,7 +6333,7 @@
 		]
 	},
 	{
-		"num": 189.0,
+		"num": 189,
 		"name": "Landstr. Vitense-Relzow Middle",
 		"points": [
 			{
@@ -6381,7 +6381,7 @@
 		]
 	},
 	{
-		"num": 190.0,
+		"num": 190,
 		"name": "Landstr. Vitense-Relzow Eastwards",
 		"points": [
 			{
@@ -6420,7 +6420,7 @@
 		]
 	},
 	{
-		"num": 191.0,
+		"num": 191,
 		"name": "Boldekow Dorfstr",
 		"points": [
 			{
@@ -6455,7 +6455,7 @@
 		]
 	},
 	{
-		"num": 192.0,
+		"num": 192,
 		"name": "Landstr. Boldekow-Putzar",
 		"points": [
 			{
@@ -6506,7 +6506,7 @@
 		]
 	},
 	{
-		"num": 193.0,
+		"num": 193,
 		"name": "Putzar Dorfstr. Westwards",
 		"points": [
 			{
@@ -6536,7 +6536,7 @@
 		]
 	},
 	{
-		"num": 194.0,
+		"num": 194,
 		"name": "Putzar Dorfstr. Eastwards",
 		"points": [
 			{
@@ -6561,7 +6561,7 @@
 		]
 	},
 	{
-		"num": 195.0,
+		"num": 195,
 		"name": "Putzar Dorfstr. Northwards",
 		"points": [
 			{
@@ -6585,7 +6585,7 @@
 		]
 	},
 	{
-		"num": 196.0,
+		"num": 196,
 		"name": "Anklam Industriestr. Townwards",
 		"points": [
 			{
@@ -6639,7 +6639,7 @@
 		]
 	},
 	{
-		"num": 197.0,
+		"num": 197,
 		"name": "Schmarsow Hauptstr. N",
 		"points": [
 			{
@@ -6660,7 +6660,7 @@
 		]
 	},
 	{
-		"num": 198.0,
+		"num": 198,
 		"name": "Schmarsow Hauptstr. M",
 		"points": [
 			{
@@ -6684,7 +6684,7 @@
 		]
 	},
 	{
-		"num": 199.0,
+		"num": 199,
 		"name": "Landstr. Schmarsow-Ostener Holz",
 		"points": [
 			{
@@ -6721,7 +6721,7 @@
 		]
 	},
 	{
-		"num": 200.0,
+		"num": 200,
 		"name": "Landstr. Daberkow-Groß Below",
 		"points": [
 			{
@@ -6763,7 +6763,7 @@
 		]
 	},
 	{
-		"num": 201.0,
+		"num": 201,
 		"name": "Landstr. Groß Below-Klempenow Bridge",
 		"points": [
 			{
@@ -6796,7 +6796,7 @@
 		]
 	},
 	{
-		"num": 202.0,
+		"num": 202,
 		"name": "Klempenow Bridge",
 		"points": [
 			{
@@ -6814,7 +6814,7 @@
 		]
 	},
 	{
-		"num": 203.0,
+		"num": 203,
 		"name": "Landstr. Klempenow Bridge-Cross",
 		"points": [
 			{
@@ -6835,7 +6835,7 @@
 		]
 	},
 	{
-		"num": 204.0,
+		"num": 204,
 		"name": "Landstr. Klempenow Cross-Burow",
 		"points": [
 			{
@@ -6889,7 +6889,7 @@
 		]
 	},
 	{
-		"num": 205.0,
+		"num": 205,
 		"name": "Burow Weltziner Weg",
 		"points": [
 			{
@@ -6916,7 +6916,7 @@
 		]
 	},
 	{
-		"num": 206.0,
+		"num": 206,
 		"name": "Landstr. Burow-Weltzin",
 		"points": [
 			{
@@ -6949,7 +6949,7 @@
 		]
 	},
 	{
-		"num": 207.0,
+		"num": 207,
 		"name": "Burow Alte Dorfstr. E",
 		"points": [
 			{
@@ -6971,7 +6971,7 @@
 		]
 	},
 	{
-		"num": 208.0,
+		"num": 208,
 		"name": "Burow Alte Dorfstr. W",
 		"points": [
 			{
@@ -6992,7 +6992,7 @@
 		]
 	},
 	{
-		"num": 209.0,
+		"num": 209,
 		"name": "Burow Friedenstr.",
 		"points": [
 			{
@@ -7016,7 +7016,7 @@
 		]
 	},
 	{
-		"num": 210.0,
+		"num": 210,
 		"name": "Burow Neue Str.",
 		"points": [
 			{
@@ -7046,7 +7046,7 @@
 		]
 	},
 	{
-		"num": 211.0,
+		"num": 211,
 		"name": "Landstr. Klempenow Cross-Kölln",
 		"points": [
 			{
@@ -7091,7 +7091,7 @@
 		]
 	},
 	{
-		"num": 212.0,
+		"num": 212,
 		"name": "Landstr. Kölln-Wodarg",
 		"points": [
 			{
@@ -7127,7 +7127,7 @@
 		]
 	},
 	{
-		"num": 213.0,
+		"num": 213,
 		"name": "Landstr. Wodarg-Siedenbollentin",
 		"points": [
 			{
@@ -7172,7 +7172,7 @@
 		]
 	},
 	{
-		"num": 214.0,
+		"num": 214,
 		"name": "Siedenbollentin Am See N",
 		"points": [
 			{
@@ -7202,7 +7202,7 @@
 		]
 	},
 	{
-		"num": 215.0,
+		"num": 215,
 		"name": "Siedenbollentin Querstr. W",
 		"points": [
 			{
@@ -7235,7 +7235,7 @@
 		]
 	},
 	{
-		"num": 216.0,
+		"num": 216,
 		"name": "Siedenbollentin Fr.-Peters-Str. N",
 		"points": [
 			{
@@ -7262,7 +7262,7 @@
 		]
 	},
 	{
-		"num": 217.0,
+		"num": 217,
 		"name": "Siedenbollentin Lindenplatz",
 		"points": [
 			{
@@ -7289,7 +7289,7 @@
 		]
 	},
 	{
-		"num": 218.0,
+		"num": 218,
 		"name": "Siedenbollentin Am See M",
 		"points": [
 			{
@@ -7310,7 +7310,7 @@
 		]
 	},
 	{
-		"num": 219.0,
+		"num": 219,
 		"name": "Siedenbollentin Am See S",
 		"points": [
 			{
@@ -7334,7 +7334,7 @@
 		]
 	},
 	{
-		"num": 220.0,
+		"num": 220,
 		"name": "Siedenbollentin Fr.-Peters-Str. S",
 		"points": [
 			{
@@ -7361,7 +7361,7 @@
 		]
 	},
 	{
-		"num": 221.0,
+		"num": 221,
 		"name": "Siedenbollentin Poststr.",
 		"points": [
 			{
@@ -7385,7 +7385,7 @@
 		]
 	},
 	{
-		"num": 222.0,
+		"num": 222,
 		"name": "Siedenbollentin Silbermoor",
 		"points": [
 			{
@@ -7406,7 +7406,7 @@
 		]
 	},
 	{
-		"num": 223.0,
+		"num": 223,
 		"name": "Landstr. Siedenbollentin-Bridge",
 		"points": [
 			{
@@ -7451,7 +7451,7 @@
 		]
 	},
 	{
-		"num": 224.0,
+		"num": 224,
 		"name": "Siedenbollentin Bridge",
 		"points": [
 			{
@@ -7469,7 +7469,7 @@
 		]
 	},
 	{
-		"num": 225.0,
+		"num": 225,
 		"name": "Landstr. Siedenbollentin Bridge-Cross",
 		"points": [
 			{
@@ -7496,7 +7496,7 @@
 		]
 	},
 	{
-		"num": 226.0,
+		"num": 226,
 		"name": "Schwanbeck Friedl. Str. Westwards",
 		"points": [
 			{
@@ -7530,7 +7530,7 @@
 		]
 	},
 	{
-		"num": 227.0,
+		"num": 227,
 		"name": "Blesewitz Feldweg Eastwards",
 		"points": [
 			{
@@ -7561,7 +7561,7 @@
 		]
 	},
 	{
-		"num": 228.0,
+		"num": 228,
 		"name": "Schwanbeck Friedl. Str. Eastwards",
 		"points": [
 			{
@@ -7603,7 +7603,7 @@
 		]
 	},
 	{
-		"num": 229.0,
+		"num": 229,
 		"name": "Ramelow Western Bridge",
 		"hide": true,
 		"points": [
@@ -7622,7 +7622,7 @@
 		]
 	},
 	{
-		"num": 230.0,
+		"num": 230,
 		"name": "Ramelow F.-Bachert-Str.",
 		"points": [
 			{
@@ -7652,7 +7652,7 @@
 		]
 	},
 	{
-		"num": 231.0,
+		"num": 231,
 		"name": "Bartow Dorfstr.",
 		"points": [
 			{
@@ -7682,7 +7682,7 @@
 		]
 	},
 	{
-		"num": 232.0,
+		"num": 232,
 		"name": "Bartow Ringstr.",
 		"points": [
 			{
@@ -7709,7 +7709,7 @@
 		]
 	},
 	{
-		"num": 233.0,
+		"num": 233,
 		"name": "Bartow Pfalzer Weg",
 		"points": [
 			{
@@ -7748,7 +7748,7 @@
 		]
 	},
 	{
-		"num": 234.0,
+		"num": 234,
 		"name": "Schmarsow Feldstr. W",
 		"points": [
 			{
@@ -7775,7 +7775,7 @@
 		]
 	},
 	{
-		"num": 235.0,
+		"num": 235,
 		"name": "Schmarsow Feldstr. E",
 		"points": [
 			{
@@ -7802,7 +7802,7 @@
 		]
 	},
 	{
-		"num": 236.0,
+		"num": 236,
 		"name": "Schmarsow Oststr.",
 		"points": [
 			{
@@ -7842,7 +7842,7 @@
 		]
 	},
 	{
-		"num": 237.0,
+		"num": 237,
 		"name": "Landstr. Ostener Holz-Neu Tellin",
 		"points": [
 			{
@@ -7887,7 +7887,7 @@
 		]
 	},
 	{
-		"num": 238.0,
+		"num": 238,
 		"name": "Landstr. Ostener Holz-Neu Tellin",
 		"points": [
 			{
@@ -7935,7 +7935,7 @@
 		]
 	},
 	{
-		"num": 239.0,
+		"num": 239,
 		"name": "Karlsburg Gartenstr.",
 		"points": [
 			{
@@ -7959,7 +7959,7 @@
 		]
 	},
 	{
-		"num": 240.0,
+		"num": 240,
 		"name": "Karlsburg Schulstr.",
 		"points": [
 			{
@@ -8004,7 +8004,7 @@
 		]
 	},
 	{
-		"num": 241.0,
+		"num": 241,
 		"name": "Iven Waldstr. Townwards",
 		"points": [
 			{
@@ -8052,7 +8052,7 @@
 		]
 	},
 	{
-		"num": 242.0,
+		"num": 242,
 		"name": "Landstr. Iven-Krien",
 		"points": [
 			{
@@ -8094,7 +8094,7 @@
 		]
 	},
 	{
-		"num": 244.0,
+		"num": 244,
 		"name": "Kartlow Dorfstr. W",
 		"points": [
 			{
@@ -8121,7 +8121,7 @@
 		]
 	},
 	{
-		"num": 245.0,
+		"num": 245,
 		"name": "Kartlow Dorfstr. M",
 		"points": [
 			{
@@ -8163,7 +8163,7 @@
 		]
 	},
 	{
-		"num": 246.0,
+		"num": 246,
 		"name": "Kartlow Dorfstr. E",
 		"points": [
 			{
@@ -8199,7 +8199,7 @@
 		]
 	},
 	{
-		"num": 247.0,
+		"num": 247,
 		"name": "Völschow Dorfstr. S",
 		"points": [
 			{
@@ -8238,7 +8238,7 @@
 		]
 	},
 	{
-		"num": 248.0,
+		"num": 248,
 		"name": "Landstr. Völschow-Krusenkrien",
 		"points": [
 			{
@@ -8265,7 +8265,7 @@
 		]
 	},
 	{
-		"num": 249.0,
+		"num": 249,
 		"name": "Iven Janower Weg",
 		"points": [
 			{
@@ -8289,7 +8289,7 @@
 		]
 	},
 	{
-		"num": 250.0,
+		"num": 250,
 		"name": "Janow Forsthausweg",
 		"points": [
 			{
@@ -8313,7 +8313,7 @@
 		]
 	},
 	{
-		"num": 251.0,
+		"num": 251,
 		"name": "Janow Feldweg",
 		"points": [
 			{
@@ -8334,7 +8334,7 @@
 		]
 	},
 	{
-		"num": 252.0,
+		"num": 252,
 		"name": "Jagetzow Waldweg",
 		"points": [
 			{
@@ -8382,7 +8382,7 @@
 		]
 	},
 	{
-		"num": 253.0,
+		"num": 253,
 		"name": "Landstr. Gramzow",
 		"points": [
 			{
@@ -8421,7 +8421,7 @@
 		]
 	},
 	{
-		"num": 254.0,
+		"num": 254,
 		"name": "Landstr. Krusenkrien",
 		"points": [
 			{
@@ -8466,7 +8466,7 @@
 		]
 	},
 	{
-		"num": 255.0,
+		"num": 255,
 		"name": "Landstr. Ziegelei-Beseritz",
 		"points": [
 			{
@@ -8505,7 +8505,7 @@
 		]
 	},
 	{
-		"num": 256.0,
+		"num": 256,
 		"name": "Beseritz Dorfkreis N",
 		"points": [
 			{
@@ -8541,7 +8541,7 @@
 		]
 	},
 	{
-		"num": 257.0,
+		"num": 257,
 		"name": "Beseritz Dorfkreis N",
 		"points": [
 			{
@@ -8583,7 +8583,7 @@
 		]
 	},
 	{
-		"num": 258.0,
+		"num": 258,
 		"name": "Beseritz Dahlener Str. N",
 		"points": [
 			{
@@ -8607,7 +8607,7 @@
 		]
 	},
 	{
-		"num": 259.0,
+		"num": 259,
 		"name": "Beseritz Dahlener Str. S",
 		"points": [
 			{
@@ -8623,7 +8623,7 @@
 		]
 	},
 	{
-		"num": 260.0,
+		"num": 260,
 		"name": "Landstr. Beseritz-Schwanbek E",
 		"points": [
 			{
@@ -8662,7 +8662,7 @@
 		]
 	},
 	{
-		"num": 261.0,
+		"num": 261,
 		"name": "Landstr. Beseritz-Schwanbek W",
 		"points": [
 			{
@@ -8704,7 +8704,7 @@
 		]
 	},
 	{
-		"num": 262.0,
+		"num": 262,
 		"name": "Schmarsow Bahnhofstr. E",
 		"points": [
 			{
@@ -8750,7 +8750,7 @@
 		]
 	},
 	{
-		"num": 263.0,
+		"num": 263,
 		"name": "Str. Am Quilower Bach",
 		"points": [
 			{
@@ -8805,7 +8805,7 @@
 		]
 	},
 	{
-		"num": 264.0,
+		"num": 264,
 		"name": "Schmarsow Bridge Road",
 		"points": [
 			{
@@ -8835,7 +8835,7 @@
 		]
 	},
 	{
-		"num": 265.0,
+		"num": 265,
 		"name": "Schmarsow Bridge Road",
 		"hide": true,
 		"points": [
@@ -8857,7 +8857,7 @@
 		]
 	},
 	{
-		"num": 266.0,
+		"num": 266,
 		"name": "Hohenmoekcer Road N",
 		"points": [
 			{
@@ -8955,7 +8955,7 @@
 		]
 	},
 	{
-		"num": 267.0,
+		"num": 267,
 		"name": "Hohenmoekcer Road S",
 		"points": [
 			{
@@ -9001,7 +9001,7 @@
 		]
 	},
 	{
-		"num": 268.0,
+		"num": 268,
 		"name": "Wusseken Lake-Rossin",
 		"points": [
 			{
@@ -9071,7 +9071,7 @@
 		]
 	},
 	{
-		"num": 269.0,
+		"num": 269,
 		"name": "Rossin Dorfstr. W",
 		"points": [
 			{
@@ -9097,7 +9097,7 @@
 		]
 	},
 	{
-		"num": 270.0,
+		"num": 270,
 		"name": "Rossin Dorfstr. M",
 		"points": [
 			{
@@ -9135,7 +9135,7 @@
 		]
 	},
 	{
-		"num": 271.0,
+		"num": 271,
 		"name": "Rossin Ringstr. E",
 		"points": [
 			{
@@ -9185,7 +9185,7 @@
 		]
 	},
 	{
-		"num": 272.0,
+		"num": 272,
 		"name": "Rossin Ringstr. W",
 		"points": [
 			{
@@ -9209,7 +9209,7 @@
 		]
 	},
 	{
-		"num": 273.0,
+		"num": 273,
 		"name": "Rossin Feldstr.",
 		"points": [
 			{
@@ -9230,7 +9230,7 @@
 		]
 	},
 	{
-		"num": 274.0,
+		"num": 274,
 		"name": "Rossin Südl. Weg",
 		"points": [
 			{
@@ -9289,7 +9289,7 @@
 		]
 	},
 	{
-		"num": 275.0,
+		"num": 275,
 		"name": "Züssow Kirchweg",
 		"points": [
 			{
@@ -9316,7 +9316,7 @@
 		]
 	},
 	{
-		"num": 276.0,
+		"num": 276,
 		"name": "Züssow Pappelallee",
 		"points": [
 			{
@@ -9354,7 +9354,7 @@
 		]
 	},
 	{
-		"num": 277.0,
+		"num": 277,
 		"name": "Züssow Wiesenstr.",
 		"points": [
 			{
@@ -9416,7 +9416,7 @@
 		]
 	},
 	{
-		"num": 278.0,
+		"num": 278,
 		"name": "Gützkow Greifswalder Str. E",
 		"points": [
 			{
@@ -9442,7 +9442,7 @@
 		]
 	},
 	{
-		"num": 279.0,
+		"num": 279,
 		"name": "Gützkow Greifswalder Str. W",
 		"points": [
 			{
@@ -9501,7 +9501,7 @@
 		]
 	},
 	{
-		"num": 280.0,
+		"num": 280,
 		"name": "Gützkow Am Kleinbahnhof",
 		"points": [
 			{
@@ -9532,7 +9532,7 @@
 		]
 	},
 	{
-		"num": 281.0,
+		"num": 281,
 		"name": "Züssow Kleinbahnweg",
 		"points": [
 			{
@@ -9559,7 +9559,7 @@
 		]
 	},
 	{
-		"num": 282.0,
+		"num": 282,
 		"name": "Jarmen-Zarrenthin Outwards",
 		"points": [
 			{
@@ -9617,7 +9617,7 @@
 		]
 	},
 	{
-		"num": 283.0,
+		"num": 283,
 		"name": "Jarmen Zuckerfabrik",
 		"points": [
 			{
@@ -9652,7 +9652,7 @@
 		]
 	},
 	{
-		"num": 284.0,
+		"num": 284,
 		"name": "Anklam Zuckerfabr. Ladeweg",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -9683,7 +9683,7 @@
 		]
 	},
 	{
-		"num": 285.0,
+		"num": 285,
 		"name": "Anklam Zuckerfabr. Parkweg",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -9729,7 +9729,7 @@
 		]
 	},
 	{
-		"num": 286.0,
+		"num": 286,
 		"name": "Anklam Zuckerfabr. Depotweg",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -9755,7 +9755,7 @@
 		]
 	},
 	{
-		"num": 287.0,
+		"num": 287,
 		"name": "Sarnow Hofstr.",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -9816,7 +9816,7 @@
 		]
 	},
 	{
-		"num": 288.0,
+		"num": 288,
 		"name": "Seeweg",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -10171,7 +10171,7 @@
 		]
 	},
 	{
-		"num": 300.0,
+		"num": 300,
 		"name": "Krusenkrien–Crien",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -10205,7 +10205,7 @@
 		]
 	},
 	{
-		"num": 301.0,
+		"num": 301,
 		"name": "Crien western entrance",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -10229,7 +10229,7 @@
 		]
 	},
 	{
-		"num": 302.0,
+		"num": 302,
 		"name": "Crien western farm lane",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -10255,7 +10255,7 @@
 		]
 	},
 	{
-		"num": 303.0,
+		"num": 303,
 		"name": "Crien village loop north",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -10284,7 +10284,7 @@
 		]
 	},
 	{
-		"num": 304.0,
+		"num": 304,
 		"name": "Crien village loop east",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -10308,7 +10308,7 @@
 		]
 	},
 	{
-		"num": 305.0,
+		"num": 305,
 		"name": "Crien village loop south",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -10337,7 +10337,7 @@
 		]
 	},
 	{
-		"num": 306.0,
+		"num": 306,
 		"name": "Crien–Medow",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -10376,7 +10376,7 @@
 		]
 	},
 	{
-		"num": 307.0,
+		"num": 307,
 		"name": "Crien southern approach",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -10405,7 +10405,7 @@
 		]
 	},
 	{
-		"num": 308.0,
+		"num": 308,
 		"name": "Crien–Iven junction",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -10434,7 +10434,7 @@
 		]
 	},
 	{
-		"num": 309.0,
+		"num": 309,
 		"name": "Crien southern lane",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -10460,7 +10460,7 @@
 		]
 	},
 	{
-		"num": 310.0,
+		"num": 310,
 		"name": "Gut Crien access",
 		"type": "rural_road",
 		"autosmooth": false,

@@ -1,6 +1,6 @@
 [
 	{
-		"num": 1.0,
+		"num": 1,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -74,7 +74,7 @@
 		]
 	},
 	{
-		"num": 2.0,
+		"num": 2,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -120,7 +120,7 @@
 		]
 	},
 	{
-		"num": 3.0,
+		"num": 3,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -159,7 +159,7 @@
 		]
 	},
 	{
-		"num": 4.0,
+		"num": 4,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -198,7 +198,7 @@
 		]
 	},
 	{
-		"num": 5.0,
+		"num": 5,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -237,7 +237,7 @@
 		]
 	},
 	{
-		"num": 6.0,
+		"num": 6,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -286,7 +286,7 @@
 		]
 	},
 	{
-		"num": 7.0,
+		"num": 7,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -315,7 +315,7 @@
 		]
 	},
 	{
-		"num": 8.0,
+		"num": 8,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -354,7 +354,7 @@
 		]
 	},
 	{
-		"num": 9.0,
+		"num": 9,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -423,7 +423,7 @@
 		]
 	},
 	{
-		"num": 10.0,
+		"num": 10,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -462,7 +462,7 @@
 		]
 	},
 	{
-		"num": 11.0,
+		"num": 11,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -496,7 +496,7 @@
 		]
 	},
 	{
-		"num": 12.0,
+		"num": 12,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -545,7 +545,7 @@
 		]
 	},
 	{
-		"num": 13.0,
+		"num": 13,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -626,7 +626,7 @@
 		]
 	},
 	{
-		"num": 14.0,
+		"num": 14,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -655,7 +655,7 @@
 		]
 	},
 	{
-		"num": 15.0,
+		"num": 15,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -699,7 +699,7 @@
 		]
 	},
 	{
-		"num": 16.0,
+		"num": 16,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -798,7 +798,7 @@
 		]
 	},
 	{
-		"num": 17.0,
+		"num": 17,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -822,7 +822,7 @@
 		]
 	},
 	{
-		"num": 18.0,
+		"num": 18,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -851,7 +851,7 @@
 		]
 	},
 	{
-		"num": 19.0,
+		"num": 19,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -880,7 +880,7 @@
 		]
 	},
 	{
-		"num": 20.0,
+		"num": 20,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -904,7 +904,7 @@
 		]
 	},
 	{
-		"num": 21.0,
+		"num": 21,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -973,7 +973,7 @@
 		]
 	},
 	{
-		"num": 22.0,
+		"num": 22,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -1047,7 +1047,7 @@
 		]
 	},
 	{
-		"num": 23.0,
+		"num": 23,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -1136,7 +1136,7 @@
 		]
 	},
 	{
-		"num": 24.0,
+		"num": 24,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -1240,7 +1240,7 @@
 		]
 	},
 	{
-		"num": 25.0,
+		"num": 25,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -1299,7 +1299,7 @@
 		]
 	},
 	{
-		"num": 26.0,
+		"num": 26,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -1348,7 +1348,7 @@
 		]
 	},
 	{
-		"num": 27.0,
+		"num": 27,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -1407,7 +1407,7 @@
 		]
 	},
 	{
-		"num": 28.0,
+		"num": 28,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -1471,7 +1471,7 @@
 		]
 	},
 	{
-		"num": 29.0,
+		"num": 29,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -1495,7 +1495,7 @@
 		]
 	},
 	{
-		"num": 30.0,
+		"num": 30,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -1534,7 +1534,7 @@
 		]
 	},
 	{
-		"num": 31.0,
+		"num": 31,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -1578,7 +1578,7 @@
 		]
 	},
 	{
-		"num": 32.0,
+		"num": 32,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -1617,7 +1617,7 @@
 		]
 	},
 	{
-		"num": 33.0,
+		"num": 33,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -1646,7 +1646,7 @@
 		]
 	},
 	{
-		"num": 34.0,
+		"num": 34,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -1705,7 +1705,7 @@
 		]
 	},
 	{
-		"num": 35.0,
+		"num": 35,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -1734,7 +1734,7 @@
 		]
 	},
 	{
-		"num": 36.0,
+		"num": 36,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -1758,7 +1758,7 @@
 		]
 	},
 	{
-		"num": 37.0,
+		"num": 37,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -1787,7 +1787,7 @@
 		]
 	},
 	{
-		"num": 38.0,
+		"num": 38,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -1816,7 +1816,7 @@
 		]
 	},
 	{
-		"num": 39.0,
+		"num": 39,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -1840,7 +1840,7 @@
 		]
 	},
 	{
-		"num": 40.0,
+		"num": 40,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -1879,7 +1879,7 @@
 		]
 	},
 	{
-		"num": 41.0,
+		"num": 41,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -1928,7 +1928,7 @@
 		]
 	},
 	{
-		"num": 42.0,
+		"num": 42,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -1967,7 +1967,7 @@
 		]
 	},
 	{
-		"num": 43.0,
+		"num": 43,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -1996,7 +1996,7 @@
 		]
 	},
 	{
-		"num": 44.0,
+		"num": 44,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -2075,7 +2075,7 @@
 		]
 	},
 	{
-		"num": 45.0,
+		"num": 45,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -2114,7 +2114,7 @@
 		]
 	},
 	{
-		"num": 46.0,
+		"num": 46,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -2188,7 +2188,7 @@
 		]
 	},
 	{
-		"num": 47.0,
+		"num": 47,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -2232,7 +2232,7 @@
 		]
 	},
 	{
-		"num": 48.0,
+		"num": 48,
 		"name": "Landstr. Rambin-Kasselwitz",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -2296,7 +2296,7 @@
 		]
 	},
 	{
-		"num": 49.0,
+		"num": 49,
 		"name": "Landstr. Samtens-Kasselwitz",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -2360,7 +2360,7 @@
 		]
 	},
 	{
-		"num": 50.0,
+		"num": 50,
 		"name": "Samtens Stralsunder Str.",
 		"type": "cobblestone_road",
 		"autosmooth": true,
@@ -2389,7 +2389,7 @@
 		]
 	},
 	{
-		"num": 51.0,
+		"num": 51,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -2418,7 +2418,7 @@
 		]
 	},
 	{
-		"num": 52.0,
+		"num": 52,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -2452,7 +2452,7 @@
 		]
 	},
 	{
-		"num": 53.0,
+		"num": 53,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -2481,7 +2481,7 @@
 		]
 	},
 	{
-		"num": 54.0,
+		"num": 54,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -2525,7 +2525,7 @@
 		]
 	},
 	{
-		"num": 55.0,
+		"num": 55,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -2574,7 +2574,7 @@
 		]
 	},
 	{
-		"num": 56.0,
+		"num": 56,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -2598,7 +2598,7 @@
 		]
 	},
 	{
-		"num": 57.0,
+		"num": 57,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -2642,7 +2642,7 @@
 		]
 	},
 	{
-		"num": 58.0,
+		"num": 58,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -2736,7 +2736,7 @@
 		]
 	},
 	{
-		"num": 59.0,
+		"num": 59,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -2785,7 +2785,7 @@
 		]
 	},
 	{
-		"num": 60.0,
+		"num": 60,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -2846,7 +2846,7 @@
 		]
 	},
 	{
-		"num": 61.0,
+		"num": 61,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -2870,7 +2870,7 @@
 		]
 	},
 	{
-		"num": 62.0,
+		"num": 62,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -2904,7 +2904,7 @@
 		]
 	},
 	{
-		"num": 63.0,
+		"num": 63,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -2938,7 +2938,7 @@
 		]
 	},
 	{
-		"num": 64.0,
+		"num": 64,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -3002,7 +3002,7 @@
 		]
 	},
 	{
-		"num": 65.0,
+		"num": 65,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -3041,7 +3041,7 @@
 		]
 	},
 	{
-		"num": 66.0,
+		"num": 66,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -3075,7 +3075,7 @@
 		]
 	},
 	{
-		"num": 67.0,
+		"num": 67,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -3114,7 +3114,7 @@
 		]
 	},
 	{
-		"num": 68.0,
+		"num": 68,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -3143,7 +3143,7 @@
 		]
 	},
 	{
-		"num": 69.0,
+		"num": 69,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -3207,7 +3207,7 @@
 		]
 	},
 	{
-		"num": 70.0,
+		"num": 70,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -3256,7 +3256,7 @@
 		]
 	},
 	{
-		"num": 71.0,
+		"num": 71,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -3315,7 +3315,7 @@
 		]
 	},
 	{
-		"num": 72.0,
+		"num": 72,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -3399,7 +3399,7 @@
 		]
 	},
 	{
-		"num": 73.0,
+		"num": 73,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -3428,7 +3428,7 @@
 		]
 	},
 	{
-		"num": 74.0,
+		"num": 74,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -3467,7 +3467,7 @@
 		]
 	},
 	{
-		"num": 75.0,
+		"num": 75,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -3501,7 +3501,7 @@
 		]
 	},
 	{
-		"num": 76.0,
+		"num": 76,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -3535,7 +3535,7 @@
 		]
 	},
 	{
-		"num": 77.0,
+		"num": 77,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -3624,7 +3624,7 @@
 		]
 	},
 	{
-		"num": 78.0,
+		"num": 78,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -3678,7 +3678,7 @@
 		]
 	},
 	{
-		"num": 79.0,
+		"num": 79,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -3707,7 +3707,7 @@
 		]
 	},
 	{
-		"num": 80.0,
+		"num": 80,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -3741,7 +3741,7 @@
 		]
 	},
 	{
-		"num": 81.0,
+		"num": 81,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -3775,7 +3775,7 @@
 		]
 	},
 	{
-		"num": 82.0,
+		"num": 82,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -3804,7 +3804,7 @@
 		]
 	},
 	{
-		"num": 83.0,
+		"num": 83,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -3828,7 +3828,7 @@
 		]
 	},
 	{
-		"num": 84.0,
+		"num": 84,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -3867,7 +3867,7 @@
 		]
 	},
 	{
-		"num": 85.0,
+		"num": 85,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -3891,7 +3891,7 @@
 		]
 	},
 	{
-		"num": 86.0,
+		"num": 86,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -3915,7 +3915,7 @@
 		]
 	},
 	{
-		"num": 87.0,
+		"num": 87,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -3989,7 +3989,7 @@
 		]
 	},
 	{
-		"num": 88.0,
+		"num": 88,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -4015,7 +4015,7 @@
 		]
 	},
 	{
-		"num": 89.0,
+		"num": 89,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -4069,7 +4069,7 @@
 		]
 	},
 	{
-		"num": 90.0,
+		"num": 90,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -4128,7 +4128,7 @@
 		]
 	},
 	{
-		"num": 91.0,
+		"num": 91,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -4154,7 +4154,7 @@
 		]
 	},
 	{
-		"num": 92.0,
+		"num": 92,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -4228,7 +4228,7 @@
 		]
 	},
 	{
-		"num": 93.0,
+		"num": 93,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -4257,7 +4257,7 @@
 		]
 	},
 	{
-		"num": 94.0,
+		"num": 94,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -4286,7 +4286,7 @@
 		]
 	},
 	{
-		"num": 95.0,
+		"num": 95,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -4315,7 +4315,7 @@
 		]
 	},
 	{
-		"num": 96.0,
+		"num": 96,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -4359,7 +4359,7 @@
 		]
 	},
 	{
-		"num": 97.0,
+		"num": 97,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -4393,7 +4393,7 @@
 		]
 	},
 	{
-		"num": 98.0,
+		"num": 98,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -4427,7 +4427,7 @@
 		]
 	},
 	{
-		"num": 99.0,
+		"num": 99,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -4476,7 +4476,7 @@
 		]
 	},
 	{
-		"num": 100.0,
+		"num": 100,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -4520,7 +4520,7 @@
 		]
 	},
 	{
-		"num": 101.0,
+		"num": 101,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -4579,7 +4579,7 @@
 		]
 	},
 	{
-		"num": 102.0,
+		"num": 102,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -4653,7 +4653,7 @@
 		]
 	},
 	{
-		"num": 103.0,
+		"num": 103,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -4697,7 +4697,7 @@
 		]
 	},
 	{
-		"num": 104.0,
+		"num": 104,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -4731,7 +4731,7 @@
 		]
 	},
 	{
-		"num": 105.0,
+		"num": 105,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -4765,7 +4765,7 @@
 		]
 	},
 	{
-		"num": 106.0,
+		"num": 106,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -4799,7 +4799,7 @@
 		]
 	},
 	{
-		"num": 107.0,
+		"num": 107,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -4868,7 +4868,7 @@
 		]
 	},
 	{
-		"num": 108.0,
+		"num": 108,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -4932,7 +4932,7 @@
 		]
 	},
 	{
-		"num": 109.0,
+		"num": 109,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -4966,7 +4966,7 @@
 		]
 	},
 	{
-		"num": 110.0,
+		"num": 110,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -4990,7 +4990,7 @@
 		]
 	},
 	{
-		"num": 111.0,
+		"num": 111,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -5069,7 +5069,7 @@
 		]
 	},
 	{
-		"num": 112.0,
+		"num": 112,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -5138,7 +5138,7 @@
 		]
 	},
 	{
-		"num": 113.0,
+		"num": 113,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -5182,7 +5182,7 @@
 		]
 	},
 	{
-		"num": 114.0,
+		"num": 114,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -5211,7 +5211,7 @@
 		]
 	},
 	{
-		"num": 115.0,
+		"num": 115,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -5250,7 +5250,7 @@
 		]
 	},
 	{
-		"num": 116.0,
+		"num": 116,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -5294,7 +5294,7 @@
 		]
 	},
 	{
-		"num": 117.0,
+		"num": 117,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -5333,7 +5333,7 @@
 		]
 	},
 	{
-		"num": 118.0,
+		"num": 118,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -5372,7 +5372,7 @@
 		]
 	},
 	{
-		"num": 119.0,
+		"num": 119,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -5411,7 +5411,7 @@
 		]
 	},
 	{
-		"num": 120.0,
+		"num": 120,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -5465,7 +5465,7 @@
 		]
 	},
 	{
-		"num": 121.0,
+		"num": 121,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -5509,7 +5509,7 @@
 		]
 	},
 	{
-		"num": 122.0,
+		"num": 122,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -5568,7 +5568,7 @@
 		]
 	},
 	{
-		"num": 123.0,
+		"num": 123,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -5627,7 +5627,7 @@
 		]
 	},
 	{
-		"num": 124.0,
+		"num": 124,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -5681,7 +5681,7 @@
 		]
 	},
 	{
-		"num": 125.0,
+		"num": 125,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -5720,7 +5720,7 @@
 		]
 	},
 	{
-		"num": 126.0,
+		"num": 126,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -5754,7 +5754,7 @@
 		]
 	},
 	{
-		"num": 127.0,
+		"num": 127,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -5818,7 +5818,7 @@
 		]
 	},
 	{
-		"num": 128.0,
+		"num": 128,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -5882,7 +5882,7 @@
 		]
 	},
 	{
-		"num": 129.0,
+		"num": 129,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -5926,7 +5926,7 @@
 		]
 	},
 	{
-		"num": 130.0,
+		"num": 130,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -6000,7 +6000,7 @@
 		]
 	},
 	{
-		"num": 131.0,
+		"num": 131,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -6044,7 +6044,7 @@
 		]
 	},
 	{
-		"num": 132.0,
+		"num": 132,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -6073,7 +6073,7 @@
 		]
 	},
 	{
-		"num": 133.0,
+		"num": 133,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -6107,7 +6107,7 @@
 		]
 	},
 	{
-		"num": 134.0,
+		"num": 134,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -6141,7 +6141,7 @@
 		]
 	},
 	{
-		"num": 135.0,
+		"num": 135,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -6200,7 +6200,7 @@
 		]
 	},
 	{
-		"num": 136.0,
+		"num": 136,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -6234,7 +6234,7 @@
 		]
 	},
 	{
-		"num": 137.0,
+		"num": 137,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -6273,7 +6273,7 @@
 		]
 	},
 	{
-		"num": 138.0,
+		"num": 138,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -6317,7 +6317,7 @@
 		]
 	},
 	{
-		"num": 139.0,
+		"num": 139,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -6376,7 +6376,7 @@
 		]
 	},
 	{
-		"num": 140.0,
+		"num": 140,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -6420,7 +6420,7 @@
 		]
 	},
 	{
-		"num": 141.0,
+		"num": 141,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -6444,7 +6444,7 @@
 		]
 	},
 	{
-		"num": 142.0,
+		"num": 142,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -6473,7 +6473,7 @@
 		]
 	},
 	{
-		"num": 143.0,
+		"num": 143,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -6527,7 +6527,7 @@
 		]
 	},
 	{
-		"num": 144.0,
+		"num": 144,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -6571,7 +6571,7 @@
 		]
 	},
 	{
-		"num": 145.0,
+		"num": 145,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -6610,7 +6610,7 @@
 		]
 	},
 	{
-		"num": 146.0,
+		"num": 146,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -6654,7 +6654,7 @@
 		]
 	},
 	{
-		"num": 147.0,
+		"num": 147,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -6693,7 +6693,7 @@
 		]
 	},
 	{
-		"num": 148.0,
+		"num": 148,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -6747,7 +6747,7 @@
 		]
 	},
 	{
-		"num": 149.0,
+		"num": 149,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -6791,7 +6791,7 @@
 		]
 	},
 	{
-		"num": 150.0,
+		"num": 150,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -6830,7 +6830,7 @@
 		]
 	},
 	{
-		"num": 151.0,
+		"num": 151,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -6864,7 +6864,7 @@
 		]
 	},
 	{
-		"num": 152.0,
+		"num": 152,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -6898,7 +6898,7 @@
 		]
 	},
 	{
-		"num": 153.0,
+		"num": 153,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -6932,7 +6932,7 @@
 		]
 	},
 	{
-		"num": 154.0,
+		"num": 154,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -6971,7 +6971,7 @@
 		]
 	},
 	{
-		"num": 155.0,
+		"num": 155,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -7015,7 +7015,7 @@
 		]
 	},
 	{
-		"num": 156.0,
+		"num": 156,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -7046,7 +7046,7 @@
 		]
 	},
 	{
-		"num": 157.0,
+		"num": 157,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -7087,7 +7087,7 @@
 		]
 	},
 	{
-		"num": 158.0,
+		"num": 158,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -7138,7 +7138,7 @@
 		]
 	},
 	{
-		"num": 159.0,
+		"num": 159,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -7172,7 +7172,7 @@
 		]
 	},
 	{
-		"num": 160.0,
+		"num": 160,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -7211,7 +7211,7 @@
 		]
 	},
 	{
-		"num": 161.0,
+		"num": 161,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -7265,7 +7265,7 @@
 		]
 	},
 	{
-		"num": 162.0,
+		"num": 162,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -7344,7 +7344,7 @@
 		]
 	},
 	{
-		"num": 163.0,
+		"num": 163,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -7425,7 +7425,7 @@
 		]
 	},
 	{
-		"num": 164.0,
+		"num": 164,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -7499,7 +7499,7 @@
 		]
 	},
 	{
-		"num": 165.0,
+		"num": 165,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -7553,7 +7553,7 @@
 		]
 	},
 	{
-		"num": 166.0,
+		"num": 166,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -7597,7 +7597,7 @@
 		]
 	},
 	{
-		"num": 167.0,
+		"num": 167,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -7636,7 +7636,7 @@
 		]
 	},
 	{
-		"num": 168.0,
+		"num": 168,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -7725,7 +7725,7 @@
 		]
 	},
 	{
-		"num": 169.0,
+		"num": 169,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -7819,7 +7819,7 @@
 		]
 	},
 	{
-		"num": 170.0,
+		"num": 170,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -7858,7 +7858,7 @@
 		]
 	},
 	{
-		"num": 171.0,
+		"num": 171,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -7924,7 +7924,7 @@
 		]
 	},
 	{
-		"num": 172.0,
+		"num": 172,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -7963,7 +7963,7 @@
 		]
 	},
 	{
-		"num": 173.0,
+		"num": 173,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -7997,7 +7997,7 @@
 		]
 	},
 	{
-		"num": 174.0,
+		"num": 174,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -8048,7 +8048,7 @@
 		]
 	},
 	{
-		"num": 175.0,
+		"num": 175,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -8079,7 +8079,7 @@
 		]
 	},
 	{
-		"num": 176.0,
+		"num": 176,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -8153,7 +8153,7 @@
 		]
 	},
 	{
-		"num": 177.0,
+		"num": 177,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -8247,7 +8247,7 @@
 		]
 	},
 	{
-		"num": 178.0,
+		"num": 178,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -8381,7 +8381,7 @@
 		]
 	},
 	{
-		"num": 179.0,
+		"num": 179,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -8415,7 +8415,7 @@
 		]
 	},
 	{
-		"num": 180.0,
+		"num": 180,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -8474,7 +8474,7 @@
 		]
 	},
 	{
-		"num": 181.0,
+		"num": 181,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -8513,7 +8513,7 @@
 		]
 	},
 	{
-		"num": 182.0,
+		"num": 182,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -8552,7 +8552,7 @@
 		]
 	},
 	{
-		"num": 183.0,
+		"num": 183,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -8591,7 +8591,7 @@
 		]
 	},
 	{
-		"num": 184.0,
+		"num": 184,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -8632,7 +8632,7 @@
 		]
 	},
 	{
-		"num": 185.0,
+		"num": 185,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -8683,7 +8683,7 @@
 		]
 	},
 	{
-		"num": 186.0,
+		"num": 186,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -8712,7 +8712,7 @@
 		]
 	},
 	{
-		"num": 187.0,
+		"num": 187,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -8743,7 +8743,7 @@
 		]
 	},
 	{
-		"num": 188.0,
+		"num": 188,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -8804,7 +8804,7 @@
 		]
 	},
 	{
-		"num": 189.0,
+		"num": 189,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -8863,7 +8863,7 @@
 		]
 	},
 	{
-		"num": 190.0,
+		"num": 190,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -8927,7 +8927,7 @@
 		]
 	},
 	{
-		"num": 191.0,
+		"num": 191,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -9006,7 +9006,7 @@
 		]
 	},
 	{
-		"num": 192.0,
+		"num": 192,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -9085,7 +9085,7 @@
 		]
 	},
 	{
-		"num": 193.0,
+		"num": 193,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -9149,7 +9149,7 @@
 		]
 	},
 	{
-		"num": 194.0,
+		"num": 194,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -9223,7 +9223,7 @@
 		]
 	},
 	{
-		"num": 195.0,
+		"num": 195,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -9292,7 +9292,7 @@
 		]
 	},
 	{
-		"num": 196.0,
+		"num": 196,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -9321,7 +9321,7 @@
 		]
 	},
 	{
-		"num": 197.0,
+		"num": 197,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -9362,7 +9362,7 @@
 		]
 	},
 	{
-		"num": 198.0,
+		"num": 198,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -9411,7 +9411,7 @@
 		]
 	},
 	{
-		"num": 199.0,
+		"num": 199,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -9480,7 +9480,7 @@
 		]
 	},
 	{
-		"num": 200.0,
+		"num": 200,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -9519,7 +9519,7 @@
 		]
 	},
 	{
-		"num": 201.0,
+		"num": 201,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -9558,7 +9558,7 @@
 		]
 	},
 	{
-		"num": 202.0,
+		"num": 202,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -9632,7 +9632,7 @@
 		]
 	},
 	{
-		"num": 203.0,
+		"num": 203,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -9696,7 +9696,7 @@
 		]
 	},
 	{
-		"num": 204.0,
+		"num": 204,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -9747,7 +9747,7 @@
 		]
 	},
 	{
-		"num": 205.0,
+		"num": 205,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -9788,7 +9788,7 @@
 		]
 	},
 	{
-		"num": 206.0,
+		"num": 206,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -9819,7 +9819,7 @@
 		]
 	},
 	{
-		"num": 207.0,
+		"num": 207,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -9898,7 +9898,7 @@
 		]
 	},
 	{
-		"num": 208.0,
+		"num": 208,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -9937,7 +9937,7 @@
 		]
 	},
 	{
-		"num": 209.0,
+		"num": 209,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -9978,7 +9978,7 @@
 		]
 	},
 	{
-		"num": 210.0,
+		"num": 210,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -10037,7 +10037,7 @@
 		]
 	},
 	{
-		"num": 211.0,
+		"num": 211,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -10126,7 +10126,7 @@
 		]
 	},
 	{
-		"num": 212.0,
+		"num": 212,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -10177,7 +10177,7 @@
 		]
 	},
 	{
-		"num": 213.0,
+		"num": 213,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -10236,7 +10236,7 @@
 		]
 	},
 	{
-		"num": 214.0,
+		"num": 214,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -10290,7 +10290,7 @@
 		]
 	},
 	{
-		"num": 215.0,
+		"num": 215,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -10334,7 +10334,7 @@
 		]
 	},
 	{
-		"num": 216.0,
+		"num": 216,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -10378,7 +10378,7 @@
 		]
 	},
 	{
-		"num": 217.0,
+		"num": 217,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -10437,7 +10437,7 @@
 		]
 	},
 	{
-		"num": 218.0,
+		"num": 218,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -10476,7 +10476,7 @@
 		]
 	},
 	{
-		"num": 219.0,
+		"num": 219,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -10512,7 +10512,7 @@
 		]
 	},
 	{
-		"num": 220.0,
+		"num": 220,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -10566,7 +10566,7 @@
 		]
 	},
 	{
-		"num": 221.0,
+		"num": 221,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -10640,7 +10640,7 @@
 		]
 	},
 	{
-		"num": 222.0,
+		"num": 222,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -10709,7 +10709,7 @@
 		]
 	},
 	{
-		"num": 223.0,
+		"num": 223,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -10758,7 +10758,7 @@
 		]
 	},
 	{
-		"num": 224.0,
+		"num": 224,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -10817,7 +10817,7 @@
 		]
 	},
 	{
-		"num": 225.0,
+		"num": 225,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -10896,7 +10896,7 @@
 		]
 	},
 	{
-		"num": 226.0,
+		"num": 226,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -10968,7 +10968,7 @@
 		]
 	},
 	{
-		"num": 227.0,
+		"num": 227,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -11012,7 +11012,7 @@
 		]
 	},
 	{
-		"num": 228.0,
+		"num": 228,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -11046,7 +11046,7 @@
 		]
 	},
 	{
-		"num": 229.0,
+		"num": 229,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -11080,7 +11080,7 @@
 		]
 	},
 	{
-		"num": 230.0,
+		"num": 230,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -11144,7 +11144,7 @@
 		]
 	},
 	{
-		"num": 231.0,
+		"num": 231,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -11188,7 +11188,7 @@
 		]
 	},
 	{
-		"num": 232.0,
+		"num": 232,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -11277,7 +11277,7 @@
 		]
 	},
 	{
-		"num": 233.0,
+		"num": 233,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -11346,7 +11346,7 @@
 		]
 	},
 	{
-		"num": 234.0,
+		"num": 234,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -11462,7 +11462,7 @@
 		]
 	},
 	{
-		"num": 235.0,
+		"num": 235,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -11549,7 +11549,7 @@
 		]
 	},
 	{
-		"num": 236.0,
+		"num": 236,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -11626,7 +11626,7 @@
 		]
 	},
 	{
-		"num": 237.0,
+		"num": 237,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -11687,7 +11687,7 @@
 		]
 	},
 	{
-		"num": 238.0,
+		"num": 238,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -11771,7 +11771,7 @@
 		]
 	},
 	{
-		"num": 239.0,
+		"num": 239,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -11830,7 +11830,7 @@
 		]
 	},
 	{
-		"num": 240.0,
+		"num": 240,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -11859,7 +11859,7 @@
 		]
 	},
 	{
-		"num": 241.0,
+		"num": 241,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -11913,7 +11913,7 @@
 		]
 	},
 	{
-		"num": 242.0,
+		"num": 242,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -11977,7 +11977,7 @@
 		]
 	},
 	{
-		"num": 243.0,
+		"num": 243,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12031,7 +12031,7 @@
 		]
 	},
 	{
-		"num": 244.0,
+		"num": 244,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12085,7 +12085,7 @@
 		]
 	},
 	{
-		"num": 245.0,
+		"num": 245,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12124,7 +12124,7 @@
 		]
 	},
 	{
-		"num": 246.0,
+		"num": 246,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12193,7 +12193,7 @@
 		]
 	},
 	{
-		"num": 247.0,
+		"num": 247,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12252,7 +12252,7 @@
 		]
 	},
 	{
-		"num": 248.0,
+		"num": 248,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12321,7 +12321,7 @@
 		]
 	},
 	{
-		"num": 249.0,
+		"num": 249,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12380,7 +12380,7 @@
 		]
 	},
 	{
-		"num": 250.0,
+		"num": 250,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12419,7 +12419,7 @@
 		]
 	},
 	{
-		"num": 251.0,
+		"num": 251,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12458,7 +12458,7 @@
 		]
 	},
 	{
-		"num": 252.0,
+		"num": 252,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12497,7 +12497,7 @@
 		]
 	},
 	{
-		"num": 253.0,
+		"num": 253,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12548,7 +12548,7 @@
 		]
 	},
 	{
-		"num": 254.0,
+		"num": 254,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12599,7 +12599,7 @@
 		]
 	},
 	{
-		"num": 255.0,
+		"num": 255,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12638,7 +12638,7 @@
 		]
 	},
 	{
-		"num": 256.0,
+		"num": 256,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12672,7 +12672,7 @@
 		]
 	},
 	{
-		"num": 257.0,
+		"num": 257,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12716,7 +12716,7 @@
 		]
 	},
 	{
-		"num": 258.0,
+		"num": 258,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12775,7 +12775,7 @@
 		]
 	},
 	{
-		"num": 259.0,
+		"num": 259,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12811,7 +12811,7 @@
 		]
 	},
 	{
-		"num": 260.0,
+		"num": 260,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12857,7 +12857,7 @@
 		]
 	},
 	{
-		"num": 261.0,
+		"num": 261,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12901,7 +12901,7 @@
 		]
 	},
 	{
-		"num": 262.0,
+		"num": 262,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -12975,7 +12975,7 @@
 		]
 	},
 	{
-		"num": 263.0,
+		"num": 263,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -13034,7 +13034,7 @@
 		]
 	},
 	{
-		"num": 264.0,
+		"num": 264,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -13083,7 +13083,7 @@
 		]
 	},
 	{
-		"num": 265.0,
+		"num": 265,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -13132,7 +13132,7 @@
 		]
 	},
 	{
-		"num": 266.0,
+		"num": 266,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -13171,7 +13171,7 @@
 		]
 	},
 	{
-		"num": 267.0,
+		"num": 267,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -13217,7 +13217,7 @@
 		]
 	},
 	{
-		"num": 268.0,
+		"num": 268,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -13253,7 +13253,7 @@
 		]
 	},
 	{
-		"num": 269.0,
+		"num": 269,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -13312,7 +13312,7 @@
 		]
 	},
 	{
-		"num": 270.0,
+		"num": 270,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -13361,7 +13361,7 @@
 		]
 	},
 	{
-		"num": 271.0,
+		"num": 271,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -13405,7 +13405,7 @@
 		]
 	},
 	{
-		"num": 272.0,
+		"num": 272,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -13466,7 +13466,7 @@
 		]
 	},
 	{
-		"num": 273.0,
+		"num": 273,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -13525,7 +13525,7 @@
 		]
 	},
 	{
-		"num": 274.0,
+		"num": 274,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -13549,7 +13549,7 @@
 		]
 	},
 	{
-		"num": 275.0,
+		"num": 275,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -13603,7 +13603,7 @@
 		]
 	},
 	{
-		"num": 276.0,
+		"num": 276,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -13662,7 +13662,7 @@
 		]
 	},
 	{
-		"num": 277.0,
+		"num": 277,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -13691,7 +13691,7 @@
 		]
 	},
 	{
-		"num": 278.0,
+		"num": 278,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -13735,7 +13735,7 @@
 		]
 	},
 	{
-		"num": 279.0,
+		"num": 279,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -13779,7 +13779,7 @@
 		]
 	},
 	{
-		"num": 280.0,
+		"num": 280,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -13813,7 +13813,7 @@
 		]
 	},
 	{
-		"num": 281.0,
+		"num": 281,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -13857,7 +13857,7 @@
 		]
 	},
 	{
-		"num": 282.0,
+		"num": 282,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -13886,7 +13886,7 @@
 		]
 	},
 	{
-		"num": 283.0,
+		"num": 283,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -13930,7 +13930,7 @@
 		]
 	},
 	{
-		"num": 284.0,
+		"num": 284,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -13999,7 +13999,7 @@
 		]
 	},
 	{
-		"num": 285.0,
+		"num": 285,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -14058,7 +14058,7 @@
 		]
 	},
 	{
-		"num": 286.0,
+		"num": 286,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -14092,7 +14092,7 @@
 		]
 	},
 	{
-		"num": 287.0,
+		"num": 287,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -14136,7 +14136,7 @@
 		]
 	},
 	{
-		"num": 288.0,
+		"num": 288,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -14177,7 +14177,7 @@
 		]
 	},
 	{
-		"num": 289.0,
+		"num": 289,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -14216,7 +14216,7 @@
 		]
 	},
 	{
-		"num": 290.0,
+		"num": 290,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -14250,7 +14250,7 @@
 		]
 	},
 	{
-		"num": 291.0,
+		"num": 291,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -14294,7 +14294,7 @@
 		]
 	},
 	{
-		"num": 292.0,
+		"num": 292,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -14333,7 +14333,7 @@
 		]
 	},
 	{
-		"num": 293.0,
+		"num": 293,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -14372,7 +14372,7 @@
 		]
 	},
 	{
-		"num": 294.0,
+		"num": 294,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -14431,7 +14431,7 @@
 		]
 	},
 	{
-		"num": 295.0,
+		"num": 295,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -14470,7 +14470,7 @@
 		]
 	},
 	{
-		"num": 296.0,
+		"num": 296,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -14509,7 +14509,7 @@
 		]
 	},
 	{
-		"num": 297.0,
+		"num": 297,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -14533,7 +14533,7 @@
 		]
 	},
 	{
-		"num": 298.0,
+		"num": 298,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -14572,7 +14572,7 @@
 		]
 	},
 	{
-		"num": 299.0,
+		"num": 299,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -14616,7 +14616,7 @@
 		]
 	},
 	{
-		"num": 300.0,
+		"num": 300,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -14655,7 +14655,7 @@
 		]
 	},
 	{
-		"num": 301.0,
+		"num": 301,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -14694,7 +14694,7 @@
 		]
 	},
 	{
-		"num": 302.0,
+		"num": 302,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -14733,7 +14733,7 @@
 		]
 	},
 	{
-		"num": 303.0,
+		"num": 303,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -14777,7 +14777,7 @@
 		]
 	},
 	{
-		"num": 304.0,
+		"num": 304,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -14843,7 +14843,7 @@
 		]
 	},
 	{
-		"num": 305.0,
+		"num": 305,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -14877,7 +14877,7 @@
 		]
 	},
 	{
-		"num": 306.0,
+		"num": 306,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -14916,7 +14916,7 @@
 		]
 	},
 	{
-		"num": 307.0,
+		"num": 307,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -14950,7 +14950,7 @@
 		]
 	},
 	{
-		"num": 308.0,
+		"num": 308,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -14984,7 +14984,7 @@
 		]
 	},
 	{
-		"num": 309.0,
+		"num": 309,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -15033,7 +15033,7 @@
 		]
 	},
 	{
-		"num": 310.0,
+		"num": 310,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -15067,7 +15067,7 @@
 		]
 	},
 	{
-		"num": 311.0,
+		"num": 311,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -15091,7 +15091,7 @@
 		]
 	},
 	{
-		"num": 312.0,
+		"num": 312,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -15125,7 +15125,7 @@
 		]
 	},
 	{
-		"num": 313.0,
+		"num": 313,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -15159,7 +15159,7 @@
 		]
 	},
 	{
-		"num": 314.0,
+		"num": 314,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -15203,7 +15203,7 @@
 		]
 	},
 	{
-		"num": 315.0,
+		"num": 315,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -15249,7 +15249,7 @@
 		]
 	},
 	{
-		"num": 316.0,
+		"num": 316,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -15303,7 +15303,7 @@
 		]
 	},
 	{
-		"num": 317.0,
+		"num": 317,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -15367,7 +15367,7 @@
 		]
 	},
 	{
-		"num": 318.0,
+		"num": 318,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -15418,7 +15418,7 @@
 		]
 	},
 	{
-		"num": 319.0,
+		"num": 319,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -15482,7 +15482,7 @@
 		]
 	},
 	{
-		"num": 320.0,
+		"num": 320,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -15528,7 +15528,7 @@
 		]
 	},
 	{
-		"num": 321.0,
+		"num": 321,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -15587,7 +15587,7 @@
 		]
 	},
 	{
-		"num": 322.0,
+		"num": 322,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -15621,7 +15621,7 @@
 		]
 	},
 	{
-		"num": 323.0,
+		"num": 323,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -15680,7 +15680,7 @@
 		]
 	},
 	{
-		"num": 324.0,
+		"num": 324,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -15724,7 +15724,7 @@
 		]
 	},
 	{
-		"num": 325.0,
+		"num": 325,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -15783,7 +15783,7 @@
 		]
 	},
 	{
-		"num": 326.0,
+		"num": 326,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -15824,7 +15824,7 @@
 		]
 	},
 	{
-		"num": 327.0,
+		"num": 327,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -15905,7 +15905,7 @@
 		]
 	},
 	{
-		"num": 328.0,
+		"num": 328,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -15964,7 +15964,7 @@
 		]
 	},
 	{
-		"num": 329.0,
+		"num": 329,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -16028,7 +16028,7 @@
 		]
 	},
 	{
-		"num": 330.0,
+		"num": 330,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -16062,7 +16062,7 @@
 		]
 	},
 	{
-		"num": 331.0,
+		"num": 331,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -16098,7 +16098,7 @@
 		]
 	},
 	{
-		"num": 332.0,
+		"num": 332,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -16137,7 +16137,7 @@
 		]
 	},
 	{
-		"num": 333.0,
+		"num": 333,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -16171,7 +16171,7 @@
 		]
 	},
 	{
-		"num": 334.0,
+		"num": 334,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -16200,7 +16200,7 @@
 		]
 	},
 	{
-		"num": 335.0,
+		"num": 335,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -16256,7 +16256,7 @@
 		]
 	},
 	{
-		"num": 336.0,
+		"num": 336,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -16310,7 +16310,7 @@
 		]
 	},
 	{
-		"num": 337.0,
+		"num": 337,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -16344,7 +16344,7 @@
 		]
 	},
 	{
-		"num": 338.0,
+		"num": 338,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -16388,7 +16388,7 @@
 		]
 	},
 	{
-		"num": 339.0,
+		"num": 339,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -16422,7 +16422,7 @@
 		]
 	},
 	{
-		"num": 340.0,
+		"num": 340,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -16481,7 +16481,7 @@
 		]
 	},
 	{
-		"num": 341.0,
+		"num": 341,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -16520,7 +16520,7 @@
 		]
 	},
 	{
-		"num": 342.0,
+		"num": 342,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -16559,7 +16559,7 @@
 		]
 	},
 	{
-		"num": 343.0,
+		"num": 343,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -16595,7 +16595,7 @@
 		]
 	},
 	{
-		"num": 344.0,
+		"num": 344,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -16636,7 +16636,7 @@
 		]
 	},
 	{
-		"num": 345.0,
+		"num": 345,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -16660,7 +16660,7 @@
 		]
 	},
 	{
-		"num": 346.0,
+		"num": 346,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -16719,7 +16719,7 @@
 		]
 	},
 	{
-		"num": 347.0,
+		"num": 347,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -16768,7 +16768,7 @@
 		]
 	},
 	{
-		"num": 348.0,
+		"num": 348,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -16802,7 +16802,7 @@
 		]
 	},
 	{
-		"num": 349.0,
+		"num": 349,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -16846,7 +16846,7 @@
 		]
 	},
 	{
-		"num": 350.0,
+		"num": 350,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -16880,7 +16880,7 @@
 		]
 	},
 	{
-		"num": 351.0,
+		"num": 351,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -16914,7 +16914,7 @@
 		]
 	},
 	{
-		"num": 352.0,
+		"num": 352,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -16968,7 +16968,7 @@
 		]
 	},
 	{
-		"num": 353.0,
+		"num": 353,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -17007,7 +17007,7 @@
 		]
 	},
 	{
-		"num": 354.0,
+		"num": 354,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -17076,7 +17076,7 @@
 		]
 	},
 	{
-		"num": 355.0,
+		"num": 355,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -17115,7 +17115,7 @@
 		]
 	},
 	{
-		"num": 356.0,
+		"num": 356,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -17154,7 +17154,7 @@
 		]
 	},
 	{
-		"num": 357.0,
+		"num": 357,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -17188,7 +17188,7 @@
 		]
 	},
 	{
-		"num": 358.0,
+		"num": 358,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -17227,7 +17227,7 @@
 		]
 	},
 	{
-		"num": 359.0,
+		"num": 359,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -17263,7 +17263,7 @@
 		]
 	},
 	{
-		"num": 360.0,
+		"num": 360,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -17294,7 +17294,7 @@
 		]
 	},
 	{
-		"num": 361.0,
+		"num": 361,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -17320,7 +17320,7 @@
 		]
 	},
 	{
-		"num": 362.0,
+		"num": 362,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -17354,7 +17354,7 @@
 		]
 	},
 	{
-		"num": 363.0,
+		"num": 363,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -17380,7 +17380,7 @@
 		]
 	},
 	{
-		"num": 364.0,
+		"num": 364,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -17406,7 +17406,7 @@
 		]
 	},
 	{
-		"num": 365.0,
+		"num": 365,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -17455,7 +17455,7 @@
 		]
 	},
 	{
-		"num": 366.0,
+		"num": 366,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -17494,7 +17494,7 @@
 		]
 	},
 	{
-		"num": 367.0,
+		"num": 367,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -17543,7 +17543,7 @@
 		]
 	},
 	{
-		"num": 368.0,
+		"num": 368,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -17582,7 +17582,7 @@
 		]
 	},
 	{
-		"num": 369.0,
+		"num": 369,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -17613,7 +17613,7 @@
 		]
 	},
 	{
-		"num": 370.0,
+		"num": 370,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -17672,7 +17672,7 @@
 		]
 	},
 	{
-		"num": 371.0,
+		"num": 371,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -17728,7 +17728,7 @@
 		]
 	},
 	{
-		"num": 372.0,
+		"num": 372,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -17812,7 +17812,7 @@
 		]
 	},
 	{
-		"num": 373.0,
+		"num": 373,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -17868,7 +17868,7 @@
 		]
 	},
 	{
-		"num": 374.0,
+		"num": 374,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -17912,7 +17912,7 @@
 		]
 	},
 	{
-		"num": 375.0,
+		"num": 375,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -17941,7 +17941,7 @@
 		]
 	},
 	{
-		"num": 376.0,
+		"num": 376,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -17997,7 +17997,7 @@
 		]
 	},
 	{
-		"num": 377.0,
+		"num": 377,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -18031,7 +18031,7 @@
 		]
 	},
 	{
-		"num": 378.0,
+		"num": 378,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -18065,7 +18065,7 @@
 		]
 	},
 	{
-		"num": 379.0,
+		"num": 379,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -18099,7 +18099,7 @@
 		]
 	},
 	{
-		"num": 380.0,
+		"num": 380,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -18168,7 +18168,7 @@
 		]
 	},
 	{
-		"num": 381.0,
+		"num": 381,
 		"name": "Samtens Gingster Str. S",
 		"type": "cobblestone_road",
 		"autosmooth": true,
@@ -18202,7 +18202,7 @@
 		]
 	},
 	{
-		"num": 382.0,
+		"num": 382,
 		"name": "Samtens Gingster Str. N",
 		"type": "cobblestone_road",
 		"autosmooth": true,
@@ -18236,7 +18236,7 @@
 		]
 	},
 	{
-		"num": 383.0,
+		"num": 383,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -18285,7 +18285,7 @@
 		]
 	},
 	{
-		"num": 384.0,
+		"num": 384,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -18324,7 +18324,7 @@
 		]
 	},
 	{
-		"num": 385.0,
+		"num": 385,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -18358,7 +18358,7 @@
 		]
 	},
 	{
-		"num": 386.0,
+		"num": 386,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -18407,7 +18407,7 @@
 		]
 	},
 	{
-		"num": 387.0,
+		"num": 387,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -18446,7 +18446,7 @@
 		]
 	},
 	{
-		"num": 388.0,
+		"num": 388,
 		"name": "Samtens Am Kappellenberg",
 		"type": "cobblestone_road",
 		"autosmooth": true,
@@ -18495,7 +18495,7 @@
 		]
 	},
 	{
-		"num": 389.0,
+		"num": 389,
 		"name": "Samtens Plüggentiner Str. N",
 		"type": "cobblestone_road",
 		"autosmooth": true,
@@ -18521,7 +18521,7 @@
 		]
 	},
 	{
-		"num": 390.0,
+		"num": 390,
 		"name": "Samtens Plüggentiner Str. W",
 		"type": "cobblestone_road",
 		"autosmooth": true,
@@ -18555,7 +18555,7 @@
 		]
 	},
 	{
-		"num": 391.0,
+		"num": 391,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -18599,7 +18599,7 @@
 		]
 	},
 	{
-		"num": 392.0,
+		"num": 392,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -18648,7 +18648,7 @@
 		]
 	},
 	{
-		"num": 393.0,
+		"num": 393,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -18692,7 +18692,7 @@
 		]
 	},
 	{
-		"num": 394.0,
+		"num": 394,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -18726,7 +18726,7 @@
 		]
 	},
 	{
-		"num": 395.0,
+		"num": 395,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -18760,7 +18760,7 @@
 		]
 	},
 	{
-		"num": 396.0,
+		"num": 396,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -18799,7 +18799,7 @@
 		]
 	},
 	{
-		"num": 397.0,
+		"num": 397,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -18833,7 +18833,7 @@
 		]
 	},
 	{
-		"num": 398.0,
+		"num": 398,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -18892,7 +18892,7 @@
 		]
 	},
 	{
-		"num": 399.0,
+		"num": 399,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -18941,7 +18941,7 @@
 		]
 	},
 	{
-		"num": 400.0,
+		"num": 400,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -18972,7 +18972,7 @@
 		]
 	},
 	{
-		"num": 401.0,
+		"num": 401,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -19006,7 +19006,7 @@
 		]
 	},
 	{
-		"num": 402.0,
+		"num": 402,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -19032,7 +19032,7 @@
 		]
 	},
 	{
-		"num": 403.0,
+		"num": 403,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -19058,7 +19058,7 @@
 		]
 	},
 	{
-		"num": 404.0,
+		"num": 404,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -19107,7 +19107,7 @@
 		]
 	},
 	{
-		"num": 405.0,
+		"num": 405,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -19156,7 +19156,7 @@
 		]
 	},
 	{
-		"num": 406.0,
+		"num": 406,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -19202,7 +19202,7 @@
 		]
 	},
 	{
-		"num": 407.0,
+		"num": 407,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -19256,7 +19256,7 @@
 		]
 	},
 	{
-		"num": 408.0,
+		"num": 408,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -19315,7 +19315,7 @@
 		]
 	},
 	{
-		"num": 409.0,
+		"num": 409,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -19404,7 +19404,7 @@
 		]
 	},
 	{
-		"num": 410.0,
+		"num": 410,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -19453,7 +19453,7 @@
 		]
 	},
 	{
-		"num": 411.0,
+		"num": 411,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -19529,7 +19529,7 @@
 		]
 	},
 	{
-		"num": 412.0,
+		"num": 412,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -19578,7 +19578,7 @@
 		]
 	},
 	{
-		"num": 413.0,
+		"num": 413,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -19614,7 +19614,7 @@
 		]
 	},
 	{
-		"num": 414.0,
+		"num": 414,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -19668,7 +19668,7 @@
 		]
 	},
 	{
-		"num": 415.0,
+		"num": 415,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -19747,7 +19747,7 @@
 		]
 	},
 	{
-		"num": 416.0,
+		"num": 416,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -19833,7 +19833,7 @@
 		]
 	},
 	{
-		"num": 417.0,
+		"num": 417,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -19867,7 +19867,7 @@
 		]
 	},
 	{
-		"num": 418.0,
+		"num": 418,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -19901,7 +19901,7 @@
 		]
 	},
 	{
-		"num": 419.0,
+		"num": 419,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -19950,7 +19950,7 @@
 		]
 	},
 	{
-		"num": 420.0,
+		"num": 420,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -20004,7 +20004,7 @@
 		]
 	},
 	{
-		"num": 421.0,
+		"num": 421,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -20058,7 +20058,7 @@
 		]
 	},
 	{
-		"num": 422.0,
+		"num": 422,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -20107,7 +20107,7 @@
 		]
 	},
 	{
-		"num": 423.0,
+		"num": 423,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -20136,7 +20136,7 @@
 		]
 	},
 	{
-		"num": 424.0,
+		"num": 424,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -20167,7 +20167,7 @@
 		]
 	},
 	{
-		"num": 425.0,
+		"num": 425,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -20203,7 +20203,7 @@
 		]
 	},
 	{
-		"num": 426.0,
+		"num": 426,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -20237,7 +20237,7 @@
 		]
 	},
 	{
-		"num": 427.0,
+		"num": 427,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -20268,7 +20268,7 @@
 		]
 	},
 	{
-		"num": 428.0,
+		"num": 428,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -20307,7 +20307,7 @@
 		]
 	},
 	{
-		"num": 429.0,
+		"num": 429,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -20351,7 +20351,7 @@
 		]
 	},
 	{
-		"num": 430.0,
+		"num": 430,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -20400,7 +20400,7 @@
 		]
 	},
 	{
-		"num": 431.0,
+		"num": 431,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -20451,7 +20451,7 @@
 		]
 	},
 	{
-		"num": 432.0,
+		"num": 432,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -20500,7 +20500,7 @@
 		]
 	},
 	{
-		"num": 433.0,
+		"num": 433,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -20541,7 +20541,7 @@
 		]
 	},
 	{
-		"num": 434.0,
+		"num": 434,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -20585,7 +20585,7 @@
 		]
 	},
 	{
-		"num": 435.0,
+		"num": 435,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -20624,7 +20624,7 @@
 		]
 	},
 	{
-		"num": 436.0,
+		"num": 436,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -20663,7 +20663,7 @@
 		]
 	},
 	{
-		"num": 437.0,
+		"num": 437,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -20702,7 +20702,7 @@
 		]
 	},
 	{
-		"num": 438.0,
+		"num": 438,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -20731,7 +20731,7 @@
 		]
 	},
 	{
-		"num": 439.0,
+		"num": 439,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -20770,7 +20770,7 @@
 		]
 	},
 	{
-		"num": 440.0,
+		"num": 440,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -20799,7 +20799,7 @@
 		]
 	},
 	{
-		"num": 441.0,
+		"num": 441,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -20825,7 +20825,7 @@
 		]
 	},
 	{
-		"num": 442.0,
+		"num": 442,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -20856,7 +20856,7 @@
 		]
 	},
 	{
-		"num": 443.0,
+		"num": 443,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -20900,7 +20900,7 @@
 		]
 	},
 	{
-		"num": 444.0,
+		"num": 444,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -20939,7 +20939,7 @@
 		]
 	},
 	{
-		"num": 445.0,
+		"num": 445,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -20973,7 +20973,7 @@
 		]
 	},
 	{
-		"num": 446.0,
+		"num": 446,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -21019,7 +21019,7 @@
 		]
 	},
 	{
-		"num": 447.0,
+		"num": 447,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -21068,7 +21068,7 @@
 		]
 	},
 	{
-		"num": 448.0,
+		"num": 448,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -21097,7 +21097,7 @@
 		]
 	},
 	{
-		"num": 449.0,
+		"num": 449,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -21131,7 +21131,7 @@
 		]
 	},
 	{
-		"num": 450.0,
+		"num": 450,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -21185,7 +21185,7 @@
 		]
 	},
 	{
-		"num": 451.0,
+		"num": 451,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -21224,7 +21224,7 @@
 		]
 	},
 	{
-		"num": 452.0,
+		"num": 452,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -21260,7 +21260,7 @@
 		]
 	},
 	{
-		"num": 453.0,
+		"num": 453,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -21306,7 +21306,7 @@
 		]
 	},
 	{
-		"num": 454.0,
+		"num": 454,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -21345,7 +21345,7 @@
 		]
 	},
 	{
-		"num": 455.0,
+		"num": 455,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -21401,7 +21401,7 @@
 		]
 	},
 	{
-		"num": 456.0,
+		"num": 456,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -21462,7 +21462,7 @@
 		]
 	},
 	{
-		"num": 457.0,
+		"num": 457,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -21521,7 +21521,7 @@
 		]
 	},
 	{
-		"num": 458.0,
+		"num": 458,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -21575,7 +21575,7 @@
 		]
 	},
 	{
-		"num": 459.0,
+		"num": 459,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -21621,7 +21621,7 @@
 		]
 	},
 	{
-		"num": 460.0,
+		"num": 460,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -21687,7 +21687,7 @@
 		]
 	},
 	{
-		"num": 461.0,
+		"num": 461,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -21723,7 +21723,7 @@
 		]
 	},
 	{
-		"num": 462.0,
+		"num": 462,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -21759,7 +21759,7 @@
 		]
 	},
 	{
-		"num": 463.0,
+		"num": 463,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -21798,7 +21798,7 @@
 		]
 	},
 	{
-		"num": 464.0,
+		"num": 464,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -21857,7 +21857,7 @@
 		]
 	},
 	{
-		"num": 465.0,
+		"num": 465,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -21903,7 +21903,7 @@
 		]
 	},
 	{
-		"num": 466.0,
+		"num": 466,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -21972,7 +21972,7 @@
 		]
 	},
 	{
-		"num": 467.0,
+		"num": 467,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -22036,7 +22036,7 @@
 		]
 	},
 	{
-		"num": 468.0,
+		"num": 468,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -22105,7 +22105,7 @@
 		]
 	},
 	{
-		"num": 469.0,
+		"num": 469,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -22169,7 +22169,7 @@
 		]
 	},
 	{
-		"num": 470.0,
+		"num": 470,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -22233,7 +22233,7 @@
 		]
 	},
 	{
-		"num": 471.0,
+		"num": 471,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -22302,7 +22302,7 @@
 		]
 	},
 	{
-		"num": 472.0,
+		"num": 472,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -22343,7 +22343,7 @@
 		]
 	},
 	{
-		"num": 473.0,
+		"num": 473,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -22417,7 +22417,7 @@
 		]
 	},
 	{
-		"num": 474.0,
+		"num": 474,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -22466,7 +22466,7 @@
 		]
 	},
 	{
-		"num": 475.0,
+		"num": 475,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -22530,7 +22530,7 @@
 		]
 	},
 	{
-		"num": 476.0,
+		"num": 476,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -22589,7 +22589,7 @@
 		]
 	},
 	{
-		"num": 477.0,
+		"num": 477,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -22633,7 +22633,7 @@
 		]
 	},
 	{
-		"num": 478.0,
+		"num": 478,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -22682,7 +22682,7 @@
 		]
 	},
 	{
-		"num": 479.0,
+		"num": 479,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -22731,7 +22731,7 @@
 		]
 	},
 	{
-		"num": 480.0,
+		"num": 480,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -22800,7 +22800,7 @@
 		]
 	},
 	{
-		"num": 481.0,
+		"num": 481,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -22869,7 +22869,7 @@
 		]
 	},
 	{
-		"num": 482.0,
+		"num": 482,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -22968,7 +22968,7 @@
 		]
 	},
 	{
-		"num": 483.0,
+		"num": 483,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -23037,7 +23037,7 @@
 		]
 	},
 	{
-		"num": 484.0,
+		"num": 484,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -23071,7 +23071,7 @@
 		]
 	},
 	{
-		"num": 485.0,
+		"num": 485,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -23110,7 +23110,7 @@
 		]
 	},
 	{
-		"num": 486.0,
+		"num": 486,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -23144,7 +23144,7 @@
 		]
 	},
 	{
-		"num": 487.0,
+		"num": 487,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -23183,7 +23183,7 @@
 		]
 	},
 	{
-		"num": 488.0,
+		"num": 488,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -23242,7 +23242,7 @@
 		]
 	},
 	{
-		"num": 489.0,
+		"num": 489,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -23286,7 +23286,7 @@
 		]
 	},
 	{
-		"num": 490.0,
+		"num": 490,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -23325,7 +23325,7 @@
 		]
 	},
 	{
-		"num": 491.0,
+		"num": 491,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -23351,7 +23351,7 @@
 		]
 	},
 	{
-		"num": 492.0,
+		"num": 492,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -23395,7 +23395,7 @@
 		]
 	},
 	{
-		"num": 493.0,
+		"num": 493,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -23444,7 +23444,7 @@
 		]
 	},
 	{
-		"num": 494.0,
+		"num": 494,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -23498,7 +23498,7 @@
 		]
 	},
 	{
-		"num": 495.0,
+		"num": 495,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -23532,7 +23532,7 @@
 		]
 	},
 	{
-		"num": 496.0,
+		"num": 496,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -23568,7 +23568,7 @@
 		]
 	},
 	{
-		"num": 497.0,
+		"num": 497,
 		"name": "Richtenberg – Franzburg",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -23602,7 +23602,7 @@
 		]
 	},
 	{
-		"num": 498.0,
+		"num": 498,
 		"name": "Richtenberg – Franzburg",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -23641,7 +23641,7 @@
 		]
 	},
 	{
-		"num": 499.0,
+		"num": 499,
 		"name": "Franzburg – east road",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -23675,7 +23675,7 @@
 		]
 	},
 	{
-		"num": 500.0,
+		"num": 500,
 		"name": "Franzburg – east road",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -23704,7 +23704,7 @@
 		]
 	},
 	{
-		"num": 501.0,
+		"num": 501,
 		"name": "Franzburg – east road",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -23733,7 +23733,7 @@
 		]
 	},
 	{
-		"num": 502.0,
+		"num": 502,
 		"name": "Franzburg – east road",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -23757,7 +23757,7 @@
 		]
 	},
 	{
-		"num": 503.0,
+		"num": 503,
 		"name": "Franzburg – east road",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -23778,7 +23778,7 @@
 		]
 	},
 	{
-		"num": 504.0,
+		"num": 504,
 		"name": "Franzburg – north street",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -23822,7 +23822,7 @@
 		]
 	},
 	{
-		"num": 505.0,
+		"num": 505,
 		"name": "Franzburg – church street",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -23846,7 +23846,7 @@
 		]
 	},
 	{
-		"num": 506.0,
+		"num": 506,
 		"name": "Franzburg – church street",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -23875,7 +23875,7 @@
 		]
 	},
 	{
-		"num": 507.0,
+		"num": 507,
 		"name": "Franzburg – church loop",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -23909,7 +23909,7 @@
 		]
 	},
 	{
-		"num": 508.0,
+		"num": 508,
 		"name": "Franzburg – church loop",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -23938,7 +23938,7 @@
 		]
 	},
 	{
-		"num": 509.0,
+		"num": 509,
 		"name": "Richtenberg – main street",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -23967,7 +23967,7 @@
 		]
 	},
 	{
-		"num": 510.0,
+		"num": 510,
 		"name": "Richtenberg – main street",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -23991,7 +23991,7 @@
 		]
 	},
 	{
-		"num": 511.0,
+		"num": 511,
 		"name": "Richtenberg – main street",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -24015,7 +24015,7 @@
 		]
 	},
 	{
-		"num": 512.0,
+		"num": 512,
 		"name": "Richtenberg – main street",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -24041,7 +24041,7 @@
 		]
 	},
 	{
-		"num": 513.0,
+		"num": 513,
 		"name": "Richtenberg – northeast road",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -24070,7 +24070,7 @@
 		]
 	},
 	{
-		"num": 514.0,
+		"num": 514,
 		"name": "Richtenberg – northeast road",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -24094,7 +24094,7 @@
 		]
 	},
 	{
-		"num": 515.0,
+		"num": 515,
 		"name": "Richtenberg – northeast road",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -24118,7 +24118,7 @@
 		]
 	},
 	{
-		"num": 516.0,
+		"num": 516,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -24177,7 +24177,7 @@
 		]
 	},
 	{
-		"num": 517.0,
+		"num": 517,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -24231,7 +24231,7 @@
 		]
 	},
 	{
-		"num": 518.0,
+		"num": 518,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -24285,7 +24285,7 @@
 		]
 	},
 	{
-		"num": 519.0,
+		"num": 519,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -24324,7 +24324,7 @@
 		]
 	},
 	{
-		"num": 520.0,
+		"num": 520,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -24383,7 +24383,7 @@
 		]
 	},
 	{
-		"num": 521.0,
+		"num": 521,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -24447,7 +24447,7 @@
 		]
 	},
 	{
-		"num": 522.0,
+		"num": 522,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -24501,7 +24501,7 @@
 		]
 	},
 	{
-		"num": 523.0,
+		"num": 523,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -24555,7 +24555,7 @@
 		]
 	},
 	{
-		"num": 524.0,
+		"num": 524,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -24624,7 +24624,7 @@
 		]
 	},
 	{
-		"num": 525.0,
+		"num": 525,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -24688,7 +24688,7 @@
 		]
 	},
 	{
-		"num": 526.0,
+		"num": 526,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -24729,7 +24729,7 @@
 		]
 	},
 	{
-		"num": 527.0,
+		"num": 527,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -24788,7 +24788,7 @@
 		]
 	},
 	{
-		"num": 528.0,
+		"num": 528,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -24837,7 +24837,7 @@
 		]
 	},
 	{
-		"num": 529.0,
+		"num": 529,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -24901,7 +24901,7 @@
 		]
 	},
 	{
-		"num": 530.0,
+		"num": 530,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -24945,7 +24945,7 @@
 		]
 	},
 	{
-		"num": 531.0,
+		"num": 531,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -24996,7 +24996,7 @@
 		]
 	},
 	{
-		"num": 532.0,
+		"num": 532,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -25030,7 +25030,7 @@
 		]
 	},
 	{
-		"num": 533.0,
+		"num": 533,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -25079,7 +25079,7 @@
 		]
 	},
 	{
-		"num": 534.0,
+		"num": 534,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -25110,7 +25110,7 @@
 		]
 	},
 	{
-		"num": 535.0,
+		"num": 535,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -25164,7 +25164,7 @@
 		]
 	},
 	{
-		"num": 536.0,
+		"num": 536,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -25215,7 +25215,7 @@
 		]
 	},
 	{
-		"num": 537.0,
+		"num": 537,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -25254,7 +25254,7 @@
 		]
 	},
 	{
-		"num": 538.0,
+		"num": 538,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -25283,7 +25283,7 @@
 		]
 	},
 	{
-		"num": 539.0,
+		"num": 539,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -25324,7 +25324,7 @@
 		]
 	},
 	{
-		"num": 540.0,
+		"num": 540,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -25355,7 +25355,7 @@
 		]
 	},
 	{
-		"num": 541.0,
+		"num": 541,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -25396,7 +25396,7 @@
 		]
 	},
 	{
-		"num": 542.0,
+		"num": 542,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -25420,7 +25420,7 @@
 		]
 	},
 	{
-		"num": 543.0,
+		"num": 543,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -25459,7 +25459,7 @@
 		]
 	},
 	{
-		"num": 544.0,
+		"num": 544,
 		"name": "Drawn road",
 		"type": "rural_road",
 		"autosmooth": true,
@@ -25495,7 +25495,7 @@
 		]
 	},
 	{
-		"num": 545.0,
+		"num": 545,
 		"name": "Circus",
 		"type": "cobblestone_road",
 		"autosmooth": false,
@@ -25529,7 +25529,7 @@
 		]
 	},
 	{
-		"num": 546.0,
+		"num": 546,
 		"name": "Circus",
 		"type": "cobblestone_road",
 		"autosmooth": false,
@@ -25558,7 +25558,7 @@
 		]
 	},
 	{
-		"num": 547.0,
+		"num": 547,
 		"name": "Circus",
 		"type": "cobblestone_road",
 		"autosmooth": false,
@@ -25600,7 +25600,7 @@
 		]
 	},
 	{
-		"num": 548.0,
+		"num": 548,
 		"name": "Alleestraße",
 		"type": "cobblestone_road",
 		"autosmooth": false,
@@ -25629,7 +25629,7 @@
 		]
 	},
 	{
-		"num": 549.0,
+		"num": 549,
 		"name": "Alleestraße",
 		"type": "cobblestone_road",
 		"autosmooth": false,
@@ -25663,7 +25663,7 @@
 		]
 	},
 	{
-		"num": 550.0,
+		"num": 550,
 		"name": "Markt – Theater",
 		"type": "cobblestone_road",
 		"autosmooth": false,
@@ -25707,7 +25707,7 @@
 		]
 	},
 	{
-		"num": 551.0,
+		"num": 551,
 		"name": "Bahnhofstraße",
 		"type": "cobblestone_road",
 		"autosmooth": false,
@@ -25737,7 +25737,7 @@
 		]
 	},
 	{
-		"num": 552.0,
+		"num": 552,
 		"name": "Landstraße von Poseritz",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -25757,7 +25757,7 @@
 		]
 	},
 	{
-		"num": 553.0,
+		"num": 553,
 		"name": "Schleuse – Landstraße von Poseritz",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -25803,7 +25803,7 @@
 		]
 	},
 	{
-		"num": 554.0,
+		"num": 554,
 		"name": "Dorfstraße Puddemin",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -25855,7 +25855,7 @@
 		]
 	},
 	{
-		"num": 555.0,
+		"num": 555,
 		"name": "Zum Haltepunkt Puddemin",
 		"type": "dirt_path",
 		"autosmooth": false,
@@ -25875,7 +25875,7 @@
 		]
 	},
 	{
-		"num": 556.0,
+		"num": 556,
 		"name": "Dorfweg Puddemin",
 		"type": "dirt_path",
 		"autosmooth": false,
@@ -25909,7 +25909,7 @@
 		]
 	},
 	{
-		"num": 557.0,
+		"num": 557,
 		"name": "Lange Straße",
 		"type": "cobblestone_road",
 		"autosmooth": false,
@@ -25934,7 +25934,7 @@
 		]
 	},
 	{
-		"num": 558.0,
+		"num": 558,
 		"name": "Hunnenstraße",
 		"type": "cobblestone_road",
 		"autosmooth": false,
@@ -25959,7 +25959,7 @@
 		]
 	},
 	{
-		"num": 559.0,
+		"num": 559,
 		"name": "Lindenstraße",
 		"type": "cobblestone_road",
 		"autosmooth": false,
@@ -25984,7 +25984,7 @@
 		]
 	},
 	{
-		"num": 560.0,
+		"num": 560,
 		"name": "Bergener Straße",
 		"type": "cobblestone_road",
 		"autosmooth": false,
@@ -26004,7 +26004,7 @@
 		]
 	},
 	{
-		"num": 561.0,
+		"num": 561,
 		"name": "Putbuser Straße",
 		"type": "cobblestone_road",
 		"autosmooth": false,
@@ -26029,7 +26029,7 @@
 		]
 	},
 	{
-		"num": 562.0,
+		"num": 562,
 		"name": "Garz – Richtung Zudar",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -26059,7 +26059,7 @@
 		]
 	},
 	{
-		"num": 563.0,
+		"num": 563,
 		"name": "Bergener Straße",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -26094,7 +26094,7 @@
 		]
 	},
 	{
-		"num": 564.0,
+		"num": 564,
 		"name": "Jahnstraße",
 		"type": "dirt_path",
 		"autosmooth": false,
@@ -26113,7 +26113,7 @@
 		]
 	},
 	{
-		"num": 565.0,
+		"num": 565,
 		"name": "Garz – Kasnevitz",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -26158,7 +26158,7 @@
 		]
 	},
 	{
-		"num": 566.0,
+		"num": 566,
 		"name": "Kasnevitz – Dorfstraße",
 		"type": "cobblestone_road",
 		"autosmooth": false,
@@ -26183,7 +26183,7 @@
 		]
 	},
 	{
-		"num": 567.0,
+		"num": 567,
 		"name": "Kasnevitz – Putbus",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -26213,7 +26213,7 @@
 		]
 	},
 	{
-		"num": 568.0,
+		"num": 568,
 		"name": "Kasnevitz – Dorfstraße Süd",
 		"type": "dirt_path",
 		"autosmooth": false,
@@ -26243,7 +26243,7 @@
 		]
 	},
 	{
-		"num": 569.0,
+		"num": 569,
 		"name": "Kransevitz – Ziegeleizufahrt",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -26300,7 +26300,7 @@
 		]
 	},
 	{
-		"num": 570.0,
+		"num": 570,
 		"name": "Puddemin – Westlicher Feldweg",
 		"type": "dirt_path",
 		"autosmooth": false,
@@ -26344,7 +26344,7 @@
 		]
 	},
 	{
-		"num": 571.0,
+		"num": 571,
 		"name": "Garz – Klein Stubben",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -26393,7 +26393,7 @@
 		]
 	},
 	{
-		"num": 572.0,
+		"num": 572,
 		"name": "Garz – Samtens über Bergener Straße",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -26452,7 +26452,7 @@
 		]
 	},
 	{
-		"num": 573.0,
+		"num": 573,
 		"name": "Garz – Südlicher Landweg",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -26511,7 +26511,7 @@
 		]
 	},
 	{
-		"num": 574.0,
+		"num": 574,
 		"name": "Klein Stubben – Grubenzufahrt",
 		"type": "dirt_path",
 		"autosmooth": false,
@@ -26529,7 +26529,7 @@
 		]
 	},
 	{
-		"num": 575.0,
+		"num": 575,
 		"name": "Putbus – Lauterbacher Hafen",
 		"type": "rural_road",
 		"autosmooth": false,
@@ -26638,7 +26638,7 @@
 		]
 	},
 	{
-		"num": 577.0,
+		"num": 577,
 		"name": "Putbus – Vilmnitz",
 		"type": "rural_road",
 		"autosmooth": false,

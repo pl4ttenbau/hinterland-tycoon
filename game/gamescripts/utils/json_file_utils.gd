@@ -44,6 +44,11 @@ static func write_text_with_backup(path: String, contents: String) -> Dictionary
 		if backup_error != OK:
 			DirAccess.remove_absolute(temporary)
 			return {"error": "Backup failed; original JSON was not changed: " + error_string(backup_error), "backup": ""}
+		# The new file takes the old one's place, so it should be just as readable and writable for others. Only a
+		# nicety: where there are no such permissions (Windows) they read as 0, and a failure doesn't stop the save.
+		var permissions: int = FileAccess.get_unix_permissions(absolute)
+		if permissions != 0:
+			FileAccess.set_unix_permissions(temporary, permissions)
 	# Replace only after the complete temporary file and backup exist.
 	var error: Error = DirAccess.rename_absolute(temporary, absolute)
 	if error != OK:

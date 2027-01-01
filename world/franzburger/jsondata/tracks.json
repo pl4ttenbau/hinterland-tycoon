@@ -1,6 +1,6 @@
 [
 	{
-		"num": 1.0,
+		"num": 1,
 		"name": "Stralsund-Ost Bhf Track 1",
 		"type": "1000_MM",
 		"tag": "FKB-N",
@@ -38,7 +38,7 @@
 		]
 	},
 	{
-		"num": 2.0,
+		"num": 2,
 		"name": "Stralsund-Ost Bhf Track 2",
 		"type": "1000_MM",
 		"tag": "FKB-N",
@@ -75,7 +75,7 @@
 		]
 	},
 	{
-		"num": 3.0,
+		"num": 3,
 		"name": "Stralsund-Ost <> Stadtwald.",
 		"type": "1000_MM",
 		"tag": "FKB-N",
@@ -133,7 +133,7 @@
 		]
 	},
 	{
-		"num": 4.0,
+		"num": 4,
 		"name": "Stralsund-Stadtwald <> Krönnewitz",
 		"type": "1000_MM",
 		"tag": "FKB-N",
@@ -191,7 +191,7 @@
 		]
 	},
 	{
-		"num": 5.0,
+		"num": 5,
 		"name": "Krönnewitz <> Altenpleen Station",
 		"type": "1000_MM",
 		"tag": "FKB-N",
@@ -241,7 +241,7 @@
 		]
 	},
 	{
-		"num": 6.0,
+		"num": 6,
 		"name": "Altenpleen Station Track 1",
 		"type": "1000_MM",
 		"tag": "FKB-N",
@@ -282,7 +282,7 @@
 		]
 	},
 	{
-		"num": 7.0,
+		"num": 7,
 		"name": "Altenpleen Station Track 2",
 		"type": "1000_MM",
 		"tag": "FKB-N",
@@ -328,7 +328,7 @@
 		]
 	},
 	{
-		"num": 8.0,
+		"num": 8,
 		"name": "Altenpleen Station <> Fork",
 		"type": "1000_MM",
 		"tag": "FKB-N",
@@ -356,7 +356,7 @@
 		]
 	},
 	{
-		"num": 9.0,
+		"num": 9,
 		"name": "Altenpleen Fork Barth Klausdorf Direction",
 		"type": "1000_MM",
 		"tag": "FKB-N",
@@ -408,7 +408,7 @@
 		]
 	},
 	{
-		"num": 10.0,
+		"num": 10,
 		"name": "Altenpleen Fork Barth Barth Direction",
 		"type": "1000_MM",
 		"tag": "FKB-N",
@@ -462,7 +462,7 @@
 		]
 	},
 	{
-		"num": 11.0,
+		"num": 11,
 		"name": "Muuks Stretch",
 		"type": "1000_MM",
 		"tag": "FKB-N",
@@ -507,7 +507,7 @@
 		]
 	},
 	{
-		"num": 12.0,
+		"num": 12,
 		"name": "Muuks <> Klausdorf Fork",
 		"type": "1000_MM",
 		"tag": "FKB-N",
@@ -561,7 +561,7 @@
 		]
 	},
 	{
-		"num": 13.0,
+		"num": 13,
 		"name": "Klausdorf Fork <> Station",
 		"type": "1000_MM",
 		"tag": "FKB-N",
@@ -591,7 +591,7 @@
 		]
 	},
 	{
-		"num": 14.0,
+		"num": 14,
 		"name": "Klausdorf Station Track 1",
 		"type": "1000_MM",
 		"tag": "FKB-N",
@@ -622,7 +622,7 @@
 		]
 	},
 	{
-		"num": 15.0,
+		"num": 15,
 		"name": "Klausdorf Station Track 2",
 		"type": "1000_MM",
 		"tag": "FKB-N",
@@ -657,7 +657,7 @@
 		]
 	},
 	{
-		"num": 16.0,
+		"num": 16,
 		"name": "Klausdorf Depot Branch",
 		"type": "1000_MM",
 		"tag": "FKB-N",
@@ -691,7 +691,7 @@
 		]
 	},
 	{
-		"num": 17.0,
+		"num": 17,
 		"name": "Damgarten FKB Station Track 1",
 		"type": "1000_MM",
 		"tag": "FKB-N",
@@ -733,7 +733,7 @@
 		]
 	},
 	{
-		"num": 18.0,
+		"num": 18,
 		"name": "Damgarten FKB Station Track 2",
 		"type": "1000_MM",
 		"tag": "FKB-N",
@@ -775,7 +775,7 @@
 		]
 	},
 	{
-		"num": 19.0,
+		"num": 19,
 		"name": "Damgarten FKB Station Depot",
 		"type": "1000_MM",
 		"tag": "FKB-N",
@@ -797,7 +797,7 @@
 		]
 	},
 	{
-		"num": 20.0,
+		"num": 20,
 		"name": "Damgarten FKB Bend",
 		"type": "1000_MM",
 		"tag": "FKB-N",
@@ -855,7 +855,7 @@
 		]
 	},
 	{
-		"num": 21.0,
+		"num": 21,
 		"name": "Damgarten FKB Stretch",
 		"type": "1000_MM",
 		"tag": "FKB-N",
@@ -913,7 +913,7 @@
 		]
 	},
 	{
-		"num": 22.0,
+		"num": 22,
 		"name": "Damgarten <> Saal",
 		"type": "1000_MM",
 		"tag": "FKB-N",
@@ -967,7 +967,7 @@
 		]
 	},
 	{
-		"num": 23.0,
+		"num": 23,
 		"name": "Saal Track 1",
 		"type": "1000_MM",
 		"tag": "FKB-N",
@@ -1005,7 +1005,7 @@
 		]
 	},
 	{
-		"num": 24.0,
+		"num": 24,
 		"name": "Saal Track 2",
 		"type": "1000_MM",
 		"tag": "FKB-N",
@@ -1043,7 +1043,7 @@
 		]
 	},
 	{
-		"num": 25.0,
+		"num": 25,
 		"name": "Saal <> Herrmanshof",
 		"type": "1000_MM",
 		"tag": "FKB-N",
@@ -1112,7 +1112,7 @@
 		]
 	},
 	{
-		"num": 26.0,
+		"num": 26,
 		"name": "Herrmannshof <> Lüdershagen",
 		"type": "1000_MM",
 		"tag": "FKB-N",
@@ -1164,7 +1164,7 @@
 		]
 	},
 	{
-		"num": 27.0,
+		"num": 27,
 		"name": "Lüdershagen <> Spoldershagen",
 		"type": "1000_MM",
 		"tag": "FKB-N",
@@ -1221,7 +1221,7 @@
 		]
 	},
 	{
-		"num": 28.0,
+		"num": 28,
 		"name": "Spoldershagen Track 1",
 		"type": "1000_MM",
 		"tag": "FKB-N",
@@ -1263,7 +1263,7 @@
 		]
 	},
 	{
-		"num": 29.0,
+		"num": 29,
 		"name": "Spoldershagen Track 2",
 		"type": "1000_MM",
 		"tag": "FKB-N",
@@ -1309,7 +1309,7 @@
 		]
 	},
 	{
-		"num": 30.0,
+		"num": 30,
 		"name": "Spoldershagen <> Barth Airport",
 		"type": "1000_MM",
 		"tag": "FKB-N",
@@ -1367,7 +1367,7 @@
 		]
 	},
 	{
-		"num": 31.0,
+		"num": 31,
 		"name": "Barth Airport <> Barth Station Fork",
 		"type": "1000_MM",
 		"tag": "FKB-N",
@@ -1413,7 +1413,7 @@
 		]
 	},
 	{
-		"num": 32.0,
+		"num": 32,
 		"name": "Barth Station Ribnitz Exit <> Barth Station Track 1",
 		"type": "1000_MM",
 		"tag": "FKB-N",
@@ -1434,7 +1434,7 @@
 		]
 	},
 	{
-		"num": 33.0,
+		"num": 33,
 		"name": "Barth Station Ribnitz Exit <> Barth Station Track 2",
 		"type": "1000_MM",
 		"tag": "FKB-N",
@@ -1456,7 +1456,7 @@
 		]
 	},
 	{
-		"num": 34.0,
+		"num": 34,
 		"name": "Barth Station Track 1",
 		"type": "1000_MM",
 		"tag": "FKB-N",
@@ -1482,7 +1482,7 @@
 		]
 	},
 	{
-		"num": 35.0,
+		"num": 35,
 		"name": "Barth Station Track 2",
 		"type": "1000_MM",
 		"tag": "FKB-N",
@@ -1512,7 +1512,7 @@
 		]
 	},
 	{
-		"num": 36.0,
+		"num": 36,
 		"name": "Barth Station Stralsund Exit <> Barth Station Track 2",
 		"type": "1000_MM",
 		"tag": "FKB-N",
@@ -1537,7 +1537,7 @@
 		]
 	},
 	{
-		"num": 37.0,
+		"num": 37,
 		"name": "Barth Station Stralsund Exit <> Barth Station Track 1",
 		"type": "1000_MM",
 		"tag": "FKB-N",
@@ -1563,7 +1563,7 @@
 		]
 	},
 	{
-		"num": 38.0,
+		"num": 38,
 		"name": "Barth Station Stralsund Exit <> Barth Harbour Fork",
 		"type": "1000_MM",
 		"tag": "FKB-N",
@@ -1597,7 +1597,7 @@
 		]
 	},
 	{
-		"num": 39.0,
+		"num": 39,
 		"name": "Barth Harbour Fork <> Zipke",
 		"type": "1000_MM",
 		"tag": "FKB-N",
@@ -1679,7 +1679,7 @@
 		]
 	},
 	{
-		"num": 40.0,
+		"num": 40,
 		"name": "Zipke <> Gr. Kordshagen",
 		"type": "1000_MM",
 		"tag": "FKB-N",
@@ -1741,7 +1741,7 @@
 		]
 	},
 	{
-		"num": 41.0,
+		"num": 41,
 		"name": "Gr. Kordshagen Track 1",
 		"type": "1000_MM",
 		"tag": "FKB-N",
@@ -1783,7 +1783,7 @@
 		]
 	},
 	{
-		"num": 42.0,
+		"num": 42,
 		"name": "Gr. Kordshagen Track 2",
 		"type": "1000_MM",
 		"tag": "FKB-N",
@@ -1817,7 +1817,7 @@
 		]
 	},
 	{
-		"num": 43.0,
+		"num": 43,
 		"name": "Gr. Kordshagen <> Altenpleen Fork",
 		"type": "1000_MM",
 		"tag": "FKB-N",
@@ -1871,7 +1871,7 @@
 		]
 	},
 	{
-		"num": 44.0,
+		"num": 44,
 		"name": "Stralsund HBF Track 2",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -1909,7 +1909,7 @@
 		]
 	},
 	{
-		"num": 45.0,
+		"num": 45,
 		"name": "Stralsund HBF Track 3",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -1945,7 +1945,7 @@
 		]
 	},
 	{
-		"num": 46.0,
+		"num": 46,
 		"name": "Stralsund HBF Track 1",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -1977,7 +1977,7 @@
 		]
 	},
 	{
-		"num": 47.0,
+		"num": 47,
 		"name": "Stralsund HBF Rostock Exit F",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -2003,7 +2003,7 @@
 		]
 	},
 	{
-		"num": 48.0,
+		"num": 48,
 		"name": "Stralsund HBF Rostock Exit B",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -2029,7 +2029,7 @@
 		]
 	},
 	{
-		"num": 49.0,
+		"num": 49,
 		"name": "Stralsund HBF Rostock Exit Cross B",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -2055,7 +2055,7 @@
 		]
 	},
 	{
-		"num": 50.0,
+		"num": 50,
 		"name": "Stralsund HBF Rostock Exit Cross B",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -2080,7 +2080,7 @@
 		]
 	},
 	{
-		"num": 51.0,
+		"num": 51,
 		"name": "Stralsund HBF Rostocker Chaussee F",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -2129,7 +2129,7 @@
 		]
 	},
 	{
-		"num": 52.0,
+		"num": 52,
 		"name": "Stralsund Rostocker Chaussee B",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -2183,7 +2183,7 @@
 		]
 	},
 	{
-		"num": 53.0,
+		"num": 53,
 		"name": "Langendorf F",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -2227,7 +2227,7 @@
 		]
 	},
 	{
-		"num": 54.0,
+		"num": 54,
 		"name": "Langendorf B",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -2276,7 +2276,7 @@
 		]
 	},
 	{
-		"num": 55.0,
+		"num": 55,
 		"name": "Pantelitz F",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -2316,7 +2316,7 @@
 		]
 	},
 	{
-		"num": 56.0,
+		"num": 56,
 		"name": "Pantelitz B",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -2356,7 +2356,7 @@
 		]
 	},
 	{
-		"num": 57.0,
+		"num": 57,
 		"name": "Martenshagen Station Stralsund Exit F",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -2377,7 +2377,7 @@
 		]
 	},
 	{
-		"num": 58.0,
+		"num": 58,
 		"name": "Martenshagen Station Stralsund Exit B",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -2397,7 +2397,7 @@
 		]
 	},
 	{
-		"num": 59.0,
+		"num": 59,
 		"name": "Martenshagen Station Stralsund Cross F",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -2419,7 +2419,7 @@
 		]
 	},
 	{
-		"num": 60.0,
+		"num": 60,
 		"name": "Martenshagen Station Stralsund Cross B",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -2441,7 +2441,7 @@
 		]
 	},
 	{
-		"num": 61.0,
+		"num": 61,
 		"name": "Martenshagen Station Track 1",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -2479,7 +2479,7 @@
 		]
 	},
 	{
-		"num": 62.0,
+		"num": 62,
 		"name": "Martenshagen Station Track 2",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -2512,7 +2512,7 @@
 		]
 	},
 	{
-		"num": 63.0,
+		"num": 63,
 		"name": "Martenshagen Kivitzbarg",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -2574,7 +2574,7 @@
 		]
 	},
 	{
-		"num": 64.0,
+		"num": 64,
 		"name": "Bussin Stretch",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -2627,7 +2627,7 @@
 		]
 	},
 	{
-		"num": 65.0,
+		"num": 65,
 		"name": "Velgast Station Track 1",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -2665,7 +2665,7 @@
 		]
 	},
 	{
-		"num": 66.0,
+		"num": 66,
 		"name": "Velgast Station Track 2",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -2702,7 +2702,7 @@
 		]
 	},
 	{
-		"num": 67.0,
+		"num": 67,
 		"name": "Velgast Station Track 1 Rostock Fork",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -2728,7 +2728,7 @@
 		]
 	},
 	{
-		"num": 68.0,
+		"num": 68,
 		"name": "Velgast Station Track 2 Rostock Fork",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -2754,7 +2754,7 @@
 		]
 	},
 	{
-		"num": 69.0,
+		"num": 69,
 		"name": "Velgast <> Buchenhorst",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -2828,7 +2828,7 @@
 		]
 	},
 	{
-		"num": 70.0,
+		"num": 70,
 		"name": "Buchenhorst Track 1",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -2870,7 +2870,7 @@
 		]
 	},
 	{
-		"num": 71.0,
+		"num": 71,
 		"name": "Buchenhorst Track 2",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -2912,7 +2912,7 @@
 		]
 	},
 	{
-		"num": 72.0,
+		"num": 72,
 		"name": "Buchenhorst <> Langenhanshagen",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -2961,7 +2961,7 @@
 		]
 	},
 	{
-		"num": 73.0,
+		"num": 73,
 		"name": "Altefähr RüKB Station Track 1",
 		"type": "750_MM",
 		"tag": "RÜKB",
@@ -2996,7 +2996,7 @@
 		]
 	},
 	{
-		"num": 74.0,
+		"num": 74,
 		"name": "Altefähr RüKB Station Track 2",
 		"type": "750_MM",
 		"tag": "RÜKB",
@@ -3102,7 +3102,7 @@
 		]
 	},
 	{
-		"num": 76.0,
+		"num": 76,
 		"name": "Gustow Station Track 2",
 		"type": "750_MM",
 		"tag": "RÜKB",
@@ -3136,7 +3136,7 @@
 		]
 	},
 	{
-		"num": 77.0,
+		"num": 77,
 		"name": "Gustow Station Track 2",
 		"type": "750_MM",
 		"tag": "RÜKB",
@@ -3174,7 +3174,7 @@
 		]
 	},
 	{
-		"num": 78.0,
+		"num": 78,
 		"name": "Gustow <> Poseritz W",
 		"type": "750_MM",
 		"tag": "RÜKB",
@@ -3236,7 +3236,7 @@
 		]
 	},
 	{
-		"num": 79.0,
+		"num": 79,
 		"name": "Gustow <> Poseritz",
 		"type": "750_MM",
 		"tag": "RÜKB",
@@ -3275,7 +3275,7 @@
 		]
 	},
 	{
-		"num": 80.0,
+		"num": 80,
 		"name": "Poseritz Station Track 1",
 		"type": "750_MM",
 		"tag": "RÜKB",
@@ -3319,7 +3319,7 @@
 		]
 	},
 	{
-		"num": 81.0,
+		"num": 81,
 		"name": "Poseritz Station Track 2",
 		"type": "750_MM",
 		"tag": "RÜKB",
@@ -3378,7 +3378,7 @@
 		]
 	},
 	{
-		"num": 82.0,
+		"num": 82,
 		"name": "Poseritz <> Warksow",
 		"type": "750_MM",
 		"tag": "RÜKB",
@@ -3417,7 +3417,7 @@
 		]
 	},
 	{
-		"num": 83.0,
+		"num": 83,
 		"name": "Altefähr RüKB Depot",
 		"type": "750_MM",
 		"tag": "RÜKB",
@@ -3453,7 +3453,7 @@
 		]
 	},
 	{
-		"num": 84.0,
+		"num": 84,
 		"name": "Stralsund FKB-N Depot",
 		"type": "1000_MM",
 		"tag": "RÜKB",
@@ -3478,7 +3478,7 @@
 		]
 	},
 	{
-		"num": 85.0,
+		"num": 85,
 		"name": "Langenmannshagen <> Altenwillershagen",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -3523,7 +3523,7 @@
 		]
 	},
 	{
-		"num": 86.0,
+		"num": 86,
 		"name": "Altenwillershagen Station Track 1",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -3561,7 +3561,7 @@
 		]
 	},
 	{
-		"num": 87.0,
+		"num": 87,
 		"name": "Altenwillershagen Station Track 2",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -3599,7 +3599,7 @@
 		]
 	},
 	{
-		"num": 88.0,
+		"num": 88,
 		"name": "Altenwillershagen <> Damgarten",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -3661,7 +3661,7 @@
 		]
 	},
 	{
-		"num": 89.0,
+		"num": 89,
 		"name": "Damgarten DR Station Track 1",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -3703,7 +3703,7 @@
 		]
 	},
 	{
-		"num": 90.0,
+		"num": 90,
 		"name": "Damgarten DR Station Track 2",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -3749,7 +3749,7 @@
 		]
 	},
 	{
-		"num": 91.0,
+		"num": 91,
 		"name": "Damgarten Station <> Bridge",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -3795,7 +3795,7 @@
 		]
 	},
 	{
-		"num": 92.0,
+		"num": 92,
 		"name": "Ribnitz-Damgarten Bridge",
 		"hideBed": true,
 		"type": "NORMAL_GAUGE",
@@ -3817,7 +3817,7 @@
 		]
 	},
 	{
-		"num": 93.0,
+		"num": 93,
 		"name": "Ribnitz Bridge <> Station",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -3858,7 +3858,7 @@
 		]
 	},
 	{
-		"num": 94.0,
+		"num": 94,
 		"name": "Ribnitz Station Track 1",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -3899,7 +3899,7 @@
 		]
 	},
 	{
-		"num": 95.0,
+		"num": 95,
 		"name": "Ribnitz Station Track 2",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -3932,7 +3932,7 @@
 		]
 	},
 	{
-		"num": 96.0,
+		"num": 96,
 		"name": "Ribnitz Station Track 3",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -3970,7 +3970,7 @@
 		]
 	},
 	{
-		"num": 97.0,
+		"num": 97,
 		"name": "Ribnitz Station <> Fork",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -3998,7 +3998,7 @@
 		]
 	},
 	{
-		"num": 98.0,
+		"num": 98,
 		"name": "Ribnitz Fork <> Exit",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -4032,7 +4032,7 @@
 		]
 	},
 	{
-		"num": 99.0,
+		"num": 99,
 		"name": "Ribnitz Fork <> Industry",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -4071,7 +4071,7 @@
 		]
 	},
 	{
-		"num": 100.0,
+		"num": 100,
 		"name": "Stralsund Station Exit 1&2",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -4096,7 +4096,7 @@
 		]
 	},
 	{
-		"num": 101.0,
+		"num": 101,
 		"name": "Stralsund Station Exit 3",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -4121,7 +4121,7 @@
 		]
 	},
 	{
-		"num": 102.0,
+		"num": 102,
 		"name": "Stralsund South <> Harbour Fork",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -4154,7 +4154,7 @@
 		]
 	},
 	{
-		"num": 103.0,
+		"num": 103,
 		"name": "Stralsund HBF Southern Diagonale",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -4175,7 +4175,7 @@
 		]
 	},
 	{
-		"num": 104.0,
+		"num": 104,
 		"name": "Stralsund Triangle Mainline F",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -4199,7 +4199,7 @@
 		]
 	},
 	{
-		"num": 105.0,
+		"num": 105,
 		"name": "Stralsund Triangle Mainline B",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -4227,7 +4227,7 @@
 		]
 	},
 	{
-		"num": 106.0,
+		"num": 106,
 		"name": "Stralsund Triangle Mainline B",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -4253,7 +4253,7 @@
 		]
 	},
 	{
-		"num": 107.0,
+		"num": 107,
 		"name": "Stralsund Triangle <> Depot B",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -4277,7 +4277,7 @@
 		]
 	},
 	{
-		"num": 108.0,
+		"num": 108,
 		"name": "Stralsund South F",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -4306,7 +4306,7 @@
 		]
 	},
 	{
-		"num": 109.0,
+		"num": 109,
 		"name": "Stralsund DR Depot",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -4339,7 +4339,7 @@
 		]
 	},
 	{
-		"num": 110.0,
+		"num": 110,
 		"name": "Feldbahn Spoldershagen Loading",
 		"type": "600_MM",
 		"tag": "FR",
@@ -4378,7 +4378,7 @@
 		]
 	},
 	{
-		"num": 111.0,
+		"num": 111,
 		"name": "Feldbahn Spoldershagen <> Martenshagen",
 		"type": "600_MM",
 		"tag": "FR",
@@ -4420,7 +4420,7 @@
 		]
 	},
 	{
-		"num": 112.0,
+		"num": 112,
 		"name": "Feldbahn Martenshagen Fork <> Farm",
 		"type": "600_MM",
 		"tag": "FR",
@@ -4451,7 +4451,7 @@
 		]
 	},
 	{
-		"num": 113.0,
+		"num": 113,
 		"name": "Feldbahn Martenshagen Fork <> Depot",
 		"type": "600_MM",
 		"tag": "FR",
@@ -4485,7 +4485,7 @@
 		]
 	},
 	{
-		"num": 114.0,
+		"num": 114,
 		"name": "Stralsund HBF Track 3 <> Harbour Curve",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -4510,7 +4510,7 @@
 		]
 	},
 	{
-		"num": 115.0,
+		"num": 115,
 		"name": "Stralsund HBF Track 1&2 <> Harbour Curve",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -4536,7 +4536,7 @@
 		]
 	},
 	{
-		"num": 116.0,
+		"num": 116,
 		"name": "Stralsund Harbour Curve <> Harbour Fork",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -4566,7 +4566,7 @@
 		]
 	},
 	{
-		"num": 117.0,
+		"num": 117,
 		"name": "Stralsund City Stretch",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -4610,7 +4610,7 @@
 		]
 	},
 	{
-		"num": 118.0,
+		"num": 118,
 		"name": "Stralsund Harbour Track",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -4653,7 +4653,7 @@
 		]
 	},
 	{
-		"num": 119.0,
+		"num": 119,
 		"name": "Stralsund Rügendamm Entry S",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -4677,7 +4677,7 @@
 		]
 	},
 	{
-		"num": 120.0,
+		"num": 120,
 		"name": "Stralsund Rügendamm Bridge S",
 		"type": "NORMAL_GAUGE",
 		"hideBed": true,
@@ -4702,7 +4702,7 @@
 		]
 	},
 	{
-		"num": 121.0,
+		"num": 121,
 		"name": "Stralsund Rügendamm Dänholm",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -4735,7 +4735,7 @@
 		]
 	},
 	{
-		"num": 122.0,
+		"num": 122,
 		"name": "Stralsund Rügendamm Bridge N",
 		"type": "NORMAL_GAUGE",
 		"hideBed": true,
@@ -4774,7 +4774,7 @@
 		]
 	},
 	{
-		"num": 123.0,
+		"num": 123,
 		"name": "Altefähr DR Station Track 1",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -4824,7 +4824,7 @@
 		]
 	},
 	{
-		"num": 124.0,
+		"num": 124,
 		"name": "Altefähr DR Station Track 2",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -4865,7 +4865,7 @@
 		]
 	},
 	{
-		"num": 125.0,
+		"num": 125,
 		"name": "Altefähr <> Rambin Entry",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -4926,7 +4926,7 @@
 		]
 	},
 	{
-		"num": 126.0,
+		"num": 126,
 		"name": "Rambin Station",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -4968,7 +4968,7 @@
 		]
 	},
 	{
-		"num": 127.0,
+		"num": 127,
 		"name": "Stralsund South Thing",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -4993,7 +4993,7 @@
 		]
 	},
 	{
-		"num": 128.0,
+		"num": 128,
 		"name": "Stralsund South Thing",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -5026,7 +5026,7 @@
 		]
 	},
 	{
-		"num": 129.0,
+		"num": 129,
 		"name": "Stralsund South Thing",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -5076,7 +5076,7 @@
 		]
 	},
 	{
-		"num": 130.0,
+		"num": 130,
 		"name": "Stralsund <> Voigdehagen",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -5118,7 +5118,7 @@
 		]
 	},
 	{
-		"num": 131.0,
+		"num": 131,
 		"name": "Velgast Sternhagen Curve",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -5180,7 +5180,7 @@
 		]
 	},
 	{
-		"num": 132.0,
+		"num": 132,
 		"name": "Velgast <> Saatel Curve",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -5242,7 +5242,7 @@
 		]
 	},
 	{
-		"num": 133.0,
+		"num": 133,
 		"name": "Saatel <> Kenz",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -5292,7 +5292,7 @@
 		]
 	},
 	{
-		"num": 134.0,
+		"num": 134,
 		"name": "Kenz <> Barth Stationm Fork",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -5338,7 +5338,7 @@
 		]
 	},
 	{
-		"num": 135.0,
+		"num": 135,
 		"name": "Barth DR Station Track 1",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -5380,7 +5380,7 @@
 		]
 	},
 	{
-		"num": 136.0,
+		"num": 136,
 		"name": "Barth DR Station Track 2",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -5426,7 +5426,7 @@
 		]
 	},
 	{
-		"num": 137.0,
+		"num": 137,
 		"name": "Barth Station <> Settlement",
 		"type": "NORMAL_GAUGE",
 		"tag": "DR",
@@ -5476,7 +5476,7 @@
 		]
 	},
 	{
-		"num": 138.0,
+		"num": 138,
 		"name": "Drawn rail",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -5539,7 +5539,7 @@
 		]
 	},
 	{
-		"num": 139.0,
+		"num": 139,
 		"name": "Drawn rail",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -5602,7 +5602,7 @@
 		]
 	},
 	{
-		"num": 140.0,
+		"num": 140,
 		"name": "Drawn rail",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -5630,7 +5630,7 @@
 		]
 	},
 	{
-		"num": 141.0,
+		"num": 141,
 		"name": "Drawn rail",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -5683,7 +5683,7 @@
 		]
 	},
 	{
-		"num": 142.0,
+		"num": 142,
 		"name": "Drawn rail",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -5741,7 +5741,7 @@
 		]
 	},
 	{
-		"num": 143.0,
+		"num": 143,
 		"name": "Drawn rail",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -5791,7 +5791,7 @@
 		]
 	},
 	{
-		"num": 144.0,
+		"num": 144,
 		"name": "Drawn rail",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -5844,7 +5844,7 @@
 		]
 	},
 	{
-		"num": 145.0,
+		"num": 145,
 		"name": "Drawn rail",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -5887,7 +5887,7 @@
 		]
 	},
 	{
-		"num": 146.0,
+		"num": 146,
 		"name": "Drawn rail",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -5937,7 +5937,7 @@
 		]
 	},
 	{
-		"num": 147.0,
+		"num": 147,
 		"name": "Drawn rail",
 		"type": "750_MM",
 		"points": [
@@ -5965,7 +5965,7 @@
 		]
 	},
 	{
-		"num": 148.0,
+		"num": 148,
 		"name": "Drawn rail",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -5998,7 +5998,7 @@
 		]
 	},
 	{
-		"num": 149.0,
+		"num": 149,
 		"name": "Drawn rail",
 		"type": "750_MM",
 		"points": [
@@ -6041,7 +6041,7 @@
 		]
 	},
 	{
-		"num": 150.0,
+		"num": 150,
 		"name": "Drawn rail",
 		"type": "750_MM",
 		"points": [
@@ -6076,7 +6076,7 @@
 		]
 	},
 	{
-		"num": 151.0,
+		"num": 151,
 		"name": "Putbus Schmalspur – Einfahrt",
 		"type": "750_MM",
 		"points": [
@@ -6099,7 +6099,7 @@
 		]
 	},
 	{
-		"num": 152.0,
+		"num": 152,
 		"name": "Putbus Schmalspur – Gleis 1",
 		"type": "750_MM",
 		"points": [
@@ -6125,7 +6125,7 @@
 		]
 	},
 	{
-		"num": 153.0,
+		"num": 153,
 		"name": "Putbus Schmalspur – Gleis 2",
 		"type": "750_MM",
 		"points": [
@@ -6156,7 +6156,7 @@
 		]
 	},
 	{
-		"num": 154.0,
+		"num": 154,
 		"name": "Putbus Normalspur – Bahnhof",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -6182,7 +6182,7 @@
 		]
 	},
 	{
-		"num": 155.0,
+		"num": 155,
 		"name": "Putbus Depot RüKB",
 		"type": "750_MM",
 		"points": [
@@ -6232,7 +6232,7 @@
 		]
 	},
 	{
-		"num": 156.0,
+		"num": 156,
 		"name": "Garz – Richtung Garz West",
 		"type": "750_MM",
 		"tag": "RÜKB",
@@ -6266,7 +6266,7 @@
 		]
 	},
 	{
-		"num": 157.0,
+		"num": 157,
 		"name": "Garz – Bahnsteiggleis",
 		"type": "750_MM",
 		"tag": "RÜKB",
@@ -6315,7 +6315,7 @@
 		]
 	},
 	{
-		"num": 158.0,
+		"num": 158,
 		"name": "Garz – Ausweichgleis",
 		"type": "750_MM",
 		"tag": "RÜKB",
@@ -6364,7 +6364,7 @@
 		]
 	},
 	{
-		"num": 159.0,
+		"num": 159,
 		"name": "Garz – Richtung Putbus",
 		"type": "750_MM",
 		"tag": "RÜKB",
@@ -6408,7 +6408,7 @@
 		]
 	},
 	{
-		"num": 160.0,
+		"num": 160,
 		"name": "Garz <> Putbus – 1",
 		"type": "750_MM",
 		"tag": "RÜKB",
@@ -6447,7 +6447,7 @@
 		]
 	},
 	{
-		"num": 161.0,
+		"num": 161,
 		"name": "Puddemin – Haltepunkt",
 		"type": "750_MM",
 		"tag": "RÜKB",
@@ -6496,7 +6496,7 @@
 		]
 	},
 	{
-		"num": 162.0,
+		"num": 162,
 		"name": "Garz <> Putbus – 2",
 		"type": "750_MM",
 		"tag": "RÜKB",
@@ -6545,7 +6545,7 @@
 		]
 	},
 	{
-		"num": 163.0,
+		"num": 163,
 		"name": "Garz <> Putbus – 3",
 		"type": "750_MM",
 		"tag": "RÜKB",
@@ -6589,7 +6589,7 @@
 		]
 	},
 	{
-		"num": 164.0,
+		"num": 164,
 		"name": "Warksow <> Puddemin",
 		"type": "750_MM",
 		"tag": "RÜKB",
@@ -6643,7 +6643,7 @@
 		]
 	},
 	{
-		"num": 165.0,
+		"num": 165,
 		"name": "Puddemin – Kreidebollwerk",
 		"type": "750_MM",
 		"tag": "RÜKB",
@@ -6685,7 +6685,7 @@
 		]
 	},
 	{
-		"num": 166.0,
+		"num": 166,
 		"name": "Puddemin – Richtung Garz",
 		"type": "750_MM",
 		"tag": "RÜKB",
@@ -6724,7 +6724,7 @@
 		]
 	},
 	{
-		"num": 167.0,
+		"num": 167,
 		"name": "Puddemin <> Garz – 1",
 		"type": "750_MM",
 		"tag": "RÜKB",
@@ -6763,7 +6763,7 @@
 		]
 	},
 	{
-		"num": 168.0,
+		"num": 168,
 		"name": "Puddemin <> Garz – 2",
 		"type": "750_MM",
 		"tag": "RÜKB",
@@ -6797,7 +6797,7 @@
 		]
 	},
 	{
-		"num": 169.0,
+		"num": 169,
 		"name": "Ketelshagen – Entladung",
 		"type": "600_MM",
 		"points": [
@@ -6827,7 +6827,7 @@
 		]
 	},
 	{
-		"num": 170.0,
+		"num": 170,
 		"name": "Ketelshagen – Feldbahnschuppen",
 		"type": "600_MM",
 		"points": [
@@ -6857,7 +6857,7 @@
 		]
 	},
 	{
-		"num": 171.0,
+		"num": 171,
 		"name": "Ketelshagen – Ziegeleibahn",
 		"type": "600_MM",
 		"points": [
@@ -6885,7 +6885,7 @@
 		]
 	},
 	{
-		"num": 172.0,
+		"num": 172,
 		"name": "Ketelshagen – Feldbahnkreuzung",
 		"type": "600_MM",
 		"points": [
@@ -6909,7 +6909,7 @@
 		"hideBed": true
 	},
 	{
-		"num": 173.0,
+		"num": 173,
 		"name": "Ketelshagen – Tongrube",
 		"type": "600_MM",
 		"points": [
@@ -6949,7 +6949,7 @@
 		]
 	},
 	{
-		"num": 174.0,
+		"num": 174,
 		"name": "Putbus <> Bergen – 1",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -6992,7 +6992,7 @@
 		]
 	},
 	{
-		"num": 176.0,
+		"num": 176,
 		"name": "Samtens <> Bergen – 1",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -7040,7 +7040,7 @@
 		]
 	},
 	{
-		"num": 177.0,
+		"num": 177,
 		"name": "Samtens <> Bergen-Süd",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -7093,7 +7093,7 @@
 		]
 	},
 	{
-		"num": 178.0,
+		"num": 178,
 		"name": "Bergen-Süd – Gleis 1",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -7151,7 +7151,7 @@
 		]
 	},
 	{
-		"num": 179.0,
+		"num": 179,
 		"name": "Bergen-Süd – Gleis 2",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -7209,7 +7209,7 @@
 		]
 	},
 	{
-		"num": 180.0,
+		"num": 180,
 		"name": "Bergen-Süd <> Putbus",
 		"type": "NORMAL_GAUGE",
 		"points": [
@@ -7257,7 +7257,7 @@
 		]
 	},
 	{
-		"num": 181.0,
+		"num": 181,
 		"name": "Bergen-Süd – Depotgleis",
 		"type": "NORMAL_GAUGE",
 		"points": [

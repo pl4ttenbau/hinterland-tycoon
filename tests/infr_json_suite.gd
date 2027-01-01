@@ -350,6 +350,10 @@ func test_save(tree: SceneTree) -> bool:
 	var again: EditorActionResult = store.save_lines(path, lines, EnumInfrDomain.RAIL)
 	check(again.ok and again.backup != saved.backup and FileAccess.file_exists(again.backup), "Each save makes a fresh backup")
 	check(not FileAccess.file_exists(saved.backup), "Older backups of the file are removed, keeping only the newest")
+	# Switched to the opposite of what a new file gets, so that the save has to carry it over.
+	var shared: int = FileAccess.get_unix_permissions(path) ^ FileAccess.UNIX_WRITE_GROUP
+	if OS.has_feature("linux") and FileAccess.set_unix_permissions(path, shared) == OK:
+		check(InfrJsonStore.write_text_with_backup(path, FileAccess.get_file_as_string(path)).ok and FileAccess.get_unix_permissions(path) == shared, "A save keeps the file's permissions")
 	check(InfrJsonStore.read_records(path).records[0].type == InfrType.GAUGE_1000_MM, "A track gauge selected in the editor is saved")
 	var before: String = FileAccess.get_file_as_string(path)
 	line.curve.add_point(Vector3(9, 0, 0))
@@ -390,6 +394,8 @@ func test_formatting(_tree: SceneTree) -> bool:
 	check(text.contains('"handleOut": [1.235, 0.0, 3.0]'), "Handles are written with 3 decimals and no float noise")
 	check(parsed[0].note == "literal [1, 2, 3]", "Formatting preserves strings containing array-like text")
 	## Track and road number lists as JSON parsing returns them (floats) and as generators build them (ints).
+	check(InfrJsonStore.format_json([{"num": 4.0}, {"num": 12}]) == "[\n\t{\n\t\t\"num\": 4\n\t},\n\t{\n\t\t\"num\": 12\n\t}\n]",
+		"Line numbers are written as integers, also after JSON made them floats")
 	var links: String = InfrJsonStore.format_json({"fork": {"connectiveTracks": [4.0, 92]},
 		"cross": {"connectiveRoads": [7.0], "autoConnectiveRoads": [3.0, 5]}})
 	check(links.contains('"connectiveTracks": [4, 92]') and links.contains('"connectiveRoads": [7]') \
