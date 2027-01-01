@@ -1,7 +1,7 @@
 extends RefCounted
 ## RoadJoints.align(): roads meeting at a gentle joint leave the shared node along one line, so their
 ## square-cut mesh ends coincide. Sharp corners and crossings stay untouched (later steps).
-## Pure data: roads are built in memory, nothing is spawned.
+## Pure data: roads are built in memory, nothing is spawned. Roads that come and go, and hairpins: road_network_suite.
 
 var failures: int = 0
 
@@ -11,7 +11,7 @@ func check(condition: bool, message: String) -> void:
 		push_error(message)
 
 func run(_tree: SceneTree) -> int:
-	for test: Callable in [test_gentle_joint, test_straight_joint, test_sharp_corner, test_hairpin, test_crossing, test_realign, test_grade_kept, test_small_swing, test_fold_keeps_seam, test_texture_chain]:
+	for test: Callable in [test_gentle_joint, test_straight_joint, test_sharp_corner, test_crossing, test_grade_kept, test_small_swing, test_fold_keeps_seam, test_texture_chain]:
 		check(test.call() == true, "%s completed without runtime errors" % test.get_method())
 	print("Road joint tests: %d failures" % failures)
 	return 1 if failures > 0 else 0
@@ -90,14 +90,6 @@ func test_sharp_corner() -> bool:
 		"between() finds the corner from its two ends only")
 	return true
 
-## A hairpin (160°) would need a circle tighter than the road is wide: it keeps its seam.
-func test_hairpin() -> bool:
-	var back := Vector3(-cos(deg_to_rad(20.0)), 0, -sin(deg_to_rad(20.0)))
-	var roads: Array[RoadData] = [road(1, [Vector3.ZERO, Vector3(40, 0, 0)]), road(2, [Vector3(40, 0, 0), Vector3(40, 0, 0) + back * 40.0])]
-	check(RoadJoints.align(roads) == 0, "A hairpin is not rounded")
-	check(not roads[0].has_corner_trims() and not roads[1].has_corner_trims(), "A hairpin's roads don't stop short")
-	return true
-
 ## Three roads at one point are a crossing: no shared headings, even for the two in line; each end
 ## stops where it clears the others (details in road_crossing_suite) and a patch covers the middle.
 func test_crossing() -> bool:
@@ -111,23 +103,6 @@ func test_crossing() -> bool:
 	check(roads[0].end_corner_trim > 0.0 and roads[1].start_corner_trim > 0.0 and roads[2].start_corner_trim > 0.0,
 		"Every road end at the crossing stops short")
 	check(RoadJoints.crossings(roads).size() == 1 and RoadJoints.corners(roads).is_empty(), "One crossing, no corners")
-	return true
-
-## Running again after the network changed clears joints that no longer exist, and a repeat run
-## gives the same result (it measures the roads' own directions, not the ones it imposed).
-func test_realign() -> bool:
-	var roads := gentle_pair()
-	RoadJoints.align(roads)
-	var heading: Vector3 = roads[0].end_heading
-	RoadJoints.align(roads)
-	check(roads[0].end_heading.is_equal_approx(heading), "Aligning twice gives the same direction")
-	var alone: Array[RoadData] = [roads[0]]
-	check(RoadJoints.align(alone) == 0 and not roads[0].has_headings(), "A road whose partner is gone gets its free end back")
-	var corner: Array[RoadData] = [road(3, [Vector3.ZERO, Vector3(40, 0, 0)]), road(4, [Vector3(40, 0, 0), Vector3(40, 0, 40)])]
-	RoadJoints.align(corner)
-	var lone_corner_road: Array[RoadData] = [corner[0]]
-	RoadJoints.align(lone_corner_road)
-	check(not corner[0].has_corner_trims(), "A road whose corner partner is gone draws to its end again")
 	return true
 
 ## A joint on a slope keeps climbing: only the horizontal direction is shared, the grade stays.

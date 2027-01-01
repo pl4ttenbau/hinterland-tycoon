@@ -25,7 +25,7 @@ func run(tree: SceneTree) -> int:
 	UiState.in_main_menu = false
 	player = PlayerAvatar.new()
 	GlobalState.player = player
-	for test: String in ["test_free_road", "test_undo_and_discard"]:
+	for test: String in ["test_free_road", "test_undo_and_discard", "test_joining", "test_clicks_on_roads"]:
 		check(await call(test, tree) == true, test + " completed")
 	UiState.in_main_menu = in_menu
 	GlobalState.player = null
@@ -118,4 +118,82 @@ func test_undo_and_discard(tree: SceneTree) -> bool:
 	await tree.process_frame
 	check(not is_instance_valid(plan) and services.roads.storage.get_all().size() == before and services.roads.storage.next_num() == next,
 		"Esc discards the plan without using up a number")
+	return true
+
+
+## Draws a road through `clicks` and builds it.
+func _build(clicks: Array[Vector3]) -> RoadData:
+	var plan: PlannedRoad = _begin()
+	for clicked: Vector3 in clicks:
+		plan.on_terrain_clicked(clicked)
+	var built: RoadData = plan.line as RoadData
+	player.company.cash = plan.price()
+	_press(&"ui_enter")
+	_press(&"ui_enter")
+	return built
+
+
+func _can_drive(from: RoadNode, to: RoadNode) -> bool:
+	var network := RoadPathfinder.new()
+	network.build(services.roads.storage.get_all())
+	return not network.find_path(from, to).is_empty()
+
+
+## Clicks near the points of another road join it, at its ends and in its middle.
+func test_joining(tree: SceneTree) -> bool:
+	var main: RoadData = _build([Vector3(300, 0, 300), Vector3(350, 0, 300), Vector3(400, 0, 300)])
+	var loose: RoadData = _build([Vector3(300, 0, 306), Vector3(300, 0, 340)])
+	check(main.nodes[0].cross == null and not _can_drive(main.nodes[2], loose.nodes[1]), "A road that starts 6 m away is not joined")
+
+	var at_end: RoadData = _build([Vector3(402, 0, 301), Vector3(440, 0, 340)])
+	check(at_end.nodes[0].position == main.nodes[2].position, "A click near a road's end catches on to it")
+	check(_can_drive(main.nodes[0], at_end.nodes[1]) and _can_drive(at_end.nodes[1], main.nodes[0]), "and vehicles can drive through, both ways")
+
+	var at_middle: RoadData = _build([Vector3(350, 0, 260), Vector3(349, 0, 298)])
+	check(at_middle.nodes[1].position == main.nodes[1].position, "A click near a point in the middle of a road catches on to it")
+	check(_can_drive(at_middle.nodes[0], main.nodes[0]) and _can_drive(at_middle.nodes[0], at_end.nodes[1]), "and vehicles can turn off both ways")
+	check(services.roads.get_crossing_views().size() == 1, "The turning is drawn as a crossing")
+
+	# One new road that crosses an older one in both roads' middle.
+	var side: RoadData = _build([Vector3(500, 0, 260), Vector3(500, 0, 300), Vector3(500, 0, 340)])
+	var across: RoadData = _build([Vector3(460, 0, 300), Vector3(501, 0, 300), Vector3(540, 0, 300)])
+	check(_can_drive(side.nodes[0], across.nodes[2]) and _can_drive(across.nodes[0], side.nodes[2]), "Two roads can cross in their middles")
+	check(services.roads.get_crossing_views().size() == 2, "which is drawn as a crossing too")
+
+	check(services.roads.erase_segment(at_end, 0) == OK and main.nodes[2].cross == null, "Erasing a joined road takes its link away")
+
+	# 6 m up, as on a bridge.
+	var bridge: RoadData = RoadData.of(-1, "rural_road")
+	for x: float in [620.0, 660.0]:
+		bridge.add_node(RoadNode.of(bridge.node_count(), Vector3(x, 6, 300), bridge))
+	bridge.build_curve()
+	services.roads.build_road(bridge)
+	var plan: PlannedRoad = _begin()
+	check(plan.nearest_node(Vector3(620, 0, 300)) == null, "A click below a bridge doesn't catch on to it")
+	plan.show_points_near(Vector3(350, 0, 300))
+	check(plan._points.multimesh.instance_count == 7 and plan.hint().contains("green point"),
+		"The points around are shown: %d" % plan._points.multimesh.instance_count)
+	plan.discard()
+	await tree.process_frame
+	return true
+
+
+func test_clicks_on_roads(tree: SceneTree) -> bool:
+	var main: RoadData = _build([Vector3(800, 0, 300), Vector3(900, 0, 300)])
+	var interaction := WorldInteraction.new()
+	interaction.entity_click_handler = BaseEntityClickHandler.new()
+	interaction.add_child(interaction.entity_click_handler)
+	services.add_child(interaction)
+	var body: Node3D = (services.roads.storage.find_container(main.num) as RoadWay3D).get_road_mesh().get_node("Body")
+	# Without a plan a road is nothing to click on.
+	interaction._on_world_picked(body, Vector3(850, 0.4, 300))
+	var plan: PlannedRoad = _begin()
+	interaction._on_world_picked(body, Vector3(850, 0.4, 300))
+	check(plan.line == null and plan.details().contains("green points"), "A click on a road away from its points says where to join it")
+	interaction._on_world_picked(body, Vector3(899, 0.4, 301))
+	check(plan.line != null and plan.line.first_node().position == main.nodes[1].position and plan.details().is_empty(),
+		"A click on a road near its end starts there")
+	plan.discard()
+	interaction.free()
+	await tree.process_frame
 	return true

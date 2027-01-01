@@ -97,9 +97,30 @@ func spawn_road(road: RoadData):
 func build_road(road: RoadData) -> void:
 	road.num = self.storage.next_num()
 	road.line_name = "New Road %d" % road.num
+	self._link_touching_roads(road)
 	self.storage.add(road)
 	spawn_road(road)
 	self._publish_network_change()
+
+
+## Vehicles only turn from one road into another where a RoadCross names it, even at two road ends. So wherever a node of the
+## new road lies on a node of another one, both get a cross. Meant to run before `road` is in the store.
+func _link_touching_roads(road: RoadData) -> void:
+	for node: RoadNode in road.nodes:
+		for other: RoadData in self.storage.near(node.position, RoadPathfinder.JOIN_TOLERANCE):
+			for partner: RoadNode in other.nodes:
+				# In all three directions: a bridge is not joined to the road below.
+				if partner.position.distance_to(node.position) <= RoadPathfinder.JOIN_TOLERANCE:
+					_link(node, other.num)
+					_link(partner, road.num)
+
+
+func _link(node: RoadNode, road_num: int) -> void:
+	if node.cross == null:
+		var nobody: Array[int] = []
+		(node.parent_line as RoadData).crosses.append(RoadCross.of(node, nobody))
+	if road_num not in node.cross.connecting_roads:
+		node.cross.connecting_roads.append(road_num)
 #endregion
 
 #region Callbacks

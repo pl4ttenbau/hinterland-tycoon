@@ -79,6 +79,11 @@ func on_terrain_clicked(_clicked: Vector3) -> void:
 	pass
 
 
+## Override: the player clicked an existing road there. Returns whether the plan does something with that.
+func on_road_clicked(_clicked: Vector3) -> bool:
+	return false
+
+
 ## Override: turn it by one step, +1 or -1. What a step is depends on the plan.
 func turn(_step: int) -> void:
 	pass

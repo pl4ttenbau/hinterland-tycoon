@@ -333,7 +333,7 @@ func test_shoulder_view() -> bool:
 	look.free()
 	return true
 
-## RoadsLoader spawns one patch per crossing after the roads, and replaces them on a network change.
+## RoadsLoader spawns one patch per crossing after the map's roads. Roads that come and go later: road_network_suite.
 func test_loader_spawns() -> bool:
 	var loader := RoadsLoader.new()
 	tree.root.add_child(loader)
@@ -342,10 +342,6 @@ func test_loader_spawns() -> bool:
 	loader._align_joints()
 	loader.spawn_roads()
 	check(loader.get_crossing_views().size() == 1 and loader.get_corner_views().is_empty(), "One patch, no corner pieces")
-	var first: RoadCrossing3D = loader.get_crossing_views()[0] if loader.get_crossing_views().size() == 1 else null
-	loader.network_changed.emit()
-	check(loader.get_crossing_views().size() == 1 and loader.get_crossing_views()[0] != first, "A network change replaces the patch")
-	check(first == null or first.is_queued_for_deletion(), "The old patch goes")
 	loader.free()
 	return true
 

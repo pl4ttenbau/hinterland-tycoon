@@ -62,7 +62,7 @@ func run(tree: SceneTree) -> int:
 ##        |                           |                               |
 ##        +------ south_lane ---------+                             north
 ##
-## (link and north really go up, to z = -252.) Far away from it: "hill", "ring" and "cut".
+## (link and north really go up, to z = -252.) Far away from it: everything else.
 func test_town(_tree: SceneTree) -> bool:
 	_house("under_bridge", Vector3(50, 0, 10))
 	_house("east", Vector3(352, 0, -30))
@@ -124,9 +124,23 @@ func test_town(_tree: SceneTree) -> bool:
 	_build("ring", "dirt_path", [Vector3(600, 0, 0), Vector3(640, 0, 40), Vector3(600, 0, 80), Vector3(560, 0, 40), Vector3(600, 0, 0)])
 	_check_step("a road that ends where it starts", 3, 2, {"in_ring": "ring"})
 
+	# Nothing fits round a hairpin: both roads just run to the point.
+	_build("hairpin_out", "rural_road", [Vector3(1200, 0, 0), Vector3(1240, 0, 0)])
+	_build("hairpin_back", "rural_road", [Vector3(1240, 0, 0), Vector3(1200, 0, 6)])
+	_check_step("a hairpin", 3, 2, {})
+	check(not roads.hairpin_out.has_headings() and not roads.hairpin_out.has_corner_trims(), "A hairpin keeps its seam")
+
+	_build("avenue", "rural_road", [Vector3(1200, 0, 200), Vector3(1250, 0, 200), Vector3(1300, 0, 200)])
+	_build("boulevard", "cobblestone_road", [Vector3(1250, 0, 150), Vector3(1250, 0, 200), Vector3(1250, 0, 250)])
+	_check_step("two roads crossing in their middles", 3, 3, {})
+	check(_can_drive("avenue", "boulevard"), "One can turn where two roads cross in their middles")
+
 	_build("cut", "rural_road", [Vector3(0, 0, -130), Vector3(100, 0, -130), Vector3(200, 0, -130), Vector3(300, 0, -130)])
-	_check_step("a long road", 3, 2, {"cut_middle": "cut", "cut_right": "cut", "two_squares_away": "cut"})
+	_check_step("a long road", 3, 3, {"cut_middle": "cut", "cut_right": "cut", "two_squares_away": "cut"})
 	_check_spread()
+
+	check(_can_drive("south_lane", "branch") and _can_drive("north", "mid_lane"), "One can drive all through the town")
+	check(not _can_drive("main_west", "hill") and not _can_drive("main_west", "bridge"), "but not to the hill or onto the bridge")
 
 	# Now the other way round.
 	var second_half: int = services.roads.storage.next_num()
@@ -135,25 +149,33 @@ func test_town(_tree: SceneTree) -> bool:
 	check(roads.cut_rest != null, "Erasing in the middle leaves two roads")
 	if roads.cut_rest == null:
 		return false
-	_check_step("a gap in a road", 3, 2, {"cut_middle": "", "cut_right": "cut_rest", "two_squares_away": ""})
+	_check_step("a gap in a road", 3, 3, {"cut_middle": "", "cut_right": "cut_rest", "two_squares_away": ""})
 
 	_erase("main_east", 1)
-	_check_step("a crossing that is a corner again", 4, 1, {"east": ""})
+	_check_step("a crossing that is a corner again", 4, 2, {"east": ""})
 
 	_erase("west_lane", 0)
 	check(services.roads.storage.find(roads.west_lane.num) == null, "A road without spans is gone")
-	_check_step("a corner without its second road", 2, 1, {"west": "bridge"})
+	_check_step("a corner without its second road", 2, 2, {"west": "bridge"})
 	check(roads.main_west.start_corner_trim == 0.0, "The road that is left reaches its end again")
 
 	_erase("main_west", 1)
-	_check_step("a T that is a corner now", 3, 0, {"with_door": ""})
+	_check_step("a T that is a corner now", 3, 1, {"with_door": ""})
 	check(not roads.main_west.has_headings() and not roads.main_east.has_headings(), "Nothing is left of the gentle joint")
 
+	check(not _can_drive("main_west", "main_east") and _can_drive("link", "north"), "The gap cuts the town in two, the rest stays connected")
 	# What was erased can be built again. The bridge is still closer to "west" than the new main road.
 	_build("main_west_again", "rural_road", [Vector3(200, 0, 0), Vector3(100, 0, 0)])
-	_check_step("the gap closed again", 2, 1, {"with_door": "main_west_again"})
+	_check_step("the gap closed again", 2, 2, {"with_door": "main_west_again"})
+	check(_can_drive("main_west", "main_east"), "The new road connects both halves")
 	_print_costs("Town")
 	return true
+
+
+func _can_drive(from: String, to: String) -> bool:
+	var network := RoadPathfinder.new()
+	network.build(services.roads.storage.get_all())
+	return not network.find_path(roads[from].nodes[0], roads[to].nodes[0]).is_empty()
 
 
 ## The town has to cover several squares of the map grid and several terrain tiles, roads and houses alike. Otherwise a mistake
