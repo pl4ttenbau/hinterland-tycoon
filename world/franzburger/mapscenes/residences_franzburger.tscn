@@ -253,6 +253,11 @@ transform = Transform3D(0.24173562, 0, 0.9703422, 0, 1, 0, -0.9703422, 0, 0.2417
 placed_town_num = 2
 road_connection = null
 
+[node name="StralsundWharfOfficeBuilding" parent="2_Stralsund-Altstadt" unique_id=66064441 instance=ExtResource("9_phfb7")]
+transform = Transform3D(-0.33408555, 0, -0.9425428, 0, 1, 0, 0.9425428, 0, -0.33408555, 900.65216, 23.252234, -251.42105)
+placed_town_num = 2
+road_connection = null
+
 [node name="3_Saal" type="Node" parent="." unique_id=614103243]
 
 [node name="VillageHouse3" parent="3_Saal" unique_id=1554163754 instance=ExtResource("8_pf8m4")]

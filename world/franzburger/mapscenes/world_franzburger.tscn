@@ -41,6 +41,20 @@
 [ext_resource type="Texture2D" uid="uid://c1h6hgx0mrx23" path="res://assets/textures/terrain_new/packed/gravel/gravel_dh_1024.png" id="gravel_puddemin"]
 [ext_resource type="PackedScene" uid="uid://dwoghaaavp6rv" path="res://world/franzburger/mapscenes/residences_franzburger.tscn" id="residences_franzburger"]
 
+[sub_resource type="Curve3D" id="Curve3D_s3rfb"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -5.746338, 0.8126373, 0.023040771, 0, 0, 0, 0, 0, 0, -11.223999, 0.9009628, 1.5964966, 0, 0, 0, 0, 0, 0, -16.63916, 0.9291954, 4.8136597, 0, 0, 0, 0, 0, 0, -18.960938, 0.9454613, 8.743652, 0, 0, 0, 0, 0, 0, -21.830627, 0.92274857, 16.145905, 0, 0, 0, 0, 0, 0, -27.103088, 0.9030895, 30.654053),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 7
+
+[sub_resource type="Curve3D" id="Curve3D_egst4"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -3.6941528, 0.12570572, 8.724518, 0, 0, 0, 0, 0, 0, -4.1394043, 0.15332413, 12.732529, 0, 0, 0, 0, 0, 0, -2.9910889, 0.2490673, 15.730423, 0, 0, 0, 0, 0, 0, -0.96191406, 0.23806381, 17.868164, 0, 0, 0, 0, 0, 0, 3.5325317, 0.091342926, 19.601074, 0, 0, 0, 0, 0, 0, 8.14563, -0.29817772, 21.726898, 0, 0, 0, 0, 0, 0, 12.362732, -1.2036972, 23.659103),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 8
+
 [sub_resource type="Curve3D" id="Curve3D_0r5pq"]
 _data = {
 "points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -6.51062, -0.14631271, 0.7781372, 0, 0, 0, 0, 0, 0, -14.287476, -0.6061287, 2.9310913, 0, 0, 0, 0, 0, 0, -22.269287, -0.38619232, 7.309021, 0, 0, 0, 0, 0, 0, -28.13086, -0.37755775, 9.690857, 0, 0, 0, 0, 0, 0, -38.99829, -0.39033318, 11.734802, 0, 0, 0, 0, 0, 0, -52.59973, -0.48854446, 12.706482),
@@ -646,6 +660,20 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 848.6925, 23.795841, -355.634
 
 [node name="OldtimerCarStatic" parent="Deco/2_Stralsund-Altstadt" unique_id=1641682278 instance=ExtResource("47_pdt47")]
 transform = Transform3D(-0.3300202, 0, -0.9439739, 0, 1, 0, 0.9439739, 0, -0.3300202, 848.2372, 23.605806, -344.48883)
+
+[node name="Wharf" type="Node" parent="Deco/2_Stralsund-Altstadt" unique_id=1582349924]
+
+[node name="StralsundWharfFence1" type="Path3D" parent="Deco/2_Stralsund-Altstadt/Wharf" unique_id=988178517]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 924.89105, 22.335236, -299.72018)
+curve = SubResource("Curve3D_s3rfb")
+script = ExtResource("30_7dcng")
+type_key = &"concrete_wall_1"
+
+[node name="StralsundWharfFence2" type="Path3D" parent="Deco/2_Stralsund-Altstadt/Wharf" unique_id=715391107]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 895.41736, 23.262762, -261.8374)
+curve = SubResource("Curve3D_egst4")
+script = ExtResource("30_7dcng")
+type_key = &"concrete_wall_1"
 
 [node name="3_Saal" type="Node" parent="Deco" unique_id=1023920349]
 
