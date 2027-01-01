@@ -123,6 +123,7 @@ func _test_construction() -> bool:
 	_press_key(KEY_BACKSPACE)
 	check(plan.segment_count() == 0 and not is_instance_valid(preview) and UiState.build_plan == plan, "Without points the preview is gone, the plan isn't")
 	_press_key(KEY_BACKSPACE)
+	_press_key(KEY_BACKSPACE)
 	check(plan.segment_count() == 0 and UiState.build_plan == plan, "One Backspace too many does nothing")
 	plan.on_terrain_clicked(first_click)
 	plan.on_terrain_clicked(second_click)

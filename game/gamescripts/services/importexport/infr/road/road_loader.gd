@@ -91,6 +91,17 @@ func spawn_road(road: RoadData):
 	SignalBus.road_spawned.emit(instanciated)
 #endregion
 
+#region Building
+## Puts a road the player has built into the world. It gets its number here, joins the roads its ends touch, and vehicles,
+## houses and industries can use it at once.
+func build_road(road: RoadData) -> void:
+	road.num = self.storage.next_num()
+	road.line_name = "New Road %d" % road.num
+	self.storage.add(road)
+	spawn_road(road)
+	self._publish_network_change()
+#endregion
+
 #region Callbacks
 func _on_world_spawned(_container: WorldMapScene):
 	spawn_roads()

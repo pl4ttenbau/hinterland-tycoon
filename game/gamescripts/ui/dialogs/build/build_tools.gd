@@ -7,7 +7,7 @@ static func available(tool: StringName) -> bool:
 	if is_instance_valid(player) and player.control.is_in_vehicle():
 		return false
 	match tool:
-		EnumBuildTool.ROAD_MARKER:
+		EnumBuildTool.DRAW_ROAD, EnumBuildTool.ROAD_MARKER:
 			return is_instance_valid(Managers.roads)
 		EnumBuildTool.CONNECT_TRACKS, EnumBuildTool.RAIL_SIGNAL, EnumBuildTool.RAIL_MARKER:
 			return is_instance_valid(Managers.rails)
@@ -44,6 +44,10 @@ static func start(tool: StringName) -> bool:
 			return is_instance_valid(rail_marker_tool) and rail_marker_tool.open_placement_dialog()
 		EnumBuildTool.CONNECT_TRACKS:
 			return ConnectTracksTool.start()
+		EnumBuildTool.DRAW_ROAD:
+			# Being in the tree starts building mode.
+			Managers.roads.add_child(PlannedRoad.new())
+			return true
 	return false
 
 static func _station_creator() -> StationCreator:

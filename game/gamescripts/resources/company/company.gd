@@ -5,6 +5,8 @@ const STARTING_CASH: float = 1_000_000.0
 ## A rail platform. Road stops have their price in road_stop_types.json (StopBuilder.cost()).
 const STOP_COST: int = 5_000
 const TRACK_SEGMENT_COST: int = 500
+## For now the same for every kind of road.
+const ROAD_METRE_COST: int = 20
 
 ## The company as an owner, with its money.
 @export_storage var as_owner: OwnerData = OwnerData.of(EnumOwnerKind.PLAYER, "Your company", STARTING_CASH)

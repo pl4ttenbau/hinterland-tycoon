@@ -56,10 +56,10 @@ func on_terrain_clicked(clicked: Vector3) -> void:
 	if line == null:
 		line = _begin(point)
 	var last: AbstractInfrNode = line.get_node_at(line.node_count() - 1)
-	if last.position.is_equal_approx(point):
-		return
-	line.add_node(_new_node(line.node_count(), point), true)
-	if _preview == null:
+	if not last.position.is_equal_approx(point):
+		line.add_node(_new_node(line.node_count(), point), true)
+	# A line with only its start has no curve to show yet.
+	if _preview == null and segment_count() > 0:
 		_preview = _make_preview()
 		BuildPreview.tint_model(_preview)
 		add_child(_preview)
@@ -67,16 +67,18 @@ func on_terrain_clicked(clicked: Vector3) -> void:
 	changed.emit()
 
 
-## Takes the last point away. Without any span left there is nothing to show; the next click starts afresh.
+## Takes the last point away, in the end the start too; then the next click starts afresh.
 func undo() -> void:
-	if placed or segment_count() == 0:
+	if placed or line == null:
 		return
 	if segment_count() > 1:
 		line.remove_last_node()
-	else:
-		# The preview goes first: it can't show a curve with a single point.
+	elif segment_count() == 1:
+		# Only the start is left. The preview can't show a curve with a single point, so the curve isn't rebuilt either.
 		_preview.free()
 		_preview = null
+		line.get_nodes().pop_back()
+	else:
 		_release_line()
 	_problem = ""
 	changed.emit()

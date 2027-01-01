@@ -571,7 +571,7 @@ func _test_build(handler: ActionHandler, body: BasicFpsPlayer) -> void:
 	var tabs: CategoryTabs = picker.get_node("%Content/Categories")
 	var options: VBoxContainer = picker.get_node("%Options")
 	check(tabs.get_children().map(func(tab: Button) -> String: return tab.tooltip_text) == ["Industry", "Station", "Rail", "Road"], "Build shows the requested tabs")
-	for tab: Array in [[1, "Station", ["CreateStop"]], [2, "Rail", ["Connect", "RailSignal"]], [3, "Road", ["RoadMarker"]]]:
+	for tab: Array in [[1, "Station", ["CreateStop"]], [2, "Rail", ["Connect", "RailSignal"]], [3, "Road", ["DrawRoad", "RoadMarker"]]]:
 		tabs.get_child(tab[0]).pressed.emit()
 		var any_available: bool = false
 		for node_name: String in tab[2]:

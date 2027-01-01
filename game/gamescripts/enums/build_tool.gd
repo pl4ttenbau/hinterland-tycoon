@@ -10,9 +10,10 @@ const CREATE_STOP := &"CREATE_STOP"
 const CONNECT_TRACKS := &"CONNECT_TRACKS"
 const RAIL_SIGNAL := &"RAIL_SIGNAL"
 const RAIL_MARKER := &"RAIL_MARKER"
+const DRAW_ROAD := &"DRAW_ROAD"
 const ROAD_MARKER := &"ROAD_MARKER"
 
-const ALL: Array[StringName] = [NONE, CREATE_STOP, CONNECT_TRACKS, RAIL_SIGNAL, RAIL_MARKER, ROAD_MARKER]
+const ALL: Array[StringName] = [NONE, CREATE_STOP, CONNECT_TRACKS, RAIL_SIGNAL, RAIL_MARKER, DRAW_ROAD, ROAD_MARKER]
 
 static func is_valid(value: Variant) -> bool:
 	return (value is String or value is StringName) and StringName(value) in ALL
