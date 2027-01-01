@@ -29,6 +29,24 @@
 			"name": "Stralsund Depot DR",
 			"trackNum": 109,
 			"trackPos": "END"
+		},
+		{
+			"num": 9,
+			"name": "Putbus Depot RüKB",
+			"trackNum": 155,
+			"trackPos": "END"
+		},
+		{
+			"num": 10,
+			"name": "Ketelshagen Feldbahndepot",
+			"trackNum": 170,
+			"trackPos": "END"
+		},
+		{
+			"num": 11,
+			"name": "Bergen-Süd Depot DR",
+			"trackNum": 181,
+			"trackPos": "END"
 		}
 	],
 	"roadDepots": [

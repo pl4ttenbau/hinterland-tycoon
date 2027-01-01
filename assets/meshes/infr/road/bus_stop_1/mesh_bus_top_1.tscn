@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" path="res://assets/textures/terrain_new/packed/pavement/pavement_dh_1024.png" id="2_paving"]
 [ext_resource type="Texture2D" path="res://assets/textures/terrain_new/packed/pavement/pavement_nr.png" id="3_paving_normal_roughness"]
 [ext_resource type="Script" path="res://game/gamescripts/nodes/common/clickable_collider.gd" id="4_click"]
+[ext_resource type="Script" path="res://game/gamescripts/nodes/infr/station/road_stop_mesh_3d.gd" id="9_stop_mesh"]
 
 [sub_resource type="StandardMaterial3D" id="Material_foundation"]
 albedo_color = Color(0.48, 0.47, 0.44, 1)
@@ -31,6 +32,7 @@ size = Vector3(2.1, 0.08, 4.4)
 size = Vector3(1.46, 2.62, 3.42)
 
 [node name="MeshBusTop1" type="Node3D" unique_id=1484963525]
+script = ExtResource("9_stop_mesh")
 
 [node name="bus_stop_1" parent="." unique_id=509502484 instance=ExtResource("1_qcy8j")]
 position = Vector3(0.3, 0.06905, 0)

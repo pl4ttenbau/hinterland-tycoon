@@ -15,8 +15,8 @@ const DEFAULT_MODEL_PATH: String = "res://assets/meshes/infr/road/bus_stop_1/mes
 @export_range(0.0, 200.0, 1.0, "or_greater", "suffix:m") var passenger_reach: float = 0.0
 ## The same for industries.
 @export_range(0.0, 200.0, 1.0, "or_greater", "suffix:m") var cargo_reach: float = 0.0
-## What it looks like: a scene that runs along Z with the road at -X, with a ClickableCollider of its own. A kind without
-## one yet looks like a shelter.
+## What it looks like: a scene with a RoadStopMesh3D as its root, which says how to build one. A kind without one yet looks
+## like a shelter.
 @export_file("*.tscn") var model_scene_path: String = ""
 
 

@@ -1,4 +1,5 @@
-## A fence or wall on the map: a PathDecoType repeated along a drawn line that follows the ground.
+## A fence, wall or quay on the map: a PathDecoType repeated along a drawn line that follows the ground, or
+## stays level if the type says so (then the first point sets the height of the top edge).
 ##
 ## Placed as a node in the map scene, under Deco. Only the drawn curve, the type and the switches are
 ## saved; the mesh is built from them, in the editor and in the game alike.
@@ -18,6 +19,8 @@ const CLOSED_DISTANCE_METRES: float = 0.1
 	set(value):
 		type_key = value
 		_rebuild()
+		# A level type runs along another line than one that follows the ground.
+		request_update()
 
 ## Show the mesh, one after the other along the line. Made here and not saved. Empty while there is no mesh.
 var _sections: Array[PathDecoSection] = []
@@ -39,6 +42,10 @@ func _validate_property(property: Dictionary) -> void:
 func get_type() -> PathDecoType:
 	return PathDecoTypeCatalog.get_type(type_key) if not type_key.is_empty() else null
 
+func _is_level() -> bool:
+	var type: PathDecoType = get_type()
+	return type != null and type.level
+
 func _rebuild() -> void:
 	# While a scene loads, the type is set before the node is in the tree and before the ground is known;
 	# _on_ground_curve_updated() then calls this again.
@@ -49,7 +56,9 @@ func _rebuild() -> void:
 	_show_mesh(type if has_mesh else null)
 	_show_end_pieces(type if has_mesh else null)
 	if Engine.is_editor_hint():
-		_show_preview(not has_mesh, type.height_metres if type != null else DEFAULT_HEIGHT_METRES)
+		var height: float = type.height_metres if type != null else DEFAULT_HEIGHT_METRES
+		# A level type hangs down from its line, and so does its band.
+		_show_preview(not has_mesh, -height if type != null and type.level else height)
 
 ## PathMesh3D needs room for at least one whole tile, and reports an error otherwise.
 func _fits_mesh(mesh: Mesh) -> bool:

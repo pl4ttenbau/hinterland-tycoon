@@ -8,10 +8,15 @@
 ##
 ## Coverage belongs to the station (interchange), not to one stop: the same buildings light up
 ## whichever of its stops is shown, as in the Coverage tab (StationCoverageList).
+##
+## Also used for a stop that is only planned (PlannedStop): there, buildings in reach that stay with a closer station are
+## blue.
 class_name CoverageHighlight extends RefCounted
 
 const HOME_COLOR := Color(0.25, 1.0, 0.35, 0.45)
 const INDUSTRY_COLOR := Color(1.0, 0.55, 0.1, 0.5)
+## In reach of a planned stop, but served by a closer station.
+const TAKEN_COLOR := Color(0.3, 0.55, 1.0, 0.45)
 
 ## The tinted meshes and the overlay each had before, to put back.
 var _tinted: Dictionary[GeometryInstance3D, Material] = {}
@@ -29,6 +34,17 @@ func show(stop: AbstractStation) -> void:
 		_tint(home, _material(HOME_COLOR))
 	for industry: Node3D in industries_of(stop, GlobalState.ind_bld_containers):
 		_tint(industry, _material(INDUSTRY_COLOR))
+
+
+## Tint what a planned stop would reach; clears the previous tint first.
+func show_planned(catchment: PlannedCatchment) -> void:
+	clear()
+	for home: Node3D in catchment.homes:
+		_tint(home, _material(HOME_COLOR))
+	for industry: Node3D in catchment.industries:
+		_tint(industry, _material(INDUSTRY_COLOR))
+	for building: Node3D in catchment.taken:
+		_tint(building, _material(TAKEN_COLOR))
 
 
 ## Put every tinted mesh's own overlay back.

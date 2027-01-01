@@ -72,6 +72,11 @@ static func _read_type(entry: Variant, problems: Array[String]) -> PathDecoType:
 			problems.append("%s: %s must be above zero" % [type.key, field])
 			return null
 		type.set(field, metres)
+	var level: Variant = entry.get("level", false)
+	if not level is bool:
+		problems.append("%s: level must be true or false" % type.key)
+		return null
+	type.level = level
 	type.mesh = _load_mesh(entry.get("mesh"))
 	if type.mesh == null:
 		problems.append("%s: no usable mesh at %s%s" % [type.key, MESH_ROOT, entry.get("mesh")])

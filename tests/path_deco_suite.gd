@@ -5,6 +5,7 @@ extends Node
 const WOOD := &"rural_wood_fence_1"
 const WALL := &"concrete_wall_1"
 const SOVIET := &"soviet_concrete_fence"
+const QUAY := &"bollwerk"
 
 var failures: int = 0
 var checks: int = 0
@@ -20,7 +21,7 @@ func check(ok: bool, message: String) -> void:
 
 func _run() -> void:
 	get_tree().create_timer(30.0).timeout.connect(func() -> void: get_tree().quit(1))
-	for method: String in ["test_mesh", "test_too_short", "test_sections", "test_far_mesh", "test_end_post", "test_end_piece_places", "test_closed_line", "test_editor_band", "test_saving", "test_dropdown"]:
+	for method: String in ["test_mesh", "test_too_short", "test_sections", "test_far_mesh", "test_level_quay", "test_end_post", "test_end_piece_places", "test_closed_line", "test_editor_band", "test_saving", "test_dropdown"]:
 		check(await call(method) == true, method + " completes without a runtime error")
 	print("Path deco tests: %d checks, %d failures" % [checks, failures])
 	get_tree().quit(1 if failures else 0)
@@ -114,6 +115,34 @@ func test_far_mesh() -> bool:
 	check(section.far_mesh == null and section.near_mesh.visibility_range_end == fence.get_type().view_distance_metres, "A type without a far mesh shows its mesh all the way")
 	fence.free()
 	return true
+
+## A quay keeps the height of its first point and hangs down from there.
+func test_level_quay() -> bool:
+	var quay: PathDeco3D = _fence(QUAY, 40.0)
+	quay.curve.set_point_position(0, Vector3(0, 3, 0))
+	quay.curve.add_point(Vector3(40, -2, 30))
+	add_child(quay)
+	await _settle()
+	check(_shown_mesh(quay) != null, "The quay shows its mesh")
+	check(_is_all_at(quay, 3.0), "The whole line is as high as its first point")
+	quay.smooth = true
+	await _settle()
+	check(_is_all_at(quay, 3.0), "Also in a smooth bend")
+	quay.smooth = false
+	quay.type_key = WALL
+	await _settle()
+	check(not _is_all_at(quay, 3.0), "A wall uses the drawn heights again")
+	quay.type_key = QUAY
+	await _settle()
+	check(_is_all_at(quay, 3.0), "Choosing the quay makes the line level")
+	quay.free()
+	return true
+
+func _is_all_at(line: PathDeco3D, height: float) -> bool:
+	for index: int in range(line.ground_curve.point_count):
+		if absf(line.ground_curve.get_point_position(index).y - height) > 0.001:
+			return false
+	return line.ground_curve.point_count > 0
 
 ## The wooden fence is open at its start.
 func test_end_post() -> bool:

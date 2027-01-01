@@ -34,8 +34,11 @@ func test_shipped_catalog() -> bool:
 	check(types.has(PathDecoTypeCatalog.DEFAULT_KEY), "The type of newly drawn fences exists")
 	for type: PathDecoType in types.values():
 		check(type.mesh.get_aabb().size.z > type.mesh.get_aabb().size.x, "%s lies along Z, as PathMesh3D needs it" % type.key)
-		var top: float = type.mesh.get_aabb().end.y
-		check(absf(type.height_metres - top) < 0.1, "%s: height_metres is %f, but its mesh is %f high" % [type.key, type.height_metres, top])
+		var bounds: AABB = type.mesh.get_aabb()
+		# A level type hangs from its line, so its height counts downwards.
+		var height: float = -bounds.position.y if type.level else bounds.end.y
+		check(absf(type.height_metres - height) < 0.1, "%s: height_metres is %f, but its mesh is %f high" % [type.key, type.height_metres, height])
+		check(not type.level or absf(bounds.end.y) < 0.1, "%s: the top edge of a level type is on the line" % type.key)
 	return true
 
 func test_materials() -> bool:
@@ -66,7 +69,7 @@ func test_end_pieces() -> bool:
 
 func test_broken_entries() -> bool:
 	var good: Dictionary = _shipped()[0]
-	var changes: Array[Dictionary] = [{"key": ""}, {"mesh": "gone.tscn"}, {"end_piece": "gone.tscn"}, {"end_piece_at": "middle"}, {"view_distance_metres": 0}, {"height_metres": -1},
+	var changes: Array[Dictionary] = [{"key": ""}, {"mesh": "gone.tscn"}, {"end_piece": "gone.tscn"}, {"end_piece_at": "middle"}, {"view_distance_metres": 0}, {"height_metres": -1}, {"level": "yes"},
 		{"far_mesh": "gone.tscn", "far_from_metres": 60}, {"far_mesh": good["mesh"]}, {"far_mesh": good["mesh"], "far_from_metres": 5000},
 		{"far_mesh": "concrete_wall_1/concrete_wall_1.tscn", "far_from_metres": 60}]
 	for change: Dictionary in changes:

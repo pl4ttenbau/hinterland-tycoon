@@ -85,7 +85,7 @@ func _apply_model() -> void:
 	self._model_scene = scene
 	for old: Node in holder.get_children():
 		old.free()
-	var shelter: Node = scene.instantiate()
+	var shelter := scene.instantiate() as RoadStopMesh3D
 	shelter.name = "Shelter"
 	holder.add_child(shelter)
 
@@ -108,12 +108,12 @@ func configure_road_layout(heading: Vector3, offset_metres: float) -> void:
 func _layout_shelters() -> void:
 	if self.station == null:
 		return
-	var shelter := self.get_node("Model/Shelter") as Node3D
-	var opposite := self.get_node_or_null("Model/OppositeShelter") as Node3D
+	var shelter := self.get_node("Model/Shelter") as RoadStopMesh3D
+	var opposite := self.get_node_or_null("Model/OppositeShelter") as RoadStopMesh3D
 	# A stop serving both directions shares one inventory across two shelters.
 	var both_directions: bool = self.station.direction == Enums.RoadStopDirection.BOTH_DIRECTIONS
 	if both_directions and opposite == null:
-		opposite = shelter.duplicate() as Node3D
+		opposite = shelter.duplicate() as RoadStopMesh3D
 		opposite.name = "OppositeShelter"
 		self.get_node("Model").add_child(opposite)
 	elif not both_directions and opposite != null:
@@ -127,16 +127,8 @@ func _layout_shelters() -> void:
 
 ## The authored shelter runs along Z and opens toward -X. Align its long edge
 ## with the road, reversing the opposite side so both entrances face the road.
-func _place_shelter(shelter: Node3D, side_sign: float) -> void:
-	shelter.global_transform = shelter_transform(self._road_heading, self._roadside_offset, side_sign).translated(self.station.position)
-
-## The preview and built stop share this transform relative to the road center.
-## Use +1 for increasing road order and -1 for the opposite carriageway.
-static func shelter_transform(heading: Vector3, offset_metres: float, side_sign: float) -> Transform3D:
-	var forward: Vector3 = heading * side_sign
-	var offset: Vector3 = forward.cross(Vector3.UP).normalized() * offset_metres
-	var orientation := Basis.IDENTITY if forward.is_zero_approx() else Basis.looking_at(forward)
-	return Transform3D(orientation, offset)
+func _place_shelter(shelter: RoadStopMesh3D, side_sign: float) -> void:
+	shelter.global_transform = RoadStopMesh3D.roadside_transform(self._road_heading, self._roadside_offset, side_sign).translated(self.station.position)
 
 func _exit_tree() -> void:
 	if Engine.is_editor_hint():

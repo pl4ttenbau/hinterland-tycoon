@@ -11,9 +11,12 @@ import hashlib
 import json
 import math
 from pathlib import Path
+import struct
 import sys
+import tempfile
 from collections import defaultdict
 from urllib.parse import unquote
+import zlib
 import bpy
 from mathutils import Vector
 
@@ -41,6 +44,88 @@ def reset_scene():
     scene.render.threads_mode='FIXED'
     scene.render.threads=2
     return scene
+
+
+def _export_rgb_image(name, pixels, directory, colorspace):
+    """Pack bottom-up RGB8 pixels without applying a Blender display transform."""
+    height, width, channels = pixels.shape
+    assert channels == 3
+
+    def chunk(tag, data):
+        return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data))
+
+    png = (
+        b"\x89PNG\r\n\x1a\n"
+        + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0))
+        + chunk(b"IDAT", zlib.compress(b"".join(b"\0" + row.tobytes() for row in pixels[::-1])))
+        + chunk(b"IEND", b"")
+    )
+    path = directory / (name + ".png")
+    path.write_bytes(png)
+    image = bpy.data.images.load(str(path))
+    image.colorspace_settings.name = colorspace
+    image.pack()
+    image.filepath_raw = "//" + path.name
+    return image
+
+
+def prepare_packed_atlas_materials(config):
+    """Decode opt-in RGB + 7-bit roughness/1-bit metal atlases for glTF."""
+    import numpy as np
+
+    with tempfile.TemporaryDirectory(prefix="vehicle_atlas_") as folder:
+        for material_name, export_prefix in config.items():
+            material = bpy.data.materials[material_name]
+            nodes = material.node_tree.nodes
+            links = material.node_tree.links
+            textures = [node for node in nodes if node.type == "TEX_IMAGE"]
+            assert len(textures) == 1, (material_name, "expected one packed source image")
+            source = textures[0].image
+            assert source.packed_file and source.alpha_mode == "CHANNEL_PACKED", source.name
+            source.colorspace_settings.name = "Non-Color"
+            width, height = source.size
+            rgba = np.empty((height, width, 4), dtype=np.float32)
+            source.pixels.foreach_get(rgba.ravel())
+            pixels = np.rint(np.clip(rgba, 0, 1) * 255).astype(np.uint8)
+            del rgba
+            alpha = pixels[..., 3]
+            base_color = _export_rgb_image(export_prefix + "_basecolor", pixels[..., :3], Path(folder), "sRGB")
+            packed = np.full((height, width, 3), 255, dtype=np.uint8)
+            packed[..., 1] = np.rint((alpha & 127).astype(np.float32) * (255.0 / 127)).astype(np.uint8)
+            packed[..., 2] = (alpha >> 7) * 255
+            metal_rough = _export_rgb_image(export_prefix + "_metalrough", packed, Path(folder), "Non-Color")
+            del alpha, pixels, packed
+
+            shader = next(node for node in nodes if node.type == "BSDF_PRINCIPLED")
+            for name in ("Base Color", "Roughness", "Metallic", "Normal"):
+                socket = shader.inputs[name]
+                for link in list(socket.links):
+                    links.remove(link)
+            shader.inputs["Roughness"].default_value = 1.0
+            shader.inputs["Metallic"].default_value = 1.0
+            textures[0].image = base_color
+            links.new(textures[0].outputs["Color"], shader.inputs["Base Color"])
+            orm = nodes.new("ShaderNodeTexImage")
+            orm.image = metal_rough
+            for link in textures[0].inputs["Vector"].links:
+                links.new(link.from_socket, orm.inputs["Vector"])
+            split = nodes.new("ShaderNodeSeparateColor")
+            split.mode = "RGB"
+            links.new(orm.outputs["Color"], split.inputs["Color"])
+            links.new(split.outputs["Green"], shader.inputs["Roughness"])
+            links.new(split.outputs["Blue"], shader.inputs["Metallic"])
+
+
+def verify_packed_atlas_bindings(doc, config):
+    """A channel-packed roughness map cannot also serve as color or normals."""
+    for name in config:
+        material = next(material for material in doc["materials"] if material["name"] == name)
+        pbr = material["pbrMetallicRoughness"]
+        color, packed = pbr["baseColorTexture"], pbr["metallicRoughnessTexture"]
+        assert color.get("texCoord", 0) == packed.get("texCoord", 0) == 0
+        assert doc["textures"][color["index"]]["source"] != doc["textures"][packed["index"]]["source"]
+        assert pbr.get("roughnessFactor", 1) == pbr.get("metallicFactor", 1) == 1
+        assert "normalTexture" not in material
 
 
 def load_components(config):
@@ -284,6 +369,9 @@ def export(config_path,destination_override=None):
         }
     bpy.context.view_layer.update()
     runtime_bounds=bounds(objects)
+    packed_atlases = cfg.get("packed_atlas_materials", {})
+    if packed_atlases:
+        prepare_packed_atlas_materials(packed_atlases)
     bpy.ops.object.select_all(action='DESELECT')
     for obj in objects:obj.select_set(True)
     bpy.context.view_layer.objects.active=objects[0]
@@ -295,6 +383,7 @@ def export(config_path,destination_override=None):
         export_tangents=True,export_animations=False,export_cameras=False,export_lights=False,
         export_skins=False,export_morph=False)
     doc=json.loads(target.read_text())
+    verify_packed_atlas_bindings(doc, packed_atlases)
     assert len(doc['meshes'])==len(objects) and len(doc['materials'])==cfg['material_count']
     total=sum(c['triangles'] for c in components)
     assert sum(doc['accessors'][p['indices']]['count']//3 for m in doc['meshes'] for p in m['primitives'])==total
@@ -324,6 +413,8 @@ def export(config_path,destination_override=None):
         **placement,'sources_preserved':True,'assembly_saved_reopened':True,
         'gltf_reimport_verified':True,'atlas_uv_only':True,'gltf':str(target),
         'textures':[i.get('uri') for i in doc.get('images',[])], 'notes':cfg.get('notes',[])}
+    if packed_atlases:
+        report["packed_atlas_materials"] = list(packed_atlases)
     (dest.parent/'import_report.json').write_text(json.dumps(report,indent=2)+'\n')
     print('VEHICLE_EXPORT_OK '+json.dumps(report))
 

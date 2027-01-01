@@ -16,7 +16,7 @@ func open_placement_dialog() -> bool:
 	var player: BasicFpsPlayer = GlobalState.player.walking_body
 	if not is_instance_valid(player):
 		return false
-	var placement: Dictionary = placement_at(player.global_position, player.get_rid())
+	var placement: Dictionary = placement_at(player.global_position)
 	if placement.is_empty():
 		_show_message("Stand on a road to place a marker.")
 		return false
@@ -24,22 +24,14 @@ func open_placement_dialog() -> bool:
 	get_tree().root.add_child(script.create(self, placement))
 	return true
 
-## A physical ray prevents selecting a nearby road or a bridge above/below the player.
-func placement_at(position: Vector3, exclude: RID = RID()) -> Dictionary:
-	if roads.storage.get_containers().is_empty():
-		return {}
-	var host: RoadWay3D = roads.storage.get_containers()[0]
-	var query := PhysicsRayQueryParameters3D.create(position + Vector3.UP * 0.5, position - Vector3.UP * 2.0, CollisionLayers.WORLD)
-	if exclude.is_valid():
-		query.exclude = [exclude]
-	var hit: Dictionary = host.get_world_3d().direct_space_state.intersect_ray(query)
-	var road: Node = hit.get("collider")
-	while road != null and not road is RoadWay3D:
-		road = road.get_parent()
+## On the road there, also at junctions; roads above or below the player don't count (LineFinder).
+func placement_at(position: Vector3) -> Dictionary:
+	var line := LineFinder.nearest(position, 0.0) as RoadData
+	var road: RoadWay3D = roads.storage.find_container(line.num) if line != null else null
 	if road == null:
 		return {}
 	var path: Path3D = road.get_path_3d()
-	var offset: float = path.curve.get_closest_offset(path.to_local(hit.position))
+	var offset: float = path.curve.get_closest_offset(path.to_local(position))
 	var center: Vector3 = path.to_global(path.curve.sample_baked(offset))
 	var forward: Vector3 = path.to_global(path.curve.sample_baked(minf(offset + 0.1, path.curve.get_baked_length()))) - path.to_global(path.curve.sample_baked(maxf(0, offset - 0.1)))
 	var side: Enums.RoadSide = Enums.RoadSide.RIGHT if (position - center).dot(forward.cross(Vector3.UP)) >= 0 else Enums.RoadSide.LEFT

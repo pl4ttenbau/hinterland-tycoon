@@ -1,9 +1,15 @@
 # In-game station creator
 
-On foot, stand on a road or visible rail bedding and open the right-click action
-menu. Choose **Create stop** on a road or **Build platform** on rail. The creator captures the position before opening
-its waypoint-style modal. It detects the supporting road or track with a short
-downward ray, rather than selecting a nearby parallel road or a bridge overhead.
+On foot, open the action menu and choose **Create stop** (**Build platform** when
+standing on a track). A green stop appears and follows the view along roads and
+tracks, up to 80 m away (`StopAim`); where no road or track is in sight, it stands
+where the player does. What it reaches is tinted and counted meanwhile. **Enter**
+holds the place and opens the dialog, **Esc** cancels. Cancelling the dialog goes
+back to aiming.
+
+`LineFinder` finds the road or track by distance, with a height limit for bridges.
+Asking the physics what lies underfoot failed at junctions and corners, which are
+patches of their own on top of the roads.
 
 The stop anchors to the curve at the player's position, including between authored
 nodes. Road shelters sit beside the road as usual; rail platforms follow the local
@@ -28,8 +34,8 @@ Stops that have joined stay when the building is removed.
 
 Road stops come in three kinds, listed with price and reach in
 `game/jsondata/road_stop_types.json`: **H sign**, **Shelter** (preselected) and
-**Cargo drop-off**. The dialog shows both for the selected kind. All three still
-look like the shelter; their own models follow.
+**Cargo drop-off**. The dialog shows both for the selected kind. All three
+have a model of their own (`RoadStopMesh3D`, see `road-stops.md`).
 
 They also offer **Left**, **Right**, or **Both sides**, relative to the direction
 the player was facing when opening the dialog. The default follows the side of
@@ -45,7 +51,7 @@ Choose **Left** or **Right** facing from the track start toward its end. **Hide
 platform** previews only the stopping point and leaves the finished stop's sign
 and catchment active. Each interchange can build one platform per track, including
 hidden platforms.
-**Build platform** places the platform for the displayed price. **Cancel** or **Esc** clears the
+**Place platform** places it (see below). **Cancel** or **Esc** clears the
 preview. The platform and mesh scenes live under `assets/meshes/infr/stops` and
 are registered in `game/jsondata/station_buildings.json`. Each platform scene
 instances the same mesh scene used by its preview.
@@ -54,6 +60,22 @@ Confirmation revalidates infrastructure and interchange proximity. A stop on the
 same infrastructure less than 2 m away blocks duplicate placement. Invalid input
 stays in the dialog with an explanation. Cancel and Escape restore the previous
 mouse, movement and player process settings.
+
+## Placing and building
+
+Confirming the dialog only **places** the stop. The green preview stays where it is (`PlannedStop`), nothing is paid, and
+the player can walk around it. The building mode icon shows kind, price and keys: **Enter** builds the stop, **R**
+or the **mouse wheel** changes the side (right, left, both for a road stop; half a turn for a platform), **Esc** discards
+it. Building checks everything again; if something is in the way now, the reason is shown and the plan stays.
+
+While the stop is placed, the homes it would serve are green, the industries orange, and buildings in reach that stay with
+a closer station blue (`PlannedCatchment`, `CoverageHighlight`). The icon shows the numbers. The rules are those for
+finished stops (`StationReach`).
+
+There is one plan at a time. Placing another stop or starting to build tracks replaces it.
+
+`BuildPlan` is the general part (keys, `UiState.build_plan`, mode `BUILD_STRUCTURE`, icon). Anything else that should be
+placed first and built later can extend it.
 
 ## Runtime integration
 

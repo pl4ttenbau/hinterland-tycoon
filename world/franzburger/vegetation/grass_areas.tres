@@ -9,5 +9,5 @@ script = ExtResource("1_areas")
 description = "Franzburger: Grass Green (0), Grass Dark (2), Patchy Grass (5). Crops and plowed fields excluded."
 terrain_texture_ids = PackedInt32Array(0, 2, 5)
 coverage_mask = ExtResource("2_coverage")
-mask_bounds = Rect2(-1792, -1280, 3584, 3584)
+mask_bounds = Rect2(-1792, -1280, 4352.25, 3584)
 coverage_includes_terrain = true

@@ -211,13 +211,6 @@ pos_xz = Vector2(-1042.766, -516.266)
 num = 29
 type = 8
 
-[sub_resource type="Resource" id="Resource_du3kt"]
-script = ExtResource("5_st74w")
-town_name = "Marlow"
-pos_xz = Vector2(-1223.881, 881.456)
-num = 30
-type = 8
-
 [sub_resource type="Resource" id="Resource_yrmw2"]
 script = ExtResource("5_st74w")
 town_name = "Herrmannshagen"
@@ -264,14 +257,6 @@ is_minor = true
 num = 36
 type = 8
 
-[sub_resource type="Resource" id="Resource_8wdqj"]
-script = ExtResource("5_st74w")
-town_name = "Gresenhorst"
-pos_xz = Vector2(-1632.614, 845.25)
-is_minor = true
-num = 37
-type = 8
-
 [sub_resource type="Resource" id="Resource_uvh44"]
 script = ExtResource("5_st74w")
 town_name = "Stralsund-Triebseer"
@@ -292,6 +277,44 @@ town_name = "Sundhagen-Miltzow"
 pos_xz = Vector2(1268.158, 383.637)
 is_minor = true
 num = 40
+type = 8
+
+[sub_resource type="Resource" id="Resource_garz"]
+script = ExtResource("5_st74w")
+town_name = "Garz"
+pos_xz = Vector2(1856.1018, -450.82797)
+num = 41
+type = 8
+
+[sub_resource type="Resource" id="Resource_putbus"]
+script = ExtResource("5_st74w")
+town_name = "Putbus-Lauterbach"
+pos_xz = Vector2(2318.9677, -727.22274)
+num = 43
+type = 8
+
+[sub_resource type="Resource" id="Resource_kasnevitz"]
+script = ExtResource("5_st74w")
+town_name = "Kasnevitz"
+pos_xz = Vector2(2098.47781, -616.15988)
+is_minor = true
+num = 44
+type = 8
+
+[sub_resource type="Resource" id="Resource_puddemin"]
+script = ExtResource("5_st74w")
+town_name = "Puddemin"
+pos_xz = Vector2(1807.44412, -203.21375)
+is_minor = true
+num = 45
+type = 8
+
+[sub_resource type="Resource" id="Resource_bergen"]
+script = ExtResource("5_st74w")
+town_name = "Bergen-Süd"
+pos_xz = Vector2(2118.0, -1070.0)
+is_minor = true
+num = 46
 type = 8
 
 [node name="Towns" type="Node" unique_id=1994240704]
@@ -414,10 +437,6 @@ town = SubResource("Resource_rri3s")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1042.7656, 23.428343, -516.2656)
 town = SubResource("Resource_o4m82")
 
-[node name="Town3D_Marlow" parent="." unique_id=878156997 instance=ExtResource("2_w5vf4")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1223.8815, 34.33461, 881.4565)
-town = SubResource("Resource_du3kt")
-
 [node name="Town3D_Herrmannshagen" parent="." unique_id=34577742 instance=ExtResource("2_w5vf4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1110.9423, 23.989504, -305.56155)
 town = SubResource("Resource_yrmw2")
@@ -442,10 +461,6 @@ town = SubResource("Resource_e5d20")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -704.48096, 24.187656, -252.12616)
 town = SubResource("Resource_mbimm")
 
-[node name="Town3D_Gresenhorst" parent="." unique_id=1489181103 instance=ExtResource("2_w5vf4")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1632.6139, 34.54145, 845.2503)
-town = SubResource("Resource_8wdqj")
-
 [node name="Town3D_Stralsund-Triebseer" parent="." unique_id=1706273807 instance=ExtResource("2_w5vf4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 721.96295, 24.328604, -259.62958)
 town = SubResource("Resource_uvh44")
@@ -457,3 +472,23 @@ town = SubResource("Resource_hdrxp")
 [node name="Town3D_Sundhagen-Miltzow" parent="." unique_id=1738319230 instance=ExtResource("2_w5vf4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1268.1581, 26.707817, 383.6366)
 town = SubResource("Resource_6kx2f")
+
+[node name="Town3D_Garz" parent="." unique_id=630683701 instance=ExtResource("2_w5vf4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1856.1018, 24.515793, -450.82797)
+town = SubResource("Resource_garz")
+
+[node name="Town3D_Putbus-Lauterbach" parent="." unique_id=642683849 instance=ExtResource("2_w5vf4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2318.9677, 29.917576, -727.22274)
+town = SubResource("Resource_putbus")
+
+[node name="Town3D_Kasnevitz" parent="." instance=ExtResource("2_w5vf4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2098.47781, 25.41627, -616.15988)
+town = SubResource("Resource_kasnevitz")
+
+[node name="Town3D_Puddemin" parent="." instance=ExtResource("2_w5vf4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1807.44412, 23.08080, -203.21375)
+town = SubResource("Resource_puddemin")
+
+[node name="Town3D_Bergen-Süd" parent="." instance=ExtResource("2_w5vf4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2118.0, 27.568, -1070.0)
+town = SubResource("Resource_bergen")

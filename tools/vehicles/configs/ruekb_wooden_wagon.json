@@ -1,0 +1,22 @@
+{
+  "key": "ruegen_wagen_2_v8",
+  "destination": "assets/meshes/vehicles/rail/ruekb_wooden_wagon/mesh",
+  "assembly_blend": "/home/cornelinux/Dokumente/Assets/3D/Generation/BlenderCodex/projects/ruegen_wagen_2/out/godot-export/ruegen_wagen_2_godot_assembly.blend",
+  "material_count": 2,
+  "coupler_y_metres": [-3.65, 3.65],
+  "tread_z_metres": 0.0,
+  "packed_atlas_materials": {"Body": "ruegen_wagen_2_v10"},
+  "components": [{
+    "source": "/home/cornelinux/Dokumente/Assets/3D/Vehicles/rail/ruegen_wagen_2/blend/ruegen_wagen_2_v10.blend",
+    "object": "Rü.K.B. Wagen 2",
+    "name": "Rü.K.B. Wagen 2",
+    "triangles": 9702,
+    "material_count": 2,
+    "atlas_uv": "UV0"
+  }],
+  "notes": [
+    "Retains the existing Godot scene path and orientation. The export source is the approved v10.",
+    "The drawgear pin centers are at Blender Y +/-3.650 m. The tread plane is Z=0 m.",
+    "The packed authoring atlas is decoded into a base color map and a standard glTF metallic-roughness map. The Blender bump chain does not supply a tangent-space normal map."
+  ]
+}

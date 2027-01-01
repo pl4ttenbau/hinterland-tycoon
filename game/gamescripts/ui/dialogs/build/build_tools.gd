@@ -32,7 +32,7 @@ static func start(tool: StringName) -> bool:
 		return false
 	match tool:
 		EnumBuildTool.CREATE_STOP:
-			return _station_creator().open_placement_dialog()
+			return _station_creator().start_aiming()
 		EnumBuildTool.ROAD_MARKER:
 			var marker_tool := _road_marker_tool()
 			return is_instance_valid(marker_tool) and marker_tool.open_placement_dialog()

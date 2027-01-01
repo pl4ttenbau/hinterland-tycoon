@@ -212,5 +212,227 @@
 				"roadStopDirection": "BOTH_DIRECTIONS"
 			}
 		]
+	},
+	{
+		"num": 12,
+		"name": "Bahnhof",
+		"townNum": 43,
+		"townName": "Putbus-Lauterbach",
+		"stops": [
+			{
+				"num": 19,
+				"domain": "RAIL",
+				"trackNum": 154,
+				"nodeIndex": 1,
+				"type": "STATION_PASS",
+				"hideBuilding": true,
+				"platformSide": "LEFT"
+			},
+			{
+				"num": 20,
+				"domain": "RAIL",
+				"trackNum": 152,
+				"nodeIndex": 1,
+				"type": "STATION_PASS",
+				"hideBuilding": true,
+				"platformSide": "LEFT"
+			},
+			{
+				"num": 21,
+				"domain": "RAIL",
+				"trackNum": 153,
+				"nodeIndex": 2,
+				"type": "STATION_PASS",
+				"hideBuilding": true
+			}
+		]
+	},
+	{
+		"num": 13,
+		"name": "Haltepunkt",
+		"townNum": 45,
+		"townName": "Puddemin",
+		"stops": [
+			{
+				"num": 22,
+				"domain": "RAIL",
+				"trackNum": 161,
+				"nodeIndex": 1,
+				"type": "STATION_PASS",
+				"hideBuilding": true,
+				"platformSide": "LEFT"
+			}
+		]
+	},
+	{
+		"num": 14,
+		"name": "Haltepunkt",
+		"townNum": 22,
+		"townName": "Poseritz",
+		"stops": [
+			{
+				"num": 23,
+				"domain": "RAIL",
+				"trackNum": 81,
+				"nodeIndex": 4,
+				"type": "STATION_PASS",
+				"platformSide": "LEFT"
+			},
+			{
+				"num": 29,
+				"domain": "ROAD",
+				"roadNum": 223,
+				"nodeIndex": 4,
+				"type": "SHELTER",
+				"roadStopDirection": "BOTH_DIRECTIONS"
+			}
+		]
+	},
+	{
+		"num": 15,
+		"name": "Kreidehafen",
+		"townNum": 45,
+		"townName": "Puddemin",
+		"stops": [
+			{
+				"num": 24,
+				"domain": "RAIL",
+				"trackNum": 165,
+				"nodeIndex": 3,
+				"type": "STATION_GOODS",
+				"hideBuilding": true
+			}
+		]
+	},
+	{
+		"num": 16,
+		"name": "Ziegelei Ketelshagen",
+		"townNum": 44,
+		"townName": "Kasnevitz",
+		"stops": [
+			{
+				"num": 25,
+				"domain": "RAIL",
+				"trackNum": 169,
+				"nodeIndex": 2,
+				"type": "STATION_GOODS",
+				"hideBuilding": true,
+				"platformSide": "LEFT"
+			},
+			{
+				"num": 26,
+				"domain": "RAIL",
+				"trackNum": 162,
+				"nodeIndex": 3,
+				"type": "STATION_GOODS",
+				"hideBuilding": true,
+				"platformSide": "LEFT"
+			},
+			{
+				"num": 27,
+				"domain": "ROAD",
+				"roadNum": 569,
+				"nodeIndex": 7,
+				"type": "CARGO_DROP_OFF",
+				"roadStopDirection": "BOTH_DIRECTIONS",
+				"hideBuilding": true
+			}
+		]
+	},
+	{
+		"num": 17,
+		"name": "Tongrube Ketelshagen",
+		"townNum": 44,
+		"townName": "Kasnevitz",
+		"stops": [
+			{
+				"num": 28,
+				"domain": "RAIL",
+				"trackNum": 173,
+				"nodeIndex": 4,
+				"type": "STATION_GOODS",
+				"hideBuilding": true
+			}
+		]
+	},
+	{
+		"num": 18,
+		"name": "Bahnhof",
+		"townNum": 21,
+		"townName": "Gustow",
+		"stops": [
+			{
+				"num": 30,
+				"domain": "RAIL",
+				"trackNum": 76,
+				"nodeIndex": 2,
+				"type": "STATION_PASS",
+				"platformSide": "LEFT"
+			},
+			{
+				"num": 31,
+				"domain": "ROAD",
+				"roadNum": 216,
+				"nodeIndex": 2,
+				"type": "SHELTER",
+				"roadStopDirection": "BOTH_DIRECTIONS"
+			}
+		]
+	},
+	{
+		"num": 19,
+		"name": "Bahnhof",
+		"townNum": 41,
+		"townName": "Garz",
+		"stops": [
+			{
+				"num": 32,
+				"domain": "RAIL",
+				"trackNum": 157,
+				"nodeIndex": 2,
+				"type": "STATION_PASS"
+			},
+			{
+				"num": 33,
+				"domain": "ROAD",
+				"roadNum": 563,
+				"nodeIndex": 1,
+				"type": "SHELTER",
+				"roadStopDirection": "BOTH_DIRECTIONS"
+			}
+		]
+	},
+	{
+		"num": 20,
+		"name": "Bahnhof",
+		"townNum": 46,
+		"townName": "Bergen-Süd",
+		"stops": [
+			{
+				"num": 34,
+				"domain": "RAIL",
+				"trackNum": 178,
+				"nodeIndex": 4,
+				"type": "STATION_PASS",
+				"hideBuilding": true,
+				"platformSide": "LEFT"
+			},
+			{
+				"num": 36,
+				"domain": "RAIL",
+				"trackNum": 179,
+				"nodeIndex": 4,
+				"type": "STATION_PASS",
+				"hideBuilding": true
+			},
+			{
+				"num": 35,
+				"domain": "ROAD",
+				"roadNum": 592,
+				"nodeIndex": 5,
+				"type": "SHELTER",
+				"roadStopDirection": "BOTH_DIRECTIONS"
+			}
+		]
 	}
 ]

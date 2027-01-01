@@ -164,9 +164,10 @@ interchange expose its stock through their inventory component.
 road curve's horizontal tangent to arrange the shelters. Each shelter's long edge
 is parallel to the road and its open side faces inward, including both shelters
 of a stop serving both directions. What a stop
-looks like depends on its kind: `model_scene_path` in `road_stop_types.json` names a scene that runs along Z, has the
-road at -X and brings its own `ClickableCollider` called `ShelterClick`. Today the H sign (gravel with a sign) and the
-shelter have one; the cargo drop-off still looks like a shelter. Its adjustable
+looks like depends on its kind: `model_scene_path` in `road_stop_types.json` names a scene whose root is a
+`RoadStopMesh3D`. It runs along Z, has the road at -X and brings its own `ClickableCollider` called `ShelterClick`. The
+H sign is a patch of gravel with a sign, the cargo drop-off a goods shed with a loading deck; the shed is also solid,
+unlike the other two. `RoadStopMesh3D.roadside_transform()` places the built stop and its preview. The loader's adjustable
 `roadside_offset_metres` defaults to 4 m because road widths are not currently
 part of the authored infrastructure definition. The offset may need adjusting
 for individual road widths.

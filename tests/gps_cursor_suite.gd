@@ -96,9 +96,9 @@ func test_projected_conversion() -> bool:
 	# longitude lies east of longLat.bottomRight: longLat is not a GPS crop.
 	var corners: Array = [
 		[[54.459841853857, 12.394524813600], Vector2(-1900, -1193)],
-		[[54.428297818193, 13.374280331050], Vector2(1899, -1193)],
+		[[54.422009793304, 13.544289587582], Vector2(2559, -1193)],
 		[[54.101118191914, 12.365130776559], Vector2(-1900, 1192)],
-		[[54.069985285945, 13.336460167010], Vector2(1899, 1192)]
+		[[54.063779142066, 13.505011477550], Vector2(2559, 1192)]
 	]
 	for corner: Array in corners:
 		var gps: Array[float] = []
@@ -117,13 +117,13 @@ func test_projected_conversion() -> bool:
 	# Also check points two metres beyond each projected edge (from PROJ).
 	for raw_gps: Array in [
 		[54.45, 13.33], [54.08, 12.40],
-		[54.280484924993, 12.379716753766], [54.249145373247, 13.355297626540],
+		[54.280484924993, 12.379716753766], [54.242898422317, 13.524573958059],
 		[54.445992285598, 12.856177399120], [54.087413573020, 12.822804894573]
 	]:
 		var outside_gps: Array[float] = []
 		outside_gps.assign(raw_gps)
 		check(not WorldUtils.gps_coords_to_map_pos(outside_gps, map).is_finite(), "Reject GPS outside projected raster: %s" % [outside_gps])
-	for pos: Vector2 in [Vector2(-1901, 0), Vector2(1900, 0), Vector2(0, -1194), Vector2(0, 1193)]:
+	for pos: Vector2 in [Vector2(-1901, 0), Vector2(2560, 0), Vector2(0, -1194), Vector2(0, 1193)]:
 		check(WorldUtils.world_pos_to_gps_coords(pos, 1.0, map).is_empty(), "Reject world position outside sample centres: %v" % pos)
 	var interior := Vector2(-410.375, 723.625)
 	var spacing := 2.75

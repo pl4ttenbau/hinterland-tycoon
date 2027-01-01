@@ -167,7 +167,9 @@ func test_kinds() -> bool:
 		var models: Array[Node] = stop.get_node("Model").get_children()
 		self.check(models.size() == 2, "\"%s\" stands on both sides: %d" % [key, models.size()])
 		for model: Node in models:
+			self.check(model is RoadStopMesh3D, "\"%s\" is a RoadStopMesh3D" % key)
 			self.check((model.get_node_or_null("Stop") != null) == (key == "H_SIGN"), "Only the H sign is a patch of gravel, not \"%s\"" % key)
+			self.check((model.get_node_or_null("DropOff") != null) == (key == "CARGO_DROP_OFF"), "Only the cargo drop-off is a goods shed, not \"%s\"" % key)
 			var click := model.get_node_or_null("ShelterClick") as ClickableCollider
 			self.check(click != null and click.click_owner() == stop, "\"%s\" can be clicked on both sides" % key)
 		stop.free()
@@ -181,6 +183,18 @@ func test_kinds() -> bool:
 	self.check(box.size.z > 4.0 and box.size.x < 2.0 and box.size.y > 2.0, "Its long side runs along the road: %s" % box.size)
 	self.check((gravel.get_node("Stop") as Node3D).global_basis.z.is_equal_approx(Vector3.LEFT), "Its straight edge is at the road")
 	gravel.free()
+
+	# The goods shed is much deeper than a shelter: its yard starts beside the widest road, not on the lane.
+	var shed: Node3D = RoadStopTypeCatalog.get_type("CARGO_DROP_OFF").model_scene().instantiate()
+	self.add_child(shed)
+	box = AABB()
+	for mesh: MeshInstance3D in shed.get_node("DropOff").find_children("*", "MeshInstance3D", true, false):
+		box = box.merge(mesh.global_transform * mesh.get_aabb()) if box.has_volume() else mesh.global_transform * mesh.get_aabb()
+	self.check(box.size.z > 13.0 and box.size.x < 7.5, "The shed runs along the road: %s" % box.size)
+	self.check((shed.get_node("DropOff") as Node3D).global_basis.z.is_equal_approx(Vector3.LEFT), "Its loading side faces the road")
+	# 4 m is RoadStopsLoader.roadside_offset_metres, 2.75 m half of the widest road.
+	self.check(4.0 + box.position.x > 2.75, "Its yard stays off the lane: %.2f m from the middle" % (4.0 + box.position.x))
+	shed.free()
 	return true
 
 func test_editor_labels() -> bool:

@@ -1,0 +1,52 @@
+{
+  "title": "Franzburger Rügen terrain extension",
+  "elevation_source": {
+    "product": "Mecklenburg-Vorpommern ATKIS DGM5",
+    "publisher": "Landesamt für innere Verwaltung Mecklenburg-Vorpommern",
+    "attribution": "© GeoBasis-DE/M-V 2026",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "metadata_url": "https://www.geoportal-mv.de/portal/Geowebdienste/Metadatenviewer/a78b6941-7aae-4b2f-9951-89c362e3e79e",
+    "wcs_url": "https://www.geodaten-mv.de/dienste/dgm_wcs",
+    "wcs_version": "2.0.1",
+    "coverage_id": "mv_dgm5",
+    "retrieved_on": "2026-12-30",
+    "horizontal_crs": "EPSG:25833",
+    "vertical_datum": "DHHN2016 (NHN, EPSG:7837)",
+    "elevation_unit": "m",
+    "native_sample_spacing_metres": 5,
+    "requested_bounds": [377650, 6007000, 405950, 6035350],
+    "wcs_scale_factor": 0.4,
+    "delivered_sample_spacing_metres": 12.5
+  },
+  "target": {
+    "projected_crs": "EPSG:25832",
+    "mapinfo_sample_origin": [-1900, -1193],
+    "mapinfo_projected_origin": [720008.381579, 6039991.617770],
+    "source_distance_per_game_unit_metres": [16.763157894709134, 16.76445934591195],
+    "orientation": "X east, Z south, elevation Y up. Projected bounds mark sample centres.",
+    "region_size": 256,
+    "vertex_spacing": 1,
+    "added_regions_xz": [[7, -4], [8, -4], [9, -4], [7, -3], [8, -3], [9, -3], [7, -2], [8, -2], [7, -1], [8, -1], [7, 0], [8, 0]],
+    "height_encoding": "Terrain3D 32-bit float game height",
+    "height_range_game_units": [18.499828, 32.098629]
+  },
+  "processing": {
+    "resample": "Bilinear reprojection of the DGM5 extract onto the existing sample-centre grid.",
+    "source_exr": "export_wide_combined.exr",
+    "exr_to_game_height": "20 + 45 * source sample",
+    "dgm_land_to_game_height": "22.51 + 0.15 * NHN elevation in metres",
+    "dgm_nodata": "The reprojected extract contains no missing samples in the working rectangle.",
+    "water": "Retain the original Y=22 water plane. Sea-connected near-zero DGM cells use a submerged render surface around Y=20.25 with a short shoreline transition. These values do not encode measured bathymetry.",
+    "vilm": "The island land component is omitted inside region (9,-3) as requested.",
+    "seam": "Blend the original EXR into the DGM across columns 37 to 107 of the new east strip. Taper correction from the saved terrain edge over the first 48 new columns. Retained regions keep their original sample data."
+  },
+  "northern_extension": {
+    "retrieved_on": "2027-01-01",
+    "requested_bounds": [391000, 6026000, 406300, 6034700],
+    "added_regions_xz": [[7, -5], [8, -5], [9, -5]],
+    "height_range_game_units": [17.6, 34.0],
+    "processing": "Same source, resampling, height formula and water rule as above (rms 0.07 against the saved terrain south of z -1024). Land ends at the straight cut of the older tiles of this row (waterline z -1177, shelf at 20.3, 18.5 from z -1226): the real land goes on. The Rugard hill gets a longer flank there. Seams follow the saved terrain and fade out over 24 rows (south) and 48 columns (west).",
+    "ground": "Texture 0 on land, texture 8 below the water line, blended along the shore."
+  }
+}

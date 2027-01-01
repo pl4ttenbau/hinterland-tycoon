@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://cip23jp73wqre"]
+
+[ext_resource type="PackedScene" uid="uid://d4lcxgnw8ujnt" path="res://assets/meshes/vehicles/rail/ruekb_wooden_wagon/mesh/ruegen_wagen_2_v8.gltf" id="1_65tje"]
+[ext_resource type="Script" uid="uid://bi0j5magigg3g" path="res://game/gamescripts/nodes/vehicle/vehicle_mesh_3d.gd" id="2_4esxe"]
+
+[node name="MeshRuekbWoodenWagon" unique_id=1401245859 instance=ExtResource("1_65tje")]
+script = ExtResource("2_4esxe")
+
+[node name="Rü_K_B_ Wagen 2" parent="." index="0" unique_id=686127491]
+layers = 64
+visibility_range_end = 220.0
+visibility_range_end_margin = 22.0

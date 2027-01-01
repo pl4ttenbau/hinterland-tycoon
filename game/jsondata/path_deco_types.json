@@ -25,5 +25,13 @@
     "end_piece_at": "start",
     "height_metres": 2.48,
     "view_distance_metres": 260
+  },
+  {
+    "key": "bollwerk",
+    "name": "Bollwerk (quay wall)",
+    "mesh": "bollwerk/bollwerk.gltf",
+    "level": true,
+    "height_metres": 2.5,
+    "view_distance_metres": 500
   }
 ]
