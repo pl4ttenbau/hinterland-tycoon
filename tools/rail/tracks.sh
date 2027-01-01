@@ -2,6 +2,7 @@
 # Rail track commands, without the Godot command line around them.
 #
 #   tools/rail/tracks.sh repair --map mpsb            plan only, prints what would change
+#                                                   (kinks at joins and switches, duplicate points)
 #   tools/rail/tracks.sh repair --map mpsb --write    apply, keeping a .bak- copy of tracks.json
 #   tools/rail/tracks.sh forks --map mpsb             compare the forks in the file with the geometry
 #                                                   and warn about track ends that almost meet

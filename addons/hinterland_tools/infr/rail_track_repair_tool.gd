@@ -2,7 +2,7 @@
 ##
 ## Shortcut: tools/rail/tracks.sh <command> --map <map_key> [--write] runs the same with Godot found for you.
 ##
-##   repair: merge duplicate points and straighten slightly kinked joins.
+##   repair: merge duplicate points and take the kinks out of joins and switches, by adding curve handles.
 ##     godot --headless --path . --script res://addons/hinterland_tools/infr/rail_track_repair_cli.gd -- repair --map mpsb [--write]
 ##   forks: set every track end's switch (fork) to what the track geometry calls for (RailForkGenerator).
 ##     Also warns about track ends that almost meet (up to 30 cm) and therefore do not join.
