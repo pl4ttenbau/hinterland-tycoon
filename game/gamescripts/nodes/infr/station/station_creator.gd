@@ -1,6 +1,6 @@
 ## Placing a stop during play: finds the road or track under the player, opens the dialog and makes its 3D previews.
-## StopBuilder then checks and builds the stop. The placement is captured before the dialog opens; no authored geometry
-## is edited.
+## The dialog hands a PlannedStop back to place(): it stays in the world until the player builds it with Enter, through
+## StopBuilder, or discards it. The placement is captured before the dialog opens; no authored geometry is edited.
 class_name StationCreator extends Node
 
 var _message: Label
@@ -40,6 +40,12 @@ func open_placement_dialog() -> bool:
 		return false
 	add_child(dialog)
 	return true
+
+## Puts a planned stop into the world. It replaces an earlier plan.
+func place(plan: PlannedStop) -> void:
+	plan.rejected.connect(_show_message)
+	add_child(plan)
+
 
 ## Instance the art only, that of a kind of stop (a key of RoadStopTypeCatalog). The actual stop owns signs and inventory.
 func make_road_preview(placement: Dictionary, stop_type: String = RoadStopTypeCatalog.DEFAULT_KEY) -> Node3D:

@@ -1,0 +1,97 @@
+## Something the player has placed but not built yet. While it is in the tree the game is in building mode: the player walks
+## around as usual and can look at the place from all sides. R or the mouse wheel turns it, Enter builds it, Esc throws it
+## away. BuildingModeIcon shows what it is, the price and the keys.
+##
+## There is only one plan at a time: adding another one replaces it, and so does any other building mode.
+##
+## To plan something new: extend this, override caption(), turn() and build(), and add the preview as a child. Nothing is paid or
+## registered before build(). Used by PlannedStop; track building (NewRailBuilder) still has a mode of its own.
+@icon("res://assets/icons/nodes_3d/icon_deco.svg")
+class_name BuildPlan extends Node3D
+
+## It could not be built, and why. The plan stays, so the player can try again or discard it.
+signal rejected(reason: String)
+
+
+func _enter_tree() -> void:
+	if is_instance_valid(UiState.build_plan) and UiState.build_plan != self:
+		UiState.build_plan.discard()
+	UiState.build_plan = self
+	UiState.build_infr_mode = null
+	UiState.ui_mode = Enums.UiMode.BUILD_STRUCTURE
+	# Told before this plan listens itself. Track building throws its draft away on this signal.
+	SignalBus.ui_mode_switched.emit(Enums.UiMode.BUILD_STRUCTURE)
+	SignalBus.ui_mode_switched.connect(_on_ui_mode_switched)
+
+
+func _exit_tree() -> void:
+	SignalBus.ui_mode_switched.disconnect(_on_ui_mode_switched)
+	# Still active: the map is being unloaded, there was no Enter or Esc.
+	if UiState.build_plan == self:
+		UiState.build_plan = null
+		UiState.ui_mode = Enums.UiMode.WALKING
+
+
+func _input(event: InputEvent) -> void:
+	if UiState.build_plan != self or UiState.is_world_input_blocked():
+		return
+	if event.is_action_pressed(&"ui_enter"):
+		get_viewport().set_input_as_handled()
+		confirm()
+	elif event.is_action_pressed(&"ui_cancel"):
+		get_viewport().set_input_as_handled()
+		discard()
+	elif event.is_action_pressed(&"turn_building"):
+		get_viewport().set_input_as_handled()
+		turn(1)
+	elif event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		get_viewport().set_input_as_handled()
+		turn(1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else -1)
+
+
+## Override: what is planned and what it costs, e.g. "Shelter · 5,000 DM".
+func caption() -> String:
+	return ""
+
+
+## The keys, shown below the caption.
+func hint() -> String:
+	return "Enter to build · R or mouse wheel to turn · Esc to discard"
+
+
+## Override: turn it by one step, +1 or -1. What a step is depends on the plan.
+func turn(_step: int) -> void:
+	pass
+
+
+## Override: build it and pay for it. Returns why it isn't possible, or "".
+func build() -> String:
+	return ""
+
+
+## Builds it and leaves building mode, or says why not and stays.
+func confirm() -> void:
+	var problem: String = build()
+	if problem.is_empty():
+		discard()
+	else:
+		rejected.emit(problem)
+
+
+## Removes the plan and leaves building mode. What build() has built stays.
+func discard() -> void:
+	if UiState.build_plan != self:
+		return
+	UiState.build_plan = null
+	UiState.ui_mode = Enums.UiMode.WALKING
+	hide()
+	SignalBus.ui_mode_switched.emit(Enums.UiMode.WALKING)
+	queue_free()
+
+
+## Another building mode has started, which replaces this plan. That mode has set UiState already.
+func _on_ui_mode_switched(mode: Enums.UiMode) -> void:
+	if UiState.build_plan == self and mode != Enums.UiMode.BUILD_STRUCTURE:
+		UiState.build_plan = null
+		hide()
+		queue_free()

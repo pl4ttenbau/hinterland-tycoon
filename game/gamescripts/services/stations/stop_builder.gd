@@ -59,14 +59,14 @@ static func placement_error(placement: Dictionary) -> String:
 		return "The road or track is no longer available."
 	var offset: float = placement.get("offset", -1.0)
 	if not is_finite(offset) or offset < 0.0 or offset > line.curve.get_baked_length():
-		return "The road or track has changed. Close this dialog and place again."
+		return "The road or track has changed. Discard it and place it again."
 	var nodes: Array = line.get_nodes()
 	var node_index: int = placement.get("node_index", -1)
 	if node_index < 0 or node_index >= nodes.size():
-		return "The road or track has changed. Close this dialog and place again."
+		return "The road or track has changed. Discard it and place it again."
 	var position: Vector3 = line.curve.sample_baked(offset)
 	if not position.is_equal_approx(placement.position):
-		return "The road or track has changed. Close this dialog and place again."
+		return "The road or track has changed. Discard it and place it again."
 	for stop: AbstractStation in Managers.interchanges.stops_by_num.values():
 		if stop.is_on_line(placement.domain, line.num) and position.distance_squared_to(stop.position) < MIN_STOP_DISTANCE * MIN_STOP_DISTANCE:
 			return "A stop already exists at this location."
@@ -106,11 +106,23 @@ static func _joining_error(placement: Dictionary, station: InterchangeData) -> S
 ## Why no station called `title` can be opened for the stop, or "".
 static func _opening_error(placement: Dictionary, title: String, town: TownData) -> String:
 	if not nearby_interchanges(placement.origin).is_empty():
-		return "A station is now nearby. Close this dialog and place again."
+		return "A station is now nearby. Discard it and place it again."
 	if title.strip_edges().is_empty():
 		return "Enter a station name."
 	return "Choose a town for the station." if town == null else ""
 #endregion
+
+
+## Why the stop can't be built like this, or "". Same arguments as build(), which asks here first; also for checking a stop
+## that is only planned.
+static func build_error(placement: Dictionary, interchange_num: int, title: String, town_num: int,
+		station_type: String, direction: Enums.RoadStopDirection) -> String:
+	var reason: String = _stop_error(placement, station_type, direction)
+	if not reason.is_empty():
+		return reason
+	if interchange_num < 0:
+		return _opening_error(placement, title, _find_town(town_num))
+	return _joining_error(placement, Managers.interchanges.by_num.get(interchange_num))
 
 
 #region Building
@@ -121,16 +133,13 @@ static func _opening_error(placement: Dictionary, title: String, town: TownData)
 static func build(placement: Dictionary, interchange_num: int, title: String, town_num: int,
 		station_type: String, direction: Enums.RoadStopDirection) -> Dictionary:
 	# 1. Check everything.
-	var problem: String = _stop_error(placement, station_type, direction)
-	if not problem.is_empty():
-		return {"error": problem}
+	var reason: String = build_error(placement, interchange_num, title, town_num, station_type, direction)
+	if not reason.is_empty():
+		return {"error": reason}
 	var catalog: InterchangesLoader = Managers.interchanges
 	var opens_station: bool = interchange_num < 0
 	var station: InterchangeData = catalog.by_num.get(interchange_num)
 	var town: TownData = _find_town(town_num) if opens_station else null
-	problem = _opening_error(placement, title, town) if opens_station else _joining_error(placement, station)
-	if not problem.is_empty():
-		return {"error": problem}
 	var platform: RailPlatform3D = null
 	if placement.domain == EnumInfrDomain.RAIL:
 		var made: Dictionary = _make_platform(placement, station_type)

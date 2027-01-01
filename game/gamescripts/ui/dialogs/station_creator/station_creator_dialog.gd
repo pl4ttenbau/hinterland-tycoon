@@ -1,6 +1,7 @@
 ## Form shared by new interchanges and additions to existing ones. Each section
 ## is its own scene; this dialog shows the relevant ones, keeps the 3D preview
-## in sync with them, and hands the result to StopBuilder.
+## in sync with them, and places the result as a PlannedStop: the preview stays
+## in the world, the player looks around and builds it with Enter.
 ##
 ## Opened by the Build picker's Create stop tool where the player stands: on a
 ## road it adds a bus stop, on a track a rail platform. With an interchange
@@ -14,11 +15,12 @@ var tool: StationCreator
 ## Where and how the stop is built, as captured by StationCreator.placement_at():
 ## domain (EnumInfrDomain.ROAD or RAIL), origin, and per domain the stop direction (road)
 ## or platform side and visibility (rail). The form writes the player's choices
-## back into it, and StopBuilder.build() receives it on confirm.
+## back into it, and the PlannedStop receives it on confirm.
 var placement: Dictionary
 ## Interchanges close enough to join. Empty means "create a new one".
 var nearby: Array[InterchangeData] = []
-## 3D preview at the placement, owned by this dialog and freed with it.
+## 3D preview at the placement, owned by this dialog and freed with it, unless
+## the stop is placed.
 var _preview: Node3D
 ## Platform type currently shown by the preview; restored when a newly chosen
 ## type has no preview model.
@@ -48,7 +50,7 @@ func _ready() -> void:
 	var adding: bool = not nearby.is_empty()
 	var rail_placement: bool = placement.domain == EnumInfrDomain.RAIL
 	# 1. Identity: the title and key depend on what is being built.
-	title_text = "Build platform" if rail_placement else ("Add stop to station" if adding else "Create station")
+	title_text = "Place platform" if rail_placement else ("Add stop to station" if adding else "Create station")
 	dialog_key = "AddStationStopDialog" if adding else "CreateStationDialog"
 	# 2. Wiring.
 	_connect_signals()
@@ -69,13 +71,11 @@ func _ready() -> void:
 	_confirm_button.disabled = not adding and not _new_station.has_towns()
 	if _confirm_button.disabled:
 		show_status("No towns are available for this station.", StatusTone.ERROR)
-	# 5. Focus: the first field the player is likely to change.
+	# 5. Focus: the name of a new station, else the button, so that Enter places it.
 	if not adding:
 		_new_station.focus()
-	elif rail_placement:
-		_rail_options.focus()
 	else:
-		_road_options.focus()
+		_confirm_button.grab_focus()
 
 ## OK is wired by ConfirmDialog, %CancelButton by GameDialog.
 func _connect_signals() -> void:
@@ -87,9 +87,9 @@ func _connect_signals() -> void:
 
 ## The button names the action and what it costs, which for a road stop depends on its kind.
 func _show_cost() -> void:
-	var action: String = "Build platform"
+	var action: String = "Place platform"
 	if placement.domain == EnumInfrDomain.ROAD:
-		action = "Create station" if nearby.is_empty() else "Add stop"
+		action = "Place station" if nearby.is_empty() else "Place stop"
 	_confirm_button.text = "%s · %s" % [action, DecimalStringHelper.money(StopBuilder.cost(placement.domain, _station_type()))]
 
 func _on_stop_type_changed(type: RoadStopType) -> void:
@@ -103,8 +103,7 @@ func _station_type() -> String:
 #region Preview
 ## Shows a shelter on each side the stop will serve.
 func _update_road_preview(direction: Enums.RoadStopDirection) -> void:
-	_preview.get_node("ForwardShelter").visible = direction != Enums.RoadStopDirection.ROAD_NODES_DECREASE
-	_preview.get_node("ReverseShelter").visible = direction != Enums.RoadStopDirection.ROAD_NODES_INCREASE
+	PlannedStop.show_sides(_preview, direction)
 
 ## Shows the chosen kind of stop instead. Without the tool or its road the old preview stays; building then says why.
 func _change_road_model(type: RoadStopType) -> void:
@@ -148,25 +147,26 @@ func _update_platform_preview(side: RailStationData.PlatformSide, hidden: bool) 
 	_preview.get_node("StopMarker").visible = hidden
 #endregion
 
-## Builds the stop through StopBuilder, which also charges the company. On
-## success the dialog closes with the new stop's number; otherwise it stays open
-## with the reason.
+## Places the stop as a PlannedStop and closes. Nothing is built or paid yet. Stays
+## open with the reason when it couldn't be built here.
 func submit() -> String:
 	if not is_instance_valid(tool):
 		return "Station services are no longer available."
-	var interchange_num: int = -1
-	var town_num: int = -1
-	var station_name: String = ""
+	var plan := PlannedStop.new()
+	plan.name = "PlannedStop"
+	plan.placement = placement
+	plan.station_type = _station_type()
 	if not nearby.is_empty():
-		interchange_num = _existing.selected_interchange().num
+		plan.interchange_num = _existing.selected_interchange().num
 	else:
-		station_name = _new_station.station_name()
-		town_num = _new_station.town_num()
-	var direction := Enums.RoadStopDirection.ROAD_NODES_INCREASE
+		plan.station_name = _new_station.station_name()
+		plan.town_num = _new_station.town_num()
 	if placement.domain == EnumInfrDomain.ROAD:
-		direction = _road_options.direction()
-	var result: Dictionary = StopBuilder.build(placement, interchange_num, station_name, town_num, _station_type(), direction)
-	if result.has("error"):
-		return result.error
-	close_with(result.stop.num)
+		plan.direction = _road_options.direction()
+	var problem: String = plan.build_error()
+	if not problem.is_empty():
+		plan.free()
+		return problem
+	plan.take_preview(_preview)
+	tool.place(plan)
 	return ""

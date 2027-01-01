@@ -37,7 +37,7 @@ func run() -> bool:
 	rail = RailMapper.rail_track_from_dict({"num": 6, "type": "750_MM", "points": [{"pos": [100, 5, 130]}, {"pos": [500, 5, 130]}]})
 	rail.build_curve()
 	services.rails.track_storage.add(rail)
-	for test: String in ["test_physical_placement", "test_create_and_join", "test_validation", "test_dialogs", "test_multiple_stations", "test_action_dispatch", "test_rail_confirmation"]:
+	for test: String in ["test_physical_placement", "test_create_and_join", "test_validation", "test_dialogs", "test_planned_stop", "test_multiple_stations", "test_action_dispatch", "test_rail_confirmation"]:
 		if await call(test) != true:
 			check(false, test + " aborted")
 	services.free()
@@ -164,7 +164,7 @@ func test_dialogs() -> bool:
 	var previous_blocked: bool = UiState.movement_blocked
 	var dialog: ModalGameDialog = StationCreatorDialog.create(tool, placement)
 	add_child(dialog)
-	check(dialog.dialog_key == "CreateStationDialog" and dialog.get_node("%OkButton").text == "Create station · 5,000 DM", "No nearby stop opens the new-station menu")
+	check(dialog.dialog_key == "CreateStationDialog" and dialog.get_node("%OkButton").text == "Place station · 5,000 DM", "No nearby stop opens the new-station menu")
 	var sides: OptionButton = dialog.get_node("%RoadOptions/%RoadSide")
 	check(sides.get_item_text(sides.selected) == "Right"
 		and sides.get_selected_id() == Enums.RoadStopDirection.ROAD_NODES_DECREASE,
@@ -201,7 +201,7 @@ func test_dialogs() -> bool:
 	check(gravel_preview.get_node("ReverseShelter").visible and not gravel_preview.get_node("ForwardShelter").visible, "on the same side as before")
 	kinds.select(2)
 	kinds.item_selected.emit(2)
-	check(dialog.get_node("%OkButton").text == "Create station · 8,000 DM"
+	check(dialog.get_node("%OkButton").text == "Place station · 8,000 DM"
 		and reach.text == "Reaches homes within 40 m, industries within 80 m", "Another kind shows its own price and reach")
 	sides.select(1)
 	sides.item_selected.emit(sides.selected)
@@ -216,7 +216,18 @@ func test_dialogs() -> bool:
 	var next_stop_num: int = services.interchanges.next_stop_num()
 	dialog.get_node("%OkButton").pressed.emit()
 	await get_tree().process_frame
-	check(services.interchanges.stops_by_num.size() == before + 1, "Confirm creates a station through the actual dialog")
+	var plan: BuildPlan = UiState.build_plan
+	check(plan is PlannedStop and not is_instance_valid(dialog) and is_instance_valid(forward)
+		and forward.global_transform.is_equal_approx(expected_transform), "The first Enter places the stop: the dialog is gone, the preview stays")
+	check(services.interchanges.stops_by_num.size() == before and UiState.ui_mode == Enums.UiMode.BUILD_STRUCTURE
+		and not UiState.movement_blocked, "Nothing is built yet and the player can walk around")
+	check(plan.caption() == "Cargo drop-off · 8,000 DM", "The plan names its kind and price: %s" % plan.caption())
+	for body: CollisionObject3D in plan.find_children("*", "CollisionObject3D", true, false):
+		check(body.collision_layer == 0, "The player walks through a planned stop")
+	_press(&"ui_enter")
+	await get_tree().process_frame
+	check(not is_instance_valid(plan) and UiState.build_plan == null and UiState.ui_mode == Enums.UiMode.WALKING, "The second Enter ends building mode")
+	check(services.interchanges.stops_by_num.size() == before + 1, "and builds the station")
 	var created: RoadStationData = services.interchanges.stops_by_num.get(next_stop_num)
 	check(created != null and created.direction == Enums.RoadStopDirection.ROAD_NODES_INCREASE, "The created stop keeps the direction for the selected side")
 	check(created != null and created.station_type == "CARGO_DROP_OFF", "and the chosen kind")
@@ -226,14 +237,99 @@ func test_dialogs() -> bool:
 	placement = tool.placement_on(road, Vector3(420, 5, 100))
 	dialog = StationCreatorDialog.create(tool, placement)
 	add_child(dialog)
-	check(dialog.dialog_key == "AddStationStopDialog" and dialog.get_node("%OkButton").text == "Add stop · 5,000 DM", "Nearby stop opens the add-stop menu")
+	check(dialog.dialog_key == "AddStationStopDialog" and dialog.get_node("%OkButton").text == "Place stop · 5,000 DM", "Nearby stop opens the add-stop menu")
 	check(not dialog.get_node("%NewStation/%StationName").is_visible_in_tree(), "Existing station dialog does not rename the interchange")
 	await capture_preview(dialog, "add")
 	dialog.get_node("%OkButton").pressed.emit()
 	await get_tree().process_frame
+	_press(&"ui_enter")
+	await get_tree().process_frame
 	check(services.interchanges.stops_by_num.size() == before + 2 and services.interchanges.interchanges.size() == 2, "Add-stop dialog reuses the existing parent")
 	check(BuildTools.available(EnumBuildTool.CREATE_STOP), "Loaded session offers Create stop in the Build picker")
 	return true
+
+## Sends a key to the plan, as the viewport does.
+func _press(action: StringName) -> void:
+	var event := InputEventAction.new()
+	event.action = action
+	event.pressed = true
+	_send(event)
+
+
+func _send(event: InputEvent) -> void:
+	var in_menu: bool = UiState.in_main_menu
+	UiState.in_main_menu = false
+	UiState.build_plan._input(event)
+	UiState.in_main_menu = in_menu
+
+
+## Discarding, replacing and failing plans, and what the HUD shows.
+func test_planned_stop() -> bool:
+	var before: int = services.interchanges.stops_by_num.size()
+	var overlay: Node = load("res://scenes/ui/ingame/ingame_overlay.tscn").instantiate()
+	var icon: BuildingModeIcon = overlay.get_node("BuildingModeIcon")
+	overlay.remove_child(icon)
+	overlay.free()
+	add_child(icon)
+
+	var first: PlannedStop = _plan_at(Vector3(460, 5, 100))
+	check(icon.visible and icon.get_node("BuildDetails/TrackCost").text == "Shelter · 5,000 DM" and icon.get_node("BuildDetails/BuildHint").text.begins_with("Enter to build"),
+		"The building mode icon names the stop, its price and the keys")
+	# R and the wheel go through the sides, there and back.
+	first.direction = Enums.RoadStopDirection.ROAD_NODES_INCREASE
+	_press(&"turn_building")
+	check(first.direction == Enums.RoadStopDirection.ROAD_NODES_DECREASE and first.find_child("ReverseShelter", true, false).visible
+		and not first.find_child("ForwardShelter", true, false).visible, "R moves the stop to the other side of the road")
+	var wheel := InputEventMouseButton.new()
+	wheel.button_index = MOUSE_BUTTON_WHEEL_UP
+	wheel.pressed = true
+	_send(wheel)
+	check(first.direction == Enums.RoadStopDirection.BOTH_DIRECTIONS and first.find_child("ReverseShelter", true, false).visible
+		and first.find_child("ForwardShelter", true, false).visible, "The wheel goes on to both sides")
+	wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	_send(wheel)
+	check(first.direction == Enums.RoadStopDirection.ROAD_NODES_DECREASE, "and back")
+
+	var second: PlannedStop = _plan_at(Vector3(470, 5, 100))
+	await get_tree().process_frame
+	check(not is_instance_valid(first) and UiState.build_plan == second and icon.visible, "A new plan replaces the old one")
+	_press(&"ui_cancel")
+	await get_tree().process_frame
+	check(not is_instance_valid(second) and not icon.visible and UiState.ui_mode == Enums.UiMode.WALKING
+		and services.interchanges.stops_by_num.size() == before, "Esc discards the plan and builds nothing")
+
+	# Something took the place since it was planned.
+	var blocked: PlannedStop = _plan_at(Vector3(460, 5, 100))
+	blocked.placement.offset = 10000.0
+	var reasons: Array[String] = []
+	blocked.rejected.connect(func(reason: String) -> void: reasons.append(reason))
+	_press(&"ui_enter")
+	check(reasons.size() == 1 and UiState.build_plan == blocked and services.interchanges.stops_by_num.size() == before,
+		"A plan that can't be built says why and stays: %s" % [reasons])
+
+	# Track building takes over.
+	UiState.ui_mode = Enums.UiMode.BUILD_INFR
+	SignalBus.ui_mode_switched.emit(Enums.UiMode.BUILD_INFR)
+	await get_tree().process_frame
+	check(not is_instance_valid(blocked) and UiState.build_plan == null and UiState.ui_mode == Enums.UiMode.BUILD_INFR, "Track building replaces the plan")
+	check(icon.visible and icon.get_node("BuildDetails/TrackCost").text.ends_with("per track segment")
+		and icon.get_node("BuildDetails/BuildHint").text.begins_with("Click terrain"), "and the icon shows its own texts again")
+	UiState.ui_mode = Enums.UiMode.WALKING
+	SignalBus.ui_mode_switched.emit(Enums.UiMode.WALKING)
+	icon.free()
+	return true
+
+
+func _plan_at(position: Vector3) -> PlannedStop:
+	var plan := PlannedStop.new()
+	plan.placement = tool.placement_on(road, position)
+	plan.station_name = "Planned station"
+	plan.town_num = town.num
+	plan.station_type = "SHELTER"
+	plan.take_preview(tool.make_road_preview(plan.placement))
+	tool.place(plan)
+	return plan
+
 
 func test_rail_confirmation() -> bool:
 	var placement: Dictionary = tool.placement_on(rail, Vector3(270, 5, 130))
@@ -262,7 +358,7 @@ func test_rail_confirmation() -> bool:
 		"Rail confirmation shows the green platform at the track position")
 	var build: Button = dialog.get_node("%OkButton")
 	var cancel: Button = dialog.get_node("%CancelButton")
-	check(build.visible and build.text.begins_with("Build platform") and cancel.text == "Cancel", "Rail construction offers Build platform and Cancel")
+	check(build.visible and build.text.begins_with("Place platform") and cancel.text == "Cancel", "Rail construction offers Place platform and Cancel")
 	cancel.pressed.emit()
 	await get_tree().process_frame
 	check(not is_instance_valid(preview) and services.interchanges.stops_by_num.size() == before
@@ -294,9 +390,16 @@ func test_rail_confirmation() -> bool:
 	var next_stop: int = services.interchanges.next_stop_num()
 	dialog.get_node("%OkButton").pressed.emit()
 	await get_tree().process_frame
+	check(player.company.cash == cash and UiState.build_plan != null, "A placed platform costs nothing yet")
+	_press(&"turn_building")
+	check(preview.global_position.is_equal_approx(transform.origin) and preview.global_basis.z.dot(transform.basis.z) < -0.99,
+		"R gives the platform half a turn, to the other side of the track")
+	_press(&"turn_building")
+	_press(&"ui_enter")
+	await get_tree().process_frame
 	var stop := services.interchanges.stops_by_num.get(next_stop) as RailStationData
 	check(stop != null and not is_instance_valid(dialog) and player.company.cash == cash - CompanyData.STOP_COST,
-		"Build platform places the rail stop, charges once and closes the preview")
+		"Enter builds the rail stop, charges once and closes the preview")
 	if stop == null:
 		_free_placement_player(player, handler)
 		return false
@@ -336,6 +439,8 @@ func test_rail_confirmation() -> bool:
 		"Hiding the platform shows the stopping point in the preview")
 	next_stop = services.interchanges.next_stop_num()
 	dialog.get_node("%OkButton").pressed.emit()
+	await get_tree().process_frame
+	_press(&"ui_enter")
 	await get_tree().process_frame
 	_free_placement_player(player, handler)
 	var hidden := services.interchanges.stops_by_num.get(next_stop) as RailStationData
