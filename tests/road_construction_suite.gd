@@ -25,7 +25,7 @@ func run(tree: SceneTree) -> int:
 	UiState.in_main_menu = false
 	player = PlayerAvatar.new()
 	GlobalState.player = player
-	for test: String in ["test_free_road", "test_undo_and_discard", "test_joining", "test_clicks_on_roads"]:
+	for test: String in ["test_free_road", "test_undo_and_discard", "test_joining", "test_road_in_use", "test_clicks_on_roads"]:
 		check(await call(test, tree) == true, test + " completed")
 	UiState.in_main_menu = in_menu
 	GlobalState.player = null
@@ -147,20 +147,26 @@ func test_joining(tree: SceneTree) -> bool:
 
 	var at_end: RoadData = _build([Vector3(402, 0, 301), Vector3(440, 0, 340)])
 	check(at_end.nodes[0].position == main.nodes[2].position, "A click near a road's end catches on to it")
+	# Joining in the middle cuts the road there, so its last point will belong to another road.
+	var main_end: RoadNode = main.nodes[2]
 	check(_can_drive(main.nodes[0], at_end.nodes[1]) and _can_drive(at_end.nodes[1], main.nodes[0]), "and vehicles can drive through, both ways")
 
 	var at_middle: RoadData = _build([Vector3(350, 0, 260), Vector3(349, 0, 298)])
 	check(at_middle.nodes[1].position == main.nodes[1].position, "A click near a point in the middle of a road catches on to it")
 	check(_can_drive(at_middle.nodes[0], main.nodes[0]) and _can_drive(at_middle.nodes[0], at_end.nodes[1]), "and vehicles can turn off both ways")
+	check(main.node_count() == 2 and main_end.parent_line != main, "The older road is cut in two there")
 	check(services.roads.get_crossing_views().size() == 1, "The turning is drawn as a crossing")
 
 	# One new road that crosses an older one in both roads' middle.
 	var side: RoadData = _build([Vector3(500, 0, 260), Vector3(500, 0, 300), Vector3(500, 0, 340)])
 	var across: RoadData = _build([Vector3(460, 0, 300), Vector3(501, 0, 300), Vector3(540, 0, 300)])
-	check(_can_drive(side.nodes[0], across.nodes[2]) and _can_drive(across.nodes[0], side.nodes[2]), "Two roads can cross in their middles")
+	check(side.node_count() == 2 and across.node_count() == 2, "Crossing in their middles cuts both roads")
+	var side_end: RoadNode = services.roads.nodes_at(Vector3(500, InfrUtils.GROUND_CLEARANCE, 340))[0]
+	var across_end: RoadNode = services.roads.nodes_at(Vector3(540, InfrUtils.GROUND_CLEARANCE, 300))[0]
+	check(_can_drive(side.nodes[0], across_end) and _can_drive(across.nodes[0], side_end), "Two roads can cross in their middles")
 	check(services.roads.get_crossing_views().size() == 2, "which is drawn as a crossing too")
 
-	check(services.roads.erase_segment(at_end, 0) == OK and main.nodes[2].cross == null, "Erasing a joined road takes its link away")
+	check(services.roads.erase_segment(at_end, 0) == OK and main_end.cross == null, "Erasing a joined road takes its link away")
 
 	# 6 m up, as on a bridge.
 	var bridge: RoadData = RoadData.of(-1, "rural_road")
@@ -171,9 +177,36 @@ func test_joining(tree: SceneTree) -> bool:
 	var plan: PlannedRoad = _begin()
 	check(plan.nearest_node(Vector3(620, 0, 300)) == null, "A click below a bridge doesn't catch on to it")
 	plan.show_points_near(Vector3(350, 0, 300))
-	check(plan._points.multimesh.instance_count == 7 and plan.hint().contains("green point"),
+	check(plan._points.multimesh.instance_count == 8 and plan.hint().contains("green point"),
 		"The points around are shown: %d" % plan._points.multimesh.instance_count)
 	plan.discard()
+	await tree.process_frame
+	return true
+
+
+## A road with something on it can't be cut yet. The player has to hear that before paying.
+func test_road_in_use(tree: SceneTree) -> bool:
+	var main: RoadData = _build([Vector3(700, 0, 500), Vector3(750, 0, 500), Vector3(800, 0, 500)])
+	var marker := RoadMarkerData.new()
+	marker.road_num = main.num
+	services.roads.markers.markers.append(marker)
+	var plan: PlannedRoad = _begin()
+	plan.on_terrain_clicked(Vector3(750, 0, 560))
+	plan.on_terrain_clicked(Vector3(750, 0, 500))
+	player.company.cash = plan.price()
+	check(plan.details().contains("road marker"), "Drawing already says what is in the way: %s" % plan.details())
+	_press(&"ui_enter")
+	_press(&"ui_enter")
+	check(plan.placed and UiState.build_plan == plan and player.company.cash == plan.price() and main.node_count() == 3,
+		"Nothing is built, cut or paid")
+	services.roads.markers.markers.clear()
+	_press(&"ui_enter")
+	check(UiState.build_plan == null and player.company.cash == 0 and main.node_count() == 2, "Without the marker it works")
+	var to_end: RoadData = _build([Vector3(700, 0, 560), Vector3(700, 0, 500)])
+	marker.road_num = main.num
+	services.roads.markers.markers.append(marker)
+	check(services.roads.join_problem(to_end).is_empty(), "Joining at a road's end needs no cut")
+	services.roads.markers.markers.clear()
 	await tree.process_frame
 	return true
 

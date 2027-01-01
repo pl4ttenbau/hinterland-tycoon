@@ -79,7 +79,7 @@ placed first and built later can extend it.
 
 Tracks work the same way (`PlannedTrack`): clicks on the terrain add points, **Backspace** takes the last one away, the first **Enter** places the track, the second
 builds it. **Esc** goes back from placed to drawing, and from drawing it discards the plan. Length, gauge and price are in the
-icon. Roads too (`PlannedRoad`, "Build road" in the Road tab): they start and end wherever the player clicks. Green balls show the points of the roads around; a click close to one joins that road. `PlannedLine` holds what every drawn line has in common.
+icon. Roads too (`PlannedRoad`, "Build road" in the Road tab): they start and end wherever the player clicks. Green balls show the points of the roads around; a click close to one joins that road. Roads are only connected at their ends, so a road joined in its middle is cut in two there (`RoadSplitter`, signal `RoadsLoader.road_splitted`). `PlannedLine` holds what every drawn line has in common.
 
 ## Runtime integration
 

@@ -1,6 +1,9 @@
 @icon("res://assets/icons/icon_road_white.png")
 class_name RoadsLoader extends AbstractInfrLineLoader
 
+## A road was cut in two (RoadSplitter). Sent before network_changed, so whoever keeps a place on a road can move it before
+## vehicles look for their way again.
+signal road_splitted(split: RoadSplit)
 
 @export var storage: RoadStore = RoadStore.new()
 @export var markers: RoadMarkerStore = RoadMarkerStore.new()
@@ -92,27 +95,62 @@ func spawn_road(road: RoadData):
 #endregion
 
 #region Building
-## Puts a road the player has built into the world. It gets its number here, joins the roads its ends touch, and vehicles,
-## houses and industries can use it at once.
+## Puts a road the player has built into the world. It gets its number here, joins the roads its points touch, and vehicles,
+## houses and industries can use it at once. Ask join_problem() first.
+##
+## Roads are only connected at their ends. So where a middle point is touched, of an older road or of the new one, that road is
+## cut in two there (RoadSplitter).
 func build_road(road: RoadData) -> void:
 	road.num = self.storage.next_num()
 	road.line_name = "New Road %d" % road.num
-	self._link_touching_roads(road)
+	var joined: Array[RoadNode] = []
+	var touched: Array[RoadNode] = []
+	for node: RoadNode in road.nodes:
+		var others: Array[RoadNode] = nodes_at(node.position)
+		touched.append_array(others)
+		if not others.is_empty():
+			joined.append(node)
 	self.storage.add(road)
 	spawn_road(road)
+	# A cut moves points to a new road, but they remain the same points. So each one still knows its road and index.
+	for node: RoadNode in touched + joined:
+		if not node.is_first() and not node.is_last():
+			RoadSplitter.split(self, node.parent_line, node.index)
+	for node: RoadNode in joined:
+		link_all_at(node.position)
 	self._publish_network_change()
 
 
-## Vehicles only turn from one road into another where a RoadCross names it, even at two road ends. So wherever a node of the
-## new road lies on a node of another one, both get a cross. Meant to run before `road` is in the store.
-func _link_touching_roads(road: RoadData) -> void:
+## Why `road` can't be joined to the roads it touches, as a sentence for the player, or "".
+func join_problem(road: RoadData) -> String:
 	for node: RoadNode in road.nodes:
-		for other: RoadData in self.storage.near(node.position, RoadPathfinder.JOIN_TOLERANCE):
-			for partner: RoadNode in other.nodes:
-				# In all three directions: a bridge is not joined to the road below.
-				if partner.position.distance_to(node.position) <= RoadPathfinder.JOIN_TOLERANCE:
-					_link(node, other.num)
-					_link(partner, road.num)
+		for other: RoadNode in nodes_at(node.position):
+			if other.is_first() or other.is_last():
+				continue
+			var problem: String = RoadSplitter.problem(self, other.parent_line)
+			if not problem.is_empty():
+				return problem
+	return ""
+
+
+## The points of all roads at `place`. In all three directions: a bridge doesn't touch the road below.
+func nodes_at(place: Vector3) -> Array[RoadNode]:
+	var found: Array[RoadNode] = []
+	for road: RoadData in self.storage.near(place, RoadPathfinder.JOIN_TOLERANCE):
+		for node: RoadNode in road.nodes:
+			if node.position.distance_to(place) <= RoadPathfinder.JOIN_TOLERANCE:
+				found.append(node)
+	return found
+
+
+## Vehicles only turn from one road into another where a RoadCross names it, even at two road ends. This links every road at
+## `place` with every other one there.
+func link_all_at(place: Vector3) -> void:
+	var nodes: Array[RoadNode] = nodes_at(place)
+	for node: RoadNode in nodes:
+		for other: RoadNode in nodes:
+			if other.parent_line != node.parent_line:
+				_link(node, other.parent_line.num)
 
 
 func _link(node: RoadNode, road_num: int) -> void:
@@ -256,27 +294,32 @@ func _clear_cross(node: RoadNode) -> void:
 
 ## Path-relative dependencies cannot be rebased safely by a topology edit.
 func _road_has_dependencies(road: RoadData) -> bool:
+	return not what_uses(road).is_empty()
+
+
+## What keeps a place on `road` or drives there, in words ("a stop"), or "".
+func what_uses(road: RoadData) -> String:
 	for marker: RoadMarkerData in markers.markers:
 		if marker.road_num == road.num:
-			return true
+			return "a road marker"
 	if Managers.roads != self:
-		return false
+		return ""
 	if is_instance_valid(Managers.road_stops):
 		for stop: RoadStationData in Managers.road_stops.stops:
 			if stop.road_num == road.num:
-				return true
+				return "a stop"
 	if is_instance_valid(Managers.depots):
 		for depot: RoadDepotData in Managers.depots.road_depots:
 			if depot.road_num == road.num:
-				return true
+				return "a depot"
 	if is_instance_valid(Managers.vehicles):
 		for vehicle: RoadVehicle3D in Managers.vehicles.all_road_vehicles():
 			if not is_instance_valid(vehicle):
 				continue
 			if vehicle.plan_execution.references_road_nodes(road.num) \
 					or (vehicle.route_plan != null and vehicle.route_plan.references_road_nodes(road.num)):
-				return true
-	return _road_has_active_vehicle(road)
+				return "a vehicle's route"
+	return "a vehicle" if _road_has_active_vehicle(road) else ""
 
 
 func _road_has_active_vehicle(road: RoadData) -> bool:

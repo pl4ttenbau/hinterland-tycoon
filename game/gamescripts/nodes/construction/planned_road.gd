@@ -145,6 +145,12 @@ func caption() -> String:
 #endregion
 
 
+## Also says while drawing if a road can't be joined at a point that was clicked.
+func details() -> String:
+	var text: String = super()
+	return Managers.roads.join_problem(line as RoadData) if text.is_empty() and line != null else text
+
+
 func hint() -> String:
 	if placed or _points_shown == 0:
 		return super()
@@ -155,6 +161,9 @@ func hint() -> String:
 func build() -> String:
 	if segment_count() == 0:
 		return "There is no road to build."
+	var problem: String = Managers.roads.join_problem(line as RoadData)
+	if not problem.is_empty():
+		return problem
 	var cost: int = price()
 	var company := CompanyData.current()
 	if company != null and not company.spend(cost):
@@ -165,11 +174,13 @@ func build() -> String:
 	# The preview would follow the curve when the road is joined to its neighbours.
 	_preview.free()
 	_preview = null
+	# As drawn: building may cut the road in two where it crosses another one.
+	var drawn: Curve3D = road.curve
 	Managers.roads.build_road(road)
 
 	var world: WorldMapScene = Managers.map_spawner.terrain_container
 	if is_instance_valid(world):
-		world.clear_rail_vegetation(road.curve, road.get_road_type().drivable_width_metres / 2.0 + RoadMeshBuilder.SHOULDER_WIDTH)
+		world.clear_rail_vegetation(drawn, road.get_road_type().drivable_width_metres / 2.0 + RoadMeshBuilder.SHOULDER_WIDTH)
 	Loggie.info("Created road: %s" % road.line_name)
 	return ""
 #endregion

@@ -42,15 +42,23 @@ func run(tree: SceneTree) -> int:
 	check(services.initialize() == OK, "Services initialize")
 	services.world_timer.stop()
 	services.passenger_timer.stop()
+	services.roads.road_splitted.connect(_on_road_splitted)
 	# Houses only look for roads once the map's roads are there. This map has none.
 	services.town_buildings._on_roads_spawned()
-	for test: String in ["test_town", "test_random_network"]:
+	for test: String in ["test_town", "test_split", "test_random_network"]:
 		check(await call(test, tree) == true, test + " completed")
 		_clear_map()
 		await tree.process_frame
 	services.free()
 	print("Road network: %d checks, %d failures" % [checks, failures])
 	return 1 if failures else 0
+
+
+## Cutting a road makes a new one. The made-up town calls it "<name>_rest".
+func _on_road_splitted(split: RoadSplit) -> void:
+	var old_name: Variant = roads.find_key(split.first)
+	if old_name != null:
+		roads["%s_rest" % old_name] = split.second
 
 
 #region The town
@@ -97,7 +105,8 @@ func test_town(_tree: SceneTree) -> bool:
 	check(roads.main_west.start_corner_trim > 0.0 and roads.west_lane.start_corner_trim > 0.0, "Both roads stop short of a sharp corner")
 
 	_build("mid_lane", "dirt_path", [Vector3(100, 0, 0), Vector3(100, 0, 90)])
-	_check_step("a T in the middle of a road", 1, 1, {"inside": "mid_lane"})
+	_check_step("a T in the middle of a road", 1, 1, {"inside": "mid_lane", "with_door": "main_west_rest"})
+	check(roads.main_west.node_count() == 2 and roads.main_west_rest.node_count() == 2, "The main road is cut in two at the T")
 	check(roads.mid_lane.start_corner_trim > 0.0, "The side road stops short of the T")
 
 	_build("south_lane", "mud_road", [Vector3(0, 0, 100), Vector3(100, 0, 90)])
@@ -159,7 +168,7 @@ func test_town(_tree: SceneTree) -> bool:
 	_check_step("a corner without its second road", 2, 2, {"west": "bridge"})
 	check(roads.main_west.start_corner_trim == 0.0, "The road that is left reaches its end again")
 
-	_erase("main_west", 1)
+	_erase("main_west_rest", 0)
 	_check_step("a T that is a corner now", 3, 1, {"with_door": ""})
 	check(not roads.main_west.has_headings() and not roads.main_east.has_headings(), "Nothing is left of the gentle joint")
 
@@ -226,6 +235,58 @@ func _check_step(step: String, corners: int, crossings: int, changes: Dictionary
 	_check_joints(step)
 	_check_textures(step)
 	_check_views(step)
+#endregion
+
+
+#region Splitting
+## A bent road over a hill, cut where another road joins in the middle. Nothing but the new turning may look different.
+func test_split(_tree: SceneTree) -> bool:
+	_build("lane", "dirt_path", [Vector3(2000, 0, 0), Vector3(2060, 3, 20), Vector3(2100, 5, 90), Vector3(2180, 1, 100), Vector3(2240, 0, 40)])
+	_build("before", "rural_road", [Vector3(1950, 0, 0), Vector3(2000, 0, 0)])
+	_build("after", "rural_road", [Vector3(2240, 0, 40), Vector3(2300, 0, 40)])
+	var lane: RoadData = roads.lane
+	var shape: Array[Vector3] = []
+	for tenth: int in 21:
+		shape.append(lane.position_at(lane.length() * tenth / 20.0))
+	var length: float = lane.length()
+	var old_num: int = lane.num
+	var cut: float = lane.node_offset(2)
+	var splits: Array[RoadSplit] = []
+	var revisions: Array[int] = []
+	var revision: int = services.roads.network_revision
+	var note := func(split: RoadSplit) -> void:
+		splits.append(split)
+		revisions.append(services.roads.network_revision)
+	services.roads.road_splitted.connect(note)
+	_build("side", "rural_road", [Vector3(2100, 5, 90), Vector3(2080, 4, 160)])
+	services.roads.road_splitted.disconnect(note)
+
+	check(splits.size() == 1 and revisions == [revision] and services.roads.network_revision == revision + 1,
+		"The cut is announced once, before the network change")
+	if splits.size() != 1:
+		return false
+	var split: RoadSplit = splits[0]
+	check(split.first == lane and lane.num == old_num and lane.node_count() == 3, "The first part is still the same road")
+	check(split.second.num != old_num and split.second.node_count() == 3 and split.second.infr_type_key == "dirt_path", "The rest is a new road of the same kind")
+	check(absf(split.cut - cut) < 0.3 and absf(split.first.length() + split.second.length() - length) < 0.1, "No metre is lost")
+	var furthest: float = 0.0
+	for tenth: int in 21:
+		var place: float = length * tenth / 20.0
+		furthest = maxf(furthest, split.road_at(place).position_at(split.distance_on(place)).distance_to(shape[tenth]))
+	check(furthest < 0.15, "Every place on the road is still where it was, at most %.2f m off" % furthest)
+	check(_can_drive("before", "after") and _can_drive("side", "before") and _can_drive("side", "after"), "One can drive through and turn off both ways")
+	for meeting: RoadMeeting in RoadMeeting.find_all(services.roads.storage.get_all()):
+		check(meeting.through.is_empty(), "No road runs through a meeting any more")
+	_check_joints("a cut")
+	_check_textures("a cut")
+	_check_views("a cut")
+
+	# The far end's neighbour named the old road; erasing must find the new one there.
+	check(services.roads.erase_segment(split.second, 1) == OK, "The new part can be erased like any road")
+	check(not _can_drive("side", "after") and roads.after.nodes[0].cross == null, "and then nothing leads on")
+
+	check(RoadSplitter.split(services.roads, roads.side, 0) == null, "A road can't be cut at its end")
+	return true
 #endregion
 
 
@@ -302,7 +363,10 @@ func _check_joints(step: String) -> void:
 	for road: RoadData in live:
 		var copy := RoadData.of(road.num, road.infr_type_key)
 		for node: RoadNode in road.nodes:
-			copy.add_node(RoadNode.of(node.index, node.position, copy))
+			var fresh_node: RoadNode = RoadNode.of(node.index, node.position, copy)
+			fresh_node.handle_in = node.handle_in
+			fresh_node.handle_out = node.handle_out
+			copy.add_node(fresh_node)
 		copy.build_curve()
 		fresh.append(copy)
 	RoadJoints.align(fresh)
