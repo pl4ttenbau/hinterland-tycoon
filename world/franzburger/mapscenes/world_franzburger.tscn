@@ -18,6 +18,7 @@
 [ext_resource type="PackedScene" uid="uid://dy4dkpmarxa52" path="res://assets/meshes/vehicles/road/bus_laz_695/static_bus_laz_965.tscn" id="18_ta3th"]
 [ext_resource type="PackedScene" uid="uid://cc2d8wpx0yy86" path="res://assets/meshes/vehicles/road/uaz_jeep/static_uaz_jeep.tscn" id="19_ogyq1"]
 [ext_resource type="PackedScene" uid="uid://bijjccja3y731" path="res://assets/meshes/industry/warehouse_wooden/warehouse_wooden_static.tscn" id="24_jmxgc"]
+[ext_resource type="PackedScene" uid="uid://b82twlvcceu4x" path="res://assets/meshes/deco/substation/substation.tscn" id="28_s3rfb"]
 [ext_resource type="Script" uid="uid://bg2vjcvo5b3ar" path="res://game/gamescripts/nodes/world/collections/world_deco.gd" id="29_dmvyx"]
 [ext_resource type="Script" uid="uid://exijcktehofk" path="res://game/gamescripts/nodes/deco/path_deco_3d.gd" id="30_7dcng"]
 [ext_resource type="PackedScene" uid="uid://csvwuyf7fewuy" path="res://assets/meshes/deco/bauwagen/bauwagen.tscn" id="35_lqwhp"]
@@ -25,6 +26,7 @@
 [ext_resource type="PackedScene" uid="uid://du7j51h025uyf" path="res://assets/meshes/deco/statue_1/statue_1.tscn" id="38_ldvym"]
 [ext_resource type="PackedScene" uid="uid://hpd8av52bwn" path="res://assets/meshes/industry/warehouse_1/warehouse_1_static.tscn" id="39_ldvym"]
 [ext_resource type="PackedScene" uid="uid://bd5moia5feqpk" path="res://assets/meshes/vehicles/road/trabant_601/mesh/mesh_trabant_601_green.tscn" id="40_egst4"]
+[ext_resource type="PackedScene" uid="uid://dxysqltjdo85w" path="res://assets/meshes/deco/wooden_cart/wooden_cart.tscn" id="40_py302"]
 [ext_resource type="PackedScene" uid="uid://6r7as6v5u5xq" path="res://assets/meshes/deco/tractor/tractor.tscn" id="41_py302"]
 [ext_resource type="PackedScene" uid="uid://dbegcmeyngyia" path="res://assets/meshes/infr/bridge/truss_bridge/truss_bridge_wide.tscn" id="42_py302"]
 [ext_resource type="PackedScene" uid="uid://c4thpjvo2ao0n" path="res://assets/meshes/vehicles/road/trabant_601/static_trabant_601_green.tscn" id="45_8s0no"]
@@ -698,6 +700,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 953.8082, 23.717224, -533.199
 
 [node name="CoalBox" parent="Deco/8_Altefähr" unique_id=1462131627 instance=ExtResource("4_kqk70")]
 transform = Transform3D(-0.7976155, 0, -0.6031663, 0, 1, 0, 0.6031663, 0, -0.7976155, 1086.7479, 23.093222, -444.9252)
+
+[node name="Substation" parent="Deco/8_Altefähr" unique_id=1833747626 instance=ExtResource("28_s3rfb")]
+transform = Transform3D(0.7128237, 0, 0.7013433, 0, 1, 0, -0.7013433, 0, 0.7128237, 1046.7334, 23.420761, -466.49734)
+
+[node name="WoodenCart" parent="Deco/8_Altefähr" unique_id=1337525524 instance=ExtResource("40_py302")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1079.2617, 23.982895, -430.503)
 
 [node name="9_Altenpleen" type="Node" parent="Deco" unique_id=705537676]
 
