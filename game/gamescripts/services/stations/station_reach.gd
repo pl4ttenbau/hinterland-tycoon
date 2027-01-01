@@ -24,9 +24,15 @@ const JOIN_METRES: float = 25.0
 
 ## How far `stop` reaches, in metres, with the buildings of its station.
 static func of_stop(stop: AbstractStation, cargo: bool) -> float:
-	if stop is RoadStationData:
-		return (stop as RoadStationData).stop_type().reach(cargo)
-	return PLATFORM_METRES + (extra_by_buildings(stop.interchange, cargo) if stop.interchange != null else 0.0)
+	return of_kind(not stop is RoadStationData, stop.station_type, stop.interchange, cargo)
+
+
+## The same for a stop that needn't exist yet: a platform (`rail`) or a road stop of kind `station_type`, at `station`, which
+## is null for a new one.
+static func of_kind(rail: bool, station_type: String, station: InterchangeData, cargo: bool) -> float:
+	if not rail:
+		return RoadStopTypeCatalog.get_type(station_type).reach(cargo)
+	return PLATFORM_METRES + (extra_by_buildings(station, cargo) if station != null else 0.0)
 
 
 ## How much further the platforms of `station` reach thanks to its best building, in metres.

@@ -61,6 +61,11 @@ Confirming the dialog only **places** the stop. The green preview stays where it
 the player can walk around it. The building mode icon shows kind, price and keys: **Enter** builds the stop, **R**
 or the **mouse wheel** changes the side (right, left, both for a road stop; half a turn for a platform), **Esc** discards
 it. Building checks everything again; if something is in the way now, the reason is shown and the plan stays.
+
+While the stop is placed, the homes it would serve are green, the industries orange, and buildings in reach that stay with
+a closer station blue (`PlannedCatchment`, `CoverageHighlight`). The icon shows the numbers. The rules are those for
+finished stops (`StationReach`).
+
 There is one plan at a time. Placing another stop or starting to build tracks replaces it.
 
 `BuildPlan` is the general part (keys, `UiState.build_plan`, mode `BUILD_STRUCTURE`, icon). Anything else that should be

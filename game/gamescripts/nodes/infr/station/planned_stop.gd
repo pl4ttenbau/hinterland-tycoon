@@ -1,6 +1,9 @@
 ## A bus stop or platform the player has placed but not built: the green preview, which stays where it is, and the choices
 ## made in StationCreatorDialog. Building it goes through StopBuilder, which checks everything again, because the player
 ## may have spent the money or built another stop in the meantime.
+##
+## While it stands there, the homes and industries it would serve are tinted (PlannedCatchment), so the player can walk around
+## and see what is in and what is out.
 @icon("res://assets/icons/nodes_3d/icon_station.svg")
 class_name PlannedStop extends BuildPlan
 
@@ -17,6 +20,27 @@ var station_type: String = ""
 var direction := Enums.RoadStopDirection.ROAD_NODES_INCREASE
 
 var _preview: Node3D
+var _catchment: PlannedCatchment
+var _highlight := CoverageHighlight.new()
+
+
+func _enter_tree() -> void:
+	# Before super(), which shows the texts. Turning the stop doesn't change what it reaches.
+	_catchment = PlannedCatchment.of_plan(self)
+	super()
+	# After super(), which removes an earlier plan and with it that plan's tint.
+	_highlight.show_planned(_catchment)
+
+
+func _exit_tree() -> void:
+	_highlight.clear()
+	super()
+
+
+## Cleared at once and not only when the node is freed, so that the next plan finds the buildings in their own colours.
+func discard() -> void:
+	_highlight.clear()
+	super()
 
 
 ## Takes over the dialog's preview. Its bodies become intangible: the player walks through a stop that isn't there yet.
@@ -60,6 +84,10 @@ func build_error() -> String:
 func caption() -> String:
 	var what: String = "Platform" if placement.domain == EnumInfrDomain.RAIL else RoadStopTypeCatalog.get_type(station_type).display_name
 	return "%s · %s" % [what, DecimalStringHelper.money(StopBuilder.cost(placement.domain, station_type))]
+
+
+func details() -> String:
+	return _catchment.describe()
 
 
 func build() -> String:

@@ -54,6 +54,11 @@ func caption() -> String:
 	return ""
 
 
+## Override: what else the player should know about this place, or "". Shown between caption and keys.
+func details() -> String:
+	return ""
+
+
 ## The keys, shown below the caption.
 func hint() -> String:
 	return "Enter to build · R or mouse wheel to turn · Esc to discard"

@@ -16,7 +16,8 @@ func _on_ui_mode_switched(mode: Enums.UiMode) -> void:
 	var plan: BuildPlan = UiState.build_plan if mode == Enums.UiMode.BUILD_STRUCTURE else null
 	visible = mode == Enums.UiMode.BUILD_INFR or plan != null
 	if plan != null:
-		_cost_label.text = plan.caption()
+		var details: String = plan.details()
+		_cost_label.text = plan.caption() if details.is_empty() else "%s\n%s" % [plan.caption(), details]
 		_hint_label.text = plan.hint()
 	elif visible:
 		_cost_label.text = "%s per track segment" % DecimalStringHelper.money(CompanyData.TRACK_SEGMENT_COST)

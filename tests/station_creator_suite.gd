@@ -272,9 +272,20 @@ func test_planned_stop() -> bool:
 	overlay.free()
 	add_child(icon)
 
+	# A house 30 m from the first plan.
+	var house := Residence3D.new()
+	house.res_bld_obj = ResidenceBuildingData.new(town.num, null)
+	var wall := MeshInstance3D.new()
+	wall.mesh = BoxMesh.new()
+	house.add_child(wall)
+	services.add_child(house)
+	house.global_position = Vector3(460, 5, 130)
+	town.res_bld_containers.append(house)
+
 	var first: PlannedStop = _plan_at(Vector3(460, 5, 100))
-	check(icon.visible and icon.get_node("BuildDetails/TrackCost").text == "Shelter · 5,000 DM" and icon.get_node("BuildDetails/BuildHint").text.begins_with("Enter to build"),
-		"The building mode icon names the stop, its price and the keys")
+	check(icon.visible and icon.get_node("BuildDetails/TrackCost").text.begins_with("Shelter · 5,000 DM\nReaches 1 home, 0 industries") and icon.get_node("BuildDetails/BuildHint").text.begins_with("Enter to build"),
+		"The building mode icon names the stop, its price, what it reaches and the keys: %s" % icon.get_node("BuildDetails/TrackCost").text)
+	check(wall.material_overlay != null, "The house in reach is tinted while the stop is placed")
 	# R and the wheel go through the sides, there and back.
 	first.direction = Enums.RoadStopDirection.ROAD_NODES_INCREASE
 	_press(&"turn_building")
@@ -293,7 +304,12 @@ func test_planned_stop() -> bool:
 	var second: PlannedStop = _plan_at(Vector3(470, 5, 100))
 	await get_tree().process_frame
 	check(not is_instance_valid(first) and UiState.build_plan == second and icon.visible, "A new plan replaces the old one")
+	check(wall.material_overlay != null, "The new plan tints it too")
 	_press(&"ui_cancel")
+	check(wall.material_overlay == null, "Without a plan the house has its own look again")
+	town.res_bld_containers.erase(house)
+	GlobalState.res_blds.erase(house.res_bld_obj)
+	house.free()
 	await get_tree().process_frame
 	check(not is_instance_valid(second) and not icon.visible and UiState.ui_mode == Enums.UiMode.WALKING
 		and services.interchanges.stops_by_num.size() == before, "Esc discards the plan and builds nothing")

@@ -27,7 +27,7 @@ func run(context: SceneTree) -> int:
 	spawner = IndustrySpawner.new()
 	tree.root.add_child(spawner)
 	Managers.industries = spawner
-	for test: Callable in [_test_buildings, _test_tint, _test_dialog]:
+	for test: Callable in [_test_buildings, _test_tint, _test_planned, _test_dialog]:
 		if await test.call() != true:
 			check(false, "%s aborted" % test.get_method())
 	for industry: IndustryData in made:
@@ -122,6 +122,52 @@ func _test_tint() -> bool:
 	GlobalState.ind_bld_containers = old_buildings
 	for node: Node in [home, served_building, other_building]:
 		node.free()
+	return true
+
+
+## What a planned stop would get: everything in reach, except what a closer stop of another station serves already.
+func _test_planned() -> bool:
+	var station := InterchangeData.new()
+	var stop := RoadStationData.new()
+	stop.station_type = "SHELTER"
+	stop.position = Vector3(100, 0, 0)
+	stop.interchange = station
+	station.stops.append(stop)
+	# Distances from the planned stop at 0: 30 and 59 m are closer to it or at least in reach, 61 m is out.
+	var places: Dictionary[String, Vector3] = {"near": Vector3(-30, 0, 0), "edge": Vector3(0, 0, 59), "out": Vector3(0, 0, 61), "taken": Vector3(55, 0, 0)}
+	var works: Dictionary[String, Industry3D] = {}
+	for key: String in places:
+		var industry := _industry(key)
+		industry.pos = places[key]
+		works[key] = _industry_building(industry)
+	var buildings: Array[Industry3D] = []
+	buildings.assign(works.values())
+
+	var catchment := PlannedCatchment.new()
+	catchment.add_industries(buildings, Vector3.ZERO, 60.0, null, [station] as Array[InterchangeData])
+	check(catchment.industries == ([works.near, works.edge] as Array[Node3D]), "The stop gets what is within its reach")
+	check(catchment.taken == ([works.taken] as Array[Node3D]), "A building closer to another station stays there")
+	check(catchment.describe() == "Reaches 0 homes, 2 industries · 1 more belong to a closer station", "In words: %s" % catchment.describe())
+	var joining := PlannedCatchment.new()
+	joining.add_industries(buildings, Vector3.ZERO, 60.0, station, [station] as Array[InterchangeData])
+	check(joining.industries.size() == 3 and joining.taken.is_empty(), "Joining that station, they are all its own")
+
+	check(StationReach.of_kind(false, "CARGO_DROP_OFF", null, true) == 80.0 and StationReach.of_kind(false, "CARGO_DROP_OFF", null, false) == 40.0,
+		"A planned road stop reaches as far as its kind")
+	check(StationReach.of_kind(true, "STATION_PASS", null, false) == StationReach.PLATFORM_METRES, "A planned platform reaches 90 m")
+	station.add_benefit(StationBenefit.of(0.0, 0.0, 0.0, 10.0, 0.0, 0.0))
+	var platform := RailStationData.new()
+	platform.interchange = station
+	check(StationReach.of_kind(true, "STATION_PASS", station, false) == StationReach.of_stop(platform, false), "and further at a station with buildings, like a finished one")
+
+	var highlight := CoverageHighlight.new()
+	highlight.show_planned(catchment)
+	check(_overlay_color(works.near) == CoverageHighlight.INDUSTRY_COLOR and _overlay_color(works.taken) == CoverageHighlight.TAKEN_COLOR
+		and _overlay_color(works.out) == null, "In reach orange, with a closer station blue, out of reach plain")
+	highlight.clear()
+	check(_overlay_color(works.near) == null and _overlay_color(works.taken) == null, "All plain again")
+	for building: Industry3D in buildings:
+		building.free()
 	return true
 
 
