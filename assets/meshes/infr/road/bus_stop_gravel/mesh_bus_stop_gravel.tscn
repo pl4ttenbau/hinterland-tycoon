@@ -1,34 +1,21 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://5haf1y4v3j3d"]
 
 [ext_resource type="PackedScene" uid="uid://dqnwdrmq8t0nk" path="res://assets/meshes/infr/road/bus_stop_gravel/bus_stop_gravel.gltf" id="1_model"]
-[ext_resource type="Script" path="res://game/gamescripts/nodes/common/clickable_collider.gd" id="2_click"]
-
-[sub_resource type="StandardMaterial3D" id="Material_base"]
-albedo_color = Color(0.36, 0.31, 0.25, 1)
-roughness = 1.0
-
-[sub_resource type="BoxMesh" id="BoxMesh_base"]
-material = SubResource("Material_base")
-size = Vector3(1.1, 0.8, 3.4)
+[ext_resource type="Script" uid="uid://bjj02tduewuut" path="res://game/gamescripts/nodes/common/clickable_collider.gd" id="2_click"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_click"]
 size = Vector3(1.6, 2.5, 4.5)
 
-[node name="MeshBusStopGravel" type="Node3D"]
+[node name="MeshBusStopGravel" type="Node3D" unique_id=2042951391]
 
-[node name="Stop" parent="." instance=ExtResource("1_model")]
-position = Vector3(0, 0.05, 0)
-rotation = Vector3(0, -1.5707964, 0)
+[node name="Stop" parent="." unique_id=1675478361 instance=ExtResource("1_model")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 0.05, 0)
 
-[node name="Base" type="MeshInstance3D" parent="."]
-position = Vector3(-0.05, -0.32, 0)
-mesh = SubResource("BoxMesh_base")
-
-[node name="ShelterClick" type="StaticBody3D" parent="."]
-position = Vector3(0, 1.25, 0)
+[node name="ShelterClick" type="StaticBody3D" parent="." unique_id=1327070061]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
 collision_layer = 524288
 collision_mask = 0
 script = ExtResource("2_click")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="ShelterClick"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ShelterClick" unique_id=16996196]
 shape = SubResource("BoxShape3D_click")

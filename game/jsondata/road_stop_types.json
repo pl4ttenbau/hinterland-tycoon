@@ -20,6 +20,7 @@
 		"display_name": "Cargo drop-off",
 		"cost": 8000,
 		"passenger_reach": 40,
-		"cargo_reach": 80
+		"cargo_reach": 80,
+		"model_scene_path": "res://assets/meshes/infr/road/cargo_dropoff/mesh_cargo_dropoff.tscn"
 	}
 ]
