@@ -43,6 +43,9 @@ func _input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
 		cancel()
+	elif event.is_action_pressed(&"undo_point"):
+		get_viewport().set_input_as_handled()
+		undo()
 	elif event.is_action_pressed(&"turn_building"):
 		get_viewport().set_input_as_handled()
 		turn(1)
@@ -78,6 +81,11 @@ func on_terrain_clicked(_clicked: Vector3) -> void:
 
 ## Override: turn it by one step, +1 or -1. What a step is depends on the plan.
 func turn(_step: int) -> void:
+	pass
+
+
+## Backspace. Override to take back the last thing that was drawn.
+func undo() -> void:
 	pass
 
 

@@ -115,13 +115,30 @@ func _test_construction() -> bool:
 	check(grass._rail_clearance.get_cell(Vector2i.ZERO) == null and wheat._rail_clearance.get_cell(Vector2i.ZERO) == null,
 		"Planning leaves grass and wheat coverage untouched")
 
+	# Backspace takes points away, one at a time, and drawing goes on from there.
+	var drawn_length: float = plan.length()
+	_press_key(KEY_BACKSPACE)
+	check(plan.segment_count() == 1 and preview.curve.point_count == 2 and plan.price() == CompanyData.TRACK_SEGMENT_COST
+		and preview.curve.get_point_out(0).is_equal_approx(junction_handle), "Backspace takes the last point, its price and its bend away")
+	_press_key(KEY_BACKSPACE)
+	check(plan.segment_count() == 0 and not is_instance_valid(preview) and UiState.build_plan == plan, "Without points the preview is gone, the plan isn't")
+	_press_key(KEY_BACKSPACE)
+	check(plan.segment_count() == 0 and UiState.build_plan == plan, "One Backspace too many does nothing")
+	plan.on_terrain_clicked(first_click)
+	plan.on_terrain_clicked(second_click)
+	preview = plan.get_node_or_null("RailConstructionPreview") as RailTrack3D
+	if preview == null:
+		return false
+	check(preview.curve.point_count == 3 and is_equal_approx(plan.length(), drawn_length), "The same clicks draw the same track again")
+
 	# The first Enter places the track: nothing is paid, the player can walk, and clicks change nothing any more.
 	var accepted_curve: Curve3D = preview.curve
 	_press_key(KEY_ENTER)
 	check(plan.placed and not plan.wants_clicks() and UiState.current_diag == null and not UiState.movement_blocked
 		and player.company.spending == 0, "The first Enter places the track without a dialog and without paying")
 	plan.on_terrain_clicked(Vector3(40, 0, 23))
-	check(preview.curve == accepted_curve and accepted_curve.point_count == 3, "Clicks leave a placed track alone")
+	_press_key(KEY_BACKSPACE)
+	check(preview.curve == accepted_curve and accepted_curve.point_count == 3, "Clicks and Backspace leave a placed track alone")
 	check(plan.caption() == "Track, 1000 mm · %s m · %s" % [DecimalStringHelper.fixed(accepted_curve.get_baked_length(), 1),
 		DecimalStringHelper.money(2 * CompanyData.TRACK_SEGMENT_COST)], "The texts name gauge, length and price: %s" % plan.caption())
 

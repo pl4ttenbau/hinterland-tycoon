@@ -1,6 +1,6 @@
-## A track or road the player is drawing. Every click on the terrain adds a point, and the green preview shows the finished
-## curve. The first Enter places the line: it stays as it is, and the player can walk along it and look at it from all sides. Esc
-## goes back to drawing. The second Enter builds and pays for it.
+## A track or road the player is drawing. Every click on the terrain adds a point, Backspace takes the last one away, and the
+## green preview shows the finished curve. The first Enter places the line: it stays as it is, and the player can walk along it
+## and look at it from all sides. Esc goes back to drawing. The second Enter builds and pays for it.
 ##
 ## For a new kind of line: extend this, override _begin(), _new_node(), _make_preview(), price() and build().
 @icon("res://assets/icons/nodes_3d/icon_deco.svg")
@@ -67,6 +67,21 @@ func on_terrain_clicked(clicked: Vector3) -> void:
 	changed.emit()
 
 
+## Takes the last point away. Without any span left there is nothing to show; the next click starts afresh.
+func undo() -> void:
+	if placed or segment_count() == 0:
+		return
+	if segment_count() > 1:
+		line.remove_last_node()
+	else:
+		# The preview goes first: it can't show a curve with a single point.
+		_preview.free()
+		_preview = null
+		_release_line()
+	_problem = ""
+	changed.emit()
+
+
 ## Spans between two points. 0 as long as there is nothing to build.
 func segment_count() -> int:
 	return maxi(0, line.node_count() - 1) if line != null else 0
@@ -104,7 +119,7 @@ func hint() -> String:
 		return "Enter to build · Esc to change it"
 	if segment_count() == 0:
 		return "Click terrain to add points · Esc to cancel"
-	return "Click terrain to add points · Enter to place · Esc to discard"
+	return "Click terrain to add points · Backspace to undo · Enter to place · Esc to discard"
 #endregion
 
 

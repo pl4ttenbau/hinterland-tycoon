@@ -62,6 +62,12 @@ func add_node(node: AbstractInfrNode, update: bool = false) -> void:
 	if update:
 		self.build_curve()
 		self.line_changed.emit()
+
+## Takes the last node away again. Only for a line that isn't registered yet: junctions, stops and vehicles refer to nodes.
+func remove_last_node() -> void:
+	self.get_nodes().pop_back()
+	self.build_curve()
+	self.line_changed.emit()
 #endregion
 
 #region Curve
