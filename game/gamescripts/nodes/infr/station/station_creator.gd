@@ -53,9 +53,9 @@ func make_road_preview(placement: Dictionary, stop_type: String = RoadStopTypeCa
 	var scene: PackedScene = RoadStopTypeCatalog.get_type(stop_type).model_scene()
 	# Keep both sides ready so switching options only changes visibility.
 	for sign: float in [1.0, -1.0]:
-		var shelter := scene.instantiate() as Node3D
+		var shelter := scene.instantiate() as RoadStopMesh3D
 		shelter.name = "ForwardShelter" if sign > 0.0 else "ReverseShelter"
-		shelter.transform = BusStop3D.shelter_transform(heading, Managers.road_stops.roadside_offset_metres, sign)
+		shelter.transform = RoadStopMesh3D.roadside_transform(heading, Managers.road_stops.roadside_offset_metres, sign)
 		BuildPreview.tint_model(shelter)
 		preview.add_child(shelter)
 	return preview

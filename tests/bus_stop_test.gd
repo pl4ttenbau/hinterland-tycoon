@@ -167,6 +167,7 @@ func test_kinds() -> bool:
 		var models: Array[Node] = stop.get_node("Model").get_children()
 		self.check(models.size() == 2, "\"%s\" stands on both sides: %d" % [key, models.size()])
 		for model: Node in models:
+			self.check(model is RoadStopMesh3D, "\"%s\" is a RoadStopMesh3D" % key)
 			self.check((model.get_node_or_null("Stop") != null) == (key == "H_SIGN"), "Only the H sign is a patch of gravel, not \"%s\"" % key)
 			self.check((model.get_node_or_null("DropOff") != null) == (key == "CARGO_DROP_OFF"), "Only the cargo drop-off is a goods shed, not \"%s\"" % key)
 			var click := model.get_node_or_null("ShelterClick") as ClickableCollider

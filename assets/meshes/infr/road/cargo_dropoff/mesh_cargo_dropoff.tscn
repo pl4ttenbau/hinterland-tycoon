@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://ogxypjnuvdrc" path="res://assets/meshes/infr/road/cargo_dropoff/mesh/cargo_dropoff.gltf" id="1_model"]
 [ext_resource type="Script" uid="uid://bjj02tduewuut" path="res://game/gamescripts/nodes/common/clickable_collider.gd" id="2_click"]
+[ext_resource type="Script" path="res://game/gamescripts/nodes/infr/station/road_stop_mesh_3d.gd" id="9_stop_mesh"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_click"]
 size = Vector3(3.6, 4, 9.5)
@@ -13,6 +14,7 @@ size = Vector3(2.8, 0.89, 9)
 size = Vector3(1.9, 3.5, 8.87)
 
 [node name="MeshCargoDropoff" type="Node3D"]
+script = ExtResource("9_stop_mesh")
 
 [node name="DropOff" parent="." instance=ExtResource("1_model")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 2.4, 0.05, 0)

@@ -2,11 +2,13 @@
 
 [ext_resource type="PackedScene" uid="uid://dqnwdrmq8t0nk" path="res://assets/meshes/infr/road/bus_stop_gravel/bus_stop_gravel.gltf" id="1_model"]
 [ext_resource type="Script" uid="uid://bjj02tduewuut" path="res://game/gamescripts/nodes/common/clickable_collider.gd" id="2_click"]
+[ext_resource type="Script" path="res://game/gamescripts/nodes/infr/station/road_stop_mesh_3d.gd" id="9_stop_mesh"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_click"]
 size = Vector3(1.6, 2.5, 4.5)
 
 [node name="MeshBusStopGravel" type="Node3D" unique_id=2042951391]
+script = ExtResource("9_stop_mesh")
 
 [node name="Stop" parent="." unique_id=1675478361 instance=ExtResource("1_model")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 0.05, 0)
