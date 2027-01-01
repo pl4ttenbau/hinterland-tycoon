@@ -53,6 +53,25 @@
 		"mass_tonnes": 11.4
 	},
 	{
+		"key": "ruekb_wooden_wagon",
+		"purchase_price": 10400,
+		"display_name": "R\u00fcKB Wooden Wagon",
+		"model_scene_path": "res://assets/meshes/vehicles/rail/ruekb_wooden_wagon/model_ruekb_wooden_wagon.tscn",
+		"max_speed_kmh": 30,
+		"usable_infr": {
+			"subtype": "750_MM"
+		},
+		"has_motor": false,
+		"motor_type": "UNKNOWN",
+		"capacity": {
+			"cat": "PASSENGER",
+			"amount": 30
+		},
+		"length_metres": 7.3,
+		"motor_power_kw": null,
+		"mass_tonnes": 6.0
+	},
+	{
 		"key": "mpsb_wismar_wagon",
 		"purchase_price": 15100,
 		"display_name": "MPSB Passenger Wagon",
