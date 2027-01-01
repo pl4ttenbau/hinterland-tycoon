@@ -871,6 +871,10 @@ metadata/proposal_only = true
 
 [node name="42_Putbus" type="Node" parent="Deco" unique_id=774284944]
 
+[node name="Vilmnitz_Muehle" parent="Deco/42_Putbus" unique_id=1847302951 instance=ExtResource("48_0r5pq")]
+editor_description = "Mühle Lefold, with the default mill until there is a Paltrock model (like the one in Sagard). Site from the windmill symbol on Messtischblatt 1647 Vilmnitz. Sails face west, into the usual wind."
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 2512.5, 24.528, -747.5)
+
 [node name="Putbus_Rail_Bridge" type="Node" parent="Deco/42_Putbus" unique_id=2053888911]
 
 [node name="TrussBridge" parent="Deco/42_Putbus/Putbus_Rail_Bridge" unique_id=284419941 instance=ExtResource("37_ieus2")]
@@ -955,6 +959,10 @@ material = SubResource("StandardMaterial3D_puddemin_goods_deck")
 
 [node name="46_Bergen-Süd" type="Node" parent="Deco" unique_id=1778365232]
 
+[node name="Bergen_Muehle" parent="Deco/46_Bergen-Süd" unique_id=1847302952 instance=ExtResource("48_0r5pq")]
+editor_description = "Mühle Wittstock, with the default mill for now (the real one was a gallery smock mill). Site from the windmill symbol on Messtischblatt 1546 Bergen, moved 6 m south to level ground. Sails face west, into the usual wind."
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 2155, 32.34, -1136)
+
 [node name="Statue1" parent="Deco/46_Bergen-Süd" unique_id=1154768264 instance=ExtResource("38_ldvym")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2089.181, 27.129023, -1062.8035)
 
@@ -963,18 +971,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2102.5225, 27.318678, -1021.4
 curve = SubResource("Curve3D_8s0no")
 script = ExtResource("30_7dcng")
 type_key = &"concrete_wall_1"
-
-[node name="Ruegen_Windmill_Guides" type="Node3D" parent="Deco"]
-
-[node name="Bergen_Muehle_Wittstock" type="Marker3D" parent="Deco/Ruegen_Windmill_Guides"]
-editor_description = "Approximate historic site of Mühle Wittstock, the gallery windmill on the Rugard side of Bergen. Position follows the windmill symbol on Messtischblatt 1546 Bergen."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2155, 31.81804, -1142)
-gizmo_extents = 8.0
-
-[node name="Vilmnitz_Muehle_Lefold" type="Marker3D" parent="Deco/Ruegen_Windmill_Guides"]
-editor_description = "Approximate historic site of Mühle Lefold, the post mill east of Vilmnitz on Alte Bäderstraße. Position follows the windmill symbol on Messtischblatt 1647 Vilmnitz."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2512.5, 24.88393, -747.5)
-gizmo_extents = 8.0
 
 [node name="EditorObjects" parent="." unique_id=498932354 instance=ExtResource("54_xndjc")]
 
