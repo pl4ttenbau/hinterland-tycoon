@@ -56,6 +56,10 @@
 [ext_resource type="Texture2D" path="res://assets/textures/terrain_new/packed/coal/coal_nr_1024.png" id="54_ywpab"]
 [ext_resource type="Texture2D" path="res://assets/textures/terrain_new/packed/river_shingle/river_shingle_dh.png" id="55_vlw63"]
 [ext_resource type="Texture2D" path="res://assets/textures/terrain_new/packed/river_shingle/river_shingle_nr.png" id="56_34loj"]
+[ext_resource type="Texture2D" uid="uid://d1fuvlix81qc5" path="res://assets/textures/terrain_new/packed/potato/potato_dh.png" id="tex_potato_dh"]
+[ext_resource type="Texture2D" uid="uid://dkji4dwrh5dqc" path="res://assets/textures/terrain_new/packed/potato/potato_nr.png" id="tex_potato_nr"]
+[ext_resource type="Texture2D" uid="uid://v07j718hkrex" path="res://assets/textures/terrain_new/packed/rapeseed/rapeseed_dh.png" id="tex_rapeseed_dh"]
+[ext_resource type="Texture2D" uid="uid://lomovtfqa723" path="res://assets/textures/terrain_new/packed/rapeseed/rapeseed_nr.png" id="tex_rapeseed_nr"]
 
 [sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_tp1hv"]
 name = "tree3_kastanie"
@@ -559,6 +563,23 @@ normal_texture = ExtResource("56_34loj")
 normal_depth = 0.85
 uv_scale = 0.9
 
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_potato"]
+name = "Potato Field"
+id = 14
+albedo_color = Color(0.99116415, 0.99116427, 0.99116415, 1)
+albedo_texture = ExtResource("tex_potato_dh")
+normal_texture = ExtResource("tex_potato_nr")
+displacement_offset = 0.068
+uv_scale = 0.2
+detiling_rotation = 0.013
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_rapeseed"]
+name = "Rapeseed Field"
+id = 15
+albedo_texture = ExtResource("tex_rapeseed_dh")
+normal_texture = ExtResource("tex_rapeseed_nr")
+uv_scale = 0.2
+
 [resource]
 mesh_list = Array[Terrain3DMeshAsset]([SubResource("Terrain3DMeshAsset_tp1hv"), SubResource("Terrain3DMeshAsset_6iyiq"), SubResource("Terrain3DMeshAsset_ohjow"), SubResource("Terrain3DMeshAsset_ycvjs"), SubResource("Terrain3DMeshAsset_wh85d"), SubResource("Terrain3DMeshAsset_x08in"), SubResource("Terrain3DMeshAsset_bhs12"), SubResource("Terrain3DMeshAsset_dci7w"), SubResource("Terrain3DMeshAsset_algog"), SubResource("Terrain3DMeshAsset_giarj"), SubResource("Terrain3DMeshAsset_teud8"), SubResource("Terrain3DMeshAsset_0ryhu"), SubResource("Terrain3DMeshAsset_e0u24"), SubResource("Terrain3DMeshAsset_656qc"), SubResource("Terrain3DMeshAsset_pdaa5"), SubResource("Terrain3DMeshAsset_1wsr2"), SubResource("Terrain3DMeshAsset_p6hwa"), SubResource("Terrain3DMeshAsset_1806y"), SubResource("Terrain3DMeshAsset_e4gxf"), SubResource("Terrain3DMeshAsset_th5q3"), SubResource("Terrain3DMeshAsset_aq4xy"), SubResource("Terrain3DMeshAsset_yd6n5"), SubResource("Terrain3DMeshAsset_n5s3d"), SubResource("Terrain3DMeshAsset_1fxuk"), SubResource("Terrain3DMeshAsset_oys84"), SubResource("Terrain3DMeshAsset_lyatc"), SubResource("Terrain3DMeshAsset_sp8gl"), SubResource("Terrain3DMeshAsset_b68lq"), SubResource("Terrain3DMeshAsset_83d3f"), SubResource("Terrain3DMeshAsset_f4qb3")])
-texture_list = Array[Terrain3DTextureAsset]([SubResource("Terrain3DTextureAsset_8qtck"), SubResource("Terrain3DTextureAsset_ad1h1"), SubResource("Terrain3DTextureAsset_er67g"), SubResource("Terrain3DTextureAsset_4nd3x"), SubResource("Terrain3DTextureAsset_0ryhu"), SubResource("Terrain3DTextureAsset_giarj"), SubResource("Terrain3DTextureAsset_jvv7c"), SubResource("Terrain3DTextureAsset_h4u4t"), SubResource("Terrain3DTextureAsset_nfbri"), SubResource("Terrain3DTextureAsset_yd6n5"), SubResource("Terrain3DTextureAsset_x1dpf"), SubResource("Terrain3DTextureAsset_ekje2"), SubResource("Terrain3DTextureAsset_f4qb3"), SubResource("Terrain3DTextureAsset_wemdw")])
+texture_list = Array[Terrain3DTextureAsset]([SubResource("Terrain3DTextureAsset_8qtck"), SubResource("Terrain3DTextureAsset_ad1h1"), SubResource("Terrain3DTextureAsset_er67g"), SubResource("Terrain3DTextureAsset_4nd3x"), SubResource("Terrain3DTextureAsset_0ryhu"), SubResource("Terrain3DTextureAsset_giarj"), SubResource("Terrain3DTextureAsset_jvv7c"), SubResource("Terrain3DTextureAsset_h4u4t"), SubResource("Terrain3DTextureAsset_nfbri"), SubResource("Terrain3DTextureAsset_yd6n5"), SubResource("Terrain3DTextureAsset_x1dpf"), SubResource("Terrain3DTextureAsset_ekje2"), SubResource("Terrain3DTextureAsset_f4qb3"), SubResource("Terrain3DTextureAsset_wemdw"), SubResource("Terrain3DTextureAsset_potato"), SubResource("Terrain3DTextureAsset_rapeseed")])
