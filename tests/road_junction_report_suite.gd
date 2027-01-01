@@ -1,6 +1,6 @@
 extends RefCounted
 ## Road junction report (RoadJunctionReport): the measurements and flags per crossing, the order of the
-## rows and the argument checks. The map run itself (tools/roads/junctions.sh) is checked by hand.
+## rows and the argument checks. The map run itself (tools/roads/roads.sh junctions) is checked by hand.
 ##
 ## Roads are rural_road: 5.5 m drivable (2.75 m half width), so a right-angled T's ends stop 3 m out
 ## (see road_crossing_suite) and its patch is 6 m across.

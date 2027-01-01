@@ -1,10 +1,10 @@
 ## Measures every road crossing on a map and flags the ones that look wrong, as the groundwork for the
 ## junction generator (gameplay fixes step 5). Report only: it changes nothing.
 ##
-##   tools/roads/junctions.sh --map harzmountains                        all crossings
-##   tools/roads/junctions.sh --map harzmountains --flagged              only crossings with a flag
-##   tools/roads/junctions.sh --map harzmountains --near 3170,1187       crossings within 50 m of x,z
-##   tools/roads/junctions.sh --map harzmountains --near 3170,1187 --radius 120
+##   tools/roads/roads.sh junctions --map harzmountains                        all crossings
+##   tools/roads/roads.sh junctions --map harzmountains --flagged              only crossings with a flag
+##   tools/roads/roads.sh junctions --map harzmountains --near 3170,1187       crossings within 50 m of x,z
+##   tools/roads/roads.sh junctions --map harzmountains --near 3170,1187 --radius 120
 ##
 ## Why: today a crossing is one patch (RoadCrossing3D), a fan of triangles over the convex hull of the
 ## road ends, with one region of the road texture squeezed over all of it. Which crossings suffer from
@@ -24,12 +24,12 @@
 ## give both ends one direction nor round the corner (the square-cut ends then leave a wedge gap on
 ## the outside of the bend), and "step" as above. See measure_joint().
 ##
-## Runs headless through road_junction_report_cli.gd: the roads come from world/<map>/jsondata/
+## Runs headless through road_tools_cli.gd: the roads come from world/<map>/jsondata/
 ## roads.json and are aligned (RoadJoints.align()) exactly as the game does at load, so the trims and
 ## outlines are the ones you see in game. Exit code 0 on success, 1 on a read error, 2 on bad arguments.
 class_name RoadJunctionReport extends RefCounted
 
-const USAGE: String = "Usage: tools/roads/junctions.sh --map <map_key> [--flagged] [--near x,z [--radius metres]]"
+const USAGE: String = "Usage: tools/roads/roads.sh junctions --map <map_key> [--flagged] [--near x,z [--radius metres]]"
 const DEFAULT_RADIUS: float = 50.0
 
 ## Roads arriving more than this far apart in height (metres) leave a visible step at the patch edge.
