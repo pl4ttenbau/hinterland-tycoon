@@ -186,12 +186,17 @@ func _heading_along(path: Path3D, offset: float, forward: Vector3) -> int:
 		return -1
 	return 0
 
-## Project onto rendered road curves; do not teleport or attach a far-off car.
+## Project onto rendered road curves; do not teleport or attach a far-off car. Only looks at the roads around the
+## vehicle: one further away than it may recover from is no use anyway. "road" is null if there is none.
 func _nearest_road_position(vehicle: RoadVehicle3D) -> Dictionary:
 	var nearest: RoadWay3D
 	var offset: float = 0.0
 	var distance: float = INF
-	for road: RoadWay3D in Managers.roads.storage.get_containers():
+	var roads: RoadStore = Managers.roads.storage
+	for line: AbstractInfrLine in roads.near(vehicle.global_position, vehicle.route_recovery_distance):
+		var road := roads.find_container(line.num) as RoadWay3D
+		if road == null:
+			continue
 		var path: Path3D = road.get_path_3d()
 		var candidate: float = path.curve.get_closest_offset(path.to_local(vehicle.global_position))
 		var error: float = vehicle.global_position.distance_to(path.to_global(path.curve.sample_baked(candidate)))
