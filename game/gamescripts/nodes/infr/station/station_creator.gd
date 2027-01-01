@@ -9,13 +9,8 @@ const AIM_DISTANCE: float = 80.0
 const AIM_MARGIN: float = 6.0
 ## How far beside it they may stand: on its shoulder.
 const STAND_MARGIN: float = 2.0
-## While aiming, only the lines around the player are searched. They are collected again after this many metres.
-const LINES_STEP: float = 20.0
 
 var _message: Label
-## The roads and tracks in aiming distance, and where the player was when they were collected.
-var _lines: Array[AbstractInfrLine] = []
-var _lines_at := Vector3.INF
 var _rail_buildings: Dictionary[String, StationBuildingCatalog] = {}
 
 func action_title(player: BasicFpsPlayer) -> String:
@@ -30,7 +25,6 @@ func action_title(player: BasicFpsPlayer) -> String:
 func start_aiming() -> bool:
 	if not _can_build() or UiState.current_diag != null:
 		return false
-	_lines_at = Vector3.INF
 	var aim := StopAim.new()
 	aim.name = "StopAim"
 	aim.creator = self
@@ -50,9 +44,6 @@ func aimed_placement() -> Dictionary:
 	if not _can_build():
 		return {}
 	var player: BasicFpsPlayer = GlobalState.player.walking_body
-	if not _lines_at.is_finite() or _lines_at.distance_to(player.global_position) > LINES_STEP:
-		_lines_at = player.global_position
-		_lines = LineFinder.lines_around(_lines_at, AIM_DISTANCE + AIM_MARGIN + LINES_STEP)
 	var camera: Camera3D = GlobalState.player.control.active_camera()
 	if not is_instance_valid(camera):
 		return placement_at(player.global_position)
@@ -61,7 +52,7 @@ func aimed_placement() -> Dictionary:
 	query.exclude = [player.get_rid()]
 	var hit: Dictionary = get_viewport().find_world_3d().direct_space_state.intersect_ray(query)
 	if not hit.is_empty():
-		var line: AbstractInfrLine = LineFinder.nearest_of(_lines, hit.position, AIM_MARGIN)
+		var line: AbstractInfrLine = LineFinder.nearest(hit.position, AIM_MARGIN)
 		if line != null:
 			return placement_on(line, hit.position, forward)
 	return placement_at(player.global_position, forward)

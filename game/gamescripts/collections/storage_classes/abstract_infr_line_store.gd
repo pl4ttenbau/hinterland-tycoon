@@ -12,6 +12,9 @@ class_name AbstractInfrLineStore extends Resource
 
 signal line_added(line: AbstractInfrLine)
 
+## Finds lines by place, see near(). Derived from the lines: never exported or saved.
+var _grid := LineGrid.new()
+
 ## The subclass's typed line array.
 @abstract func _lines() -> Array
 ## The subclass's typed view array.
@@ -22,6 +25,7 @@ signal line_added(line: AbstractInfrLine)
 #region Add
 func add(line: AbstractInfrLine) -> void:
 	self._lines().append(line)
+	self._grid.add(line)
 	self._by_id.set(line.num, line)
 	self._max_num = maxi(self._max_num, line.num)
 	self.line_added.emit(line)
@@ -40,6 +44,7 @@ func remove(line: AbstractInfrLine) -> void:
 	if self._by_id.get(line.num) != line:
 		return
 	self._lines().erase(line)
+	self._grid.remove(line)
 	self._by_id.erase(line.num)
 	# Untyped: a freed view cannot be assigned to a typed variable.
 	var view: Variant = self._containers_by_id.get(line.num)
@@ -51,6 +56,16 @@ func remove(line: AbstractInfrLine) -> void:
 		view.queue_free()
 
 #region Lookup
+## The lines that come within `distance` metres of `position`, seen from above, and some a bit further away: measure the
+## exact distance to them yourself. Use this instead of going through all lines.
+func near(position: Vector3, distance: float) -> Array[AbstractInfrLine]:
+	# Lines put into the array directly, past add(), would be missing from the grid without a word.
+	if self._grid.size() != self._lines().size():
+		self._grid.clear()
+		for line: AbstractInfrLine in self._lines():
+			self._grid.add(line)
+	return self._grid.near(position, distance)
+
 ## The line with this number, or null; never logs. For callers that handle a missing line themselves
 ## (instead of reaching into _by_id).
 func find(num: int) -> AbstractInfrLine:

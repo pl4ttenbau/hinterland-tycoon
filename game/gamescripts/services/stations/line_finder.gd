@@ -9,14 +9,16 @@ class_name LineFinder extends RefCounted
 const MAX_HEIGHT: float = 2.5
 ## Half the width of a track's bedding, in metres.
 const TRACK_HALF_WIDTH: float = 1.8
+## No road is wider than twice this. Roads are searched by their middle line.
+const MAX_HALF_WIDTH: float = 12.0
 
 
 ## The road or track nearest to `position`, at most `margin` metres beside its edge. null if there is none.
 static func nearest(position: Vector3, margin: float) -> AbstractInfrLine:
-	return nearest_of(all_lines(), position, margin)
+	return nearest_of(lines_around(position, margin + MAX_HALF_WIDTH), position, margin)
 
 
-## The same among `lines` only. For asking often: get the lines around once with lines_around() and keep them.
+## The same among `lines` only.
 static func nearest_of(lines: Array[AbstractInfrLine], position: Vector3, margin: float) -> AbstractInfrLine:
 	var best: AbstractInfrLine = null
 	var best_distance: float = margin
@@ -35,15 +37,11 @@ static func nearest_of(lines: Array[AbstractInfrLine], position: Vector3, margin
 	return best
 
 
-## All roads and tracks that may come within `distance` of `position`.
+## All roads and tracks that come within `distance` of `position`, and some a bit further away.
 static func lines_around(position: Vector3, distance: float) -> Array[AbstractInfrLine]:
-	return all_lines().filter(func(line: AbstractInfrLine) -> bool: return line.is_near(position, distance))
-
-
-static func all_lines() -> Array[AbstractInfrLine]:
 	var lines: Array[AbstractInfrLine] = []
 	if is_instance_valid(Managers.roads):
-		lines.append_array(Managers.roads.storage.get_all())
+		lines.append_array(Managers.roads.storage.near(position, distance))
 	if is_instance_valid(Managers.rails):
-		lines.append_array(Managers.rails.track_storage.get_all())
+		lines.append_array(Managers.rails.track_storage.near(position, distance))
 	return lines

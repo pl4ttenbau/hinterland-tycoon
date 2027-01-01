@@ -10,6 +10,9 @@ signal line_changed()
 @warning_ignore("unused_signal")
 signal curve_built(curve3d: Curve3D)
 
+## The curve was replaced or edited. Sent for every single edit, so only note it and do the work later (LineGrid does).
+signal shape_changed(line: AbstractInfrLine)
+
 ## z.B. "Rübeländer Landstr." oder "MPSB Friedland Kurve"
 @export_storage var line_name: String
 
@@ -131,4 +134,5 @@ func is_near(pos: Vector3, distance: float) -> bool:
 
 func _invalidate_bounds() -> void:
 	self._bounds_valid = false
+	self.shape_changed.emit(self)
 #endregion
