@@ -31,5 +31,3 @@ extends Node
 @export var tram_depots: Array[TramDepotData] = []
 
 @export var trains: Array[Train3D] = []
-
-@export var vehicles: Array[Train3D] = []
